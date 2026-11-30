@@ -204,7 +204,7 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
 
 - **Scheduler.** Each tick it derives the wanted set from camera position and heading. Two radii give hysteresis: load inside the inner one, keep inside the outer one. Priority is distance weighted by direction of travel. Concurrency is capped, and requests that leave the wanted set are aborted.
 - **Transport.** One small interface, `fetch(url, range, signal)`, with two implementations: the real network, and a simulated one with seeded latency, bandwidth and failures. Tests and the in-world throttle slider use the same simulated transport.
-- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used (see D7).
+- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used (see D11).
 - **Upload.** Time-sliced against a per-frame millisecond budget.
 - **Memory.** A byte-accounted LRU with a budget the viewer can drag.
 

@@ -42,7 +42,8 @@ Why this order. Culling on the CPU comes first because it needs nothing but math
 - [ ] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit with the lockfile.
 - [ ] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that compiles.
 - [ ] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
-- [ ] CI workflow green. GitHub Pages serving the build.
+- [ ] CI workflow green on pull requests.
+- [ ] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request.
 - [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in `.lab/device.ndjson`.
 - [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps mouse and keyboard honest.
 - [x] Choose a licence for the code (MIT).
