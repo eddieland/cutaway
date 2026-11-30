@@ -160,4 +160,5 @@ vite.config.ts.timestamp-*
 .lab/
 assets-src/
 apps/lab/public/baked/
+.vercel/
 *.local
