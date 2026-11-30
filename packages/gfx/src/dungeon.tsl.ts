@@ -17,8 +17,9 @@ import {
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 
 import { PALETTE } from '@cutaway/core'
-import { fogged, hatch, lensMask, lit, swatch } from '@cutaway/gfx'
-import type { StageUniforms } from '@cutaway/gfx'
+
+import { fogged, hatch, lensMask, lit, swatch } from './stage.tsl.ts'
+import type { StageUniforms } from './stage.tsl.ts'
 
 /**
  * Floors and walls of a generated dungeon, coloured from the kit's palette.
@@ -26,7 +27,7 @@ import type { StageUniforms } from '@cutaway/gfx'
  * `progress` runs 0..1 as the dungeon assembles. Each vertex carries the moment it appears
  * (`aux.x`): before that it is not drawn, and for a short while after it the walls grow up
  * out of the floor. `aux.y` marks the floor of a sealed room, which is hatched red in every
- * view, because it is the failure the exhibit is about.
+ * view, because it is the failure E54 is about.
  */
 export function createDungeonMaterial(stage: StageUniforms, palette: Texture) {
     const material = new MeshBasicNodeMaterial()

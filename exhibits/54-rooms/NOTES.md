@@ -16,7 +16,7 @@ every one can be reached. Needs: basic
 
 ## Technique
 
-`technique.ts`, headless, in four steps a reader can follow in order:
+`technique.ts`, headless, in four steps a reader can follow in order (since E55, steps 1 to 4 live in `core`):
 
 1. `split`: binary space partition of a grid of tiles, to a chosen depth, never below a minimum leaf size.
 2. Doors before rooms. Walking back up the tree, each split joins one leaf on each side of its line and fixes the tile
@@ -64,8 +64,11 @@ None.
   at the kit's palette; kit boxes, benches and bins furnish the rooms.
 - Sealed rooms are hatched red on the floor and outlined red in every view, Lens or not. Two palette entries were added
   for the catalogue's "room reachable" and "room unreachable".
-- `mesh.ts` builds the geometry cell by cell and records where each cell's triangles are, which E55 needs and this
-  exhibit does not use yet.
+- The geometry is built cell by cell, recording where each cell's triangles are, which E55 needs and this exhibit does
+  not use.
+- **Moved when E55 arrived.** Steps 1 to 4 are now `packages/core/src/dungeon.ts`, the mesh builder is
+  `packages/core/src/dungeon-mesh.ts`, and the material and mesh are `DungeonView` in `gfx`. This exhibit's
+  `technique.ts` keeps the fifth step, the flood fill that proves reachability, and points at the rest.
 
 ## Prediction (before building)
 

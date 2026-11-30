@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { buildDungeonMesh, placeProps, tileToWorldX, tileToWorldZ } from './mesh.ts'
-import { generateDungeon } from './technique.ts'
+import { buildDungeonMesh, placeProps, tileToWorldX, tileToWorldZ } from './dungeon-mesh.ts'
+import { generateDungeon } from './dungeon.ts'
 
 const dungeon = generateDungeon({
     seed: 3,
@@ -55,15 +55,29 @@ test('no wall face is built between two solid tiles: side faces equal the floor 
 })
 
 test('a sealed room is marked on its floor, and only there', () => {
-    const broken = generateDungeon({ ...dungeon, seed: 3, depth: 4, roomSize: 0.7, loopChance: 0.25, connect: false })
-    const mesh = buildDungeonMesh(broken)
-    const sealedRooms = broken.rooms.length - broken.reachableCount
-    assert.ok(sealedRooms > 0)
+    const sealed = new Uint8Array(dungeon.rooms.length)
+    sealed[2] = sealed[5] = 1
+    const mesh = buildDungeonMesh(dungeon, { sealed })
     let marked = 0
     for (let v = 0; v < mesh.aux.length / 2; v++) {
         marked += mesh.aux[v * 2 + 1] === 1 ? 1 : 0
     }
-    assert.equal(marked, sealedRooms * 4, 'four floor corners per sealed room')
+    assert.equal(marked, 2 * 4, 'four floor corners per sealed room')
+})
+
+test('doors, when asked for, are two extra runs per corridor after the cells', () => {
+    const plain = buildDungeonMesh(dungeon)
+    const withDoors = buildDungeonMesh(dungeon, { doors: true })
+    assert.equal(plain.doors, 0)
+    assert.equal(withDoors.doors, dungeon.corridors.length * 2)
+    assert.equal(withDoors.cells, plain.cells)
+    assert.equal(withDoors.cellStart.length, plain.cells + withDoors.doors + 1)
+    for (let door = 0; door < withDoors.doors; door++) {
+        const run = plain.cells + door
+        // Two faces and a top: three rectangles.
+        assert.equal((withDoors.cellStart[run + 1] ?? 0) - (withDoors.cellStart[run] ?? 0), 18)
+    }
+    assert.equal(withDoors.cellStart[plain.cells], plain.indices.length, 'the cells come first, unchanged')
 })
 
 test('props stand inside rooms, clear of the walls, sorted by kind, the same every time', () => {

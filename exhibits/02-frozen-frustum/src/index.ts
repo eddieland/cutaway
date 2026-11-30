@@ -1,4 +1,4 @@
-import { PALETTE } from '@cutaway/core'
+import { PALETTE, extractPlanes } from '@cutaway/core'
 import { OrbitRig, WalkRig } from '@cutaway/gfx'
 import { catalogueEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
@@ -6,7 +6,7 @@ import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 import { StreetWalker } from './autopilot.ts'
 import { createLesson } from './lesson.ts'
 import { buildTownScene } from './scene.ts'
-import { cullRange, extractPlanes, flagFalsePositives } from './technique.ts'
+import { cullRange, flagFalsePositives } from './technique.ts'
 import { VOLUME_BUDGET, drawFrozenFrustum, drawTestedVolumes } from './xray.ts'
 
 const BUILDING_RUNS = 8

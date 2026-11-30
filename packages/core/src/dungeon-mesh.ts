@@ -1,8 +1,8 @@
-import { hashCell, hashToFloat, nextHash, writeKitSwatchUv } from '@cutaway/core'
-import type { KitSwatch } from '@cutaway/core'
-
-import { SOLID } from './technique.ts'
-import type { Dungeon, Rect } from './technique.ts'
+import { SOLID } from './dungeon.ts'
+import type { Dungeon, Rect } from './dungeon.ts'
+import { hashCell, hashToFloat, nextHash } from './hash.ts'
+import { writeKitSwatchUv } from './palette.ts'
+import type { KitSwatch } from './palette.ts'
 
 /** Width of one tile, and how tall the walls stand. */
 export const TILE_M = 1
@@ -26,8 +26,21 @@ export interface DungeonMesh {
      */
     readonly aux: Float32Array
     readonly indices: Uint32Array
+    /** Rooms plus corridors. */
     readonly cells: number
+    /**
+     * Door slabs, two per corridor, when they were asked for. Door d is run `cells + d` of
+     * `cellStart`: corridor c's door into its first room is door 2c, into its second 2c + 1.
+     */
+    readonly doors: number
     readonly cellStart: Uint32Array
+}
+
+export interface DungeonMeshOptions {
+    /** One per room: 1 hatches the room's floor as sealed off. E54's flood fill supplies it. */
+    readonly sealed?: Uint8Array
+    /** Also build a slab for every doorway, for whoever wants to close some. */
+    readonly doors?: boolean
 }
 
 /** World position of a tile coordinate. The dungeon is centred on the origin. */
@@ -47,7 +60,7 @@ export function cellBorn(dungeon: Dungeon, cell: number): number {
         : 0.7 + (0.24 * (cell - rooms)) / Math.max(1, dungeon.corridors.length)
 }
 
-export function buildDungeonMesh(dungeon: Dungeon): DungeonMesh {
+export function buildDungeonMesh(dungeon: Dungeon, options: DungeonMeshOptions = {}): DungeonMesh {
     const { width, height, tiles, rooms, corridors } = dungeon
     const positions: number[] = []
     const normals: number[] = []
@@ -86,11 +99,12 @@ export function buildDungeonMesh(dungeon: Dungeon): DungeonMesh {
 
     const H = WALL_HEIGHT_M
     const cells: Rect[] = [...rooms, ...corridors]
-    const cellStart = new Uint32Array(cells.length + 1)
+    const doors = options.doors === true ? corridors.length * 2 : 0
+    const cellStart = new Uint32Array(cells.length + doors + 1)
     cells.forEach((cell, c) => {
         cellStart[c] = indices.length
         const isRoom = c < rooms.length
-        const sealed = isRoom && dungeon.reachable[c] === 0 ? 1 : 0
+        const sealed = isRoom ? (options.sealed?.[c] ?? 0) : 0
         const corridor = corridors[c - rooms.length]
         const length = Math.max(1, cell.x1 - cell.x0 + cell.z1 - cell.z0 - 1)
         // Along a corridor each tile appears a little after the last, so it runs from one room to the other.
@@ -161,7 +175,30 @@ export function buildDungeonMesh(dungeon: Dungeon): DungeonMesh {
             }
         }
     })
-    cellStart[cells.length] = indices.length
+    // Doors: a thin slab across each end of each corridor, standing in the plane of the room's wall.
+    const T = 0.07
+    for (let door = 0; door < doors; door++) {
+        cellStart[cells.length + door] = indices.length
+        const corridor = corridors[door >> 1]
+        if (corridor === undefined) {
+            continue
+        }
+        const atStart = door % 2 === 0
+        if (corridor.alongX) {
+            const x = atStart ? corridor.x0 : corridor.x1
+            const z = corridor.z0
+            quad([x - T, 0, z, x - T, H, z, x - T, H, z + 1, x - T, 0, z + 1], -1, 0, 0, 'clay', 0.45, 0, 0)
+            quad([x + T, 0, z + 1, x + T, H, z + 1, x + T, H, z, x + T, 0, z], 1, 0, 0, 'clay', 0.45, 0, 0)
+            quad([x - T, H, z, x + T, H, z, x + T, H, z + 1, x - T, H, z + 1], 0, 1, 0, 'clay', 0.2, 0, 0)
+        } else {
+            const z = atStart ? corridor.z0 : corridor.z1
+            const x = corridor.x0
+            quad([x + 1, 0, z - T, x + 1, H, z - T, x, H, z - T, x, 0, z - T], 0, 0, -1, 'clay', 0.45, 0, 0)
+            quad([x, 0, z + T, x, H, z + T, x + 1, H, z + T, x + 1, 0, z + T], 0, 0, 1, 'clay', 0.45, 0, 0)
+            quad([x, H, z - T, x, H, z + T, x + 1, H, z + T, x + 1, H, z - T], 0, 1, 0, 'clay', 0.2, 0, 0)
+        }
+    }
+    cellStart[cells.length + doors] = indices.length
 
     return {
         positions: new Float32Array(positions),
@@ -170,6 +207,7 @@ export function buildDungeonMesh(dungeon: Dungeon): DungeonMesh {
         aux: new Float32Array(aux),
         indices: new Uint32Array(indices),
         cells: cells.length,
+        doors,
         cellStart,
     }
 }

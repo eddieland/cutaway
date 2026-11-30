@@ -1,11 +1,13 @@
+import { generateDungeon } from '@cutaway/core'
+import type { Dungeon } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
 import { catalogueEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
 import { buildRoomsScene } from './scene.ts'
-import { deadEnds, generateDungeon } from './technique.ts'
-import type { Dungeon } from './technique.ts'
+import { deadEnds, reachability } from './technique.ts'
+import type { Reachability } from './technique.ts'
 import { drawReachability, drawRoomGraph, drawSplitTree } from './xray.ts'
 
 const WIDTH_TILES = 48
@@ -71,6 +73,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     )
 
     let dungeon: Dungeon | null = null
+    let reach: Reachability | null = null
     let built = ''
     let shape = ''
     /** 0..1: how far the dungeon on show has assembled. */
@@ -102,7 +105,13 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                     loopChance: loopChance.value,
                     connect: connect.value,
                 })
-                scene.show(dungeon, seed.value)
+                reach = reachability(dungeon)
+                // A room the flood never reached is sealed: the scene hatches its floor.
+                scene.show(
+                    dungeon,
+                    reach.reachable.map((flag) => 1 - flag),
+                    seed.value,
+                )
                 // A new seed or depth is a new dungeon and assembles from nothing. The other sliders reshape
                 // the one that is there, so it stays standing while they are dragged.
                 if (layout !== shape && ctx.mode !== 'shot' && built !== '') {
@@ -113,7 +122,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 }
                 built = settings
                 shape = layout
-                reachableHud.set(dungeon.reachableCount, dungeon.rooms.length)
+                reachableHud.set(reach.count, dungeon.rooms.length)
                 corridorsHud.set(dungeon.corridors.length)
                 loopsHud.set(dungeon.corridors.filter((corridor) => !corridor.tree).length)
                 deadEndsHud.set(deadEnds(dungeon))
@@ -129,7 +138,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             gfx.cameras.update()
 
             // ----- X-ray -----
-            if (dungeon === null) {
+            if (dungeon === null || reach === null) {
                 return
             }
             if (progress < 1) {
@@ -137,10 +146,10 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 drawSplitTree(gfx.debug, dungeon, (Math.min(progress, 0.3) / 0.3) * depth.value)
             } else {
                 drawSplitTree(gfx.debugLens, dungeon, depth.value)
-                drawRoomGraph(gfx.debugLens, dungeon)
-                drawReachability(gfx.debugLens, dungeon, true)
+                drawRoomGraph(gfx.debugLens, dungeon, reach.reachable)
+                drawReachability(gfx.debugLens, dungeon, reach.reachable, true)
                 // Sealed rooms are the failure on show: marked in every view, Lens or no Lens.
-                drawReachability(gfx.debug, dungeon, false)
+                drawReachability(gfx.debug, dungeon, reach.reachable, false)
             }
         },
 

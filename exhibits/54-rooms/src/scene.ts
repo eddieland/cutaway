@@ -1,11 +1,7 @@
-import { BufferAttribute, BufferGeometry, Mesh, PlaneGeometry } from 'three'
-
-import { INSTANCE_STRIDE, InstanceSet } from '@cutaway/gfx'
+import { buildDungeonMesh, placeProps } from '@cutaway/core'
+import type { Dungeon } from '@cutaway/core'
+import { DungeonView, INSTANCE_STRIDE, InstanceSet } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
-
-import { TILE_M, buildDungeonMesh, placeProps } from './mesh.ts'
-import { createDungeonMaterial, createSlabMaterial } from './scene.tsl.ts'
-import type { Dungeon } from './technique.ts'
 
 /** Kit pieces that furnish the rooms: name and size. */
 const PROPS: readonly (readonly [name: string, size: number])[] = [
@@ -20,32 +16,18 @@ const MAX_PROPS = 2048
 const PROP_SHARE = 0.14
 
 export interface RoomsScene {
-    /** Replace the dungeon on show. */
-    show: (dungeon: Dungeon, seed: number) => void
+    /** Replace the dungeon on show. `sealed` has a 1 for every room the flood fill did not reach. */
+    show: (dungeon: Dungeon, sealed: Uint8Array, seed: number) => void
     /** 0..1: how far the dungeon has assembled. */
     setProgress: (progress: number) => void
     dispose: () => void
 }
 
-/** The slab, the dungeon's one mesh, and the props in its rooms. */
+/** The dungeon's mesh on its slab, and the props in its rooms. */
 export function buildRoomsScene(gfx: ExhibitGfx, widthTiles: number, heightTiles: number): RoomsScene {
-    const { material, progress } = createDungeonMaterial(gfx.stage, gfx.artKit.texture)
-    let geometry = new BufferGeometry()
-    const mesh = new Mesh(geometry, material)
-    mesh.name = 'e54-dungeon'
-    mesh.frustumCulled = false
-    mesh.matrixAutoUpdate = false
-
-    const slabGeometry = new PlaneGeometry(widthTiles * TILE_M, heightTiles * TILE_M)
-    slabGeometry.rotateX(-Math.PI / 2)
-    const slabMaterial = createSlabMaterial(gfx.stage)
-    const slab = new Mesh(slabGeometry, slabMaterial)
-    slab.name = 'e54-slab'
-    slab.frustumCulled = false
-    slab.position.y = -0.02
-    slab.updateMatrix()
-    slab.matrixAutoUpdate = false
-    slab.renderOrder = -1
+    const view = new DungeonView(gfx.stage, gfx.artKit.texture, widthTiles, heightTiles)
+    view.object.name = 'e54-dungeon'
+    view.slab.name = 'e54-slab'
 
     const models = PROPS.map(([name]) => gfx.artKit.model(name))
     const instances = new InstanceSet({
@@ -59,7 +41,7 @@ export function buildRoomsScene(gfx: ExhibitGfx, widthTiles: number, heightTiles
     const runCount = new Uint32Array(PROPS.length)
     let propsShown = false
 
-    gfx.scene.add(slab, mesh, instances.object)
+    gfx.scene.add(view.slab, view.object, instances.object)
 
     const showProps = (on: boolean): void => {
         propsShown = on
@@ -69,16 +51,8 @@ export function buildRoomsScene(gfx: ExhibitGfx, widthTiles: number, heightTiles
     }
 
     return {
-        show(dungeon, seed) {
-            const built = buildDungeonMesh(dungeon)
-            geometry.dispose()
-            geometry = new BufferGeometry()
-            geometry.setAttribute('position', new BufferAttribute(built.positions, 3))
-            geometry.setAttribute('normal', new BufferAttribute(built.normals, 3))
-            geometry.setAttribute('uv', new BufferAttribute(built.uvs, 2))
-            geometry.setAttribute('aux', new BufferAttribute(built.aux, 2))
-            geometry.setIndex(new BufferAttribute(built.indices, 1))
-            mesh.geometry = geometry
+        show(dungeon, sealed, seed) {
+            view.show(buildDungeonMesh(dungeon, { sealed }))
 
             const props = placeProps(dungeon, seed, PROPS.length, PROP_SHARE)
             const count = Math.min(MAX_PROPS, props.count)
@@ -106,7 +80,7 @@ export function buildRoomsScene(gfx: ExhibitGfx, widthTiles: number, heightTiles
             showProps(propsShown)
         },
         setProgress(value) {
-            progress.value = value
+            view.setProgress(value)
             // Furniture arrives once the rooms have risen.
             const wanted = value >= 0.7
             if (wanted !== propsShown) {
@@ -114,12 +88,9 @@ export function buildRoomsScene(gfx: ExhibitGfx, widthTiles: number, heightTiles
             }
         },
         dispose() {
-            gfx.scene.remove(slab, mesh, instances.object)
+            gfx.scene.remove(view.slab, view.object, instances.object)
             instances.dispose()
-            geometry.dispose()
-            material.dispose()
-            slabGeometry.dispose()
-            slabMaterial.dispose()
+            view.dispose()
         },
     }
 }

@@ -1,8 +1,6 @@
-import { PALETTE } from '@cutaway/core'
+import { PALETTE, WALL_HEIGHT_M, tileToWorldX, tileToWorldZ } from '@cutaway/core'
+import type { Dungeon, Rect } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
-
-import { WALL_HEIGHT_M, tileToWorldX, tileToWorldZ } from './mesh.ts'
-import type { Dungeon, Rect } from './technique.ts'
 
 /** A rectangle of tiles as four lines at height `y`, shrunk by `inset` tiles on every side. */
 function outline(
@@ -45,7 +43,7 @@ export function drawSplitTree(draw: DebugDraw, d: Dungeon, maxDepth: number): vo
  * The room graph, drawn above the walls: a ring on every room, a line along every corridor.
  * Spanning-tree corridors are solid; the extra loops are dashed.
  */
-export function drawRoomGraph(draw: DebugDraw, d: Dungeon): void {
+export function drawRoomGraph(draw: DebugDraw, d: Dungeon, reachable: Uint8Array): void {
     const y = WALL_HEIGHT_M + 0.35
     for (const corridor of d.corridors) {
         const a = d.rooms[corridor.a]
@@ -72,7 +70,7 @@ export function drawRoomGraph(draw: DebugDraw, d: Dungeon): void {
     d.rooms.forEach((room, r) => {
         const x = tileToWorldX(d, (room.x0 + room.x1) / 2)
         const z = tileToWorldZ(d, (room.z0 + room.z1) / 2)
-        const reached = d.reachable[r] === 1
+        const reached = reachable[r] === 1
         draw.circle(
             x,
             y,
@@ -91,9 +89,9 @@ export function drawRoomGraph(draw: DebugDraw, d: Dungeon): void {
 }
 
 /** Green outline on every room the flood fill reached; red, dashed and labelled on every one it did not. */
-export function drawReachability(draw: DebugDraw, d: Dungeon, reachedToo: boolean): void {
+export function drawReachability(draw: DebugDraw, d: Dungeon, reachable: Uint8Array, reachedToo: boolean): void {
     d.rooms.forEach((room, r) => {
-        const reached = d.reachable[r] === 1
+        const reached = reachable[r] === 1
         if (reached && !reachedToo) {
             return
         }
