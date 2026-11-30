@@ -8,8 +8,8 @@ import { createWorldCatalog, isWorldManifest } from './manifest.ts'
 import { isFromWorker, isToWorker, transferList } from './protocol.ts'
 import type { FromWorker, ToWorker } from './protocol.ts'
 import { settle } from './testing.ts'
-import { DecodePool, MainThreadDecoder } from './worker-pool.ts'
-import type { WorkerLike } from './worker-pool.ts'
+import { DecodePool, MainThreadDecoder, WorkerPool } from './worker-pool.ts'
+import type { PoolWorker, WorkerLike } from './worker-pool.ts'
 
 const kitBytes = writeMeshTable([
     {
@@ -278,4 +278,80 @@ test('the catalogue wraps coordinates onto the baked world', () => {
         catalog.totalWireBytes,
         list.reduce((a, b) => a + b, 0),
     )
+})
+
+/** A worker for a job that has nothing to do with chunks: it doubles a number, when told to. */
+class DoublingWorker implements PoolWorker<{ id: number; value: number }> {
+    readonly inbox: { id: number; value: number }[] = []
+    #handler: (data: unknown) => void = () => {}
+
+    post(message: { id: number; value: number }): void {
+        this.inbox.push(message)
+    }
+
+    listen(handler: (data: unknown) => void): void {
+        this.#handler = handler
+    }
+
+    terminate(): void {
+        this.inbox.length = 0
+    }
+
+    finish(): void {
+        const job = this.inbox.shift()
+        if (job !== undefined) {
+            this.#handler({ id: job.id, doubled: job.value * 2 })
+        }
+    }
+
+    /** Say something that is not a reply. */
+    mutter(): void {
+        this.#handler('not a reply')
+    }
+}
+
+test('the pool does not care what a job is: a second protocol queues, runs and cancels the same way', async () => {
+    const worker = new DoublingWorker()
+    const outcomes: string[] = []
+    const pool = new WorkerPool<number, { id: number; value: number }, number>([worker], {
+        request: (id, value) => ({ message: { id, value }, transfer: [] }),
+        reply(data) {
+            const ok = typeof data === 'object' && data !== null && 'id' in data && 'doubled' in data
+            return ok && typeof data.id === 'number' && typeof data.doubled === 'number'
+                ? { id: data.id, result: data.doubled }
+                : null
+        },
+        settled: (outcome) => {
+            outcomes.push(outcome)
+        },
+    })
+    const results: number[] = []
+    const cancelled = new AbortController()
+    const run = async (value: number, signal: AbortSignal): Promise<void> => {
+        try {
+            results.push(await pool.run(value, signal))
+        } catch {
+            results.push(-1)
+        }
+    }
+    void run(4, new AbortController().signal)
+    void run(5, cancelled.signal)
+    void run(6, new AbortController().signal)
+    assert.equal(pool.busy, 1)
+    assert.equal(pool.waiting, 2)
+    cancelled.abort()
+    // Something that is not a reply is ignored, and the job stays running.
+    worker.mutter()
+    await settle()
+    assert.deepEqual(results, [])
+    assert.equal(pool.busy, 1)
+    worker.finish()
+    await settle()
+    // The first job is done, the cancelled one was never sent, and the third is now with the worker.
+    assert.deepEqual(results, [8, -1])
+    assert.equal(worker.inbox.length, 1)
+    worker.finish()
+    await settle()
+    assert.deepEqual(results, [8, -1, 12])
+    assert.deepEqual(outcomes, ['done', 'discarded', 'done'])
 })

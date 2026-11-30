@@ -103,4 +103,115 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [8, 32] },
     },
     { exhibit: '13-hitch-hunter', shot: 'compile', expect: { headline: [1, 8] } },
+    {
+        exhibit: '50-seed',
+        shot: 'hook',
+        thumb: true,
+        // A disc of 25,445 cells at density 0.8. The walk out and back remade the cells at its rim, and all match.
+        expect: {
+            headline: [19_800, 20_900],
+            stored: [0, 0],
+            cells: [25_445, 25_445],
+            seenAgain: [9000, 10_500],
+            matches: [100, 100],
+            drawCalls: [11, 12],
+        },
+        phone: { headline: [19_800, 20_900], matches: [100, 100], seenAgain: [9000, 10_500] },
+    },
+    { exhibit: '50-seed', shot: 'lens', expect: { matches: [100, 100], headline: [19_800, 20_900] } },
+    {
+        exhibit: '50-seed',
+        shot: 'broken',
+        // Break it: the cells that came back were filled from wherever the stream had got to.
+        expect: { matches: [0, 2], seenAgain: [9000, 10_500], headline: [19_800, 20_900] },
+    },
+    // Density is a threshold on the same numbers: fewer objects, the same cells, still all matching.
+    { exhibit: '50-seed', shot: 'sparse', expect: { headline: [7200, 8100], matches: [100, 100] } },
+    {
+        exhibit: '51-octaves',
+        shot: 'hook',
+        thumb: true,
+        // 129 x 129 grid points, six octaves each. Natural terrain: slopes around a third, a town on the flat parts.
+        expect: { headline: [99_846, 99_846], octaves: [6, 6], slope: [28, 42], placed: [250, 420], drawCalls: [8, 8] },
+        phone: { headline: [99_846, 99_846], slope: [28, 42] },
+    },
+    // The reveal: one more draw per octave, each a sheet of the stack.
+    { exhibit: '51-octaves', shot: 'exploded', expect: { octaves: [6, 6], drawCalls: [14, 15] } },
+    {
+        exhibit: '51-octaves',
+        shot: 'blobs',
+        // Break it: one octave. A sixth of the samples and about half the steepness.
+        expect: { headline: [16_641, 16_641], octaves: [1, 1], slope: [12, 22] },
+    },
+    {
+        exhibit: '51-octaves',
+        shot: 'static',
+        // Break it again: no smoothing. Steeper by an order of magnitude, and nowhere level enough to build.
+        expect: { octaves: [6, 6], slope: [400, 700], placed: [0, 30] },
+    },
+    { exhibit: '51-octaves', shot: 'lens', expect: { octaves: [3, 3], headline: [49_923, 49_923] } },
+    {
+        exhibit: '54-rooms',
+        shot: 'hook',
+        thumb: true,
+        // Depth 4: sixteen leaves, sixteen rooms, all reached. Fifteen corridors are the tree; the rest are loops.
+        expect: { headline: [16, 16], headlineOf: [16, 16], corridors: [15, 22], drawCalls: [7, 9] },
+        phone: { headline: [16, 16], headlineOf: [16, 16] },
+    },
+    { exhibit: '54-rooms', shot: 'plan', expect: { headline: [16, 16], drawCalls: [8, 10] } },
+    {
+        exhibit: '54-rooms',
+        shot: 'broken',
+        // Break it: no connection pass. Only the chance loops are carved, and most rooms are sealed.
+        expect: { headline: [1, 8], headlineOf: [16, 16], corridors: [0, 7] },
+    },
+    // Play: every possible loop. More corridors than the tree needs, and no more dead ends than before.
+    { exhibit: '54-rooms', shot: 'loops', expect: { headline: [16, 16], loops: [4, 12], deadEnds: [0, 1] } },
+    { exhibit: '54-rooms', shot: 'deep', expect: { headline: [20, 32], headlineOf: [20, 32] } },
+    {
+        exhibit: '55-doorways',
+        shot: 'hook',
+        // Five rooms down a chain of eight doorways, of the twenty-nine the frustum alone would keep.
+        expect: { headline: [5, 5], headlineOf: [64, 64], wedge: [26, 32], chain: [8, 8], drawCalls: [4, 8] },
+        // A portrait screen is a narrower window to begin with: the same five rooms, fewer in the wedge.
+        phone: { headline: [5, 5], headlineOf: [64, 64], wedge: [10, 16] },
+    },
+    { exhibit: '55-doorways', shot: 'frozen', thumb: true, expect: { headline: [5, 5], chain: [8, 8] } },
+    {
+        exhibit: '55-doorways',
+        shot: 'broken',
+        // Break it: frustum culling only. Every room in the wedge is drawn, through the walls.
+        expect: { headline: [26, 32], doorways: [0, 0], dungeonTriangles: [2500, 9300] },
+    },
+    { exhibit: '55-doorways', shot: 'brokenFrozen', expect: { headline: [26, 32] } },
+    {
+        exhibit: '55-doorways',
+        shot: 'door',
+        // Play: one door closed part-way down the chain. The rooms past it go.
+        expect: { headline: [2, 2], closed: [1, 1], chain: [2, 2] },
+    },
+    { exhibit: '55-doorways', shot: 'lens', expect: { headline: [5, 5] } },
+    { exhibit: '55-doorways', shot: 'walk', expect: { headline: [1, 6], dungeonTriangles: [50, 1500] } },
+    {
+        exhibit: '52-blocks',
+        shot: 'hook',
+        thumb: true,
+        // 128 chunks back from the workers: the surface is under 1% of the faces that cubes would need.
+        expect: {
+            chunks: [128, 128],
+            headline: [85_000, 100_000],
+            headlineOf: [12_000_000, 13_000_000],
+            blocks: [2_000_000, 2_200_000],
+            drawCalls: [100, 125],
+            triangles: [170_000, 200_000],
+        },
+        phone: { chunks: [128, 128], headline: [85_000, 100_000] },
+    },
+    { exhibit: '52-blocks', shot: 'cut', expect: { chunks: [128, 128], headline: [85_000, 100_000] } },
+    {
+        exhibit: '52-blocks',
+        shot: 'broken',
+        // Break it: eight chunks of 128 built as whole cubes, and the face count goes up tenfold.
+        expect: { chunks: [128, 128], headline: [800_000, 1_100_000], triangles: [1_600_000, 2_200_000] },
+    },
 ]

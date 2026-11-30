@@ -582,3 +582,84 @@ E13 infers it as the render call's excess on a frame that draws a material for t
 
 **Reopen when.** A phone shows one slice over budget (make parts smaller, or move to pooled buffers), or the draw-call
 count in the observer view hurts.
+
+---
+
+## D25. Geometry we generate is coloured from the kit's palette, not built from kit pieces
+
+**Decision.** Noise terrain (E51), voxel blocks (E52) and dungeon walls and floors (E54, E55) are meshes we build, with
+their UVs pointed at swatches of the kit's one palette texture. `KIT_SWATCH` in `core` names the swatches. Kit pieces
+furnish them: a town on the terrain, boxes and benches in the rooms.
+
+**Why.** The catalogue says of E54 "walls and floors are kit pieces". The kit is a city kit (D15): it has no wall, floor
+or terrain piece. D17 already allows voxel terrain "coloured from the kit's palette"; this applies the same rule to
+everything else the Worlds wing has to generate, so it sits beside the kit's own models under the same light.
+
+**Alternatives.**
+
+- _A second CC0 kit with dungeon pieces._ It would look better indoors. It is a second art style, more bytes before
+  first frame, and a bake step for it; and a portal-culled dungeon wants its geometry grouped by room, which a kit of
+  tiles does not give for free.
+- _Scaled kit boxes as walls._ Instances take one uniform scale, so a wall would be thousands of small boxes.
+
+**Cost.** Dungeons look plain. Colours are picked by eye from a picture of the texture; if the kit's texture is
+replaced, the table has to be redone.
+
+**Reopen when.** A dungeon exhibit needs to look like a place, not a diagram.
+
+---
+
+## D26. A dungeon is one mesh drawn by index list, and its corridors are straight by construction
+
+**Decision.** Two choices that E55 forced on E54.
+
+1. The dungeon is a single mesh. Its triangles are grouped by cell (room or corridor), and culling copies the visible
+   cells' runs of indices into a dynamic index buffer when the visible set changes (`DungeonView` in `gfx`).
+2. The generator fixes where each corridor crosses its cut before it places any room, and makes the two rooms cover that
+   row or column. Corridors are therefore straight, one tile wide, and touch nothing but their two rooms.
+
+**Why.** (1) is D12's idea again: culling is writing a shorter list. A mesh per cell would be up to 160 draw calls with
+portals off, over the budget of 150, and twice that in the observer's two views. (2) is what makes portal culling
+correct without special cases: every opening between two cells is one doorway rectangle, so a line of sight can only
+pass from cell to cell through a portal. An L-shaped corridor that crossed another would be an opening no portal
+describes.
+
+**Alternatives.**
+
+- _A mesh per room._ Simpler, and the draw-call counter would then show the technique. It is what most engines do.
+- _L-shaped corridors, with junctions as cells._ More varied dungeons; a harder generator and a harder proof.
+
+**Cost.** With portals off the draw-call counter does not move; the exhibit shows "dungeon triangles" instead. Rooms are
+sometimes stretched to reach a doorway. Dungeons are tidier than a designer would want.
+
+**Not verified.** The index buffer is rewritten through update ranges on a dynamic attribute. That has run on WebGL 2 on
+a software renderer only.
+
+**Reopen when.** A phone shows the index upload to cost more than the draws it saves, or a dungeon needs bends.
+
+---
+
+## D27. Voxel chunks are meshed in the worker pool, with no main-thread path (spike SW1 reworded)
+
+**Question.** The roadmap had spike SW1 ask how long one 32-cubed chunk takes to mesh on the main thread of a phone, "to
+decide whether E52 can ship before the worker pool exists". The pool was built in Phase 3, before E52.
+
+**Decision.** E52 meshes every chunk in workers and has no code that meshes on the main thread. `stream`'s decode pool
+became a general `WorkerPool` (a queue, one job per worker, cancellation, transferable results); decoding is one job
+type on it and E52's meshing is another, with its own worker file inside the exhibit. SW1 now asks whether a main-thread
+fallback is ever needed, and its phone measurement is still open.
+
+**Why.** A chunk takes 2 to 6 ms to fill and mesh on the agent's machine, and phones are several times slower: on the
+main thread that is a missed frame per chunk, 128 times over at load and once per edit. A worker makes the question of
+how long it takes one of latency, not of hitches. And a chunk needs nothing from its neighbours (its border is computed
+from the terrain function), so the job is a few numbers in and four buffers out.
+
+**Alternatives.**
+
+- _Mesh on the main thread, sliced across frames._ No workers to start; the slicing is its own scheduler.
+- _A separate pool class for meshing._ Less change to `stream`, and two copies of the queue and cancellation logic.
+
+**Cost.** An edit shows a frame or two late, when the worker replies. A browser where module workers do not start shows
+nothing. The mesher runs from an exhibit's own worker file, so E15 will have to move it to a package to reuse it.
+
+**Reopen when.** SW1's phone numbers come back, or E53 and E15 need the mesher outside this exhibit.

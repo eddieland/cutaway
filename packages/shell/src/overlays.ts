@@ -1,10 +1,14 @@
 import type { ScreenLabel, ViewRect } from '@cutaway/core'
 
 import { el, setText } from './dom.ts'
+import { LabelLayout, labelWidthPx } from './label-layout.ts'
 
 export interface Overlays {
-    /** Draw the first `count` labels of `labels`; hide the rest. */
-    labels: (labels: readonly ScreenLabel[], count: number) => void
+    /**
+     * Draw the first `count` labels of `labels`, earliest first, moving any that would overlap
+     * another or leave a screen `widthCss` wide, and leaving out those with nowhere to go.
+     */
+    labels: (labels: readonly ScreenLabel[], count: number, widthCss: number) => void
     /** The Lens outline. `mode` is "off", "circle", "wipe" or "full". */
     lens: (mode: string, xCss: number, yCss: number, radiusCss: number) => void
     /** The frame around the second view, or null to hide it. */
@@ -25,14 +29,22 @@ export function createOverlays(root: HTMLElement): Overlays {
     layer.append(frame, ring, wipe)
     root.append(layer)
     const pool: HTMLElement[] = []
+    const layout = new LabelLayout()
     let shown = 0
 
     return {
-        labels(labels, count) {
+        labels(labels, count, widthCss) {
             let used = 0
+            layout.begin(widthCss)
             for (let i = 0; i < count; i++) {
                 const label = labels[i]
                 if (label === undefined || !label.visible) {
+                    continue
+                }
+                const placed = layout.add(label.xPx, label.yPx, labelWidthPx(label.text))
+                const left = layout.position[placed * 2] ?? Number.NaN
+                const top = layout.position[placed * 2 + 1] ?? Number.NaN
+                if (Number.isNaN(left)) {
                     continue
                 }
                 let node = pool[used]
@@ -42,7 +54,7 @@ export function createOverlays(root: HTMLElement): Overlays {
                     layer.append(node)
                 }
                 setText(node, label.text)
-                node.style.transform = `translate(${label.xPx.toFixed(1)}px, ${label.yPx.toFixed(1)}px)`
+                node.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
                 node.style.color = label.color
                 node.hidden = false
                 used += 1

@@ -36,7 +36,8 @@ export interface InstanceSetOptions {
     readonly runs: readonly InstanceRun[]
     /**
      * Per instance, `INSTANCE_STRIDE` floats: x, y, z, scale, yaw, sway, run index, unused.
-     * Uploaded once; instances are static.
+     * Its length sets how many instances there can be. A static world never touches it again;
+     * a generated one rewrites `InstanceSet.data` and calls `commitData`.
      */
     readonly data: Float32Array
     /** Build the Lens wire overlay. Costs a second draw per model while the Lens is on. */
@@ -84,6 +85,11 @@ export class InstanceSet {
     readonly runs: readonly InstanceRun[]
     /** One entry per draw slot: instance id, optionally OR-ed with flags shifted left 24. */
     readonly slots: Uint32Array
+    /**
+     * The instance data as the GPU holds it, `INSTANCE_STRIDE` floats per instance. Worlds
+     * whose objects come and go write here and call `commitData`.
+     */
+    readonly data: Float32Array
 
     readonly #textures: InstanceTextures
     readonly #meshes: Mesh[] = []
@@ -105,6 +111,7 @@ export class InstanceSet {
         const dataHeight = Math.ceil((this.count * 2) / dataWidth)
         const texels = new Float32Array(dataWidth * dataHeight * 4)
         texels.set(data)
+        this.data = texels
         const dataTexture = new DataTexture(texels, dataWidth, dataHeight, RGBAFormat, FloatType)
 
         const slotsWidth = textureWidth(this.count)
@@ -231,6 +238,11 @@ export class InstanceSet {
     /** Upload the slot list. Call once per frame after writing `slots`. */
     commit(): void {
         this.#textures.slots.needsUpdate = true
+    }
+
+    /** Upload the instance data again. Call after writing `data`; it is the whole texture, so not every frame. */
+    commitData(): void {
+        this.#textures.data.needsUpdate = true
     }
 
     /** Show or hide the Lens wire overlay. */

@@ -1,5 +1,33 @@
 export { FixedClock } from './clock.ts'
 export { createRng, hashString, type Rng } from './rng.ts'
+export { hashCell, hashToFloat, nextHash, scramble } from './hash.ts'
+export { fractalNoise2, valueNoise2 } from './noise.ts'
+export {
+    CORRIDOR_FLOOR,
+    MIN_LEAF,
+    ROOM_FLOOR,
+    SOLID,
+    generateDungeon,
+    split,
+    type Corridor,
+    type Dungeon,
+    type DungeonSettings,
+    type Rect,
+    type Room,
+    type SplitNode,
+} from './dungeon.ts'
+export {
+    TILE_M,
+    WALL_HEIGHT_M,
+    buildDungeonMesh,
+    cellBorn,
+    placeProps,
+    tileToWorldX,
+    tileToWorldZ,
+    type DungeonMesh,
+    type DungeonMeshOptions,
+    type DungeonProps,
+} from './dungeon-mesh.ts'
 export { RingBuffer } from './ring.ts'
 export { FrameMeter } from './meter.ts'
 export { Signal } from './signal.ts'
@@ -15,7 +43,15 @@ export {
     type VectorDef,
 } from './url-state.ts'
 export { Lesson, lessonProblems, MAX_CAPTIONS, MAX_CAPTION_WORDS, type LessonStep } from './lesson.ts'
-export { PALETTE, cssHex, type PaletteKey, type Swatch } from './palette.ts'
+export {
+    KIT_SWATCH,
+    PALETTE,
+    cssHex,
+    writeKitSwatchUv,
+    type KitSwatch,
+    type PaletteKey,
+    type Swatch,
+} from './palette.ts'
 export {
     createIntents,
     endIntentFrame,
@@ -26,6 +62,20 @@ export {
     type ViewRect,
 } from './intents.ts'
 export { lookAt, mat4, multiply, perspective, type Mat4 } from './mat4.ts'
+export {
+    PLANE_BOTTOM,
+    PLANE_COUNT,
+    PLANE_FAR,
+    PLANE_LEFT,
+    PLANE_NEAR,
+    PLANE_RIGHT,
+    PLANE_STRIDE,
+    PLANE_TOP,
+    boxInFrustum,
+    extractPlanes,
+    normalizePlanes,
+    sphereInFrustum,
+} from './frustum.ts'
 export {
     TOWN_KINDS,
     computeTownBounds,

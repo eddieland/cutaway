@@ -122,8 +122,11 @@ Wiring (`kit`, `tools/capture`)
 - [x] **Spike S2, headless GPU.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI? Decide what
       CI captures and what stays local. _Answer: an adapter, yes; a canvas that presents, no. See D13._
 - [x] **E00 Hello, X-ray**, built with everything above.
-- [ ] E00 in portrait: Lens labels overlap each other and one runs off the right edge. _Seen in the phone capture
-      (`.lab/captures/00-hello-xray-hook-phone.png`) on 2026-11-30; not yet checked on a real phone._
+- [x] E00 in portrait: Lens labels overlap each other and one runs off the right edge. _Fixed in the shell for every
+      exhibit: labels are placed first come, first served, flip to the left of their anchor at the right edge, move up
+      or down a row to clear each other, and are left out when there is nowhere to go
+      (`packages/shell/src/label-layout.ts`). Seen in the phone capture; not yet checked on a real phone. A moved label
+      has no line back to its anchor._
 
 **Done when.** E00 passes the exhibit checklist on both phones, and one command captures it.
 
@@ -139,8 +142,8 @@ first set worth showing people.
 - [x] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list. _Data textures, not
       vertex buffers; see D12._
 - [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume
-      hierarchy. All unit-tested. _Planes and the sphere and box tests exist, tested, in E02's `technique.ts`. They move
-      to `core` with the grid and hierarchy when E03 needs them._
+      hierarchy. All unit-tested. _Planes and the sphere and box tests are in `core/frustum.ts`, tested, since E55
+      needed them; E02 imports them. The grid and the hierarchy wait for E03._
 - [ ] **E01 The Draw Call Tax.**
 - [x] **E02 The Frozen Frustum.** _Built; the device pass and the human's Prediction and Explanation are open._
 - [ ] **E03 Divide the World.**
@@ -160,7 +163,8 @@ first set worth showing people.
 - [x] Simulated transport with seeded latency, bandwidth and failure; real `fetch` transport. _See D21 for the model and
       what it leaves out._
 - [x] Worker pool with a typed message protocol and transferable results. _Tested in Node against fake workers. Real
-      workers have only run in headless Chromium._
+      workers have only run in headless Chromium. Since E52 the pool is general (`WorkerPool`) and decoding is one kind
+      of job on it._
 - [x] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest. _A 32 x 32 chunk world that
       wraps (D22): 443 kB of chunk recipes and a 19 kB manifest._
 - [x] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure
@@ -264,13 +268,24 @@ this is in scope.
 This is a track, not a phase: it runs beside the numbered phases, and each step lists what it waits for. Steps are in
 build order.
 
-- [ ] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`.
-- [ ] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them.
-- [ ] **E54 Rooms.** Waits for nothing but E50's hash.
-- [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
-- [ ] **Spike SW1, voxel mesh on a phone.** Mesh one 32-cubed chunk on the main thread on each phone and record the
-      time. It decides whether E52 can ship before the worker pool exists.
-- [ ] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool.
+- [x] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`. _Built; the device pass and the human's
+      Prediction and Explanation are open._
+- [x] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them. _Built; `core`
+      has `hash.ts` and `noise.ts`. The device pass and the human's Prediction and Explanation are open._
+- [x] **E54 Rooms.** Waits for nothing but E50's hash. _Built; the device pass and the human's Prediction and
+      Explanation are open. Its reveal is the Lens, not the observer: see its notes._
+- [x] **E55 Doorways.** After E54. Reuses E02's plane tests. _Built; the device pass and the human's Prediction and
+      Explanation are open. The plane tests, the dungeon generator and its mesh are in `core` now._
+- [ ] **Spike SW1, is a main-thread fallback ever needed?** _Reworded when E52 was built. The spike first asked how long
+      one 32-cubed chunk takes to mesh on the main thread, to decide whether E52 could ship before the worker pool
+      existed. The pool exists and E52 meshes in it, with no main-thread path (D27). What is left for a phone: open E52
+      on each reference phone and record "last chunk, in a worker" from the HUD, how long the landscape takes to appear,
+      and whether a dig lands within a frame or two. If a phone has too few cores for the pool to keep up, or workers
+      fail to start, that is the case for a fallback. In a worker in headless Chromium on the agent's machine a chunk
+      takes 1.8 to 5.3 ms._
+- [x] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool. _Built on the worker pool; the device pass,
+      SW1's phone numbers and the human's Prediction and Explanation are open. Digging and placing were not driven in a
+      browser: the capture harness cannot tap._
 - [ ] **E53 Bigger Quads.** After E52.
 - [ ] **E15 Infinite.** After E53 and all of Phase 3.
 - [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.

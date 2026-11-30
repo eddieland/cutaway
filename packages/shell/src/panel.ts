@@ -110,14 +110,18 @@ export function createPanel(root: HTMLElement, store: ParamStore): Panel {
 
     return {
         slider(options) {
-            store.register({
-                kind: 'number',
-                id: options.id,
-                value: options.value,
-                min: options.min,
-                max: options.max,
-                step: options.step,
-            })
+            // A slider may take over a parameter that already exists, which is how an exhibit puts the seed
+            // in its panel. The parameter keeps its own range; the slider shows the part it covers.
+            if (!store.has(options.id)) {
+                store.register({
+                    kind: 'number',
+                    id: options.id,
+                    value: options.value,
+                    min: options.min,
+                    max: options.max,
+                    step: options.step,
+                })
+            }
             const { row: node, value } = row(options.label)
             const input = el('input', 'cw-range')
             input.type = 'range'
@@ -129,7 +133,7 @@ export function createPanel(root: HTMLElement, store: ParamStore): Panel {
                 const v = store.number(options.id)
                 input.value = String(v)
                 value.textContent = options.format?.(v) ?? `${v}${options.unit ?? ''}`
-                const t = (v - options.min) / (options.max - options.min)
+                const t = Math.min(1, Math.max(0, (v - options.min) / (options.max - options.min)))
                 input.style.setProperty('--fill', `${(t * 100).toFixed(1)}%`)
             }
             input.addEventListener('input', () => store.set(options.id, Number(input.value)))

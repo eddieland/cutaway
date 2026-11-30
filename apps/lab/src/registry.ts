@@ -9,6 +9,11 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '02-frozen-frustum': async () => (await import('@cutaway/exhibit-02-frozen-frustum')).exhibit,
     '12-the-conveyor': async () => (await import('@cutaway/exhibit-12-the-conveyor')).exhibit,
     '13-hitch-hunter': async () => (await import('@cutaway/exhibit-13-hitch-hunter')).exhibit,
+    '50-seed': async () => (await import('@cutaway/exhibit-50-seed')).exhibit,
+    '51-octaves': async () => (await import('@cutaway/exhibit-51-octaves')).exhibit,
+    '52-blocks': async () => (await import('@cutaway/exhibit-52-blocks')).exhibit,
+    '54-rooms': async () => (await import('@cutaway/exhibit-54-rooms')).exhibit,
+    '55-doorways': async () => (await import('@cutaway/exhibit-55-doorways')).exhibit,
 }
 
 /** The exhibit the gallery's hero runs. */

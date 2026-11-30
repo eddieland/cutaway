@@ -16,16 +16,7 @@
  * marked with `!`. It means "this index exists" and costs nothing at run time.
  */
 
-/** A plane is four numbers (a, b, c, d). A point p is in front of it when a·x + b·y + c·z + d > 0. */
-export const PLANE_STRIDE = 4
-export const PLANE_COUNT = 6
-/** Where each plane starts in the array of 24 numbers. */
-const LEFT = 0
-const RIGHT = 4
-const BOTTOM = 8
-const TOP = 12
-const NEAR = 16
-const FAR = 20
+import { boxInFrustum, sphereInFrustum } from '@cutaway/core'
 
 /** Bit set on a slot whose object passed the sphere test but whose box is out of view. */
 export const FLAG_FALSE_POSITIVE = 1 << 24
@@ -33,94 +24,20 @@ export const FLAG_FALSE_POSITIVE = 1 << 24
 export const SLOT_INDEX_MASK = 0xffffff
 
 /**
- * Step 1. Get the six planes straight out of the view-projection matrix.
+ * Steps 1 and 2 began in this file and moved to `packages/core/src/frustum.ts` when E55
+ * Doorways needed them too. Read them there before the loop below:
  *
- * The matrix `m` takes a world position to clip space: (x, y, z, w). The GPU keeps a point
- * when -w <= x <= w, -w <= y <= w, and z is in the depth range. Each of those inequalities
- * is linear in the world position, so each one *is* a plane, and its coefficients are just
- * sums and differences of the matrix's rows. (This is the Gribb-Hartmann method.)
+ *   extractPlanes(m, clipZeroToOne, out)      Step 1. The six planes, straight out of the
+ *                                             view-projection matrix: each clip-space rule
+ *                                             (-w <= x <= w, ...) is a plane.
+ *   sphereInFrustum(planes, x, y, z, radius)  Step 2a. One dot product per plane; rejected when
+ *                                             the centre is more than a radius behind any.
+ *   boxInFrustum(planes, x, y, z, hx, hy, hz) Step 2b. The same, with the box's reach toward
+ *                                             each plane in place of the radius.
  *
- * `m` is column-major, as three stores it: row r, column c is m[c * 4 + r].
- *
- * Depth is the one place the graphics API leaks in. WebGPU keeps 0 <= z <= w; WebGL keeps
- * -w <= z <= w. Only the near plane differs.
- *
- * Each plane is scaled so (a, b, c) has length 1. Then a·x + b·y + c·z + d is a distance in
- * world units, which is what lets us compare it against a sphere's radius.
+ * Both tests are conservative: they never reject something visible, and sometimes keep
+ * something that is not.
  */
-export function extractPlanes(m: ArrayLike<number>, clipZeroToOne: boolean, out: Float32Array): Float32Array {
-    for (let axis = 0; axis < 4; axis++) {
-        const x = m[axis * 4]! // row 0
-        const y = m[axis * 4 + 1]! // row 1
-        const z = m[axis * 4 + 2]! // row 2
-        const w = m[axis * 4 + 3]! // row 3
-        out[LEFT + axis] = w + x // left:   x >= -w
-        out[RIGHT + axis] = w - x // right:  x <=  w
-        out[BOTTOM + axis] = w + y // bottom: y >= -w
-        out[TOP + axis] = w - y // top:    y <=  w
-        out[NEAR + axis] = clipZeroToOne ? z : w + z // near
-        out[FAR + axis] = w - z // far:    z <=  w
-    }
-    for (let p = 0; p < PLANE_COUNT * PLANE_STRIDE; p += PLANE_STRIDE) {
-        const length = Math.hypot(out[p]!, out[p + 1]!, out[p + 2]!)
-        out[p] = out[p]! / length
-        out[p + 1] = out[p + 1]! / length
-        out[p + 2] = out[p + 2]! / length
-        out[p + 3] = out[p + 3]! / length
-    }
-    return out
-}
-
-/**
- * Step 2a. Sphere against the frustum.
- *
- * The signed distance from the centre to a plane is one dot product. If the centre is more
- * than one radius behind any plane, the whole sphere is behind it: rejected.
- *
- * This test is *conservative*: it never rejects something visible, but it sometimes keeps
- * something that is not. A sphere near a corner of the frustum can be in front of all six
- * planes and still outside. That is the right way round: a false "visible" costs a little
- * GPU time, a false "hidden" would be a hole in the picture.
- */
-export function sphereInFrustum(planes: Float32Array, x: number, y: number, z: number, radius: number): boolean {
-    for (let p = 0; p < PLANE_COUNT * PLANE_STRIDE; p += PLANE_STRIDE) {
-        const distance = planes[p]! * x + planes[p + 1]! * y + planes[p + 2]! * z + planes[p + 3]!
-        if (distance < -radius) {
-            return false
-        }
-    }
-    return true
-}
-
-/**
- * Step 2b. Axis-aligned box against the frustum.
- *
- * Same idea, but the "radius" depends on the plane: it is how far the box reaches toward
- * that plane, which is its half size projected onto the plane's normal. A box hugs a
- * building far more tightly than a sphere does, so it keeps fewer objects that are not
- * really in view. It costs three extra multiplies and three absolute values per plane.
- */
-export function boxInFrustum(
-    planes: Float32Array,
-    x: number,
-    y: number,
-    z: number,
-    halfX: number,
-    halfY: number,
-    halfZ: number,
-): boolean {
-    for (let p = 0; p < PLANE_COUNT * PLANE_STRIDE; p += PLANE_STRIDE) {
-        const a = planes[p]!
-        const b = planes[p + 1]!
-        const c = planes[p + 2]!
-        const distance = a * x + b * y + c * z + planes[p + 3]!
-        const reach = Math.abs(a) * halfX + Math.abs(b) * halfY + Math.abs(c) * halfZ
-        if (distance < -reach) {
-            return false
-        }
-    }
-    return true
-}
 
 /** The objects' stand-in shapes, laid out flat so the loop below reads memory in order. */
 export interface CullBounds {

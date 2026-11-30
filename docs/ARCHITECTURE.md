@@ -44,7 +44,8 @@ cutaway/
 │  ├─ 00-hello-xray/
 │  ├─ 02-frozen-frustum/   one folder per exhibit
 │  ├─ 12-the-conveyor/
-│  └─ 13-hitch-hunter/
+│  ├─ 13-hitch-hunter/
+│  └─ 50-seed/ ... 55-doorways/   the Worlds wing
 ├─ tools/
 │  ├─ capture/             Playwright harness: shots, counters, leak check
 │  ├─ bake/                asset pipeline CLI: the kit's mesh table, the chunked world
@@ -58,16 +59,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                |
-| ------------ | ---------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the baked binary formats, the palette |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                                                                                                                   |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers                                                                                                    |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                 |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, and the streamed world's wiring (`createWorldStream`, `Traveller`)                                 |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                   |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, position hash and value noise, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, the baked binary formats, the palette and the kit's swatch table |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                                                                                                              |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                                                                                                                                                                                                                 |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, the dungeon view, culling passes, LOD selection, debug draw, the Lens, timers                                                                                                                                                                                |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                                                                                                               |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, and the streamed world's wiring (`createWorldStream`, `Traveller`)                                                                                                                               |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                              |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                                                                                                                 |
 
 Why these lines:
 
@@ -267,8 +268,9 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
   use the same simulated transport.
 - **Payload.** A chunk file is a recipe: which kit models stand where, 8 bytes each (D20). The manifest lists every
   chunk's size on the wire and once decoded, so the streamer plans memory before anything arrives.
-- **Decode.** Off the main thread, in a small pool of workers with a typed message protocol. A worker expands the recipe
-  against the kit's mesh table and bakes ambient occlusion (D23). Results return as transferable buffers.
+- **Decode.** Off the main thread, in a small pool of workers with a typed message protocol. The pool itself
+  (`WorkerPool`) does not know what a job is; E52 uses the same one to mesh voxel chunks (D27). A worker expands the
+  recipe against the kit's mesh table and bakes ambient occlusion (D23). Results return as transferable buffers.
   `SharedArrayBuffer` is not used (see D11).
 - **Upload.** A decoded chunk is one or more parts. Each is uploaded by a forced, timed draw (D24), nearest chunk first,
   until the frame's millisecond budget is spent. At least one part always goes through.
