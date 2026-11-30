@@ -99,6 +99,14 @@ function showCapabilityCard(title: string, needs: "basic" | "full"): void {
   });
 }
 
+async function reloadOnDeviceLoss(lost: Promise<string>): Promise<void> {
+  const reason = await lost;
+  console.warn("[lab] WebGPU device lost, reloading on WebGL 2:", reason);
+  const next = new URLSearchParams(location.search);
+  next.set("gl", "1");
+  location.replace(`${location.pathname}?${next.toString()}`);
+}
+
 /** Show whatever the URL says: an exhibit, or the gallery with its live hero. */
 async function route(): Promise<void> {
   const token = ++routeToken;
@@ -166,6 +174,9 @@ async function boot(): Promise<void> {
         forceWebGL: query.get("gl") === "1" || tierOverride === "basic",
       });
       tier = gfx.tier;
+      // A lost WebGPU device leaves a blank canvas and no error. Start again on WebGL 2,
+      // once: with ?gl=1 already set there is no device to lose.
+      void reloadOnDeviceLoss(gfx.lost);
       artKit = await loadArtKit(`${import.meta.env.BASE_URL}baked/`, lifetime.signal);
       warmArtKit(gfx.renderer, artKit);
     } catch (error) {

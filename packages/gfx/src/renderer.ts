@@ -21,6 +21,11 @@ export interface Gfx {
   readonly clipZeroToOne: boolean;
   /** True when the device can time its own passes (timestamp queries). */
   readonly gpuTiming: boolean;
+  /**
+   * Resolves with a reason if the WebGPU device is lost. Never resolves on WebGL 2.
+   * The app reloads on the WebGL 2 backend when it does.
+   */
+  readonly lost: Promise<string>;
   /** Latest GPU time for a whole frame in ms, or -1 when unknown. */
   gpuMs: number;
   /** Match the drawing buffer to the canvas's CSS size at the given pixel ratio. */
@@ -28,6 +33,10 @@ export interface Gfx {
   /** Ask the device for the last frame's GPU time. Cheap; safe to call every frame. */
   pollGpuTime(): void;
   dispose(): void;
+}
+
+function hasLostPromise(value: unknown): value is { lost: Promise<{ message: string }> } {
+  return typeof value === "object" && value !== null && "lost" in value;
 }
 
 function isWebGPUBackend(backend: object): backend is { compatibilityMode: boolean | null } {
@@ -56,6 +65,11 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
   // We render several views per frame and want one set of counters for all of them.
   renderer.info.autoReset = false;
 
+  const device: unknown = "device" in renderer.backend ? renderer.backend.device : null;
+  const lost = hasLostPromise(device)
+    ? device.lost.then((info) => info.message)
+    : new Promise<string>(() => {});
+
   let pending = false;
   const readGpuTime = async (): Promise<void> => {
     try {
@@ -73,6 +87,7 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
     backend: webgpu ? "webgpu" : "webgl2",
     clipZeroToOne: renderer.coordinateSystem === WebGPUCoordinateSystem,
     gpuTiming,
+    lost,
     gpuMs: -1,
     resize(widthCss, heightCss, pixelRatio) {
       renderer.setPixelRatio(pixelRatio);
