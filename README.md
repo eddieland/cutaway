@@ -2,7 +2,7 @@
 
 > Working title. The npm scope `@cutaway/*` is the only place the name is baked in; rename freely.
 
-WebGPU demos that teach real-time rendering by showing their own insides. Built for desktop and phone browsers alike.
+WebGPU demos that teach real-time rendering, and how games build their worlds, by showing their own insides. Built for desktop and phone browsers alike.
 
 Cutaway is a gallery of small 3D **exhibits**. Each one makes a single technique visible and playable inside the scene itself. Freeze the culling camera and fly out to see that only a wedge of the world is being drawn. Throttle the network and watch a world arrive chunk by chunk. Switch a technique off and watch the frame-time graph pay for it.
 

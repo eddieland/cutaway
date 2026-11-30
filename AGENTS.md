@@ -4,7 +4,7 @@ Instructions for coding agents working in this repository. If your agent reads a
 
 ## What this is
 
-Cutaway is a gallery of WebGPU exhibits for phone and desktop browsers, with phones as a primary audience. Each exhibit teaches one real-time rendering technique by making it visible inside the scene. Agents write most of the code. A human predicts, measures on real phones, and has to be able to understand what you wrote.
+Cutaway is a gallery of WebGPU exhibits for phone and desktop browsers, with phones as a primary audience. Each exhibit teaches one real-time graphics or game technique (rendering, streaming, simulation, procedural generation) by making it visible inside the scene. Agents write most of the code. A human predicts, measures on real phones, and has to be able to understand what you wrote.
 
 ## Read before you start
 

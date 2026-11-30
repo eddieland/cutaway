@@ -2,7 +2,14 @@
  * The catalogue: every exhibit in docs/EXHIBITS.md, built or not. The gallery draws a card
  * for each. A test keeps this file and the document in step.
  */
-export type Wing = "foundations" | "culling" | "streaming" | "scale" | "frame" | "capstone";
+export type Wing =
+  | "foundations"
+  | "culling"
+  | "streaming"
+  | "scale"
+  | "frame"
+  | "worlds"
+  | "capstone";
 
 export interface ExhibitMeta {
   /** Folder and URL id: "02-frozen-frustum". */
@@ -14,7 +21,7 @@ export interface ExhibitMeta {
   /** Capability tier: `basic` runs almost anywhere, `full` needs WebGPU with compute. */
   readonly needs: "basic" | "full";
   readonly teaches: string;
-  /** "signature exhibit", "stretch", "side quest", "optional", or "". */
+  /** "signature exhibit", "stretch", "side quest", "optional", a wing finale, or "". */
   readonly note: string;
 }
 
@@ -28,6 +35,7 @@ export const WINGS: readonly {
   { id: "streaming", name: "Streaming", blurb: "A world that arrives while you move." },
   { id: "scale", name: "Scale", blurb: "Very large numbers of things, moving with purpose." },
   { id: "frame", name: "The frame", blurb: "Turn the tools on the frame itself." },
+  { id: "worlds", name: "Worlds", blurb: "Places made from rules instead of files." },
   { id: "capstone", name: "Capstone", blurb: "Everything switched on at once." },
 ];
 
@@ -158,7 +166,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
     "streaming",
     "basic",
     "Streaming is scheduling and budgets, whatever the source. Chunks here are generated in a worker instead of downloaded, through the same scheduler.",
-    "side quest",
+    "finale of the Worlds wing",
   ),
   entry(
     "E16",
@@ -226,6 +234,81 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
     "frame",
     "basic",
     "Dynamic resolution: when a frame is too slow, draw fewer pixels and scale up. Why phones need it more than desktops: heat.",
+  ),
+  entry(
+    "E50",
+    "seed",
+    "Seed",
+    "worlds",
+    "basic",
+    "A world can be a function of seed and position. Nothing is stored, and any place can be made again, identically.",
+  ),
+  entry(
+    "E51",
+    "octaves",
+    "Octaves",
+    "worlds",
+    "basic",
+    "Noise is smoothed randomness, and terrain is several layers of it added at different scales.",
+  ),
+  entry(
+    "E52",
+    "blocks",
+    "Blocks",
+    "worlds",
+    "basic",
+    "A world of cubes is drawn as its surface. A face between two solid blocks is never seen, so it is never built.",
+  ),
+  entry(
+    "E53",
+    "bigger-quads",
+    "Bigger Quads",
+    "worlds",
+    "basic",
+    "Greedy meshing: neighbouring faces that look the same merge into one large rectangle.",
+  ),
+  entry(
+    "E54",
+    "rooms",
+    "Rooms",
+    "worlds",
+    "basic",
+    "A level is a graph first and geometry second. Split space, put a room in each leaf, then join the rooms so every one can be reached.",
+  ),
+  entry(
+    "E55",
+    "doorways",
+    "Doorways",
+    "worlds",
+    "basic",
+    "Portal culling: indoors, you can only see another room through a chain of doors, so start in your room and follow the doors.",
+  ),
+  entry(
+    "E56",
+    "tiles-that-fit",
+    "Tiles That Fit",
+    "worlds",
+    "basic",
+    "Wave function collapse: give each tile rules about its neighbours, then place the most constrained cell first and spread the consequences.",
+    "stretch",
+  ),
+  entry(
+    "E57",
+    "caves",
+    "Caves",
+    "worlds",
+    "basic",
+    "Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a height field cannot make.",
+    "stretch",
+  ),
+  entry(
+    "E58",
+    "biomes",
+    "Biomes",
+    "worlds",
+    "basic",
+    "Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is the hard part.",
+    "stretch",
   ),
   entry(
     "E40",
