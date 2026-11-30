@@ -221,3 +221,22 @@ Supersedes the second sentence of D6.
 **Alternatives.** Commit the baked files (contradicts ARCHITECTURE). Load the glTF files at run time with three's loader (more requests, more code, and per-file URLs fight Vite's hashing).
 
 **Reopen when.** Spike S3 chooses the chunk payload format; the kit should use the same one.
+
+---
+
+## D17. Scope widens to how games build worlds
+
+**Decision.** Cutaway teaches real-time graphics and game techniques, not only rendering. A Worlds wing (E50 to E58, with E15 as its finale) covers procedural generation: seeded placement, noise terrain, voxel worlds, generated dungeons. Exhibits there may teach a content or design technique, as long as they keep the five beats.
+
+**Why.** The human asked for it, on 2026-11-30, and said drifting toward game design is the intent. It was already half true: E21 Flow is pathfinding and E41 Siege is a playable slice. The wing also pays rendering back: voxel meshing (E52, E53) and portal culling (E55) are rendering techniques that need a generated world to stand on.
+
+**What stays fixed.** One idea per exhibit, a break-it switch, a number on screen, determinism (D9), headless logic with tests on counts. A generator that cannot be switched off or shown is a tech demo, not an exhibit.
+
+**Voxels are a second look.** EXHIBITS says one art kit. Voxel terrain is allowed in this wing only: flat-shaded blocks coloured from the kit's palette, no per-block textures. That keeps it visually next to the kit and keeps it our own look instead of a copy of an existing game's.
+
+**Alternatives.**
+
+- Keep generation as the single side quest E15. Too small for what the human wants to learn.
+- A separate project. Would throw away the shell, the X-ray kit and the learning loop, which are the expensive parts.
+
+**Reopen when.** The wing's exhibits stop fitting the five beats, or the track starves the numbered phases.

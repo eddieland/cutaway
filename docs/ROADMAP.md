@@ -30,6 +30,7 @@ Agents write most of the code. That makes it easy to end up with impressive demo
 | 6     | Scale               | M–L  | E21 Flow, E22 Crowd                                                 |
 | 7     | The frame           | M    | E30 Where the Milliseconds Go, E32 Fewer Pixels                     |
 | 8     | Capstone            | L    | E40 The Tour                                                        |
+| W     | Worlds (a track)    | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
 
 Why this order. Culling on the CPU comes first because it needs nothing but maths and has the best first reveal. Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself. GPU work comes third, once CPU versions exist to compare against: the "break it" switch of every GPU exhibit is the CPU exhibit that came before it.
 
@@ -200,11 +201,30 @@ Wiring (`kit`, `tools/capture`)
 
 ---
 
+## Track W. Worlds (L)
+
+**Goal.** Places made from rules: a seeded island, noise terrain, a voxel world, a generated dungeon. See D17 for why this is in scope.
+
+This is a track, not a phase: it runs beside the numbered phases, and each step lists what it waits for. Steps are in build order.
+
+- [ ] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`.
+- [ ] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them.
+- [ ] **E54 Rooms.** Waits for nothing but E50's hash.
+- [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
+- [ ] **Spike SW1, voxel mesh on a phone.** Mesh one 32-cubed chunk on the main thread on each phone and record the time. It decides whether E52 can ship before the worker pool exists.
+- [ ] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool.
+- [ ] **E53 Bigger Quads.** After E52.
+- [ ] **E15 Infinite.** After E53 and all of Phase 3.
+- [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.
+
+**Done when.** You can walk a voxel world with no edge on a phone, and a stranger can explain from E54 and E55 why a dungeon is a graph.
+
+---
+
 ## Side quests
 
 Small and independent. Good for a short session, any time after Phase 3.
 
-- **E15 Infinite.** Chunks that are generated instead of downloaded, through the same scheduler.
 - **E16 Second Visit.** Cache storage and a service worker; the second load is instant and works offline.
 
 ## Parking lot

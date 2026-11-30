@@ -20,35 +20,40 @@ Rules that keep them good:
 - **Show the failure modes.** Pop-in, latency, false positives. A technique's weaknesses are part of the lesson, and showing them is what earns trust.
 - **A number that would be absurd without the technique.** On screen, always.
 - **Phones are first-class, not the only target.** On a phone: one thumb, portrait, nothing that needs hover, readable in daylight. On desktop: mouse and keyboard work, and the extra screen space is used, for example by showing the observer view side by side instead of picture-in-picture. Nothing important is desktop-only.
-- **Same world, new lens.** Exhibits share one art kit and one visual language, so the only thing that changes between them is the technique.
+- **Same world, new lens.** Exhibits share one art kit and one visual language, so the only thing that changes between them is the technique. The Worlds wing adds one more look, voxel terrain, under the rules in Art direction.
 
 ## Shared visual language
 
 The Lens, the observer view and debug draw all use these, so a viewer learns them once.
 
-| Meaning                        | Look                                                               |
-| ------------------------------ | ------------------------------------------------------------------ |
-| Drawn                          | Normal shading; solid green tint under the Lens                    |
-| Rejected by the frustum        | Red wireframe ghost                                                |
-| Rejected by occlusion          | Orange wireframe ghost                                             |
-| Rejected by distance or size   | Violet wireframe ghost                                             |
-| Hierarchy node, accepted whole | Green box                                                          |
-| Hierarchy node, rejected whole | Red box                                                            |
-| Hierarchy node, split further  | Yellow box                                                         |
-| LOD level or mip level         | Heat ramp: white is finest, through yellow and orange, to deep red |
-| Chunk queued                   | Grey outline                                                       |
-| Chunk fetching                 | Blue, pulsing                                                      |
-| Chunk decoding                 | Cyan                                                               |
-| Chunk uploading                | Yellow                                                             |
-| Chunk live                     | No overlay                                                         |
-| Chunk evicted                  | Brief magenta flash                                                |
-| Chunk failed                   | Red cross                                                          |
+| Meaning                          | Look                                                               |
+| -------------------------------- | ------------------------------------------------------------------ |
+| Drawn                            | Normal shading; solid green tint under the Lens                    |
+| Rejected by the frustum          | Red wireframe ghost                                                |
+| Rejected by occlusion            | Orange wireframe ghost                                             |
+| Rejected by distance or size     | Violet wireframe ghost                                             |
+| Hierarchy node, accepted whole   | Green box                                                          |
+| Hierarchy node, rejected whole   | Red box                                                            |
+| Hierarchy node, split further    | Yellow box                                                         |
+| LOD level or mip level           | Heat ramp: white is finest, through yellow and orange, to deep red |
+| Chunk queued                     | Grey outline                                                       |
+| Chunk fetching                   | Blue, pulsing                                                      |
+| Chunk decoding                   | Cyan                                                               |
+| Chunk uploading                  | Yellow                                                             |
+| Chunk live                       | No overlay                                                         |
+| Chunk evicted                    | Brief magenta flash                                                |
+| Chunk failed                     | Red cross                                                          |
+| Voxel face hidden by a neighbour | Blue wireframe ghost                                               |
+| Generator field (noise, density) | Contour lines on darkened geometry                                 |
+| Room or region, reachable        | Green outline                                                      |
+| Room or region, unreachable      | Red hatched outline                                                |
 
 Colour is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for colour-blind viewers and on a phone in sunlight.
 
 ## Art direction
 
 - One CC0 low-poly kit for everything.
+- The Worlds wing may also draw voxel terrain. Blocks are flat-shaded and coloured from the kit's palette, with no per-block textures, so they sit beside the kit and look like nobody else's game (D17).
 - Dioramas on a dark stage: a lit island of world, falling off into fog. It looks deliberate, hides the edges, and is cheap to draw.
 - One light rig: a warm key light, a cool sky fill, distance fog.
 - X-ray views look like blueprints: thin bright lines on darkened geometry.
@@ -199,9 +204,13 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Break it.** No stand-ins. Choose between a short view distance and a dead frame rate.
 - **Build.** The bake merges and simplifies per tree node; the runtime refines by error; loading goes through E12's scheduler.
 
-#### E15 Infinite · `basic` · side quest
+#### E15 Infinite · `basic` · finale of the Worlds wing
 
 - **Teaches.** Streaming is scheduling and budgets, whatever the source. Chunks here are generated in a worker instead of downloaded, through the same scheduler.
+- **Hook.** The voxel world from E52 and E53, with no edge. Travel as far as you like; "bytes downloaded" stays at 0.
+- **Reveal.** E12's observer view from above, with one new lifecycle colour: generating instead of fetching.
+- **Break it.** Generate on the main thread. E13's red flags come back.
+- **Build.** A generator transport for `stream` that runs E51's terrain and E53's mesher in the worker pool. Needs Phase 3.
 
 #### E16 Second Visit · `basic` · side quest
 
@@ -257,6 +266,84 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Hook.** A heavy scene, and a graph of resolution breathing in and out to hold 60 fps.
 - **Reveal.** A wipe Lens with native resolution on one side and scaled on the other.
 - **Break it.** Lock the resolution at native and raise the load slider.
+
+### Worlds
+
+How games build places out of rules instead of files. Some of these teach a rendering technique and some teach a content or design technique; D17 says why both belong. Every generator is a pure function of a seed and a position, runs headless, and is tested on counts.
+
+#### E50 Seed · `basic`
+
+- **Teaches.** A world can be a function of seed and position. Nothing is stored, and any place can be made again, identically.
+- **Hook.** An island of kit pieces grows out of an empty stage. The HUD reads "objects 20,000 · bytes stored 0".
+- **Reveal.** The Lens shows each object's hash as a number over its cell. Change the seed by one and every number, and the whole island, changes.
+- **Break it.** Swap the position hash for one shared random stream. Walk away and come back: the place you left is different. A "matches first visit" counter falls from 100%.
+- **Play.** Seed; density.
+- **Build.** `technique.ts`: an integer hash of (seed, x, z), a float from a hash, and placement by threshold. No noise yet; that is E51.
+- **Done when.** Any cell regenerates bit-identically in any visiting order, and the break-it switch visibly fails that.
+
+#### E51 Octaves · `basic`
+
+- **Teaches.** Noise is smoothed randomness, and terrain is several layers of it added at different scales.
+- **Hook.** Rolling hills and coastline under the town, re-forming as the seed slides.
+- **Reveal.** The layers lift apart into a stack of floating sheets, one per octave, each labelled with its scale and strength. Push them together and they sum to the terrain.
+- **Break it.** One octave: smooth, lifeless blobs. A second switch replaces smoothing with raw hash per vertex: static.
+- **Play.** Octave count, roughness, sea level.
+- **Build.** Value noise on E50's hash, octave summing, a height-field mesh. The scatter reads the same field for slope and height rules.
+- **Done when.** The exploded view makes sense with captions hidden.
+
+#### E52 Blocks · `basic`
+
+- **Teaches.** A world of cubes is drawn as its surface. A face between two solid blocks is never seen, so it is never built.
+- **Hook.** A voxel landscape of 16 million blocks, smooth. The HUD reads "faces drawn 410,000 of 96,000,000".
+- **Reveal.** A wipe Lens cuts the terrain open: the inside is hollow, and the hidden faces appear as blue ghosts.
+- **Break it.** One whole cube per block, on a small region only, so the phone survives. The triangle counter shows the ratio.
+- **Play.** Dig and place with a tap; the affected chunk's face count follows the finger.
+- **Build.** Chunks of 32 cubed in typed arrays, filled from E51's field; a mesher that emits a face only where solid meets air, including across chunk borders; re-mesh one chunk on edit.
+- **Done when.** Editing a block re-meshes inside the script budget on the reference phones.
+
+#### E53 Bigger Quads · `basic`
+
+- **Teaches.** Greedy meshing: neighbouring faces that look the same merge into one large rectangle.
+- **Hook.** The same landscape. Its triangle count drops by most of itself and the picture does not change.
+- **Reveal.** The Lens outlines every quad. Flat ground that was a grid of squares becomes a handful of big rectangles.
+- **Break it.** Greedy off: E52's mesh. Side-by-side triangle counts.
+- **Play.** Merge across colours or not, which shows what "looks the same" has to mean; noise roughness, since rough ground merges badly.
+- **Build.** A greedy pass per slice and direction over a face mask. The failure mode on show: tiny cracks at T-junctions, and why flat shading hides them.
+- **Done when.** The two meshes are pixel-identical in a capture and the counts differ by the expected factor.
+
+#### E54 Rooms · `basic`
+
+- **Teaches.** A level is a graph first and geometry second. Split space, put a room in each leaf, then join the rooms so every one can be reached.
+- **Hook.** A dungeon assembles itself: the floor splits, rooms rise, corridors snake between them. Tap for another.
+- **Reveal.** The observer view from above with the split tree drawn as nested boxes and the room graph as lines, the spanning tree solid and the extra loops dashed.
+- **Break it.** Skip the connection pass. Sealed rooms hatch red, and "reachable 9 of 14".
+- **Play.** Split depth, room size range, loop chance. This is the first exhibit whose sliders are game-design choices: more loops means fewer dead ends.
+- **Build.** Binary space partition, room placement, a spanning tree plus optional loops, corridor carving, a flood fill to prove reachability. Walls and floors are kit pieces.
+- **Done when.** A thousand seeds in a test all produce fully reachable layouts.
+
+#### E55 Doorways · `basic`
+
+- **Teaches.** Portal culling: indoors, you can only see another room through a chain of doors, so start in your room and follow the doors.
+- **Hook.** Walk E54's dungeon. "Rooms drawn 3 of 60".
+- **Reveal.** Freeze and fly out, as in E02. From each door the frustum narrows to the door's outline and carries on into the next room; the chain of shrinking pyramids is the whole algorithm.
+- **Break it.** Frustum culling only: every room in the wedge is drawn through solid walls.
+- **Play.** Open and close doors with a tap; a closed door ends the chain.
+- **Build.** Rooms and portals from E54's graph; recursive traversal that clips the frustum to each portal's screen rectangle. Reuses E02's plane tests.
+- **Done when.** The drawn count matches the rooms actually visible, and never drops a visible one.
+
+#### E56 Tiles That Fit · `basic` · stretch
+
+- **Teaches.** Wave function collapse: give each tile rules about its neighbours, then place the most constrained cell first and spread the consequences.
+- **Reveal.** A heat map of how many choices each cell has left, cooling as the solve spreads.
+- **Break it.** No propagation: contradictions appear as red crosses.
+
+#### E57 Caves · `basic` · stretch
+
+- **Teaches.** Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a height field cannot make.
+
+#### E58 Biomes · `basic` · stretch
+
+- **Teaches.** Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is the hard part.
 
 ### Capstone
 
