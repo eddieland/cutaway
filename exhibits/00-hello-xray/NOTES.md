@@ -7,7 +7,7 @@ Needs: basic
 
 - Hook: a small island turns slowly with the Lens already on. Drag across it: wireframe, bounding boxes and labels follow the finger (or the mouse).
 - Reveal: Observer. The view glides out; your own camera is a small frustum circling the island, and a second view shows what it sees.
-- Break it: Batching off. Each of the 56 objects gets its own draw call and the headline jumps from about 15 to about 60.
+- Break it: Batching off. Each of the 56 objects gets its own draw call and the headline jumps from about 16 to 58.
 - Play: Lens size, and the "under the Lens" counter, which follows the finger.
 - Captions (max five): first drafts in `src/lesson.ts`.
 

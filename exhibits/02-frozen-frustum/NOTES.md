@@ -20,7 +20,7 @@ How the result reaches the GPU: the loop writes a slot list (instance indices). 
 ## Targets
 
 - Headline: 50,000 tests in 2 ms or less on the reference phones.
-- Budgets at risk: main-thread script (the cull loop), draw calls (20 with culling on), and triangles when culling is off (about 5.8 million).
+- Budgets at risk: main-thread script (the cull loop), draw calls (20 with culling on), and triangles when culling is off (5.27 million at seed 1).
 
 ## Spikes
 
