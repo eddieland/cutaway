@@ -18,21 +18,26 @@ It is also a learning project. Coding agents write most of the code; the human p
 
 ## Status
 
-Phase 0 has not started. This repository currently holds the plan only.
+Phases 0 and 1 are built as far as they can be without a phone, and Phase 2 has its signature exhibit.
+
+- The gallery is the front page: a live hero (E02 playing its own reveal) and a card for every exhibit in the catalogue.
+- **E00 Hello, X-ray** and **E02 The Frozen Frustum** are live.
+- Everything has been verified in headless Chromium on a software renderer only. **Nothing has run on a phone or a real GPU yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 Reference phones: _to be chosen in Phase 0._
 
 ## Getting started
 
-Phase 0 in [docs/ROADMAP.md](./docs/ROADMAP.md) creates the workspace from the files in [docs/TOOLING.md](./docs/TOOLING.md). Once that exists:
-
 ```sh
 npm install
 git config core.hooksPath .githooks
-npm run dev        # dev server on the local network
+npm run dev        # bake the art kit, then the dev server on the local network
 npm run check      # format check, lint + type check, unit tests
 npm run verify     # check + production build
+npm run capture    # screenshots and counter checks in headless Chromium
 ```
+
+`npm run capture` needs a Chromium for Playwright: `npx playwright install chromium`.
 
 Needs Node 22.18 or newer; Node 26 LTS is the target. To open the dev server on a phone you need an HTTPS tunnel, because WebGPU only exists on secure origins. See "The phone loop" in the tooling doc.
 
@@ -49,4 +54,4 @@ Needs Node 22.18 or newer; Node 26 LTS is the target. To open the dev server on 
 
 ## Licence
 
-Code: [MIT](./LICENSE). Assets keep their own licences; only CC0 assets are committed (see decision D8).
+Code: [MIT](./LICENSE). Assets keep their own licences; only CC0 assets are committed (see decision D8). The art kit is a subset of KayKit City Builder Bits by Kay Lousberg (CC0), in `assets/kaykit-city-builder-bits/`.

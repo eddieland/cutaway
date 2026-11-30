@@ -1,0 +1,112 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true
+  },
+  "ignorePatterns": ["**/dist/**", "apps/lab/public/**"],
+  "rules": {
+    "eqeqeq": "error",
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@cutaway/exhibit-*", "@cutaway/lab"],
+                "message": "Layer rule: packages never import exhibits or the app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/shell/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@cutaway/exhibit-*", "@cutaway/lab", "@cutaway/kit", "@cutaway/gfx"],
+                "message": "Layer rule: shell is the DOM layer. It sits below kit and beside gfx."
+              },
+              {
+                "group": ["three", "three/*"],
+                "message": "Layer rule: shell never touches three. Pass plain data across the boundary."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/core/**", "packages/sim/**", "packages/stream/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@cutaway/exhibit-*",
+                  "@cutaway/lab",
+                  "@cutaway/kit",
+                  "@cutaway/gfx",
+                  "@cutaway/shell"
+                ],
+                "message": "Layer rule: headless packages import only other headless packages."
+              },
+              {
+                "group": ["three", "three/*"],
+                "message": "Layer rule: core, sim and stream run in plain Node. Only gfx, kit and exhibits import three."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": ["error", "window", "document", "navigator"]
+      }
+    },
+    {
+      "files": ["**/*.tsl.ts"],
+      "rules": {
+        "typescript/no-unsafe-class-instance-assignment": "off"
+      }
+    },
+    {
+      "files": ["**/*.config.ts"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "tools/**"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "no-console": "off",
+        "typescript/no-floating-promises": "off"
+      }
+    }
+  ]
+}

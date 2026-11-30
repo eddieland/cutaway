@@ -1,0 +1,13 @@
+import type { ExhibitModule } from "@cutaway/kit";
+
+/**
+ * The exhibits that exist. Each is a lazy import, so an exhibit's code is only downloaded
+ * when someone opens it. Everything else in the catalogue is a "coming soon" card.
+ */
+export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = {
+  "00-hello-xray": async () => (await import("@cutaway/exhibit-00-hello-xray")).exhibit,
+  "02-frozen-frustum": async () => (await import("@cutaway/exhibit-02-frozen-frustum")).exhibit,
+};
+
+/** The exhibit the gallery's hero runs. */
+export const HERO_EXHIBIT = "02-frozen-frustum";

@@ -1,0 +1,108 @@
+import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, Rng } from "@cutaway/core";
+import type { ArtKit, Cameras, DebugDraw, StageUniforms } from "@cutaway/gfx";
+import type { Control, Hud, Panel } from "@cutaway/shell";
+import type { Scene } from "three";
+import type { WebGPURenderer } from "three/webgpu";
+import type { ExhibitMeta } from "./catalogue.ts";
+
+/** A named, reproducible state for capture tests: a query string and a frame count. */
+export interface ExhibitShot {
+  readonly query: string;
+  readonly frames: number;
+}
+
+/** What an exhibit package exports. */
+export interface ExhibitModule {
+  readonly meta: ExhibitMeta;
+  readonly shots?: Readonly<Record<string, ExhibitShot>>;
+  /** The Lens shape this exhibit opens with. Most start with it off. */
+  readonly lensDefault?: "off" | "circle" | "wipe" | "full";
+  mount(ctx: ExhibitContext): ExhibitInstance | Promise<ExhibitInstance>;
+}
+
+export interface ExhibitInstance {
+  /** One fixed simulation step. Pause and slow motion affect how often this runs. */
+  update(dtS: number): void;
+  /**
+   * Once per display frame, after the fixed steps and before rendering: move cameras,
+   * cull, and draw the X-ray. Runs even while the simulation is paused.
+   */
+  frame?(dtS: number): void;
+  dispose(): void;
+}
+
+/** How the frame's views are fogged and labelled. Exhibits adjust these freely. */
+export interface ViewSettings {
+  fogNearM: number;
+  fogFarM: number;
+  /** The observer sees the whole diorama, so it gets its own, longer fog. */
+  observerFogNearM: number;
+  observerFogFarM: number;
+  /** While frozen, also show what the culling camera sees as a second, smaller view. */
+  showInset: boolean;
+  insetCaption: string;
+}
+
+export interface ExhibitGfx {
+  readonly renderer: WebGPURenderer;
+  readonly scene: Scene;
+  /** The view camera and the culling camera, and `frozen`, which detaches them. */
+  readonly cameras: Cameras;
+  /** Shared uniforms: light rig, fog, the Lens, simulated time. */
+  readonly stage: StageUniforms;
+  /** Debug lines seen in every view. */
+  readonly debug: DebugDraw;
+  /** Debug lines seen only inside the Lens. */
+  readonly debugLens: DebugDraw;
+  /** Debug lines seen only by the observer. */
+  readonly debugObserver: DebugDraw;
+  readonly artKit: ArtKit;
+  readonly tier: CapabilityTier;
+  readonly clipZeroToOne: boolean;
+  readonly view: ViewSettings;
+  /** Width over height of the canvas. */
+  readonly aspect: number;
+}
+
+export interface LensState {
+  /** "off", "circle", "wipe" or "full". */
+  readonly mode: Control<string>;
+  readonly radiusPx: Control<number>;
+  /** Centre in CSS pixels from the canvas's top-left corner. */
+  xCss: number;
+  yCss: number;
+}
+
+export interface ExhibitContext {
+  readonly gfx: ExhibitGfx;
+  readonly hud: Hud;
+  readonly panel: Panel;
+  readonly lesson: Lesson;
+  readonly clock: FixedClock;
+  readonly rng: Rng;
+  readonly seed: number;
+  /** Aborted on unmount. Pass it to anything asynchronous. */
+  readonly signal: AbortSignal;
+  /** This frame's input, already translated from touch, mouse or keys. */
+  readonly intents: Intents;
+  readonly lens: LensState;
+  readonly params: ParamStore;
+  /**
+   * `exhibit` is the normal page. `hero` is the gallery's front-page loop: no chrome, and
+   * the exhibit should play itself. `shot` is a capture test: fixed time step, no autopilot
+   * surprises.
+   */
+  readonly mode: "exhibit" | "hero" | "shot";
+  /** Show the virtual stick on touch screens. Exhibits that walk ask for it. */
+  useStick(): void;
+  /**
+   * Keep a camera pose in the URL. `get` is polled; `set` is called once at mount when the
+   * link carries a pose.
+   */
+  bindPose(
+    id: string,
+    length: number,
+    get: () => number[],
+    set: (pose: readonly number[]) => void,
+  ): void;
+}

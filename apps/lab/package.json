@@ -1,0 +1,20 @@
+{
+  "name": "@cutaway/lab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@cutaway/core": "*",
+    "@cutaway/exhibit-00-hello-xray": "*",
+    "@cutaway/exhibit-02-frozen-frustum": "*",
+    "@cutaway/gfx": "*",
+    "@cutaway/kit": "*",
+    "@cutaway/shell": "*",
+    "three": "0.187.0"
+  }
+}

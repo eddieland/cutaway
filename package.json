@@ -1,0 +1,38 @@
+{
+  "name": "cutaway",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "exhibits/*",
+    "apps/*",
+    "tools/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "bake": "node tools/bake/src/bake.ts",
+    "dev": "npm run bake && npm run dev -w @cutaway/lab",
+    "build": "npm run bake && npm run build -w @cutaway/lab",
+    "preview": "npm run preview -w @cutaway/lab",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check",
+    "lint:fix": "oxlint --type-aware --fix",
+    "test": "node --test --test-reporter=dot \"{packages,exhibits,tools}/*/src/**/*.test.ts\"",
+    "check": "npm run fmt:check && npm run lint && npm test",
+    "verify": "npm run check && npm run build",
+    "capture": "node tools/capture/src/capture.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "playwright": "1.63.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
