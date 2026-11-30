@@ -12,7 +12,7 @@ The stable shapes of the project: how the workspace is divided, which way depend
             packages/kit             the API an exhibit is written against
             ┌────┴─────┐
     packages/gfx   packages/shell
-    three, GPU     DOM, touch, HUD
+    three, GPU     DOM, input, HUD
             └────┬─────┘
     packages/sim   packages/stream   headless logic
             └────┬─────┘
@@ -58,7 +58,7 @@ Create a package when its first real code arrives, not before.
 | `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                             |
 | `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                |
 | `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers |
-| `shell`      | Browser          | `core`               | Touch input, HUD, control panel, captions, lesson engine, gallery, device bridge                                                                 |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                              |
 | `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, lifecycle and leak checks, the wiring between `gfx` and `shell`                                            |
 | `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                             |
 | `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                |
@@ -72,7 +72,7 @@ Why these lines:
 ## The frame
 
 ```text
-touch events ──► intents                      shell turns gestures into plain data
+input events ──► intents                      shell turns touch, mouse and keys into plain data
                     │
 fixed step × N ──► exhibit.update(dt)         simulation and camera rigs, dt = 1/60 s
                     │

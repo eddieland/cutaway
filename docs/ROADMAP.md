@@ -1,6 +1,6 @@
 # Roadmap
 
-The long-term plan, in the order things should be built. Each phase ends with something that runs on a phone and can be shown to someone.
+The long-term plan, in the order things should be built. Each phase ends with something that runs in a desktop or phone browser and can be shown to someone.
 
 **Sizes** are rough and assume agents do most of the typing: **S** is a session or two, **M** is about a weekend, **L** is several weekends. They are for ordering, not for promises.
 
@@ -44,7 +44,7 @@ Why this order. Culling on the CPU comes first because it needs nothing but math
 - [ ] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
 - [ ] CI workflow green. GitHub Pages serving the build.
 - [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in `.lab/device.ndjson`.
-- [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in the README.
+- [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps mouse and keyboard honest.
 - [x] Choose a licence for the code (MIT).
 - [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end, and whether the tab survives.
 - [ ] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on each phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on iOS.
@@ -76,7 +76,7 @@ Rendering (`gfx`)
 
 Interface (`shell`)
 
-- [ ] Touch input: one-finger orbit, two-finger pan and pinch, virtual stick, tap.
+- [ ] Input: touch (one-finger orbit, two-finger pan and pinch, virtual stick, tap) and mouse and keyboard (drag, wheel, WASD), mapped to the same intents.
 - [ ] HUD: frame-time strip and named counters.
 - [ ] Control panel: sliders and toggles in a bottom sheet, each bound to URL state.
 - [ ] Captions and the lesson engine: steps, camera cues, "do this to continue" gates.
@@ -195,7 +195,7 @@ Wiring (`kit`, `tools/capture`)
 - [ ] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor.
 - [ ] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files.
 
-**Done when.** A stranger can open one link on a phone, be impressed in ten seconds, and understand something after two minutes.
+**Done when.** A stranger can open one link on a phone or a laptop, be impressed in ten seconds, and understand something after two minutes.
 
 ---
 

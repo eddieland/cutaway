@@ -84,7 +84,7 @@ Facts about tools were checked on 2026-11-30.
 
 **Decision.** The HUD, control panel, captions and gallery are plain DOM and CSS. In-world labels are text drawn to a canvas and used as a texture.
 
-**Why.** The interface is a handful of sliders, toggles and counters. Writing them touch-first, thumb-reachable and bound to URL state is a few hundred lines and produces something no generic panel library offers on a phone. Common helpers such as lil-gui and stats.js are built for a desktop mouse.
+**Why.** The interface is a handful of sliders, toggles and counters. Writing them so they work under a thumb and a mouse alike, bound to URL state, is a few hundred lines and produces something no generic panel library offers on a phone. Common helpers such as lil-gui and stats.js are built for a desktop mouse.
 
 **Reopen when.** The gallery grows into something with real navigation and state.
 
