@@ -1,0 +1,16 @@
+{
+  "name": "@cutaway/shell",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./style.css": "./src/style.css"
+  },
+  "dependencies": {
+    "@cutaway/core": "*"
+  }
+}
