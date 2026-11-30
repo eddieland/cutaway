@@ -1,0 +1,85 @@
+# AGENTS.md
+
+Instructions for coding agents working in this repository. If your agent reads a different file by default, make that file a one-line pointer to this one.
+
+## What this is
+
+Cutaway is a gallery of phone-first WebGPU exhibits. Each exhibit teaches one real-time rendering technique by making it visible inside the scene. Agents write most of the code. A human predicts, measures on real phones, and has to be able to understand what you wrote.
+
+## Read before you start
+
+| If the task is about...        | Read                                                     |
+| ------------------------------ | -------------------------------------------------------- |
+| An exhibit                     | Its entry in `docs/EXHIBITS.md`, then its own `NOTES.md` |
+| Packages, layers, the frame    | `docs/ARCHITECTURE.md`                                   |
+| Config, commands, CI, phones   | `docs/TOOLING.md`                                        |
+| Why something is the way it is | `docs/DECISIONS.md`                                      |
+| What to build next             | `docs/ROADMAP.md`                                        |
+
+## Commands
+
+```sh
+npm run check      # format check, lint + type check, unit tests. Run it often; it takes seconds
+npm run verify     # check + production build. Must pass before you report done
+npm run fmt        # format in place
+npm run lint:fix   # apply safe lint fixes
+npm run dev        # dev server
+npx oxlint --type-aware --type-check -f agent   # terse diagnostics
+```
+
+## Hard rules
+
+1. **No new dependencies.** Not runtime, not dev. If you believe one is needed, stop and say why. See the dependency policy in `docs/TOOLING.md`.
+2. **Respect the layers.** `core`, `sim` and `stream` are headless: no three, no DOM. `shell` is DOM only: no three. `gfx` is three only: no DOM beyond its canvas. Packages never import exhibits. The linter enforces this; do not route around it.
+3. **Check three's API in the installed package before you use it.** The WebGPU renderer and TSL change between releases, and what you remember is probably out of date. Search `node_modules/three/src` and `node_modules/three/examples/jsm`, and check signatures in `node_modules/@types/three`. Do not write a TSL function you have not found there.
+4. **three is the canvas, not the lesson.** In an exhibit, never use three's built-in version of the thing being taught. Set `frustumCulled = false`; do not use `LOD` or `BatchedMesh` culling. We implement it so it can be shown.
+5. **Stay deterministic.** No `Math.random()`, `Date.now()` or `performance.now()` in simulation or scheduling logic. Use the seeded generator and the clock from the context.
+6. **Do not weaken a gate to get green.** No loosening `.oxlintrc.json` or `tsconfig.json`. No deleting or skipping a failing test. An inline lint suppression needs a reason on the same line.
+7. **Assets.** Commit only CC0 assets. Never commit anything from `assets-src/` or `apps/lab/public/baked/`.
+8. **The human's words are the human's.** Do not write or edit the Prediction or Explanation sections of any `NOTES.md`.
+
+## Code conventions
+
+- TypeScript that Node can run by deleting the types: no enums, no namespaces, no constructor parameter properties.
+- Relative imports include the `.ts` extension. Type-only imports use `import type`.
+- Named exports only. One `src/index.ts` per package is its public surface.
+- No `as` casts to a narrower type. Write a type guard.
+- A promise you deliberately do not await is marked `void`.
+- Shader graphs go in `*.tsl.ts`. Tests sit beside the code as `*.test.ts`.
+- Put units in names: `budgetMs`, `sizeBytes`, `radiusM`.
+- Comments say why, not what.
+- `technique.ts` in an exhibit is written to be read by a learner: short, linear, and explained. Cleverness goes elsewhere.
+
+## Performance rules
+
+- Nothing allocates inside a per-frame loop. Preallocate typed arrays, reuse scratch objects, and avoid `map`, `filter`, spread and closures on hot paths.
+- When you change something for speed, report the number before and after and how you measured it.
+- Tests assert on counts (instances drawn, requests issued, chunks live). Never on milliseconds.
+- You cannot measure a phone. Phone numbers come from the human, or from `.lab/device.ndjson`, where the dev server appends reports sent from devices.
+
+## Order of work for an exhibit
+
+1. Read or draft the brief (template in `docs/EXHIBITS.md`). Leave the Prediction for the human.
+2. Run any spike the brief lists, and write down the answer.
+3. Write the technique and its headless tests. Get them green before any scene code.
+4. Build the scene.
+5. Build the X-ray view: Lens output, observer view, HUD counters, the break-it switch.
+6. Write the lesson steps.
+7. Add the capture test.
+8. Hand over for the device pass, with the list of checklist items only a phone can confirm.
+
+## Definition of done
+
+- `npm run verify` passes.
+- New logic in headless packages has tests.
+- The exhibit checklist in `docs/EXHIBITS.md` is satisfied as far as you can check it; the rest is listed for the human.
+- Docs are current: tick the roadmap item, add a decision if you chose between real alternatives, record device quirks in the exhibit's notes.
+- Your report says what changed, what you verified and how, and what you could not verify. If something needs a phone or a GPU you do not have, say so plainly.
+
+## Stop and ask when
+
+- A dependency seems necessary.
+- A layer rule blocks the obvious design.
+- A spike's answer contradicts the plan.
+- three cannot do what the exhibit needs without reaching for the raw device.
+- The brief and the roadmap disagree.
