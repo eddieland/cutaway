@@ -48,3 +48,26 @@ export {
   type TownKind,
   type TownLayout,
 } from "./town.ts";
+export {
+  DISTRICTS,
+  WORLD,
+  WORLD_KINDS,
+  WORLD_STREET,
+  districtAt,
+  generateChunk,
+  type ChunkContent,
+  type WorldKind,
+  type WorldSpec,
+} from "./world.ts";
+export {
+  FLOATS_PER_VERTEX,
+  expandedSize,
+  parseChunkRecipe,
+  parseMeshTable,
+  writeChunkRecipe,
+  writeMeshTable,
+  type ChunkRecipe,
+  type ChunkRecipeSource,
+  type MeshSource,
+  type MeshTable,
+} from "./baked.ts";
