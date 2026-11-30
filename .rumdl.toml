@@ -1,0 +1,10 @@
+# Markdown lint: every default rule (D18). oxfmt formats Markdown and wraps it; rumdl checks what a formatter does not.
+[global]
+line-length = 120
+# The art kit's README is its author's.
+exclude = ["assets", "node_modules"]
+
+# A table's row and a code block's line cannot be wrapped.
+[MD013]
+tables = false
+code-blocks = false

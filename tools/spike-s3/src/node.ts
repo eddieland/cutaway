@@ -10,7 +10,7 @@ import { encodeGeometry, encodeGlb, pickSamples, runSpike } from './formats.ts'
 import type { SpikeSample } from './formats.ts'
 
 const baked = fileURLToPath(new URL('../../../apps/lab/public/baked/', import.meta.url))
-// oxlint-disable-next-line typescript/no-unsafe-assignment -- a spike reading the manifest this repository's own bake wrote
+// oxlint-disable-next-line typescript/no-unsafe-assignment -- a spike reading the bake's own manifest
 const manifest: { dir: string; sizeChunks: number; chunkSizeM: number; liveBytes: number[] } = JSON.parse(
     await readFile(`${baked}world.json`, 'utf8'),
 )

@@ -60,8 +60,11 @@ npx oxlint --type-aware --type-check -f agent   # terse diagnostics
   for JSON and YAML). `.oxfmtrc.json` repeats the 120; keep the two in step. Introduce no other target.
 - `npm run fmt` writes the rest: single quotes, no semicolons, trailing commas, imports sorted in groups with unused
   ones removed, Markdown wrapped at 120. Do not arrange any of it by hand, and do not argue with it.
-- The formatter does not break a long string, a Markdown table's row, a code block's line or a URL. Split a new string
-  that would pass 120; the other three are the exceptions.
+- The formatter does not break a long string, a Markdown table's row, a code block's line or a URL. Split a string that
+  would pass 120, which the lint refuses; the other three are the exceptions.
+- `npm run lint` is oxlint, then rumdl on Markdown, editorconfig-checker on everything else, and actionlint and zizmor
+  on the workflow. The last three run through `uvx`. A workflow's action is pinned to a commit, with its version in a
+  comment.
 - A convention a tool can check or apply becomes a rule in `.oxlintrc.json` or `.oxfmtrc.json`, not a point for review.
   The lint is strict on purpose (`docs/TOOLING.md`, D18): fix the code, not the rule.
 

@@ -76,7 +76,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Divide the World',
         'culling',
         'basic',
-        'A spatial hierarchy rejects whole regions with one test, so the cost follows what is visible, not what exists.',
+        'A spatial hierarchy rejects whole regions with one test, so the cost follows what is visible, not what ' +
+            'exists.',
     ),
     entry(
         'E04',
@@ -84,7 +85,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'The Sieve',
         'culling',
         'full',
-        "GPU-driven rendering. A compute shader tests every instance, packs the survivors together, and writes the draw's instance count itself. CPU cost stops depending on how many objects exist.",
+        'GPU-driven rendering. A compute shader tests every instance, packs the survivors together, and writes ' +
+            "the draw's instance count itself. CPU cost stops depending on how many objects exist.",
     ),
     entry(
         'E05',
@@ -92,7 +94,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Hide and Seek',
         'culling',
         'full',
-        'Occlusion culling: objects inside the frustum but behind something else need not be drawn. A pyramid of depth images makes the test cheap. It is also one frame out of date, and that has consequences.',
+        'Occlusion culling: objects inside the frustum but behind something else need not be drawn. A pyramid ' +
+            'of depth images makes the test cheap. It is also one frame out of date, and that has consequences.',
     ),
     entry(
         'E06',
@@ -100,7 +103,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Far Enough',
         'culling',
         'basic',
-        'Level of detail: choose a mesh by its error in screen pixels, not by distance. Hysteresis and cross-fading hide the switch.',
+        'Level of detail: choose a mesh by its error in screen pixels, not by distance. Hysteresis and ' +
+            'cross-fading hide the switch.',
     ),
     entry(
         'E07',
@@ -108,7 +112,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Meshlets',
         'culling',
         'full',
-        'Cut one huge mesh into small clusters and cull each on its own, by frustum and by which way it faces. The idea underneath modern virtual-geometry systems.',
+        'Cut one huge mesh into small clusters and cull each on its own, by frustum and by which way it faces. ' +
+            'The idea underneath modern virtual-geometry systems.',
         'stretch',
     ),
     entry(
@@ -125,7 +130,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Sharpen on Approach',
         'streaming',
         'basic',
-        'Texture streaming: load small mip levels first, fetch sharper ones only for surfaces that are large on screen, and stay inside a memory budget.',
+        'Texture streaming: load small mip levels first, fetch sharper ones only for surfaces that are large on ' +
+            'screen, and stay inside a memory budget.',
     ),
     entry(
         'E12',
@@ -133,7 +139,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'The Conveyor',
         'streaming',
         'basic',
-        'World streaming: load what you are about to need, keep what you might return to, drop the rest. And the scheduling rules that make it feel seamless.',
+        'World streaming: load what you are about to need, keep what you might return to, drop the rest. And ' +
+            'the scheduling rules that make it feel seamless.',
         'signature exhibit',
     ),
     entry(
@@ -142,7 +149,9 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Hitch Hunter',
         'streaming',
         'basic',
-        'The enemy of streaming is the single slow frame. Where hitches come from (decoding on the main thread, uploading too much at once, compiling a pipeline on first use) and the budget discipline that removes them.',
+        'The enemy of streaming is the single slow frame. Where hitches come from (decoding on the main thread, ' +
+            'uploading too much at once, compiling a pipeline on first use) and the budget discipline that removes ' +
+            'them.',
     ),
     entry(
         'E14',
@@ -150,7 +159,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Horizon',
         'streaming',
         'basic',
-        'Hierarchical LOD: a distant region is one merged, simplified stand-in that splits into its children as you approach. The idea behind planet-scale map and city viewers.',
+        'Hierarchical LOD: a distant region is one merged, simplified stand-in that splits into its children as ' +
+            'you approach. The idea behind planet-scale map and city viewers.',
     ),
     entry(
         'E15',
@@ -158,7 +168,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Infinite',
         'streaming',
         'basic',
-        'Streaming is scheduling and budgets, whatever the source. Chunks here are generated in a worker instead of downloaded, through the same scheduler.',
+        'Streaming is scheduling and budgets, whatever the source. Chunks here are generated in a worker ' +
+            'instead of downloaded, through the same scheduler.',
         'finale of the Worlds wing',
     ),
     entry(
@@ -167,7 +178,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Second Visit',
         'streaming',
         'basic',
-        'Caching. With cache storage and a service worker the second load is instant and works offline. Cache hits arrive as a green flash.',
+        'Caching. With cache storage and a service worker the second load is instant and works offline. Cache ' +
+            'hits arrive as a green flash.',
         'side quest',
     ),
     entry(
@@ -176,7 +188,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Swarm',
         'scale',
         'full',
-        'Compute shader basics: data lives in GPU buffers, a compute pass updates all of it in parallel, and the draw reads it without the CPU touching it.',
+        'Compute shader basics: data lives in GPU buffers, a compute pass updates all of it in parallel, and ' +
+            'the draw reads it without the CPU touching it.',
     ),
     entry(
         'E21',
@@ -192,7 +205,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Crowd',
         'scale',
         'full',
-        "Animating thousands of characters: bake the skeleton's poses into a texture and let each instance read its own frame.",
+        "Animating thousands of characters: bake the skeleton's poses into a texture and let each instance read " +
+            'its own frame.',
     ),
     entry(
         'E23',
@@ -217,7 +231,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Many Lights',
         'frame',
         'full',
-        'Clustered lighting: sort lights into a 3D grid so each pixel considers only the few near it. The Lens shows the grid as a heat map of lights per cell.',
+        'Clustered lighting: sort lights into a 3D grid so each pixel considers only the few near it. The Lens ' +
+            'shows the grid as a heat map of lights per cell.',
         'stretch',
     ),
     entry(
@@ -226,7 +241,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Fewer Pixels',
         'frame',
         'basic',
-        'Dynamic resolution: when a frame is too slow, draw fewer pixels and scale up. Why phones need it more than desktops: heat.',
+        'Dynamic resolution: when a frame is too slow, draw fewer pixels and scale up. Why phones need it more ' +
+            'than desktops: heat.',
     ),
     entry(
         'E50',
@@ -234,7 +250,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Seed',
         'worlds',
         'basic',
-        'A world can be a function of seed and position. Nothing is stored, and any place can be made again, identically.',
+        'A world can be a function of seed and position. Nothing is stored, and any place can be made again, ' +
+            'identically.',
     ),
     entry(
         'E51',
@@ -250,7 +267,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Blocks',
         'worlds',
         'basic',
-        'A world of cubes is drawn as its surface. A face between two solid blocks is never seen, so it is never built.',
+        'A world of cubes is drawn as its surface. A face between two solid blocks is never seen, so it is ' +
+            'never built.',
     ),
     entry(
         'E53',
@@ -266,7 +284,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Rooms',
         'worlds',
         'basic',
-        'A level is a graph first and geometry second. Split space, put a room in each leaf, then join the rooms so every one can be reached.',
+        'A level is a graph first and geometry second. Split space, put a room in each leaf, then join the ' +
+            'rooms so every one can be reached.',
     ),
     entry(
         'E55',
@@ -274,7 +293,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Doorways',
         'worlds',
         'basic',
-        'Portal culling: indoors, you can only see another room through a chain of doors, so start in your room and follow the doors.',
+        'Portal culling: indoors, you can only see another room through a chain of doors, so start in your room ' +
+            'and follow the doors.',
     ),
     entry(
         'E56',
@@ -282,7 +302,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Tiles That Fit',
         'worlds',
         'basic',
-        'Wave function collapse: give each tile rules about its neighbours, then place the most constrained cell first and spread the consequences.',
+        'Wave function collapse: give each tile rules about its neighbours, then place the most constrained ' +
+            'cell first and spread the consequences.',
         'stretch',
     ),
     entry(
@@ -291,7 +312,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Caves',
         'worlds',
         'basic',
-        'Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a height field cannot make.',
+        'Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a ' +
+            'height field cannot make.',
         'stretch',
     ),
     entry(
@@ -300,7 +322,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Biomes',
         'worlds',
         'basic',
-        "Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is the hard part.",
+        "Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is " +
+            'the hard part.',
         'stretch',
     ),
     entry(
@@ -309,7 +332,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'The Tour',
         'capstone',
         'full',
-        'One continuous world with streaming, GPU culling, LOD and crowds all running, and a guided flight through it with commentary. Pause anywhere and pull out the Lens.',
+        'One continuous world with streaming, GPU culling, LOD and crowds all running, and a guided flight ' +
+            'through it with commentary. Pause anywhere and pull out the Lens.',
     ),
     entry(
         'E41',
@@ -317,7 +341,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Siege',
         'capstone',
         'full',
-        'A small playable tower-defence slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` and run headless.',
+        'A small playable tower-defence slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` ' +
+            'and run headless.',
         'optional',
     ),
 ]

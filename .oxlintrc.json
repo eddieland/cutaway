@@ -189,7 +189,7 @@
               },
               {
                 "group": ["three", "three/*"],
-                "message": "Layer rule: core, sim and stream run in plain Node. Only gfx, kit and exhibits import three."
+                "message": "Layer rule: core, sim and stream run in plain Node. Only gfx, kit and exhibits use three."
               }
             ]
           }

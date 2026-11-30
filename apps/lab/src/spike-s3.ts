@@ -90,7 +90,7 @@ async function main(): Promise<void> {
         }
         worker.terminate()
     })
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a Worker, not a window: there is no origin argument
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a Worker takes no origin argument
     worker.postMessage({ kit, samples, chunkSizeM: manifest.chunkSizeM, rounds: 30 })
 }
 

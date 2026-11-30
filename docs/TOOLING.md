@@ -25,9 +25,10 @@ difference is called out.
 | Types               | @types/three, @types/node | 0.187.0, 26.6.11    | Needed by the type check                                        |
 | Browser capture     | Playwright                | 1.63.0              | Lets an agent see what it built                                 |
 
-That is one runtime dependency and eight dev dependencies. Playwright is pinned to 1.63.0 rather than the newest release
-because that is the version whose Chromium build the agents' cloud machines ship; bump it together with that image. The
-reasoning behind each choice, and what was rejected, is in [DECISIONS.md](./DECISIONS.md).
+That is one runtime dependency and nine dev dependencies: the eight above and rumdl, the Markdown linter. Playwright is
+pinned to 1.63.0 rather than the newest release because that is the version whose Chromium build the agents' cloud
+machines ship; bump it together with that image. The reasoning behind each choice, and what was rejected, is in
+[DECISIONS.md](./DECISIONS.md).
 
 ## Prerequisites
 
@@ -35,6 +36,7 @@ reasoning behind each choice, and what was rejected, is in [DECISIONS.md](./DECI
 - npm 11.10 or newer, for the `min-release-age` setting. npm 12 additionally blocks dependency install scripts by
   default.
 - git.
+- uv, for the three lint tools `npm run lint` runs through `uvx`.
 - For testing on a phone: Tailscale or cloudflared (either gives you an HTTPS URL without adding a package).
 
 ## Root files
@@ -54,7 +56,12 @@ reasoning behind each choice, and what was rejected, is in [DECISIONS.md](./DECI
         "preview": "npm run preview -w @cutaway/lab",
         "fmt": "oxlint -c .oxlintrc.unused-imports.json --fix --quiet && oxfmt",
         "fmt:check": "oxfmt --check",
-        "lint": "oxlint --type-aware --type-check --deny-warnings",
+        "lint": "npm run -s lint:ts && npm run -s lint:repo",
+        "lint:ts": "oxlint --type-aware --type-check --deny-warnings",
+        "lint:repo": "rumdl check . && npm run -s lint:ec && npm run -s lint:actions && npm run -s lint:zizmor",
+        "lint:ec": "uvx --from editorconfig-checker==3.11.1 ec",
+        "lint:actions": "uvx --from actionlint-py==1.7.12.25 actionlint",
+        "lint:zizmor": "uvx zizmor==1.33.1 --offline --quiet .",
         "lint:fix": "oxlint --type-aware --fix",
         "test": "node --test --test-reporter=dot \"{packages,exhibits,tools}/*/src/**/*.test.ts\"",
         "check": "npm run fmt:check && npm run lint && npm test",
@@ -68,6 +75,7 @@ reasoning behind each choice, and what was rejected, is in [DECISIONS.md](./DECI
         "oxlint": "1.95.0",
         "oxlint-tsgolint": "7.0.2009",
         "playwright": "1.63.0",
+        "rumdl": "0.3.8",
         "typescript": "7.0.2",
         "vite": "8.4.0"
     },
@@ -169,6 +177,21 @@ Its shape is canopy's (D18):
 
 The `overrides` are where the architecture is enforced. See "What the linter taught us" below before editing them.
 
+**Files: `.rumdl.toml`, `.editorconfig-checker.json`**
+
+`npm run lint` runs four more checks after oxlint, the ones canopy runs (D18):
+
+| Check                | Holds                                                                 | Runs through |
+| -------------------- | --------------------------------------------------------------------- | ------------ |
+| rumdl                | Markdown, every default rule, 120 columns                             | npm          |
+| editorconfig-checker | Every file but Markdown to `.editorconfig`, the 120 columns above all | `uvx`        |
+| actionlint           | The workflow's syntax and expressions                                 | `uvx`        |
+| zizmor               | The workflow's security: actions pinned to a commit, no kept token    | `uvx`        |
+
+The last three have no proper npm package, so their versions are pinned in the `lint:*` scripts and `uvx` fetches them
+on first use. zizmor runs offline, so it needs no token and answers the same everywhere. `npm run lint:ts` is oxlint
+alone, for a machine without uv.
+
 **File: `.editorconfig`**
 
 Whitespace for every file type: UTF-8, LF, a final newline, 120 columns, four-space indent (two for JSON and YAML).
@@ -204,7 +227,7 @@ imports, and Markdown wrapped at the print width. The indent (four spaces; two f
 `.editorconfig`, which oxfmt reads and editors honour. `npm run fmt` first removes unused imports, with oxlint and
 `.oxlintrc.unused-imports.json`, so run it rather than tidying them by hand.
 
-A formatter does not break a long string, and nothing here checks for one: keep a new line under 120 by splitting the
+A formatter does not break a long string, and the lint fails on a line over 120 (editorconfig-checker): split the
 string. A Markdown table's row, a code block's line and a long URL are the exceptions.
 
 **File: `.githooks/pre-commit`**
@@ -499,11 +522,15 @@ jobs:
     verify:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v6
-            - uses: actions/setup-node@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: .node-version
                   cache: npm
+            # The lint runs editorconfig-checker, actionlint and zizmor through uvx (docs/TOOLING.md).
+            - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
             - run: npm ci
             - run: npm run verify
 ```
@@ -547,7 +574,6 @@ One-time setup, done by the human in Phase 0:
 
 If Vercel's npm is older than 11.10, it ignores `min-release-age` and logs a warning. That is harmless: `npm ci`
 installs exactly what the lockfile says, and the cooldown matters when versions are chosen, which happens locally.
-
 **Cross-origin isolation is off.** Vercel could send the two headers that enable `SharedArrayBuffer`, but the embedder
 policy also blocks any cross-origin file that is not served with permission headers. Workers exchange transferable
 buffers instead (see D11). Turning isolation on is a single `headers` entry, so it waits until an exhibit actually needs

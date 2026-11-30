@@ -16,7 +16,7 @@ export interface Rng {
 export function hashString(text: string): number {
     let h = 0x811c9dc5
     for (let i = 0; i < text.length; i++) {
-        // oxlint-disable-next-line unicorn/prefer-code-point -- the hash is over UTF-16 units; code points would change seeds
+        // oxlint-disable-next-line unicorn/prefer-code-point -- hashes UTF-16 units; code points would change seeds
         h ^= text.charCodeAt(i)
         h = Math.imul(h, 0x01000193)
     }

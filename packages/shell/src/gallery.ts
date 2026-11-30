@@ -158,7 +158,9 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         el(
             'p',
             '',
-            'Built in the open as a learning project: agents write most of the code, a human predicts, measures on real phones, and explains. One runtime dependency: three.js. Art: KayKit City Builder Bits (CC0).',
+            'Built in the open as a learning project: agents write most of the code, a human predicts, measures ' +
+                'on real phones, and explains. One runtime dependency: three.js. Art: KayKit City Builder Bits ' +
+                '(CC0).',
         ),
     )
 

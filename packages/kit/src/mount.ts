@@ -53,7 +53,7 @@ export interface CutawayProbe {
 }
 
 declare global {
-    // oxlint-disable-next-line eslint/no-var, vars-on-top -- a global is declared with `var`; `let` would not put it on globalThis
+    // oxlint-disable-next-line eslint/no-var, vars-on-top -- only `var` declares a property of globalThis
     var cutawayProbe: CutawayProbe | undefined
 }
 

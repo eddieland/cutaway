@@ -36,7 +36,9 @@ const cards: GalleryCard[] = CATALOGUE.map((meta) => ({
 
 const gallery = createGallery(app, {
     pitch: 'Rendering techniques that show their own insides.',
-    sub: 'A gallery of small WebGPU exhibits. Each one takes a single real-time technique, makes it visible inside the scene, and hands you the switch that turns it off.',
+    sub:
+        'A gallery of small WebGPU exhibits. Each one takes a single real-time technique, makes it visible ' +
+        'inside the scene, and hands you the switch that turns it off.',
     wings: WINGS.map((wing) => ({
         name: wing.name,
         blurb: wing.blurb,
@@ -94,7 +96,9 @@ function showCapabilityCard(title: string, needs: 'basic' | 'full'): void {
             tier === 'none'
                 ? 'This browser offered neither.'
                 : 'This browser offers the basic tier: WebGPU compatibility mode or WebGL 2, with no compute.',
-        advice: 'Try a current Chrome, Edge, Safari or Firefox on a recent phone or laptop. The exhibits marked “Runs almost anywhere” work here.',
+        advice:
+            'Try a current Chrome, Edge, Safari or Firefox on a recent phone or laptop. The exhibits marked ' +
+            '“Runs almost anywhere” work here.',
         onBack: () => navigate(null),
     })
 }

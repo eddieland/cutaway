@@ -353,12 +353,16 @@ assertion is where generated code hides a wrong guess). It allows a number in a 
 maths' guard and canopy's reason for refusing it is JSX. `technique.ts` keeps its `!` and the notes beside its lines,
 because it is written for a learner. Canopy's React, Tailwind and Vitest rules have nothing to check here.
 
-**Not taken, because each needs a dependency** (see the dependency policy in TOOLING): editorconfig-checker, which would
-fail a line over 120 that the formatter cannot break; rumdl for Markdown lint; actionlint and zizmor for the workflow;
-eslint-plugin-jsdoc, which makes canopy require a doc comment on every export.
+**The checks beyond oxlint are canopy's too.** rumdl lints Markdown with every default rule. editorconfig-checker holds
+every other file to `.editorconfig`, so a line over 120 that the formatter cannot break fails. actionlint and zizmor
+check the workflow, whose actions are pinned to a commit. The human waived the dependency policy for these on
+2026-11-30. rumdl is a dev dependency; the other three have no proper npm package, so `npm run lint` runs them through
+`uvx` at a pinned version, which needs uv on the machine.
+
+**Not taken yet.** eslint-plugin-jsdoc, which makes canopy require a doc comment on every export and on each field of an
+exported interface. Cutaway has 355 of those without one; writing them is its own change.
 
 **Alternatives.** One configuration package both projects extend. It would be a dependency here, and most of canopy's
 file is about React and Tailwind; copying the shared part and noting the differences is less machinery.
 
-**Reopen when.** The two configurations drift far enough to be worth a shared package, or one of the tools above earns
-its place.
+**Reopen when.** The two configurations drift far enough to be worth a shared package, or the doc comments get written.

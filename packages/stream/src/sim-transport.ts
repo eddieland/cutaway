@@ -106,7 +106,7 @@ export class SimulatedTransport implements Transport {
         return new Promise<ArrayBuffer>((resolve, reject) => {
             if (signal.aborted) {
                 this.stats.aborted += 1
-                // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- an aborted request rejects with the signal's own reason, as fetch does
+                // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- rejects as fetch does on abort
                 reject(signal.reason)
                 return
             }
@@ -118,7 +118,7 @@ export class SimulatedTransport implements Transport {
                 this.#active.splice(at, 1)
                 this.stats.aborted += 1
                 this.stats.wastedBytes += request.receivedBytes
-                // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- an aborted request rejects with the signal's own reason, as fetch does
+                // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- rejects as fetch does on abort
                 reject(signal.reason)
             }
             const request: Request = {
