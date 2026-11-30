@@ -84,13 +84,15 @@ Facts about tools were checked on 2026-11-30.
 
 **Decision.** The HUD, control panel, captions and gallery are plain DOM and CSS. In-world labels are text drawn to a canvas and used as a texture.
 
-**Why.** The interface is a handful of sliders, toggles and counters. Writing them touch-first, thumb-reachable and bound to URL state is a few hundred lines and produces something no generic panel library offers on a phone. Common helpers such as lil-gui and stats.js are built for a desktop mouse.
+**Why.** The interface is a handful of sliders, toggles and counters. Writing them so they work under a thumb and a mouse alike, bound to URL state, is a few hundred lines and produces something no generic panel library offers on a phone. Common helpers such as lil-gui and stats.js are built for a desktop mouse.
 
 **Reopen when.** The gallery grows into something with real navigation and state.
 
 ---
 
 ## D7. GitHub Pages, without cross-origin isolation
+
+_Superseded by D11._
 
 **Decision.** Deploy the static build to GitHub Pages on every push to `main`.
 
@@ -131,3 +133,19 @@ Facts about tools were checked on 2026-11-30.
 **Why.** WebGPU now ships in Chrome, Edge, Firefox and Safari, including iOS 26 and Android 12+ on common GPUs, so compute-based exhibits can target phones directly. A second tier costs little, lets the CPU-side exhibits run almost anywhere, and gives unsupported devices an explanation instead of a blank canvas.
 
 **Reopen when.** A third distinct class of device shows up in practice.
+
+---
+
+## D11. Vercel at cutaway.eddie.land
+
+Supersedes D7.
+
+**Decision.** Vercel hosts the static build. `main` deploys to production at `cutaway.eddie.land`; every pull request gets a preview deployment. GitHub Actions still runs `npm run verify` on every pull request.
+
+**Why.** All work lands through pull requests, and a preview URL per PR means each change can be opened on a real phone, over HTTPS, before it merges. Vercel also serves the site on its own domain and reads response headers from `vercel.json`, which GitHub Pages could not do.
+
+**Cross-origin isolation stays off.** Isolation would make `SharedArrayBuffer` and WebAssembly threads available, but its embedder policy also blocks every cross-origin file that is not served with permission headers. Nothing needs shared memory yet, so workers keep passing transferable buffers. Turn isolation on with a new decision when an exhibit needs it.
+
+**Cost.** A hosting account to manage. The build is a plain static folder, so moving hosts again is cheap.
+
+**Reopen when.** Preview deployments stop being useful, or the free tier's limits start to bite.

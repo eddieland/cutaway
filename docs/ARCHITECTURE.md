@@ -12,7 +12,7 @@ The stable shapes of the project: how the workspace is divided, which way depend
             packages/kit             the API an exhibit is written against
             ┌────┴─────┐
     packages/gfx   packages/shell
-    three, GPU     DOM, touch, HUD
+    three, GPU     DOM, input, HUD
             └────┬─────┘
     packages/sim   packages/stream   headless logic
             └────┬─────┘
@@ -58,7 +58,7 @@ Create a package when its first real code arrives, not before.
 | `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                             |
 | `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                |
 | `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers |
-| `shell`      | Browser          | `core`               | Touch input, HUD, control panel, captions, lesson engine, gallery, device bridge                                                                 |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                              |
 | `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, lifecycle and leak checks, the wiring between `gfx` and `shell`                                            |
 | `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                             |
 | `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                |
@@ -72,7 +72,7 @@ Why these lines:
 ## The frame
 
 ```text
-touch events ──► intents                      shell turns gestures into plain data
+input events ──► intents                      shell turns touch, mouse and keys into plain data
                     │
 fixed step × N ──► exhibit.update(dt)         simulation and camera rigs, dt = 1/60 s
                     │
@@ -204,7 +204,7 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
 
 - **Scheduler.** Each tick it derives the wanted set from camera position and heading. Two radii give hysteresis: load inside the inner one, keep inside the outer one. Priority is distance weighted by direction of travel. Concurrency is capped, and requests that leave the wanted set are aborted.
 - **Transport.** One small interface, `fetch(url, range, signal)`, with two implementations: the real network, and a simulated one with seeded latency, bandwidth and failures. Tests and the in-world throttle slider use the same simulated transport.
-- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used (see D7).
+- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used (see D11).
 - **Upload.** Time-sliced against a per-frame millisecond budget.
 - **Memory.** A byte-accounted LRU with a budget the viewer can drag.
 

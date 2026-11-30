@@ -19,7 +19,7 @@ Rules that keep them good:
 - **One idea per exhibit.** If a second idea is needed to make the first one work, it gets its own exhibit earlier in the order.
 - **Show the failure modes.** Pop-in, latency, false positives. A technique's weaknesses are part of the lesson, and showing them is what earns trust.
 - **A number that would be absurd without the technique.** On screen, always.
-- **Phone first.** One thumb, portrait, no hover states, readable in daylight.
+- **Phones are first-class, not the only target.** On a phone: one thumb, portrait, nothing that needs hover, readable in daylight. On desktop: mouse and keyboard work, and the extra screen space is used, for example by showing the observer view side by side instead of picture-in-picture. Nothing important is desktop-only.
 - **Same world, new lens.** Exhibits share one art kit and one visual language, so the only thing that changes between them is the technique.
 
 ## Shared visual language
@@ -63,7 +63,7 @@ An exhibit is done when all of these are true.
 - [ ] The hook lands in ten seconds with no text.
 - [ ] There is one reveal, one break-it switch, and a HUD number that follows the finger.
 - [ ] At most five captions of twelve words or fewer.
-- [ ] It works one-thumbed in portrait, and in landscape.
+- [ ] It works one-thumbed in portrait and in landscape on a phone, and with mouse and keyboard on desktop.
 - [ ] It stays inside every budget on both reference phones for five minutes, after a two-minute warm-up.
 - [ ] Every control is in the URL, and reopening the link reproduces the view.
 - [ ] `needs` is declared, and an unsupported device gets the explanation card.

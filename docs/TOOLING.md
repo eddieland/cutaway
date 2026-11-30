@@ -387,7 +387,7 @@ export default defineConfig({
 });
 ```
 
-`base: "./"` makes the build work from a GitHub Pages sub-path. `allowedHosts` lets the dev server answer requests that arrive through a tunnel; Vite refuses unknown hostnames otherwise.
+`base: "./"` makes the build independent of the path it is served from. `allowedHosts` lets the dev server answer requests that arrive through a tunnel; Vite refuses unknown hostnames otherwise.
 
 The page-side half of the bridge lives in the shell package and is installed only in development (`if (import.meta.env.DEV) installDeviceBridge()` in the app's entry file):
 
@@ -458,7 +458,7 @@ Open question for Phase 1: whether headless Chromium exposes a WebGPU adapter on
 WebGPU only exists on secure origins. A phone loading `http://192.168.x.x:5173` will not get it. Two ways around that:
 
 - **While developing:** run `npm run dev`, then expose the port over HTTPS with `tailscale serve 5173` or `cloudflared tunnel --url http://localhost:5173`. Open the resulting URL on the phone. Hot reload works through the tunnel.
-- **For sharing:** every push to `main` deploys to GitHub Pages, which is HTTPS.
+- **For sharing:** every pull request gets a Vercel preview URL, and `main` is live at `cutaway.eddie.land`. Both are HTTPS.
 
 Seeing what the phone is doing:
 
@@ -466,6 +466,8 @@ Seeing what the phone is doing:
 - For a real debugger, Safari's Web Inspector (needs a Mac) covers iOS and `chrome://inspect` covers Android.
 
 ## CI and deploy
+
+GitHub Actions checks every pull request and every push to `main`. Vercel builds and hosts the site: `main` is production at `cutaway.eddie.land`, and every pull request gets its own preview URL. Each preview is a real HTTPS deployment, so you can open a PR's exhibit on a phone before merging.
 
 **File: `.github/workflows/ci.yml`**
 
@@ -495,31 +497,39 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-      - if: github.ref == 'refs/heads/main'
-        uses: actions/configure-pages@v5
-      - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: apps/lab/dist
-
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
 ```
 
-This workflow has not been run. Before relying on it: set the repository's Pages source to "GitHub Actions", confirm the current major version of each action, and pin each one to a commit SHA.
+**File: `vercel.json`**
 
-GitHub Pages cannot send custom response headers, so the site is not cross-origin isolated and `SharedArrayBuffer` is unavailable. The architecture is designed around that: workers exchange transferable buffers. If threads ever become necessary, moving to a host that supports a headers file is a small change.
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "apps/lab/dist",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
+```
+
+Vite puts content-hashed file names in `assets/`, so those files can be cached forever. Everything else gets Vercel's defaults.
+
+Neither file has been run. One-time setup, done by the human in Phase 0:
+
+- Import the repository into Vercel and leave the root directory at the repository root. `vercel.json` supplies the commands.
+- In the Vercel project settings, choose the newest Node version Vercel offers, as long as it is 22.18 or later.
+- Add the `cutaway.eddie.land` domain and its DNS record.
+- Decide whether preview deployments should require a Vercel login. If they do, a phone has to be signed in to Vercel to open them.
+- In the workflow, confirm the current major version of each action and pin each one to a commit SHA.
+
+If Vercel's npm is older than 11.10, it ignores `min-release-age` and logs a warning. That is harmless: `npm ci` installs exactly what the lockfile says, and the cooldown matters when versions are chosen, which happens locally.
+
+**Cross-origin isolation is off.** Vercel could send the two headers that enable `SharedArrayBuffer`, but the embedder policy also blocks any cross-origin file that is not served with permission headers. Workers exchange transferable buffers instead (see D11). Turning isolation on is a single `headers` entry, so it waits until an exhibit actually needs shared memory.
 
 ## Dependency policy
 
