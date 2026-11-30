@@ -14,6 +14,7 @@ export { createOverlays, type Overlays } from './overlays.ts'
 export {
     copyText,
     createCapabilityCard,
+    createRepoLink,
     createTopBar,
     replaceQuery,
     type CapabilityCardOptions,

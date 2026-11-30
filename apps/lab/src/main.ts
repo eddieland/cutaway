@@ -4,13 +4,22 @@ import { createGfx, loadArtKit, warmArtKit } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
 import { CATALOGUE, WINGS, mountExhibit } from '@cutaway/kit'
 import type { MountedExhibit } from '@cutaway/kit'
-import { copyText, createCapabilityCard, createGallery, el, installDeviceBridge, report } from '@cutaway/shell'
+import {
+    copyText,
+    createCapabilityCard,
+    createGallery,
+    createRepoLink,
+    el,
+    installDeviceBridge,
+    report,
+} from '@cutaway/shell'
 import type { GalleryCard } from '@cutaway/shell'
 
 import { HERO_EXHIBIT, REGISTRY } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
 const ROUTE_PARAMS = ['x', 'gl', 'tier']
+const REPO_URL = 'https://github.com/eddieland/cutaway'
 
 if (import.meta.env.DEV) {
     installDeviceBridge()
@@ -48,6 +57,8 @@ const gallery = createGallery(app, {
     onOpen: (id) => navigate(id),
 })
 app.append(exhibitFrame)
+// Last in the document, so it paints over the gallery's hero and the exhibit's frame alike.
+createRepoLink(app, REPO_URL)
 
 let gfx: Gfx | null = null
 let artKit: ArtKit | null = null
