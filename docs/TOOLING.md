@@ -2,7 +2,7 @@
 
 How to go from an empty repository to a linted, tested, deployed workspace, and how to work in it day to day.
 
-**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. The CI workflow and the phone tunnel were **not** run there. Treat those two as drafts to confirm in Phase 0.
+**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow, Vercel and the phone tunnel have **not** been run from a machine that can confirm them; where this page differs from the scratch version, the difference is called out.
 
 ## Stack
 
@@ -17,9 +17,9 @@ How to go from an empty repository to a linted, tested, deployed workspace, and 
 | Unit tests          | `node:test`               | built in            | No dependency                                                   |
 | Engine              | three                     | 0.187.0 (r187)      | The one runtime dependency                                      |
 | Types               | @types/three, @types/node | 0.187.0, 26.6.11    | Needed by the type check                                        |
-| Browser capture     | Playwright                | add in Phase 1      | Lets an agent see what it built                                 |
+| Browser capture     | Playwright                | 1.63.0              | Lets an agent see what it built                                 |
 
-That is one runtime dependency and seven dev dependencies, eight once Playwright arrives. The reasoning behind each choice, and what was rejected, is in [DECISIONS.md](./DECISIONS.md).
+That is one runtime dependency and eight dev dependencies. Playwright is pinned to 1.63.0 rather than the newest release because that is the version whose Chromium build the agents' cloud machines ship; bump it together with that image. The reasoning behind each choice, and what was rejected, is in [DECISIONS.md](./DECISIONS.md).
 
 ## Prerequisites
 
@@ -39,8 +39,9 @@ That is one runtime dependency and seven dev dependencies, eight once Playwright
   "workspaces": ["packages/*", "exhibits/*", "apps/*", "tools/*"],
   "type": "module",
   "scripts": {
-    "dev": "npm run dev -w @cutaway/lab",
-    "build": "npm run build -w @cutaway/lab",
+    "bake": "node tools/bake/src/bake.ts",
+    "dev": "npm run bake && npm run dev -w @cutaway/lab",
+    "build": "npm run bake && npm run build -w @cutaway/lab",
     "preview": "npm run preview -w @cutaway/lab",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
@@ -48,7 +49,8 @@ That is one runtime dependency and seven dev dependencies, eight once Playwright
     "lint:fix": "oxlint --type-aware --fix",
     "test": "node --test --test-reporter=dot \"{packages,exhibits,tools}/*/src/**/*.test.ts\"",
     "check": "npm run fmt:check && npm run lint && npm test",
-    "verify": "npm run check && npm run build"
+    "verify": "npm run check && npm run build",
+    "capture": "node tools/capture/src/capture.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
@@ -56,6 +58,7 @@ That is one runtime dependency and seven dev dependencies, eight once Playwright
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
+    "playwright": "1.63.0",
     "typescript": "7.0.2",
     "vite": "8.4.0"
   },
@@ -341,8 +344,11 @@ The app is the only package with scripts of its own:
   "dependencies": {
     "@cutaway/core": "*",
     "@cutaway/exhibit-00-hello-xray": "*",
+    "@cutaway/exhibit-02-frozen-frustum": "*",
     "@cutaway/gfx": "*",
-    "@cutaway/shell": "*"
+    "@cutaway/kit": "*",
+    "@cutaway/shell": "*",
+    "three": "0.187.0"
   }
 }
 ```
@@ -418,17 +424,21 @@ export function installDeviceBridge(): void {
 
 ## Commands
 
-| Command            | What it does                                                        |
-| ------------------ | ------------------------------------------------------------------- |
-| `npm run dev`      | Vite dev server, visible on the local network                       |
-| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate |
-| `npm run verify`   | `check` plus a production build. The CI gate                        |
-| `npm run fmt`      | Format everything in place                                          |
-| `npm run lint:fix` | Apply safe lint fixes                                               |
-| `npm test`         | Unit tests only                                                     |
-| `npm run build`    | Production build into `apps/lab/dist`                               |
+| Command            | What it does                                                             |
+| ------------------ | ------------------------------------------------------------------------ |
+| `npm run dev`      | Bake the art kit, then the Vite dev server, visible on the local network |
+| `npm run bake`     | Pack `assets/` into `apps/lab/public/baked/` (see D16)                   |
+| `npm run capture`  | Headless screenshots and counter checks into `.lab/captures/`            |
+| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate      |
+| `npm run verify`   | `check` plus a production build. The CI gate                             |
+| `npm run fmt`      | Format everything in place                                               |
+| `npm run lint:fix` | Apply safe lint fixes                                                    |
+| `npm test`         | Unit tests only                                                          |
+| `npm run build`    | Bake, then a production build into `apps/lab/dist`                       |
 
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
+
+To pass a flag to Vite, run it in the app's folder (`cd apps/lab && npx vite --port 5173`). `npm run dev -- --port 5173` goes through two layers of `npm run`, and Vite receives `5173` as its root directory.
 
 On the scratch workspace the whole lint-and-type-check pass took about 0.6 seconds. That is why there is no task runner or build cache in this stack: there is nothing slow enough to cache yet.
 
@@ -441,7 +451,11 @@ Found while testing this setup. Each one cost a failed run, so they are written 
 3. **TSL trips one type-aware rule.** Node chains such as `buffer.element(i).assign(x)` raise `no-unsafe-class-instance-assignment`. That rule is off in `*.tsl.ts` and nowhere else.
 4. **three's WebGPU renderer is promise-flavoured.** In r187 the types for `setAnimationLoop` and `compute` return promises. Mark deliberate fire-and-forget calls with `void`.
 5. **Type assertions are flagged.** `value as Narrower` fails `no-unsafe-type-assertion`. Write a type guard instead (`"device" in backend`, a `value is T` function). This is a feature: assertions are where agent-written code hides wrong guesses.
-6. **`--type-check` reports compiler errors too.** `npm run lint` is therefore the whole static gate. `npx tsc --noEmit` still works when you want a second opinion.
+6. **A stylesheet import needs a suppression.** `import "./style.css"` trips `import/no-unassigned-import`. The one place it happens (the app's entry) carries an inline suppression with its reason.
+7. **Two rules disagree about `switch`.** `consistent-return` wants a return after an exhaustive `switch`; `switch-exhaustiveness-check` rejects a `default` that hides a missing case. An `if` chain that ends in a plain `return` satisfies both.
+8. **Multiplying by a literal zero is an error.** `out[0 * STRIDE + i]` trips `oxc/erasing-op`. Name the offsets instead.
+9. **Typed-array reads are `number | undefined`.** `noUncheckedIndexedAccess` applies to `Float32Array` too. Library code uses `?? 0`; `technique.ts` files use `!` and say why at the top, because a hot loop should read like the maths.
+10. **`--type-check` reports compiler errors too.** `npm run lint` is therefore the whole static gate. `npx tsc --noEmit` still works when you want a second opinion.
 
 ## Testing strategy
 
@@ -451,7 +465,14 @@ Three rings, cheapest first.
 2. **Capture tests** (Playwright, from Phase 1). Each exhibit accepts `?shot=<name>`: it applies a fixed seed, camera and parameters, renders a fixed number of frames, then exposes a JSON blob of counters and sets a ready flag. The harness saves a screenshot and the counters. Assertions are on counts (instances drawn, chunks live, draw calls), never on milliseconds, because a headless GPU is not a phone.
 3. **Device passes** (a human with a phone). Frame time, heat, memory and feel can only be judged on hardware. The HUD has a "send report" button that posts a perf snapshot through the device bridge into `.lab/device.ndjson`, where an agent can read it.
 
-Open question for Phase 1: whether headless Chromium exposes a WebGPU adapter on the development machine and on CI runners. The usual flags are `--enable-unsafe-webgpu --enable-features=Vulkan --use-angle=vulkan`. If CI only offers the WebGL 2 fallback, CI runs the capture tests that do not need compute and the rest run locally.
+Spike S2 answered the Phase 1 question (full write-up in D13): headless Chromium offers a WebGPU adapter with `--enable-unsafe-webgpu`, but on a machine without a GPU the device is lost as soon as a canvas presents, whatever flags are added. three's WebGL 2 backend renders correctly in the same browser. So:
+
+- `npm run capture` opens every shot listed in `tools/capture/src/shots.ts` with `?gl=1`, waits for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
+- `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
+- `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
+- A software renderer needs most of a second per frame for the town, so shots render about a dozen frames. Each shot's frame count is in its exhibit's `shots` table.
+
+Useful URL switches while testing by hand: `?gl=1` forces the WebGL 2 backend, `?tier=basic` does the same and is how to preview the `basic` tier, and `?tier=none` shows what a device with no usable renderer sees.
 
 ## The phone loop
 
@@ -519,7 +540,9 @@ jobs:
 
 Vite puts content-hashed file names in `assets/`, so those files can be cached forever. Everything else gets Vercel's defaults.
 
-Neither file has been run. One-time setup, done by the human in Phase 0:
+The workflow in the repository adds a second, non-blocking `capture` job to this one, to find out whether a hosted runner can run the capture tests (S2 could only answer for the dev machine). `vercel.json` has not been run. Its `buildCommand` works unchanged because `npm run build` bakes first.
+
+One-time setup, done by the human in Phase 0:
 
 - Import the repository into Vercel and leave the root directory at the repository root. `vercel.json` supplies the commands.
 - In the Vercel project settings, choose the newest Node version Vercel offers, as long as it is 22.18 or later.

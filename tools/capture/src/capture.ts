@@ -69,7 +69,9 @@ for (const check of SHOTS) {
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     await writeFile(`${outDir}${name}.json`, `${JSON.stringify(probe, null, 2)}\n`);
     if (wantThumbs && check.thumb === true) {
-      // The canvas alone: a thumbnail should show the scene, not the interface.
+      // The scene alone: a thumbnail should not show the interface.
+      // oxlint-disable-next-line no-await-in-loop -- sequential by design
+      await page.addStyleTag({ content: ".cw-ui, .cw-overlays { display: none !important; }" });
       // oxlint-disable-next-line no-await-in-loop -- sequential by design
       await page
         .locator("canvas.cw-canvas")

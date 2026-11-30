@@ -149,3 +149,75 @@ Supersedes D7.
 **Cost.** A hosting account to manage. The build is a plain static folder, so moving hosts again is cheap.
 
 **Reopen when.** Preview deployments stop being useful, or the free tier's limits start to bite.
+
+---
+
+## D12. Instances are drawn through an index list held in data textures
+
+**Decision.** Per-instance data (position, scale, yaw) lives in a float texture uploaded once. A second, integer texture holds a _slot list_ of instance indices. Each model is one draw whose Nth instance looks up slot N. Culling writes a shorter list and uploads 4 bytes per object; nothing else changes per frame.
+
+**Why.** It is the same shape as the GPU-driven path in ARCHITECTURE (the vertex stage finds its transform through an index), so E04 replaces "the CPU writes the list" with "a compute pass writes the list" and little else. It works on both tiers: vertex-stage `textureLoad` exists in WebGL 2 and WebGPU. And it uses no instanced vertex buffers, which the risks table says to avoid on iOS.
+
+**Alternatives.**
+
+- _`InstancedMesh` with a compacted `instanceMatrix`._ The obvious three way. Rewrites 64 bytes per visible object per frame and relies on instanced vertex buffers.
+- _Storage buffers (`instancedArray`)._ The natural WebGPU form, and where E04 goes. On the WebGL 2 backend three emulates them, which is one more thing that could differ between tiers for a `basic` exhibit.
+
+**Cost.** Two texture fetches per vertex for the transform. Not measured on a phone.
+
+**Reopen when.** A phone shows vertex-stage texture reads to be slow, or S4 shows storage buffers are solid on both reference phones.
+
+---
+
+## D13. Captures run on the WebGL 2 backend (spike S2)
+
+**Question.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI?
+
+**Answer, measured 2026-11-30** on a cloud Linux container with no GPU, Playwright 1.63 (Chromium 1243), headless shell and full Chromium:
+
+- Without flags, `navigator.gpu.requestAdapter()` returns null.
+- With `--enable-unsafe-webgpu` it returns a SwiftShader fallback adapter (21 features, including `timestamp-query`), and `requestDevice()` works: a buffer round trip succeeds.
+- As soon as a canvas context is configured and presented, the device is lost ("Device was destroyed"). Eight flag combinations were tried (Vulkan, ANGLE back ends, sandbox and compositing switches); none changed it. three then renders nothing and reports no error.
+- three's WebGL 2 backend renders and screenshots correctly in the same browser.
+
+**Decision.** `npm run capture` uses `?gl=1`, the WebGL 2 backend, by default. That is the `basic` tier, which every exhibit built so far targets. Assertions are on counts. `npm run capture -- --webgpu` exists for a machine with a real GPU. Captures for `full` exhibits (Phase 4) will have to run locally on such a machine, or render to an offscreen target and read it back.
+
+**Not yet known.** Whether GitHub's runners behave the same. The CI workflow has a non-blocking capture job to find out.
+
+**Reopen when.** Phase 4 starts, or a CI runner turns out to present a WebGPU canvas.
+
+---
+
+## D14. World labels are DOM elements
+
+Supersedes the second sentence of D6.
+
+**Decision.** Debug labels are collected by `gfx` as text plus a world position, projected to screen coordinates, and drawn by `shell` as pooled, absolutely positioned elements.
+
+**Why.** ARCHITECTURE already names "a screen position for a label" as the plain data `gfx` and `shell` exchange. DOM text is sharp at any pixel ratio, costs no texture memory, and needs no glyph atlas. A canvas-to-texture label would have put DOM-like work inside `gfx`, which the layer rule forbids.
+
+**Cost.** Labels are not occluded by geometry and each one is a style write per frame. Fine for tens of labels; wrong for thousands.
+
+**Reopen when.** An exhibit needs hundreds of labels, or labels that sit behind objects.
+
+---
+
+## D15. The art kit is KayKit City Builder Bits
+
+**Decision.** The one CC0 kit (D8) is KayKit City Builder Bits 1.0 by Kay Lousberg. A subset of its glTF files (21 models, about 780 kB) is committed unmodified under `assets/`.
+
+**Why.** CC0, fetchable from a public repository, one shared palette texture, and its props are small enough for a 50,000-object town: a bench is 44 triangles, a bush 72, buildings 435 to 1,333.
+
+**Cost.** One vegetation model, and no characters. The Scale wing will need a second CC0 source for animated figures.
+
+---
+
+## D16. A first bake step exists from Phase 1, and the build runs it
+
+**Decision.** `tools/bake` packs the kit's glTF files into one binary (`kit.bin`: float32 vertices, uint16 indices), a manifest and the palette texture, under `apps/lab/public/baked/`. `npm run build` and `npm run dev` run it first. The runtime reads that format directly; three's glTF loader is not shipped.
+
+**Why.** ARCHITECTURE says baked output is a build product and is not committed, so a deployed build has to bake. About forty small requests become three, and the loader stays out of the first-frame budget (its size was not measured). The reader is about 150 lines and only accepts what the kit uses.
+
+**Alternatives.** Commit the baked files (contradicts ARCHITECTURE). Load the glTF files at run time with three's loader (more requests, more code, and per-file URLs fight Vite's hashing).
+
+**Reopen when.** Spike S3 chooses the chunk payload format; the kit should use the same one.

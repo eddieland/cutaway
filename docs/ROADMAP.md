@@ -39,12 +39,12 @@ Why this order. Culling on the CPU comes first because it needs nothing but math
 
 **Goal.** A public URL showing a lit, spinning low-poly mesh at 60 fps on both reference phones, with every quality gate in place.
 
-- [ ] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit with the lockfile.
-- [ ] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that compiles.
-- [ ] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
-- [ ] CI workflow green on pull requests.
+- [x] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit with the lockfile.
+- [x] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that compiles.
+- [x] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
+- [ ] CI workflow green on pull requests. _Workflow is committed; confirm the first run on the pull request._
 - [ ] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request.
-- [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in `.lab/device.ndjson`.
+- [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in `.lab/device.ndjson`. _The dev-server half was checked with a POST from the dev machine; the tunnel and a real phone were not._
 - [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps mouse and keyboard honest.
 - [x] Choose a licence for the code (MIT).
 - [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end, and whether the tab survives.
@@ -61,35 +61,35 @@ Why this order. Culling on the CPU comes first because it needs nothing but math
 
 Time and state (`core`)
 
-- [ ] Fixed-step clock with pause, slow motion and single step.
-- [ ] Seeded random number generator.
-- [ ] URL-state codec: typed parameters to and from the query string.
-- [ ] Frame-budget meter.
+- [x] Fixed-step clock with pause, slow motion and single step.
+- [x] Seeded random number generator.
+- [x] URL-state codec: typed parameters to and from the query string.
+- [x] Frame-budget meter.
 
 Rendering (`gfx`)
 
-- [ ] View camera and culling camera as separate concepts, with freeze.
-- [ ] Camera rigs: orbit, fly, and the observer.
-- [ ] Debug draw: lines, boxes, spheres, frusta, labels, in one batched draw.
-- [ ] The Lens: shared uniform, circle and wipe modes, a helper that adds the diagnostic branch to a material.
-- [ ] Resolution governor that trades pixels for frame time.
-- [ ] GPU timing where timestamp queries are available, CPU timing everywhere.
+- [x] View camera and culling camera as separate concepts, with freeze.
+- [x] Camera rigs: orbit, fly, and the observer. _Orbit, walk (the fly rig at eye height) and the observer. A free-fly rig waits for an exhibit that needs one._
+- [x] Debug draw: lines, boxes, spheres, frusta, labels, in one batched draw.
+- [x] The Lens: shared uniform, circle and wipe modes, a helper that adds the diagnostic branch to a material.
+- [x] Resolution governor that trades pixels for frame time.
+- [x] GPU timing where timestamp queries are available, CPU timing everywhere.
 
 Interface (`shell`)
 
-- [ ] Input: touch (one-finger orbit, two-finger pan and pinch, virtual stick, tap) and mouse and keyboard (drag, wheel, WASD), mapped to the same intents.
-- [ ] HUD: frame-time strip and named counters.
-- [ ] Control panel: sliders and toggles in a bottom sheet, each bound to URL state.
-- [ ] Captions and the lesson engine: steps, camera cues, "do this to continue" gates.
-- [ ] Gallery: the list of exhibits, with a card for anything the device cannot run.
-- [ ] "Send report" button that posts a perf snapshot through the device bridge.
+- [x] Input: touch (one-finger orbit, two-finger pan and pinch, virtual stick, tap) and mouse and keyboard (drag, wheel, WASD), mapped to the same intents. _Written and exercised with synthetic events only. Feel on a real touchscreen is unconfirmed._
+- [x] HUD: frame-time strip and named counters.
+- [x] Control panel: sliders and toggles in a bottom sheet, each bound to URL state.
+- [x] Captions and the lesson engine: steps, camera cues, "do this to continue" gates.
+- [x] Gallery: the list of exhibits, with a card for anything the device cannot run.
+- [x] "Send report" button that posts a perf snapshot through the device bridge.
 
 Wiring (`kit`, `tools/capture`)
 
-- [ ] `defineExhibit`, the context, mount and dispose, the leak check.
-- [ ] `?shot=<name>` mode and the Playwright harness that saves a screenshot and counters.
-- [ ] **Spike S2, headless GPU.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI? Decide what CI captures and what stays local.
-- [ ] **E00 Hello, X-ray**, built with everything above.
+- [x] `defineExhibit`, the context, mount and dispose, the leak check.
+- [x] `?shot=<name>` mode and the Playwright harness that saves a screenshot and counters.
+- [x] **Spike S2, headless GPU.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI? Decide what CI captures and what stays local. _Answer: an adapter, yes; a canvas that presents, no. See D13._
+- [x] **E00 Hello, X-ray**, built with everything above.
 
 **Done when.** E00 passes the exhibit checklist on both phones, and one command captures it.
 
@@ -99,12 +99,12 @@ Wiring (`kit`, `tools/capture`)
 
 **Goal.** Three exhibits that teach why you cull, how a frustum test works, and how a hierarchy makes it cheap. The first set worth showing people.
 
-- [ ] Pick a CC0 low-poly pack and commit the handful of models needed.
-- [ ] Seeded world scatter: a function from seed to tens of thousands of placed objects.
-- [ ] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list.
-- [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume hierarchy. All unit-tested.
+- [x] Pick a CC0 low-poly pack and commit the handful of models needed. _KayKit City Builder Bits, see D15._
+- [x] Seeded world scatter: a function from seed to tens of thousands of placed objects.
+- [x] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list. _Data textures, not vertex buffers; see D12._
+- [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume hierarchy. All unit-tested. _Planes and the sphere and box tests exist, tested, in E02's `technique.ts`. They move to `core` with the grid and hierarchy when E03 needs them._
 - [ ] **E01 The Draw Call Tax.**
-- [ ] **E02 The Frozen Frustum.**
+- [x] **E02 The Frozen Frustum.** _Built; the device pass and the human's Prediction and Explanation are open._
 - [ ] **E03 Divide the World.**
 
 **Done when.** All three pass the checklist. **Share point 1:** send the gallery link to someone.
@@ -118,7 +118,7 @@ Wiring (`kit`, `tools/capture`)
 - [ ] `stream` package: scheduler, priority, two-radius hysteresis, concurrency cap, cancellation, byte-accounted LRU. Driven entirely by tests against the simulated transport before any browser code exists.
 - [ ] Simulated transport with seeded latency, bandwidth and failure; real `fetch` transport.
 - [ ] Worker pool with a typed message protocol and transferable results.
-- [ ] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest.
+- [ ] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest. _A smaller bake already exists (Phase 1): it packs the kit's models into one binary. Chunking is still to do._
 - [ ] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure decode time on a phone for both. Record the choice as a decision.
 - [ ] Time-sliced GPU upload in `gfx`, and pipeline warm-up before first use.
 - [ ] **E10 First Frame.**

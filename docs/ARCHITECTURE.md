@@ -42,8 +42,8 @@ cutaway/
 │  ├─ 00-hello-xray/
 │  └─ 02-frozen-frustum/   one folder per exhibit
 ├─ tools/
-│  ├─ capture/             Playwright harness              (arrives in Phase 1)
-│  └─ bake/                asset pipeline CLI              (arrives in Phase 3)
+│  ├─ capture/             Playwright harness: shots, counters, leak check
+│  └─ bake/                asset pipeline CLI: packs the kit now, chunks in Phase 3
 ├─ assets/                 CC0 source assets, committed
 └─ assets-src/             anything not redistributable, git-ignored
 ```
@@ -52,16 +52,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                             |
-| ------------ | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, signals, URL-state codec, frame-budget meter  |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                             |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                              |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, lifecycle and leak checks, the wiring between `gfx` and `shell`                                            |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                             |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                      |
+| ------------ | ---------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the palette |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                      |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                                                         |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers                                          |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                       |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`                                           |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                      |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                         |
 
 Why these lines:
 
@@ -93,36 +93,41 @@ Two ideas in this loop are deliberate.
 
 ## What an exhibit is
 
-A sketch of the contract. Phase 1 finalizes it; this has not been compiled.
+The contract, as Phase 1 settled it. The source of truth is `packages/kit/src/types.ts`.
 
 ```ts
 export interface ExhibitModule {
-  readonly meta: ExhibitMeta;
+  readonly meta: ExhibitMeta; // from the catalogue, which mirrors EXHIBITS.md
+  readonly shots?: Record<string, { query: string; frames: number }>; // capture presets
+  readonly lensDefault?: "off" | "circle" | "wipe" | "full";
   mount(ctx: ExhibitContext): ExhibitInstance | Promise<ExhibitInstance>;
 }
 
-export interface ExhibitMeta {
-  readonly id: string; // "02-frozen-frustum"
-  readonly title: string;
-  readonly wing: "culling" | "streaming" | "scale" | "frame" | "capstone";
-  readonly needs: "basic" | "full"; // capability tier
-}
-
 export interface ExhibitContext {
-  readonly gfx: Gfx; // renderer, scene, view and culling cameras, lens, debug draw
-  readonly hud: Hud; // counters and graphs
-  readonly panel: Panel; // sliders and toggles, each bound to a URL parameter
+  readonly gfx: ExhibitGfx; // renderer, scene, cameras (view, cull, freeze), stage uniforms,
+  //                           three debug draws (all views, Lens only, observer only), art kit
+  readonly hud: Hud; // headline number, named counters, frame strip
+  readonly panel: Panel; // sliders, toggles, choices; each bound to a URL parameter
   readonly lesson: Lesson; // ordered steps: caption, camera cue, gate
-  readonly clock: Clock; // fixed step, pause, slow motion
+  readonly clock: FixedClock; // fixed step, pause, slow motion
   readonly rng: Rng; // seeded
   readonly signal: AbortSignal; // aborted on unmount
+  readonly intents: Intents; // this frame's input as plain data
+  readonly lens: LensState; // mode, radius, position
+  readonly params: ParamStore; // URL state
+  readonly mode: "exhibit" | "hero" | "shot";
+  useStick(): void;
+  bindPose(id, length, get, set): void; // keep a camera pose in the URL
 }
 
 export interface ExhibitInstance {
-  update(dt: number): void;
+  update(dtS: number): void; // one fixed simulation step
+  frame?(dtS: number): void; // once per display frame: cameras, cull, X-ray
   dispose(): void;
 }
 ```
+
+Three things changed from the first sketch. `frame()` was added because cameras and culling have to keep running while the simulation is paused or single-stepped. `mode` exists because the gallery's hero is an exhibit mounted without chrome and asked to play itself, and because a capture needs a perfect clock. And an exhibit's `meta` comes from the catalogue in `kit`, which a test compares against EXHIBITS.md.
 
 An exhibit folder:
 
@@ -150,9 +155,9 @@ Shared tools that turn a demo into a lesson. Every exhibit gets them from the co
 | Tool             | What it does                                                                                                                                                                                                                        |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lens             | A region of the screen where materials show their diagnostic output: a circle under a finger, a draggable wipe line, or the whole screen. One shared uniform and a `mix` at the end of each material; no second render of the scene |
-| Observer camera  | A second viewpoint that watches the player's camera from outside, as picture-in-picture or full screen                                                                                                                              |
+| Observer camera  | A second viewpoint that watches the player's camera from outside. While frozen the observer is the main view and the culling camera's own view is an inset: small on a phone, about 40% of the width on a wide screen               |
 | Freeze           | Detaches the culling camera from the view camera                                                                                                                                                                                    |
-| Debug draw       | Immediate-mode lines, boxes, spheres, frusta and labels, batched into one draw                                                                                                                                                      |
+| Debug draw       | Immediate-mode lines, boxes, spheres, frusta and labels. Three batches, one draw each: seen everywhere, seen only inside the Lens, seen only by the observer. Labels are drawn by the DOM layer (D14)                               |
 | HUD              | Frame-time strip (CPU always, GPU where timestamp queries exist) and named counters                                                                                                                                                 |
 | Time controls    | Pause, quarter speed, single step                                                                                                                                                                                                   |
 | Network controls | Simulated bandwidth, latency and failure for streaming exhibits                                                                                                                                                                     |
@@ -168,6 +173,18 @@ Every panel control, the seed, the lesson step and the camera pose serialize int
 - A capture test is a URL plus a frame count.
 - A bug report from a phone is a link an agent can open.
 
+## Drawing many objects
+
+From E00 onward, objects are drawn through a _slot list_ (D12):
+
+```text
+instance texture         position, scale and yaw per instance, uploaded once
+slot texture             a list of instance indices, rewritten when visibility changes
+one draw per model       instance N of the draw looks up slot N, then that instance's data
+```
+
+Culling on the CPU means writing a shorter list. The GPU-driven path below replaces the writer with a compute pass and keeps the rest. The Lens wire overlay and the red reject ghosts are further draws over the same two textures.
+
 ## Capability tiers
 
 | Tier    | Means                                                  | Unlocks                                          |
@@ -175,7 +192,7 @@ Every panel control, the seed, the lesson step and the camera pose serialize int
 | `full`  | WebGPU with core features                              | Compute shaders, storage buffers, indirect draws |
 | `basic` | WebGPU compatibility mode, or three's WebGL 2 fallback | Everything CPU-driven; no compute                |
 
-The tier is detected once, after `await renderer.init()`. An exhibit declares what it `needs`. On a `basic` device a `full` exhibit shows a card that says what is missing instead of failing.
+The tier is detected once, after `await renderer.init()`. An exhibit declares what it `needs`. On a `basic` device a `full` exhibit shows a card that says what is missing instead of failing. A device with neither WebGPU nor WebGL 2 is a third outcome, `none`: the gallery still loads, with a static hero and every card marked.
 
 ## The GPU-driven path
 
@@ -224,17 +241,17 @@ Low-poly packs usually colour everything from one tiny palette texture. That is 
 
 Starting values. They are guesses until Phase 0 calibrates them on the reference phones.
 
-| Budget                             | Start                                 | Note                                                             |
-| ---------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
-| Frame                              | 16.7 ms hard, 12 ms average           | The gap is headroom for heat                                     |
-| Main-thread script per frame       | 5 ms                                  |                                                                  |
-| Draw calls                         | 150                                   |                                                                  |
-| Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                                  |
-| Script before first frame          | 300 kB gzip                           | A minimal three WebGPU app measured about 221 kB gzip on its own |
-| Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk                               |
-| GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                                  |
-| Allocations inside per-frame loops | Zero                                  |                                                                  |
-| Soak                               | 5 minutes                             | No frame-time drift, no memory growth                            |
+| Budget                             | Start                                 | Note                                                          |
+| ---------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| Frame                              | 16.7 ms hard, 12 ms average           | The gap is headroom for heat                                  |
+| Main-thread script per frame       | 5 ms                                  |                                                               |
+| Draw calls                         | 150                                   |                                                               |
+| Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                               |
+| Script before first frame          | 300 kB gzip                           | Measured 239 kB gzip after Phase 1, of which three is most    |
+| Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk; E00 and E02 are 3 to 5 kB |
+| GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                               |
+| Allocations inside per-frame loops | Zero                                  |                                                               |
+| Soak                               | 5 minutes                             | No frame-time drift, no memory growth                         |
 
 ## Risks
 
