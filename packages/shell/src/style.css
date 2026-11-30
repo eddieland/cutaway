@@ -727,7 +727,8 @@ button {
     position: absolute;
     left: 0;
     top: 0;
-    margin: -22px 0 0 6px;
+    box-sizing: border-box;
+    height: 18px;
     padding: 1px 6px;
     border-left: 2px solid currentColor;
     background: rgba(11, 14, 20, 0.72);

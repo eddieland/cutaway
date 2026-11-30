@@ -458,7 +458,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             if (frozen) {
                 labelCount = debugObserver.projectLabels(cameras.view, 0, 0, widthCss, heightCss, labels, labelCount)
             }
-            overlays.labels(labels, labelCount)
+            overlays.labels(labels, labelCount, widthCss)
             overlays.inset(withInset ? insetRect : null, view.insetCaption)
         }
         overlays.lens(lensModeNow, lens.xCss, lens.yCss, lensRadius.value)

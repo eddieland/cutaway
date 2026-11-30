@@ -122,8 +122,11 @@ Wiring (`kit`, `tools/capture`)
 - [x] **Spike S2, headless GPU.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI? Decide what
       CI captures and what stays local. _Answer: an adapter, yes; a canvas that presents, no. See D13._
 - [x] **E00 Hello, X-ray**, built with everything above.
-- [ ] E00 in portrait: Lens labels overlap each other and one runs off the right edge. _Seen in the phone capture
-      (`.lab/captures/00-hello-xray-hook-phone.png`) on 2026-11-30; not yet checked on a real phone._
+- [x] E00 in portrait: Lens labels overlap each other and one runs off the right edge. _Fixed in the shell for every
+      exhibit: labels are placed first come, first served, flip to the left of their anchor at the right edge, move up
+      or down a row to clear each other, and are left out when there is nowhere to go
+      (`packages/shell/src/label-layout.ts`). Seen in the phone capture; not yet checked on a real phone. A moved label
+      has no line back to its anchor._
 
 **Done when.** E00 passes the exhibit checklist on both phones, and one command captures it.
 
