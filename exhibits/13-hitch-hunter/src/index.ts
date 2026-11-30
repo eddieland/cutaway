@@ -184,6 +184,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
   const worstHud = hud.counter("worstMs", "worst streaming work", "ms");
   const budgetHud = hud.counter("budgetMs", "allowed per frame", "ms");
   const decodeHud = hud.counter("workerDecodeMs", "decode, in a worker", "ms");
+  const uploadHud = hud.counter("uploadMs", "upload, this frame", "ms");
   const liveHud = hud.counter("live", "chunks in memory");
   budgetHud.set(STREAM_BUDGET_MS);
 
@@ -331,6 +332,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
       hitchesHud.set(log.total);
       worstHud.set(log.worstStreamMs);
       decodeHud.set(pool.stats.lastDecodeMs);
+      uploadHud.set(cost.uploadMs);
       liveHud.set(streamer.liveCount);
 
       const busy =

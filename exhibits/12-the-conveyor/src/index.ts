@@ -35,7 +35,9 @@ const STATE_COLOR = [
 
 async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
   const { gfx, panel, hud } = ctx;
-  const world = await createWorldStream(ctx);
+  // Larger upload slices than the default: fewer, bigger meshes keep the observer's view
+  // (every chunk at once, twice over with the inset) near the draw-call budget.
+  const world = await createWorldStream(ctx, { maxPartVertices: 16_384 });
   const { streamer, policy, network, meshes, catalog } = world;
   const size = policy.chunkSizeM;
   const halfDiagonalM = size * Math.SQRT1_2;

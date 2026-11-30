@@ -2,7 +2,7 @@
 
 How to go from an empty repository to a linted, tested, deployed workspace, and how to work in it day to day.
 
-**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow has since passed on a pull request, and Vercel has built and deployed `main` from `vercel.json` unchanged. Pull requests get preview deployments, and the human has opened the site on a phone. The phone tunnel has **not** been confirmed; where this page differs from the scratch version, the difference is called out.
+**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow has since passed on a pull request, and Vercel has built and deployed `main` from `vercel.json` unchanged. Pull requests get preview deployments, and the human has opened the site on a phone. The phone tunnel has **not** been confirmed; where this page differs from the scratch version, the difference is called out. Phase 3 added three workspaces (`packages/stream`, `tools/journeys`, `tools/spike-s3`), a second page to the Vite build and a worker; `npm run verify` and `npm run capture` pass with them.
 
 ## Stack
 
@@ -345,9 +345,13 @@ The app is the only package with scripts of its own:
     "@cutaway/core": "*",
     "@cutaway/exhibit-00-hello-xray": "*",
     "@cutaway/exhibit-02-frozen-frustum": "*",
+    "@cutaway/exhibit-12-the-conveyor": "*",
+    "@cutaway/exhibit-13-hitch-hunter": "*",
     "@cutaway/gfx": "*",
     "@cutaway/kit": "*",
     "@cutaway/shell": "*",
+    "@cutaway/spike-s3": "*",
+    "@cutaway/stream": "*",
     "three": "0.187.0"
   }
 }
@@ -385,7 +389,18 @@ function deviceBridge(): Plugin {
 export default defineConfig({
   base: "./",
   plugins: [deviceBridge()],
-  build: { target: "es2023", sourcemap: true },
+  build: {
+    target: "es2023",
+    sourcemap: true,
+    // Two pages: the lab, and the S3 spike's measuring page (decision D17).
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        spike: fileURLToPath(new URL("./spike-s3.html", import.meta.url)),
+      },
+    },
+  },
+  worker: { format: "es" },
   server: {
     host: true,
     allowedHosts: [".ts.net", ".trycloudflare.com"],
@@ -393,7 +408,7 @@ export default defineConfig({
 });
 ```
 
-`base: "./"` makes the build independent of the path it is served from. `allowedHosts` lets the dev server answer requests that arrive through a tunnel; Vite refuses unknown hostnames otherwise.
+`base: "./"` makes the build independent of the path it is served from. `worker.format` is `es` because the decode worker (`packages/stream/src/decode-worker.ts`) is a module worker; it is started with `new Worker(new URL("./decode-worker.ts", import.meta.url), { type: "module" })`, which is the form Vite recognises and bundles. `allowedHosts` lets the dev server answer requests that arrive through a tunnel; Vite refuses unknown hostnames otherwise.
 
 The page-side half of the bridge lives in the shell package and is installed only in development (`if (import.meta.env.DEV) installDeviceBridge()` in the app's entry file):
 
@@ -424,19 +439,21 @@ export function installDeviceBridge(): void {
 
 ## Commands
 
-| Command            | What it does                                                             |
-| ------------------ | ------------------------------------------------------------------------ |
-| `npm run dev`      | Bake the art kit, then the Vite dev server, visible on the local network |
-| `npm run bake`     | Pack `assets/` into `apps/lab/public/baked/` (see D16)                   |
-| `npm run capture`  | Headless screenshots and counter checks into `.lab/captures/`            |
-| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate      |
-| `npm run verify`   | `check` plus a production build. The CI gate                             |
-| `npm run fmt`      | Format everything in place                                               |
-| `npm run lint:fix` | Apply safe lint fixes                                                    |
-| `npm test`         | Unit tests only                                                          |
-| `npm run build`    | Bake, then a production build into `apps/lab/dist`                       |
+| Command            | What it does                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `npm run dev`      | Bake, then the Vite dev server, visible on the local network                                   |
+| `npm run bake`     | Write the kit's mesh table and the chunked world into `apps/lab/public/baked/` (D16, D17, D19) |
+| `npm run capture`  | Headless screenshots and counter checks into `.lab/captures/`                                  |
+| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate                            |
+| `npm run verify`   | `check` plus a production build. The CI gate                                                   |
+| `npm run fmt`      | Format everything in place                                                                     |
+| `npm run lint:fix` | Apply safe lint fixes                                                                          |
+| `npm test`         | Unit tests only                                                                                |
+| `npm run build`    | Bake, then a production build into `apps/lab/dist`                                             |
 
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
+
+Two tools are run directly, after a bake: `node tools/journeys/src/report.ts` prints the simulated-journey tables kept in E12's notes, and `node tools/spike-s3/src/node.ts` (or `browser.ts`, for a Chromium worker) reruns the payload-format benchmark of D17.
 
 To pass a flag to Vite, run it in the app's folder (`cd apps/lab && npx vite --port 5173`). `npm run dev -- --port 5173` goes through two layers of `npm run`, and Vite receives `5173` as its root directory.
 
@@ -455,13 +472,17 @@ Found while testing this setup. Each one cost a failed run, so they are written 
 7. **Two rules disagree about `switch`.** `consistent-return` wants a return after an exhaustive `switch`; `switch-exhaustiveness-check` rejects a `default` that hides a missing case. An `if` chain that ends in a plain `return` satisfies both.
 8. **Multiplying by a literal zero is an error.** `out[0 * STRIDE + i]` trips `oxc/erasing-op`. Name the offsets instead.
 9. **Typed-array reads are `number | undefined`.** `noUncheckedIndexedAccess` applies to `Float32Array` too. Library code uses `?? 0`; `technique.ts` files use `!` and say why at the top, because a hot loop should read like the maths.
-10. **`--type-check` reports compiler errors too.** `npm run lint` is therefore the whole static gate. `npx tsc --noEmit` still works when you want a second opinion.
+10. **`await` wants a promise.** `await null`, the usual way to yield one microtask, is flagged twice over. Call a function that returns `Promise.resolve()` (`settle()` in `packages/stream/src/testing.ts`).
+11. **`then` callbacks must return.** `promise/always-return` rejects `.then(() => { count += 1; })`. An `async` function with `await` reads better anyway and satisfies it.
+12. **A worker's `postMessage` looks like a window's.** `unicorn/require-post-message-target-origin` fires on `worker.postMessage(data)`. A worker has no origin argument; the one call that trips it carries a suppression with that reason. Inside a worker, `postMessage(message, { transfer })` passes.
+13. **Helpers that capture nothing must move out.** `unicorn/consistent-function-scoping` flags a function declared inside a test that uses none of the test's variables.
+14. **`--type-check` reports compiler errors too.** `npm run lint` is therefore the whole static gate. `npx tsc --noEmit` still works when you want a second opinion.
 
 ## Testing strategy
 
 Three rings, cheapest first.
 
-1. **Headless unit tests** (`node:test`). Everything in `core`, `sim` and `stream` runs in plain Node: frustum maths, the chunk scheduler against a simulated network, flow fields. Thousands of simulated frames run in milliseconds. This ring catches most logic errors and is where agents should spend most of their verification effort.
+1. **Headless unit tests** (`node:test`). Everything in `core`, `sim` and `stream` runs in plain Node: frustum maths, the chunk scheduler against a simulated network, flow fields. Thousands of simulated frames run in milliseconds: `packages/stream/src/journey.ts` flies a camera for minutes of simulated time in about a tenth of a second and counts holes, reloads and bytes over budget. This ring catches most logic errors and is where agents should spend most of their verification effort.
 2. **Capture tests** (Playwright, from Phase 1). Each exhibit accepts `?shot=<name>`: it applies a fixed seed, camera and parameters, renders a fixed number of frames, then exposes a JSON blob of counters and sets a ready flag. The harness saves a screenshot and the counters. Assertions are on counts (instances drawn, chunks live, draw calls), never on milliseconds, because a headless GPU is not a phone.
 3. **Device passes** (a human with a phone). Frame time, heat, memory and feel can only be judged on hardware. The HUD has a "send report" button that posts a perf snapshot through the device bridge into `.lab/device.ndjson`, where an agent can read it.
 
@@ -470,6 +491,8 @@ Spike S2 answered the Phase 1 question (full write-up in D13): headless Chromium
 - `npm run capture` opens every shot listed in `tools/capture/src/shots.ts` with `?gl=1`, waits for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
+- `npm run capture -- --only=12` runs only the exhibits whose id contains `12`.
+- An exhibit whose content arrives asynchronously implements `shotReady()`; the harness holds the frame only once the frame count is reached and that returns true. The streaming exhibits use it to wait until every wanted chunk is live. Their shots also run on a pretend upload clock, so the counts repeat from run to run.
 - A software renderer needs most of a second per frame for the town, so shots render about a dozen frames. Each shot's frame count is in its exhibit's `shots` table.
 
 Useful URL switches while testing by hand: `?gl=1` forces the WebGL 2 backend, `?tier=basic` does the same and is how to preview the `basic` tier, and `?tier=none` shows what a device with no usable renderer sees.
@@ -533,12 +556,16 @@ jobs:
     {
       "source": "/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/baked/world-(.*)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }
 ```
 
-Vite puts content-hashed file names in `assets/`, so those files can be cached forever. Everything else gets Vercel's defaults.
+Vite puts content-hashed file names in `assets/`, so those files can be cached forever. The bake names the world's directory after a hash of its chunks, so they can be too. Everything else gets Vercel's defaults. The second header rule has not been checked against a deployment.
 
 The workflow in the repository adds a second, non-blocking `capture` job to this one, which runs the capture tests on the WebGL 2 backend. It passed on its first run on a hosted runner; make it blocking once it has done so a few more times. Vercel's production build of `main` succeeded with `vercel.json` as shown. Its `buildCommand` works unchanged because `npm run build` bakes first. The lab routes with query strings (`?x=…`), not paths, so no rewrites are needed. `.vercel/`, which `vercel link` creates, is ignored by git.
 
