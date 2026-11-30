@@ -1,84 +1,63 @@
+import { Color, Scene } from 'three'
+
+import { FixedClock, FrameMeter, Lesson, PALETTE, ParamStore, createRng, endIntentFrame } from '@cutaway/core'
+import type { FrameSample, ScreenLabel, ViewRect } from '@cutaway/core'
+import { Cameras, DebugDraw, ResolutionGovernor, createStageUniforms } from '@cutaway/gfx'
+import type { ArtKit, Gfx } from '@cutaway/gfx'
 import {
-  FixedClock,
-  FrameMeter,
-  Lesson,
-  PALETTE,
-  ParamStore,
-  createRng,
-  endIntentFrame,
-  type FrameSample,
-  type ScreenLabel,
-  type ViewRect,
-} from "@cutaway/core";
-import {
-  Cameras,
-  DebugDraw,
-  ResolutionGovernor,
-  createStageUniforms,
-  type ArtKit,
-  type Gfx,
-} from "@cutaway/gfx";
-import {
-  createCaptions,
-  createHud,
-  createInput,
-  createOverlays,
-  createPanel,
-  createTopBar,
-  el,
-  replaceQuery,
-} from "@cutaway/shell";
-import { Color, Scene } from "three";
-import type {
-  ExhibitContext,
-  ExhibitGfx,
-  ExhibitInstance,
-  ExhibitModule,
-  ViewSettings,
-} from "./types.ts";
+    createCaptions,
+    createHud,
+    createInput,
+    createOverlays,
+    createPanel,
+    createTopBar,
+    el,
+    replaceQuery,
+} from '@cutaway/shell'
+
+import type { ExhibitContext, ExhibitGfx, ExhibitInstance, ExhibitModule, ViewSettings } from './types.ts'
 
 export interface MountOptions {
-  readonly gfx: Gfx;
-  readonly artKit: ArtKit;
-  /** The element that holds the canvas. Chrome is added beside it. */
-  readonly host: HTMLElement;
-  /** The page's query string, without the leading "?". */
-  readonly query: string;
-  readonly mode: "exhibit" | "hero";
-  /** Query parameters that belong to the app's router and must survive URL updates. */
-  readonly keepParams: readonly string[];
-  onBack(): void;
-  /** Deliver a perf report; resolves to a short status for the viewer. */
-  sendReport(report: unknown): Promise<string>;
-  copyLink(): Promise<string>;
+    readonly gfx: Gfx
+    readonly artKit: ArtKit
+    /** The element that holds the canvas. Chrome is added beside it. */
+    readonly host: HTMLElement
+    /** The page's query string, without the leading "?". */
+    readonly query: string
+    readonly mode: 'exhibit' | 'hero'
+    /** Query parameters that belong to the app's router and must survive URL updates. */
+    readonly keepParams: readonly string[]
+    onBack: () => void
+    /** Deliver a perf report; resolves to a short status for the viewer. */
+    sendReport: (report: unknown) => Promise<string>
+    copyLink: () => Promise<string>
 }
 
 export interface MountedExhibit {
-  /** Current HUD values. The gallery hero and the capture harness read these. */
-  counters(): Record<string, number>;
-  /** Stop or resume the frame loop, for when the canvas scrolls out of view. */
-  setRunning(running: boolean): void;
-  /** Unmount. Resolves to the leak check: GPU objects left behind, which should be zero. */
-  dispose(): { geometries: number; textures: number };
+    /** Current HUD values. The gallery hero and the capture harness read these. */
+    counters: () => Record<string, number>
+    /** Stop or resume the frame loop, for when the canvas scrolls out of view. */
+    setRunning: (running: boolean) => void
+    /** Unmount. Resolves to the leak check: GPU objects left behind, which should be zero. */
+    dispose: () => { geometries: number; textures: number }
 }
 
 /** What a capture test reads from the page. */
 export interface CutawayProbe {
-  ready: boolean;
-  exhibit: string;
-  shot: string;
-  frames: number;
-  backend: string;
-  counters: Record<string, number>;
+    ready: boolean
+    exhibit: string
+    shot: string
+    frames: number
+    backend: string
+    counters: Record<string, number>
 }
 
 declare global {
-  interface Window {
-    cutawayProbe?: CutawayProbe;
-  }
+    // oxlint-disable-next-line eslint/no-var, vars-on-top -- only `var` declares a property of globalThis
+    var cutawayProbe: CutawayProbe | undefined
 }
 
-const PIXEL_RATIO_CAP = 2;
+const PIXEL_RATIO_CAP = 2
 
 /**
  * Mount an exhibit: build its context, run the frame loop, and tear it all down again.
@@ -86,472 +65,480 @@ const PIXEL_RATIO_CAP = 2;
  * The frame, in order (docs/ARCHITECTURE.md):
  *   intents -> fixed steps -> exhibit.frame (cameras, cull, X-ray) -> render -> HUD
  */
-export async function mountExhibit(
-  module: ExhibitModule,
-  options: MountOptions,
-): Promise<MountedExhibit> {
-  const { gfx, host } = options;
-  const { renderer } = gfx;
-  const abort = new AbortController();
+export async function mountExhibit(module: ExhibitModule, options: MountOptions): Promise<MountedExhibit> {
+    const { gfx, host } = options
+    const { renderer } = gfx
+    const abort = new AbortController()
 
-  // A shot is a preset query. Parameters given explicitly in the URL still win.
-  const pageQuery = new URLSearchParams(options.query);
-  const shotName = options.mode === "exhibit" ? (pageQuery.get("shot") ?? "") : "";
-  const shot = shotName === "" ? undefined : module.shots?.[shotName];
-  const mode = shot === undefined ? options.mode : "shot";
-  const query = shot === undefined ? options.query : `${options.query}&${shot.query}`;
-  const chrome = mode !== "hero";
+    // A shot is a preset query. Parameters given explicitly in the URL still win.
+    const pageQuery = new URLSearchParams(options.query)
+    const shotName = options.mode === 'exhibit' ? (pageQuery.get('shot') ?? '') : ''
+    const shot = shotName === '' ? undefined : module.shots?.[shotName]
+    const mode = shot === undefined ? options.mode : 'shot'
+    const query = shot === undefined ? options.query : `${options.query}&${shot.query}`
+    const chrome = mode !== 'hero'
 
-  const memoryBefore = {
-    geometries: renderer.info.memory.geometries,
-    textures: renderer.info.memory.textures,
-  };
-
-  // ----- DOM -----
-  const overlayRoot = el("div", "cw-overlays");
-  const ui = el("div", "cw-ui");
-  const dock = el("div", "cw-dock");
-  ui.append(dock);
-  ui.hidden = !chrome;
-  host.append(overlayRoot, ui);
-
-  const params = new ParamStore(query);
-  params.register({ kind: "number", id: "seed", value: 1, min: 0, max: 999_999, step: 1 });
-  params.register({ kind: "number", id: "step", value: 0, min: 0, max: 9, step: 1 });
-  // Where the Lens rests before the viewer points anywhere, as fractions of the canvas.
-  params.register({ kind: "number", id: "lx", value: 0.5, min: 0, max: 1, step: 0.01 });
-  params.register({ kind: "number", id: "ly", value: 0.5, min: 0, max: 1, step: 0.01 });
-  const seed = params.number("seed");
-  const lensX = mode === "hero" ? 0.7 : params.number("lx");
-  const lensY = mode === "hero" ? 0.4 : params.number("ly");
-
-  const input = createInput(gfx.canvas, ui, { passive: mode === "hero" });
-  const hud = createHud(ui);
-  const panel = createPanel(dock, params);
-  const overlays = createOverlays(overlayRoot);
-  const lesson = new Lesson();
-  const clock = new FixedClock();
-  const meter = new FrameMeter();
-  const cpuMeter = new FrameMeter();
-
-  // ----- Scene -----
-  const stage = createStageUniforms();
-  const scene = new Scene();
-  scene.background = new Color(PALETTE.stage.hex);
-  const cameras = new Cameras();
-  const debug = new DebugDraw(stage);
-  const debugLens = new DebugDraw(stage, { lensOnly: true });
-  const debugObserver = new DebugDraw(stage, { layer: 1 });
-  scene.add(debug.object, debugLens.object, debugObserver.object);
-
-  const view: ViewSettings = {
-    fogNearM: 40,
-    fogFarM: 80,
-    observerFogNearM: 400,
-    observerFogFarM: 900,
-    showInset: true,
-    insetCaption: "culling camera",
-  };
-  let widthCss = 1;
-  let heightCss = 1;
-  const exhibitGfx: ExhibitGfx = {
-    renderer,
-    scene,
-    cameras,
-    stage,
-    debug,
-    debugLens,
-    debugObserver,
-    artKit: options.artKit,
-    tier: gfx.tier,
-    clipZeroToOne: gfx.clipZeroToOne,
-    view,
-    get aspect() {
-      return widthCss / heightCss;
-    },
-  };
-
-  const poses: { id: string; get: () => number[] }[] = [];
-  let lensControls: ExhibitContext["lens"] | undefined;
-  const ctx: ExhibitContext = {
-    gfx: exhibitGfx,
-    hud,
-    panel,
-    lesson,
-    clock,
-    rng: createRng(seed),
-    seed,
-    signal: abort.signal,
-    intents: input.intents,
-    get lens() {
-      if (lensControls === undefined) throw new Error("The Lens is not ready during mount.");
-      return lensControls;
-    },
-    params,
-    mode,
-    useStick() {
-      input.setStickVisible(chrome);
-    },
-    bindPose(id, length, get, set) {
-      const zero = Array.from({ length }, () => 0);
-      params.register({ kind: "vector", id, value: zero, digits: 3 });
-      const initial = params.vector(id);
-      if (initial.some((n) => n !== 0)) set(initial);
-      poses.push({ id, get });
-    },
-  };
-
-  const governor = new ResolutionGovernor(
-    Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1),
-  );
-  governor.enabled = mode !== "shot";
-  if (mode === "shot") governor.ratio = 1;
-
-  let appliedRatio = 0;
-  const resize = (): void => {
-    const w = Math.max(1, host.clientWidth);
-    const h = Math.max(1, host.clientHeight);
-    if (w === widthCss && h === heightCss && governor.ratio === appliedRatio) return;
-    widthCss = w;
-    heightCss = h;
-    appliedRatio = governor.ratio;
-    gfx.resize(w, h, governor.ratio);
-  };
-
-  // Size the drawing buffer first, so the exhibit can frame its cameras for the real aspect.
-  resize();
-
-  // The exhibit registers its controls first, so they lead the action bar.
-  const instance: ExhibitInstance = await module.mount(ctx);
-
-  // ----- Controls every exhibit gets -----
-  const lensMode = panel.choice({
-    id: "lens",
-    label: "Lens",
-    value: mode === "hero" ? "circle" : (module.lensDefault ?? "off"),
-    primary: true,
-    options: [
-      { value: "off", label: "off" },
-      { value: "circle", label: "circle" },
-      { value: "wipe", label: "wipe" },
-      { value: "full", label: "full" },
-    ],
-  });
-  panel.section("X-ray");
-  const lensRadius = panel.slider({
-    id: "lensr",
-    label: "Lens size",
-    min: 60,
-    max: 260,
-    step: 10,
-    value: 120,
-    unit: " px",
-  });
-  panel.section("Time");
-  const speed = panel.choice({
-    id: "speed",
-    label: "Simulation speed",
-    value: "1",
-    options: [
-      { value: "1", label: "1×" },
-      { value: "0.25", label: "¼×" },
-      { value: "0", label: "pause" },
-    ],
-  });
-  panel.button("Single step", () => {
-    speed.value = "0";
-    clock.requestSingleStep();
-  });
-  const captionsOn = panel.toggle({ id: "captions", label: "Captions", value: true });
-  panel.section("Share");
-  panel.button("Copy link to this view", () => options.copyLink());
-  panel.button("Send perf report", () => options.sendReport(report()));
-  lensControls = { mode: lensMode, radiusPx: lensRadius, xCss: -1, yCss: -1 };
-  const lens = lensControls;
-
-  const captions = createCaptions(dock, lesson);
-  captions.setVisible(captionsOn.value);
-  captionsOn.onChange((on) => captions.setVisible(on));
-  if (lesson.steps.length > 0) lesson.goTo(params.number("step"));
-  lesson.changed.on((index) => params.set("step", index));
-
-  const drawCalls = hud.counter("drawCalls", "draw calls");
-  const triangles = hud.counter("triangles", "triangles");
-
-  const report = (): unknown => ({
-    exhibit: module.meta.id,
-    url: location.href,
-    backend: gfx.backend,
-    tier: gfx.tier,
-    pixelRatio: governor.ratio,
-    canvasCss: [widthCss, heightCss],
-    frameMs: { average: meter.averageMs(), max: meter.maxMs(), overBudget: meter.overBudgetFrames },
-    cpuMs: { average: cpuMeter.averageMs(), max: cpuMeter.maxMs() },
-    gpuMs: gfx.gpuMs,
-    frames: meter.totalFrames,
-    counters: hud.snapshot(),
-  });
-  const topBar = chrome
-    ? createTopBar(ui, {
-        number: module.meta.number,
-        title: module.meta.title,
-        onBack: () => options.onBack(),
-      })
-    : null;
-
-  // ----- URL sync -----
-  let urlDirty = false;
-  const syncUrl = mode === "exhibit";
-  params.changed.on(() => {
-    urlDirty = true;
-  });
-
-  // ----- Frame loop -----
-  const labels: ScreenLabel[] = [];
-  const insetRect: ViewRect = { x: 0, y: 0, width: 0, height: 0 };
-  const sample: FrameSample = { frameMs: 0, cpuMs: 0, gpuMs: -1 };
-  let lastMs = -1;
-  let frameCount = 0;
-  let raf = 0;
-  let running = true;
-  let shotDone = false;
-
-  const setAspect = (aspect: number): void => {
-    for (const camera of [cameras.cull, cameras.observer]) {
-      if (Math.abs(camera.aspect - aspect) > 1e-4) {
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
-      }
+    const memoryBefore = {
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
     }
-  };
 
-  /** The second view keeps the canvas's aspect, so freezing never reshapes the frustum. */
-  const layoutInset = (): void => {
-    const wide = widthCss >= 900 && heightCss > 480;
-    let scale = 0.36;
-    if (wide) scale = Math.max(0.24, Math.min(0.4, (heightCss - 450) / heightCss));
-    else if (heightCss <= 480) scale = 0.32;
-    insetRect.width = Math.round(widthCss * scale);
-    insetRect.height = Math.round(heightCss * scale);
-    insetRect.x = wide ? 20 : widthCss - insetRect.width - 10;
-    insetRect.y = wide ? 280 : heightCss <= 480 ? 128 : 144;
-  };
+    // ----- DOM -----
+    const overlayRoot = el('div', 'cw-overlays')
+    const ui = el('div', 'cw-ui')
+    const dock = el('div', 'cw-dock')
+    ui.append(dock)
+    ui.hidden = !chrome
+    host.append(overlayRoot, ui)
 
-  const frame = (nowMs: number): void => {
-    raf = requestAnimationFrame(frame);
-    if (shotDone) return;
-    // performance.now() only feeds the HUD and the governor, never the simulation.
-    const startMs = performance.now();
-    const frameMs = lastMs < 0 ? 1000 / 60 : nowMs - lastMs;
-    lastMs = nowMs;
-    // A capture runs on a perfect clock: the same frames on any machine.
-    const dtS = mode === "shot" ? 1 / 60 : Math.min(frameMs / 1000, 0.1);
+    const params = new ParamStore(query)
+    params.register({ kind: 'number', id: 'seed', value: 1, min: 0, max: 999_999, step: 1 })
+    params.register({ kind: 'number', id: 'step', value: 0, min: 0, max: 9, step: 1 })
+    // Where the Lens rests before the viewer points anywhere, as fractions of the canvas.
+    params.register({ kind: 'number', id: 'lx', value: 0.5, min: 0, max: 1, step: 0.01 })
+    params.register({ kind: 'number', id: 'ly', value: 0.5, min: 0, max: 1, step: 0.01 })
+    const seed = params.number('seed')
+    const lensX = mode === 'hero' ? 0.7 : params.number('lx')
+    const lensY = mode === 'hero' ? 0.4 : params.number('ly')
 
-    resize();
-    setAspect(widthCss / heightCss);
+    const input = createInput(gfx.canvas, ui, { passive: mode === 'hero' })
+    const hud = createHud(ui)
+    const panel = createPanel(dock, params)
+    const overlays = createOverlays(overlayRoot)
+    const lesson = new Lesson()
+    const clock = new FixedClock()
+    const meter = new FrameMeter()
+    const cpuMeter = new FrameMeter()
 
-    // Lens: follows the pointer; starts centred until the viewer points somewhere.
-    const intents = input.intents;
-    if (lens.xCss < 0 || !intents.touched) {
-      lens.xCss = widthCss * lensX;
-      lens.yCss = heightCss * lensY;
+    // ----- Scene -----
+    const stage = createStageUniforms()
+    const scene = new Scene()
+    scene.background = new Color(PALETTE.stage.hex)
+    const cameras = new Cameras()
+    const debug = new DebugDraw(stage)
+    const debugLens = new DebugDraw(stage, { lensOnly: true })
+    const debugObserver = new DebugDraw(stage, { layer: 1 })
+    scene.add(debug.object, debugLens.object, debugObserver.object)
+
+    const view: ViewSettings = {
+        fogNearM: 40,
+        fogFarM: 80,
+        observerFogNearM: 400,
+        observerFogFarM: 900,
+        showInset: true,
+        insetCaption: 'culling camera',
     }
-    if (intents.pointerActive && mode !== "shot") {
-      lens.xCss = intents.pointerX;
-      lens.yCss = intents.pointerY;
+    let widthCss = 1
+    let heightCss = 1
+    const exhibitGfx: ExhibitGfx = {
+        renderer,
+        scene,
+        cameras,
+        stage,
+        debug,
+        debugLens,
+        debugObserver,
+        artKit: options.artKit,
+        tier: gfx.tier,
+        clipZeroToOne: gfx.clipZeroToOne,
+        view,
+        get aspect() {
+            return widthCss / heightCss
+        },
     }
-    const lensModeNow = lensMode.value;
-    const ratio = governor.ratio;
-    stage.lensCircle.value.set(lens.xCss * ratio, lens.yCss * ratio, lensRadius.value * ratio);
-    stage.lensMode.value.set(
-      lensModeNow === "circle" ? 1 : 0,
-      lensModeNow === "wipe" ? 1 : 0,
-      lensModeNow === "full" ? 1 : 0,
-    );
 
-    // Fixed steps.
-    const speedNow = Number(speed.value);
-    clock.paused = speedNow === 0;
-    clock.scale = speedNow === 0 ? 1 : speedNow;
-    const steps = clock.beginFrame(dtS);
-    for (let i = 0; i < steps; i++) {
-      instance.update(clock.stepS);
-      lesson.update();
-      clock.step();
+    const poses: { id: string; get: () => number[] }[] = []
+    // oxlint-disable-next-line eslint/prefer-const -- read by the closure below before it is assigned
+    let lensControls: ExhibitContext['lens'] | undefined
+    const ctx: ExhibitContext = {
+        gfx: exhibitGfx,
+        hud,
+        panel,
+        lesson,
+        clock,
+        rng: createRng(seed),
+        seed,
+        signal: abort.signal,
+        intents: input.intents,
+        get lens() {
+            if (lensControls === undefined) {
+                throw new Error('The Lens is not ready during mount.')
+            }
+            return lensControls
+        },
+        params,
+        mode,
+        useStick() {
+            input.setStickVisible(chrome)
+        },
+        bindPose(id, length, get, set) {
+            const zero = Array.from({ length }, () => 0)
+            params.register({ kind: 'vector', id, value: zero, digits: 3 })
+            const initial = params.vector(id)
+            if (initial.some((n) => n !== 0)) {
+                set(initial)
+            }
+            poses.push({ id, get })
+        },
     }
-    stage.timeS.value = clock.timeS;
 
-    // The exhibit's per-frame work: cameras, culling, X-ray drawing.
-    debug.begin();
-    debugLens.begin();
-    debugObserver.begin();
-    instance.frame?.(dtS);
-    debug.end();
-    debugLens.end();
-    debugObserver.end();
-
-    // Render. One view normally; two while frozen.
-    renderer.info.reset();
-    const frozen = cameras.frozen;
-    const withInset = frozen && view.showInset && chrome;
-    renderer.setViewport(0, 0, widthCss, heightCss);
-    renderer.setScissorTest(false);
-    stage.xray.value = frozen ? 1 : 0;
-    stage.fogNearM.value = frozen ? view.observerFogNearM : view.fogNearM;
-    stage.fogFarM.value = frozen ? view.observerFogFarM : view.fogFarM;
-    renderer.autoClear = true;
-    renderer.render(scene, cameras.view);
-    if (withInset) {
-      layoutInset();
-      // Same frame, second viewpoint: what the culling camera itself would show.
-      renderer.autoClear = false;
-      renderer.setViewport(insetRect.x, insetRect.y, insetRect.width, insetRect.height);
-      renderer.setScissor(insetRect.x, insetRect.y, insetRect.width, insetRect.height);
-      renderer.setScissorTest(true);
-      renderer.clear(true, true, false);
-      stage.xray.value = 0;
-      stage.fogNearM.value = view.fogNearM;
-      stage.fogFarM.value = view.fogFarM;
-      renderer.render(scene, cameras.cull);
-      renderer.setScissorTest(false);
+    const governor = new ResolutionGovernor(Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1))
+    governor.enabled = mode !== 'shot'
+    if (mode === 'shot') {
+        governor.ratio = 1
     }
-    gfx.pollGpuTime();
 
-    // Overlays that follow the scene.
-    if (chrome) {
-      let labelCount = debug.projectLabels(cameras.view, 0, 0, widthCss, heightCss, labels, 0);
-      const lensLabelsFrom = labelCount;
-      labelCount = debugLens.projectLabels(
-        cameras.view,
-        0,
-        0,
-        widthCss,
-        heightCss,
-        labels,
-        labelCount,
-      );
-      // Lens-only labels obey the Lens, like the lines they annotate.
-      for (let i = lensLabelsFrom; i < labelCount; i++) {
-        const label = labels[i];
-        if (label === undefined) continue;
-        if (lensModeNow === "off") label.visible = false;
-        else if (lensModeNow === "circle") {
-          const d = Math.hypot(label.xPx - lens.xCss, label.yPx - lens.yCss);
-          label.visible &&= d < lensRadius.value;
-        } else if (lensModeNow === "wipe") label.visible &&= label.xPx < lens.xCss;
-      }
-      if (frozen) {
-        labelCount = debugObserver.projectLabels(
-          cameras.view,
-          0,
-          0,
-          widthCss,
-          heightCss,
-          labels,
-          labelCount,
-        );
-      }
-      overlays.labels(labels, labelCount);
-      overlays.inset(withInset ? insetRect : null, view.insetCaption);
-    }
-    overlays.lens(lensModeNow, lens.xCss, lens.yCss, lensRadius.value);
-
-    endIntentFrame(intents);
-    frameCount += 1;
-
-    // HUD.
-    drawCalls.set(renderer.info.render.drawCalls);
-    triangles.set(renderer.info.render.triangles);
-    const cpuMs = performance.now() - startMs;
-    sample.frameMs = frameMs;
-    sample.cpuMs = cpuMs;
-    sample.gpuMs = gfx.gpuMs;
-    meter.push(frameMs);
-    cpuMeter.push(cpuMs);
-    hud.sample(sample);
-    if (governor.update(frameMs)) resize();
-    if (frameCount % 10 === 0) captions.update();
-
-    // URL: controls immediately, camera pose twice a second.
-    if (syncUrl && frameCount % 30 === 0) {
-      for (const pose of poses) {
-        const next = pose.get();
-        const previous = params.vector(pose.id);
-        if (next.some((n, i) => Math.abs(n - (previous[i] ?? 0)) > 1e-3)) {
-          params.setQuiet(pose.id, next);
-          urlDirty = true;
+    let appliedRatio = 0
+    const resize = (): void => {
+        const w = Math.max(1, host.clientWidth)
+        const h = Math.max(1, host.clientHeight)
+        if (w === widthCss && h === heightCss && governor.ratio === appliedRatio) {
+            return
         }
-      }
-    }
-    if (syncUrl && urlDirty) {
-      urlDirty = false;
-      replaceQuery(params.toQuery(options.keepParams));
+        widthCss = w
+        heightCss = h
+        appliedRatio = governor.ratio
+        gfx.resize(w, h, governor.ratio)
     }
 
-    if (shot !== undefined && frameCount >= shot.frames) {
-      // Hold this frame. The harness screenshots it and reads the counters.
-      shotDone = true;
-      window.cutawayProbe = {
-        ready: true,
+    // Size the drawing buffer first, so the exhibit can frame its cameras for the real aspect.
+    resize()
+
+    // The exhibit registers its controls first, so they lead the action bar.
+    const instance: ExhibitInstance = await module.mount(ctx)
+
+    // ----- Controls every exhibit gets -----
+    const lensMode = panel.choice({
+        id: 'lens',
+        label: 'Lens',
+        value: mode === 'hero' ? 'circle' : (module.lensDefault ?? 'off'),
+        primary: true,
+        options: [
+            { value: 'off', label: 'off' },
+            { value: 'circle', label: 'circle' },
+            { value: 'wipe', label: 'wipe' },
+            { value: 'full', label: 'full' },
+        ],
+    })
+    panel.section('X-ray')
+    const lensRadius = panel.slider({
+        id: 'lensr',
+        label: 'Lens size',
+        min: 60,
+        max: 260,
+        step: 10,
+        value: 120,
+        unit: ' px',
+    })
+    panel.section('Time')
+    const speed = panel.choice({
+        id: 'speed',
+        label: 'Simulation speed',
+        value: '1',
+        options: [
+            { value: '1', label: '1×' },
+            { value: '0.25', label: '¼×' },
+            { value: '0', label: 'pause' },
+        ],
+    })
+    panel.button('Single step', () => {
+        speed.value = '0'
+        clock.requestSingleStep()
+    })
+    const captionsOn = panel.toggle({ id: 'captions', label: 'Captions', value: true })
+    panel.section('Share')
+    panel.button('Copy link to this view', () => options.copyLink())
+    panel.button('Send perf report', () => options.sendReport(report()))
+    lensControls = { mode: lensMode, radiusPx: lensRadius, xCss: -1, yCss: -1 }
+    const lens = lensControls
+
+    const captions = createCaptions(dock, lesson)
+    captions.setVisible(captionsOn.value)
+    captionsOn.onChange((on) => captions.setVisible(on))
+    if (lesson.steps.length > 0) {
+        lesson.goTo(params.number('step'))
+    }
+    lesson.changed.on((index) => params.set('step', index))
+
+    const drawCalls = hud.counter('drawCalls', 'draw calls')
+    const triangles = hud.counter('triangles', 'triangles')
+
+    const report = (): unknown => ({
         exhibit: module.meta.id,
-        shot: shotName,
-        frames: frameCount,
+        url: location.href,
         backend: gfx.backend,
+        tier: gfx.tier,
+        pixelRatio: governor.ratio,
+        canvasCss: [widthCss, heightCss],
+        frameMs: { average: meter.averageMs(), max: meter.maxMs(), overBudget: meter.overBudgetFrames },
+        cpuMs: { average: cpuMeter.averageMs(), max: cpuMeter.maxMs() },
+        gpuMs: gfx.gpuMs,
+        frames: meter.totalFrames,
         counters: hud.snapshot(),
-      };
+    })
+    const topBar = chrome
+        ? createTopBar(ui, {
+              number: module.meta.number,
+              title: module.meta.title,
+              onBack: () => options.onBack(),
+          })
+        : null
+
+    // ----- URL sync -----
+    let urlDirty = false
+    const syncUrl = mode === 'exhibit'
+    params.changed.on(() => {
+        urlDirty = true
+    })
+
+    // ----- Frame loop -----
+    const labels: ScreenLabel[] = []
+    const insetRect: ViewRect = { x: 0, y: 0, width: 0, height: 0 }
+    const sample: FrameSample = { frameMs: 0, cpuMs: 0, gpuMs: -1 }
+    let lastMs = -1
+    let frameCount = 0
+    let raf = 0
+    let running = true
+    let shotDone = false
+
+    const setAspect = (aspect: number): void => {
+        for (const camera of [cameras.cull, cameras.observer]) {
+            if (Math.abs(camera.aspect - aspect) > 1e-4) {
+                camera.aspect = aspect
+                camera.updateProjectionMatrix()
+            }
+        }
     }
-  };
-  raf = requestAnimationFrame(frame);
 
-  // Rendering pauses by itself in a hidden tab (no animation frames). Forget the gap when
-  // the tab returns, so the clock does not try to catch up.
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      lastMs = -1;
-    },
-    { signal: abort.signal },
-  );
+    /** The second view keeps the canvas's aspect, so freezing never reshapes the frustum. */
+    const layoutInset = (): void => {
+        const wide = widthCss >= 900 && heightCss > 480
+        let scale = 0.36
+        if (wide) {
+            scale = Math.max(0.24, Math.min(0.4, (heightCss - 450) / heightCss))
+        } else if (heightCss <= 480) {
+            scale = 0.32
+        }
+        insetRect.width = Math.round(widthCss * scale)
+        insetRect.height = Math.round(heightCss * scale)
+        insetRect.x = wide ? 20 : widthCss - insetRect.width - 10
+        insetRect.y = wide ? 280 : heightCss <= 480 ? 128 : 144
+    }
 
-  return {
-    counters: () => hud.snapshot(),
-    setRunning(next) {
-      if (next === running) return;
-      running = next;
-      cancelAnimationFrame(raf);
-      lastMs = -1;
-      if (running) raf = requestAnimationFrame(frame);
-    },
-    dispose() {
-      cancelAnimationFrame(raf);
-      abort.abort();
-      instance.dispose();
-      debug.dispose();
-      debugLens.dispose();
-      debugObserver.dispose();
-      input.dispose();
-      hud.dispose();
-      panel.dispose();
-      captions.dispose();
-      overlays.dispose();
-      topBar?.dispose();
-      overlayRoot.remove();
-      ui.remove();
-      lesson.changed.clear();
-      params.changed.clear();
-      delete window.cutawayProbe;
-      // Lifecycle rule: after dispose, the renderer holds what it held before mount.
-      const leak = {
-        geometries: renderer.info.memory.geometries - memoryBefore.geometries,
-        textures: renderer.info.memory.textures - memoryBefore.textures,
-      };
-      if (leak.geometries !== 0 || leak.textures !== 0) {
-        console.warn(
-          `[kit] ${module.meta.id} left GPU resources behind: ` +
-            `${leak.geometries} geometries, ${leak.textures} textures`,
-        );
-      }
-      return leak;
-    },
-  };
+    const frame = (nowMs: number): void => {
+        raf = requestAnimationFrame(frame)
+        if (shotDone) {
+            return
+        }
+        // performance.now() only feeds the HUD and the governor, never the simulation.
+        const startMs = performance.now()
+        const frameMs = lastMs < 0 ? 1000 / 60 : nowMs - lastMs
+        lastMs = nowMs
+        // A capture runs on a perfect clock: the same frames on any machine.
+        const dtS = mode === 'shot' ? 1 / 60 : Math.min(frameMs / 1000, 0.1)
+
+        resize()
+        setAspect(widthCss / heightCss)
+
+        // Lens: follows the pointer; starts centred until the viewer points somewhere.
+        const intents = input.intents
+        if (lens.xCss < 0 || !intents.touched) {
+            lens.xCss = widthCss * lensX
+            lens.yCss = heightCss * lensY
+        }
+        if (intents.pointerActive && mode !== 'shot') {
+            lens.xCss = intents.pointerX
+            lens.yCss = intents.pointerY
+        }
+        const lensModeNow = lensMode.value
+        const ratio = governor.ratio
+        stage.lensCircle.value.set(lens.xCss * ratio, lens.yCss * ratio, lensRadius.value * ratio)
+        stage.lensMode.value.set(
+            lensModeNow === 'circle' ? 1 : 0,
+            lensModeNow === 'wipe' ? 1 : 0,
+            lensModeNow === 'full' ? 1 : 0,
+        )
+
+        // Fixed steps.
+        const speedNow = Number(speed.value)
+        clock.paused = speedNow === 0
+        clock.scale = speedNow === 0 ? 1 : speedNow
+        const steps = clock.beginFrame(dtS)
+        for (let i = 0; i < steps; i++) {
+            instance.update(clock.stepS)
+            lesson.update()
+            clock.step()
+        }
+        stage.timeS.value = clock.timeS
+
+        // The exhibit's per-frame work: cameras, culling, X-ray drawing.
+        debug.begin()
+        debugLens.begin()
+        debugObserver.begin()
+        instance.frame?.(dtS)
+        debug.end()
+        debugLens.end()
+        debugObserver.end()
+
+        // Render. One view normally; two while frozen.
+        renderer.info.reset()
+        const frozen = cameras.frozen
+        const withInset = frozen && view.showInset && chrome
+        renderer.setViewport(0, 0, widthCss, heightCss)
+        renderer.setScissorTest(false)
+        stage.xray.value = frozen ? 1 : 0
+        stage.fogNearM.value = frozen ? view.observerFogNearM : view.fogNearM
+        stage.fogFarM.value = frozen ? view.observerFogFarM : view.fogFarM
+        renderer.autoClear = true
+        renderer.render(scene, cameras.view)
+        if (withInset) {
+            layoutInset()
+            // Same frame, second viewpoint: what the culling camera itself would show.
+            renderer.autoClear = false
+            renderer.setViewport(insetRect.x, insetRect.y, insetRect.width, insetRect.height)
+            renderer.setScissor(insetRect.x, insetRect.y, insetRect.width, insetRect.height)
+            renderer.setScissorTest(true)
+            renderer.clear(true, true, false)
+            stage.xray.value = 0
+            stage.fogNearM.value = view.fogNearM
+            stage.fogFarM.value = view.fogFarM
+            renderer.render(scene, cameras.cull)
+            renderer.setScissorTest(false)
+        }
+        gfx.pollGpuTime()
+
+        // Overlays that follow the scene.
+        if (chrome) {
+            let labelCount = debug.projectLabels(cameras.view, 0, 0, widthCss, heightCss, labels, 0)
+            const lensLabelsFrom = labelCount
+            labelCount = debugLens.projectLabels(cameras.view, 0, 0, widthCss, heightCss, labels, labelCount)
+            // Lens-only labels obey the Lens, like the lines they annotate.
+            for (let i = lensLabelsFrom; i < labelCount; i++) {
+                const label = labels[i]
+                if (label === undefined) {
+                    continue
+                }
+                if (lensModeNow === 'off') {
+                    label.visible = false
+                } else if (lensModeNow === 'circle') {
+                    const d = Math.hypot(label.xPx - lens.xCss, label.yPx - lens.yCss)
+                    label.visible &&= d < lensRadius.value
+                } else if (lensModeNow === 'wipe') {
+                    label.visible &&= label.xPx < lens.xCss
+                }
+            }
+            if (frozen) {
+                labelCount = debugObserver.projectLabels(cameras.view, 0, 0, widthCss, heightCss, labels, labelCount)
+            }
+            overlays.labels(labels, labelCount)
+            overlays.inset(withInset ? insetRect : null, view.insetCaption)
+        }
+        overlays.lens(lensModeNow, lens.xCss, lens.yCss, lensRadius.value)
+
+        endIntentFrame(intents)
+        frameCount += 1
+
+        // HUD.
+        drawCalls.set(renderer.info.render.drawCalls)
+        triangles.set(renderer.info.render.triangles)
+        const cpuMs = performance.now() - startMs
+        sample.frameMs = frameMs
+        sample.cpuMs = cpuMs
+        sample.gpuMs = gfx.gpuMs
+        meter.push(frameMs)
+        cpuMeter.push(cpuMs)
+        hud.sample(sample)
+        if (governor.update(frameMs)) {
+            resize()
+        }
+        if (frameCount % 10 === 0) {
+            captions.update()
+        }
+
+        // URL: controls immediately, camera pose twice a second.
+        if (syncUrl && frameCount % 30 === 0) {
+            for (const pose of poses) {
+                const next = pose.get()
+                const previous = params.vector(pose.id)
+                if (next.some((n, i) => Math.abs(n - (previous[i] ?? 0)) > 1e-3)) {
+                    params.setQuiet(pose.id, next)
+                    urlDirty = true
+                }
+            }
+        }
+        if (syncUrl && urlDirty) {
+            urlDirty = false
+            replaceQuery(params.toQuery(options.keepParams))
+        }
+
+        if (shot !== undefined && frameCount >= shot.frames) {
+            // Hold this frame. The harness screenshots it and reads the counters.
+            shotDone = true
+            globalThis.cutawayProbe = {
+                ready: true,
+                exhibit: module.meta.id,
+                shot: shotName,
+                frames: frameCount,
+                backend: gfx.backend,
+                counters: hud.snapshot(),
+            }
+        }
+    }
+    raf = requestAnimationFrame(frame)
+
+    // Rendering pauses by itself in a hidden tab (no animation frames). Forget the gap when
+    // the tab returns, so the clock does not try to catch up.
+    document.addEventListener(
+        'visibilitychange',
+        () => {
+            lastMs = -1
+        },
+        { signal: abort.signal },
+    )
+
+    return {
+        counters: () => hud.snapshot(),
+        setRunning(next) {
+            if (next === running) {
+                return
+            }
+            running = next
+            cancelAnimationFrame(raf)
+            lastMs = -1
+            if (running) {
+                raf = requestAnimationFrame(frame)
+            }
+        },
+        dispose() {
+            cancelAnimationFrame(raf)
+            abort.abort()
+            instance.dispose()
+            debug.dispose()
+            debugLens.dispose()
+            debugObserver.dispose()
+            input.dispose()
+            hud.dispose()
+            panel.dispose()
+            captions.dispose()
+            overlays.dispose()
+            topBar?.dispose()
+            overlayRoot.remove()
+            ui.remove()
+            lesson.changed.clear()
+            params.changed.clear()
+            globalThis.cutawayProbe = undefined
+            // Lifecycle rule: after dispose, the renderer holds what it held before mount.
+            const leak = {
+                geometries: renderer.info.memory.geometries - memoryBefore.geometries,
+                textures: renderer.info.memory.textures - memoryBefore.textures,
+            }
+            if (leak.geometries !== 0 || leak.textures !== 0) {
+                console.warn(
+                    `[kit] ${module.meta.id} left GPU resources behind: ` +
+                        `${leak.geometries} geometries, ${leak.textures} textures`,
+                )
+            }
+            return leak
+        },
+    }
 }

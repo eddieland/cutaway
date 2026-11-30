@@ -20,19 +20,25 @@
  */
 
 export interface LensShape {
-  /** "off", "circle", "wipe" or "full". */
-  readonly mode: string;
-  readonly x: number;
-  readonly y: number;
-  readonly radius: number;
+    /** "off", "circle", "wipe" or "full". */
+    readonly mode: string
+    readonly x: number
+    readonly y: number
+    readonly radius: number
 }
 
 /** The same test the shader runs per pixel, for one point on screen. */
 export function insideLens(lens: LensShape, x: number, y: number): boolean {
-  if (lens.mode === "full") return true;
-  if (lens.mode === "wipe") return x < lens.x;
-  if (lens.mode === "circle") return Math.hypot(x - lens.x, y - lens.y) < lens.radius;
-  return false;
+    if (lens.mode === 'full') {
+        return true
+    }
+    if (lens.mode === 'wipe') {
+        return x < lens.x
+    }
+    if (lens.mode === 'circle') {
+        return Math.hypot(x - lens.x, y - lens.y) < lens.radius
+    }
+    return false
 }
 
 /**
@@ -40,12 +46,16 @@ export function insideLens(lens: LensShape, x: number, y: number): boolean {
  * points behind the camera are passed as NaN and never count.
  */
 export function countInsideLens(lens: LensShape, points: Float32Array, count: number): number {
-  let inside = 0;
-  for (let i = 0; i < count; i++) {
-    const x = points[i * 2] ?? Number.NaN;
-    const y = points[i * 2 + 1] ?? Number.NaN;
-    if (Number.isNaN(x)) continue;
-    if (insideLens(lens, x, y)) inside += 1;
-  }
-  return inside;
+    let inside = 0
+    for (let i = 0; i < count; i++) {
+        const x = points[i * 2] ?? Number.NaN
+        const y = points[i * 2 + 1] ?? Number.NaN
+        if (Number.isNaN(x)) {
+            continue
+        }
+        if (insideLens(lens, x, y)) {
+            inside += 1
+        }
+    }
+    return inside
 }

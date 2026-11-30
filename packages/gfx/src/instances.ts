@@ -1,76 +1,73 @@
 import {
-  BufferGeometry,
-  DataTexture,
-  Float32BufferAttribute,
-  FloatType,
-  Group,
-  LineSegments,
-  type Material,
-  Mesh,
-  NearestFilter,
-  RedIntegerFormat,
-  RGBAFormat,
-  UnsignedIntType,
-} from "three";
-import { uniform } from "three/tsl";
-import type { ArtKit, KitModel } from "./kit-assets.ts";
-import {
-  createGhostMaterial,
-  createInstanceMaterial,
-  createWireOverlayMaterial,
-  type InstanceTextures,
-} from "./instances.tsl.ts";
-import type { StageUniforms } from "./stage.tsl.ts";
+    BufferGeometry,
+    DataTexture,
+    Float32BufferAttribute,
+    FloatType,
+    Group,
+    LineSegments,
+    Mesh,
+    NearestFilter,
+    RedIntegerFormat,
+    RGBAFormat,
+    UnsignedIntType,
+} from 'three'
+import type { Material } from 'three'
+import { uniform } from 'three/tsl'
+
+import { createGhostMaterial, createInstanceMaterial, createWireOverlayMaterial } from './instances.tsl.ts'
+import type { InstanceTextures } from './instances.tsl.ts'
+import type { ArtKit, KitModel } from './kit-assets.ts'
+import type { StageUniforms } from './stage.tsl.ts'
 
 /** Floats per instance in the data array handed to `InstanceSet`. */
-export const INSTANCE_STRIDE = 8;
+export const INSTANCE_STRIDE = 8
 
 export interface InstanceRun {
-  readonly model: KitModel;
-  /** First instance id of this model's contiguous run. */
-  readonly start: number;
-  readonly count: number;
+    readonly model: KitModel
+    /** First instance id of this model's contiguous run. */
+    readonly start: number
+    readonly count: number
 }
 
 export interface InstanceSetOptions {
-  readonly kit: ArtKit;
-  readonly stage: StageUniforms;
-  /** Instances must be sorted so each model is one contiguous run. */
-  readonly runs: readonly InstanceRun[];
-  /**
-   * Per instance, `INSTANCE_STRIDE` floats: x, y, z, scale, yaw, sway, run index, unused.
-   * Uploaded once; instances are static.
-   */
-  readonly data: Float32Array;
-  /** Build the Lens wire overlay. Costs a second draw per model while the Lens is on. */
-  readonly wireOverlay?: boolean;
-  /** Build the reject ghosts (wire boxes, observer view only). */
-  readonly ghosts?: boolean;
-  /** Allow `setSeparate(true)`: one draw call per instance. Only for small sets. */
-  readonly allowSeparate?: boolean;
+    readonly kit: ArtKit
+    readonly stage: StageUniforms
+    /** Instances must be sorted so each model is one contiguous run. */
+    readonly runs: readonly InstanceRun[]
+    /**
+     * Per instance, `INSTANCE_STRIDE` floats: x, y, z, scale, yaw, sway, run index, unused.
+     * Uploaded once; instances are static.
+     */
+    readonly data: Float32Array
+    /** Build the Lens wire overlay. Costs a second draw per model while the Lens is on. */
+    readonly wireOverlay?: boolean
+    /** Build the reject ghosts (wire boxes, observer view only). */
+    readonly ghosts?: boolean
+    /** Allow `setSeparate(true)`: one draw call per instance. Only for small sets. */
+    readonly allowSeparate?: boolean
 }
 
 function textureWidth(texels: number): number {
-  return Math.min(1024, Math.max(2, 2 ** Math.ceil(Math.log2(Math.sqrt(texels)))));
+    return Math.min(1024, Math.max(2, 2 ** Math.ceil(Math.log2(Math.sqrt(texels)))))
 }
 
 /** The twelve edges of a box spanning -1..1, as line-segment vertices. */
 function unitBoxEdges(): Float32Array {
-  const out: number[] = [];
-  for (let axis = 0; axis < 3; axis++) {
-    for (const a of [-1, 1]) {
-      for (const b of [-1, 1]) {
-        const from = [0, 0, 0];
-        const to = [0, 0, 0];
-        from[axis] = -1;
-        to[axis] = 1;
-        from[(axis + 1) % 3] = to[(axis + 1) % 3] = a;
-        from[(axis + 2) % 3] = to[(axis + 2) % 3] = b;
-        out.push(...from, ...to);
-      }
+    const out: number[] = []
+    for (let axis = 0; axis < 3; axis++) {
+        for (const a of [-1, 1]) {
+            for (const b of [-1, 1]) {
+                const from = [0, 0, 0]
+                const to = [0, 0, 0]
+                from[axis] = -1
+                to[axis] = 1
+                from[(axis + 1) % 3] = to[(axis + 1) % 3] = a
+                from[(axis + 2) % 3] = to[(axis + 2) % 3] = b
+                out.push(...from, ...to)
+            }
+        }
     }
-  }
-  return new Float32Array(out);
+    return new Float32Array(out)
 }
 
 /**
@@ -82,175 +79,186 @@ function unitBoxEdges(): Float32Array {
  * three's own culling is off for everything here.
  */
 export class InstanceSet {
-  readonly object = new Group();
-  readonly count: number;
-  readonly runs: readonly InstanceRun[];
-  /** One entry per draw slot: instance id, optionally OR-ed with flags shifted left 24. */
-  readonly slots: Uint32Array;
+    readonly object = new Group()
+    readonly count: number
+    readonly runs: readonly InstanceRun[]
+    /** One entry per draw slot: instance id, optionally OR-ed with flags shifted left 24. */
+    readonly slots: Uint32Array
 
-  readonly #textures: InstanceTextures;
-  readonly #meshes: Mesh[] = [];
-  readonly #wires: Mesh[] = [];
-  readonly #separate: Mesh[] = [];
-  readonly #ghosts: LineSegments | null = null;
-  readonly #ownedGeometry: BufferGeometry[] = [];
-  readonly #materials: Material[] = [];
-  #separateOn = false;
-  #wireOn = false;
+    readonly #textures: InstanceTextures
+    readonly #meshes: Mesh[] = []
+    readonly #wires: Mesh[] = []
+    readonly #separate: Mesh[] = []
+    readonly #ghosts: LineSegments | null = null
+    readonly #ownedGeometry: BufferGeometry[] = []
+    readonly #materials: Material[] = []
+    #separateOn = false
+    #wireOn = false
 
-  constructor(options: InstanceSetOptions) {
-    const { kit, stage, runs, data } = options;
-    this.runs = runs;
-    this.count = data.length / INSTANCE_STRIDE;
+    constructor(options: InstanceSetOptions) {
+        const { kit, stage, runs, data } = options
+        this.runs = runs
+        this.count = data.length / INSTANCE_STRIDE
 
-    const dataWidth = textureWidth(this.count * 2);
-    const dataHeight = Math.ceil((this.count * 2) / dataWidth);
-    const texels = new Float32Array(dataWidth * dataHeight * 4);
-    texels.set(data);
-    const dataTexture = new DataTexture(texels, dataWidth, dataHeight, RGBAFormat, FloatType);
+        const dataWidth = textureWidth(this.count * 2)
+        const dataHeight = Math.ceil((this.count * 2) / dataWidth)
+        const texels = new Float32Array(dataWidth * dataHeight * 4)
+        texels.set(data)
+        const dataTexture = new DataTexture(texels, dataWidth, dataHeight, RGBAFormat, FloatType)
 
-    const slotsWidth = textureWidth(this.count);
-    const slotsHeight = Math.ceil(this.count / slotsWidth);
-    this.slots = new Uint32Array(slotsWidth * slotsHeight);
-    for (let i = 0; i < this.count; i++) this.slots[i] = i;
-    const slotsTexture = new DataTexture(
-      this.slots,
-      slotsWidth,
-      slotsHeight,
-      RedIntegerFormat,
-      UnsignedIntType,
-    );
-
-    const boundsTexels = new Float32Array(Math.max(1, runs.length) * 2 * 4);
-    runs.forEach((run, k) => {
-      const { min, max } = run.model;
-      for (let axis = 0; axis < 3; axis++) {
-        const lo = min[axis] ?? 0;
-        const hi = max[axis] ?? 0;
-        boundsTexels[k * 8 + axis] = (lo + hi) / 2;
-        boundsTexels[k * 8 + 4 + axis] = (hi - lo) / 2;
-      }
-    });
-    const boundsTexture = new DataTexture(boundsTexels, runs.length * 2, 1, RGBAFormat, FloatType);
-
-    for (const tex of [dataTexture, slotsTexture, boundsTexture]) {
-      tex.minFilter = NearestFilter;
-      tex.magFilter = NearestFilter;
-      tex.generateMipmaps = false;
-      tex.needsUpdate = true;
-    }
-    this.#textures = {
-      data: dataTexture,
-      dataWidth,
-      slots: slotsTexture,
-      slotsWidth,
-      bounds: boundsTexture,
-      palette: kit.texture,
-    };
-
-    const material = createInstanceMaterial(stage, this.#textures);
-    this.#materials.push(material);
-    const wireMaterial =
-      options.wireOverlay === true ? createWireOverlayMaterial(stage, this.#textures) : null;
-    if (wireMaterial !== null) this.#materials.push(wireMaterial);
-
-    for (const run of runs) {
-      const mesh = new Mesh(run.model.geometry, material);
-      // Rule 4: three is the canvas, not the lesson. Its culling stays off.
-      mesh.frustumCulled = false;
-      mesh.count = run.count;
-      mesh.userData["firstSlot"] = run.start;
-      this.#meshes.push(mesh);
-      this.object.add(mesh);
-      if (wireMaterial !== null) {
-        const wire = new Mesh(run.model.geometry, wireMaterial);
-        wire.frustumCulled = false;
-        wire.count = run.count;
-        wire.userData["firstSlot"] = run.start;
-        wire.renderOrder = 5;
-        wire.visible = false;
-        this.#wires.push(wire);
-        this.object.add(wire);
-      }
-      if (options.allowSeparate === true) {
-        for (let i = 0; i < run.count; i++) {
-          const single = new Mesh(run.model.geometry, material);
-          single.frustumCulled = false;
-          single.count = 1;
-          single.userData["firstSlot"] = run.start + i;
-          single.visible = false;
-          this.#separate.push(single);
-          this.object.add(single);
+        const slotsWidth = textureWidth(this.count)
+        const slotsHeight = Math.ceil(this.count / slotsWidth)
+        this.slots = new Uint32Array(slotsWidth * slotsHeight)
+        for (let i = 0; i < this.count; i++) {
+            this.slots[i] = i
         }
-      }
+        const slotsTexture = new DataTexture(this.slots, slotsWidth, slotsHeight, RedIntegerFormat, UnsignedIntType)
+
+        const boundsTexels = new Float32Array(Math.max(1, runs.length) * 2 * 4)
+        runs.forEach((run, k) => {
+            const { min, max } = run.model
+            for (let axis = 0; axis < 3; axis++) {
+                const lo = min[axis] ?? 0
+                const hi = max[axis] ?? 0
+                boundsTexels[k * 8 + axis] = (lo + hi) / 2
+                boundsTexels[k * 8 + 4 + axis] = (hi - lo) / 2
+            }
+        })
+        const boundsTexture = new DataTexture(boundsTexels, runs.length * 2, 1, RGBAFormat, FloatType)
+
+        for (const tex of [dataTexture, slotsTexture, boundsTexture]) {
+            tex.minFilter = NearestFilter
+            tex.magFilter = NearestFilter
+            tex.generateMipmaps = false
+            tex.needsUpdate = true
+        }
+        this.#textures = {
+            data: dataTexture,
+            dataWidth,
+            slots: slotsTexture,
+            slotsWidth,
+            bounds: boundsTexture,
+            palette: kit.texture,
+        }
+
+        const material = createInstanceMaterial(stage, this.#textures)
+        this.#materials.push(material)
+        const wireMaterial = options.wireOverlay === true ? createWireOverlayMaterial(stage, this.#textures) : null
+        if (wireMaterial !== null) {
+            this.#materials.push(wireMaterial)
+        }
+
+        for (const run of runs) {
+            const mesh = new Mesh(run.model.geometry, material)
+            // Rule 4: three is the canvas, not the lesson. Its culling stays off.
+            mesh.frustumCulled = false
+            mesh.count = run.count
+            mesh.userData['firstSlot'] = run.start
+            this.#meshes.push(mesh)
+            this.object.add(mesh)
+            if (wireMaterial !== null) {
+                const wire = new Mesh(run.model.geometry, wireMaterial)
+                wire.frustumCulled = false
+                wire.count = run.count
+                wire.userData['firstSlot'] = run.start
+                wire.renderOrder = 5
+                wire.visible = false
+                this.#wires.push(wire)
+                this.object.add(wire)
+            }
+            if (options.allowSeparate === true) {
+                for (let i = 0; i < run.count; i++) {
+                    const single = new Mesh(run.model.geometry, material)
+                    single.frustumCulled = false
+                    single.count = 1
+                    single.userData['firstSlot'] = run.start + i
+                    single.visible = false
+                    this.#separate.push(single)
+                    this.object.add(single)
+                }
+            }
+        }
+
+        if (options.ghosts === true) {
+            const geometry = new BufferGeometry()
+            geometry.setAttribute('position', new Float32BufferAttribute(unitBoxEdges(), 3))
+            this.#ownedGeometry.push(geometry)
+            const lastSlot = uniform(Math.max(0, this.count - 1), 'uint')
+            const ghostMaterial = createGhostMaterial(stage, this.#textures, lastSlot)
+            this.#materials.push(ghostMaterial)
+            const ghosts = new LineSegments(geometry, ghostMaterial)
+            ghosts.frustumCulled = false
+            ghosts.count = 0
+            ghosts.visible = false
+            // Layer 1: only the observer camera sees ghosts.
+            ghosts.layers.set(1)
+            this.#ghosts = ghosts
+            this.object.add(ghosts)
+        }
     }
 
-    if (options.ghosts === true) {
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new Float32BufferAttribute(unitBoxEdges(), 3));
-      this.#ownedGeometry.push(geometry);
-      const lastSlot = uniform(Math.max(0, this.count - 1), "uint");
-      const ghostMaterial = createGhostMaterial(stage, this.#textures, lastSlot);
-      this.#materials.push(ghostMaterial);
-      const ghosts = new LineSegments(geometry, ghostMaterial);
-      ghosts.frustumCulled = false;
-      ghosts.count = 0;
-      ghosts.visible = false;
-      // Layer 1: only the observer camera sees ghosts.
-      ghosts.layers.set(1);
-      this.#ghosts = ghosts;
-      this.object.add(ghosts);
+    /** Model `run` draws `count` instances, taken from `slots` starting at `firstSlot`. */
+    setDrawn(run: number, firstSlot: number, count: number): void {
+        const mesh = this.#meshes[run]
+        if (mesh === undefined) {
+            return
+        }
+        mesh.count = count
+        mesh.visible = count > 0 && !this.#separateOn
+        mesh.userData['firstSlot'] = firstSlot
+        const wire = this.#wires[run]
+        if (wire !== undefined) {
+            wire.count = count
+            wire.visible = count > 0 && this.#wireOn
+            wire.userData['firstSlot'] = firstSlot
+        }
     }
-  }
 
-  /** Model `run` draws `count` instances, taken from `slots` starting at `firstSlot`. */
-  setDrawn(run: number, firstSlot: number, count: number): void {
-    const mesh = this.#meshes[run];
-    if (mesh === undefined) return;
-    mesh.count = count;
-    mesh.visible = count > 0 && !this.#separateOn;
-    mesh.userData["firstSlot"] = firstSlot;
-    const wire = this.#wires[run];
-    if (wire !== undefined) {
-      wire.count = count;
-      wire.visible = count > 0 && this.#wireOn;
-      wire.userData["firstSlot"] = firstSlot;
+    /** The last `count` slots of the list are rejects; draw them as ghosts. */
+    setGhosts(count: number): void {
+        if (this.#ghosts === null) {
+            return
+        }
+        this.#ghosts.count = count
+        this.#ghosts.visible = count > 0
     }
-  }
 
-  /** The last `count` slots of the list are rejects; draw them as ghosts. */
-  setGhosts(count: number): void {
-    if (this.#ghosts === null) return;
-    this.#ghosts.count = count;
-    this.#ghosts.visible = count > 0;
-  }
+    /** Upload the slot list. Call once per frame after writing `slots`. */
+    commit(): void {
+        this.#textures.slots.needsUpdate = true
+    }
 
-  /** Upload the slot list. Call once per frame after writing `slots`. */
-  commit(): void {
-    this.#textures.slots.needsUpdate = true;
-  }
+    /** Show or hide the Lens wire overlay. */
+    setWireOverlay(on: boolean): void {
+        this.#wireOn = on
+        this.#wires.forEach((wire) => {
+            wire.visible = on && wire.count > 0
+        })
+    }
 
-  /** Show or hide the Lens wire overlay. */
-  setWireOverlay(on: boolean): void {
-    this.#wireOn = on;
-    this.#wires.forEach((wire) => {
-      wire.visible = on && wire.count > 0;
-    });
-  }
+    /** The break-it switch for batching: draw every instance with its own draw call. */
+    setSeparate(on: boolean): void {
+        if (this.#separate.length === 0) {
+            return
+        }
+        this.#separateOn = on
+        for (const mesh of this.#meshes) {
+            mesh.visible = !on && mesh.count > 0
+        }
+        for (const mesh of this.#separate) {
+            mesh.visible = on
+        }
+    }
 
-  /** The break-it switch for batching: draw every instance with its own draw call. */
-  setSeparate(on: boolean): void {
-    if (this.#separate.length === 0) return;
-    this.#separateOn = on;
-    for (const mesh of this.#meshes) mesh.visible = !on && mesh.count > 0;
-    for (const mesh of this.#separate) mesh.visible = on;
-  }
-
-  dispose(): void {
-    this.#textures.data.dispose();
-    this.#textures.slots.dispose();
-    this.#textures.bounds.dispose();
-    for (const geometry of this.#ownedGeometry) geometry.dispose();
-    for (const material of this.#materials) material.dispose();
-  }
+    dispose(): void {
+        this.#textures.data.dispose()
+        this.#textures.slots.dispose()
+        this.#textures.bounds.dispose()
+        for (const geometry of this.#ownedGeometry) {
+            geometry.dispose()
+        }
+        for (const material of this.#materials) {
+            material.dispose()
+        }
+    }
 }

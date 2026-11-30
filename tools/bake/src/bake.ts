@@ -10,115 +10,115 @@
  * The binary layouts are in packages/core/src/baked.ts; why they look the way they do is
  * decision D17.
  */
-import { createHash } from "node:crypto";
-import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import {
-  DISTRICTS,
-  WORLD,
-  WORLD_KINDS,
-  expandedSize,
-  generateChunk,
-  parseMeshTable,
-  writeChunkRecipe,
-  writeMeshTable,
-} from "@cutaway/core";
-import { loadFlatMesh } from "./gltf.ts";
+import { createHash } from 'node:crypto'
+import { copyFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
-const sourceDir = `${root}assets/kaykit-city-builder-bits/`;
-const outDir = `${root}apps/lab/public/baked/`;
-await mkdir(outDir, { recursive: true });
+import {
+    DISTRICTS,
+    WORLD,
+    WORLD_KINDS,
+    expandedSize,
+    generateChunk,
+    parseMeshTable,
+    writeChunkRecipe,
+    writeMeshTable,
+} from '@cutaway/core'
+
+import { loadFlatMesh } from './gltf.ts'
+
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+const sourceDir = `${root}assets/kaykit-city-builder-bits/`
+const outDir = `${root}apps/lab/public/baked/`
+await mkdir(outDir, { recursive: true })
 
 // ----- The art kit -----
 const names = (await readdir(sourceDir))
-  .filter((file) => file.endsWith(".gltf"))
-  .map((file) => file.slice(0, -".gltf".length))
-  .toSorted();
-const meshes = await Promise.all(names.map((name) => loadFlatMesh(`${sourceDir}${name}.gltf`)));
-const kitBytes = writeMeshTable(meshes);
-const kit = parseMeshTable(kitBytes.buffer);
-await writeFile(`${outDir}kit.bin`, kitBytes);
+    .filter((file) => file.endsWith('.gltf'))
+    .map((file) => file.slice(0, -'.gltf'.length))
+    .toSorted()
+const meshes = await Promise.all(names.map((name) => loadFlatMesh(`${sourceDir}${name}.gltf`)))
+const kitBytes = writeMeshTable(meshes)
+const kit = parseMeshTable(kitBytes.buffer)
+await writeFile(`${outDir}kit.bin`, kitBytes)
 await writeFile(
-  `${outDir}kit.json`,
-  JSON.stringify({
-    source: "KayKit City Builder Bits 1.0 (CC0)",
-    texture: "kit.png",
-    models: names,
-  }),
-);
-await copyFile(`${sourceDir}citybits_texture.png`, `${outDir}kit.png`);
+    `${outDir}kit.json`,
+    JSON.stringify({
+        source: 'KayKit City Builder Bits 1.0 (CC0)',
+        texture: 'kit.png',
+        models: names,
+    }),
+)
+await copyFile(`${sourceDir}citybits_texture.png`, `${outDir}kit.png`)
 console.log(
-  `kit: ${names.length} models, ${kit.indices.length / 3} triangles, ${(kitBytes.byteLength / 1024).toFixed(0)} kB`,
-);
+    `kit: ${names.length} models, ${kit.indices.length / 3} triangles, ${(kitBytes.byteLength / 1024).toFixed(0)} kB`,
+)
 
 // ----- The world -----
 const modelOfKind = WORLD_KINDS.map((kind) => {
-  const index = names.indexOf(kind);
-  if (index === -1) throw new Error(`The kit has no model "${kind}"`);
-  return index;
-});
-const n = WORLD.sizeChunks;
-const files: Uint8Array[] = [];
-const wireBytes: number[] = [];
-const liveBytes: number[] = [];
-const triangles: number[] = [];
-const district: number[] = [];
-const hash = createHash("sha256");
+    const index = names.indexOf(kind)
+    if (index === -1) {
+        throw new Error(`The kit has no model "${kind}"`)
+    }
+    return index
+})
+const n = WORLD.sizeChunks
+const files: Uint8Array[] = []
+const wireBytes: number[] = []
+const liveBytes: number[] = []
+const triangles: number[] = []
+const district: number[] = []
+const hash = createHash('sha256')
 for (let cz = 0; cz < n; cz++) {
-  for (let cx = 0; cx < n; cx++) {
-    const content = generateChunk(WORLD, cx, cz);
-    const model = content.kind.map((kind) => modelOfKind[kind] ?? 0);
-    const bytes = writeChunkRecipe({ ...content, cx, cz, model }, WORLD.chunkSizeM);
-    const size = expandedSize({ count: content.count, model }, kit);
-    files.push(bytes);
-    hash.update(bytes);
-    wireBytes.push(bytes.byteLength);
-    liveBytes.push(size.bytes);
-    triangles.push(size.indices / 3);
-    district.push(content.district);
-  }
+    for (let cx = 0; cx < n; cx++) {
+        const content = generateChunk(WORLD, cx, cz)
+        const model = content.kind.map((kind) => modelOfKind[kind] ?? 0)
+        const bytes = writeChunkRecipe({ ...content, cx, cz, model }, WORLD.chunkSizeM)
+        const size = expandedSize({ count: content.count, model }, kit)
+        files.push(bytes)
+        hash.update(bytes)
+        wireBytes.push(bytes.byteLength)
+        liveBytes.push(size.bytes)
+        triangles.push(size.indices / 3)
+        district.push(content.district)
+    }
 }
 // One directory name for the whole world's content: its files can be cached forever.
-const dir = `world-${hash.digest("hex").slice(0, 8)}/`;
-const stale = (await readdir(outDir)).filter((entry) => entry.startsWith("world-"));
-await Promise.all(stale.map((entry) => rm(`${outDir}${entry}`, { recursive: true })));
-await mkdir(`${outDir}${dir}`);
-await Promise.all(
-  files.map((bytes, i) => writeFile(`${outDir}${dir}${i % n}_${Math.floor(i / n)}.bin`, bytes)),
-);
+const dir = `world-${hash.digest('hex').slice(0, 8)}/`
+const stale = (await readdir(outDir)).filter((entry) => entry.startsWith('world-'))
+await Promise.all(stale.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
+await mkdir(`${outDir}${dir}`)
+await Promise.all(files.map((bytes, i) => writeFile(`${outDir}${dir}${i % n}_${Math.floor(i / n)}.bin`, bytes)))
 const manifest = {
-  version: 1,
-  seed: WORLD.seed,
-  sizeChunks: n,
-  chunkSizeM: WORLD.chunkSizeM,
-  dir,
-  districts: DISTRICTS,
-  /** Row by row: index = cz * sizeChunks + cx. */
-  wireBytes,
-  liveBytes,
-  triangles,
-  district,
-};
-const manifestText = JSON.stringify(manifest);
-await writeFile(`${outDir}world.json`, manifestText);
+    version: 1,
+    seed: WORLD.seed,
+    sizeChunks: n,
+    chunkSizeM: WORLD.chunkSizeM,
+    dir,
+    districts: DISTRICTS,
+    /** Row by row: index = cz * sizeChunks + cx. */
+    wireBytes,
+    liveBytes,
+    triangles,
+    district,
+}
+const manifestText = JSON.stringify(manifest)
+await writeFile(`${outDir}world.json`, manifestText)
 
-const sum = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0);
-const kB = (bytes: number): string => `${(bytes / 1024).toFixed(1)} kB`;
+const sum = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0)
+const kB = (bytes: number): string => `${(bytes / 1024).toFixed(1)} kB`
 console.log(
-  `world: ${files.length} chunks, ${kB(sum(wireBytes))} of recipes ` +
-    `(${kB(sum(wireBytes) / files.length)} each, largest ${kB(Math.max(...wireBytes))}), ` +
-    `manifest ${kB(manifestText.length)}`,
-);
+    `world: ${files.length} chunks, ${kB(sum(wireBytes))} of recipes ` +
+        `(${kB(sum(wireBytes) / files.length)} each, largest ${kB(Math.max(...wireBytes))}), ` +
+        `manifest ${kB(manifestText.length)}`,
+)
 console.log(
-  `       expands to ${(sum(liveBytes) / 2 ** 20).toFixed(0)} MB and ` +
-    `${(sum(triangles) / 1e6).toFixed(1)} M triangles; a chunk averages ` +
-    `${kB(sum(liveBytes) / files.length)}, ${Math.round(sum(triangles) / files.length)} triangles ` +
-    `(largest ${kB(Math.max(...liveBytes))}, ${Math.max(...triangles)} triangles)`,
-);
+    `       expands to ${(sum(liveBytes) / 2 ** 20).toFixed(0)} MB and ` +
+        `${(sum(triangles) / 1e6).toFixed(1)} M triangles; a chunk averages ` +
+        `${kB(sum(liveBytes) / files.length)}, ${Math.round(sum(triangles) / files.length)} triangles ` +
+        `(largest ${kB(Math.max(...liveBytes))}, ${Math.max(...triangles)} triangles)`,
+)
 for (const [d, name] of DISTRICTS.entries()) {
-  const mine = triangles.filter((_, i) => district[i] === d);
-  console.log(
-    `       ${name}: ${mine.length} chunks, ${Math.round(sum(mine) / mine.length)} triangles each`,
-  );
+    const mine = triangles.filter((_, i) => district[i] === d)
+    console.log(`       ${name}: ${mine.length} chunks, ${Math.round(sum(mine) / mine.length)} triangles each`)
 }

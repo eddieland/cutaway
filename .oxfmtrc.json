@@ -1,4 +1,20 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "printWidth": 100
+  // 120 columns for every file type, and the indent, come from .editorconfig too: keep the two in step.
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  // Markdown is wrapped at the print width, not left one paragraph to a line. A table's row and a code block's line
+  // cannot be wrapped and stay as written.
+  "proseWrap": "always",
+  // Imports sorted by path in groups, a blank line between: node's builtins, packages, the workspace's own
+  // (`@cutaway/`), then relative paths, then stylesheets. Unused imports are removed by `npm run fmt` too
+  // (.oxlintrc.unused-imports.json).
+  "sortImports": {
+    "internalPattern": ["@cutaway/"],
+    "groups": ["builtin", "external", ["internal", "subpath"], ["parent", "sibling", "index"], "style", "unknown"]
+  },
+  // The art kit is committed as its author ships it (D15), and the lockfile is npm's.
+  "ignorePatterns": ["assets/**", "package-lock.json"]
 }
