@@ -97,6 +97,7 @@ export class InstanceSet {
 
     constructor(options: InstanceSetOptions) {
         const { kit, stage, runs, data } = options
+        this.object.name = 'instances'
         this.runs = runs
         this.count = data.length / INSTANCE_STRIDE
 
@@ -150,6 +151,7 @@ export class InstanceSet {
 
         for (const run of runs) {
             const mesh = new Mesh(run.model.geometry, material)
+            mesh.name = `instances-${run.model.name}`
             // Rule 4: three is the canvas, not the lesson. Its culling stays off.
             mesh.frustumCulled = false
             mesh.count = run.count
@@ -158,6 +160,7 @@ export class InstanceSet {
             this.object.add(mesh)
             if (wireMaterial !== null) {
                 const wire = new Mesh(run.model.geometry, wireMaterial)
+                wire.name = `instances-${run.model.name}-wire`
                 wire.frustumCulled = false
                 wire.count = run.count
                 wire.userData['firstSlot'] = run.start
@@ -169,6 +172,7 @@ export class InstanceSet {
             if (options.allowSeparate === true) {
                 for (let i = 0; i < run.count; i++) {
                     const single = new Mesh(run.model.geometry, material)
+                    single.name = `instances-${run.model.name}-single-${i}`
                     single.frustumCulled = false
                     single.count = 1
                     single.userData['firstSlot'] = run.start + i
@@ -187,6 +191,7 @@ export class InstanceSet {
             const ghostMaterial = createGhostMaterial(stage, this.#textures, lastSlot)
             this.#materials.push(ghostMaterial)
             const ghosts = new LineSegments(geometry, ghostMaterial)
+            ghosts.name = 'instances-reject-ghosts'
             ghosts.frustumCulled = false
             ghosts.count = 0
             ghosts.visible = false

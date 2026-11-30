@@ -59,6 +59,7 @@ export function createTownGround(stage: StageUniforms, town: Town): Mesh {
     const geometry = new PlaneGeometry(size, size)
     geometry.rotateX(-Math.PI / 2)
     const mesh = new Mesh(geometry, createTownGroundMaterial(stage, layout))
+    mesh.name = 'town-ground'
     mesh.frustumCulled = false
     mesh.renderOrder = -1
     return mesh
