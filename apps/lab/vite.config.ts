@@ -31,7 +31,18 @@ function deviceBridge(): Plugin {
 export default defineConfig({
     base: './',
     plugins: [deviceBridge()],
-    build: { target: 'es2023', sourcemap: true },
+    build: {
+        target: 'es2023',
+        sourcemap: true,
+        // Two pages: the lab, and the S3 spike's measuring page (decision D17).
+        rolldownOptions: {
+            input: {
+                main: fileURLToPath(new URL('./index.html', import.meta.url)),
+                spike: fileURLToPath(new URL('./spike-s3.html', import.meta.url)),
+            },
+        },
+    },
+    worker: { format: 'es' },
     server: {
         host: true,
         allowedHosts: ['.ts.net', '.trycloudflare.com'],
