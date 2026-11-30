@@ -1,3 +1,4 @@
+import type { ChunkGenerate } from './generator.ts'
 import type { ChunkCatalog } from './grid.ts'
 import type { ChunkDecoder, ChunkSink } from './streamer.ts'
 
@@ -57,6 +58,68 @@ export class SimulatedDecoder implements ChunkDecoder<ArrayBuffer> {
             pending.splice(i--, 1)
             this.decoded += 1
             job.resolve(job.bytes)
+        }
+    }
+}
+
+interface PendingGenerate {
+    readonly cx: number
+    readonly cz: number
+    readonly signal: AbortSignal
+    readonly resolve: (bytes: ArrayBuffer) => void
+    readonly reject: (reason: unknown) => void
+    leftS: number
+}
+
+/**
+ * A worker pool for generated chunks, on simulated time: `workers` jobs run at once, each
+ * takes `generateS`, and the rest wait in the order they were asked for. `make` does the real
+ * work, at the moment a job finishes. A job aborted while waiting is never made.
+ */
+export class SimulatedGenerator {
+    generateS = 0.02
+    workers = 2
+    /** Jobs that ran to the end, and jobs dropped before or while running. */
+    made = 0
+    discarded = 0
+    readonly #make: (cx: number, cz: number) => ArrayBuffer
+    readonly #pending: PendingGenerate[] = []
+
+    constructor(make: (cx: number, cz: number) => ArrayBuffer) {
+        this.#make = make
+    }
+
+    readonly generate: ChunkGenerate = (cx, cz, signal) =>
+        new Promise((resolve, reject) => {
+            this.#pending.push({ cx, cz, signal, resolve, reject, leftS: this.generateS })
+        })
+
+    advance(dtS: number): void {
+        const pending = this.#pending
+        let busy = 0
+        for (let i = 0; i < pending.length; i++) {
+            const job = pending[i]
+            if (job === undefined) {
+                continue
+            }
+            if (job.signal.aborted) {
+                pending.splice(i--, 1)
+                this.discarded += 1
+                job.reject(job.signal.reason)
+                continue
+            }
+            // The first `workers` live entries are being worked on; the rest wait their turn.
+            if (busy >= this.workers) {
+                continue
+            }
+            busy += 1
+            job.leftS -= dtS
+            if (job.leftS > 0) {
+                continue
+            }
+            pending.splice(i--, 1)
+            this.made += 1
+            job.resolve(this.#make(job.cx, job.cz))
         }
     }
 }

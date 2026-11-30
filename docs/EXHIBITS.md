@@ -46,6 +46,7 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | LOD level or mip level           | Heat ramp: white is finest, through yellow and orange, to deep red |
 | Chunk queued                     | Grey outline                                                       |
 | Chunk fetching                   | Blue, pulsing                                                      |
+| Chunk generating                 | Lime, with a bar sweeping across it                                |
 | Chunk decoding                   | Cyan                                                               |
 | Chunk uploading                  | Yellow                                                             |
 | Chunk live                       | No overlay                                                         |

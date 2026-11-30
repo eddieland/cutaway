@@ -289,7 +289,9 @@ build order.
 - [x] **E53 Bigger Quads.** After E52. _Built; the device pass and the human's Prediction and Explanation are open. The
       chunk fill and the greedy mesher are in `core` (D28). The catalogue's "pixel-identical" does not hold: the capture
       counts 2,057 pixels of T-junction cracks, which the notes take as the lesson._
-- [ ] **E15 Infinite.** After E53 and all of Phase 3.
+- [x] **E15 Infinite.** After E53 and all of Phase 3. _Built on `stream`'s scheduler with a generator transport (D29);
+      the device pass and the human's Prediction and Explanation are open. Journey results are in its notes. "No edge"
+      has a size: see "No edge" there._
 - [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.
 
 **Done when.** You can walk a voxel world with no edge on a phone, and a stranger can explain from E54 and E55 why a

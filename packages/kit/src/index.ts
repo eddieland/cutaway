@@ -15,6 +15,7 @@ export type {
 
 export { createWorldStream, type WorldStream, type WorldStreamOptions } from './world-stream.ts'
 export { Traveller } from './traveller.ts'
+export { drawLifecycle, drawRings, drawSeams, type StreamerView } from './stream-xray.ts'
 
 /** Identity helper: gives an exhibit's export its type, and a place to hang future checks. */
 export function defineExhibit(module: ExhibitModule): ExhibitModule {

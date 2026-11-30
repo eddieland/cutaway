@@ -21,6 +21,8 @@ export const PALETTE = {
     falsePositive: { hex: 0xffd54a, style: 'hatched' },
     chunkQueued: { hex: 0x8a93a6, style: 'wire' },
     chunkFetching: { hex: 0x4d9bff, style: 'dashed' },
+    /** A chunk being made by a generator instead of fetched (E15). */
+    chunkGenerating: { hex: 0xb4f05a, style: 'solid' },
     chunkDecoding: { hex: 0x3de0e0, style: 'solid' },
     chunkUploading: { hex: 0xffd54a, style: 'solid' },
     chunkEvicted: { hex: 0xff4dd2, style: 'solid' },

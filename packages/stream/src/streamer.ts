@@ -12,6 +12,8 @@ import type { Transport } from './transport.ts'
  *                           \------- failed, retry with backoff -------/
  *
  * "absent" is a chunk with no record at all, and "evicted" is an event, not a state.
+ * "fetching" means waiting on the transport, whatever it is: for a generator transport the
+ * chunk is being generated, not downloaded.
  */
 export const CHUNK_STATE = {
     free: 0,
@@ -71,7 +73,11 @@ export interface StreamStats {
     memoryEvictions: number
     failures: number
     retries: number
+    /** Bytes that came over the network. A generator transport adds nothing here. */
     downloadedBytes: number
+    /** Chunks a generator transport made, and their bytes. */
+    generatedChunks: number
+    generatedBytes: number
     slicesUploaded: number
     /** Chunks that reached `live`, and how long each waited from first wanted to live. */
     arrivals: number
@@ -152,6 +158,8 @@ export class ChunkStreamer<T> {
         failures: 0,
         retries: 0,
         downloadedBytes: 0,
+        generatedChunks: 0,
+        generatedBytes: 0,
         slicesUploaded: 0,
         arrivals: 0,
         waitSumS: 0,
@@ -301,7 +309,12 @@ export class ChunkStreamer<T> {
                 this.fetchingCount -= 1
                 this.decodingCount += 1
                 this.state[slot] = CHUNK_STATE.decoding
-                this.stats.downloadedBytes += item.bytes.byteLength
+                if (this.#options.transport.generates === true) {
+                    this.stats.generatedChunks += 1
+                    this.stats.generatedBytes += item.bytes.byteLength
+                } else {
+                    this.stats.downloadedBytes += item.bytes.byteLength
+                }
                 void this.#decode(slot, item.bytes)
             } else if (item.decoded !== undefined && state === CHUNK_STATE.decoding) {
                 this.decodingCount -= 1
