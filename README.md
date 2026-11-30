@@ -24,14 +24,17 @@ explains.
 
 ## Status
 
-Phases 0 and 1 are built as far as they can be without a phone, Phase 2 has its signature exhibit, and Phase 3
-(streaming) has two of its three.
+Phases 0 and 1 are built as far as they can be without a phone, Phase 2 has its signature exhibit, Phase 3 (streaming)
+has two of its three, and the Worlds track has its first five.
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
 - The gallery is the front page: a live hero (E02 playing its own reveal) and a card for every exhibit in the catalogue.
 - **E00 Hello, X-ray**, **E02 The Frozen Frustum**, **E12 The Conveyor** and **E13 Hitch Hunter** are live. The last two
   share a streamed world of 1,024 chunks that wraps.
+- The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
+  a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
+  portal culling through it.
 - Everything has been verified in headless Chromium on a software renderer, and the deployed site has loaded on one
   phone. **No device checklist has been worked through on a phone or a real GPU yet.** The device checklist is in each
   exhibit's `NOTES.md` and the open items in [docs/ROADMAP.md](./docs/ROADMAP.md).
