@@ -2,7 +2,7 @@
 
 How to go from an empty repository to a linted, tested, deployed workspace, and how to work in it day to day.
 
-**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow has since passed on a pull request, and Vercel has built and deployed `main` from `vercel.json` unchanged. The custom domain, the per-PR previews and the phone tunnel have **not** been confirmed from a machine that can reach them; where this page differs from the scratch version, the difference is called out.
+**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow has since passed on a pull request, and Vercel has built and deployed `main` from `vercel.json` unchanged. Pull requests get preview deployments. The custom domain, a preview opened on a phone, and the phone tunnel have **not** been confirmed from a machine that can reach them; where this page differs from the scratch version, the difference is called out.
 
 ## Stack
 

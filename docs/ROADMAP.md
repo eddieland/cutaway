@@ -43,7 +43,7 @@ Why this order. Culling on the CPU comes first because it needs nothing but math
 - [x] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that compiles.
 - [x] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
 - [x] CI workflow green on pull requests. _Both jobs passed on pull request 2. Still to do by hand: pin each action to a commit SHA._
-- [ ] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request. _The project is connected: Vercel reported a successful production deployment for `main` at 88d93d7. Still to confirm by hand: the site answers at `cutaway.eddie.land`, and a pull request gets a preview URL that opens on a phone._
+- [ ] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request. _The project is connected: Vercel reported a successful production deployment for `main` at 88d93d7, and pull request 3 got a preview deployment and a comment with its URL. Still to confirm by hand: the site answers at `cutaway.eddie.land`, and a preview URL opens on a phone._
 - [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in `.lab/device.ndjson`. _The dev-server half was checked with a POST from the dev machine; the tunnel and a real phone were not._
 - [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps mouse and keyboard honest.
 - [x] Choose a licence for the code (MIT).
