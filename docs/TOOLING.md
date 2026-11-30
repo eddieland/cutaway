@@ -570,10 +570,10 @@ One-time setup, done by the human in Phase 0:
 - Add the `cutaway.eddie.land` domain and its DNS record.
 - Decide whether preview deployments should require a Vercel login. If they do, a phone has to be signed in to Vercel to
   open them.
-- In the workflow, confirm the current major version of each action and pin each one to a commit SHA.
 
 If Vercel's npm is older than 11.10, it ignores `min-release-age` and logs a warning. That is harmless: `npm ci`
 installs exactly what the lockfile says, and the cooldown matters when versions are chosen, which happens locally.
+
 **Cross-origin isolation is off.** Vercel could send the two headers that enable `SharedArrayBuffer`, but the embedder
 policy also blocks any cross-origin file that is not served with permission headers. Workers exchange transferable
 buffers instead (see D11). Turning isolation on is a single `headers` entry, so it waits until an exhibit actually needs
