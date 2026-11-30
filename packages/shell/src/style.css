@@ -117,7 +117,8 @@ button {
     position: absolute;
     top: calc(var(--safe-t) + 8px);
     left: calc(var(--safe-l) + 8px);
-    right: calc(var(--safe-r) + 8px);
+    /* Room for the repo link in the corner, so a long title is cut short before it. */
+    right: calc(var(--safe-r) + 60px);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -167,6 +168,55 @@ button {
     font: 600 12px var(--mono);
     color: var(--ink);
     letter-spacing: 0.06em;
+}
+
+/* ---------- Repo link ---------- */
+
+/* Absolute, not fixed: it stays put over an exhibit, which never scrolls, and leaves with the
+ hero when the gallery does. */
+.cw-repo {
+    position: absolute;
+    top: calc(var(--safe-t) + 8px);
+    right: calc(var(--safe-r) + 8px);
+    min-width: var(--tap);
+    height: var(--tap);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text);
+    font: 600 12px var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        color 0.12s,
+        border-color 0.12s,
+        box-shadow 0.12s;
+}
+
+.cw-repo svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+/* A phone gets the mark alone; the word joins it where there is width to spare. */
+.cw-repo-label {
+    display: none;
+}
+
+.cw-repo:hover,
+.cw-repo:active {
+    border-color: var(--ink);
+    color: var(--ink);
+    box-shadow: 0 0 18px rgba(143, 211, 255, 0.25);
 }
 
 /* ---------- HUD ---------- */
@@ -1429,6 +1479,16 @@ button {
         top: 14px;
         left: 16px;
         right: 16px;
+    }
+
+    .cw-repo {
+        top: 14px;
+        right: 16px;
+        padding: 0 16px 0 13px;
+    }
+
+    .cw-repo-label {
+        display: inline;
     }
 
     .cw-hud {
