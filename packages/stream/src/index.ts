@@ -36,3 +36,4 @@ export {
   type JourneyPath,
   type JourneyResult,
 } from "./journey.ts";
+export { expandChunk, type ChunkPart, type DecodedChunk, type ExpandOptions } from "./expand.ts";

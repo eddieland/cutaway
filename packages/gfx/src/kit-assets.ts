@@ -1,3 +1,4 @@
+import { FLOATS_PER_VERTEX, parseMeshTable, type MeshTable } from "@cutaway/core";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -25,24 +26,17 @@ export interface ArtKit {
   readonly models: ReadonlyMap<string, KitModel>;
   /** The single palette texture every model samples. */
   readonly texture: Texture;
+  /** The baked mesh table as downloaded. Decode workers are handed a copy of it. */
+  readonly bin: ArrayBuffer;
+  readonly table: MeshTable;
   model(name: string): KitModel;
   dispose(): void;
 }
 
-interface ManifestModel {
-  name: string;
-  vertexStart: number;
-  vertexCount: number;
-  indexStart: number;
-  indexCount: number;
-  min: [number, number, number];
-  max: [number, number, number];
-}
 interface Manifest {
-  vertexCount: number;
-  indexCount: number;
   texture: string;
-  models: ManifestModel[];
+  /** Model names, in mesh-table order. */
+  models: string[];
 }
 
 function isManifest(value: unknown): value is Manifest {
@@ -51,15 +45,13 @@ function isManifest(value: unknown): value is Manifest {
     value !== null &&
     "models" in value &&
     Array.isArray(value.models) &&
-    "vertexCount" in value &&
-    typeof value.vertexCount === "number"
+    "texture" in value &&
+    typeof value.texture === "string"
   );
 }
 
-const FLOATS_PER_VERTEX = 8;
-
 /**
- * Load the baked kit (see tools/bake): one manifest, one binary, one texture.
+ * Load the baked kit (see tools/bake): one manifest, one mesh table, one texture.
  * `baseUrl` ends with a slash.
  */
 export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<ArtKit> {
@@ -73,6 +65,7 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
   const manifest: unknown = await manifestResponse.json();
   if (!isManifest(manifest)) throw new Error("Art kit manifest is malformed.");
   const bin = await binResponse.arrayBuffer();
+  const table = parseMeshTable(bin);
   const texture = await new TextureLoader().loadAsync(`${baseUrl}${manifest.texture}`);
   // glTF UVs start at the top-left; the palette is flat swatches, so no mipmaps are needed.
   texture.flipY = false;
@@ -81,20 +74,18 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
   texture.minFilter = LinearFilter;
   texture.magFilter = LinearFilter;
 
-  const vertexBytes = manifest.vertexCount * FLOATS_PER_VERTEX * 4;
   const models = new Map<string, KitModel>();
-  for (const entry of manifest.models) {
-    const vertices = new Float32Array(
-      bin,
-      entry.vertexStart * FLOATS_PER_VERTEX * 4,
-      entry.vertexCount * FLOATS_PER_VERTEX,
-    );
-    const indices = new Uint16Array(bin, vertexBytes + entry.indexStart * 2, entry.indexCount);
-    const position = new Float32Array(entry.vertexCount * 3);
-    const normal = new Float32Array(entry.vertexCount * 3);
-    const uv = new Float32Array(entry.vertexCount * 2);
-    for (let v = 0; v < entry.vertexCount; v++) {
-      const at = v * FLOATS_PER_VERTEX;
+  for (const [m, name] of manifest.models.entries()) {
+    const vertexCount = table.vertexCount[m] ?? 0;
+    const vertexStart = (table.vertexStart[m] ?? 0) * FLOATS_PER_VERTEX;
+    const indexStart = table.indexStart[m] ?? 0;
+    const indexCount = table.indexCount[m] ?? 0;
+    const vertices = table.vertices;
+    const position = new Float32Array(vertexCount * 3);
+    const normal = new Float32Array(vertexCount * 3);
+    const uv = new Float32Array(vertexCount * 2);
+    for (let v = 0; v < vertexCount; v++) {
+      const at = vertexStart + v * FLOATS_PER_VERTEX;
       position[v * 3] = vertices[at] ?? 0;
       position[v * 3 + 1] = vertices[at + 1] ?? 0;
       position[v * 3 + 2] = vertices[at + 2] ?? 0;
@@ -108,19 +99,23 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
     geometry.setAttribute("position", new BufferAttribute(position, 3));
     geometry.setAttribute("normal", new BufferAttribute(normal, 3));
     geometry.setAttribute("uv", new BufferAttribute(uv, 2));
-    geometry.setIndex(new BufferAttribute(indices.slice(), 1));
-    models.set(entry.name, {
-      name: entry.name,
+    geometry.setIndex(
+      new BufferAttribute(table.indices.slice(indexStart, indexStart + indexCount), 1),
+    );
+    models.set(name, {
+      name,
       geometry,
-      triangles: entry.indexCount / 3,
-      min: entry.min,
-      max: entry.max,
+      triangles: indexCount / 3,
+      min: [table.min[m * 3] ?? 0, table.min[m * 3 + 1] ?? 0, table.min[m * 3 + 2] ?? 0],
+      max: [table.max[m * 3] ?? 0, table.max[m * 3 + 1] ?? 0, table.max[m * 3 + 2] ?? 0],
     });
   }
 
   return {
     models,
     texture,
+    bin,
+    table,
     model(name) {
       const model = models.get(name);
       if (model === undefined) throw new Error(`Art kit has no model "${name}"`);
