@@ -38,14 +38,18 @@ cutaway/
 │  ├─ gfx/                 everything that touches three
 │  ├─ shell/               everything that touches the DOM
 │  ├─ kit/                 exhibit-facing API
-│  ├─ stream/              streaming logic                 (arrives in Phase 3)
+│  ├─ stream/              streaming logic
 │  └─ sim/                 simulations                     (arrives in Phase 6)
 ├─ exhibits/
 │  ├─ 00-hello-xray/
-│  └─ 02-frozen-frustum/   one folder per exhibit
+│  ├─ 02-frozen-frustum/   one folder per exhibit
+│  ├─ 12-the-conveyor/
+│  └─ 13-hitch-hunter/
 ├─ tools/
 │  ├─ capture/             Playwright harness: shots, counters, leak check
-│  └─ bake/                asset pipeline CLI: packs the kit now, chunks in Phase 3
+│  ├─ bake/                asset pipeline CLI: the kit's mesh table, the chunked world
+│  ├─ journeys/            simulated journeys through the streamer, as tables
+│  └─ spike-s3/            the payload-format benchmark (decision D20)
 ├─ assets/                 CC0 source assets, committed
 └─ assets-src/             anything not redistributable, git-ignored
 ```
@@ -54,16 +58,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                                                                      |
-| ------------ | ---------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the palette |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                      |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                                                         |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers                                          |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                       |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`                                           |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                      |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                         |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                |
+| ------------ | ---------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the baked binary formats, the palette |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                                                                                                                   |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, culling passes, LOD selection, debug draw, the Lens, timers                                                                                                    |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                 |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, and the streamed world's wiring (`createWorldStream`, `Traveller`)                                 |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                   |
 
 Why these lines:
 
@@ -109,35 +113,41 @@ The contract, as Phase 1 settled it. The source of truth is `packages/kit/src/ty
 
 ```ts
 export interface ExhibitModule {
-    readonly meta: ExhibitMeta // from the catalogue, which mirrors EXHIBITS.md
-    readonly shots?: Record<string, { query: string; frames: number }> // capture presets
-    readonly lensDefault?: 'off' | 'circle' | 'wipe' | 'full'
-    mount(ctx: ExhibitContext): ExhibitInstance | Promise<ExhibitInstance>
+  readonly meta: ExhibitMeta; // from the catalogue, which mirrors EXHIBITS.md
+  readonly shots?: Record<string, { query: string; frames: number }>; // capture presets
+  readonly lensDefault?: "off" | "circle" | "wipe" | "full";
+  mount(ctx: ExhibitContext): ExhibitInstance | Promise<ExhibitInstance>;
 }
 
 export interface ExhibitContext {
-    readonly gfx: ExhibitGfx // renderer, scene, cameras (view, cull, freeze), stage uniforms,
-    //                           three debug draws (all views, Lens only, observer only), art kit
-    readonly hud: Hud // headline number, named counters, frame strip
-    readonly panel: Panel // sliders, toggles, choices; each bound to a URL parameter
-    readonly lesson: Lesson // ordered steps: caption, camera cue, gate
-    readonly clock: FixedClock // fixed step, pause, slow motion
-    readonly rng: Rng // seeded
-    readonly signal: AbortSignal // aborted on unmount
-    readonly intents: Intents // this frame's input as plain data
-    readonly lens: LensState // mode, radius, position
-    readonly params: ParamStore // URL state
-    readonly mode: 'exhibit' | 'hero' | 'shot'
-    useStick(): void
-    bindPose(id, length, get, set): void // keep a camera pose in the URL
+  readonly gfx: ExhibitGfx; // renderer, scene, cameras (view, cull, freeze), stage uniforms,
+  //                           three debug draws (all views, Lens only, observer only), art kit
+  readonly hud: Hud; // headline number, named counters, frame strip
+  readonly panel: Panel; // sliders, toggles, choices; each bound to a URL parameter
+  readonly lesson: Lesson; // ordered steps: caption, camera cue, gate
+  readonly clock: FixedClock; // fixed step, pause, slow motion
+  readonly rng: Rng; // seeded
+  readonly signal: AbortSignal; // aborted on unmount
+  readonly intents: Intents; // this frame's input as plain data
+  readonly lens: LensState; // mode, radius, position
+  readonly params: ParamStore; // URL state
+  readonly assetsUrl: string; // where baked files are served from
+  readonly widgets: { seismograph(...), barCard(...) }; // extra instruments above the captions
+  readonly mode: "exhibit" | "hero" | "shot";
+  useStick(): void;
+  bindPose(id, length, get, set): void; // keep a camera pose in the URL
 }
 
 export interface ExhibitInstance {
-    update(dtS: number): void // one fixed simulation step
-    frame?(dtS: number): void // once per display frame: cameras, cull, X-ray
-    dispose(): void
+  update(dtS: number): void; // one fixed simulation step
+  frame?(dtS: number): void; // once per display frame: cameras, cull, X-ray
+  shotReady?(): boolean; // a capture waits for this: content that arrives asynchronously
+  dispose(): void;
 }
 ```
+
+`gfx.lastFrame` reports what the previous frame cost (frame, main thread, render call): measurements for X-ray views,
+never something to schedule from.
 
 Three things changed from the first sketch. `frame()` was added because cameras and culling have to keep running while
 the simulation is paused or single-stepped. `mode` exists because the gallery's hero is an exhibit mounted without
@@ -244,19 +254,35 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
                         └──────── failed, retry with backoff ────────┘
 ```
 
-- **Scheduler.** Each tick it derives the wanted set from camera position and heading. Two radii give hysteresis: load
-  inside the inner one, keep inside the outer one. Priority is distance weighted by direction of travel. Concurrency is
-  capped, and requests that leave the wanted set are aborted.
+- **Policy.** One number per chunk, its _effective distance_: plain distance, shortened ahead of the direction of travel
+  and lengthened behind. A chunk whose effective distance is inside the load radius is requested, nearest first. A chunk
+  within the keep radius (a plain circle, on purpose) may stay. Anything else is dropped and its request aborted.
+  `packages/stream/src/policy.ts` is the page to read.
+- **Streamer.** One `tick` per display frame, six steps in a fixed order: accept what finished, score, drop, fit the
+  memory budget, start requests up to the concurrency cap, upload. Promises deliver results but decide nothing: a
+  finished fetch or decode leaves a note that the next tick reads, so a run is repeatable.
 - **Transport.** One small interface, `fetch(url, range, signal)`, with two implementations: the real network, and a
-  simulated one with seeded latency, bandwidth and failures. Tests and the in-world throttle slider use the same
-  simulated transport.
-- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used
-  (see D11).
-- **Upload.** Time-sliced against a per-frame millisecond budget.
-- **Memory.** A byte-accounted LRU with a budget the viewer can drag.
+  simulated one with seeded latency, shared bandwidth and failures. In the browser the simulated one wraps the real one.
+  It advances on the fixed simulation clock, so pausing the exhibit pauses the network. Tests and the in-world sliders
+  use the same simulated transport.
+- **Payload.** A chunk file is a recipe: which kit models stand where, 8 bytes each (D20). The manifest lists every
+  chunk's size on the wire and once decoded, so the streamer plans memory before anything arrives.
+- **Decode.** Off the main thread, in a small pool of workers with a typed message protocol. A worker expands the recipe
+  against the kit's mesh table and bakes ambient occlusion (D23). Results return as transferable buffers.
+  `SharedArrayBuffer` is not used (see D11).
+- **Upload.** A decoded chunk is one or more parts. Each is uploaded by a forced, timed draw (D24), nearest chunk first,
+  until the frame's millisecond budget is spent. At least one part always goes through.
+- **Memory.** A byte-accounted LRU with a budget the viewer can drag. The budget counts chunks that are on their way as
+  well as those that have arrived, and a chunk may only push out one that is further away than itself.
 
-All of that is headless and unit-tested in `stream`. `gfx` implements only the last step, turning typed arrays into GPU
-resources.
+```text
+real fetch ─► simulated network ─► decode workers ─► sliced upload ─► meshes
+   stream          stream              stream          stream + gfx      gfx
+```
+
+All of that is headless and unit-tested in `stream`, including simulated journeys of thousands of ticks (`journey.ts`).
+`gfx` implements only the last step, turning typed arrays into GPU resources. `kit` wires the pieces together for the
+exhibits that share the streamed world.
 
 ## Assets
 
@@ -264,8 +290,11 @@ resources.
   `assets-src/`, which git ignores (see D8).
 - **Baking.** `tools/bake` reads sources and writes runtime files plus a manifest into `apps/lab/public/baked/`. Baked
   output is a build product and is not committed.
-- **Manifest.** Content-hashed file names, byte sizes, bounds, LOD chains, chunk grid. The scheduler plans from the
-  manifest alone, before any geometry arrives.
+- **Manifest.** Byte sizes on the wire and decoded, triangle counts, districts and the chunk grid, with the chunk files
+  in a directory named after a hash of their content. The scheduler plans from the manifest alone, before any geometry
+  arrives. Bounds and LOD chains join it in Phase 5.
+- **Formats.** Two small binary layouts, defined in `packages/core/src/baked.ts`: a mesh table (the kit) and a chunk
+  recipe (D20).
 - **Runtime decoders** ship with three: the meshopt decoder and the Basis texture transcoder.
 - **Bake-time tools.** Mesh simplification and clustering use the meshopt builds bundled in three's addons. Compressing
   textures to KTX2 needs the Khronos `ktx` command-line tool installed locally, and only from Phase 5.
@@ -277,25 +306,26 @@ for a texture-streaming lesson, so that exhibit brings its own large CC0 texture
 
 Starting values. They are guesses until Phase 0 calibrates them on the reference phones.
 
-| Budget                             | Start                                 | Note                                                          |
-| ---------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
-| Frame                              | 16.7 ms hard, 12 ms average           | The gap is headroom for heat                                  |
-| Main-thread script per frame       | 5 ms                                  |                                                               |
-| Draw calls                         | 150                                   |                                                               |
-| Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                               |
-| Script before first frame          | 300 kB gzip                           | Measured 239 kB gzip after Phase 1, of which three is most    |
-| Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk; E00 and E02 are 3 to 5 kB |
-| GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                               |
-| Allocations inside per-frame loops | Zero                                  |                                                               |
-| Soak                               | 5 minutes                             | No frame-time drift, no memory growth                         |
+| Budget                             | Start                                 | Note                                                                                          |
+| ---------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Frame                              | 16.7 ms hard, 12 ms average           | The gap is headroom for heat                                                                  |
+| Main-thread script per frame       | 5 ms                                  |                                                                                               |
+| Draw calls                         | 150                                   |                                                                                               |
+| Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                                                               |
+| Script before first frame          | 300 kB gzip                           | Measured 241 kB gzip after Phase 3, of which three is most                                    |
+| Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk of 3 to 4 kB; the streaming exhibits share a further 10 kB |
+| GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                                                               |
+| Allocations inside per-frame loops | Zero                                  |                                                                                               |
+| Soak                               | 5 minutes                             | No frame-time drift, no memory growth                                                         |
 
 ## Risks
 
-| Risk                                         | Why it matters                                                                                                                                                                                                                                                                                                     | Response                                                                                                                                |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| WebGPU defects on iOS Safari                 | WebKit's tracker has reports of GPU-process memory growth on iOS 26 (bug 303203), a crash tied to instanced vertex buffers drawn in varying order (302711), trouble with many compute submissions in flight (311598), and one against three's indirect-draw example (286977). Their current status was not checked | Run device spikes before building on a feature. Prefer storage buffers to instanced vertex buffers. Soak-test. Keep a device-notes file |
-| three's WebGPU API keeps moving              | Names change between releases                                                                                                                                                                                                                                                                                      | Pin exactly. Upgrade deliberately (see TOOLING)                                                                                         |
-| Agents write TSL that looks right and is not | Training data lags a fast-moving API                                                                                                                                                                                                                                                                               | Rule in AGENTS.md: check `node_modules/three` before using an API. The type-aware linter catches a good share of the rest               |
-| Heat makes numbers lie                       | A phone throttles after a few minutes                                                                                                                                                                                                                                                                              | Measure after a two-minute warm-up. Soak for five                                                                                       |
-| No GPU in CI                                 | Compute exhibits may not render headless                                                                                                                                                                                                                                                                           | Assert counts, not pixels, where possible. Run GPU captures locally if CI cannot                                                        |
-| Scope                                        | Twenty exhibits is a lot                                                                                                                                                                                                                                                                                           | One wing at a time. An exhibit ships when its checklist passes, not when it is perfect                                                  |
+| Risk                                              | Why it matters                                                                                                                                                                                                                                                                                                     | Response                                                                                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| WebGPU defects on iOS Safari                      | WebKit's tracker has reports of GPU-process memory growth on iOS 26 (bug 303203), a crash tied to instanced vertex buffers drawn in varying order (302711), trouble with many compute submissions in flight (311598), and one against three's indirect-draw example (286977). Their current status was not checked | Run device spikes before building on a feature. Prefer storage buffers to instanced vertex buffers. Soak-test. Keep a device-notes file |
+| three's WebGPU API keeps moving                   | Names change between releases                                                                                                                                                                                                                                                                                      | Pin exactly. Upgrade deliberately (see TOOLING)                                                                                         |
+| Agents write TSL that looks right and is not      | Training data lags a fast-moving API                                                                                                                                                                                                                                                                               | Rule in AGENTS.md: check `node_modules/three` before using an API. The type-aware linter catches a good share of the rest               |
+| Heat makes numbers lie                            | A phone throttles after a few minutes                                                                                                                                                                                                                                                                              | Measure after a two-minute warm-up. Soak for five                                                                                       |
+| No GPU in CI                                      | Compute exhibits may not render headless                                                                                                                                                                                                                                                                           | Assert counts, not pixels, where possible. Run GPU captures locally if CI cannot                                                        |
+| Uploads are forced through a tiny off-screen draw | It is how upload can be timed and sliced (D24), and it has only run on WebGL 2 on a software renderer                                                                                                                                                                                                              | Check E12 and E13 on a real GPU and on the WebGPU backend before building more on it                                                    |
+| Scope                                             | Twenty exhibits is a lot                                                                                                                                                                                                                                                                                           | One wing at a time. An exhibit ships when its checklist passes, not when it is perfect                                                  |

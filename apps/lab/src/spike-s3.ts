@@ -1,6 +1,6 @@
 /**
  * Spike S3 in a browser: open /spike-s3.html on a phone, wait, and copy the numbers into
- * the phone column of decision D17. In development the result is also sent through the
+ * the phone column of decision D20. In development the result is also sent through the
  * device bridge to .lab/device.ndjson.
  */
 import { report } from '@cutaway/shell'

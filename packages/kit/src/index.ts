@@ -8,9 +8,13 @@ export type {
     ExhibitInstance,
     ExhibitModule,
     ExhibitShot,
+    FrameTimes,
     LensState,
     ViewSettings,
 } from './types.ts'
+
+export { createWorldStream, type WorldStream, type WorldStreamOptions } from './world-stream.ts'
+export { Traveller } from './traveller.ts'
 
 /** Identity helper: gives an exhibit's export its type, and a place to hang future checks. */
 export function defineExhibit(module: ExhibitModule): ExhibitModule {

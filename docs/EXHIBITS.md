@@ -235,6 +235,8 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** All of `stream`, plus the chunker in `tools/bake`.
 - **Done when.** Five minutes of travel at simulated 4G with no frame over budget and no visible hole at default
   settings.
+- _Build note._ The third break-it switch behaves as described only on a link thin enough to be bandwidth-bound. See D21
+  in [DECISIONS.md](./DECISIONS.md), which proposes a rewording.
 
 #### E13 Hitch Hunter · `basic`
 
@@ -247,6 +249,8 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** The frame-budget meter, sliced uploads, pipeline warm-up with `compileAsync`, worker decode.
 - **Done when.** With all three protections on there are no flags in five minutes, and each switch reliably brings them
   back.
+- _Build note._ A flag stands at the chunk whose arrival cost the frame, not where the camera was: that is where you
+  will see it. Decode is heavy enough to demonstrate only because the worker also bakes ambient occlusion (D23).
 
 #### E14 Horizon · `basic`
 

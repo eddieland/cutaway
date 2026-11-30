@@ -2,7 +2,7 @@ import type { Rng } from '@cutaway/core'
 
 import type { ByteRange, Transport } from './transport.ts'
 
-/** A named network condition. Numbers are nominal; see docs/DECISIONS.md, D18. */
+/** A named network condition. Numbers are nominal; see docs/DECISIONS.md, D21. */
 export interface NetworkPreset {
     readonly id: string
     readonly label: string

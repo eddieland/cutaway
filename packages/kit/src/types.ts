@@ -3,7 +3,7 @@ import type { WebGPURenderer } from 'three/webgpu'
 
 import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, Rng } from '@cutaway/core'
 import type { ArtKit, Cameras, DebugDraw, StageUniforms } from '@cutaway/gfx'
-import type { Control, Hud, Panel } from '@cutaway/shell'
+import type { BarCard, BarCardOptions, Control, Hud, Panel, Seismograph, SeismographOptions } from '@cutaway/shell'
 
 import type { ExhibitMeta } from './catalogue.ts'
 
@@ -30,6 +30,11 @@ export interface ExhibitInstance {
      * cull, and draw the X-ray. Runs even while the simulation is paused.
      */
     frame?: (dtS: number) => void
+    /**
+     * A capture waits for this to be true (after its frame count) before it holds the frame.
+     * For exhibits whose content arrives asynchronously.
+     */
+    shotReady?: () => boolean
     dispose: () => void
 }
 
@@ -64,6 +69,18 @@ export interface ExhibitGfx {
     readonly view: ViewSettings
     /** Width over height of the canvas. */
     readonly aspect: number
+    /** What the previous frame cost. Measurements for X-ray views; never schedule from them. */
+    readonly lastFrame: FrameTimes
+}
+
+/** One frame's wall-clock costs, in milliseconds. */
+export interface FrameTimes {
+    /** Time from the previous frame's start to this one's. */
+    frameMs: number
+    /** Main-thread time inside the frame callback. */
+    cpuMs: number
+    /** The part of `cpuMs` spent submitting the scene to the renderer. */
+    renderMs: number
 }
 
 export interface LensState {
@@ -89,12 +106,19 @@ export interface ExhibitContext {
     readonly intents: Intents
     readonly lens: LensState
     readonly params: ParamStore
+    /** Where baked assets are served from. Ends with a slash. */
+    readonly assetsUrl: string
     /**
      * `exhibit` is the normal page. `hero` is the gallery's front-page loop: no chrome, and
      * the exhibit should play itself. `shot` is a capture test: fixed time step, no autopilot
      * surprises.
      */
     readonly mode: 'exhibit' | 'hero' | 'shot'
+    /** Extra instruments an exhibit may add above its captions. Removed on unmount. */
+    readonly widgets: {
+        seismograph: (options: SeismographOptions) => Seismograph
+        barCard: (options: BarCardOptions) => BarCard
+    }
     /** Show the virtual stick on touch screens. Exhibits that walk ask for it. */
     useStick: () => void
     /**

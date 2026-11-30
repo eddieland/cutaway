@@ -22,6 +22,8 @@ export interface SliderOptions extends Placement {
     readonly step: number
     readonly value: number
     readonly unit?: string
+    /** How to show the value, when it is not simply the number and its unit. */
+    readonly format?: (value: number) => string
 }
 
 export interface ToggleOptions extends Placement {
@@ -126,7 +128,7 @@ export function createPanel(root: HTMLElement, store: ParamStore): Panel {
             const refresh = (): void => {
                 const v = store.number(options.id)
                 input.value = String(v)
-                value.textContent = `${v}${options.unit ?? ''}`
+                value.textContent = options.format?.(v) ?? `${v}${options.unit ?? ''}`
                 const t = (v - options.min) / (options.max - options.min)
                 input.style.setProperty('--fill', `${(t * 100).toFixed(1)}%`)
             }

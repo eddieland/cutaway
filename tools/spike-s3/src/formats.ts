@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
  *   geometry  the chunk's own merged vertices in a small in-house binary layout
  *   glb       the same merged vertices as a binary glTF, read by three's GLTFLoader
  *
- * The answer is written up as decision D17.
+ * The answer is written up as decision D20.
  */
 import { FLOATS_PER_VERTEX, parseChunkRecipe, parseMeshTable } from '@cutaway/core'
 import type { MeshTable } from '@cutaway/core'

@@ -1,6 +1,6 @@
 export { el, formatCount, setText } from './dom.ts'
 export { createInput, type Input, type InputOptions } from './input.ts'
-export { createHud, type Counter, type Headline, type Hud } from './hud.ts'
+export { createHud, type Counter, type Headline, type Hud, type HudList } from './hud.ts'
 export {
     createPanel,
     type ChoiceOptions,
@@ -22,3 +22,12 @@ export {
 } from './chrome.ts'
 export { createGallery, type Gallery, type GalleryCard, type GalleryOptions, type GalleryWing } from './gallery.ts'
 export { installDeviceBridge, report } from './device-bridge.ts'
+export {
+    createBarCard,
+    createSeismograph,
+    type BarCard,
+    type BarCardOptions,
+    type BarPart,
+    type Seismograph,
+    type SeismographOptions,
+} from './widgets.ts'

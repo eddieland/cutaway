@@ -34,7 +34,7 @@ export default defineConfig({
     build: {
         target: 'es2023',
         sourcemap: true,
-        // Two pages: the lab, and the S3 spike's measuring page (decision D17).
+        // Two pages: the lab, and the S3 spike's measuring page (decision D20).
         rolldownOptions: {
             input: {
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
