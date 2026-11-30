@@ -14,6 +14,12 @@ export interface ShotCheck {
      * Counts that depend on the screen's shape differ there, so `expect` is not reused.
      */
     readonly phone?: Readonly<Record<string, readonly [number, number]>>
+    /**
+     * The scene must match an earlier desktop shot of the same exhibit: at most `atMost` pixels may differ by more
+     * than `tolerance` levels of 255 in any channel. For a technique that is meant to change the counters and not
+     * the picture. The log line also gives the count of pixels that are not exactly equal.
+     */
+    readonly samePixelsAs?: { readonly shot: string; readonly atMost: number; readonly tolerance: number }
     /** Save this one as the gallery thumbnail. */
     readonly thumb?: boolean
 }
@@ -213,5 +219,58 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'broken',
         // Break it: eight chunks of 128 built as whole cubes, and the face count goes up tenfold.
         expect: { chunks: [128, 128], headline: [800_000, 1_100_000], triangles: [1_600_000, 2_200_000] },
+    },
+    {
+        exhibit: '53-bigger-quads',
+        shot: 'hook',
+        thumb: true,
+        // E52's 93,391 faces as 30,846 quads: a third of the triangles and of the vertices.
+        expect: {
+            chunks: [128, 128],
+            headline: [58_000, 66_000],
+            headlineOf: [180_000, 192_000],
+            vertices: [116_000, 132_000],
+            plainVertices: [360_000, 384_000],
+            triangles: [58_000, 66_000],
+            drawCalls: [100, 125],
+        },
+        phone: { chunks: [128, 128], headline: [58_000, 66_000], headlineOf: [180_000, 192_000] },
+    },
+    {
+        exhibit: '53-bigger-quads',
+        shot: 'again',
+        // The control for the comparison below: the same mesh, drawn in another page, is the same picture exactly.
+        expect: { chunks: [128, 128] },
+        samePixelsAs: { shot: 'hook', atMost: 0, tolerance: 0 },
+    },
+    { exhibit: '53-bigger-quads', shot: 'lens', expect: { chunks: [128, 128], headline: [58_000, 66_000] } },
+    {
+        exhibit: '53-bigger-quads',
+        shot: 'broken',
+        // Break it: one quad per face. Three times the triangles and no T-junctions. The picture is the same but for
+        // single pixels along edges, where a merged quad's long edge and its neighbours' short ones round
+        // differently: 2,057 of 518,400 on the software renderer. That is the technique's failure mode, measured.
+        expect: {
+            chunks: [128, 128],
+            headline: [180_000, 192_000],
+            headlineOf: [180_000, 192_000],
+            vertices: [360_000, 384_000],
+            tJunctions: [0, 0],
+            triangles: [180_000, 192_000],
+        },
+        samePixelsAs: { shot: 'hook', atMost: 3200, tolerance: 2 },
+    },
+    { exhibit: '53-bigger-quads', shot: 'brokenLens', expect: { headline: [180_000, 192_000] } },
+    {
+        exhibit: '53-bigger-quads',
+        shot: 'colours',
+        // Play: moss merges into the grass around it. Fewer quads than the hook, and no longer the right picture.
+        expect: { headline: [54_000, 59_500], headlineOf: [180_000, 192_000] },
+    },
+    {
+        exhibit: '53-bigger-quads',
+        shot: 'rough',
+        // Play: craggy ground has more faces and merges badly, so most of the saving goes.
+        expect: { headline: [220_000, 260_000], headlineOf: [330_000, 370_000] },
     },
 ]

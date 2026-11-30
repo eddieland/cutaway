@@ -286,7 +286,9 @@ build order.
 - [x] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool. _Built on the worker pool; the device pass,
       SW1's phone numbers and the human's Prediction and Explanation are open. Digging and placing were not driven in a
       browser: the capture harness cannot tap._
-- [ ] **E53 Bigger Quads.** After E52.
+- [x] **E53 Bigger Quads.** After E52. _Built; the device pass and the human's Prediction and Explanation are open. The
+      chunk fill and the greedy mesher are in `core` (D28). The catalogue's "pixel-identical" does not hold: the capture
+      counts 2,057 pixels of T-junction cracks, which the notes take as the lesson._
 - [ ] **E15 Infinite.** After E53 and all of Phase 3.
 - [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.
 

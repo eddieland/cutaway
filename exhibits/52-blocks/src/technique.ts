@@ -15,81 +15,32 @@
  * typed-array index is in range, so reads are marked with `!`. It means "this index exists"
  * and costs nothing at run time.
  */
-import { fractalNoise2, writeKitSwatchUv } from '@cutaway/core'
-import type { KitSwatch } from '@cutaway/core'
-
-/** Blocks along one side of a chunk. */
-export const CHUNK = 32
-/** A chunk's blocks are stored with a border one block deep, so every block has all six neighbours. */
-export const PADDED = CHUNK + 2
-
-export const AIR = 0
-export const GRASS = 1
-export const EARTH = 2
-export const ROCK = 3
-export const SAND = 4
-export const SNOW = 5
-
-/** The height of the ground where E51's field is zero, and of the shore, in blocks. */
-export const GROUND_LEVEL = 32
-const SHORE_LEVEL = 27
-const SNOW_LEVEL = 43
+import { AIR, BLOCK_UV, CHUNK, VOXEL_FACES, blockUvAt, paddedIndex } from '@cutaway/core'
 
 /**
- * Step 0. The height of the ground at a column of blocks: E51's terrain, six octaves, asked
- * about one point instead of filled into a grid (`fractalNoise2` in packages/core/src/noise.ts).
- */
-export function surfaceHeight(seed: number, x: number, z: number): number {
-    return Math.floor(GROUND_LEVEL + 9 * fractalNoise2(seed, x / 64, z / 64, 6, 0.5))
-}
-
-/** What a block is, given how far below the surface it sits. Nothing here is stored: E50's lesson. */
-function blockInColumn(y: number, surface: number): number {
-    if (y >= surface) {
-        return AIR
-    }
-    if (y === surface - 1) {
-        return surface <= SHORE_LEVEL ? SAND : surface >= SNOW_LEVEL ? SNOW : GRASS
-    }
-    return y >= surface - 4 ? EARTH : ROCK
-}
-
-/** The block at any position in the world, straight from the function. */
-export function blockAt(seed: number, x: number, y: number, z: number): number {
-    return blockInColumn(y, surfaceHeight(seed, x, z))
-}
-
-/** Where block (x, y, z) of a chunk, each from -1 to CHUNK, sits in its padded array. */
-export function paddedIndex(x: number, y: number, z: number): number {
-    return (y + 1) * PADDED * PADDED + (z + 1) * PADDED + (x + 1)
-}
-
-/**
- * Step 1. Fill one chunk, border included.
+ * Steps 0 and 1 began in this file and moved to `packages/core/src/voxel.ts` when E53 Bigger
+ * Quads needed the same chunks. Read them there before the steps below:
  *
- * `out` has room for PADDED cubed blocks. Chunk (cx, cy, cz) starts at block
- * (cx * CHUNK, cy * CHUNK, cz * CHUNK) of the world. The border, one block beyond each side,
- * belongs to the neighbouring chunks. It is not fetched from them: it is computed from the
- * same function, which is what lets every chunk be built alone, in any order, on any thread.
- * Returns how many of the chunk's own blocks are solid.
+ *   surfaceHeight(seed, x, z)            Step 0. The height of the ground at a column of
+ *                                        blocks: E51's terrain, asked about one point.
+ *   fillChunk(seed, cx, cy, cz, out)     Step 1. One chunk's blocks, with a border one block
+ *                                        deep all round. The border is not fetched from the
+ *                                        neighbouring chunks: it is computed from the same
+ *                                        function, so every chunk can be built alone.
  */
-export function fillChunk(seed: number, cx: number, cy: number, cz: number, out: Uint8Array): number {
-    let solid = 0
-    for (let z = -1; z <= CHUNK; z++) {
-        for (let x = -1; x <= CHUNK; x++) {
-            const surface = surfaceHeight(seed, cx * CHUNK + x, cz * CHUNK + z)
-            const own = x >= 0 && x < CHUNK && z >= 0 && z < CHUNK
-            for (let y = -1; y <= CHUNK; y++) {
-                const block = blockInColumn(cy * CHUNK + y, surface)
-                out[paddedIndex(x, y, z)] = block
-                if (block !== AIR && own && y >= 0 && y < CHUNK) {
-                    solid += 1
-                }
-            }
-        }
-    }
-    return solid
-}
+export {
+    AIR,
+    CHUNK,
+    EARTH,
+    GRASS,
+    GROUND_LEVEL,
+    PADDED,
+    ROCK,
+    blockAt,
+    fillChunk,
+    paddedIndex,
+    surfaceHeight,
+} from '@cutaway/core'
 
 /**
  * Step 2. Lay the player's edits over the function's answer.
@@ -116,33 +67,6 @@ export function applyEdits(blocks: Uint8Array, cx: number, cy: number, cz: numbe
     }
     return change
 }
-
-/** The six faces of a block: which way each looks, and its four corners, anticlockwise seen from outside. */
-const FACES = [
-    { n: [1, 0, 0], corners: [1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1] },
-    { n: [-1, 0, 0], corners: [0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0] },
-    { n: [0, 1, 0], corners: [0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0] },
-    { n: [0, -1, 0], corners: [0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1] },
-    { n: [0, 0, 1], corners: [0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1] },
-    { n: [0, 0, -1], corners: [1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0] },
-] as const
-const TOP = 2
-
-/** Each block's colour, as a place in the kit's palette texture (D17): on top, and on its sides. */
-const COLOURS: readonly (readonly [top: KitSwatch, side: KitSwatch, shade: number])[] = [
-    ['grass', 'grass', 0.4],
-    ['grass', 'earth', 0.4],
-    ['earth', 'earth', 0.55],
-    ['rock', 'rock', 0.45],
-    ['sand', 'sand', 0.25],
-    ['white', 'white', 0.15],
-]
-/** Two UV pairs per block kind: the top's, then the sides'. */
-const BLOCK_UV = new Float32Array(COLOURS.length * 4)
-COLOURS.forEach(([top, side, shade], block) => {
-    writeKitSwatchUv(BLOCK_UV, block * 4, top, shade)
-    writeKitSwatchUv(BLOCK_UV, block * 4 + 2, side, shade)
-})
 
 /** A chunk's surface as triangles: four corners and two triangles per face. */
 export interface ChunkMesh {
@@ -174,7 +98,7 @@ export function facesToBuild(blocks: Uint8Array, x: number, y: number, z: number
     }
     let bits = 0
     for (let f = 0; f < 6; f++) {
-        const n = FACES[f]!.n
+        const n = VOXEL_FACES[f]!.n
         const neighbour = blocks[paddedIndex(x + n[0], y + n[1], z + n[2])]!
         if (neighbour === AIR || everyFace) {
             bits |= 1 << f
@@ -185,8 +109,8 @@ export function facesToBuild(blocks: Uint8Array, x: number, y: number, z: number
 
 /** Write face `f` of the block at (x, y, z), in world blocks, as rectangle number `face` of the mesh. */
 function writeFace(mesh: ChunkMesh, face: number, f: number, block: number, x: number, y: number, z: number): void {
-    const { n, corners } = FACES[f]!
-    const uv = block * 4 + (f === TOP ? 0 : 2)
+    const { n, corners } = VOXEL_FACES[f]!
+    const uv = blockUvAt(block, f)
     for (let c = 0; c < 4; c++) {
         const v = face * 4 + c
         mesh.positions[v * 3] = x + corners[c * 3]!
