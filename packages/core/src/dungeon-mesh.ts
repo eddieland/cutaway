@@ -141,7 +141,7 @@ export function buildDungeonMesh(dungeon: Dungeon, options: DungeonMeshOptions =
         for (let z = cell.z0; z < cell.z1; z++) {
             for (let x = cell.x0; x < cell.x1; x++) {
                 const born = bornAt(x, z)
-                const shade = corridor === undefined ? 0.6 : 0.75
+                const shade = corridor === undefined ? 0.3 : 0.48
                 if (solid(x - 1, z)) {
                     quad([x, 0, z, x, H, z, x, H, z + 1, x, 0, z + 1], 1, 0, 0, 'earth', shade, born, 0)
                 }

@@ -12,6 +12,7 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '50-seed': async () => (await import('@cutaway/exhibit-50-seed')).exhibit,
     '51-octaves': async () => (await import('@cutaway/exhibit-51-octaves')).exhibit,
     '54-rooms': async () => (await import('@cutaway/exhibit-54-rooms')).exhibit,
+    '55-doorways': async () => (await import('@cutaway/exhibit-55-doorways')).exhibit,
 }
 
 /** The exhibit the gallery's hero runs. */

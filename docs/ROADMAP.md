@@ -142,8 +142,8 @@ first set worth showing people.
 - [x] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list. _Data textures, not
       vertex buffers; see D12._
 - [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume
-      hierarchy. All unit-tested. _Planes and the sphere and box tests exist, tested, in E02's `technique.ts`. They move
-      to `core` with the grid and hierarchy when E03 needs them._
+      hierarchy. All unit-tested. _Planes and the sphere and box tests are in `core/frustum.ts`, tested, since E55
+      needed them; E02 imports them. The grid and the hierarchy wait for E03._
 - [ ] **E01 The Draw Call Tax.**
 - [x] **E02 The Frozen Frustum.** _Built; the device pass and the human's Prediction and Explanation are open._
 - [ ] **E03 Divide the World.**
@@ -273,7 +273,8 @@ build order.
       has `hash.ts` and `noise.ts`. The device pass and the human's Prediction and Explanation are open._
 - [x] **E54 Rooms.** Waits for nothing but E50's hash. _Built; the device pass and the human's Prediction and
       Explanation are open. Its reveal is the Lens, not the observer: see its notes._
-- [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
+- [x] **E55 Doorways.** After E54. Reuses E02's plane tests. _Built; the device pass and the human's Prediction and
+      Explanation are open. The plane tests, the dungeon generator and its mesh are in `core` now._
 - [ ] **Spike SW1, voxel mesh on a phone.** Mesh one 32-cubed chunk on the main thread on each phone and record the
       time. It decides whether E52 can ship before the worker pool exists.
 - [ ] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool.

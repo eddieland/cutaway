@@ -168,4 +168,28 @@ export const SHOTS: readonly ShotCheck[] = [
     // Play: every possible loop. More corridors than the tree needs, and no more dead ends than before.
     { exhibit: '54-rooms', shot: 'loops', expect: { headline: [16, 16], loops: [4, 12], deadEnds: [0, 1] } },
     { exhibit: '54-rooms', shot: 'deep', expect: { headline: [20, 32], headlineOf: [20, 32] } },
+    {
+        exhibit: '55-doorways',
+        shot: 'hook',
+        // Five rooms down a chain of eight doorways, of the twenty-nine the frustum alone would keep.
+        expect: { headline: [5, 5], headlineOf: [64, 64], wedge: [26, 32], chain: [8, 8], drawCalls: [4, 8] },
+        // A portrait screen is a narrower window to begin with: the same five rooms, fewer in the wedge.
+        phone: { headline: [5, 5], headlineOf: [64, 64], wedge: [10, 16] },
+    },
+    { exhibit: '55-doorways', shot: 'frozen', thumb: true, expect: { headline: [5, 5], chain: [8, 8] } },
+    {
+        exhibit: '55-doorways',
+        shot: 'broken',
+        // Break it: frustum culling only. Every room in the wedge is drawn, through the walls.
+        expect: { headline: [26, 32], doorways: [0, 0], dungeonTriangles: [2500, 9300] },
+    },
+    { exhibit: '55-doorways', shot: 'brokenFrozen', expect: { headline: [26, 32] } },
+    {
+        exhibit: '55-doorways',
+        shot: 'door',
+        // Play: one door closed part-way down the chain. The rooms past it go.
+        expect: { headline: [2, 2], closed: [1, 1], chain: [2, 2] },
+    },
+    { exhibit: '55-doorways', shot: 'lens', expect: { headline: [5, 5] } },
+    { exhibit: '55-doorways', shot: 'walk', expect: { headline: [1, 6], dungeonTriangles: [50, 1500] } },
 ]
