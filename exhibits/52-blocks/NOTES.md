@@ -71,6 +71,9 @@ a main-thread fallback ever needed? See the roadmap.
 - **Not exercised in a capture:** digging and placing. The capture harness cannot tap. The edit path is covered
   headlessly (`applyEdits`, `pickBlock`) and was not driven in a browser.
 - No water. The low ground is sand.
+- **Since E53.** Steps 0 and 1 (`surfaceHeight`, `fillChunk`) moved to `packages/core/src/voxel.ts` when E53 needed the
+  same chunks, and the grass gained patches of moss so that E53's "merge across colours" has colours to merge. The face
+  counts above are unchanged.
 
 ## Prediction (before building)
 

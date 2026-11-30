@@ -115,3 +115,33 @@ export {
     type MeshSource,
     type MeshTable,
 } from './baked.ts'
+export {
+    AIR,
+    BLOCK_UV,
+    CHUNK,
+    EARTH,
+    GRASS,
+    GROUND_LEVEL,
+    MOSS,
+    PADDED,
+    ROCK,
+    SAND,
+    SNOW,
+    TERRAIN_GAIN,
+    VOXEL_FACES,
+    VOXEL_FACE_TOP,
+    blockAt,
+    blockUvAt,
+    fillChunk,
+    paddedIndex,
+    surfaceHeight,
+} from './voxel.ts'
+export {
+    QUAD_STRIDE,
+    QuadList,
+    buildFaceMask,
+    countTJunctions,
+    greedyQuads,
+    mergeMask,
+    writeQuadCorners,
+} from './greedy.ts'

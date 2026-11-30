@@ -115,6 +115,87 @@ function contrastOf(page: Page, png: Buffer): Promise<number> {
     }, png.toString('base64'))
 }
 
+interface PixelDiff {
+    /** Pixels that are not exactly equal. -1 if the pictures are not the same size. */
+    readonly different: number
+    /** Of those, pixels where some channel is more than the tolerance apart: a difference one could see. */
+    readonly visible: number
+    /** The first picture dimmed, with visible differences in magenta and the rest in blue. Base64 PNG. */
+    readonly diffPng: string
+}
+
+/** Compare two pictures of the same size, pixel by pixel. */
+function differingPixels(page: Page, a: Buffer, b: Buffer, tolerance: number): Promise<PixelDiff> {
+    return page.evaluate(
+        async ([first, second, levels]) => {
+            // oxlint-disable-next-line unicorn/consistent-function-scoping -- this function body runs in the page
+            const read = async (base64: string): Promise<ImageData | null> => {
+                const response = await fetch(`data:image/png;base64,${base64}`)
+                const bitmap = await createImageBitmap(await response.blob())
+                const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')
+                context?.drawImage(bitmap, 0, 0)
+                return context?.getImageData(0, 0, bitmap.width, bitmap.height) ?? null
+            }
+            const [one, two] = await Promise.all([read(first), read(second)])
+            if (one === null || two === null || one.width !== two.width || one.height !== two.height) {
+                return { different: -1, visible: -1, diffPng: '' }
+            }
+            let different = 0
+            let visible = 0
+            for (let i = 0; i < one.data.length; i += 4) {
+                const apart = Math.max(
+                    Math.abs((one.data[i] ?? 0) - (two.data[i] ?? 0)),
+                    Math.abs((one.data[i + 1] ?? 0) - (two.data[i + 1] ?? 0)),
+                    Math.abs((one.data[i + 2] ?? 0) - (two.data[i + 2] ?? 0)),
+                )
+                different += apart > 0 ? 1 : 0
+                visible += apart > levels ? 1 : 0
+                one.data[i] = apart > levels ? 255 : (one.data[i] ?? 0) / 3
+                one.data[i + 1] = apart > 0 ? 0 : (one.data[i + 1] ?? 0) / 3
+                one.data[i + 2] = apart > 0 ? 255 : (one.data[i + 2] ?? 0) / 3
+            }
+            const canvas = new OffscreenCanvas(one.width, one.height)
+            canvas.getContext('2d')?.putImageData(one, 0, 0)
+            const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())
+            let binary = ''
+            for (const byte of bytes) {
+                binary += String.fromCodePoint(byte)
+            }
+            return { different, visible, diffPng: btoa(binary) }
+        },
+        [a.toString('base64'), b.toString('base64'), tolerance] as const,
+    )
+}
+
+/** The scene of each desktop shot taken so far, for shots that must match an earlier one. */
+const scenes = new Map<string, Buffer>()
+
+/**
+ * Remember this shot's scene, and if it must match an earlier one, count the pixels that do not. Returns a
+ * note for the log line.
+ */
+async function compareScene(page: Page, check: ShotCheck, png: Buffer, problems: string[]): Promise<string> {
+    scenes.set(`${check.exhibit}-${check.shot}`, png)
+    const same = check.samePixelsAs
+    if (same === undefined) {
+        return ''
+    }
+    const other = scenes.get(`${check.exhibit}-${same.shot}`)
+    if (other === undefined) {
+        problems.push(`nothing to compare with: "${same.shot}" must come earlier in shots.ts`)
+        return ''
+    }
+    const { different, visible, diffPng } = await differingPixels(page, png, other, same.tolerance)
+    if (different !== 0 && diffPng !== '') {
+        await writeFile(`${outDir}${check.exhibit}-${check.shot}-diff.png`, Buffer.from(diffPng, 'base64'))
+    }
+    if (visible < 0 || visible > same.atMost) {
+        const found = `${visible} pixels differ from "${same.shot}" by more than ${same.tolerance}`
+        problems.push(`${found}, expected at most ${same.atMost}`)
+    }
+    return `, ${different} pixels differ from "${same.shot}", ${visible} by more than ${same.tolerance} of 255`
+}
+
 // The first plain shot of each exhibit is also taken on the phone.
 const runs: { check: ShotCheck; view: View }[] = []
 const onPhone = new Set<string>()
@@ -167,6 +248,8 @@ for (const { check, view } of runs) {
             await canvas.screenshot({ path: `${thumbDir}${check.exhibit}.jpg`, type: 'jpeg', quality: 72 })
         }
         const problems: string[] = []
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        const compared = phone || check.query !== undefined ? '' : await compareScene(page, check, png, problems)
         if (contrast < MIN_CONTRAST) {
             problems.push(`blank canvas: contrast ${contrast}, expected at least ${MIN_CONTRAST}`)
         }
@@ -185,7 +268,7 @@ for (const { check, view } of runs) {
         // drawCalls and triangles are renderer.info.render for the frame, as the HUD shows them.
         const { drawCalls = -1, triangles = -1 } = probe.counters
         const status = problems.length === 0 ? 'ok  ' : 'FAIL'
-        const numbers = `${drawCalls} draw calls, ${triangles} triangles, contrast ${contrast}`
+        const numbers = `${drawCalls} draw calls, ${triangles} triangles, contrast ${contrast}${compared}`
         console.log(`${status} ${name} (${probe.backend}, ${size}) ${numbers}`)
         for (const problem of problems) {
             failures.push(`${name}: ${problem}`)
