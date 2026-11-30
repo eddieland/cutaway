@@ -103,4 +103,28 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [8, 32] },
     },
     { exhibit: '13-hitch-hunter', shot: 'compile', expect: { headline: [1, 8] } },
+    {
+        exhibit: '50-seed',
+        shot: 'hook',
+        thumb: true,
+        // A disc of 25,445 cells at density 0.8. The walk out and back remade the cells at its rim, and all match.
+        expect: {
+            headline: [19_800, 20_900],
+            stored: [0, 0],
+            cells: [25_445, 25_445],
+            seenAgain: [9000, 10_500],
+            matches: [100, 100],
+            drawCalls: [11, 12],
+        },
+        phone: { headline: [19_800, 20_900], matches: [100, 100], seenAgain: [9000, 10_500] },
+    },
+    { exhibit: '50-seed', shot: 'lens', expect: { matches: [100, 100], headline: [19_800, 20_900] } },
+    {
+        exhibit: '50-seed',
+        shot: 'broken',
+        // Break it: the cells that came back were filled from wherever the stream had got to.
+        expect: { matches: [0, 2], seenAgain: [9000, 10_500], headline: [19_800, 20_900] },
+    },
+    // Density is a threshold on the same numbers: fewer objects, the same cells, still all matching.
+    { exhibit: '50-seed', shot: 'sparse', expect: { headline: [7200, 8100], matches: [100, 100] } },
 ]

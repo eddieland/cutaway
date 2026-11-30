@@ -264,7 +264,8 @@ this is in scope.
 This is a track, not a phase: it runs beside the numbered phases, and each step lists what it waits for. Steps are in
 build order.
 
-- [ ] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`.
+- [x] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`. _Built; the device pass and the human's
+      Prediction and Explanation are open._
 - [ ] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them.
 - [ ] **E54 Rooms.** Waits for nothing but E50's hash.
 - [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
