@@ -2,7 +2,7 @@
 
 How to go from an empty repository to a linted, tested, deployed workspace, and how to work in it day to day.
 
-**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow, Vercel and the phone tunnel have **not** been run from a machine that can confirm them; where this page differs from the scratch version, the difference is called out.
+**What was tested.** The config files on this page were assembled into a scratch workspace with a few sample packages and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where `npm run verify` and `npm run capture` pass. The CI workflow has since passed on a pull request, and Vercel has built and deployed `main` from `vercel.json` unchanged. Pull requests get preview deployments, and the human has opened the site on a phone. The phone tunnel has **not** been confirmed; where this page differs from the scratch version, the difference is called out.
 
 ## Stack
 
@@ -540,7 +540,7 @@ jobs:
 
 Vite puts content-hashed file names in `assets/`, so those files can be cached forever. Everything else gets Vercel's defaults.
 
-The workflow in the repository adds a second, non-blocking `capture` job to this one, which runs the capture tests on the WebGL 2 backend. It passed on its first run on a hosted runner; make it blocking once it has done so a few more times. `vercel.json` has not been run. Its `buildCommand` works unchanged because `npm run build` bakes first.
+The workflow in the repository adds a second, non-blocking `capture` job to this one, which runs the capture tests on the WebGL 2 backend. It passed on its first run on a hosted runner; make it blocking once it has done so a few more times. Vercel's production build of `main` succeeded with `vercel.json` as shown. Its `buildCommand` works unchanged because `npm run build` bakes first. The lab routes with query strings (`?x=…`), not paths, so no rewrites are needed. `.vercel/`, which `vercel link` creates, is ignored by git.
 
 One-time setup, done by the human in Phase 0:
 
