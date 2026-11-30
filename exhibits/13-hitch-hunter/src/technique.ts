@@ -17,43 +17,19 @@
  * (uploader.ts).
  */
 
-/** What one frame cost, in milliseconds. */
-export interface FrameCost {
-    /** Wall time from the previous frame to this one. */
-    frameMs: number
-    /** Decoding done on the main thread. Zero when the workers do it. */
-    decodeMs: number
-    /** Handing vertex data to the GPU. */
-    uploadMs: number
-    /** Compiling a pipeline because a material was drawn for the first time. */
-    compileMs: number
-}
-
 /**
- * How much streaming work one frame may contain before it counts as a hitch. The whole
- * main-thread script budget is 5 ms a frame (docs/ARCHITECTURE.md), and streaming is not
- * the only script, so it gets most of that but not all.
+ * The measuring itself began in this file and moved to `packages/stream/src/hitch.ts` when
+ * E15 Infinite needed the same flags. Read it there:
+ *
+ *   FrameCost         what one frame cost: the frame, and its decode, upload and compile
+ *   STREAM_BUDGET_MS  how much streaming work a frame may hold: 4 of the 5 ms of script
+ *   isHitch(cost)     a hitch is a frame whose streaming work went over that budget. Judging
+ *                     by the work, not by the frame's total, holds on a slow renderer too
+ *   HitchLog          the flags: a fixed-size record of where hitches happened and what each cost
+ *
+ * What is left here is the one cost that cannot be measured and has to be inferred.
  */
-export const STREAM_BUDGET_MS = 4
-
-/** The streaming work in a frame: the part this exhibit can explain. */
-export function streamMs(cost: FrameCost): number {
-    return cost.decodeMs + cost.uploadMs + cost.compileMs
-}
-
-/**
- * A hitch is a frame whose streaming work went over budget. Judging by the work, not by the
- * frame's total, means the answer is about streaming and not about whatever else the device
- * was doing, and it holds on a slow renderer where every frame is long.
- */
-export function isHitch(cost: FrameCost): boolean {
-    return streamMs(cost) > STREAM_BUDGET_MS
-}
-
-/** The rest of the frame: everything that was not streaming work. */
-export function otherMs(cost: FrameCost): number {
-    return Math.max(0, cost.frameMs - streamMs(cost))
-}
+export { HitchLog, STREAM_BUDGET_MS, isHitch, otherMs, streamMs, type FrameCost } from '@cutaway/stream'
 
 /**
  * The compile cost of a frame cannot be timed directly: the renderer compiles inside its
@@ -65,72 +41,4 @@ export function compileShareMs(renderMs: number, typicalRenderMs: number, firstU
         return 0
     }
     return Math.max(0, renderMs - typicalRenderMs)
-}
-
-/**
- * The flags: a fixed-size record of where hitches happened and what each one cost. When it
- * is full the oldest flag is overwritten, so a long journey cannot grow it.
- */
-export class HitchLog {
-    readonly capacity: number
-    /** Flags planted since the last clear, including any that have been overwritten. */
-    total = 0
-    readonly x: Float32Array
-    readonly z: Float32Array
-    readonly frameMs: Float32Array
-    readonly decodeMs: Float32Array
-    readonly uploadMs: Float32Array
-    readonly compileMs: Float32Array
-    /** The largest streaming cost of any flagged frame since the last clear. */
-    worstStreamMs = 0
-
-    constructor(capacity = 32) {
-        this.capacity = capacity
-        this.x = new Float32Array(capacity)
-        this.z = new Float32Array(capacity)
-        this.frameMs = new Float32Array(capacity)
-        this.decodeMs = new Float32Array(capacity)
-        this.uploadMs = new Float32Array(capacity)
-        this.compileMs = new Float32Array(capacity)
-    }
-
-    /** How many flags are standing: `total`, up to the capacity. */
-    get count(): number {
-        return Math.min(this.total, this.capacity)
-    }
-
-    /** Record a frame if it was a hitch. Returns its flag number (from 1), or 0 if it was not. */
-    record(cost: FrameCost, x: number, z: number): number {
-        if (!isHitch(cost)) {
-            return 0
-        }
-        const at = this.total % this.capacity
-        this.x[at] = x
-        this.z[at] = z
-        this.frameMs[at] = cost.frameMs
-        this.decodeMs[at] = cost.decodeMs
-        this.uploadMs[at] = cost.uploadMs
-        this.compileMs[at] = cost.compileMs
-        this.total += 1
-        this.worstStreamMs = Math.max(this.worstStreamMs, streamMs(cost))
-        return this.total
-    }
-
-    /** Where flag number `number` is stored, or -1 if it was never planted or is overwritten. */
-    indexOf(number: number): number {
-        if (number < 1 || number > this.total || number <= this.total - this.capacity) {
-            return -1
-        }
-        return (number - 1) % this.capacity
-    }
-
-    /** The oldest flag still standing. */
-    get firstNumber(): number {
-        return Math.max(1, this.total - this.capacity + 1)
-    }
-
-    clear(): void {
-        this.total = 0
-        this.worstStreamMs = 0
-    }
 }

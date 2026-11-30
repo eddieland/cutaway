@@ -1,12 +1,19 @@
 import { PALETTE, cssHex } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { Traveller, catalogueEntry, createWorldStream, defineExhibit } from '@cutaway/kit'
+import {
+    Traveller,
+    catalogueEntry,
+    createWorldStream,
+    defineExhibit,
+    drawLifecycle,
+    drawRings,
+    drawSeams,
+} from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 import { CHUNK_STATE, leanFor } from '@cutaway/stream'
 
 import { createLesson } from './lesson.ts'
 import { applySettings, bandwidthBytesPerS } from './technique.ts'
-import { drawLifecycle, drawRings, drawSeams } from './xray.ts'
 
 /** Network presets as slider positions: [bandwidth step, latency in ms]. */
 const PRESETS: Readonly<Record<string, readonly [number, number]>> = {

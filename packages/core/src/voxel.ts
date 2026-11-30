@@ -136,7 +136,7 @@ const COLOURS: readonly (readonly [top: KitSwatch, side: KitSwatch, shade: numbe
     ['rock', 'rock', 0.45],
     ['sand', 'sand', 0.25],
     ['white', 'white', 0.15],
-    ['olive', 'earth', 0.3],
+    ['olive', 'earth', 0.62],
 ]
 /** Two UV pairs per block kind: the top's, then the sides'. Use `blockUvAt` to find one. */
 export const BLOCK_UV = new Float32Array(COLOURS.length * 4)

@@ -11,6 +11,11 @@ export interface ByteRange {
  */
 export interface Transport {
     fetch: (url: string, range: ByteRange | null, signal: AbortSignal) => Promise<ArrayBuffer>
+    /**
+     * True when the bytes are made on this device instead of downloaded (generator.ts). The
+     * streamer treats them the same in every way but one: it counts them apart.
+     */
+    readonly generates?: boolean
 }
 
 /** The real network. `baseUrl` ends with a slash; request URLs are relative to it. */

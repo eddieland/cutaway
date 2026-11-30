@@ -16,8 +16,23 @@ export {
     type StreamStats,
     type StreamerOptions,
 } from './streamer.ts'
-export { CountingSink, SimulatedDecoder, settle, syntheticCatalog, syntheticSize } from './testing.ts'
-export { runJourney, type JourneyOptions, type JourneyPath, type JourneyResult } from './journey.ts'
+export {
+    CountingSink,
+    SimulatedDecoder,
+    SimulatedGenerator,
+    settle,
+    syntheticCatalog,
+    syntheticSize,
+} from './testing.ts'
+export { createGeneratorTransport, generatedCatalog, type ChunkGenerate } from './generator.ts'
+export {
+    JOURNEY_STEP_S,
+    JourneyWalker,
+    runJourney,
+    type JourneyOptions,
+    type JourneyPath,
+    type JourneyResult,
+} from './journey.ts'
 export { expandChunk, type ChunkPart, type DecodedChunk, type ExpandOptions } from './expand.ts'
 export { createWorldCatalog, isWorldManifest, type WorldCatalog, type WorldManifest } from './manifest.ts'
 export {
@@ -42,3 +57,4 @@ export {
 } from './worker-pool.ts'
 export { spawnDecodeWorker } from './spawn.ts'
 export { chunkInView } from './view.ts'
+export { HitchLog, STREAM_BUDGET_MS, isHitch, otherMs, streamMs, type FrameCost } from './hitch.ts'

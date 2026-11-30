@@ -273,4 +273,24 @@ export const SHOTS: readonly ShotCheck[] = [
         // Play: craggy ground has more faces and merges badly, so most of the saving goes.
         expect: { headline: [220_000, 260_000], headlineOf: [330_000, 370_000] },
     },
+    {
+        exhibit: '15-infinite',
+        shot: 'hook',
+        thumb: true,
+        // The load region around the start, made in the workers: nothing missing, nothing downloaded, no frame flagged.
+        expect: { headline: [20, 60], downloaded: [0, 0], holes: [0, 0], queued: [0, 0], hitches: [0, 0] },
+        phone: { headline: [20, 60], downloaded: [0, 0], holes: [0, 0] },
+    },
+    // The reveal, caught mid-load: at most one chunk being generated per worker.
+    { exhibit: '15-infinite', shot: 'observer', expect: { inFlight: [1, 3], downloaded: [0, 0] } },
+    { exhibit: '15-infinite', shot: 'settled', expect: { headline: [20, 60], holes: [0, 0], hitches: [0, 0] } },
+    {
+        exhibit: '15-infinite',
+        shot: 'broken',
+        // Break it: the same 29 chunks, generated inside the frame at a pretend 5 ms each. One flag per frame that
+        // made any, however the three-at-a-time schedule happens to fall.
+        expect: { headline: [20, 60], hitches: [8, 29], downloaded: [0, 0], holes: [0, 0] },
+    },
+    // No edge: 300 km from the start, the same counts.
+    { exhibit: '15-infinite', shot: 'far', expect: { headline: [20, 60], holes: [0, 0], downloaded: [0, 0] } },
 ]

@@ -1,4 +1,5 @@
 import { createRng } from '@cutaway/core'
+import type { Rng } from '@cutaway/core'
 
 import { defaultPolicy } from './policy.ts'
 import type { StreamPolicy } from './policy.ts'
@@ -58,7 +59,60 @@ export interface JourneyResult {
     readonly stats: StreamStats
 }
 
-const STEP_S = 1 / 60
+export const JOURNEY_STEP_S = 1 / 60
+const STEP_S = JOURNEY_STEP_S
+
+/**
+ * The camera of a journey: where it is and which way it is going, one fixed step at a time.
+ * Every journey starts from the same place on the same heading, so two runs can be compared.
+ */
+export class JourneyWalker {
+    x = 7.3
+    z = -4.1
+    dirX = 0
+    dirZ = 0
+    readonly #path: JourneyPath
+    readonly #speedMPerS: number
+    readonly #turn: Rng
+    readonly #shuttleM: number
+    #yawRad = 0.7
+    #sign = 1
+    #travelledM = 0
+    #wanderRate = 0
+
+    constructor(path: JourneyPath, speedMPerS: number, turn: Rng, shuttleM = 12) {
+        this.#path = path
+        this.#speedMPerS = speedMPerS
+        this.#turn = turn
+        this.#shuttleM = shuttleM
+    }
+
+    /** Advance one step. `tick` counts from 0. */
+    step(tick: number): void {
+        const timeS = tick * STEP_S
+        if (this.#path === 'weave') {
+            this.#yawRad = 0.7 + Math.sin(timeS * 0.35) * 0.9
+        }
+        if (this.#path === 'wander') {
+            if (tick % 120 === 0) {
+                this.#wanderRate = this.#turn.range(-0.8, 0.8)
+            }
+            this.#yawRad += this.#wanderRate * STEP_S
+        }
+        const step = this.#speedMPerS * STEP_S
+        if (this.#path === 'shuttle') {
+            this.#travelledM += step
+            if (this.#travelledM >= this.#shuttleM) {
+                this.#travelledM = 0
+                this.#sign = -this.#sign
+            }
+        }
+        this.dirX = Math.sin(this.#yawRad) * this.#sign
+        this.dirZ = Math.cos(this.#yawRad) * this.#sign
+        this.x += this.dirX * step
+        this.z += this.dirZ * step
+    }
+}
 /** Half-angle of the cone that counts as "in front of the camera". */
 const VIEW_COS = Math.cos((50 * Math.PI) / 180)
 
@@ -108,13 +162,7 @@ export async function runJourney(options: JourneyOptions): Promise<JourneyResult
 
     const viewDistanceM = options.viewDistanceM ?? 77
     const warmUpS = options.warmUpS ?? 6
-    const turn = rng.fork('path')
-    let x = 7.3
-    let z = -4.1
-    let yawRad = 0.7
-    let sign = 1
-    let travelledM = 0
-    let wanderRate = 0
+    const walker = new JourneyWalker(options.path, options.speedMPerS, rng.fork('path'), options.shuttleM)
     let holeTicks = 0
     let maxHoles = 0
     let peakLive = 0
@@ -124,28 +172,8 @@ export async function runJourney(options: JourneyOptions): Promise<JourneyResult
 
     for (let tick = 0; tick < ticks; tick++) {
         const timeS = tick * STEP_S
-        if (options.path === 'weave') {
-            yawRad = 0.7 + Math.sin(timeS * 0.35) * 0.9
-        }
-        if (options.path === 'wander') {
-            if (tick % 120 === 0) {
-                wanderRate = turn.range(-0.8, 0.8)
-            }
-            yawRad += wanderRate * STEP_S
-        }
-        const step = options.speedMPerS * STEP_S
-        if (options.path === 'shuttle') {
-            travelledM += step
-            if (travelledM >= (options.shuttleM ?? 12)) {
-                travelledM = 0
-                sign = -sign
-            }
-        }
-        const dirX = Math.sin(yawRad) * sign
-        const dirZ = Math.cos(yawRad) * sign
-        x += dirX * step
-        z += dirZ * step
-
+        walker.step(tick)
+        const { x, z, dirX, dirZ } = walker
         transport.advance(STEP_S)
         decoder.advance(STEP_S)
         // Results travel through promises. One turn of the microtask queue delivers them, so
