@@ -271,7 +271,8 @@ build order.
       Prediction and Explanation are open._
 - [x] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them. _Built; `core`
       has `hash.ts` and `noise.ts`. The device pass and the human's Prediction and Explanation are open._
-- [ ] **E54 Rooms.** Waits for nothing but E50's hash.
+- [x] **E54 Rooms.** Waits for nothing but E50's hash. _Built; the device pass and the human's Prediction and
+      Explanation are open. Its reveal is the Lens, not the observer: see its notes._
 - [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
 - [ ] **Spike SW1, voxel mesh on a phone.** Mesh one 32-cubed chunk on the main thread on each phone and record the
       time. It decides whether E52 can ship before the worker pool exists.

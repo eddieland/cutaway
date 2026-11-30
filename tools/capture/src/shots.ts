@@ -150,4 +150,22 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { octaves: [6, 6], slope: [400, 700], placed: [0, 30] },
     },
     { exhibit: '51-octaves', shot: 'lens', expect: { octaves: [3, 3], headline: [49_923, 49_923] } },
+    {
+        exhibit: '54-rooms',
+        shot: 'hook',
+        thumb: true,
+        // Depth 4: sixteen leaves, sixteen rooms, all reached. Fifteen corridors are the tree; the rest are loops.
+        expect: { headline: [16, 16], headlineOf: [16, 16], corridors: [15, 22], drawCalls: [7, 9] },
+        phone: { headline: [16, 16], headlineOf: [16, 16] },
+    },
+    { exhibit: '54-rooms', shot: 'plan', expect: { headline: [16, 16], drawCalls: [8, 10] } },
+    {
+        exhibit: '54-rooms',
+        shot: 'broken',
+        // Break it: no connection pass. Only the chance loops are carved, and most rooms are sealed.
+        expect: { headline: [1, 8], headlineOf: [16, 16], corridors: [0, 7] },
+    },
+    // Play: every possible loop. More corridors than the tree needs, and no more dead ends than before.
+    { exhibit: '54-rooms', shot: 'loops', expect: { headline: [16, 16], loops: [4, 12], deadEnds: [0, 1] } },
+    { exhibit: '54-rooms', shot: 'deep', expect: { headline: [20, 32], headlineOf: [20, 32] } },
 ]

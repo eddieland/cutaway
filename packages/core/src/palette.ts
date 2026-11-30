@@ -25,6 +25,9 @@ export const PALETTE = {
     chunkUploading: { hex: 0xffd54a, style: 'solid' },
     chunkEvicted: { hex: 0xff4dd2, style: 'solid' },
     chunkFailed: { hex: 0xff4d5e, style: 'hatched' },
+    /** A room or region the flood fill reached, and one it could not. */
+    regionReachable: { hex: 0x3ddc84, style: 'solid' },
+    regionSealed: { hex: 0xff4d5e, style: 'hatched' },
     /** Blueprint ink: the thin bright lines of every X-ray view. */
     ink: { hex: 0x8fd3ff, style: 'solid' },
     /** The culling camera and its frustum. */
