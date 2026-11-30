@@ -182,7 +182,7 @@ Supersedes D7.
 
 **Decision.** `npm run capture` uses `?gl=1`, the WebGL 2 backend, by default. That is the `basic` tier, which every exhibit built so far targets. Assertions are on counts. `npm run capture -- --webgpu` exists for a machine with a real GPU. Captures for `full` exhibits (Phase 4) will have to run locally on such a machine, or render to an offscreen target and read it back.
 
-**Not yet known.** Whether GitHub's runners behave the same. The CI workflow has a non-blocking capture job to find out.
+**On CI.** The WebGL 2 captures also pass on a GitHub-hosted `ubuntu-latest` runner: all eight shots and both leak checks, on the first run (pull request 2, 2026-11-30). The job stays non-blocking until it has passed a few more times. Whether a hosted runner can present a WebGPU canvas was not tested.
 
 **Reopen when.** Phase 4 starts, or a CI runner turns out to present a WebGPU canvas.
 

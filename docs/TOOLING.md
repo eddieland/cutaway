@@ -540,7 +540,7 @@ jobs:
 
 Vite puts content-hashed file names in `assets/`, so those files can be cached forever. Everything else gets Vercel's defaults.
 
-The workflow in the repository adds a second, non-blocking `capture` job to this one, to find out whether a hosted runner can run the capture tests (S2 could only answer for the dev machine). `vercel.json` has not been run. Its `buildCommand` works unchanged because `npm run build` bakes first.
+The workflow in the repository adds a second, non-blocking `capture` job to this one, which runs the capture tests on the WebGL 2 backend. It passed on its first run on a hosted runner; make it blocking once it has done so a few more times. `vercel.json` has not been run. Its `buildCommand` works unchanged because `npm run build` bakes first.
 
 One-time setup, done by the human in Phase 0:
 
