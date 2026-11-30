@@ -23,7 +23,7 @@ export interface WorldSpec {
     readonly chunkSizeM: number
 }
 
-/** The world the streaming exhibits share. Its size and the reason it wraps are in D19. */
+/** The world the streaming exhibits share. Its size and the reason it wraps are in D22. */
 export const WORLD: WorldSpec = { seed: 12, sizeChunks: 32, chunkSizeM: 24 }
 
 export const DISTRICTS = ['park', 'residential', 'downtown', 'industrial'] as const

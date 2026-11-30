@@ -229,6 +229,38 @@ button {
     text-align: right;
 }
 
+.cw-list {
+    margin: 8px 0 0;
+    padding-left: 12px;
+    font: 500 11px/1.5 var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cw-list-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.cw-list-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cw-list-mark {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+}
+
+.cw-list-more {
+    color: var(--muted);
+}
+
 .cw-meter {
     position: absolute;
     top: calc(var(--safe-t) + 64px);
@@ -634,7 +666,8 @@ button {
 .cw-stick {
     position: absolute;
     right: calc(var(--safe-r) + 18px);
-    bottom: calc(var(--safe-b) + 190px);
+    /* Instruments an exhibit adds above its captions push the stick up by their height. */
+    bottom: calc(var(--safe-b) + 190px + var(--cw-stick-lift, 0px));
     width: 108px;
     height: 108px;
     border: 1px solid var(--hair-strong);
@@ -1252,6 +1285,87 @@ button {
     }
 }
 
+/* ---------- Seismograph and the replay card (E13) ---------- */
+
+.cw-seismo,
+.cw-barcard {
+    order: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.cw-seismo {
+    pointer-events: none !important;
+}
+
+.cw-seismo-strip {
+    display: block;
+    width: 100%;
+    height: 44px;
+}
+
+.cw-seismo-legend,
+.cw-barcard-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 4px 0 0;
+    font: 500 10.5px var(--mono);
+    color: var(--muted);
+}
+
+.cw-seismo-key::before,
+.cw-barcard-legend dt::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 5px;
+    border-radius: 2px;
+    background: var(--key);
+}
+
+.cw-barcard-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cw-barcard-title {
+    flex: 1;
+    font: 600 13px var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.cw-barcard-position {
+    font: 500 11px var(--mono);
+    color: var(--muted);
+}
+
+.cw-barcard-bar {
+    display: flex;
+    height: 16px;
+    margin-top: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #1a2233;
+}
+
+.cw-barcard-segment {
+    flex: 0 0 0;
+    min-width: 0;
+}
+
+.cw-barcard-legend dd {
+    margin: 0 8px 0 -6px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         animation: none !important;
@@ -1270,6 +1384,12 @@ button {
     .cw-counters {
         margin-top: 4px;
         font-size: 11px;
+    }
+
+    /* No room for a list beside the dock on a short screen: the first rows only. */
+    .cw-list-row:nth-of-type(n + 5),
+    .cw-list-more {
+        display: none;
     }
 
     .cw-headline-value {

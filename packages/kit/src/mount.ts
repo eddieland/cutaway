@@ -5,11 +5,13 @@ import type { FrameSample, ScreenLabel, ViewRect } from '@cutaway/core'
 import { Cameras, DebugDraw, ResolutionGovernor, createStageUniforms } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
 import {
+    createBarCard,
     createCaptions,
     createHud,
     createInput,
     createOverlays,
     createPanel,
+    createSeismograph,
     createTopBar,
     el,
     replaceQuery,
@@ -22,6 +24,8 @@ export interface MountOptions {
     readonly artKit: ArtKit
     /** The element that holds the canvas. Chrome is added beside it. */
     readonly host: HTMLElement
+    /** Where baked assets are served from. Ends with a slash. */
+    readonly assetsUrl: string
     /** The page's query string, without the leading "?". */
     readonly query: string
     readonly mode: 'exhibit' | 'hero'
@@ -135,6 +139,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     }
     let widthCss = 1
     let heightCss = 1
+    const lastFrame = { frameMs: 0, cpuMs: 0, renderMs: 0 }
     const exhibitGfx: ExhibitGfx = {
         renderer,
         scene,
@@ -147,12 +152,14 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         tier: gfx.tier,
         clipZeroToOne: gfx.clipZeroToOne,
         view,
+        lastFrame,
         get aspect() {
             return widthCss / heightCss
         },
     }
 
     const poses: { id: string; get: () => number[] }[] = []
+    const widgets: { heightPx: () => number; dispose: () => void }[] = []
     // oxlint-disable-next-line eslint/prefer-const -- read by the closure below before it is assigned
     let lensControls: ExhibitContext['lens'] | undefined
     const ctx: ExhibitContext = {
@@ -172,7 +179,20 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             return lensControls
         },
         params,
+        assetsUrl: options.assetsUrl,
         mode,
+        widgets: {
+            seismograph(widgetOptions) {
+                const widget = createSeismograph(dock, widgetOptions)
+                widgets.push(widget)
+                return widget
+            },
+            barCard(widgetOptions) {
+                const widget = createBarCard(dock, widgetOptions)
+                widgets.push(widget)
+                return widget
+            },
+        },
         useStick() {
             input.setStickVisible(chrome)
         },
@@ -305,6 +325,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     let raf = 0
     let running = true
     let shotDone = false
+    let stickLiftPx = 0
 
     const setAspect = (aspect: number): void => {
         for (const camera of [cameras.cull, cameras.observer]) {
@@ -395,6 +416,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         stage.fogNearM.value = frozen ? view.observerFogNearM : view.fogNearM
         stage.fogFarM.value = frozen ? view.observerFogFarM : view.fogFarM
         renderer.autoClear = true
+        const renderStartMs = performance.now()
         renderer.render(scene, cameras.view)
         if (withInset) {
             layoutInset()
@@ -410,6 +432,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             renderer.render(scene, cameras.cull)
             renderer.setScissorTest(false)
         }
+        const renderMs = performance.now() - renderStartMs
         gfx.pollGpuTime()
 
         // Overlays that follow the scene.
@@ -450,6 +473,9 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         sample.frameMs = frameMs
         sample.cpuMs = cpuMs
         sample.gpuMs = gfx.gpuMs
+        lastFrame.frameMs = frameMs
+        lastFrame.cpuMs = cpuMs
+        lastFrame.renderMs = renderMs
         meter.push(frameMs)
         cpuMeter.push(cpuMs)
         hud.sample(sample)
@@ -458,6 +484,16 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         }
         if (frameCount % 10 === 0) {
             captions.update()
+            // Keep the virtual stick clear of whatever instruments the exhibit stacked on the dock.
+            let liftPx = 0
+            for (const widget of widgets) {
+                const heightPx = widget.heightPx()
+                liftPx += heightPx > 0 ? heightPx + 8 : 0
+            }
+            if (liftPx !== stickLiftPx) {
+                stickLiftPx = liftPx
+                ui.style.setProperty('--cw-stick-lift', `${liftPx}px`)
+            }
         }
 
         // URL: controls immediately, camera pose twice a second.
@@ -476,7 +512,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             replaceQuery(params.toQuery(options.keepParams))
         }
 
-        if (shot !== undefined && frameCount >= shot.frames) {
+        if (shot !== undefined && frameCount >= shot.frames && (instance.shotReady?.() ?? true)) {
             // Hold this frame. The harness screenshots it and reads the counters.
             shotDone = true
             globalThis.cutawayProbe = {
@@ -525,6 +561,9 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             hud.dispose()
             panel.dispose()
             captions.dispose()
+            for (const widget of widgets) {
+                widget.dispose()
+            }
             overlays.dispose()
             topBar?.dispose()
             overlayRoot.remove()

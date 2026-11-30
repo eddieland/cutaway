@@ -70,4 +70,37 @@ export const SHOTS: readonly ShotCheck[] = [
         query: 'cull=0&fov=75',
         expect: { headline: [50_000, 50_000] },
     },
+    {
+        exhibit: '12-the-conveyor',
+        shot: 'hook',
+        expect: { headline: [20, 80], headlineOf: [1024, 1024], holes: [0, 0], queued: [0, 0] },
+    },
+    { exhibit: '12-the-conveyor', shot: 'nofog', expect: { holes: [0, 0], headline: [20, 80] } },
+    {
+        exhibit: '12-the-conveyor',
+        shot: 'observer',
+        thumb: true,
+        expect: { inFlight: [1, 6], headline: [1, 80] },
+    },
+    {
+        exhibit: '12-the-conveyor',
+        shot: 'nocap',
+        // Break it: with no cap, far more than six requests are in flight at once.
+        expect: { inFlight: [12, 80], queued: [0, 0] },
+    },
+    {
+        exhibit: '13-hitch-hunter',
+        shot: 'calm',
+        // Every protection on: the same world loads and nothing is flagged.
+        expect: { headline: [0, 0], live: [20, 80] },
+    },
+    { exhibit: '13-hitch-hunter', shot: 'decode', thumb: true, expect: { headline: [1, 80] } },
+    {
+        exhibit: '13-hitch-hunter',
+        shot: 'upload',
+        // Eight of the 32 chunks around the start are over 800 kB, which is more than the allowance by themselves
+        // on the capture's pretend clock. So at least eight flags however the decodes happen to be timed.
+        expect: { headline: [8, 32] },
+    },
+    { exhibit: '13-hitch-hunter', shot: 'compile', expect: { headline: [1, 8] } },
 ]

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@cutaway/core": "*",
+    "@cutaway/stream": "*",
     "three": "0.187.0"
   }
 }

@@ -157,6 +157,7 @@ async function route(): Promise<void> {
             gfx,
             artKit,
             host: inExhibit ? exhibitCanvasSlot : gallery.heroSlot,
+            assetsUrl: `${import.meta.env.BASE_URL}baked/`,
             query: location.search.slice(1),
             mode: inExhibit ? 'exhibit' : 'hero',
             keepParams: ROUTE_PARAMS,

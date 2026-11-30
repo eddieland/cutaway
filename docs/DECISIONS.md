@@ -402,3 +402,183 @@ readable.
 
 **Reopen when.** An agent session is lost to a bug the screenshots could not explain. Then try the server from a
 developer's own user-level MCP configuration first, which costs the repository nothing.
+
+---
+
+## D20. Chunks are recipes; the kit is a mesh table (spike S3)
+
+Answers the "reopen when" of D16.
+
+**Question.** A small in-house binary layout decoded in a worker, or glTF per chunk?
+
+**What was compared.** Three payloads for the same chunk, each decoded 50 times; the table gives medians for the
+lightest, a typical and the heaviest chunk of the baked world.
+
+- _Recipe._ Which kit models stand where: 8 bytes per instance. The decoder expands it against the kit's mesh table into
+  vertices.
+- _Geometry binary._ The chunk's own merged vertices in an in-house layout: float32 x 8 per vertex, uint16 indices.
+  Decoding is reading two counts and making two views.
+- _GLB._ The same merged vertices as binary glTF, read with three's `GLTFLoader`.
+
+| Chunk    | Vertices | Recipe bytes (gzip) | Geometry bytes (gzip) | GLB bytes (gzip)    | Recipe decode | Geometry decode | GLB decode |
+| -------- | -------- | ------------------- | --------------------- | ------------------- | ------------- | --------------- | ---------- |
+| Lightest | 4,766    | 380 (394)           | 176,600 (70,131)      | 177,424 (70,634)    | 0.12 ms       | 0.004 ms        | 0.33 ms    |
+| Typical  | 13,523   | 628 (644)           | 480,964 (143,591)     | 482,420 (144,212)   | 0.27 ms       | 0.005 ms        | 0.45 ms    |
+| Heaviest | 39,023   | 348 (311)           | 1,384,512 (379,990)   | 1,388,516 (381,439) | 0.77 ms       | 0.008 ms        | 0.88 ms    |
+
+Those times are Node 26 on the agent's cloud machine, measured 2026-11-30 with `node tools/spike-s3/src/node.ts`. In a
+worker in headless Chromium 158 on the same machine (`node tools/spike-s3/src/browser.ts`, timer resolution 0.1 ms):
+
+| Chunk    | Recipe | Geometry | GLB    | Recipe plus occlusion bake (D23) |
+| -------- | ------ | -------- | ------ | -------------------------------- |
+| Lightest | 0.2 ms | 0.0 ms   | 0.4 ms | 2.3 ms                           |
+| Typical  | 0.3 ms | 0.0 ms   | 0.7 ms | 6.4 ms                           |
+| Heaviest | 1.0 ms | 0.0 ms   | 2.1 ms | 11.6 ms                          |
+
+**On a phone.** Not measured. Open `/spike-s3.html` on the deployed site (or the dev server) on each reference phone; it
+runs the same benchmark in a worker and shows the table.
+
+| Chunk    | Phone 1: recipe / geometry / GLB / recipe plus bake | Phone 2: recipe / geometry / GLB / recipe plus bake |
+| -------- | --------------------------------------------------- | --------------------------------------------------- |
+| Lightest |                                                     |                                                     |
+| Typical  |                                                     |                                                     |
+| Heaviest |                                                     |                                                     |
+
+**Decision.** Chunks ship as recipes. The kit ships as one mesh table, `kit.bin`, with its model table inside the file.
+Both layouts are in `packages/core/src/baked.ts`, and the vertex layout a recipe expands into is the mesh table's own,
+so one format describes both ends: that is how the kit bake "uses the same format".
+
+**Why.** Size settles it. The whole 1,024-chunk world is 443 kB as recipes; as geometry it would be about 500 MB raw,
+perhaps 150 MB gzipped. Decode time does not separate the candidates: all three are under a millisecond per typical
+chunk, off the main thread. GLB adds nothing a recipe lacks, costs a 249 kB worker bundle for the loader, and is no
+smaller than the plain geometry binary.
+
+**What it changes downstream.** With files this small the network is bound by latency, not bandwidth, on any realistic
+link. That is why E12's concurrency switch behaves as it does (D21), and why decode would be too cheap to demonstrate in
+E13 without the occlusion bake (D23).
+
+**Cost.** A chunk can only contain kit models. Terrain, or anything unique to one place, needs a geometry section added
+to the chunk layout.
+
+**Reopen when.** A world needs unique geometry per chunk, or the phone column shows expansion to be slow.
+
+---
+
+## D21. The simulated network, and what the concurrency cap is for
+
+**Decision.** The simulated transport gives every request a latency, then bytes at a rate shared equally by all
+transferring requests, and a seeded chance of failing part-way. Presets: 4G is 165 ms and 1,125 kB/s; 3G is 560 ms and
+200 kB/s; slow 3G is 2,000 ms and 50 kB/s. E12 keeps the cap at six, the per-host limit of HTTP/1.1.
+
+**Where the presets come from.** They are modelled on Chrome DevTools' throttling presets as the agent remembers them.
+They were not checked against DevTools, and they are nominal: use them to compare settings, not as claims about a
+network.
+
+**Finding.** The catalogue says of E12's third break-it switch: "No concurrency cap: everything arrives late." The
+journey simulations say that is true only when bandwidth is the limit. With chunk recipes (D20) it never is on the
+presets: each request is one round trip, so six at a time is the bottleneck, and removing the cap makes every preset
+_better_ (slow 3G at 8 m/s: 2,743 hole-ticks with the cap, 0 without). On a link thin enough to be bandwidth-bound (6
+kB/s) the catalogue's sentence holds: 2,172 hole-ticks with the cap, 23,822 without. Both are asserted in
+`packages/stream/src/journey.test.ts`.
+
+**What was done.** The switch does what its label says, the bandwidth slider goes down to 4 kB/s so the regime where the
+cap matters can be reached, and the result is written up in the exhibit's notes.
+
+**Proposal, for the human to decide.** Either reword the catalogue line to "No concurrency cap: on a thin link,
+everything arrives late", or raise the default cap (twelve would roughly halve the wait on 3G). The first is the honest
+lesson: a cap trades round trips against dilution, and which one hurts depends on what is scarce. Nothing in EXHIBITS.md
+was reworded.
+
+**Not modelled.** Per-request overhead (headers are a real fraction of a 600-byte file), connection setup, HTTP/2
+prioritisation, and the browser's own six-connection limit over HTTP/1.1, which would cap the real requests behind the
+simulated ones.
+
+**Reopen when.** Chunks get heavy enough to be bandwidth-bound on a real preset, or a phone on a real mobile network
+disagrees with the model.
+
+---
+
+## D22. The streamed world is 32 by 32 chunks and wraps
+
+**Decision.** The world E12 and E13 share is 32 x 32 chunks of 24 m (768 m across), generated per chunk from a seed, and
+it wraps at its edges. Chunk coordinates are unbounded integers; the catalogue maps them onto the baked world modulo 32.
+
+**Why wrap.** "Five minutes without reaching an edge" at the top speed of 40 m/s is 12 km. A world that size is 250,000
+chunks. Wrapping gives travel without end from 1,024 chunk files (443 kB) and a 19 kB manifest, and it needs nothing
+special at the seam: every chunk has half a street along each edge, so any chunk fits beside any other, and the district
+noise is built to tile.
+
+**Cost.** The world repeats every 768 m: after 96 seconds in a straight line at the default 8 m/s, and after 19 seconds
+at 40 m/s. A viewer flying straight will recognise a block. The districts make the repeat less obvious, not invisible.
+
+**Alternatives.** A bigger finite world (4,096 chunks would be 1.8 MB and repeat half as often). Hashing coordinates
+onto a library of chunk files, which never repeats as a whole but loses the districts and stops being "a world that was
+baked".
+
+**Reopen when.** The repeat is noticed in practice, or E15 Infinite arrives and generates chunks at run time from the
+same generator.
+
+---
+
+## D23. The decode worker bakes ambient occlusion
+
+**Decision.** After expanding a recipe, the worker bakes per-vertex ambient occlusion: for each vertex, twelve fixed
+directions are tested against the ground and against the bounding boxes of up to ten neighbouring objects within 2.2 m.
+The result is stored as the length of the vertex normal, so the vertex layout does not change.
+
+**Why.** Two reasons, and the second is the honest one.
+
+1. The stage has no shadow maps, and merged low-poly geometry with no contact shading floats. Baked occlusion grounds
+   buildings and darkens the gaps between them, at no cost per frame.
+2. Without it, decoding a chunk takes 0.3 ms (D20) and E13's first lesson, "decode belongs in a worker", could not be
+   shown: moving 0.3 ms onto the main thread hitches nothing. With the bake a typical chunk is 6.4 ms in a worker in
+   desktop Chromium, which is a real stage of work with a real reason to be off the main thread.
+
+**Cost.** Chunks arrive later by the decode time (a typical chunk, 6 ms here; unknown on a phone, probably several times
+that). Self-occlusion is ignored: an object is shaded by the ground and its neighbours, not by its own overhangs.
+
+**Alternative.** Leave decode cheap and accept that E13 has two demonstrable causes, not three. That is the choice if
+the phones show the bake making chunks arrive late.
+
+**Reopen when.** The phone column of D20 shows the bake costing more than about 30 ms a chunk, or a real shadow
+technique arrives.
+
+---
+
+## D24. Uploads are forced, timed, and sliced by mesh
+
+**Decision.** A decoded chunk is cut by the worker into parts of at most 8,192 vertices (16,384 in E12). Each part
+becomes its own geometry and mesh, and is uploaded by `GeometryUploader`: it draws the geometry's first triangle into a
+1 x 1 off-screen target with a trivial material, which makes three create the vertex and index buffers there and then.
+The streamer uploads parts nearest first until the frame's upload budget is spent, and always at least one.
+
+**Why.** three creates GPU buffers lazily, inside the first render that needs them. For streaming that is the wrong
+moment three times over: the cost lands mid-frame, it cannot be measured apart from the render, and it cannot be spread.
+Forcing the upload gives a call that can be timed and counted, and that is all "time-sliced upload against a per-frame
+budget" needs. The vertices are interleaved in one buffer, so one draw uploads positions, normals and UVs together.
+
+**Alternatives.**
+
+- _Update ranges on one pre-sized buffer._ three supports them, but creating the buffer copies its full size regardless,
+  so slicing saves nothing.
+- _A pool of fixed-size buffers written in ranges._ Slices of any size and no extra draw calls, at the price of memory
+  sized for the largest chunk times the pool.
+- _`BatchedMesh`._ It manages an arena like this, but its uploads cannot be seen or scheduled, and rule 4 keeps its
+  culling off anyway.
+- _The raw device._ Not needed.
+
+**Cost.** One mesh, and so one draw call, per part: a chunk is one to three draws. E12's observer view shows every live
+chunk in two views and reaches 140 to 190 draw calls, around the budget of 150. An extra, empty render pass per slice.
+Meshes are pooled and reused, because three keeps a render object per mesh for as long as the mesh exists. And three
+keeps the CPU copy of each buffer, so memory in use is about twice what the budget counts.
+
+**Not verified.** Everything above was run on the WebGL 2 backend on a software renderer (D13), where one slice costs 5
+to 13 ms: more than E13's whole 4 ms allowance. On a real GPU it should be a small fraction of that. It has not been
+measured on one, and it has not run on the WebGPU backend at all.
+
+**Related.** A pipeline's compile time cannot be forced or timed the same way: three compiles inside its render call.
+E13 infers it as the render call's excess on a frame that draws a material for the first time. Warm-up is three's own
+`compileAsync`.
+
+**Reopen when.** A phone shows one slice over budget (make parts smaller, or move to pooled buffers), or the draw-call
+count in the observer view hurts.

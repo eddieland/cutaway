@@ -153,18 +153,27 @@ first set worth showing people.
 
 **Goal.** A world that arrives while you move through it, and the tools to see why it does or does not hitch.
 
-- [ ] `stream` package: scheduler, priority, two-radius hysteresis, concurrency cap, cancellation, byte-accounted LRU.
-      Driven entirely by tests against the simulated transport before any browser code exists.
-- [ ] Simulated transport with seeded latency, bandwidth and failure; real `fetch` transport.
-- [ ] Worker pool with a typed message protocol and transferable results.
-- [ ] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest. _A smaller bake already
-      exists (Phase 1): it packs the kit's models into one binary. Chunking is still to do._
-- [ ] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure
-      decode time on a phone for both. Record the choice as a decision.
-- [ ] Time-sliced GPU upload in `gfx`, and pipeline warm-up before first use.
-- [ ] **E10 First Frame.**
-- [ ] **E12 The Conveyor.**
-- [ ] **E13 Hitch Hunter.**
+- [x] `stream` package: scheduler, priority, two-radius hysteresis, concurrency cap, cancellation, byte-accounted LRU.
+      Driven entirely by tests against the simulated transport before any browser code exists. _The rules are in
+      `policy.ts`, the machinery in `streamer.ts`. The journey tests found one design flaw before any browser code
+      existed: a keep region that leans with the heading thrashes when you turn round. It is a plain circle now._
+- [x] Simulated transport with seeded latency, bandwidth and failure; real `fetch` transport. _See D21 for the model and
+      what it leaves out._
+- [x] Worker pool with a typed message protocol and transferable results. _Tested in Node against fake workers. Real
+      workers have only run in headless Chromium._
+- [x] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest. _A 32 x 32 chunk world that
+      wraps (D22): 443 kB of chunk recipes and a 19 kB manifest._
+- [x] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure
+      decode time on a phone for both. Record the choice as a decision. _Measured in Node and in a Chromium worker; the
+      answer is D20. The phone column is open: open `/spike-s3.html` on each phone._
+- [x] Time-sliced GPU upload in `gfx`, and pipeline warm-up before first use. _D21. Run on WebGL 2 on a software
+      renderer only._
+- [ ] **E10 First Frame.** _Not started. What it needs is in place: the simulated transport, and chunk recipes, which
+      can be drawn as boxes before the kit has arrived._
+- [x] **E12 The Conveyor.** _Built; the device pass and the human's Prediction and Explanation are open. Its third
+      break-it switch does not behave as the catalogue says: D21._
+- [x] **E13 Hitch Hunter.** _Built; the device pass and the human's Prediction and Explanation are open. Whether "no
+      flags with everything on" holds can only be answered on a real GPU: D24._
 
 **Done when.** You can travel across the E12 world for five minutes on a phone at simulated 4G speed with no frame over
 budget, and E13 can make a hitch appear and disappear on demand. **Share point 2.**

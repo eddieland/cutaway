@@ -89,7 +89,7 @@ test('the concurrency cap helps when bandwidth is the limit, and hurts when late
         `thin link: ${capped.holeTicks} capped, ${uncapped.holeTicks} uncapped`,
     )
     // Latency-bound: chunks are small, so on slow 3G the wait is all round trips and a cap of
-    // six is the bottleneck. This is the finding recorded in docs/DECISIONS.md, D18.
+    // six is the bottleneck. This is the finding recorded in docs/DECISIONS.md, D21.
     const slow = { path: 'weave', seconds: 120, speedMPerS: 8, network: 'slow3g' } as const
     const slowCapped = await runJourney(slow)
     const slowUncapped = await runJourney({ ...slow, policy: { maxConcurrent: Infinity } })

@@ -8,7 +8,7 @@
  *   node tools/bake/src/bake.ts
  *
  * The binary layouts are in packages/core/src/baked.ts; why they look the way they do is
- * decision D17.
+ * decision D20.
  */
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises'

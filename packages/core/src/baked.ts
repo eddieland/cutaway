@@ -1,6 +1,6 @@
 /**
  * The baked binary formats, shared by the bake tool that writes them, the worker that
- * decodes them and the renderer that draws them (decision D17).
+ * decodes them and the renderer that draws them (decision D20).
  *
  * Two layouts, both little-endian, both read in place with typed-array views:
  *
