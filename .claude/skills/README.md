@@ -1,6 +1,7 @@
 # Skills
 
-Skills for Claude Code, kept in the repository so every session and every contributor gets the same ones. Nothing here is installed globally. Claude Code loads a skill when a task matches its `description`.
+Skills for Claude Code, kept in the repository so every session and every contributor gets the same ones. Nothing here
+is installed globally. Claude Code loads a skill when a task matches its `description`.
 
 | Skill                  | Origin                    | Use it for                                                      |
 | ---------------------- | ------------------------- | --------------------------------------------------------------- |
@@ -19,7 +20,10 @@ Skills for Claude Code, kept in the repository so every session and every contri
 | <https://github.com/cloudai-x/threejs-skills>, `skills/`                       | `0e181866f095b5f06d005133876e926515390d95` | 2026-10-19  | MIT     | 2026-11-30 |
 | <https://github.com/zebbern/claude-code-guide>, `skills/three-best-practices/` | `5646e347228cfc4fbeec516fa9c0a4f7eb750d2d` | 2026-11-26  | MIT     | 2026-11-30 |
 
-Each vendored folder carries its upstream `LICENSE`. These are not verbatim copies: every file was read, cut down to what this repository uses, and rewritten for the installed three r187 with `WebGPURenderer` and TSL, in this repository's TypeScript style. Upstream targets r186 (cloudai-x) and r182 (zebbern), both with `WebGLRenderer` examples first.
+Each vendored folder carries its upstream `LICENSE`. These are not verbatim copies: every file was read, cut down to
+what this repository uses, and rewritten for the installed three r187 with `WebGPURenderer` and TSL, in this
+repository's TypeScript style. Upstream targets r186 (cloudai-x) and r182 (zebbern), both with `WebGLRenderer` examples
+first.
 
 ## What was cut, and why
 
@@ -59,11 +63,16 @@ From **zebbern `three-best-practices`** (a `SKILL.md` index and 28 rule files, f
 | `webgpu-renderer`: `renderAsync`, manual `requestAnimationFrame`, browser version table      | Deprecated in r181, or stale                                                                                      |
 | `migration-checklist`: everything before r168                                                | Ancient history for an r187 codebase; the kept table points at the Migration Guide                                |
 
-Errors found upstream and corrected rather than copied: `barrier()` is listed as a TSL function but does not exist in r187; `renderAsync` and `computeAsync` are recommended but deprecated; `renderer.info.render.calls` is given as the draw-call count, which under `WebGPURenderer` is `drawCalls`.
+Errors found upstream and corrected rather than copied: `barrier()` is listed as a TSL function but does not exist in
+r187; `renderAsync` and `computeAsync` are recommended but deprecated; `renderer.info.render.calls` is given as the
+draw-call count, which under `WebGPURenderer` is `drawCalls`.
 
 ## Keeping them honest
 
-- Every TypeScript example in these files passed `oxlint --type-aware --type-check` against `three@0.187.0` and `@types/three@0.187.0` when they were written, and every TSL name was checked against the package's exports.
-- **When three is upgraded** ("Upgrading three" in `docs/TOOLING.md`), re-check the skills: each one says which release it was verified against. A skill that describes a renamed API is worse than no skill.
+- Every TypeScript example in these files passed `oxlint --type-aware --type-check` against `three@0.187.0` and
+  `@types/three@0.187.0` when they were written, and every TSL name was checked against the package's exports.
+- **When three is upgraded** ("Upgrading three" in `docs/TOOLING.md`), re-check the skills: each one says which release
+  it was verified against. A skill that describes a renamed API is worse than no skill.
 - The installed package and the official docs (<https://threejs.org/docs/llms.txt>) outrank anything written here.
-- To pull a newer upstream version, diff upstream between the commit above and its head, and port only what applies. Do not copy files over these.
+- To pull a newer upstream version, diff upstream between the commit above and its head, and port only what applies. Do
+  not copy files over these.

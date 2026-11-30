@@ -1,207 +1,227 @@
-// oxlint-disable-next-line import/no-unassigned-import -- a stylesheet import has nothing to assign
-import "@cutaway/shell/style.css";
-import type { CapabilityTier } from "@cutaway/core";
-import { createGfx, loadArtKit, warmArtKit, type ArtKit, type Gfx } from "@cutaway/gfx";
-import { CATALOGUE, WINGS, mountExhibit, type MountedExhibit } from "@cutaway/kit";
-import {
-  copyText,
-  createCapabilityCard,
-  createGallery,
-  el,
-  installDeviceBridge,
-  report,
-  type GalleryCard,
-} from "@cutaway/shell";
-import { HERO_EXHIBIT, REGISTRY } from "./registry.ts";
+import '@cutaway/shell/style.css'
+import type { CapabilityTier } from '@cutaway/core'
+import { createGfx, loadArtKit, warmArtKit } from '@cutaway/gfx'
+import type { ArtKit, Gfx } from '@cutaway/gfx'
+import { CATALOGUE, WINGS, mountExhibit } from '@cutaway/kit'
+import type { MountedExhibit } from '@cutaway/kit'
+import { copyText, createCapabilityCard, createGallery, el, installDeviceBridge, report } from '@cutaway/shell'
+import type { GalleryCard } from '@cutaway/shell'
+
+import { HERO_EXHIBIT, REGISTRY } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
-const ROUTE_PARAMS = ["x", "gl", "tier"];
+const ROUTE_PARAMS = ['x', 'gl', 'tier']
 
-if (import.meta.env.DEV) installDeviceBridge();
+if (import.meta.env.DEV) {
+    installDeviceBridge()
+}
 
-const app = document.querySelector<HTMLElement>("#app") ?? document.body;
-const canvas = el("canvas", "cw-canvas");
-const exhibitFrame = el("div", "cw-exhibit");
-const exhibitCanvasSlot = el("div", "cw-exhibit-canvas");
-exhibitFrame.append(exhibitCanvasSlot);
-exhibitFrame.hidden = true;
+const app = document.querySelector<HTMLElement>('#app') ?? document.body
+const canvas = el('canvas', 'cw-canvas')
+const exhibitFrame = el('div', 'cw-exhibit')
+const exhibitCanvasSlot = el('div', 'cw-exhibit-canvas')
+exhibitFrame.append(exhibitCanvasSlot)
+exhibitFrame.hidden = true
 
 const cards: GalleryCard[] = CATALOGUE.map((meta) => ({
-  id: meta.id,
-  number: meta.number,
-  title: meta.title,
-  teaches: meta.teaches,
-  needs: meta.needs,
-  note: meta.note,
-  live: meta.id in REGISTRY,
-  ...(meta.id in REGISTRY ? { thumb: `./thumbs/${meta.id}.jpg` } : {}),
-}));
+    id: meta.id,
+    number: meta.number,
+    title: meta.title,
+    teaches: meta.teaches,
+    needs: meta.needs,
+    note: meta.note,
+    live: meta.id in REGISTRY,
+    ...(meta.id in REGISTRY ? { thumb: `./thumbs/${meta.id}.jpg` } : {}),
+}))
 
 const gallery = createGallery(app, {
-  pitch: "Rendering techniques that show their own insides.",
-  sub: "A gallery of small WebGPU exhibits. Each one takes a single real-time technique, makes it visible inside the scene, and hands you the switch that turns it off.",
-  wings: WINGS.map((wing) => ({
-    name: wing.name,
-    blurb: wing.blurb,
-    cards: cards.filter((card) => CATALOGUE.find((m) => m.id === card.id)?.wing === wing.id),
-  })),
-  heroCard: cards.find((card) => card.id === HERO_EXHIBIT),
-  onOpen: (id) => navigate(id),
-});
-app.append(exhibitFrame);
+    pitch: 'Rendering techniques that show their own insides.',
+    sub:
+        'A gallery of small WebGPU exhibits. Each one takes a single real-time technique, makes it visible ' +
+        'inside the scene, and hands you the switch that turns it off.',
+    wings: WINGS.map((wing) => ({
+        name: wing.name,
+        blurb: wing.blurb,
+        cards: cards.filter((card) => CATALOGUE.find((m) => m.id === card.id)?.wing === wing.id),
+    })),
+    heroCard: cards.find((card) => card.id === HERO_EXHIBIT),
+    onOpen: (id) => navigate(id),
+})
+app.append(exhibitFrame)
 
-let gfx: Gfx | null = null;
-let artKit: ArtKit | null = null;
-let tier: CapabilityTier = "none";
-let mounted: MountedExhibit | null = null;
-let removeCard: (() => void) | null = null;
-let routeToken = 0;
-const lifetime = new AbortController();
+let gfx: Gfx | null = null
+let artKit: ArtKit | null = null
+let tier: CapabilityTier = 'none'
+let mounted: MountedExhibit | null = null
+let removeCard: (() => void) | null = null
+let routeToken = 0
+const lifetime = new AbortController()
 
 function navigate(id: string | null): void {
-  const query = new URLSearchParams(location.search);
-  const next = new URLSearchParams();
-  // Renderer overrides ride along; an exhibit's own parameters do not.
-  for (const key of ["gl", "tier"]) {
-    const value = query.get(key);
-    if (value !== null) next.set(key, value);
-  }
-  if (id !== null) next.set("x", id);
-  const text = next.toString();
-  history.pushState(null, "", text === "" ? location.pathname : `${location.pathname}?${text}`);
-  void route();
+    const query = new URLSearchParams(location.search)
+    const next = new URLSearchParams()
+    // Renderer overrides ride along; an exhibit's own parameters do not.
+    for (const key of ['gl', 'tier']) {
+        const value = query.get(key)
+        if (value !== null) {
+            next.set(key, value)
+        }
+    }
+    if (id !== null) {
+        next.set('x', id)
+    }
+    const text = next.toString()
+    history.pushState(null, '', text === '' ? location.pathname : `${location.pathname}?${text}`)
+    void route()
 }
 
 const sendReport = async (data: unknown): Promise<string> => {
-  if (import.meta.env.DEV) {
-    report("perf", data);
-    return "Report sent to .lab/device.ndjson";
-  }
-  return (await copyText(JSON.stringify(data))) ? "Report copied" : "Could not copy the report";
-};
+    if (import.meta.env.DEV) {
+        report('perf', data)
+        return 'Report sent to .lab/device.ndjson'
+    }
+    return (await copyText(JSON.stringify(data))) ? 'Report copied' : 'Could not copy the report'
+}
 const copyLink = async (): Promise<string> =>
-  (await copyText(location.href)) ? "Link copied" : "Copy the address bar instead";
+    (await copyText(location.href)) ? 'Link copied' : 'Copy the address bar instead'
 
-function showCapabilityCard(title: string, needs: "basic" | "full"): void {
-  removeCard = createCapabilityCard(exhibitFrame, {
-    title,
-    needs:
-      needs === "full"
-        ? "This exhibit needs WebGPU with compute shaders."
-        : "This exhibit needs WebGPU, or at least WebGL 2.",
-    has:
-      tier === "none"
-        ? "This browser offered neither."
-        : "This browser offers the basic tier: WebGPU compatibility mode or WebGL 2, with no compute.",
-    advice:
-      "Try a current Chrome, Edge, Safari or Firefox on a recent phone or laptop. The exhibits marked “Runs almost anywhere” work here.",
-    onBack: () => navigate(null),
-  });
+function showCapabilityCard(title: string, needs: 'basic' | 'full'): void {
+    removeCard = createCapabilityCard(exhibitFrame, {
+        title,
+        needs:
+            needs === 'full'
+                ? 'This exhibit needs WebGPU with compute shaders.'
+                : 'This exhibit needs WebGPU, or at least WebGL 2.',
+        has:
+            tier === 'none'
+                ? 'This browser offered neither.'
+                : 'This browser offers the basic tier: WebGPU compatibility mode or WebGL 2, with no compute.',
+        advice:
+            'Try a current Chrome, Edge, Safari or Firefox on a recent phone or laptop. The exhibits marked ' +
+            '“Runs almost anywhere” work here.',
+        onBack: () => navigate(null),
+    })
 }
 
 async function reloadOnDeviceLoss(lost: Promise<string>): Promise<void> {
-  const reason = await lost;
-  console.warn("[lab] WebGPU device lost, reloading on WebGL 2:", reason);
-  const next = new URLSearchParams(location.search);
-  next.set("gl", "1");
-  location.replace(`${location.pathname}?${next.toString()}`);
+    const reason = await lost
+    console.warn('[lab] WebGPU device lost, reloading on WebGL 2:', reason)
+    const next = new URLSearchParams(location.search)
+    next.set('gl', '1')
+    location.replace(`${location.pathname}?${next.toString()}`)
 }
 
 /** Show whatever the URL says: an exhibit, or the gallery with its live hero. */
 async function route(): Promise<void> {
-  const token = ++routeToken;
-  mounted?.dispose();
-  mounted = null;
-  removeCard?.();
-  removeCard = null;
+    const token = ++routeToken
+    mounted?.dispose()
+    mounted = null
+    removeCard?.()
+    removeCard = null
 
-  const query = new URLSearchParams(location.search);
-  const id = query.get("x");
-  const meta = CATALOGUE.find((item) => item.id === id);
-  const loader = id === null ? undefined : REGISTRY[id];
-  const inExhibit = meta !== undefined && loader !== undefined;
-  document.body.classList.toggle("is-exhibit", inExhibit);
-  exhibitFrame.hidden = !inExhibit;
-  gallery.setVisible(!inExhibit);
-  (inExhibit ? exhibitCanvasSlot : gallery.heroSlot).append(canvas);
-  if (!inExhibit) window.scrollTo(0, 0);
-
-  const heroLoader = REGISTRY[HERO_EXHIBIT];
-  const load = inExhibit ? loader : heroLoader;
-  const blocked = tier === "none" || (meta?.needs === "full" && tier !== "full");
-  if (inExhibit && blocked) {
-    canvas.remove();
-    showCapabilityCard(`${meta.number} ${meta.title}`, meta.needs);
-    return;
-  }
-  if (gfx === null || artKit === null || load === undefined) return;
-
-  const loading = el("div", "cw-loading", "Loading");
-  if (inExhibit) exhibitFrame.append(loading);
-  try {
-    const module = await load();
-    if (token !== routeToken) return;
-    const next = await mountExhibit(module, {
-      gfx,
-      artKit,
-      host: inExhibit ? exhibitCanvasSlot : gallery.heroSlot,
-      query: location.search.slice(1),
-      mode: inExhibit ? "exhibit" : "hero",
-      keepParams: ROUTE_PARAMS,
-      onBack: () => navigate(null),
-      sendReport,
-      copyLink,
-    });
-    if (token !== routeToken) {
-      next.dispose();
-      return;
+    const query = new URLSearchParams(location.search)
+    const id = query.get('x')
+    const meta = CATALOGUE.find((item) => item.id === id)
+    const loader = id === null ? undefined : REGISTRY[id]
+    const inExhibit = meta !== undefined && loader !== undefined
+    document.body.classList.toggle('is-exhibit', inExhibit)
+    exhibitFrame.hidden = !inExhibit
+    gallery.setVisible(!inExhibit)
+    ;(inExhibit ? exhibitCanvasSlot : gallery.heroSlot).append(canvas)
+    if (!inExhibit) {
+        window.scrollTo(0, 0)
     }
-    mounted = next;
-  } finally {
-    loading.remove();
-  }
+
+    const heroLoader = REGISTRY[HERO_EXHIBIT]
+    const load = inExhibit ? loader : heroLoader
+    const blocked = tier === 'none' || (meta?.needs === 'full' && tier !== 'full')
+    if (inExhibit && blocked) {
+        canvas.remove()
+        showCapabilityCard(`${meta.number} ${meta.title}`, meta.needs)
+        return
+    }
+    if (gfx === null || artKit === null || load === undefined) {
+        return
+    }
+
+    const loading = el('div', 'cw-loading', 'Loading')
+    if (inExhibit) {
+        exhibitFrame.append(loading)
+    }
+    try {
+        const module = await load()
+        if (token !== routeToken) {
+            return
+        }
+        const next = await mountExhibit(module, {
+            gfx,
+            artKit,
+            host: inExhibit ? exhibitCanvasSlot : gallery.heroSlot,
+            query: location.search.slice(1),
+            mode: inExhibit ? 'exhibit' : 'hero',
+            keepParams: ROUTE_PARAMS,
+            onBack: () => navigate(null),
+            sendReport,
+            copyLink,
+        })
+        if (token !== routeToken) {
+            next.dispose()
+            return
+        }
+        mounted = next
+    } finally {
+        loading.remove()
+    }
 }
 
 async function boot(): Promise<void> {
-  const query = new URLSearchParams(location.search);
-  // ?tier=none and ?tier=basic let a capable device preview what a lesser one sees.
-  const tierOverride = query.get("tier");
-  gallery.heroSlot.append(canvas);
-  if (tierOverride !== "none") {
-    try {
-      gfx = await createGfx({
-        canvas,
-        forceWebGL: query.get("gl") === "1" || tierOverride === "basic",
-      });
-      tier = gfx.tier;
-      // A lost WebGPU device leaves a blank canvas and no error. Start again on WebGL 2,
-      // once: with ?gl=1 already set there is no device to lose.
-      void reloadOnDeviceLoss(gfx.lost);
-      artKit = await loadArtKit(`${import.meta.env.BASE_URL}baked/`, lifetime.signal);
-      warmArtKit(gfx.renderer, artKit);
-    } catch (error) {
-      console.warn("[lab] no usable renderer:", String(error));
-      gfx = null;
-      tier = "none";
+    const query = new URLSearchParams(location.search)
+    // ?tier=none and ?tier=basic let a capable device preview what a lesser one sees.
+    const tierOverride = query.get('tier')
+    gallery.heroSlot.append(canvas)
+    if (tierOverride !== 'none') {
+        try {
+            gfx = await createGfx({
+                canvas,
+                forceWebGL: query.get('gl') === '1' || tierOverride === 'basic',
+            })
+            tier = gfx.tier
+            // A lost WebGPU device leaves a blank canvas and no error. Start again on WebGL 2,
+            // once: with ?gl=1 already set there is no device to lose.
+            void reloadOnDeviceLoss(gfx.lost)
+            artKit = await loadArtKit(`${import.meta.env.BASE_URL}baked/`, lifetime.signal)
+            warmArtKit(gfx.renderer, artKit)
+        } catch (error) {
+            console.warn('[lab] no usable renderer:', String(error))
+            gfx = null
+            tier = 'none'
+        }
     }
-  }
-  gallery.setTier(tier);
-  if (tier === "none") canvas.remove();
-  addEventListener("popstate", () => void route());
-  await route();
+    gallery.setTier(tier)
+    if (tier === 'none') {
+        canvas.remove()
+    }
+    addEventListener('popstate', () => void route())
+    await route()
 
-  // The hero only spends battery while it is on screen.
-  new IntersectionObserver((entries) => {
-    const visible = entries.some((entry) => entry.isIntersecting);
-    if (exhibitFrame.hidden) mounted?.setRunning(visible);
-  }).observe(gallery.heroSlot);
-  setInterval(() => {
-    if (!exhibitFrame.hidden || mounted === null) return;
-    const counters = mounted.counters();
-    const drawn = counters["headline"];
-    const total = counters["headlineOf"];
-    if (drawn !== undefined && total !== undefined) gallery.setHeroStat(drawn, total);
-  }, 250);
+    // The hero only spends battery while it is on screen.
+    new IntersectionObserver((entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting)
+        if (exhibitFrame.hidden !== false) {
+            mounted?.setRunning(visible)
+        }
+    }).observe(gallery.heroSlot)
+    setInterval(() => {
+        if (exhibitFrame.hidden === false || mounted === null) {
+            return
+        }
+        const counters = mounted.counters()
+        const drawn = counters['headline']
+        const total = counters['headlineOf']
+        if (drawn !== undefined && total !== undefined) {
+            gallery.setHeroStat(drawn, total)
+        }
+    }, 250)
 }
 
-void boot();
+await boot()

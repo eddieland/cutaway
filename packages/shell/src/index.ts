@@ -1,30 +1,24 @@
-export { el, formatCount, setText } from "./dom.ts";
-export { createInput, type Input, type InputOptions } from "./input.ts";
-export { createHud, type Counter, type Headline, type Hud } from "./hud.ts";
+export { el, formatCount, setText } from './dom.ts'
+export { createInput, type Input, type InputOptions } from './input.ts'
+export { createHud, type Counter, type Headline, type Hud } from './hud.ts'
 export {
-  createPanel,
-  type ChoiceOptions,
-  type Control,
-  type Panel,
-  type SliderOptions,
-  type ToggleOptions,
-} from "./panel.ts";
-export { createCaptions, type Captions } from "./captions.ts";
-export { createOverlays, type Overlays } from "./overlays.ts";
+    createPanel,
+    type ChoiceOptions,
+    type Control,
+    type Panel,
+    type SliderOptions,
+    type ToggleOptions,
+} from './panel.ts'
+export { createCaptions, type Captions } from './captions.ts'
+export { createOverlays, type Overlays } from './overlays.ts'
 export {
-  copyText,
-  createCapabilityCard,
-  createTopBar,
-  replaceQuery,
-  type CapabilityCardOptions,
-  type TopBar,
-  type TopBarOptions,
-} from "./chrome.ts";
-export {
-  createGallery,
-  type Gallery,
-  type GalleryCard,
-  type GalleryOptions,
-  type GalleryWing,
-} from "./gallery.ts";
-export { installDeviceBridge, report } from "./device-bridge.ts";
+    copyText,
+    createCapabilityCard,
+    createTopBar,
+    replaceQuery,
+    type CapabilityCardOptions,
+    type TopBar,
+    type TopBarOptions,
+} from './chrome.ts'
+export { createGallery, type Gallery, type GalleryCard, type GalleryOptions, type GalleryWing } from './gallery.ts'
+export { installDeviceBridge, report } from './device-bridge.ts'

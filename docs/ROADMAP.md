@@ -1,21 +1,30 @@
 # Roadmap
 
-The long-term plan, in the order things should be built. Each phase ends with something that runs in a desktop or phone browser and can be shown to someone.
+The long-term plan, in the order things should be built. Each phase ends with something that runs in a desktop or phone
+browser and can be shown to someone.
 
-**Sizes** are rough and assume agents do most of the typing: **S** is a session or two, **M** is about a weekend, **L** is several weekends. They are for ordering, not for promises.
+**Sizes** are rough and assume agents do most of the typing: **S** is a session or two, **M** is about a weekend, **L**
+is several weekends. They are for ordering, not for promises.
 
-**Spikes** are short experiments that answer one question before work depends on the answer. Do them first in their phase and write the result into [DECISIONS.md](./DECISIONS.md) or the exhibit's notes.
+**Spikes** are short experiments that answer one question before work depends on the answer. Do them first in their
+phase and write the result into [DECISIONS.md](./DECISIONS.md) or the exhibit's notes.
 
 Exhibit numbers (E02, E12, ...) refer to [EXHIBITS.md](./EXHIBITS.md).
 
 ## The learning loop
 
-Agents write most of the code. That makes it easy to end up with impressive demos and no new understanding, so every exhibit goes through four steps, and the first and last belong to the human.
+Agents write most of the code. That makes it easy to end up with impressive demos and no new understanding, so every
+exhibit goes through four steps, and the first and last belong to the human.
 
-1. **Predict.** Before any code exists, write three sentences in the exhibit's `NOTES.md`: what the technique does, what the headline number will be ("culling 50,000 spheres on the CPU will cost about 3 ms on my phone"), and what will happen when the technique is switched off.
-2. **Build.** The agent implements against the exhibit brief: technique first, headless and tested; then the scene; then the X-ray view; then the lesson script.
-3. **Measure.** Run it on the reference phones. Write the real numbers beside the predictions. The gap between the two is where the learning is.
-4. **Explain.** Read `technique.ts`, which is kept short for exactly this purpose, then write or rewrite the in-world captions yourself. A line you cannot explain is the next question to ask.
+1. **Predict.** Before any code exists, write three sentences in the exhibit's `NOTES.md`: what the technique does, what
+   the headline number will be ("culling 50,000 spheres on the CPU will cost about 3 ms on my phone"), and what will
+   happen when the technique is switched off.
+2. **Build.** The agent implements against the exhibit brief: technique first, headless and tested; then the scene; then
+   the X-ray view; then the lesson script.
+3. **Measure.** Run it on the reference phones. Write the real numbers beside the predictions. The gap between the two
+   is where the learning is.
+4. **Explain.** Read `technique.ts`, which is kept short for exactly this purpose, then write or rewrite the in-world
+   captions yourself. A line you cannot explain is the next question to ask.
 
 ## Phases at a glance
 
@@ -30,34 +39,53 @@ Agents write most of the code. That makes it easy to end up with impressive demo
 | 6     | Scale               | M–L  | E21 Flow, E22 Crowd                                                 |
 | 7     | The frame           | M    | E30 Where the Milliseconds Go, E32 Fewer Pixels                     |
 | 8     | Capstone            | L    | E40 The Tour                                                        |
+| W     | Worlds (a track)    | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
 
-Why this order. Culling on the CPU comes first because it needs nothing but maths and has the best first reveal. Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself. GPU work comes third, once CPU versions exist to compare against: the "break it" switch of every GPU exhibit is the CPU exhibit that came before it.
+Why this order. Culling on the CPU comes first because it needs nothing but maths and has the best first reveal.
+Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
+GPU work comes third, once CPU versions exist to compare against: the "break it" switch of every GPU exhibit is the CPU
+exhibit that came before it.
 
 ---
 
 ## Phase 0. Bootstrap (S)
 
-**Goal.** A public URL showing a lit, spinning low-poly mesh at 60 fps on both reference phones, with every quality gate in place.
+**Goal.** A public URL showing a lit, spinning low-poly mesh at 60 fps on both reference phones, with every quality gate
+in place.
 
-- [x] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit with the lockfile.
-- [x] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that compiles.
+- [x] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit
+      with the lockfile.
+- [x] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that
+      compiles.
 - [x] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
-- [x] CI workflow green on pull requests. _Both jobs passed on pull request 2. Still to do by hand: pin each action to a commit SHA._
-- [x] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request. _Pull request 3 got a preview deployment and a comment with its URL. The human opened the site on a phone on 2026-11-30._
-- [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in `.lab/device.ndjson`. _The dev-server half was checked with a POST from the dev machine; the tunnel and a real phone were not._
-- [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps mouse and keyboard honest.
+- [x] CI workflow green on pull requests. _Both jobs passed on pull request 2. Still to do by hand: pin each action to a
+      commit SHA._
+- [x] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request. _Pull
+      request 3 got a preview deployment and a comment with its URL. The human opened the site on a phone on
+      2026-11-30._
+- [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in
+      `.lab/device.ndjson`. _The dev-server half was checked with a POST from the dev machine; the tunnel and a real
+      phone were not._
+- [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in
+      the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps
+      mouse and keyboard honest.
 - [x] Choose a licence for the code (MIT).
-- [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end, and whether the tab survives.
-- [ ] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on each phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on iOS.
+- [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end,
+      and whether the tab survives.
+- [ ] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
+      each phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
+      iOS.
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
 
-**Done when.** The URL runs at 60 fps on both phones, `npm run verify` is green locally and in CI, and the two spikes are written up.
+**Done when.** The URL runs at 60 fps on both phones, `npm run verify` is green locally and in CI, and the two spikes
+are written up.
 
 ---
 
 ## Phase 1. Shell and X-ray kit (L)
 
-**Goal.** The platform every exhibit stands on. This is the largest single investment in the plan and the one that makes each later exhibit cheap.
+**Goal.** The platform every exhibit stands on. This is the largest single investment in the plan and the one that makes
+each later exhibit cheap.
 
 Time and state (`core`)
 
@@ -69,7 +97,8 @@ Time and state (`core`)
 Rendering (`gfx`)
 
 - [x] View camera and culling camera as separate concepts, with freeze.
-- [x] Camera rigs: orbit, fly, and the observer. _Orbit, walk (the fly rig at eye height) and the observer. A free-fly rig waits for an exhibit that needs one._
+- [x] Camera rigs: orbit, fly, and the observer. _Orbit, walk (the fly rig at eye height) and the observer. A free-fly
+      rig waits for an exhibit that needs one._
 - [x] Debug draw: lines, boxes, spheres, frusta, labels, in one batched draw.
 - [x] The Lens: shared uniform, circle and wipe modes, a helper that adds the diagnostic branch to a material.
 - [x] Resolution governor that trades pixels for frame time.
@@ -77,7 +106,9 @@ Rendering (`gfx`)
 
 Interface (`shell`)
 
-- [x] Input: touch (one-finger orbit, two-finger pan and pinch, virtual stick, tap) and mouse and keyboard (drag, wheel, WASD), mapped to the same intents. _Written and exercised with synthetic events only. Feel on a real touchscreen is unconfirmed._
+- [x] Input: touch (one-finger orbit, two-finger pan and pinch, virtual stick, tap) and mouse and keyboard (drag, wheel,
+      WASD), mapped to the same intents. _Written and exercised with synthetic events only. Feel on a real touchscreen
+      is unconfirmed._
 - [x] HUD: frame-time strip and named counters.
 - [x] Control panel: sliders and toggles in a bottom sheet, each bound to URL state.
 - [x] Captions and the lesson engine: steps, camera cues, "do this to continue" gates.
@@ -88,7 +119,8 @@ Wiring (`kit`, `tools/capture`)
 
 - [x] `defineExhibit`, the context, mount and dispose, the leak check.
 - [x] `?shot=<name>` mode and the Playwright harness that saves a screenshot and counters.
-- [x] **Spike S2, headless GPU.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI? Decide what CI captures and what stays local. _Answer: an adapter, yes; a canvas that presents, no. See D13._
+- [x] **Spike S2, headless GPU.** Does headless Chromium give a WebGPU adapter on the dev machine and in CI? Decide what
+      CI captures and what stays local. _Answer: an adapter, yes; a canvas that presents, no. See D13._
 - [x] **E00 Hello, X-ray**, built with everything above.
 
 **Done when.** E00 passes the exhibit checklist on both phones, and one command captures it.
@@ -97,12 +129,16 @@ Wiring (`kit`, `tools/capture`)
 
 ## Phase 2. Culling on the CPU (M)
 
-**Goal.** Three exhibits that teach why you cull, how a frustum test works, and how a hierarchy makes it cheap. The first set worth showing people.
+**Goal.** Three exhibits that teach why you cull, how a frustum test works, and how a hierarchy makes it cheap. The
+first set worth showing people.
 
 - [x] Pick a CC0 low-poly pack and commit the handful of models needed. _KayKit City Builder Bits, see D15._
 - [x] Seeded world scatter: a function from seed to tens of thousands of placed objects.
-- [x] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list. _Data textures, not vertex buffers; see D12._
-- [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume hierarchy. All unit-tested. _Planes and the sphere and box tests exist, tested, in E02's `technique.ts`. They move to `core` with the grid and hierarchy when E03 needs them._
+- [x] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list. _Data textures, not
+      vertex buffers; see D12._
+- [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume
+      hierarchy. All unit-tested. _Planes and the sphere and box tests exist, tested, in E02's `technique.ts`. They move
+      to `core` with the grid and hierarchy when E03 needs them._
 - [ ] **E01 The Draw Call Tax.**
 - [x] **E02 The Frozen Frustum.** _Built; the device pass and the human's Prediction and Explanation are open._
 - [ ] **E03 Divide the World.**
@@ -115,17 +151,21 @@ Wiring (`kit`, `tools/capture`)
 
 **Goal.** A world that arrives while you move through it, and the tools to see why it does or does not hitch.
 
-- [ ] `stream` package: scheduler, priority, two-radius hysteresis, concurrency cap, cancellation, byte-accounted LRU. Driven entirely by tests against the simulated transport before any browser code exists.
+- [ ] `stream` package: scheduler, priority, two-radius hysteresis, concurrency cap, cancellation, byte-accounted LRU.
+      Driven entirely by tests against the simulated transport before any browser code exists.
 - [ ] Simulated transport with seeded latency, bandwidth and failure; real `fetch` transport.
 - [ ] Worker pool with a typed message protocol and transferable results.
-- [ ] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest. _A smaller bake already exists (Phase 1): it packs the kit's models into one binary. Chunking is still to do._
-- [ ] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure decode time on a phone for both. Record the choice as a decision.
+- [ ] `tools/bake`, first version: cut a world into chunks, write payloads and a manifest. _A smaller bake already
+      exists (Phase 1): it packs the kit's models into one binary. Chunking is still to do._
+- [ ] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure
+      decode time on a phone for both. Record the choice as a decision.
 - [ ] Time-sliced GPU upload in `gfx`, and pipeline warm-up before first use.
 - [ ] **E10 First Frame.**
 - [ ] **E12 The Conveyor.**
 - [ ] **E13 Hitch Hunter.**
 
-**Done when.** You can travel across the E12 world for five minutes on a phone at simulated 4G speed with no frame over budget, and E13 can make a hitch appear and disappear on demand. **Share point 2.**
+**Done when.** You can travel across the E12 world for five minutes on a phone at simulated 4G speed with no frame over
+budget, and E13 can make a hitch appear and disappear on demand. **Share point 2.**
 
 ---
 
@@ -133,14 +173,17 @@ Wiring (`kit`, `tools/capture`)
 
 **Goal.** Move the work off the CPU and show the counter that makes people look twice.
 
-- [ ] **Spike S4, indirect on device.** A minimal compute-writes-instance-count, indirect-draw test of our own, on both phones. If iOS fails, find out whether a different buffer arrangement works before designing E04 around it.
+- [ ] **Spike S4, indirect on device.** A minimal compute-writes-instance-count, indirect-draw test of our own, on both
+      phones. If iOS fails, find out whether a different buffer arrangement works before designing E04 around it.
 - [ ] **E20 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw.
 - [ ] Compute culling and compaction in `gfx`, following the layout in ARCHITECTURE.
 - [ ] **E04 The Sieve.**
-- [ ] **Spike S5, depth pyramid.** Can a compute pass read the scene's depth and build a mip chain inside three's pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1.
+- [ ] **Spike S5, depth pyramid.** Can a compute pass read the scene's depth and build a mip chain inside three's
+      pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1.
 - [ ] **E05 Hide and Seek.**
 
-**Done when.** E04 holds 60 fps on a phone with an instance count that E02's CPU path cannot survive, and switching between the two paths in one exhibit shows it. **Share point 3.**
+**Done when.** E04 holds 60 fps on a phone with an instance count that E02's CPU path cannot survive, and switching
+between the two paths in one exhibit shows it. **Share point 3.**
 
 ---
 
@@ -151,7 +194,8 @@ Wiring (`kit`, `tools/capture`)
 - [ ] `tools/bake`, second version: LOD chains via mesh simplification; KTX2 textures.
 - [ ] Screen-space-error LOD selection with hysteresis and dithered cross-fade.
 - [ ] **E06 Far Enough.**
-- [ ] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one file per resolution tier.
+- [ ] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
+      file per resolution tier.
 - [ ] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
 - [ ] **E11 Sharpen on Approach.**
 - [ ] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach.
@@ -196,7 +240,32 @@ Wiring (`kit`, `tools/capture`)
 - [ ] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor.
 - [ ] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files.
 
-**Done when.** A stranger can open one link on a phone or a laptop, be impressed in ten seconds, and understand something after two minutes.
+**Done when.** A stranger can open one link on a phone or a laptop, be impressed in ten seconds, and understand
+something after two minutes.
+
+---
+
+## Track W. Worlds (L)
+
+**Goal.** Places made from rules: a seeded island, noise terrain, a voxel world, a generated dungeon. See D17 for why
+this is in scope.
+
+This is a track, not a phase: it runs beside the numbered phases, and each step lists what it waits for. Steps are in
+build order.
+
+- [ ] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`.
+- [ ] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them.
+- [ ] **E54 Rooms.** Waits for nothing but E50's hash.
+- [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
+- [ ] **Spike SW1, voxel mesh on a phone.** Mesh one 32-cubed chunk on the main thread on each phone and record the
+      time. It decides whether E52 can ship before the worker pool exists.
+- [ ] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool.
+- [ ] **E53 Bigger Quads.** After E52.
+- [ ] **E15 Infinite.** After E53 and all of Phase 3.
+- [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.
+
+**Done when.** You can walk a voxel world with no edge on a phone, and a stranger can explain from E54 and E55 why a
+dungeon is a graph.
 
 ---
 
@@ -204,7 +273,6 @@ Wiring (`kit`, `tools/capture`)
 
 Small and independent. Good for a short session, any time after Phase 3.
 
-- **E15 Infinite.** Chunks that are generated instead of downloaded, through the same scheduler.
 - **E16 Second Visit.** Cache storage and a service worker; the second load is instant and works offline.
 
 ## Parking lot

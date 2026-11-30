@@ -11,17 +11,15 @@
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "moduleDetection": "force",
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "isolatedModules": true,
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": [
-    "packages/*/src",
-    "exhibits/*/src",
-    "apps/*/src",
-    "apps/*/vite.config.ts",
-    "tools/*/src"
-  ]
+  "include": ["packages/*/src", "exhibits/*/src", "apps/*/src", "apps/*/vite.config.ts", "tools/*/src"]
 }

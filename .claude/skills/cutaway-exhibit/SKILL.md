@@ -1,13 +1,20 @@
 ---
 name: cutaway-exhibit
-description: "How to build a new Cutaway exhibit (demo) end to end: where each file goes, how the exhibit shows its technique on screen (Lens, observer view, debug draw, HUD counters, break-it switch), the phone performance budget, capture shots, and the checks to run before reporting done. Use when adding an exhibit, or adding a view, control, counter or shot to an existing one."
+description:
+    'How to build a new Cutaway exhibit (demo) end to end: where each file goes, how the exhibit shows its technique on
+    screen (Lens, observer view, debug draw, HUD counters, break-it switch), the phone performance budget, capture
+    shots, and the checks to run before reporting done. Use when adding an exhibit, or adding a view, control, counter
+    or shot to an existing one.'
 ---
 
 # Building a Cutaway exhibit
 
-An exhibit teaches one rendering technique by making it visible inside the scene. If the technique cannot be seen, switched off and measured on screen, it is a tech demo and is not finished.
+An exhibit teaches one rendering technique by making it visible inside the scene. If the technique cannot be seen,
+switched off and measured on screen, it is a tech demo and is not finished.
 
-Read first, in this order: the exhibit's entry in `docs/EXHIBITS.md`, `docs/ARCHITECTURE.md` ("What an exhibit is", "The X-ray kit", "Performance budgets"), then an existing exhibit. `exhibits/00-hello-xray` is the smallest complete one; `exhibits/02-frozen-frustum` is the fullest.
+Read first, in this order: the exhibit's entry in `docs/EXHIBITS.md`, `docs/ARCHITECTURE.md` ("What an exhibit is", "The
+X-ray kit", "Performance budgets"), then an existing exhibit. `exhibits/00-hello-xray` is the smallest complete one;
+`exhibits/02-frozen-frustum` is the fullest.
 
 ## Where files go
 
@@ -29,11 +36,13 @@ Wiring outside the folder, all of it required:
 
 1. `apps/lab/src/registry.ts`: one lazy import line.
 2. `apps/lab/package.json`: the exhibit as a dependency (`"*"`), then `npm install` to link the workspace.
-3. `packages/kit/src/catalogue.ts`: the entry already exists for every exhibit in EXHIBITS.md; a test keeps the two in step. Use `catalogueEntry("NN-short-name")`.
+3. `packages/kit/src/catalogue.ts`: the entry already exists for every exhibit in EXHIBITS.md; a test keeps the two in
+   step. Use `catalogueEntry("NN-short-name")`.
 4. `tools/capture/src/shots.ts`: one check per shot, with counter ranges.
 5. `docs/ROADMAP.md`: tick the item when the exhibit is done.
 
-Reusable logic goes down a layer only when a second exhibit needs it (YAGNI): maths to `core`, GPU code to `gfx`. Until then it stays in the exhibit.
+Reusable logic goes down a layer only when a second exhibit needs it (YAGNI): maths to `core`, GPU code to `gfx`. Until
+then it stays in the exhibit.
 
 ## Order of work
 
@@ -46,7 +55,8 @@ Reusable logic goes down a layer only when a second exhibit needs it (YAGNI): ma
 
 ## Showing the technique on screen
 
-Everything comes from `ctx` (`packages/kit/src/types.ts`). Do not add a GUI or stats library; these are built for a thumb.
+Everything comes from `ctx` (`packages/kit/src/types.ts`). Do not add a GUI or stats library; these are built for a
+thumb.
 
 | Beat                  | What to use                                                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -63,42 +73,52 @@ Everything comes from `ctx` (`packages/kit/src/types.ts`). Do not add a GUI or s
 
 Rules that make it a lesson:
 
-- **Use the shared colour language** in `docs/EXHIBITS.md` through `PALETTE` from `@cutaway/core`: green is drawn, red wire is rejected by the frustum, and so on. Never invent a colour for a meaning that has one, and never let colour be the only signal: pair it with solid, wire or hatched.
-- **Show the failure modes**: pop-in, false positives, latency. E02 hatches sphere-test false positives yellow and counts them.
-- **three's own version of the technique is off.** `frustumCulled = false` on every object; no `LOD`, no `BatchedMesh` culling, no `InstancedMesh` where batching is the lesson.
-- **Three modes.** `ctx.mode` is `exhibit`, `hero` (gallery front page: no chrome, must play itself) or `shot` (capture: no surprises, snap instead of glide). Handle all three.
-- **Everything is in the URL.** Panel controls are bound by `id`; camera poses through `ctx.bindPose`. Reopening the link must reproduce the view.
-- **Deterministic.** Randomness from `ctx.rng`, time from `ctx.clock` and `stage.timeS`. No `Math.random()`, `Date.now()` or `performance.now()` in simulation.
+- **Use the shared colour language** in `docs/EXHIBITS.md` through `PALETTE` from `@cutaway/core`: green is drawn, red
+  wire is rejected by the frustum, and so on. Never invent a colour for a meaning that has one, and never let colour be
+  the only signal: pair it with solid, wire or hatched.
+- **Show the failure modes**: pop-in, false positives, latency. E02 hatches sphere-test false positives yellow and
+  counts them.
+- **three's own version of the technique is off.** `frustumCulled = false` on every object; no `LOD`, no `BatchedMesh`
+  culling, no `InstancedMesh` where batching is the lesson.
+- **Three modes.** `ctx.mode` is `exhibit`, `hero` (gallery front page: no chrome, must play itself) or `shot` (capture:
+  no surprises, snap instead of glide). Handle all three.
+- **Everything is in the URL.** Panel controls are bound by `id`; camera poses through `ctx.bindPose`. Reopening the
+  link must reproduce the view.
+- **Deterministic.** Randomness from `ctx.rng`, time from `ctx.clock` and `stage.timeS`. No `Math.random()`,
+  `Date.now()` or `performance.now()` in simulation.
 
 ## Scene rules
 
 ```ts
-import { Mesh, type BufferGeometry } from "three";
-import type { MeshBasicNodeMaterial } from "three/webgpu";
+import { Mesh } from 'three'
+import type { BufferGeometry, Scene } from 'three'
+import type { MeshBasicNodeMaterial } from 'three/webgpu'
 
-export function addGround(
-  scene: { add(object: Mesh): unknown },
-  geometry: BufferGeometry,
-  material: MeshBasicNodeMaterial,
-): Mesh {
-  const ground = new Mesh(geometry, material);
-  ground.name = "e99-ground"; // every object gets a name: scene dumps and inspectors read it
-  ground.frustumCulled = false; // culling is ours
-  ground.matrixAutoUpdate = false; // static
-  ground.updateMatrix();
-  scene.add(ground);
-  return ground;
+export function addGround(scene: Scene, geometry: BufferGeometry, material: MeshBasicNodeMaterial): Mesh {
+    const ground = new Mesh(geometry, material)
+    // every object gets a name: scene dumps and inspectors read it
+    ground.name = 'e99-ground'
+    // culling is ours
+    ground.frustumCulled = false
+    // static
+    ground.matrixAutoUpdate = false
+    ground.updateMatrix()
+    scene.add(ground)
+    return ground
 }
 ```
 
 - Many objects go through `InstanceSet` from `@cutaway/gfx` (the slot list, D12), not one mesh each.
-- Materials are node materials built on `stage` (`lit`, `fogged`, `lensMask` in `packages/gfx/src/stage.tsl.ts`), so every exhibit shares one light rig, fog and Lens.
-- `dispose()` removes and disposes everything `mount()` created. kit compares `renderer.info.memory` before and after and warns with the exhibit's name.
+- Materials are node materials built on `stage` (`lit`, `fogged`, `lensMask` in `packages/gfx/src/stage.tsl.ts`), so
+  every exhibit shares one light rig, fog and Lens.
+- `dispose()` removes and disposes everything `mount()` created. kit compares `renderer.info.memory` before and after
+  and warns with the exhibit's name.
 - A portrait phone sees a narrow slice. Scale camera distance and field of view by `gfx.aspect`, as E00 does.
 
 ## Phone budget
 
-Phones are the floor; desktop gets the extra screen. Starting values from `docs/ARCHITECTURE.md`, to be replaced by the human's measurements:
+Phones are the floor; desktop gets the extra screen. Starting values from `docs/ARCHITECTURE.md`, to be replaced by the
+human's measurements:
 
 | Budget                         | Value                                   |
 | ------------------------------ | --------------------------------------- |
@@ -110,19 +130,24 @@ Phones are the floor; desktop gets the extra screen. Starting values from `docs/
 | GPU memory                     | 256 MB `full`, 128 MB `basic`           |
 | Allocations in per-frame loops | zero                                    |
 
-Interaction: one thumb, portrait and landscape, nothing that needs hover, touch targets at least 44 CSS pixels, readable in daylight. Mouse and keyboard must work too, and nothing important is desktop-only.
+Interaction: one thumb, portrait and landscape, nothing that needs hover, touch targets at least 44 CSS pixels, readable
+in daylight. Mouse and keyboard must work too, and nothing important is desktop-only.
 
-You cannot measure a phone. Report counts and CPU-side loop times from the capture run, labelled as software-rendered, and list what the human must measure.
+You cannot measure a phone. Report counts and CPU-side loop times from the capture run, labelled as software-rendered,
+and list what the human must measure.
 
 ## Capture shots
 
-A shot is a named, reproducible state: a query string and a frame count, declared in the exhibit and checked in `tools/capture/src/shots.ts`.
+A shot is a named, reproducible state: a query string and a frame count, declared in the exhibit and checked in
+`tools/capture/src/shots.ts`.
 
 ```ts
 // exhibits/NN-short-name/src/index.ts
 shots: {
-  hook: { query: "lens=off", frames: 12 }, // first shot: also captured at the phone viewport
-  broken: { query: "cull=0&lens=off", frames: 12 }, // the break-it state
+  // first shot: also captured at the phone viewport
+  hook: { query: "lens=off", frames: 12 },
+  // the break-it state
+  broken: { query: "cull=0&lens=off", frames: 12 },
 },
 ```
 
@@ -133,13 +158,17 @@ shots: {
   shot: "hook",
   thumb: true,
   expect: { headline: [1500, 9000], drawCalls: [10, 22] },
-  phone: { headline: [400, 4000], drawCalls: [10, 22] }, // portrait sees less
+  // portrait sees less
+  phone: { headline: [400, 4000], drawCalls: [10, 22] },
 },
 { exhibit: "NN-short-name", shot: "broken", expect: { headline: [50_000, 50_000] } },
 ```
 
-- At minimum: the hook, the reveal, and the break-it state, with ranges that would fail if the technique stopped working.
-- Ranges, not exact values, where the count depends on the screen's shape. The first shot of each exhibit also runs in portrait at 390×844 with touch on. It always gets the blank-canvas and console checks; counters are checked only against the `phone` ranges you write, because counts change with the screen's shape.
+- At minimum: the hook, the reveal, and the break-it state, with ranges that would fail if the technique stopped
+  working.
+- Ranges, not exact values, where the count depends on the screen's shape. The first shot of each exhibit also runs in
+  portrait at 390×844 with touch on. It always gets the blank-canvas and console checks; counters are checked only
+  against the `phone` ranges you write, because counts change with the screen's shape.
 - Keep frame counts near a dozen: the software renderer needs most of a second per frame for a big scene.
 
 ## Before you say it is done
@@ -155,12 +184,17 @@ npm run capture                   # everything, before the PR
 
 Then:
 
-1. **Look at the screenshots.** Open `.lab/captures/NN-short-name-*.png` with the Read tool, desktop and phone. Is the technique visible? Does the HUD fit in portrait? Is anything clipped, black, or drawn over the controls?
-2. Capture printed `ok` for every shot: canvas not blank, no console warnings or errors, counters in range, `dispose leaves nothing behind`.
+1. **Look at the screenshots.** Open `.lab/captures/NN-short-name-*.png` with the Read tool, desktop and phone. Is the
+   technique visible? Does the HUD fit in portrait? Is anything clipped, black, or drawn over the controls?
+2. Capture printed `ok` for every shot: canvas not blank, no console warnings or errors, counters in range,
+   `dispose leaves nothing behind`.
 3. The break-it shot's counter really differs from the hook's, by the amount the brief predicted.
 4. Every scene object has a `.name`; every `Mesh` and `LineSegments` has `frustumCulled = false`.
 5. `technique.ts` reads top to bottom, with comments that say why.
-6. Docs: roadmap ticked, a decision added if you chose between real alternatives, agent-side numbers in the Measurements table of `NOTES.md`.
-7. Walk the checklist in `docs/EXHIBITS.md` and list, in your report and the PR, each item only a phone can confirm: 60 fps after a two-minute warm-up, a five-minute soak, one-thumb feel in both orientations, anything WebGPU (captures run on WebGL 2).
+6. Docs: roadmap ticked, a decision added if you chose between real alternatives, agent-side numbers in the Measurements
+   table of `NOTES.md`.
+7. Walk the checklist in `docs/EXHIBITS.md` and list, in your report and the PR, each item only a phone can confirm: 60
+   fps after a two-minute warm-up, a five-minute soak, one-thumb feel in both orientations, anything WebGPU (captures
+   run on WebGL 2).
 
 Say plainly what you verified and how, and what you could not.

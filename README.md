@@ -2,18 +2,24 @@
 
 > Working title. The npm scope `@cutaway/*` is the only place the name is baked in; rename freely.
 
-WebGPU demos that teach real-time rendering by showing their own insides. Built for desktop and phone browsers alike.
+WebGPU demos that teach real-time rendering, and how games build their worlds, by showing their own insides. Built for
+desktop and phone browsers alike.
 
-Cutaway is a gallery of small 3D **exhibits**. Each one makes a single technique visible and playable inside the scene itself. Freeze the culling camera and fly out to see that only a wedge of the world is being drawn. Throttle the network and watch a world arrive chunk by chunk. Switch a technique off and watch the frame-time graph pay for it.
+Cutaway is a gallery of small 3D **exhibits**. Each one makes a single technique visible and playable inside the scene
+itself. Freeze the culling camera and fly out to see that only a wedge of the world is being drawn. Throttle the network
+and watch a world arrive chunk by chunk. Switch a technique off and watch the frame-time graph pay for it.
 
-It is also a learning project. Coding agents write most of the code; the human predicts, measures on real phones, and explains.
+It is also a learning project. Coding agents write most of the code; the human predicts, measures on real phones, and
+explains.
 
 ## Principles
 
-1. **Phones are first-class.** Every exhibit holds 60 fps on the reference phones and works with one thumb. On desktop it takes advantage of the mouse, the keyboard and the bigger screen.
+1. **Phones are first-class.** Every exhibit holds 60 fps on the reference phones and works with one thumb. On desktop
+   it takes advantage of the mouse, the keyboard and the bigger screen.
 2. **Show the machinery.** No system ships without a way to see it working. If it cannot be seen, it does not teach.
 3. **One runtime dependency.** three.js. Everything else is written here, because writing it is the point.
-4. **Deterministic and linkable.** Seeded, fixed-step, and every state is a URL. That makes demos shareable and makes agent work checkable.
+4. **Deterministic and linkable.** Seeded, fixed-step, and every state is a URL. That makes demos shareable and makes
+   agent work checkable.
 5. **Predict, build, measure, explain.** The learning loop every exhibit goes through.
 
 ## Status
@@ -24,7 +30,9 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 
 - The gallery is the front page: a live hero (E02 playing its own reveal) and a card for every exhibit in the catalogue.
 - **E00 Hello, X-ray** and **E02 The Frozen Frustum** are live.
-- Everything has been verified in headless Chromium on a software renderer, and the deployed site has loaded on one phone. **No device checklist has been worked through on a phone or a real GPU yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in [docs/ROADMAP.md](./docs/ROADMAP.md).
+- Everything has been verified in headless Chromium on a software renderer, and the deployed site has loaded on one
+  phone. **No device checklist has been worked through on a phone or a real GPU yet.** The device checklist is in each
+  exhibit's `NOTES.md` and the open items in [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 Reference phones: _to be chosen in Phase 0._
 
@@ -41,7 +49,8 @@ npm run capture    # screenshots and counter checks in headless Chromium
 
 `npm run capture` needs a Chromium for Playwright: `npx playwright install chromium`.
 
-Needs Node 22.18 or newer; Node 26 LTS is the target. To open the dev server on a phone you need an HTTPS tunnel, because WebGPU only exists on secure origins. See "The phone loop" in the tooling doc.
+Needs Node 22.18 or newer; Node 26 LTS is the target. To open the dev server on a phone you need an HTTPS tunnel,
+because WebGPU only exists on secure origins. See "The phone loop" in the tooling doc.
 
 ## Documents
 
@@ -56,4 +65,5 @@ Needs Node 22.18 or newer; Node 26 LTS is the target. To open the dev server on 
 
 ## Licence
 
-Code: [MIT](./LICENSE). Assets keep their own licences; only CC0 assets are committed (see decision D8). The art kit is a subset of KayKit City Builder Bits by Kay Lousberg (CC0), in `assets/kaykit-city-builder-bits/`.
+Code: [MIT](./LICENSE). Assets keep their own licences; only CC0 assets are committed (see decision D8). The art kit is
+a subset of KayKit City Builder Bits by Kay Lousberg (CC0), in `assets/kaykit-city-builder-bits/`.
