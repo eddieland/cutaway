@@ -1,0 +1,17 @@
+{
+  "name": "@cutaway/exhibit-52-blocks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cutaway/core": "*",
+    "@cutaway/gfx": "*",
+    "@cutaway/kit": "*",
+    "@cutaway/stream": "*",
+    "three": "0.187.0"
+  }
+}

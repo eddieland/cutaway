@@ -192,4 +192,26 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: '55-doorways', shot: 'lens', expect: { headline: [5, 5] } },
     { exhibit: '55-doorways', shot: 'walk', expect: { headline: [1, 6], dungeonTriangles: [50, 1500] } },
+    {
+        exhibit: '52-blocks',
+        shot: 'hook',
+        thumb: true,
+        // 128 chunks back from the workers: the surface is under 1% of the faces that cubes would need.
+        expect: {
+            chunks: [128, 128],
+            headline: [85_000, 100_000],
+            headlineOf: [12_000_000, 13_000_000],
+            blocks: [2_000_000, 2_200_000],
+            drawCalls: [100, 125],
+            triangles: [170_000, 200_000],
+        },
+        phone: { chunks: [128, 128], headline: [85_000, 100_000] },
+    },
+    { exhibit: '52-blocks', shot: 'cut', expect: { chunks: [128, 128], headline: [85_000, 100_000] } },
+    {
+        exhibit: '52-blocks',
+        shot: 'broken',
+        // Break it: eight chunks of 128 built as whole cubes, and the face count goes up tenfold.
+        expect: { chunks: [128, 128], headline: [800_000, 1_100_000], triangles: [1_600_000, 2_200_000] },
+    },
 ]

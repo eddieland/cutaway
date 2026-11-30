@@ -30,3 +30,22 @@ export function valueNoise2(seed: number, x: number, z: number): number {
 function ease(t: number): number {
     return t * t * (3 - 2 * t)
 }
+
+/**
+ * Several octaves of value noise added together: each twice as fine as the last and `gain`
+ * times as strong. E51 builds this a layer at a time so the layers can be shown; this is the
+ * same sum at one point, for worlds that ask about a position instead of filling a grid.
+ * With a gain of 0.5 the result stays inside -2..2.
+ */
+export function fractalNoise2(seed: number, x: number, z: number, octaves: number, gain: number): number {
+    let sum = 0
+    let strength = 1
+    let frequency = 1
+    for (let octave = 0; octave < octaves; octave++) {
+        // Each octave has its own seed, so the layers are not copies of one another at different sizes.
+        sum += (valueNoise2(seed + octave * 7919, x * frequency, z * frequency) * 2 - 1) * strength
+        strength *= gain
+        frequency *= 2
+    }
+    return sum
+}

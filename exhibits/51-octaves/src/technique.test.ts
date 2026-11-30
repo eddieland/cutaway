@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import { fractalNoise2 } from '@cutaway/core'
+
 import {
     BASE_AMPLITUDE_M,
+    BASE_WAVELENGTH_M,
     BUILDING,
     BUSH,
     MAX_OCTAVES,
@@ -133,4 +136,19 @@ test('the town follows the field: buildings on dry flat ground, bushes on slopes
     assert.ok(natural[BUILDING]! > 100 && natural[BUSH]! > 100, `natural terrain: ${natural.join(', ')}`)
     assert.ok(blobs[BUILDING]! > natural[BUILDING]!, 'one octave is all building land')
     assert.ok(noise[BUILDING]! < natural[BUILDING]! * 0.1, `static has nowhere to build: ${noise.join(', ')}`)
+})
+
+test("the layers add up to core's fractalNoise2, which is how E52 asks for the same terrain a point at a time", () => {
+    const whole = terrain(11, 6)
+    for (let j = 0; j < SIDE; j += 7) {
+        for (let i = 0; i < SIDE; i += 5) {
+            const x = (i * SPACING_M) / BASE_WAVELENGTH_M
+            const z = (j * SPACING_M) / BASE_WAVELENGTH_M
+            const point = BASE_AMPLITUDE_M * fractalNoise2(11, x, z, 6, 0.5)
+            assert.ok(
+                Math.abs(whole[j * SIDE + i]! - point) < 1e-4,
+                `(${i}, ${j}): ${whole[j * SIDE + i]} and ${point}`,
+            )
+        }
+    }
 })

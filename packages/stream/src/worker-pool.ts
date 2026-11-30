@@ -7,52 +7,58 @@ import { isFromWorker } from './protocol.ts'
 import type { InitMessage, ToWorker } from './protocol.ts'
 import type { ChunkDecoder } from './streamer.ts'
 
-/** The little of a `Worker` the pool uses, so tests can stand in a fake. */
-export interface WorkerLike {
-    post: (message: ToWorker, transfer: ArrayBuffer[]) => void
+/** The little of a `Worker` a pool uses, so tests can stand in a fake. */
+export interface PoolWorker<Message> {
+    post: (message: Message, transfer: ArrayBuffer[]) => void
     /** Register the one handler for messages coming back. */
     listen: (handler: (data: unknown) => void) => void
     terminate: () => void
 }
 
-export type DecodeSettings = Omit<InitMessage, 'type'>
+/** How a pool talks to its workers: what a job looks like on the way out, and a reply on the way back. */
+export interface PoolProtocol<Request, Message, Result> {
+    /** The message that starts job `id`, and the buffers to hand over with it. */
+    request: (id: number, request: Request) => { message: Message; transfer: ArrayBuffer[] }
+    /** Read a reply: the job it answers and its result or its error. Null for anything that is not a reply. */
+    reply: (data: unknown) => { id: number; result: Result } | { id: number; error: string } | null
+    /** Called as a job ends, before its promise settles. For counters. */
+    settled?: (outcome: 'done' | 'failed' | 'discarded', result: Result | undefined) => void
+}
 
-interface Job {
+interface Job<Request, Result> {
     readonly id: number
     readonly signal: AbortSignal
-    readonly resolve: (chunk: DecodedChunk) => void
+    readonly resolve: (result: Result) => void
     readonly reject: (reason: unknown) => void
     /** Present until the job is handed to a worker. */
-    bytes: ArrayBuffer | undefined
+    request: Request | undefined
 }
 
 /**
- * A fixed set of decode workers. Each works on one chunk at a time; the rest wait in a
- * queue. A job aborted while waiting is never sent, and one aborted while running has its
- * result thrown away.
+ * A fixed set of workers. Each works on one job at a time; the rest wait in a queue. A job
+ * aborted while waiting is never sent, and one aborted while running has its result thrown
+ * away. What a job is, the pool does not know: the protocol turns requests into messages
+ * and replies into results.
  */
-export class DecodePool implements ChunkDecoder<DecodedChunk> {
+export class WorkerPool<Request, Message, Result> {
     readonly size: number
-    readonly stats = { decoded: 0, failed: 0, discarded: 0, decodeMsSum: 0, lastDecodeMs: 0 }
 
-    readonly #workers: WorkerLike[] = []
+    readonly #workers: readonly PoolWorker<Message>[]
+    readonly #protocol: PoolProtocol<Request, Message, Result>
     /** The job each worker is busy with, by worker index. */
-    readonly #running: (Job | undefined)[] = []
-    readonly #waiting: Job[] = []
+    readonly #running: (Job<Request, Result> | undefined)[] = []
+    readonly #waiting: Job<Request, Result>[] = []
     #nextId = 1
     #disposed = false
 
-    constructor(spawn: () => WorkerLike, size: number, settings: DecodeSettings) {
-        this.size = size
-        for (let w = 0; w < size; w++) {
-            const worker = spawn()
+    constructor(workers: readonly PoolWorker<Message>[], protocol: PoolProtocol<Request, Message, Result>) {
+        this.size = workers.length
+        this.#workers = workers
+        this.#protocol = protocol
+        workers.forEach((worker, w) => {
             worker.listen((data) => this.#onMessage(w, data))
-            // Each worker owns a copy of the kit; the original stays usable on this thread.
-            const kit = structuredClone(settings.kit)
-            worker.post({ ...settings, type: 'init', kit }, [kit])
-            this.#workers.push(worker)
             this.#running.push(undefined)
-        }
+        })
     }
 
     get busy(): number {
@@ -69,13 +75,13 @@ export class DecodePool implements ChunkDecoder<DecodedChunk> {
         return this.#waiting.length
     }
 
-    decode(bytes: ArrayBuffer, _cx: number, _cz: number, signal: AbortSignal): Promise<DecodedChunk> {
+    run(request: Request, signal: AbortSignal): Promise<Result> {
         return new Promise((resolve, reject) => {
             if (this.#disposed || signal.aborted) {
-                reject(new Error(signal.aborted ? 'the decode was aborted' : 'the decode pool is disposed'))
+                reject(new Error(signal.aborted ? 'the job was aborted' : 'the worker pool is disposed'))
                 return
             }
-            this.#waiting.push({ id: this.#nextId++, signal, resolve, reject, bytes })
+            this.#waiting.push({ id: this.#nextId++, signal, resolve, reject, request })
             this.#dispatch()
         })
     }
@@ -86,7 +92,7 @@ export class DecodePool implements ChunkDecoder<DecodedChunk> {
             worker.terminate()
         }
         for (const job of [...this.#running, ...this.#waiting]) {
-            job?.reject(new Error('the decode pool is disposed'))
+            job?.reject(new Error('the worker pool is disposed'))
         }
         this.#running.fill(undefined)
         this.#waiting.length = 0
@@ -98,41 +104,111 @@ export class DecodePool implements ChunkDecoder<DecodedChunk> {
                 continue
             }
             let job = this.#waiting.shift()
-            // Skip anything cancelled while it waited: no point decoding it.
+            // Skip anything cancelled while it waited: no point starting it.
             while (job?.signal.aborted === true) {
-                this.stats.discarded += 1
+                this.#protocol.settled?.('discarded', undefined)
                 job.reject(job.signal.reason)
                 job = this.#waiting.shift()
             }
-            if (job?.bytes === undefined) {
+            if (job?.request === undefined) {
                 return
             }
-            const bytes = job.bytes
-            job.bytes = undefined
+            const { message, transfer } = this.#protocol.request(job.id, job.request)
+            job.request = undefined
             this.#running[w] = job
-            this.#workers[w]?.post({ type: 'decode', id: job.id, bytes }, [bytes])
+            this.#workers[w]?.post(message, transfer)
         }
     }
 
     #onMessage(w: number, data: unknown): void {
         const job = this.#running[w]
-        if (!isFromWorker(data) || job === undefined || job.id !== data.id) {
+        const reply = this.#protocol.reply(data)
+        if (reply === null || job === undefined || job.id !== reply.id) {
             return
         }
         this.#running[w] = undefined
-        if (data.type === 'failed') {
-            this.stats.failed += 1
-            job.reject(new Error(data.message))
+        if ('error' in reply) {
+            this.#protocol.settled?.('failed', undefined)
+            job.reject(new Error(reply.error))
         } else if (job.signal.aborted) {
-            this.stats.discarded += 1
+            this.#protocol.settled?.('discarded', undefined)
             job.reject(job.signal.reason)
         } else {
-            this.stats.decoded += 1
-            this.stats.decodeMsSum += data.decodeMs
-            this.stats.lastDecodeMs = data.decodeMs
-            job.resolve(data.chunk)
+            this.#protocol.settled?.('done', reply.result)
+            job.resolve(reply.result)
         }
         this.#dispatch()
+    }
+}
+
+/** A decode worker, as the pool sees it. */
+export type WorkerLike = PoolWorker<ToWorker>
+
+export type DecodeSettings = Omit<InitMessage, 'type'>
+
+/**
+ * The streamed world's decode workers: a `WorkerPool` whose jobs are chunk files and whose
+ * results are upload-ready chunks. Each worker is handed its own copy of the kit first.
+ */
+export class DecodePool implements ChunkDecoder<DecodedChunk> {
+    readonly size: number
+    readonly stats = { decoded: 0, failed: 0, discarded: 0, decodeMsSum: 0, lastDecodeMs: 0 }
+
+    readonly #pool: WorkerPool<ArrayBuffer, ToWorker, DecodedChunk>
+
+    constructor(spawn: () => WorkerLike, size: number, settings: DecodeSettings) {
+        this.size = size
+        const workers: WorkerLike[] = []
+        for (let w = 0; w < size; w++) {
+            const worker = spawn()
+            // Each worker owns a copy of the kit; the original stays usable on this thread.
+            const kit = structuredClone(settings.kit)
+            worker.post({ ...settings, type: 'init', kit }, [kit])
+            workers.push(worker)
+        }
+        const { stats } = this
+        /** The time the reply being handled says its decode took. `settled` runs straight after `reply`. */
+        let replyMs = 0
+        this.#pool = new WorkerPool<ArrayBuffer, ToWorker, DecodedChunk>(workers, {
+            request: (id, bytes) => ({ message: { type: 'decode', id, bytes }, transfer: [bytes] }),
+            reply(data) {
+                if (!isFromWorker(data)) {
+                    return null
+                }
+                if (data.type === 'failed') {
+                    return { id: data.id, error: data.message }
+                }
+                replyMs = data.decodeMs
+                return { id: data.id, result: data.chunk }
+            },
+            settled(outcome) {
+                if (outcome === 'failed') {
+                    stats.failed += 1
+                } else if (outcome === 'discarded') {
+                    stats.discarded += 1
+                } else {
+                    stats.decoded += 1
+                    stats.decodeMsSum += replyMs
+                    stats.lastDecodeMs = replyMs
+                }
+            },
+        })
+    }
+
+    get busy(): number {
+        return this.#pool.busy
+    }
+
+    get waiting(): number {
+        return this.#pool.waiting
+    }
+
+    decode(bytes: ArrayBuffer, _cx: number, _cz: number, signal: AbortSignal): Promise<DecodedChunk> {
+        return this.#pool.run(bytes, signal)
+    }
+
+    dispose(): void {
+        this.#pool.dispose()
     }
 }
 

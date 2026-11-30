@@ -25,6 +25,8 @@ export const PALETTE = {
     chunkUploading: { hex: 0xffd54a, style: 'solid' },
     chunkEvicted: { hex: 0xff4dd2, style: 'solid' },
     chunkFailed: { hex: 0xff4d5e, style: 'hatched' },
+    /** A voxel face that is never built, because the block beside it is solid. */
+    faceHidden: { hex: 0x4d9bff, style: 'wire' },
     /** A room or region the flood fill reached, and one it could not. */
     regionReachable: { hex: 0x3ddc84, style: 'solid' },
     regionSealed: { hex: 0xff4d5e, style: 'hatched' },

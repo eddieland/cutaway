@@ -1,7 +1,7 @@
 export { FixedClock } from './clock.ts'
 export { createRng, hashString, type Rng } from './rng.ts'
 export { hashCell, hashToFloat, nextHash, scramble } from './hash.ts'
-export { valueNoise2 } from './noise.ts'
+export { fractalNoise2, valueNoise2 } from './noise.ts'
 export {
     CORRIDOR_FLOOR,
     MIN_LEAF,

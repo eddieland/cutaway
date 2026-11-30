@@ -31,6 +31,14 @@ export {
     type InitMessage,
     type ToWorker,
 } from './protocol.ts'
-export { DecodePool, MainThreadDecoder, type DecodeSettings, type WorkerLike } from './worker-pool.ts'
+export {
+    DecodePool,
+    MainThreadDecoder,
+    WorkerPool,
+    type DecodeSettings,
+    type PoolProtocol,
+    type PoolWorker,
+    type WorkerLike,
+} from './worker-pool.ts'
 export { spawnDecodeWorker } from './spawn.ts'
 export { chunkInView } from './view.ts'

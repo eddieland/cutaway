@@ -268,8 +268,9 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
   use the same simulated transport.
 - **Payload.** A chunk file is a recipe: which kit models stand where, 8 bytes each (D20). The manifest lists every
   chunk's size on the wire and once decoded, so the streamer plans memory before anything arrives.
-- **Decode.** Off the main thread, in a small pool of workers with a typed message protocol. A worker expands the recipe
-  against the kit's mesh table and bakes ambient occlusion (D23). Results return as transferable buffers.
+- **Decode.** Off the main thread, in a small pool of workers with a typed message protocol. The pool itself
+  (`WorkerPool`) does not know what a job is; E52 uses the same one to mesh voxel chunks (D27). A worker expands the
+  recipe against the kit's mesh table and bakes ambient occlusion (D23). Results return as transferable buffers.
   `SharedArrayBuffer` is not used (see D11).
 - **Upload.** A decoded chunk is one or more parts. Each is uploaded by a forced, timed draw (D24), nearest chunk first,
   until the frame's millisecond budget is spent. At least one part always goes through.
