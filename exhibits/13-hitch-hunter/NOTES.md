@@ -54,9 +54,11 @@ _For the human. Not written before this build._
 | Reference phone 1                               |                 |        |        |                                                                                                |
 | Reference phone 2                               |                 |        |        |                                                                                                |
 
-Capture shots (960 x 540, standing still while the first 32 chunks load, on a pretend upload clock of 400 kB per
+Capture shots (960 x 540, standing still while the first 32 chunks load, on a pretend upload clock of 200 kB per
 millisecond and a pretend 20 ms per cold pipeline, so the counts repeat): all protections on, 0 flags; worker decode
-off, 6 flags (worst frame 58 to 66 ms of decode); sliced upload off, 4 flags; warm-up off, 3 flags.
+off, 6 flags (worst frame 59 to 69 ms of decode); sliced upload off, 12 flags, and never fewer than 8, because eight of
+those chunks are over the allowance by themselves; warm-up off, 3 flags. The first version of the upload shot counted on
+several chunks finishing in the same frame, and failed on a CI runner where they did not.
 
 A real session in the same browser (ten seconds of autopilot, then each switch): 5 flags with everything on, 16 after
 eight seconds of main-thread decode, 26 after cold pipelines. **The 5 with everything on are this machine, not the

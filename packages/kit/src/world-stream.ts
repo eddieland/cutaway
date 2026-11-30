@@ -58,8 +58,11 @@ export interface WorldStream {
 const VIEW_HALF_ANGLE_RAD = 0.95
 const VIEW_COS = Math.cos(VIEW_HALF_ANGLE_RAD)
 const VIEW_SIN = Math.sin(VIEW_HALF_ANGLE_RAD)
-/** Bytes the pretend clock of a capture charges per millisecond of upload. */
-const SHOT_UPLOAD_BYTES_PER_MS = 400_000
+/**
+ * Bytes the pretend clock of a capture charges per millisecond of upload. Slow enough that one heavy chunk uploaded
+ * whole is over E13's allowance by itself, so that shot does not depend on how many chunks finish in the same frame.
+ */
+const SHOT_UPLOAD_BYTES_PER_MS = 200_000
 
 /**
  * Build the whole streaming pipeline for the shared world:

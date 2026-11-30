@@ -95,6 +95,12 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [0, 0], live: [20, 80] },
     },
     { exhibit: '13-hitch-hunter', shot: 'decode', thumb: true, expect: { headline: [1, 80] } },
-    { exhibit: '13-hitch-hunter', shot: 'upload', expect: { headline: [1, 80] } },
+    {
+        exhibit: '13-hitch-hunter',
+        shot: 'upload',
+        // Eight of the 32 chunks around the start are over 800 kB, which is more than the allowance by themselves
+        // on the capture's pretend clock. So at least eight flags however the decodes happen to be timed.
+        expect: { headline: [8, 32] },
+    },
     { exhibit: '13-hitch-hunter', shot: 'compile', expect: { headline: [1, 8] } },
 ]
