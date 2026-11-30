@@ -1,9 +1,11 @@
 import { ChunkMeshes, createWorldGround } from "@cutaway/gfx";
 import {
+  CHUNK_STATE,
   ChunkStreamer,
   DecodePool,
   MainThreadDecoder,
   SimulatedTransport,
+  chunkInView,
   createFetchTransport,
   createWorldCatalog,
   defaultPolicy,
@@ -32,6 +34,8 @@ export interface WorldStream {
   readonly policy: StreamPolicy;
   /** The simulated network in front of the real one. Advance it on the fixed clock. */
   readonly network: SimulatedTransport;
+  /** Cosine of the half-angle `cull` uses. Count holes with the same cone. */
+  readonly viewCos: number;
   /** The real network, for anything that should not be throttled. */
   readonly direct: Transport;
   readonly streamer: ChunkStreamer<DecodedChunk>;
@@ -46,9 +50,27 @@ export interface WorldStream {
   readonly ground: Mesh;
   /** Keep the ground under the camera. Call once per frame. */
   follow(x: number, z: number): void;
+  /**
+   * Decide which live chunks are drawn: those within `viewM` in a cone around the facing
+   * direction, or all of them when `everything` is set (the observer's view).
+   */
+  cull(
+    x: number,
+    z: number,
+    faceX: number,
+    faceZ: number,
+    viewM: number,
+    everything: boolean,
+  ): void;
+  /** Where to start: the chunk corner with the most going on around it, in metres. */
+  busiestCorner(): [number, number];
   dispose(): void;
 }
 
+/** Half the angle of the cone that counts as in view. Wider than the camera, for safety. */
+const VIEW_HALF_ANGLE_RAD = 0.95;
+const VIEW_COS = Math.cos(VIEW_HALF_ANGLE_RAD);
+const VIEW_SIN = Math.sin(VIEW_HALF_ANGLE_RAD);
 /** Bytes the pretend clock of a capture charges per millisecond of upload. */
 const SHOT_UPLOAD_BYTES_PER_MS = 400_000;
 
@@ -103,6 +125,7 @@ export async function createWorldStream(
     catalog,
     policy,
     network,
+    viewCos: VIEW_COS,
     direct,
     meshes,
     pool,
@@ -114,7 +137,9 @@ export async function createWorldStream(
       transport: network,
       decoder: {
         decode: (bytes, cx, cz, signal) =>
-          stream.decodeOnMainThread ? mainThread.decode(bytes) : pool.decode(bytes, cx, cz, signal),
+          stream.decodeOnMainThread
+            ? mainThread.decode(bytes, cx, cz)
+            : pool.decode(bytes, cx, cz, signal),
       } satisfies ChunkDecoder<DecodedChunk>,
       sink: meshes,
       policy,
@@ -132,6 +157,40 @@ export async function createWorldStream(
     follow(x, z) {
       // Whole metres: the ground's pattern comes from world position, so it does not slide.
       ground.position.set(Math.round(x), 0, Math.round(z));
+    },
+    cull(x, z, faceX, faceZ, viewM, everything) {
+      const { streamer } = stream;
+      const size = manifest.chunkSizeM;
+      const halfDiagonalM = size * Math.SQRT1_2;
+      for (let slot = 0; slot < streamer.highWater; slot++) {
+        if (streamer.state[slot] !== CHUNK_STATE.live) continue;
+        const dx = ((streamer.cx[slot] ?? 0) + 0.5) * size - x;
+        const dz = ((streamer.cz[slot] ?? 0) + 0.5) * size - z;
+        meshes.setVisible(
+          slot,
+          everything || chunkInView(dx, dz, faceX, faceZ, viewM, halfDiagonalM, VIEW_COS, VIEW_SIN),
+        );
+      }
+    },
+    busiestCorner() {
+      const n = manifest.sizeChunks;
+      const triangles = manifest.triangles;
+      let best: [number, number] = [0, 0];
+      let most = -1;
+      for (let cz = 1; cz < n; cz++) {
+        for (let cx = 1; cx < n; cx++) {
+          const sum =
+            (triangles[cz * n + cx] ?? 0) +
+            (triangles[cz * n + cx - 1] ?? 0) +
+            (triangles[(cz - 1) * n + cx] ?? 0) +
+            (triangles[(cz - 1) * n + cx - 1] ?? 0);
+          if (sum > most) {
+            most = sum;
+            best = [cx * manifest.chunkSizeM, cz * manifest.chunkSizeM];
+          }
+        }
+      }
+      return best;
     },
     dispose() {
       stream.streamer.dispose();

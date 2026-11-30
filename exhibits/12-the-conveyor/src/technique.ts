@@ -62,34 +62,6 @@ export function applySettings(policy: StreamPolicy, settings: ConveyorSettings):
   policy.memoryBudgetBytes = settings.memoryBudgetMb * 1024 * 1024;
 }
 
-/**
- * Should this chunk be drawn? The exhibit's own culling, kept deliberately crude so it does
- * not distract from the lesson: a chunk is drawn when its centre is within `viewM` and
- * inside a cone around the view direction, widened by the chunk's own half-diagonal.
- * (E02 does this properly, per object, with six planes.)
- *
- * `(dxM, dzM)` is the chunk centre relative to the camera; `(dirX, dirZ)` a unit vector.
- */
-export function chunkInView(
-  dxM: number,
-  dzM: number,
-  dirX: number,
-  dirZ: number,
-  viewM: number,
-  halfDiagonalM: number,
-  cosHalfAngle: number,
-  sinHalfAngle: number,
-): boolean {
-  const distance = Math.hypot(dxM, dzM);
-  if (distance > viewM + halfDiagonalM) return false;
-  if (distance <= halfDiagonalM * 2) return true;
-  // Signed distance from the chunk centre to the cone's surface: outside if the centre is
-  // further than its own half-diagonal beyond the edge of the cone.
-  const along = dxM * dirX + dzM * dirZ;
-  const across = Math.abs(dxM * dirZ - dzM * dirX);
-  return across * cosHalfAngle - along * sinHalfAngle <= halfDiagonalM;
-}
-
 /** Bandwidth slider positions are steps of a factor of sqrt(2), from 4 kB/s. */
 export function bandwidthBytesPerS(step: number): number {
   return Math.round(4 * 2 ** (step / 2)) * 1000;

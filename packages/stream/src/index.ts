@@ -61,3 +61,4 @@ export {
   type WorkerLike,
 } from "./worker-pool.ts";
 export { spawnDecodeWorker } from "./spawn.ts";
+export { chunkInView } from "./view.ts";

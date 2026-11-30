@@ -1,6 +1,7 @@
 import { PALETTE, cssHex } from "@cutaway/core";
-import { OrbitRig, WalkRig } from "@cutaway/gfx";
+import { OrbitRig } from "@cutaway/gfx";
 import {
+  Traveller,
   catalogueEntry,
   createWorldStream,
   defineExhibit,
@@ -9,7 +10,7 @@ import {
 } from "@cutaway/kit";
 import { CHUNK_STATE, leanFor } from "@cutaway/stream";
 import { createLesson } from "./lesson.ts";
-import { applySettings, bandwidthBytesPerS, chunkInView } from "./technique.ts";
+import { applySettings, bandwidthBytesPerS } from "./technique.ts";
 import { drawLifecycle, drawRings, drawSeams } from "./xray.ts";
 
 /** Network presets as slider positions: [bandwidth step, latency in ms]. */
@@ -31,29 +32,6 @@ const STATE_COLOR = [
   cssHex(PALETTE.drawn.hex),
   cssHex(PALETTE.chunkFailed.hex),
 ];
-const VIEW_HALF_ANGLE_RAD = 0.95;
-const VIEW_COS = Math.cos(VIEW_HALF_ANGLE_RAD);
-const VIEW_SIN = Math.sin(VIEW_HALF_ANGLE_RAD);
-
-/** The chunk corner with the most triangles in the four chunks around it. */
-function busiestCorner(triangles: readonly number[], n: number): [number, number] {
-  let best: [number, number] = [0, 0];
-  let most = -1;
-  for (let cz = 1; cz < n; cz++) {
-    for (let cx = 1; cx < n; cx++) {
-      const sum =
-        (triangles[cz * n + cx] ?? 0) +
-        (triangles[cz * n + cx - 1] ?? 0) +
-        (triangles[(cz - 1) * n + cx] ?? 0) +
-        (triangles[(cz - 1) * n + cx - 1] ?? 0);
-      if (sum > most) {
-        most = sum;
-        best = [cx, cz];
-      }
-    }
-  }
-  return best;
-}
 
 async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
   const { gfx, panel, hud } = ctx;
@@ -153,15 +131,10 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
   matchPreset();
 
   // ----- Cameras -----
-  const walk = new WalkRig();
-  walk.eyeHeightM = 3.2;
-  walk.pitchRad = -0.2;
-  walk.turnRadPerS = 1.2;
   // Start on a street corner in the busiest part of town, looking along the street.
-  const start = busiestCorner(catalog.manifest.triangles, catalog.manifest.sizeChunks);
-  walk.x = start[0] * size;
-  walk.z = start[1] * size;
-  walk.yawRad = -0.6;
+  const [startX, startZ] = world.busiestCorner();
+  const traveller = new Traveller(ctx, startX, startZ, -0.6);
+  const walk = traveller.walk;
   const observer = new OrbitRig();
   observer.panEnabled = false;
   observer.minDistanceM = 60;
@@ -170,24 +143,12 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
   observer.pitchRad = 1.05;
   observer.yawRad = 0.5;
   observer.distanceM = 250 / Math.min(1, gfx.aspect) ** 0.5;
-  let autopilot = ctx.mode !== "shot";
-  const autopilotYaw = walk.yawRad;
-  ctx.bindPose(
-    "cam",
-    4,
-    () => walk.getPose(),
-    (pose) => {
-      walk.setPose(pose);
-      autopilot = false;
-    },
-  );
   ctx.bindPose(
     "over",
     6,
     () => observer.getPose(),
     (pose) => observer.setPose(pose),
   );
-  ctx.useStick();
   gfx.view.insetCaption = "your view";
   await meshes.warm(meshes.material === null ? [] : [meshes.material], gfx.scene, gfx.cameras.cull);
 
@@ -212,8 +173,6 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
   // Simulated seconds that passed in fixed steps since the last display frame.
   let pendingS = 0;
-  let travelSpeed = 0;
-  let travelSign = 1;
   let wasObserving = false;
   let frames = 0;
   let settledFrames = 0;
@@ -248,21 +207,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
   return {
     update(dtS) {
-      const { intents } = ctx;
-      const steering = intents.moveX !== 0 || intents.moveY !== 0;
-      if (steering || (intents.touched && intents.lookDxPx !== 0)) autopilot = false;
-      walk.speedMPerS = speed.value;
-      if (autopilot) {
-        // The hook flies itself: forward, with a slow weave from side to side.
-        walk.yawRad = autopilotYaw + Math.sin(ctx.clock.timeS * 0.35) * 0.9;
-        walk.update(0, 1, 0, 0, dtS);
-        travelSpeed = speed.value;
-        travelSign = 1;
-      } else {
-        walk.update(intents.moveX, intents.moveY, 0, 0, dtS);
-        travelSpeed = Math.abs(intents.moveY) * speed.value;
-        if (intents.moveY !== 0) travelSign = Math.sign(intents.moveY);
-      }
+      traveller.step(dtS, speed.value);
       // The simulated network runs on the simulation clock: pause, and requests hang in
       // the air; single-step, and you can watch one move.
       network.advance(dtS);
@@ -270,7 +215,6 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     },
 
     frame(dtS) {
-      const { intents } = ctx;
       const watching = observing.value;
       frames += 1;
 
@@ -292,8 +236,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
       }
       wasObserving = watching;
       gfx.cameras.frozen = watching;
-      if (watching) observer.update(intents, dtS);
-      else if (!autopilot) walk.update(0, 0, intents.lookDxPx, intents.lookDyPx, 0);
+      if (watching) observer.update(ctx.intents, dtS);
       const farM = fog.value ? 140 : 420;
       const cull = gfx.cameras.cull;
       if (cull.far !== farM) {
@@ -304,36 +247,24 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
       gfx.view.fogFarM = fog.value ? FOG_FAR_M : 6000;
       gfx.view.observerFogNearM = observer.distanceM * 2.5;
       gfx.view.observerFogFarM = observer.distanceM * 6;
-      walk.apply(cull);
+      traveller.frame(!watching);
       observer.target.set(walk.x, 0, walk.z);
       if (watching) observer.apply(gfx.cameras.observer);
       gfx.cameras.update();
       world.follow(walk.x, walk.z);
 
       // ----- The technique: one tick of the streamer -----
-      const faceX = -Math.sin(walk.yawRad);
-      const faceZ = -Math.cos(walk.yawRad);
-      const dirX = faceX * travelSign;
-      const dirZ = faceZ * travelSign;
-      streamer.tick(pendingS, walk.x, walk.z, dirX, dirZ, travelSpeed);
+      const { faceX, faceZ, dirX, dirZ, speedMPerS } = traveller;
+      streamer.tick(pendingS, walk.x, walk.z, dirX, dirZ, speedMPerS);
       pendingS = 0;
 
       // ----- Draw only the chunks in view (the observer sees them all) -----
-      const viewM = fog.value ? FOG_FAR_M : farM;
-      for (let slot = 0; slot < streamer.highWater; slot++) {
-        if (streamer.state[slot] !== CHUNK_STATE.live) continue;
-        const dx = ((streamer.cx[slot] ?? 0) + 0.5) * size - walk.x;
-        const dz = ((streamer.cz[slot] ?? 0) + 0.5) * size - walk.z;
-        meshes.setVisible(
-          slot,
-          watching || chunkInView(dx, dz, faceX, faceZ, viewM, halfDiagonalM, VIEW_COS, VIEW_SIN),
-        );
-      }
+      world.cull(walk.x, walk.z, faceX, faceZ, fog.value ? FOG_FAR_M : farM, watching);
 
       // ----- X-ray -----
       if (watching) {
         drawLifecycle(gfx.debugObserver, streamer, size, ctx.clock.timeS);
-        const lean = leanFor(policy, travelSpeed);
+        const lean = leanFor(policy, speedMPerS);
         drawRings(
           gfx.debugObserver,
           walk.x,
@@ -352,7 +283,14 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
       const stats = streamer.stats;
       liveHud.set(streamer.liveCount, total);
       holesHud.set(
-        streamer.countHolesAhead(walk.x, walk.z, faceX, faceZ, FOG_FAR_M + halfDiagonalM, VIEW_COS),
+        streamer.countHolesAhead(
+          walk.x,
+          walk.z,
+          faceX,
+          faceZ,
+          FOG_FAR_M + halfDiagonalM,
+          world.viewCos,
+        ),
       );
       flightHud.set(streamer.fetchingCount);
       queuedHud.set(streamer.queueLength);

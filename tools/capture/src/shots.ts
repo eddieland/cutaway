@@ -80,4 +80,13 @@ export const SHOTS: readonly ShotCheck[] = [
     // Break it: with no cap, far more than six requests are in flight at once.
     expect: { inFlight: [12, 80], queued: [0, 0] },
   },
+  {
+    exhibit: "13-hitch-hunter",
+    shot: "calm",
+    // Every protection on: the same world loads and nothing is flagged.
+    expect: { headline: [0, 0], live: [20, 80] },
+  },
+  { exhibit: "13-hitch-hunter", shot: "decode", thumb: true, expect: { headline: [1, 80] } },
+  { exhibit: "13-hitch-hunter", shot: "upload", expect: { headline: [1, 80] } },
+  { exhibit: "13-hitch-hunter", shot: "compile", expect: { headline: [1, 8] } },
 ];

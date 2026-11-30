@@ -19,11 +19,13 @@ import {
   type Gfx,
 } from "@cutaway/gfx";
 import {
+  createBarCard,
   createCaptions,
   createHud,
   createInput,
   createOverlays,
   createPanel,
+  createSeismograph,
   createTopBar,
   el,
   replaceQuery,
@@ -176,6 +178,7 @@ export async function mountExhibit(
   };
 
   const poses: { id: string; get: () => number[] }[] = [];
+  const widgets: { dispose(): void }[] = [];
   let lensControls: ExhibitContext["lens"] | undefined;
   const ctx: ExhibitContext = {
     gfx: exhibitGfx,
@@ -194,6 +197,18 @@ export async function mountExhibit(
     params,
     assetsUrl: options.assetsUrl,
     mode,
+    widgets: {
+      seismograph(widgetOptions) {
+        const widget = createSeismograph(dock, widgetOptions);
+        widgets.push(widget);
+        return widget;
+      },
+      barCard(widgetOptions) {
+        const widget = createBarCard(dock, widgetOptions);
+        widgets.push(widget);
+        return widget;
+      },
+    },
     useStick() {
       input.setStickVisible(chrome);
     },
@@ -543,6 +558,7 @@ export async function mountExhibit(
       hud.dispose();
       panel.dispose();
       captions.dispose();
+      for (const widget of widgets) widget.dispose();
       overlays.dispose();
       topBar?.dispose();
       overlayRoot.remove();

@@ -1,6 +1,14 @@
 import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, Rng } from "@cutaway/core";
 import type { ArtKit, Cameras, DebugDraw, StageUniforms } from "@cutaway/gfx";
-import type { Control, Hud, Panel } from "@cutaway/shell";
+import type {
+  BarCard,
+  BarCardOptions,
+  Control,
+  Hud,
+  Panel,
+  Seismograph,
+  SeismographOptions,
+} from "@cutaway/shell";
 import type { Scene } from "three";
 import type { WebGPURenderer } from "three/webgpu";
 import type { ExhibitMeta } from "./catalogue.ts";
@@ -112,6 +120,11 @@ export interface ExhibitContext {
    * surprises.
    */
   readonly mode: "exhibit" | "hero" | "shot";
+  /** Extra instruments an exhibit may add above its captions. Removed on unmount. */
+  readonly widgets: {
+    seismograph(options: SeismographOptions): Seismograph;
+    barCard(options: BarCardOptions): BarCard;
+  };
   /** Show the virtual stick on touch screens. Exhibits that walk ask for it. */
   useStick(): void;
   /**

@@ -13,6 +13,7 @@
     "@cutaway/exhibit-00-hello-xray": "*",
     "@cutaway/exhibit-02-frozen-frustum": "*",
     "@cutaway/exhibit-12-the-conveyor": "*",
+    "@cutaway/exhibit-13-hitch-hunter": "*",
     "@cutaway/gfx": "*",
     "@cutaway/kit": "*",
     "@cutaway/shell": "*",

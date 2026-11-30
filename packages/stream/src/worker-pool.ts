@@ -128,6 +128,9 @@ export class MainThreadDecoder implements ChunkDecoder<DecodedChunk> {
   readonly stats = { decoded: 0, decodeMsSum: 0, lastDecodeMs: 0 };
   /** Time spent decoding since this was last set to 0. The caller resets it every frame. */
   frameMs = 0;
+  /** The chunk decoded most recently. */
+  lastCx = 0;
+  lastCz = 0;
 
   readonly #kit: MeshTable;
   readonly #settings: DecodeSettings;
@@ -139,8 +142,10 @@ export class MainThreadDecoder implements ChunkDecoder<DecodedChunk> {
     this.#nowMs = nowMs;
   }
 
-  decode(bytes: ArrayBuffer): Promise<DecodedChunk> {
+  decode(bytes: ArrayBuffer, cx = 0, cz = 0): Promise<DecodedChunk> {
     const { chunkSizeM, maxPartVertices, occlusion } = this.#settings;
+    this.lastCx = cx;
+    this.lastCz = cz;
     const startMs = this.#nowMs();
     try {
       const recipe = parseChunkRecipe(bytes, chunkSizeM);

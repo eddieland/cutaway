@@ -18,6 +18,8 @@ export type {
 
 export { createWorldStream, type WorldStream, type WorldStreamOptions } from "./world-stream.ts";
 
+export { Traveller } from "./traveller.ts";
+
 import type { ExhibitModule } from "./types.ts";
 
 /** Identity helper: gives an exhibit's export its type, and a place to hang future checks. */

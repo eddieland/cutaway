@@ -24,6 +24,7 @@ export interface ChunkMeshesOptions {
 
 interface Entry {
   readonly meshes: Mesh[];
+  district: number;
   shown: boolean;
   visible: boolean;
   triangles: number;
@@ -49,12 +50,17 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
   shownChunks = 0;
   /** Meshes (draw calls) of chunks that are both shown and visible. */
   drawnMeshes = 0;
+  /** World position of the centre of the chunk a slice was last uploaded for. */
+  lastUploadX = 0;
+  lastUploadZ = 0;
 
   readonly #options: ChunkMeshesOptions;
   readonly #uploader: GeometryUploader;
   readonly #entries = new Map<number, Entry>();
   readonly #spare: Mesh[] = [];
   readonly #ownMaterial: Material | null;
+  readonly #used = new WeakSet<Material>();
+  #firstUses = 0;
 
   constructor(options: ChunkMeshesOptions) {
     this.#options = options;
@@ -83,7 +89,14 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     if (part === undefined) return;
     let entry = this.#entries.get(slot);
     if (entry === undefined) {
-      entry = { meshes: [], shown: false, visible: true, triangles: 0, bytes: 0 };
+      entry = {
+        meshes: [],
+        district: decoded.district,
+        shown: false,
+        visible: true,
+        triangles: 0,
+        bytes: 0,
+      };
       this.#entries.set(slot, entry);
     }
     const geometry = createChunkGeometry(part.vertices, null);
@@ -100,6 +113,8 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     // A hue per chunk from its coordinates: neighbours differ, and a chunk keeps its colour.
     mesh.userData["hue"] = (((cx * 7 + cz * 13) % 17) + 17) / 17;
     this.#uploader.upload(geometry);
+    this.lastUploadX = (cx + 0.5) * this.#options.chunkSizeM;
+    this.lastUploadZ = (cz + 0.5) * this.#options.chunkSizeM;
     const bytes = part.vertices.byteLength + part.indices.byteLength;
     this.uploadedBytes += bytes;
     this.heldBytes += bytes;
@@ -117,8 +132,45 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     for (const mesh of entry.meshes) {
       mesh.visible = entry.visible;
       this.object.add(mesh);
+      this.#noteFirstUse(mesh.material);
     }
     if (entry.visible) this.drawnMeshes += entry.meshes.length;
+  }
+
+  /**
+   * Ask `materialFor` again for every chunk already here. Call it after replacing the
+   * materials, before disposing the old ones.
+   */
+  rematerial(): void {
+    const materialFor = this.#options.materialFor;
+    if (materialFor === undefined) return;
+    for (const entry of this.#entries.values()) {
+      for (const mesh of entry.meshes) {
+        mesh.material = materialFor(entry.district);
+        if (entry.shown) this.#noteFirstUse(mesh.material);
+      }
+    }
+  }
+
+  /**
+   * How many materials were put on screen for the first time since the last call. Each one
+   * is a pipeline the renderer has to have compiled by the next draw.
+   */
+  takeFirstUses(): number {
+    const count = this.#firstUses;
+    this.#firstUses = 0;
+    return count;
+  }
+
+  /** Mark a material as already compiled, so its first draw is not counted as a first use. */
+  markWarm(material: Material): void {
+    this.#used.add(material);
+  }
+
+  #noteFirstUse(material: Material | Material[]): void {
+    if (Array.isArray(material) || this.#used.has(material)) return;
+    this.#used.add(material);
+    this.#firstUses += 1;
   }
 
   evict(slot: number): void {
@@ -160,6 +212,7 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     for (const material of materials) {
       // oxlint-disable-next-line no-await-in-loop -- sequential on purpose, see above
       await this.#uploader.warm(material, scene, camera);
+      this.#used.add(material);
     }
   }
 
