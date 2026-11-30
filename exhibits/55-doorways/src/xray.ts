@@ -4,7 +4,8 @@ import type { Matrix4, PerspectiveCamera } from 'three'
 import { PALETTE } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
 
-import type { PortalWorld, Traversal } from './technique.ts'
+import type { PortalWorld } from './portals.ts'
+import type { Traversal } from './technique.ts'
 
 const eye = new Vector3()
 const forward = new Vector3()

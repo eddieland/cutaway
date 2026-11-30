@@ -18,16 +18,9 @@ import {
 } from '@cutaway/core'
 import type { Corridor, Dungeon, Room } from '@cutaway/core'
 
-import {
-    buildPortalWorld,
-    cellAtTile,
-    cellsInFrustum,
-    createTraversal,
-    portalWindow,
-    traverse,
-    windowPlanes,
-} from './technique.ts'
-import type { PortalWorld } from './technique.ts'
+import { buildPortalWorld, cellAtTile } from './portals.ts'
+import type { PortalWorld } from './portals.ts'
+import { cellsInFrustum, createTraversal, portalWindow, traverse, windowPlanes } from './technique.ts'
 
 const FOV_RAD = (60 * Math.PI) / 180
 const ASPECT = 16 / 9

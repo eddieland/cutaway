@@ -4,8 +4,9 @@ import { catalogueEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
+import { buildPortalWorld } from './portals.ts'
 import { buildDoorwaysScene } from './scene.ts'
-import { buildPortalWorld, cellsInFrustum, createTraversal, traverse } from './technique.ts'
+import { cellsInFrustum, createTraversal, traverse } from './technique.ts'
 import { TourWalker, planTour } from './tour.ts'
 import { drawChain, drawCulledRooms, pickPortal } from './xray.ts'
 

@@ -3,8 +3,8 @@ import type { Dungeon } from '@cutaway/core'
 import { DungeonView, INSTANCE_STRIDE, InstanceSet } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
 
-import { cellAtTile } from './technique.ts'
-import type { PortalWorld } from './technique.ts'
+import { cellAtTile } from './portals.ts'
+import type { PortalWorld } from './portals.ts'
 
 /** Kit pieces that furnish the rooms: name and size. */
 const PROPS: readonly (readonly [name: string, size: number])[] = [
