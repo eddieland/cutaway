@@ -1,5 +1,7 @@
 export { FixedClock } from './clock.ts'
 export { createRng, hashString, type Rng } from './rng.ts'
+export { hashCell, hashToFloat, nextHash, scramble } from './hash.ts'
+export { valueNoise2 } from './noise.ts'
 export { RingBuffer } from './ring.ts'
 export { FrameMeter } from './meter.ts'
 export { Signal } from './signal.ts'
@@ -15,7 +17,15 @@ export {
     type VectorDef,
 } from './url-state.ts'
 export { Lesson, lessonProblems, MAX_CAPTIONS, MAX_CAPTION_WORDS, type LessonStep } from './lesson.ts'
-export { PALETTE, cssHex, type PaletteKey, type Swatch } from './palette.ts'
+export {
+    KIT_SWATCH,
+    PALETTE,
+    cssHex,
+    writeKitSwatchUv,
+    type KitSwatch,
+    type PaletteKey,
+    type Swatch,
+} from './palette.ts'
 export {
     createIntents,
     endIntentFrame,

@@ -269,7 +269,8 @@ build order.
 
 - [x] **E50 Seed.** Waits for nothing. Brief is in `exhibits/50-seed/NOTES.md`. _Built; the device pass and the human's
       Prediction and Explanation are open._
-- [ ] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them.
+- [x] **E51 Octaves.** After E50. Hash and noise move to `core` here, when a second exhibit needs them. _Built; `core`
+      has `hash.ts` and `noise.ts`. The device pass and the human's Prediction and Explanation are open._
 - [ ] **E54 Rooms.** Waits for nothing but E50's hash.
 - [ ] **E55 Doorways.** After E54. Reuses E02's plane tests.
 - [ ] **Spike SW1, voxel mesh on a phone.** Mesh one 32-cubed chunk on the main thread on each phone and record the

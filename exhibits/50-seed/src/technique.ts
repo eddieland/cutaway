@@ -13,59 +13,20 @@
  * Everything in this file is integer arithmetic and one division. No graphics library, no
  * state, nothing remembered between calls.
  */
+import { hashCell, hashToFloat, nextHash, scramble } from '@cutaway/core'
 
 /**
- * Step 1. Scramble one 32-bit integer into another.
+ * Steps 1 to 3 are the hash itself. They began in this file and moved to
+ * `packages/core/src/hash.ts` when E51 Octaves needed them too; read them there:
  *
- * This is the finishing step of MurmurHash3. Each line either folds the high bits down onto
- * the low ones (`h ^= h >>> n`) or multiplies by a large odd constant, which smears every
- * low bit upward. After the five lines, flipping any one bit of the input flips about half
- * the bits of the output: neighbouring inputs give unrelated outputs.
+ *   scramble(value)        one 32-bit integer into another, so that close inputs come out far apart
+ *   hashCell(seed, x, z)   a cell's number: the three inputs go in one at a time, scrambled between
+ *   hashToFloat(hash)      that number as a fraction in [0, 1)
+ *   nextHash(hash)         a further number from the same cell, for its next question
  *
- * `Math.imul` is a 32-bit multiply that wraps round, as a C integer does. `>>> 0` reads the
- * result as an unsigned number, 0 to 4,294,967,295.
+ * `packages/core/src/hash.test.ts` checks the hash for rows, columns, diagonals and neighbour
+ * pairs you could see in the world, and shows a weaker hash failing the same checks.
  */
-export function scramble(value: number): number {
-    let h = value
-    h ^= h >>> 16 // `^` also cuts the value down to 32 bits
-    h = Math.imul(h, 0x85ebca6b)
-    h ^= h >>> 13
-    h = Math.imul(h, 0xc2b2ae35)
-    h ^= h >>> 16
-    return h >>> 0
-}
-
-/**
- * Step 2. The hash of a cell: one number from (seed, x, z).
- *
- * The three inputs go in one at a time, with a scramble after each. Scrambling between them
- * is what stops patterns: a hash that only added x and z together would give every cell on
- * a diagonal the same value, and you would see stripes in the world.
- *
- * `technique.test.ts` looks for exactly those stripes, in rows, columns and diagonals, and
- * shows a weaker hash failing the same checks.
- */
-export function hashCell(seed: number, x: number, z: number): number {
-    let h = scramble(seed ^ 0x9e3779b9)
-    h = scramble(h ^ x)
-    h = scramble(h ^ z)
-    return h
-}
-
-/** Step 3. A hash as a fraction: uniform in [0, 1). */
-export function hashToFloat(hash: number): number {
-    return hash / 4294967296
-}
-
-/**
- * One cell has several questions to answer, and they must not share an answer: if "is there
- * an object" and "which object" read the same fraction, dense places would always hold the
- * same model. So each further question scrambles the hash once more. The constant is only
- * there so that a hash of 0 does not stay 0.
- */
-export function nextHash(hash: number): number {
-    return scramble(hash + 0x9e3779b9)
-}
 
 /** What stands in one cell. A scratch object the caller reuses, so filling allocates nothing. */
 export interface Cell {
@@ -88,6 +49,10 @@ export function emptyCell(): Cell {
 
 /**
  * Step 4. Fill a cell from its hash.
+ *
+ * One cell has several questions to answer, and they must not share an answer: if "is there
+ * an object" and "which object" read the same fraction, dense places would always hold the
+ * same model. So each further question takes `nextHash` of the last.
  *
  * `density` is a threshold: the cell holds an object when its fraction falls below it. At
  * 0.8, four cells in five are filled. Slide the density and the same cells answer the same

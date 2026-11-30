@@ -1,0 +1,32 @@
+import { hashCell, hashToFloat } from './hash.ts'
+
+/**
+ * Value noise: smoothed randomness. E51 Octaves is the exhibit that teaches it.
+ *
+ * Put a random number, a hash, at every whole-number corner of a grid. Anywhere between the
+ * corners, blend the four nearest. The result is as random as the hash from one grid square
+ * to the next, and smooth inside each one: rolling ground instead of static.
+ *
+ * Returns a value in [0, 1). One unit of x or z is one grid square, so the caller chooses
+ * the size of the hills by scaling the position before asking.
+ */
+export function valueNoise2(seed: number, x: number, z: number): number {
+    const x0 = Math.floor(x)
+    const z0 = Math.floor(z)
+    // How far across the square, eased so the slope is zero at every corner. Blending in a straight line
+    // instead would leave a visible crease along each grid line.
+    const tx = ease(x - x0)
+    const tz = ease(z - z0)
+    const a = hashToFloat(hashCell(seed, x0, z0))
+    const b = hashToFloat(hashCell(seed, x0 + 1, z0))
+    const c = hashToFloat(hashCell(seed, x0, z0 + 1))
+    const d = hashToFloat(hashCell(seed, x0 + 1, z0 + 1))
+    const near = a + (b - a) * tx
+    const far = c + (d - c) * tx
+    return near + (far - near) * tz
+}
+
+/** Smoothstep: 0 at 0, 1 at 1, and flat at both ends. */
+function ease(t: number): number {
+    return t * t * (3 - 2 * t)
+}

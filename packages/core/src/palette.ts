@@ -39,3 +39,41 @@ export type PaletteKey = keyof typeof PALETTE
 export function cssHex(hex: number): string {
     return `#${hex.toString(16).padStart(6, '0')}`
 }
+
+/**
+ * Where the art kit's one texture keeps its colours: a grid of 8 x 4 swatches, each a
+ * gradient from light at the top to dark at the bottom. Geometry we build ourselves (noise
+ * terrain, voxels, dungeon walls) is coloured by pointing its UVs at one of these, so it sits
+ * beside the kit's own pieces (D17). Column and row, counted from the top-left.
+ */
+export const KIT_SWATCH = {
+    white: [1, 0],
+    stone: [2, 0],
+    slate: [3, 0],
+    charcoal: [4, 0],
+    clay: [5, 0],
+    brick: [6, 0],
+    sky: [0, 1],
+    water: [1, 1],
+    steel: [2, 1],
+    sand: [5, 1],
+    rock: [6, 1],
+    earth: [7, 1],
+    olive: [0, 2],
+    teal: [1, 2],
+    grass: [2, 2],
+    forest: [3, 2],
+} as const satisfies Record<string, readonly [number, number]>
+
+export type KitSwatch = keyof typeof KIT_SWATCH
+
+/**
+ * Write the UV of a swatch into `out` at `at`. `shade` runs from 0, the swatch's light top,
+ * to 1, its dark bottom.
+ */
+export function writeKitSwatchUv(out: Float32Array, at: number, swatch: KitSwatch, shade = 0.35): void {
+    const [column, row] = KIT_SWATCH[swatch]
+    // A little in from the swatch's edges: some have a darker stripe down the right-hand side.
+    out[at] = (column + 0.4) / 8
+    out[at + 1] = (row + 0.12 + 0.76 * shade) / 4
+}

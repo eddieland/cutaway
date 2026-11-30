@@ -127,4 +127,27 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     // Density is a threshold on the same numbers: fewer objects, the same cells, still all matching.
     { exhibit: '50-seed', shot: 'sparse', expect: { headline: [7200, 8100], matches: [100, 100] } },
+    {
+        exhibit: '51-octaves',
+        shot: 'hook',
+        thumb: true,
+        // 129 x 129 grid points, six octaves each. Natural terrain: slopes around a third, a town on the flat parts.
+        expect: { headline: [99_846, 99_846], octaves: [6, 6], slope: [28, 42], placed: [250, 420], drawCalls: [8, 8] },
+        phone: { headline: [99_846, 99_846], slope: [28, 42] },
+    },
+    // The reveal: one more draw per octave, each a sheet of the stack.
+    { exhibit: '51-octaves', shot: 'exploded', expect: { octaves: [6, 6], drawCalls: [14, 15] } },
+    {
+        exhibit: '51-octaves',
+        shot: 'blobs',
+        // Break it: one octave. A sixth of the samples and about half the steepness.
+        expect: { headline: [16_641, 16_641], octaves: [1, 1], slope: [12, 22] },
+    },
+    {
+        exhibit: '51-octaves',
+        shot: 'static',
+        // Break it again: no smoothing. Steeper by an order of magnitude, and nowhere level enough to build.
+        expect: { octaves: [6, 6], slope: [400, 700], placed: [0, 30] },
+    },
+    { exhibit: '51-octaves', shot: 'lens', expect: { octaves: [3, 3], headline: [49_923, 49_923] } },
 ]
