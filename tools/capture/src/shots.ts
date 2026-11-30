@@ -9,6 +9,11 @@ export interface ShotCheck {
     readonly query?: string
     /** Counter name to its allowed [min, max]. */
     readonly expect: Readonly<Record<string, readonly [number, number]>>
+    /**
+     * Ranges for the phone run (portrait, 390 x 844), which only an exhibit's first shot gets.
+     * Counts that depend on the screen's shape differ there, so `expect` is not reused.
+     */
+    readonly phone?: Readonly<Record<string, readonly [number, number]>>
     /** Save this one as the gallery thumbnail. */
     readonly thumb?: boolean
 }
@@ -20,6 +25,7 @@ export const SHOTS: readonly ShotCheck[] = [
         thumb: true,
         // One draw per model in use, twice over for the Lens wire overlay, plus island and lines.
         expect: { objects: [56, 56], drawCalls: [20, 32], underLens: [1, 56] },
+        phone: { objects: [56, 56], drawCalls: [20, 32], underLens: [1, 56] },
     },
     {
         exhibit: '00-hello-xray',
@@ -37,6 +43,8 @@ export const SHOTS: readonly ShotCheck[] = [
             tested: [50_000, 50_000],
             drawCalls: [10, 22],
         },
+        // A portrait screen sees a narrower wedge of the town, so fewer objects survive.
+        phone: { headline: [400, 4000], tested: [50_000, 50_000], drawCalls: [10, 22] },
     },
     {
         exhibit: '02-frozen-frustum',

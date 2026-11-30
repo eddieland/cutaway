@@ -18,6 +18,8 @@ export class Cameras {
     readonly cullViewProjectionInverse = new Matrix4()
 
     constructor() {
+        this.cull.name = 'cull-camera'
+        this.observer.name = 'observer-camera'
         // The observer also sees layer 1, where X-ray-only objects (ghosts, frusta) live.
         this.observer.layers.enable(1)
     }

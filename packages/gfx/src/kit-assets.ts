@@ -142,13 +142,16 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
  */
 export function warmArtKit(renderer: WebGPURenderer, kit: ArtKit): void {
     const scene = new Scene()
+    scene.name = 'art-kit-warm-up'
     const material = new MeshBasicNodeMaterial({ map: kit.texture })
     for (const model of kit.models.values()) {
         const mesh = new Mesh(model.geometry, material)
+        mesh.name = `warm-up-${model.name}`
         mesh.frustumCulled = false
         scene.add(mesh)
     }
     const camera = new PerspectiveCamera(60, 1, 0.1, 100)
+    camera.name = 'warm-up-camera'
     camera.position.set(0, 2, 8)
     renderer.render(scene, camera)
     material.dispose()

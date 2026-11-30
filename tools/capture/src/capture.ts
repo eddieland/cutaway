@@ -2,9 +2,14 @@
  * Capture harness. Starts the dev server, opens each shot in headless Chromium, saves a
  * screenshot and the HUD counters, and checks the counters against tools/capture/src/shots.ts.
  *
- *   npm run capture             all shots, into .lab/captures/
- *   npm run capture -- --thumbs also refresh the gallery thumbnails in apps/lab/public/thumbs/
- *   npm run capture -- --webgpu use the WebGPU backend instead of WebGL 2 (needs a real GPU)
+ *   npm run capture               all shots, into .lab/captures/
+ *   npm run capture -- --only 02  only exhibits whose id contains "02"
+ *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
+ *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
+ *
+ * Every shot runs at a desktop viewport. The first shot of each exhibit runs again at a
+ * phone viewport, because a portrait layout breaks in ways a landscape one does not. A shot
+ * fails on a blank canvas, a console warning or error, or a counter outside its range.
  *
  * Spike S2: headless Chromium offers a WebGPU adapter, but on a machine with no GPU the
  * device is lost as soon as a canvas presents. So captures default to three's WebGL 2
@@ -18,12 +23,44 @@ import type { Page } from 'playwright'
 import { createServer } from 'vite'
 
 import { SHOTS } from './shots.ts'
+import type { ShotCheck } from './shots.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const outDir = `${root}.lab/captures/`
 const thumbDir = `${root}apps/lab/public/thumbs/`
 const wantThumbs = process.argv.includes('--thumbs')
 const backend = process.argv.includes('--webgpu') ? '' : '&gl=1'
+const onlyAt = process.argv.indexOf('--only')
+const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
+const shots = SHOTS.filter((check) => check.exhibit.includes(only))
+if (shots.length === 0) {
+    console.error(`No exhibit id contains "${only}".`)
+    process.exit(1)
+}
+
+interface View {
+    readonly name: 'desktop' | 'phone'
+    readonly context: {
+        readonly viewport: { readonly width: number; readonly height: number }
+        readonly deviceScaleFactor?: number
+        readonly isMobile?: boolean
+        readonly hasTouch?: boolean
+    }
+}
+const DESKTOP: View = { name: 'desktop', context: { viewport: { width: 960, height: 540 } } }
+// A common phone in portrait. Pixel ratio 2 is the cap the renderer applies anyway.
+const PHONE: View = {
+    name: 'phone',
+    context: {
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+    },
+}
+
+/** Brightest minus darkest, 0..255, of the picture shrunk to 32 x 32. Below this it is blank. */
+const MIN_CONTRAST = 16
 
 const server = await createServer({
     root: `${root}apps/lab`,
@@ -41,8 +78,8 @@ if (wantThumbs) {
     await mkdir(thumbDir, { recursive: true })
 }
 
-async function newPage(warnings: string[]): Promise<Page> {
-    const page = await browser.newPage({ viewport: { width: 960, height: 540 } })
+async function newPage(warnings: string[], view: View = DESKTOP): Promise<Page> {
+    const page = await browser.newPage(view.context)
     page.on('console', (message) => {
         if (message.type() === 'warning' || message.type() === 'error') {
             warnings.push(message.text())
@@ -52,12 +89,52 @@ async function newPage(warnings: string[]): Promise<Page> {
     return page
 }
 
+/**
+ * How much the picture varies. A canvas that rendered nothing is one flat colour, and so is
+ * one that lost its device. The browser decodes the PNG, so no image library is needed.
+ */
+function contrastOf(page: Page, png: Buffer): Promise<number> {
+    return page.evaluate(async (base64) => {
+        const response = await fetch(`data:image/png;base64,${base64}`)
+        const bitmap = await createImageBitmap(await response.blob())
+        const size = 32
+        const context = new OffscreenCanvas(size, size).getContext('2d')
+        if (context === null) {
+            return -1
+        }
+        context.drawImage(bitmap, 0, 0, size, size)
+        const pixels = context.getImageData(0, 0, size, size).data
+        let darkest = 255
+        let brightest = 0
+        for (let i = 0; i < pixels.length; i += 4) {
+            const level = ((pixels[i] ?? 0) + (pixels[i + 1] ?? 0) + (pixels[i + 2] ?? 0)) / 3
+            darkest = Math.min(darkest, level)
+            brightest = Math.max(brightest, level)
+        }
+        return Math.round(brightest - darkest)
+    }, png.toString('base64'))
+}
+
+// The first plain shot of each exhibit is also taken on the phone.
+const runs: { check: ShotCheck; view: View }[] = []
+const onPhone = new Set<string>()
+for (const check of shots) {
+    runs.push({ check, view: DESKTOP })
+    if (check.query === undefined && !onPhone.has(check.exhibit)) {
+        onPhone.add(check.exhibit)
+        runs.push({ check, view: PHONE })
+    }
+}
+
 // Shots run one at a time on purpose: a software renderer shares one CPU budget.
-for (const check of SHOTS) {
-    const name = `${check.exhibit}-${check.shot}${check.query === undefined ? '' : '-url'}`
+for (const { check, view } of runs) {
+    const phone = view.name === 'phone'
+    const suffix = `${check.query === undefined ? '' : '-url'}${phone ? '-phone' : ''}`
+    const name = `${check.exhibit}-${check.shot}${suffix}`
+    const size = `${view.context.viewport.width}x${view.context.viewport.height}`
     const warnings: string[] = []
     // oxlint-disable-next-line no-await-in-loop -- sequential by design, see above
-    const page = await newPage(warnings)
+    const page = await newPage(warnings, view)
     const extra = check.query === undefined ? '' : `&${check.query}`
     try {
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
@@ -77,17 +154,25 @@ for (const check of SHOTS) {
         await page.screenshot({ path: `${outDir}${name}.png` })
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await writeFile(`${outDir}${name}.json`, `${JSON.stringify(probe, null, 2)}\n`)
-        if (wantThumbs && check.thumb === true) {
-            // The scene alone: a thumbnail should not show the interface.
+        // The scene alone, without the interface: for the blank check and for thumbnails.
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        await page.addStyleTag({ content: '.cw-ui, .cw-overlays { display: none !important; }' })
+        const canvas = page.locator('canvas.cw-canvas')
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        const png = await canvas.screenshot({ type: 'png' })
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        const contrast = await contrastOf(page, png)
+        if (wantThumbs && check.thumb === true && !phone) {
             // oxlint-disable-next-line no-await-in-loop -- sequential by design
-            await page.addStyleTag({ content: '.cw-ui, .cw-overlays { display: none !important; }' })
-            // oxlint-disable-next-line no-await-in-loop -- sequential by design
-            await page
-                .locator('canvas.cw-canvas')
-                .screenshot({ path: `${thumbDir}${check.exhibit}.jpg`, type: 'jpeg', quality: 72 })
+            await canvas.screenshot({ path: `${thumbDir}${check.exhibit}.jpg`, type: 'jpeg', quality: 72 })
         }
         const problems: string[] = []
-        for (const [key, [min, max]] of Object.entries(check.expect)) {
+        if (contrast < MIN_CONTRAST) {
+            problems.push(`blank canvas: contrast ${contrast}, expected at least ${MIN_CONTRAST}`)
+        }
+        // Counts depend on the screen's shape, so a phone run only checks the ranges written for it.
+        const expect = phone ? (check.phone ?? {}) : check.expect
+        for (const [key, [min, max]] of Object.entries(expect)) {
             const value = probe.counters[key]
             if (value === undefined || value < min || value > max) {
                 problems.push(`${key} = ${value}, expected ${min}..${max}`)
@@ -97,7 +182,11 @@ for (const check of SHOTS) {
         for (const text of errors) {
             problems.push(`console: ${text.slice(0, 200)}`)
         }
-        console.log(`${problems.length === 0 ? 'ok  ' : 'FAIL'} ${name} (${probe.backend})`)
+        // drawCalls and triangles are renderer.info.render for the frame, as the HUD shows them.
+        const { drawCalls = -1, triangles = -1 } = probe.counters
+        const status = problems.length === 0 ? 'ok  ' : 'FAIL'
+        const numbers = `${drawCalls} draw calls, ${triangles} triangles, contrast ${contrast}`
+        console.log(`${status} ${name} (${probe.backend}, ${size}) ${numbers}`)
         for (const problem of problems) {
             failures.push(`${name}: ${problem}`)
         }
@@ -110,7 +199,7 @@ for (const check of SHOTS) {
 }
 
 // Lifecycle: open an exhibit from the gallery, go back, and listen for the leak warning.
-for (const exhibit of new Set(SHOTS.map((check) => check.exhibit))) {
+for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
     const warnings: string[] = []
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     const page = await newPage(warnings)

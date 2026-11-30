@@ -37,6 +37,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     islandGeometry.translate(0, -0.55, 0)
     const islandMaterial = createIslandMaterial(gfx.stage)
     const island = new Mesh(islandGeometry, islandMaterial)
+    island.name = 'e00-island'
     island.frustumCulled = false
     gfx.scene.add(island, instances.object)
     gfx.view.fogNearM = 60
@@ -89,6 +90,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     gfx.cameras.cull.updateProjectionMatrix()
     // The gizmo shows your camera's frustum cut short, so it reads as an object, not a wall.
     const gizmoCamera = new PerspectiveCamera()
+    gizmoCamera.name = 'e00-gizmo-camera'
     const gizmoInverse = new Matrix4()
 
     // ----- HUD -----

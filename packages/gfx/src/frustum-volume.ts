@@ -30,6 +30,7 @@ export class FrustumVolume {
         this.#material.side = DoubleSide
         this.#material.fog = false
         this.object = new Mesh(geometry, this.#material)
+        this.object.name = 'frustum-volume'
         this.object.frustumCulled = false
         this.object.renderOrder = 8
         this.object.layers.set(1)

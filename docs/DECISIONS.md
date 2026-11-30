@@ -366,3 +366,39 @@ exported interface. Cutaway has 355 of those without one; writing them is its ow
 file is about React and Tailwind; copying the shared part and noting the differences is less machinery.
 
 **Reopen when.** The two configurations drift far enough to be worth a shared package, or the doc comments get written.
+
+---
+
+## D19. Agents check their work with the capture harness, not a scene-inspection server
+
+**Question.** An agent cannot see the canvas. What does it use to find out whether a scene rendered, on a desktop and on
+a phone-shaped screen?
+
+**Decision.** Extend `npm run capture` (D5, D13): a phone viewport for each exhibit's first shot, a blank-canvas check,
+and draw calls and triangles printed per shot. No new dependency. The agent then opens the saved PNGs.
+
+**The alternative weighed.** `threejs-devtools-mcp` 0.5.0 (DmitriyGolub, MIT), added through `.mcp.json` and run with
+`npx`. It gives an agent a live scene tree, material and texture inspection, screenshots and a performance audit over a
+WebSocket bridge injected into the page.
+
+|                    | Capture harness                                                            | threejs-devtools-mcp                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| New dependencies   | None. Playwright is already here                                           | Four direct (`@modelcontextprotocol/sdk`, `puppeteer-core`, `ws`, `zod`) and their trees, fetched by `npx` outside the lockfile |
+| Supply-chain rules | Covered by the lockfile, `ignore-scripts` and the release cooldown         | A bare `npx` runs whatever version is newest; pinning it in `.mcp.json` fixes the top package only                              |
+| Context cost       | A dozen lines of output per run, plus the images the agent chooses to open | 69 tool definitions loaded into every session, used or not                                                                      |
+| Runs in CI         | Yes, and already does                                                      | No. It is an interactive tool                                                                                                   |
+| Repeatable         | Yes: fixed seed, fixed frame count, a URL per shot                         | No: it looks at whatever the open tab is doing                                                                                  |
+| What it adds       | Nothing new to learn                                                       | Ad-hoc questions: "why is this mesh invisible", a live scene tree, live material tweaks                                         |
+| Fit with this repo | Reads our own HUD counters, which are the lesson                           | Reads three's scene graph, where our slot-list instancing shows 50,000 objects as about twenty meshes. Not tried here           |
+
+**Why.** The questions an agent has to answer before reporting done are "did it draw", "are the counters in range",
+"does the portrait layout hold", and "did anything log an error". The harness answers all four, deterministically, in
+CI, for nothing. The MCP server's strength is interactive debugging, which is a different job, and it would be the first
+tool here installed from outside the lockfile.
+
+**What it does not do.** It cannot answer "why is this object missing" without a code change and another run. Scene
+objects are to be given a `.name` (AGENTS.md rule 9) so that a scene dump, or an inspection tool added later, is
+readable.
+
+**Reopen when.** An agent session is lost to a bug the screenshots could not explain. Then try the server from a
+developer's own user-level MCP configuration first, which costs the repository nothing.

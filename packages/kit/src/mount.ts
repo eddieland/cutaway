@@ -113,11 +113,16 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     // ----- Scene -----
     const stage = createStageUniforms()
     const scene = new Scene()
+    // Rule 9: everything in the scene has a name, so a scene dump reads as a list of things.
+    scene.name = `${module.meta.id}-scene`
     scene.background = new Color(PALETTE.stage.hex)
     const cameras = new Cameras()
     const debug = new DebugDraw(stage)
     const debugLens = new DebugDraw(stage, { lensOnly: true })
     const debugObserver = new DebugDraw(stage, { layer: 1 })
+    debug.object.name = 'debug-lines'
+    debugLens.object.name = 'debug-lines-lens'
+    debugObserver.object.name = 'debug-lines-observer'
     scene.add(debug.object, debugLens.object, debugObserver.object)
 
     const view: ViewSettings = {
