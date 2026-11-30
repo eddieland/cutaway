@@ -1,26 +1,35 @@
 # E02 The Frozen Frustum
 
-Teaches: frustum culling: six plane tests against a bounding volume decide whether an object is submitted at all.
-Needs: basic
+Teaches: frustum culling: six plane tests against a bounding volume decide whether an object is submitted at all. Needs:
+basic
 
 ## Beats
 
-- Hook: an autopilot walks the streets of a town of 50,000 objects. The HUD reads "drawn N of 50,000" (about 4,000 to 6,500 at the defaults, depending on the screen's shape).
-- Reveal: Freeze. The view glides up and behind and looks back at a glowing pyramid: solid town inside, red wire boxes outside, false positives hatched yellow. The stick, a second finger, right-drag or A and D turn the frozen camera and the wedge sweeps. A second view shows what the frozen camera itself draws.
+- Hook: an autopilot walks the streets of a town of 50,000 objects. The HUD reads "drawn N of 50,000" (about 4,000 to
+  6,500 at the defaults, depending on the screen's shape).
+- Reveal: Freeze. The view glides up and behind and looks back at a glowing pyramid: solid town inside, red wire boxes
+  outside, false positives hatched yellow. The stick, a second finger, right-drag or A and D turn the frozen camera and
+  the wedge sweeps. A second view shows what the frozen camera itself draws.
 - Break it: Culling off. "Drawn 50,000 of 50,000", tests per frame drops to 0, triangles jump about tenfold.
-- Play: field of view (20 to 100 degrees), far plane (10 to 150), and "test each object as a sphere or box". The "false positives" counter is the number of objects that pass the sphere test although their box is outside the frustum; it reads 0 with boxes.
+- Play: field of view (20 to 100 degrees), far plane (10 to 150), and "test each object as a sphere or box". The "false
+  positives" counter is the number of objects that pass the sphere test although their box is outside the frustum; it
+  reads 0 with boxes.
 - Captions (max five): first drafts are in `src/lesson.ts`, written by the agent. They are yours to rewrite.
 
 ## Technique
 
-`technique.ts`: plane extraction from the view-projection matrix (Gribb-Hartmann, with the WebGPU and WebGL near planes), sphere and box tests, one loop over typed arrays that sorts indices into "kept" and "rejected", and a second pass that flags sphere-only survivors. three's culling is off (`frustumCulled = false` on every mesh).
+`technique.ts`: plane extraction from the view-projection matrix (Gribb-Hartmann, with the WebGPU and WebGL near
+planes), sphere and box tests, one loop over typed arrays that sorts indices into "kept" and "rejected", and a second
+pass that flags sphere-only survivors. three's culling is off (`frustumCulled = false` on every mesh).
 
-How the result reaches the GPU: the loop writes a slot list (instance indices). Each model's draw reads its instances through that list from a data texture, so culling is "write a shorter list" and one upload of 4 bytes per object.
+How the result reaches the GPU: the loop writes a slot list (instance indices). Each model's draw reads its instances
+through that list from a data texture, so culling is "write a shorter list" and one upload of 4 bytes per object.
 
 ## Targets
 
 - Headline: 50,000 tests in 2 ms or less on the reference phones.
-- Budgets at risk: main-thread script (the cull loop), draw calls (20 with culling on), and triangles when culling is off (5.27 million at seed 1).
+- Budgets at risk: main-thread script (the cull loop), draw calls (20 with culling on), and triangles when culling is
+  off (5.27 million at seed 1).
 
 ## Spikes
 
@@ -38,7 +47,8 @@ _For the human. Not written before this build; see "What surprised me" if that m
 | Reference phone 1                               |                       |                      |        |                                                                                                 |
 | Reference phone 2                               |                       |                      |        |                                                                                                 |
 
-Counts from the capture shots (960 x 540, seed 1): hook draws 5,288; box mode draws fewer and flags 0; culling off draws 50,000.
+Counts from the capture shots (960 x 540, seed 1): hook draws 5,288; box mode draws fewer and flags 0; culling off draws
+50,000.
 
 ## What surprised me
 

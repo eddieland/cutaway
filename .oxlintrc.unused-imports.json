@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // `npm run fmt` runs oxlint with this config alone, before oxfmt, to remove unused imports. It is a warning here so
+  // that `fmt` never fails: an unused variable it leaves is .oxlintrc.json's to refuse.
+  "plugins": [],
+  "categories": {},
+  "ignorePatterns": ["**/dist/**", "apps/lab/public/**"],
+  "rules": {
+    "eslint/no-unused-vars": ["warn", { "fix": { "imports": "safe-fix", "variables": "off" } }]
+  }
+}

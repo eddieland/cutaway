@@ -1,6 +1,8 @@
 # Architecture
 
-The stable shapes of the project: how the workspace is divided, which way dependencies point, what happens in a frame, and what an exhibit is. Details that will change with each exhibit live in [EXHIBITS.md](./EXHIBITS.md); the reasons behind the choices live in [DECISIONS.md](./DECISIONS.md).
+The stable shapes of the project: how the workspace is divided, which way dependencies point, what happens in a frame,
+and what an exhibit is. Details that will change with each exhibit live in [EXHIBITS.md](./EXHIBITS.md); the reasons
+behind the choices live in [DECISIONS.md](./DECISIONS.md).
 
 ## One picture
 
@@ -27,7 +29,7 @@ Dependencies point downward only. The linter enforces it (see the `overrides` in
 cutaway/
 ├─ README.md
 ├─ AGENTS.md
-├─ package.json  tsconfig.json  .oxlintrc.json  .oxfmtrc.json  .npmrc
+├─ package.json  tsconfig.json  .oxlintrc.json  .oxfmtrc.json  .editorconfig  .npmrc
 ├─ docs/
 ├─ apps/
 │  └─ lab/                 Vite app: index.html, entry, registry, public/
@@ -65,9 +67,14 @@ Create a package when its first real code arrives, not before.
 
 Why these lines:
 
-- **Headless below, browser above.** Anything that can be expressed without a GPU or a DOM goes in `core`, `sim` or `stream`, where it runs under `node --test` in milliseconds. This is the single most useful property for agent-driven work: an agent can prove a scheduler or a culling test correct without opening a browser.
-- **`gfx` and `shell` do not know each other.** The GPU layer never touches the DOM beyond its canvas, and the DOM layer never reaches into the scene. They exchange plain data (a pointer intent, a set of counters, a screen position for a label) through interfaces defined in `core`. `kit` does the wiring.
-- **Exhibits depend on `kit`, not on the app.** An exhibit can be mounted by the gallery, by a capture test, or alone on a page.
+- **Headless below, browser above.** Anything that can be expressed without a GPU or a DOM goes in `core`, `sim` or
+  `stream`, where it runs under `node --test` in milliseconds. This is the single most useful property for agent-driven
+  work: an agent can prove a scheduler or a culling test correct without opening a browser.
+- **`gfx` and `shell` do not know each other.** The GPU layer never touches the DOM beyond its canvas, and the DOM layer
+  never reaches into the scene. They exchange plain data (a pointer intent, a set of counters, a screen position for a
+  label) through interfaces defined in `core`. `kit` does the wiring.
+- **Exhibits depend on `kit`, not on the app.** An exhibit can be mounted by the gallery, by a capture test, or alone on
+  a page.
 
 ## The frame
 
@@ -87,9 +94,14 @@ fixed step × N ──► exhibit.update(dt)         simulation and camera rigs,
 
 Two ideas in this loop are deliberate.
 
-**Two cameras.** The _culling camera_ decides what gets submitted. The _view camera_ decides where you look from. In normal play they are the same. "Freeze" detaches them: the culling camera stays put while the view flies away, and you can see exactly which wedge of the world is being drawn. Most of the X-ray views fall out of this one split, so it is a first-class part of `gfx`, not a per-exhibit trick.
+**Two cameras.** The _culling camera_ decides what gets submitted. The _view camera_ decides where you look from. In
+normal play they are the same. "Freeze" detaches them: the culling camera stays put while the view flies away, and you
+can see exactly which wedge of the world is being drawn. Most of the X-ray views fall out of this one split, so it is a
+first-class part of `gfx`, not a per-exhibit trick.
 
-**Fixed-step time.** Simulation advances in fixed 60 Hz steps from an accumulator; rendering happens once per display frame. The clock can pause, run at quarter speed, or advance one step. Random numbers come from a seeded generator. Together these make every run repeatable.
+**Fixed-step time.** Simulation advances in fixed 60 Hz steps from an accumulator; rendering happens once per display
+frame. The clock can pause, run at quarter speed, or advance one step. Random numbers come from a seeded generator.
+Together these make every run repeatable.
 
 ## What an exhibit is
 
@@ -97,37 +109,40 @@ The contract, as Phase 1 settled it. The source of truth is `packages/kit/src/ty
 
 ```ts
 export interface ExhibitModule {
-  readonly meta: ExhibitMeta; // from the catalogue, which mirrors EXHIBITS.md
-  readonly shots?: Record<string, { query: string; frames: number }>; // capture presets
-  readonly lensDefault?: "off" | "circle" | "wipe" | "full";
-  mount(ctx: ExhibitContext): ExhibitInstance | Promise<ExhibitInstance>;
+    readonly meta: ExhibitMeta // from the catalogue, which mirrors EXHIBITS.md
+    readonly shots?: Record<string, { query: string; frames: number }> // capture presets
+    readonly lensDefault?: 'off' | 'circle' | 'wipe' | 'full'
+    mount(ctx: ExhibitContext): ExhibitInstance | Promise<ExhibitInstance>
 }
 
 export interface ExhibitContext {
-  readonly gfx: ExhibitGfx; // renderer, scene, cameras (view, cull, freeze), stage uniforms,
-  //                           three debug draws (all views, Lens only, observer only), art kit
-  readonly hud: Hud; // headline number, named counters, frame strip
-  readonly panel: Panel; // sliders, toggles, choices; each bound to a URL parameter
-  readonly lesson: Lesson; // ordered steps: caption, camera cue, gate
-  readonly clock: FixedClock; // fixed step, pause, slow motion
-  readonly rng: Rng; // seeded
-  readonly signal: AbortSignal; // aborted on unmount
-  readonly intents: Intents; // this frame's input as plain data
-  readonly lens: LensState; // mode, radius, position
-  readonly params: ParamStore; // URL state
-  readonly mode: "exhibit" | "hero" | "shot";
-  useStick(): void;
-  bindPose(id, length, get, set): void; // keep a camera pose in the URL
+    readonly gfx: ExhibitGfx // renderer, scene, cameras (view, cull, freeze), stage uniforms,
+    //                           three debug draws (all views, Lens only, observer only), art kit
+    readonly hud: Hud // headline number, named counters, frame strip
+    readonly panel: Panel // sliders, toggles, choices; each bound to a URL parameter
+    readonly lesson: Lesson // ordered steps: caption, camera cue, gate
+    readonly clock: FixedClock // fixed step, pause, slow motion
+    readonly rng: Rng // seeded
+    readonly signal: AbortSignal // aborted on unmount
+    readonly intents: Intents // this frame's input as plain data
+    readonly lens: LensState // mode, radius, position
+    readonly params: ParamStore // URL state
+    readonly mode: 'exhibit' | 'hero' | 'shot'
+    useStick(): void
+    bindPose(id, length, get, set): void // keep a camera pose in the URL
 }
 
 export interface ExhibitInstance {
-  update(dtS: number): void; // one fixed simulation step
-  frame?(dtS: number): void; // once per display frame: cameras, cull, X-ray
-  dispose(): void;
+    update(dtS: number): void // one fixed simulation step
+    frame?(dtS: number): void // once per display frame: cameras, cull, X-ray
+    dispose(): void
 }
 ```
 
-Three things changed from the first sketch. `frame()` was added because cameras and culling have to keep running while the simulation is paused or single-stepped. `mode` exists because the gallery's hero is an exhibit mounted without chrome and asked to play itself, and because a capture needs a perfect clock. And an exhibit's `meta` comes from the catalogue in `kit`, which a test compares against EXHIBITS.md.
+Three things changed from the first sketch. `frame()` was added because cameras and culling have to keep running while
+the simulation is paused or single-stepped. `mode` exists because the gallery's hero is an exhibit mounted without
+chrome and asked to play itself, and because a capture needs a perfect clock. And an exhibit's `meta` comes from the
+catalogue in `kit`, which a test compares against EXHIBITS.md.
 
 An exhibit folder:
 
@@ -144,9 +159,11 @@ exhibits/02-frozen-frustum/
    └─ *.tsl.ts           shader graphs, if any
 ```
 
-`technique.ts` is the page you would print. It holds the idea the exhibit teaches, in as few lines as honesty allows, with comments that explain why. If the technique is reusable it later moves into a package and the exhibit imports it.
+`technique.ts` is the page you would print. It holds the idea the exhibit teaches, in as few lines as honesty allows,
+with comments that explain why. If the technique is reusable it later moves into a package and the exhibit imports it.
 
-Lifecycle rule: after `dispose()`, the renderer's resource counters must return to what they were before `mount()`. `kit` checks this in development and logs a warning that names the exhibit.
+Lifecycle rule: after `dispose()`, the renderer's resource counters must return to what they were before `mount()`.
+`kit` checks this in development and logs a warning that names the exhibit.
 
 ## The X-ray kit
 
@@ -163,11 +180,13 @@ Shared tools that turn a demo into a lesson. Every exhibit gets them from the co
 | Network controls | Simulated bandwidth, latency and failure for streaming exhibits                                                                                                                                                                     |
 | Break-it switch  | Turns the taught technique off so its cost becomes visible                                                                                                                                                                          |
 
-The colour language is shared so that a learner carries it from one exhibit to the next. It is defined in [EXHIBITS.md](./EXHIBITS.md).
+The colour language is shared so that a learner carries it from one exhibit to the next. It is defined in
+[EXHIBITS.md](./EXHIBITS.md).
 
 ## Determinism and URL state
 
-Every panel control, the seed, the lesson step and the camera pose serialize into the URL. Opening a link reproduces the exact state. This one mechanism does three jobs:
+Every panel control, the seed, the lesson step and the camera pose serialize into the URL. Opening a link reproduces the
+exact state. This one mechanism does three jobs:
 
 - A viewer shares precisely what they are looking at.
 - A capture test is a URL plus a frame count.
@@ -183,7 +202,8 @@ slot texture             a list of instance indices, rewritten when visibility c
 one draw per model       instance N of the draw looks up slot N, then that instance's data
 ```
 
-Culling on the CPU means writing a shorter list. The GPU-driven path below replaces the writer with a compute pass and keeps the rest. The Lens wire overlay and the red reject ghosts are further draws over the same two textures.
+Culling on the CPU means writing a shorter list. The GPU-driven path below replaces the writer with a compute pass and
+keeps the rest. The Lens wire overlay and the red reject ghosts are further draws over the same two textures.
 
 ## Capability tiers
 
@@ -192,7 +212,9 @@ Culling on the CPU means writing a shorter list. The GPU-driven path below repla
 | `full`  | WebGPU with core features                              | Compute shaders, storage buffers, indirect draws |
 | `basic` | WebGPU compatibility mode, or three's WebGL 2 fallback | Everything CPU-driven; no compute                |
 
-The tier is detected once, after `await renderer.init()`. An exhibit declares what it `needs`. On a `basic` device a `full` exhibit shows a card that says what is missing instead of failing. A device with neither WebGPU nor WebGL 2 is a third outcome, `none`: the gallery still loads, with a static hero and every card marked.
+The tier is detected once, after `await renderer.init()`. An exhibit declares what it `needs`. On a `basic` device a
+`full` exhibit shows a card that says what is missing instead of failing. A device with neither WebGPU nor WebGL 2 is a
+third outcome, `none`: the gallery still loads, with a static hero and every card marked.
 
 ## The GPU-driven path
 
@@ -208,7 +230,10 @@ indirect-args buffer     instance count, written by the same compute pass
 one indirect draw        the vertex stage looks up its transform through the index
 ```
 
-Everything this needs is present in three r187 and was confirmed in the installed package: `instancedArray` storage buffers, `Fn(...).compute()`, `atomicAdd`, `IndirectStorageBufferAttribute` with `geometry.setIndirect()`. All of it works on the WebGPU backend only. For anything the renderer will not do, `renderer.backend.device` is the raw `GPUDevice`.
+Everything this needs is present in three r187 and was confirmed in the installed package: `instancedArray` storage
+buffers, `Fn(...).compute()`, `atomicAdd`, `IndirectStorageBufferAttribute` with `geometry.setIndirect()`. All of it
+works on the WebGPU backend only. For anything the renderer will not do, `renderer.backend.device` is the raw
+`GPUDevice`.
 
 ## Streaming
 
@@ -219,23 +244,34 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
                         └──────── failed, retry with backoff ────────┘
 ```
 
-- **Scheduler.** Each tick it derives the wanted set from camera position and heading. Two radii give hysteresis: load inside the inner one, keep inside the outer one. Priority is distance weighted by direction of travel. Concurrency is capped, and requests that leave the wanted set are aborted.
-- **Transport.** One small interface, `fetch(url, range, signal)`, with two implementations: the real network, and a simulated one with seeded latency, bandwidth and failures. Tests and the in-world throttle slider use the same simulated transport.
-- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used (see D11).
+- **Scheduler.** Each tick it derives the wanted set from camera position and heading. Two radii give hysteresis: load
+  inside the inner one, keep inside the outer one. Priority is distance weighted by direction of travel. Concurrency is
+  capped, and requests that leave the wanted set are aborted.
+- **Transport.** One small interface, `fetch(url, range, signal)`, with two implementations: the real network, and a
+  simulated one with seeded latency, bandwidth and failures. Tests and the in-world throttle slider use the same
+  simulated transport.
+- **Decode.** Off the main thread, in workers. Results return as transferable buffers. `SharedArrayBuffer` is not used
+  (see D11).
 - **Upload.** Time-sliced against a per-frame millisecond budget.
 - **Memory.** A byte-accounted LRU with a budget the viewer can drag.
 
-All of that is headless and unit-tested in `stream`. `gfx` implements only the last step, turning typed arrays into GPU resources.
+All of that is headless and unit-tested in `stream`. `gfx` implements only the last step, turning typed arrays into GPU
+resources.
 
 ## Assets
 
-- **Sources.** CC0 packs are committed under `assets/`. Anything whose licence restricts redistribution stays in `assets-src/`, which git ignores (see D8).
-- **Baking.** `tools/bake` reads sources and writes runtime files plus a manifest into `apps/lab/public/baked/`. Baked output is a build product and is not committed.
-- **Manifest.** Content-hashed file names, byte sizes, bounds, LOD chains, chunk grid. The scheduler plans from the manifest alone, before any geometry arrives.
+- **Sources.** CC0 packs are committed under `assets/`. Anything whose licence restricts redistribution stays in
+  `assets-src/`, which git ignores (see D8).
+- **Baking.** `tools/bake` reads sources and writes runtime files plus a manifest into `apps/lab/public/baked/`. Baked
+  output is a build product and is not committed.
+- **Manifest.** Content-hashed file names, byte sizes, bounds, LOD chains, chunk grid. The scheduler plans from the
+  manifest alone, before any geometry arrives.
 - **Runtime decoders** ship with three: the meshopt decoder and the Basis texture transcoder.
-- **Bake-time tools.** Mesh simplification and clustering use the meshopt builds bundled in three's addons. Compressing textures to KTX2 needs the Khronos `ktx` command-line tool installed locally, and only from Phase 5.
+- **Bake-time tools.** Mesh simplification and clustering use the meshopt builds bundled in three's addons. Compressing
+  textures to KTX2 needs the Khronos `ktx` command-line tool installed locally, and only from Phase 5.
 
-Low-poly packs usually colour everything from one tiny palette texture. That is good for the frame budget and useless for a texture-streaming lesson, so that exhibit brings its own large CC0 textures.
+Low-poly packs usually colour everything from one tiny palette texture. That is good for the frame budget and useless
+for a texture-streaming lesson, so that exhibit brings its own large CC0 textures.
 
 ## Performance budgets
 
