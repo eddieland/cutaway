@@ -229,6 +229,38 @@ button {
   text-align: right;
 }
 
+.cw-list {
+  margin: 8px 0 0;
+  padding-left: 12px;
+  font: 500 11px/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cw-list-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cw-list-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cw-list-mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.cw-list-more {
+  color: var(--muted);
+}
+
 .cw-meter {
   position: absolute;
   top: calc(var(--safe-t) + 64px);
@@ -1282,6 +1314,12 @@ button {
   .cw-counters {
     margin-top: 4px;
     font-size: 11px;
+  }
+
+  /* No room for a list beside the dock on a short screen: the first rows only. */
+  .cw-list-row:nth-of-type(n + 5),
+  .cw-list-more {
+    display: none;
   }
 
   .cw-headline-value {

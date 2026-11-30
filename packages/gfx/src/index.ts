@@ -22,3 +22,6 @@ export {
 } from "./stage.tsl.ts";
 export { FrustumVolume } from "./frustum-volume.ts";
 export { buildInstances, buildTownInstances, createTownGround } from "./town.ts";
+export { ChunkMeshes, createWorldGround, type ChunkMeshesOptions } from "./chunks.ts";
+export { createChunkLook, createChunkMaterial, type ChunkLook } from "./chunks.tsl.ts";
+export { GeometryUploader, createChunkGeometry } from "./uploader.ts";

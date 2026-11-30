@@ -7,6 +7,7 @@ import type { ExhibitModule } from "@cutaway/kit";
 export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = {
   "00-hello-xray": async () => (await import("@cutaway/exhibit-00-hello-xray")).exhibit,
   "02-frozen-frustum": async () => (await import("@cutaway/exhibit-02-frozen-frustum")).exhibit,
+  "12-the-conveyor": async () => (await import("@cutaway/exhibit-12-the-conveyor")).exhibit,
 };
 
 /** The exhibit the gallery's hero runs. */

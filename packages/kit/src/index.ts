@@ -11,9 +11,12 @@ export type {
   ExhibitInstance,
   ExhibitModule,
   ExhibitShot,
+  FrameTimes,
   LensState,
   ViewSettings,
 } from "./types.ts";
+
+export { createWorldStream, type WorldStream, type WorldStreamOptions } from "./world-stream.ts";
 
 import type { ExhibitModule } from "./types.ts";
 

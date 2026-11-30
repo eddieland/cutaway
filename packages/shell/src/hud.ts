@@ -11,11 +11,21 @@ export interface Headline {
   set(value: number, of?: number): void;
 }
 
+/** A short list of text rows under the counters, such as a priority queue. */
+export interface HudList {
+  /** Row `index` reads `text`, with a marker in the CSS colour `color`. */
+  set(index: number, text: string, color: string): void;
+  /** Show the first `count` rows; `more` is how many further entries are not shown. */
+  setCount(count: number, more?: number): void;
+}
+
 export interface Hud {
   /** The number that would be absurd without the technique. One per exhibit. */
   headline(label: string): Headline;
   /** A named counter. `unit` is appended, for example "ms". */
   counter(id: string, label: string, unit?: string): Counter;
+  /** A list of at most `rows` lines. Update it a few times a second, not every frame. */
+  list(title: string, rows: number): HudList;
   /** Feed one frame's timings. Draws the strip; never allocates. */
   sample(frame: FrameSample): void;
   /** Every counter's current value, for reports and capture tests. */
@@ -122,6 +132,36 @@ export function createHud(root: HTMLElement): Hud {
         },
         get value() {
           return entry.value;
+        },
+      };
+    },
+    list(title, rows) {
+      const box = el("div", "cw-list");
+      const more = el("div", "cw-list-more");
+      box.append(el("div", "cw-list-title", title));
+      const nodes = Array.from({ length: rows }, () => {
+        const row = el("div", "cw-list-row");
+        const mark = el("span", "cw-list-mark");
+        const text = el("span");
+        row.append(mark, text);
+        row.hidden = true;
+        box.append(row);
+        return { row, mark, text };
+      });
+      box.append(more);
+      hud.append(box);
+      return {
+        set(index, text, color) {
+          const node = nodes[index];
+          if (node === undefined) return;
+          setText(node.text, text);
+          if (node.mark.style.background !== color) node.mark.style.background = color;
+        },
+        setCount(count, extra = 0) {
+          nodes.forEach((node, i) => {
+            node.row.hidden = i >= count;
+          });
+          setText(more, extra > 0 ? `+ ${formatCount(extra)} more` : "");
         },
       };
     },

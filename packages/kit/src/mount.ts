@@ -42,6 +42,8 @@ export interface MountOptions {
   readonly artKit: ArtKit;
   /** The element that holds the canvas. Chrome is added beside it. */
   readonly host: HTMLElement;
+  /** Where baked assets are served from. Ends with a slash. */
+  readonly assetsUrl: string;
   /** The page's query string, without the leading "?". */
   readonly query: string;
   readonly mode: "exhibit" | "hero";
@@ -154,6 +156,7 @@ export async function mountExhibit(
   };
   let widthCss = 1;
   let heightCss = 1;
+  const lastFrame = { frameMs: 0, cpuMs: 0, renderMs: 0 };
   const exhibitGfx: ExhibitGfx = {
     renderer,
     scene,
@@ -166,6 +169,7 @@ export async function mountExhibit(
     tier: gfx.tier,
     clipZeroToOne: gfx.clipZeroToOne,
     view,
+    lastFrame,
     get aspect() {
       return widthCss / heightCss;
     },
@@ -188,6 +192,7 @@ export async function mountExhibit(
       return lensControls;
     },
     params,
+    assetsUrl: options.assetsUrl,
     mode,
     useStick() {
       input.setStickVisible(chrome);
@@ -400,6 +405,7 @@ export async function mountExhibit(
     stage.fogNearM.value = frozen ? view.observerFogNearM : view.fogNearM;
     stage.fogFarM.value = frozen ? view.observerFogFarM : view.fogFarM;
     renderer.autoClear = true;
+    const renderStartMs = performance.now();
     renderer.render(scene, cameras.view);
     if (withInset) {
       layoutInset();
@@ -415,6 +421,7 @@ export async function mountExhibit(
       renderer.render(scene, cameras.cull);
       renderer.setScissorTest(false);
     }
+    const renderMs = performance.now() - renderStartMs;
     gfx.pollGpuTime();
 
     // Overlays that follow the scene.
@@ -466,6 +473,9 @@ export async function mountExhibit(
     sample.frameMs = frameMs;
     sample.cpuMs = cpuMs;
     sample.gpuMs = gfx.gpuMs;
+    lastFrame.frameMs = frameMs;
+    lastFrame.cpuMs = cpuMs;
+    lastFrame.renderMs = renderMs;
     meter.push(frameMs);
     cpuMeter.push(cpuMs);
     hud.sample(sample);
@@ -488,7 +498,7 @@ export async function mountExhibit(
       replaceQuery(params.toQuery(options.keepParams));
     }
 
-    if (shot !== undefined && frameCount >= shot.frames) {
+    if (shot !== undefined && frameCount >= shot.frames && (instance.shotReady?.() ?? true)) {
       // Hold this frame. The harness screenshots it and reads the counters.
       shotDone = true;
       window.cutawayProbe = {

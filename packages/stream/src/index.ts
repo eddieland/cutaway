@@ -37,3 +37,27 @@ export {
   type JourneyResult,
 } from "./journey.ts";
 export { expandChunk, type ChunkPart, type DecodedChunk, type ExpandOptions } from "./expand.ts";
+export {
+  createWorldCatalog,
+  isWorldManifest,
+  type WorldCatalog,
+  type WorldManifest,
+} from "./manifest.ts";
+export {
+  isFromWorker,
+  isToWorker,
+  transferList,
+  type DecodeMessage,
+  type DecodedMessage,
+  type FailedMessage,
+  type FromWorker,
+  type InitMessage,
+  type ToWorker,
+} from "./protocol.ts";
+export {
+  DecodePool,
+  MainThreadDecoder,
+  type DecodeSettings,
+  type WorkerLike,
+} from "./worker-pool.ts";
+export { spawnDecodeWorker } from "./spawn.ts";

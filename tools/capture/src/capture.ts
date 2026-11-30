@@ -5,6 +5,7 @@
  *   npm run capture             all shots, into .lab/captures/
  *   npm run capture -- --thumbs also refresh the gallery thumbnails in apps/lab/public/thumbs/
  *   npm run capture -- --webgpu use the WebGPU backend instead of WebGL 2 (needs a real GPU)
+ *   npm run capture -- --only=12  only the exhibits whose id contains "12"
  *
  * Spike S2: headless Chromium offers a WebGPU adapter, but on a machine with no GPU the
  * device is lost as soon as a canvas presents. So captures default to three's WebGL 2
@@ -21,6 +22,8 @@ const outDir = `${root}.lab/captures/`;
 const thumbDir = `${root}apps/lab/public/thumbs/`;
 const wantThumbs = process.argv.includes("--thumbs");
 const backend = process.argv.includes("--webgpu") ? "" : "&gl=1";
+const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice("--only=".length) ?? "";
+const shots = SHOTS.filter((check) => check.exhibit.includes(only));
 
 const server = await createServer({
   root: `${root}apps/lab`,
@@ -46,7 +49,7 @@ async function newPage(warnings: string[]): Promise<Page> {
 }
 
 // Shots run one at a time on purpose: a software renderer shares one CPU budget.
-for (const check of SHOTS) {
+for (const check of shots) {
   const name = `${check.exhibit}-${check.shot}${check.query === undefined ? "" : "-url"}`;
   const warnings: string[] = [];
   // oxlint-disable-next-line no-await-in-loop -- sequential by design, see above
@@ -97,7 +100,7 @@ for (const check of SHOTS) {
 }
 
 // Lifecycle: open an exhibit from the gallery, go back, and listen for the leak warning.
-for (const exhibit of new Set(SHOTS.map((check) => check.exhibit))) {
+for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
   const warnings: string[] = [];
   // oxlint-disable-next-line no-await-in-loop -- sequential by design
   const page = await newPage(warnings);

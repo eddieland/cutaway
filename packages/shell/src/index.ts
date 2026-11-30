@@ -1,6 +1,6 @@
 export { el, formatCount, setText } from "./dom.ts";
 export { createInput, type Input, type InputOptions } from "./input.ts";
-export { createHud, type Counter, type Headline, type Hud } from "./hud.ts";
+export { createHud, type Counter, type Headline, type Hud, type HudList } from "./hud.ts";
 export {
   createPanel,
   type ChoiceOptions,
