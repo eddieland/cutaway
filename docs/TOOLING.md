@@ -50,7 +50,7 @@ That is one runtime dependency and eight dev dependencies. Playwright is pinned 
     "test": "node --test --test-reporter=dot \"{packages,exhibits,tools}/*/src/**/*.test.ts\"",
     "check": "npm run fmt:check && npm run lint && npm test",
     "verify": "npm run check && npm run build",
-    "capture": "node tools/capture/src/capture.ts"
+    "capture": "npm run bake && node tools/capture/src/capture.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
@@ -428,7 +428,7 @@ export function installDeviceBridge(): void {
 | ------------------ | ------------------------------------------------------------------------ |
 | `npm run dev`      | Bake the art kit, then the Vite dev server, visible on the local network |
 | `npm run bake`     | Pack `assets/` into `apps/lab/public/baked/` (see D16)                   |
-| `npm run capture`  | Headless screenshots and counter checks into `.lab/captures/`            |
+| `npm run capture`  | Bake, then headless screenshots and checks into `.lab/captures/`         |
 | `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate      |
 | `npm run verify`   | `check` plus a production build. The CI gate                             |
 | `npm run fmt`      | Format everything in place                                               |
@@ -467,10 +467,16 @@ Three rings, cheapest first.
 
 Spike S2 answered the Phase 1 question (full write-up in D13): headless Chromium offers a WebGPU adapter with `--enable-unsafe-webgpu`, but on a machine without a GPU the device is lost as soon as a canvas presents, whatever flags are added. three's WebGL 2 backend renders correctly in the same browser. So:
 
-- `npm run capture` opens every shot listed in `tools/capture/src/shots.ts` with `?gl=1`, waits for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
+- `npm run capture` bakes, then opens every shot listed in `tools/capture/src/shots.ts` with `?gl=1` at 960×540, waits for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
+- The first shot of each exhibit runs a second time as a phone: 390×844 in portrait, pixel ratio 2, touch on. Its files end in `-phone`. Counters there are checked against the shot's `phone` ranges, since counts change with the screen's shape.
+- Every shot also fails on a blank canvas. The harness screenshots the canvas without the interface, shrinks it to 32×32 in the page, and requires the brightest and darkest pixels to differ by at least 16 of 255. A lost device or a scene that drew nothing is one flat colour.
+- Each line of output carries the frame's draw calls and triangles from `renderer.info.render`, as the HUD shows them, and the measured contrast.
+- `npm run capture -- --only 02` runs only the exhibits whose id contains `02`.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
-- A software renderer needs most of a second per frame for the town, so shots render about a dozen frames. Each shot's frame count is in its exhibit's `shots` table.
+- A software renderer needs most of a second per frame for the town, so shots render about a dozen frames. Each shot's frame count is in its exhibit's `shots` table. The whole run, ten shots and two leak checks, takes about 100 seconds on the agents' cloud machine.
+
+This is how an agent checks its own work: it cannot see the canvas, so it runs the capture and then opens the PNGs. Why this and not a scene-inspection MCP server is D17.
 
 Useful URL switches while testing by hand: `?gl=1` forces the WebGL 2 backend, `?tier=basic` does the same and is how to preview the `basic` tier, and `?tier=none` shows what a device with no usable renderer sees.
 

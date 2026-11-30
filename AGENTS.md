@@ -6,6 +6,19 @@ Instructions for coding agents working in this repository. If your agent reads a
 
 Cutaway is a gallery of WebGPU exhibits for phone and desktop browsers, with phones as a primary audience. Each exhibit teaches one real-time rendering technique by making it visible inside the scene. Agents write most of the code. A human predicts, measures on real phones, and has to be able to understand what you wrote.
 
+## Layout
+
+```text
+apps/lab/      Vite app: boot, the exhibit registry, static files
+exhibits/*/    one technique each: index, technique, scene, xray, lesson, NOTES.md
+packages/      core (headless) · gfx (three) · shell (DOM) · kit (the API exhibits use)
+tools/         bake (asset pipeline) · capture (Playwright screenshots and counter checks)
+docs/          the plan: roadmap, exhibits, architecture, tooling, decisions
+.claude/       skills and the command allowlist for Claude Code
+```
+
+npm workspaces, source-only packages, one runtime dependency: three, pinned exactly. Read the version from `node_modules/three/package.json`; it is r187 as this is written.
+
 ## Read before you start
 
 | If the task is about...        | Read                                                     |
@@ -15,6 +28,8 @@ Cutaway is a gallery of WebGPU exhibits for phone and desktop browsers, with pho
 | Config, commands, CI, phones   | `docs/TOOLING.md`                                        |
 | Why something is the way it is | `docs/DECISIONS.md`                                      |
 | What to build next             | `docs/ROADMAP.md`                                        |
+| three.js, WebGPU or TSL code   | The matching skill in `.claude/skills/` (see its README) |
+| Building a new exhibit         | `.claude/skills/cutaway-exhibit/SKILL.md`                |
 
 ## Commands
 
@@ -23,20 +38,34 @@ npm run check      # format check, lint + type check, unit tests. Run it often; 
 npm run verify     # check + production build. Must pass before you report done
 npm run fmt        # format in place
 npm run lint:fix   # apply safe lint fixes
-npm run dev        # dev server
+npm run dev        # bake the art kit, then the dev server
+npm run capture    # headless screenshots (desktop and phone), blank-canvas and counter checks
 npx oxlint --type-aware --type-check -f agent   # terse diagnostics
 ```
 
+## Seeing your work
+
+You cannot see the canvas. `npm run capture` is your eyes: it opens every shot in headless Chromium at a desktop viewport and each exhibit's first shot at a phone viewport, fails on a blank canvas, a console warning or error, or a counter out of range, and prints draw calls and triangles from `renderer.info`. Run it after any change to a scene or to `gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at them. `npm run capture -- --only 02` runs one exhibit. It runs on the WebGL 2 backend with a software renderer, so it proves what is drawn, never how fast.
+
+## Workflow
+
+- Work on a branch and land through a pull request; never push to `main`. The PR description says what changed, what you verified and how, and what still needs a phone.
+- CI runs `npm run verify` on every pull request.
+- Vercel builds every pull request into a preview URL and deploys `main` to <https://cutaway.eddie.land>. The config is `vercel.json`; the build is `npm run build`. Nothing deploys by hand.
+
 ## Hard rules
 
-1. **No new dependencies.** Not runtime, not dev. If you believe one is needed, stop and say why. See the dependency policy in `docs/TOOLING.md`.
+1. **No new dependencies without a strong reason.** Not runtime, not dev. If you believe one is needed, stop and ask first; if it is approved, the reason goes in the PR description and in `docs/DECISIONS.md`. See the dependency policy in `docs/TOOLING.md`.
 2. **Respect the layers.** `core`, `sim` and `stream` are headless: no three, no DOM. `shell` is DOM only: no three. `gfx` is three only: no DOM beyond its canvas. Packages never import exhibits. The linter enforces this; do not route around it.
-3. **Check three's API in the installed package before you use it.** The WebGPU renderer and TSL change between releases, and what you remember is probably out of date. Search `node_modules/three/src` and `node_modules/three/examples/jsm`, and check signatures in `node_modules/@types/three`. Do not write a TSL function you have not found there.
+3. **Check three's API before you use it; do not rely on memory.** The WebGPU renderer and TSL change between releases, and what you remember is probably out of date. The installed package is the final word: search `node_modules/three/src` and `node_modules/three/examples/jsm`, and check signatures in `node_modules/@types/three`. Do not write a TSL function you have not found there. For how the API is meant to be used, read the official LLM docs, <https://threejs.org/docs/llms.txt> (index) and <https://threejs.org/docs/llms-full.txt> (everything). They describe the latest release, which may be newer than the one installed, so when the two disagree read the [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide) for the releases in between.
 4. **three is the canvas, not the lesson.** In an exhibit, never use three's built-in version of the thing being taught. Set `frustumCulled = false`; do not use `LOD` or `BatchedMesh` culling. We implement it so it can be shown.
 5. **Stay deterministic.** No `Math.random()`, `Date.now()` or `performance.now()` in simulation or scheduling logic. Use the seeded generator and the clock from the context.
 6. **Do not weaken a gate to get green.** No loosening `.oxlintrc.json` or `tsconfig.json`. No deleting or skipping a failing test. An inline lint suppression needs a reason on the same line.
 7. **Assets.** Commit only CC0 assets. Never commit anything from `assets-src/` or `apps/lab/public/baked/`.
 8. **The human's words are the human's.** Do not write or edit the Prediction or Explanation sections of any `NOTES.md`.
+9. **Name what you add to the scene.** Every `Object3D` (mesh, group, line, light, camera) gets a short, stable `.name` when it is created, such as `town-ground` or `e02-frustum-volume`, so that a scene dump or an inspection tool reads as a list of things and not of `(unnamed)`.
+10. **YAGNI.** Build what the current exhibit needs and nothing for a later one. No options nobody sets, no abstraction with one user, no package before its first real code.
+11. **The lesson is in the world.** An exhibit teaches its concept (culling, streaming, LOD) inside the scene: something you can see, a switch that breaks it, a number that moves. Text beside the canvas is not the lesson.
 
 ## Code conventions
 
@@ -55,6 +84,7 @@ npx oxlint --type-aware --type-check -f agent   # terse diagnostics
 - Nothing allocates inside a per-frame loop. Preallocate typed arrays, reuse scratch objects, and avoid `map`, `filter`, spread and closures on hot paths.
 - When you change something for speed, report the number before and after and how you measured it.
 - Tests assert on counts (instances drawn, requests issued, chunks live). Never on milliseconds.
+- Phones are a primary target and desktop is fully supported. The budgets are in `docs/ARCHITECTURE.md`: 16.7 ms a frame, 150 draw calls, pixel ratio capped at 2.
 - You cannot measure a phone. Phone numbers come from the human, or from `.lab/device.ndjson`, where the dev server appends reports sent from devices.
 
 ## Order of work for an exhibit
