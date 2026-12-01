@@ -340,7 +340,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'siege',
         'Siege',
         'capstone',
-        'full',
+        'basic',
         'A small playable tower-defence slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` ' +
             'and run headless.',
         'optional',

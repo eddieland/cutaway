@@ -563,4 +563,21 @@ export const SHOTS: readonly ShotCheck[] = [
         // A skeleton, an upload and a draw call each: twenty bones for each of three hundred.
         expect: { headline: [300, 300], headlineOf: [3000, 3000], uploads: [6000, 6000], drawCalls: [303, 306] },
     },
+    {
+        exhibit: '41-siege',
+        shot: 'hook',
+        thumb: true,
+        // Two minutes into a game the hands-free player is winning: thirty towers, and the path nearly doubled.
+        expect: { headline: [43, 43], towers: [30, 30], alive: [1200, 1450], lives: [52, 52], drawCalls: [30, 150] },
+        phone: { headline: [43, 43], towers: [30, 30], alive: [1200, 1450] },
+    },
+    // A new game: nothing built, and the path is the straight one.
+    { exhibit: '41-siege', shot: 'start', expect: { headline: [23, 23], towers: [0, 0], underFire: [0, 0] } },
+    { exhibit: '41-siege', shot: 'lens', expect: { headline: [43, 43], underFire: [20, 30] } },
+    {
+        exhibit: '41-siege',
+        shot: 'broken',
+        // The same thirty towers, no longer walls: the path is the straight one again.
+        expect: { headline: [23, 23], towers: [30, 30] },
+    },
 ]

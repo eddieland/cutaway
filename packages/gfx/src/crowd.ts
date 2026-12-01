@@ -20,7 +20,7 @@ import { createCrowdMaterial } from './crowd.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
 /** Floats per character in `CrowdInstances.data`: x, z, yaw, scale, first frame, frames, phase, rate. */
-export const CROWD_STRIDE = 8
+const CROWD_STRIDE = 8
 const INSTANCES_WIDTH = 256
 
 /** The baked character on the GPU: its mesh, its palette, and the pose table as a texture. */

@@ -411,17 +411,18 @@ export function installDeviceBridge(): void {
 
 ## Commands
 
-| Command            | What it does                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| `npm run dev`      | Bake, then the Vite dev server, visible on the local network                                     |
-| `npm run bake`     | Write the kit, its LOD chains, the chunked world and its tile tree into `apps/lab/public/baked/` |
-| `npm run capture`  | Bake, then headless screenshots and checks into `.lab/captures/`                                 |
-| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate                              |
-| `npm run verify`   | `check` plus a production build. The CI gate                                                     |
-| `npm run fmt`      | Remove unused imports, then format everything in place                                           |
-| `npm run lint:fix` | Apply safe lint fixes                                                                            |
-| `npm test`         | Unit tests only                                                                                  |
-| `npm run build`    | Bake, then a production build into `apps/lab/dist`                                               |
+| Command              | What it does                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Bake, then the Vite dev server, visible on the local network                                                |
+| `npm run bake`       | Write the kit, its LOD chains, the crowd, the chunked world and its tile tree into `apps/lab/public/baked/` |
+| `npm run capture`    | Bake, then headless screenshots and checks into `.lab/captures/`                                            |
+| `npm run pass-check` | Bake, then the device pass driven headless: the GPU probes on WebGPU, the whole page on WebGL 2             |
+| `npm run check`      | Format check, lint with type check, unit tests. The pre-commit gate                                         |
+| `npm run verify`     | `check` plus a production build. The CI gate                                                                |
+| `npm run fmt`        | Remove unused imports, then format everything in place                                                      |
+| `npm run lint:fix`   | Apply safe lint fixes                                                                                       |
+| `npm test`           | Unit tests only                                                                                             |
+| `npm run build`      | Bake, then a production build into `apps/lab/dist`                                                          |
 
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
 
@@ -494,9 +495,9 @@ Three rings, cheapest first.
    and parameters, renders a fixed number of frames, then exposes a JSON blob of counters and sets a ready flag. The
    harness saves a screenshot and the counters. Assertions are on counts (instances drawn, chunks live, draw calls),
    never on milliseconds, because a headless GPU is not a phone.
-3. **Device passes** (a human with a phone). Frame time, heat, memory and feel can only be judged on hardware. The HUD
-   has a "send report" button that posts a perf snapshot through the device bridge into `.lab/device.ndjson`, where an
-   agent can read it.
+3. **Device passes** (a human with a phone). Frame time, heat, memory and feel can only be judged on hardware. The
+   device pass below measures every exhibit in one go. For one exhibit by hand, the HUD has a "send report" button that
+   posts a perf snapshot through the device bridge into `.lab/device.ndjson`, where an agent can read it.
 
 Spike S2 answered the Phase 1 question (full write-up in D13): headless Chromium offers a WebGPU adapter with
 `--enable-unsafe-webgpu`, but on a machine without a GPU the device is lost as soon as a canvas presents, whatever flags
@@ -532,6 +533,47 @@ this and not a scene-inspection MCP server is D19.
 
 Useful URL switches while testing by hand: `?gl=1` forces the WebGL 2 backend, `?tier=basic` does the same and is how to
 preview the `basic` tier, and `?tier=none` shows what a device with no usable renderer sees.
+
+## The device pass
+
+`/?pass` is a page that measures a device with one tap (D41). Open it on the phone, check the device's name in the box,
+tap Start, and put the phone down with the tab in front. On the live site that is `https://cutaway.eddie.land/?pass`; a
+pull request's preview URL works the same way.
+
+What it does, in order, and how long it takes:
+
+| Step            | What                                                                                             | Time  |
+| --------------- | ------------------------------------------------------------------------------------------------ | ----- |
+| Facts           | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores            | 1 s   |
+| Probes (S1, S4) | Compute with a buffer read back; a compute-written indirect draw, read back. Pass, fail or error | 1 s   |
+| Every exhibit   | Its first capture shot's state: 3 s of warm-up, then 10 s measured. Twenty exhibits              | 5 min |
+| Soak (S0)       | E12 playing itself for five minutes; the first and last half minute compared                     | 5 min |
+| Summary         | A table on screen, and one button: Copy as Markdown                                              |       |
+
+About ten minutes in all. The screen is asked to stay on; the tab must stay in front.
+
+Where the Markdown goes. It is laid out by destination:
+
+- **Device** is a table for the README's list of reference devices.
+- **Spikes** is three lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 in Phase 4.
+- **Measurements** has one row per exhibit, under a heading that names the file: paste each into the Measurements table
+  of that exhibit's `NOTES.md`. The columns are the template's.
+- **Budgets** is one table of every exhibit against the frame budget, for calibrating the table in ARCHITECTURE.
+
+Then run `npm run fmt`, which wraps the pasted lines.
+
+Switches, all optional: `?pass=probes` runs the facts and the probes only, in a second; `&only=21` measures the exhibits
+whose id contains `21`; `&warm=3&measure=10` are the seconds per exhibit; `&soak=600&soakx=14` are the soak's seconds (0
+for none) and exhibit; `&device=Pixel+8` names the device; `&auto=1` starts without the tap. On the dev server the whole
+report is also appended to `.lab/device.ndjson`.
+
+If the tab dies part-way, opening `/?pass` again offers "Show the last run": everything measured before it died, marked
+as interrupted. A soak that did not finish is a result.
+
+`npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that both
+probes run and pass on Chromium's software WebGPU adapter, and that on WebGL 2 every exhibit mounts in its shot's state,
+reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in `.lab/captures/pass-*.md`,
+with a screenshot of the summary). It takes about four minutes.
 
 ## The phone loop
 

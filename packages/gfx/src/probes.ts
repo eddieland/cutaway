@@ -28,7 +28,7 @@ function describe(error: unknown): string {
  * Compute, storage buffers, an atomic counter, and a buffer read back: 1,024 objects are tested in a compute
  * pass, the survivors are appended to a list, and the count and the list come back to the CPU.
  */
-export async function probeComputeReadback(renderer: WebGPURenderer): Promise<ProbeResult> {
+async function probeComputeReadback(renderer: WebGPURenderer): Promise<ProbeResult> {
     const id = 'compute-readback'
     const name = 'Compute writes a count, read back'
     try {
@@ -60,7 +60,7 @@ export async function probeComputeReadback(renderer: WebGPURenderer): Promise<Pr
  * a compute pass rejects every third and writes the draw's arguments; the strip is drawn into an off-screen
  * target and read back. Pass means exactly the survivors' columns are lit.
  */
-export async function probeIndirectDraw(renderer: WebGPURenderer): Promise<ProbeResult> {
+async function probeIndirectDraw(renderer: WebGPURenderer): Promise<ProbeResult> {
     const id = 'indirect-draw'
     const name = 'Compute-written indirect draw'
     const geometry = new PlaneGeometry(1, 1).toNonIndexed()

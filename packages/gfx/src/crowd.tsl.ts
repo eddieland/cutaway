@@ -30,7 +30,7 @@ import { fogged, lensMask, lit, swatch } from './stage.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
 /** A colour for a bone, the same on a character's vertices and on that bone's rows of the pose table. */
-export function boneColour(bone: Node<'float'>, bones: number): Node<'vec3'> {
+function boneColour(bone: Node<'float'>, bones: number): Node<'vec3'> {
     // A cosine palette: three waves a third of a turn apart, so neighbouring bones differ in hue.
     const turn = bone.mul((Math.PI * 2 * 7) / bones)
     return vec3(cos(turn), cos(turn.add(2.094)), cos(turn.add(4.189)))

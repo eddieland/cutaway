@@ -1,27 +1,10 @@
-import {
-    BufferGeometry,
-    DataTexture,
-    Float32BufferAttribute,
-    FloatType,
-    Mesh,
-    NearestFilter,
-    PlaneGeometry,
-    RGBAFormat,
-    UnsignedByteType,
-} from 'three'
+import { BufferGeometry, DataTexture, Float32BufferAttribute, FloatType, Mesh, NearestFilter, RGBAFormat } from 'three'
 
-import { INSTANCE_STRIDE, InstanceSet } from '@cutaway/gfx'
+import { FlowGround, INSTANCE_STRIDE, InstanceSet } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
-import { AGENT_WALKING, UNREACHED } from '@cutaway/sim'
+import { AGENT_WALKING } from '@cutaway/sim'
 
-import {
-    CELL_FRONT,
-    CELL_OPEN,
-    CELL_SEALED,
-    CELL_WALL,
-    createAgentMaterial,
-    createFlowGroundMaterial,
-} from './flow.tsl.ts'
+import { createAgentMaterial } from './flow.tsl.ts'
 import { CELL_M, MAP_HEIGHT, MAP_WIDTH } from './technique.ts'
 import type { FlowWorld } from './technique.ts'
 
@@ -61,22 +44,10 @@ function createDartGeometry(): BufferGeometry {
 }
 
 export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
-    // ----- The ground and its field texture -----
-    const fieldTexels = new Uint8Array(MAP_WIDTH * MAP_HEIGHT * 4)
-    const fieldTexture = new DataTexture(fieldTexels, MAP_WIDTH, MAP_HEIGHT, RGBAFormat, UnsignedByteType)
-    fieldTexture.minFilter = NearestFilter
-    fieldTexture.magFilter = NearestFilter
-    fieldTexture.generateMipmaps = false
-    fieldTexture.needsUpdate = true
-    const groundGeometry = new PlaneGeometry(MAP_WIDTH * CELL_M, MAP_HEIGHT * CELL_M)
-    groundGeometry.rotateX(-Math.PI / 2)
-    const groundMaterial = createFlowGroundMaterial(gfx.stage, fieldTexture, MAP_WIDTH, MAP_HEIGHT, CELL_M)
-    const ground = new Mesh(groundGeometry, groundMaterial)
-    ground.name = 'e21-ground'
-    ground.frustumCulled = false
-    ground.matrixAutoUpdate = false
-    ground.updateMatrix()
-    ground.renderOrder = -1
+    // ----- The ground, which is also the Lens's picture of the field -----
+    const ground = new FlowGround(gfx.stage, MAP_WIDTH, MAP_HEIGHT, CELL_M)
+    ground.object.name = 'e21-ground'
+    ground.place(-HALF_W_M, -HALF_H_M)
 
     // ----- The agents: one draw, positions in a float texture -----
     const agentRows = Math.ceil(capacity / AGENT_TEXTURE_WIDTH)
@@ -107,7 +78,7 @@ export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
     crates.object.name = 'e21-walls'
     crates.setDrawn(0, 0, 0)
 
-    gfx.scene.add(ground, agents, crates.object)
+    gfx.scene.add(ground.object, agents, crates.object)
 
     return {
         syncAgents(world, activeCount) {
@@ -128,29 +99,7 @@ export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
         },
 
         syncField(world) {
-            const { solver, grid } = world
-            const { field, pending, solving, frontDist } = solver
-            for (let cell = 0; cell < grid.walls.length; cell++) {
-                const at = cell * 4
-                // Behind the wavefront the new answer shows; ahead of it, the one agents are still using.
-                const fresh = pending.dist[cell] ?? UNREACHED
-                const behind = solving && fresh <= frontDist
-                const dist = behind ? fresh : (field.dist[cell] ?? UNREACHED)
-                let kind = CELL_OPEN
-                if (grid.walls[cell] === 1) {
-                    kind = CELL_WALL
-                } else if (behind && fresh >= frontDist - 2) {
-                    kind = CELL_FRONT
-                } else if (dist === UNREACHED) {
-                    kind = CELL_SEALED
-                }
-                fieldTexels[at] = dist === UNREACHED ? 255 : Math.min(254, dist >> 1)
-                // Arrows come from the finished field; a cell the wave has just passed has none yet.
-                fieldTexels[at + 1] = behind ? 127 : ((field.dirX[cell] ?? 0) + 1) * 127
-                fieldTexels[at + 2] = behind ? 127 : ((field.dirY[cell] ?? 0) + 1) * 127
-                fieldTexels[at + 3] = kind
-            }
-            fieldTexture.needsUpdate = true
+            ground.sync(world.solver)
         },
 
         syncWalls(world) {
@@ -181,11 +130,9 @@ export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
         },
 
         dispose() {
-            gfx.scene.remove(ground, agents, crates.object)
+            gfx.scene.remove(ground.object, agents, crates.object)
             crates.dispose()
-            groundGeometry.dispose()
-            groundMaterial.dispose()
-            fieldTexture.dispose()
+            ground.dispose()
             dart.dispose()
             agentMaterial.material.dispose()
             agentTexture.dispose()

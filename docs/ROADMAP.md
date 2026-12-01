@@ -71,10 +71,13 @@ in place.
       mouse and keyboard honest.
 - [x] Choose a licence for the code (MIT).
 - [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end,
-      and whether the tab survives.
+      and whether the tab survives. _Automated, not yet run on a phone: the device pass (`/?pass`, D41) ends with a
+      five-minute soak of E12 and writes this line. `&soak=600` makes it ten._
 - [ ] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
       each phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
-      iOS.
+      iOS. _Automated, not yet run on a phone: the device pass runs two probes of our own through three's API (compute
+      with a buffer read back; a compute-written indirect draw, read back) and writes this line. Both pass on headless
+      Chromium's software adapter (D41)._
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
 
 **Done when.** The URL runs at 60 fps on both phones, `npm run verify` is green locally and in CI, and the two spikes
@@ -193,7 +196,11 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
 **Goal.** Move the work off the CPU and show the counter that makes people look twice.
 
 - [ ] **Spike S4, indirect on device.** A minimal compute-writes-instance-count, indirect-draw test of our own, on both
-      phones. If iOS fails, find out whether a different buffer arrangement works before designing E04 around it.
+      phones. If iOS fails, find out whether a different buffer arrangement works before designing E04 around it. _The
+      test exists (`packages/gfx/src/probes.ts`) and the device pass runs it: sixteen quads, every third rejected in a
+      compute pass, survivors appended through an atomic counter, the count written into indirect arguments, one
+      indirect draw into an off-screen target, pixels read back. It passes on headless Chromium's software WebGPU
+      adapter, compute half and draw half. Both phones are still to run it: open `/?pass=probes` (D41)._
 - [ ] **E20 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw.
 - [ ] Compute culling and compaction in `gfx`, following the layout in ARCHITECTURE.
 - [ ] **E04 The Sieve.**
@@ -238,13 +245,23 @@ between the two paths in one exhibit shows it. **Share point 3.**
 
 **Goal.** Very large numbers of things that move with purpose.
 
-- [ ] `sim` package: grid, flow field, agent stepping. Headless, deterministic, tested by running thousands of ticks.
-- [ ] **E21 Flow.**
-- [ ] Baked animation textures for instanced, individually animated characters.
-- [ ] **E22 Crowd.**
+- [x] `sim` package: grid, flow field, agent stepping. Headless, deterministic, tested by running thousands of ticks. _A
+      grid, a flood-fill solver that can be sliced over ticks, an agent step with a lean away from crowded cells, an A\*
+      search for comparison, and E41's rules. Tested on counts: every reachable cell has a path, no agent is ever in a
+      wall, the same seed gives the same positions to the bit._
+- [x] **E21 Flow.** _Built CPU-first on the `basic` tier; the device pass and the human's Prediction and Explanation are
+      open. Agents step in script: 20,000 by default, 50,000 on the slider. The compute pass follows in Phase 4 and
+      becomes this exhibit's GPU comparison (D42)._
+- [x] Baked animation textures for instanced, individually animated characters. _The bake reads a CC0 rigged character
+      (KayKit Skeleton Minion, D43), simplifies it to 416 triangles and samples twelve clips into a half-float table of
+      bone matrices; `gfx` draws any number in one call (D44)._
+- [x] **E22 Crowd.** _Built on the `basic` tier, which holds up: it runs on WebGL 2. The device pass and the human's
+      Prediction and Explanation are open. 3,000 characters by default, 10,000 on the slider (D44)._
 - [ ] Stretch: **E23 Neighbours.**
 
-**Done when.** Tens of thousands of animated agents route around obstacles you place with a finger, at 60 fps.
+**Done when.** Tens of thousands of animated agents route around obstacles you place with a finger, at 60 fps. _Not yet:
+E21 routes 20,000 plain agents and E22 animates 3,000 standing ones; E41 does both for about 1,400 at once. No frame
+rate has been measured on a phone._
 
 ---
 
@@ -267,7 +284,9 @@ between the two paths in one exhibit shows it. **Share point 3.**
 
 - [ ] A single world that streams (E12, E14), culls on the GPU (E04, E05), uses LOD (E06) and is populated (E21, E22).
 - [ ] **E40 The Tour:** a director's-commentary flight; pause anywhere and pull out the Lens.
-- [ ] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor.
+- [x] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor. _Built
+      ahead of its phase, with Phase 6, on the `basic` tier; the device pass and the human's Prediction and Explanation
+      are open. Its rules are `packages/sim/src/siege.ts`; its lesson is that the path is the weapon (D45)._
 - [ ] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files.
 
 **Done when.** A stranger can open one link on a phone or a laptop, be impressed in ten seconds, and understand

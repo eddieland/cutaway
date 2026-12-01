@@ -203,8 +203,6 @@ export {
 } from './greedy.ts'
 export {
     FrameSeries,
-    LONG_FRAME_MS,
-    measurementRow,
     passMarkdown,
     type FrameSummary,
     type PassExhibit,
