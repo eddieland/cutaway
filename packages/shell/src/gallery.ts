@@ -50,6 +50,81 @@ const LEGEND: readonly { key: keyof typeof PALETTE; label: string }[] = [
     { key: 'frustum', label: 'The culling camera' },
 ]
 
+const REPO = 'https://github.com/eddieland/cutaway'
+
+const FOOTER: readonly {
+    title: string
+    links: readonly { label: string; href: string; about: string }[]
+}[] = [
+    {
+        title: 'The project',
+        links: [
+            { label: 'Source on GitHub', href: REPO, about: 'Every exhibit, package and tool.' },
+            {
+                label: 'Roadmap',
+                href: `${REPO}/blob/main/docs/ROADMAP.md`,
+                about: 'What is built and what comes next.',
+            },
+            {
+                label: 'Exhibit briefs',
+                href: `${REPO}/blob/main/docs/EXHIBITS.md`,
+                about: 'What each exhibit teaches, and how it is checked.',
+            },
+            { label: 'Report a problem', href: `${REPO}/issues`, about: 'A bug, or a phone it does not run on.' },
+        ],
+    },
+    {
+        title: 'How it is made',
+        links: [
+            {
+                label: 'Architecture',
+                href: `${REPO}/blob/main/docs/ARCHITECTURE.md`,
+                about: 'The layers, the frame and the phone budgets.',
+            },
+            {
+                label: 'Decisions',
+                href: `${REPO}/blob/main/docs/DECISIONS.md`,
+                about: 'Why each thing is the way it is, and what it cost.',
+            },
+            {
+                label: 'Tooling',
+                href: `${REPO}/blob/main/docs/TOOLING.md`,
+                about: 'The lint, the tests and the headless captures.',
+            },
+            {
+                label: 'Instructions for agents',
+                href: `${REPO}/blob/main/AGENTS.md`,
+                about: 'The rules the agents writing this code work under.',
+            },
+        ],
+    },
+    {
+        title: 'Built with',
+        links: [
+            {
+                label: 'three.js',
+                href: 'https://threejs.org/',
+                about: 'The renderer, on WebGPU with a WebGL 2 fallback.',
+            },
+            {
+                label: 'KayKit City Builder Bits',
+                href: 'https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0',
+                about: 'The art kit, by Kay Lousberg. CC0.',
+            },
+            {
+                label: 'MIT licence',
+                href: `${REPO}/blob/main/LICENSE`,
+                about: 'The code is free to read, use and change.',
+            },
+            {
+                label: 'WebGPU Fundamentals',
+                href: 'https://webgpufundamentals.org/',
+                about: 'Where to learn the API underneath all of this.',
+            },
+        ],
+    },
+]
+
 /** The front door: pitch, live hero, and a card for every exhibit in the catalogue. */
 export function createGallery(root: HTMLElement, options: GalleryOptions): Gallery {
     const page = el('main', 'cw-gallery')
@@ -154,13 +229,45 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     }
 
     const footer = el('footer', 'cw-footer')
+    const columns = el('nav', 'cw-footer-columns')
+    columns.setAttribute('aria-label', 'About this project')
+    for (const column of FOOTER) {
+        const section = el('section', 'cw-footer-column')
+        const list = el('ul')
+        for (const link of column.links) {
+            const anchor = el('a', '', link.label)
+            anchor.href = link.href
+            // A new tab: coming back to this one would otherwise start the renderer again.
+            anchor.target = '_blank'
+            anchor.rel = 'noopener'
+            const li = el('li')
+            li.append(anchor, el('span', '', link.about))
+            list.append(li)
+        }
+        section.append(el('h2', '', column.title), list)
+        columns.append(section)
+    }
+    let liveCount = 0
+    let cardCount = 0
+    for (const wing of options.wings) {
+        for (const card of wing.cards) {
+            cardCount += 1
+            liveCount += card.live ? 1 : 0
+        }
+    }
     footer.append(
         el(
             'p',
-            '',
+            'cw-footer-about',
             'Built in the open as a learning project: agents write most of the code, a human predicts, measures ' +
-                'on real phones, and explains. One runtime dependency: three.js. Art: KayKit City Builder Bits ' +
-                '(CC0).',
+                'on real phones, and explains. Every exhibit implements its technique by hand, so that it can be ' +
+                'shown, and then broken with a switch.',
+        ),
+        columns,
+        el(
+            'p',
+            'cw-footer-meta',
+            `${liveCount} of ${cardCount} exhibits live · One runtime dependency · Code MIT · Art CC0`,
         ),
     )
 
