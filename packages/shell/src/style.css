@@ -1060,6 +1060,7 @@ button {
 }
 
 .cw-legend-wrap,
+.cw-search,
 .cw-wings,
 .cw-footer {
     max-width: 1180px;
@@ -1114,6 +1115,157 @@ button {
 
 .cw-legend-mark.is-hatched {
     background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 5px);
+}
+
+/* ---------- Gallery search ---------- */
+
+.cw-search {
+    padding-top: 28px;
+}
+
+.cw-search-row {
+    display: flex;
+    gap: 10px;
+}
+
+.cw-search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    background: var(--stage-2);
+}
+
+.cw-search-field:focus-within {
+    border-color: var(--ink);
+}
+
+/* A magnifier from a ring and a stroke, so the shell needs no icon file. */
+.cw-search-icon {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0 10px 2px 18px;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+}
+
+.cw-search-icon::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    bottom: -4px;
+    width: 6px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--muted);
+    transform: rotate(45deg);
+}
+
+.cw-search-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 16px 0 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    /* 16px or more, or iOS Safari zooms the page when the field takes focus. */
+    font: 16px var(--sans);
+    outline: none;
+}
+
+.cw-search-field input::placeholder {
+    color: var(--muted);
+}
+
+.cw-search-field input::-webkit-search-cancel-button {
+    filter: invert(0.7);
+}
+
+.cw-search-key {
+    flex: none;
+    margin-right: 14px;
+    padding: 1px 7px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 5px;
+    font: 600 12px var(--mono);
+    color: var(--muted);
+}
+
+.cw-search-field:focus-within .cw-search-key,
+.cw-search-field input:not(:placeholder-shown) + .cw-search-key {
+    display: none;
+}
+
+.cw-search-live {
+    flex: none;
+    height: 48px;
+    padding: 0 18px;
+    border: 1px dashed var(--hair-strong);
+    border-radius: 999px;
+    background: var(--stage-2);
+    font: 600 12px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.cw-search-live[aria-pressed='true'] {
+    border: 1px solid var(--drawn);
+    color: var(--drawn);
+}
+
+.cw-search-live[aria-pressed='true']::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--drawn);
+    vertical-align: 1px;
+}
+
+.cw-search-count {
+    margin: 10px 0 0 18px;
+    font: 500 12px var(--mono);
+    color: var(--muted);
+}
+
+.cw-search-empty {
+    padding: 40px 0 8px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.cw-search-empty p {
+    margin: 0 0 14px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.cw-search-clear {
+    min-height: var(--tap);
+    padding: 0 20px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+/* Only a keyboard has a "/" key worth advertising. */
+@media not ((hover: hover) and (pointer: fine)) {
+    .cw-search-key {
+        display: none;
+    }
 }
 
 .cw-wing {

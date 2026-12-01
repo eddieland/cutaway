@@ -506,6 +506,9 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - `npm run capture` bakes, then opens every shot listed in `tools/capture/src/shots.ts` with `?gl=1` at 960×540, waits
   for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter
   against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
+- The run also drives the gallery's search at both viewports: `/` must focus it, `lod` must narrow the cards and include
+  E06, a query with no match must show the empty state, and its button must bring every card back. The screenshots are
+  `gallery-search.png` and `gallery-search-phone.png`.
 - The first shot of each exhibit runs a second time as a phone: 390×844 in portrait, pixel ratio 2, touch on. Its files
   end in `-phone`. Counters there are checked against the shot's `phone` ranges, since counts change with the screen's
   shape.
@@ -519,6 +522,7 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - Each line of output carries the frame's draw calls and triangles from `renderer.info.render`, as the HUD shows them,
   and the measured contrast.
 - `npm run capture -- --only 02` runs only the exhibits whose id contains `02`.
+- `npm run capture -- --only gallery` runs only the gallery search check.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
 - An exhibit whose content arrives asynchronously implements `shotReady()`; the harness holds the frame only once the

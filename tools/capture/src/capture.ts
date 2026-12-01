@@ -4,6 +4,7 @@
  *
  *   npm run capture               all shots, into .lab/captures/
  *   npm run capture -- --only 02  only exhibits whose id contains "02"
+ *   npm run capture -- --only gallery  only the gallery search check
  *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
  *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
  *
@@ -33,7 +34,9 @@ const backend = process.argv.includes('--webgpu') ? '' : '&gl=1'
 const onlyAt = process.argv.indexOf('--only')
 const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
 const shots = SHOTS.filter((check) => check.exhibit.includes(only))
-if (shots.length === 0) {
+// The gallery search check goes by the name "gallery-search", as if it were one more exhibit.
+const searchGallery = 'gallery-search'.includes(only)
+if (shots.length === 0 && !searchGallery) {
     console.error(`No exhibit id contains "${only}".`)
     process.exit(1)
 }
@@ -303,6 +306,58 @@ for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     await page.close()
+}
+
+// Gallery search, at both viewports: the "/" shortcut, a query that narrows the list, one that empties it, and the
+// way back.
+for (const view of searchGallery ? [DESKTOP, PHONE] : []) {
+    const name = `gallery-search${view.name === 'phone' ? '-phone' : ''}`
+    const warnings: string[] = []
+    // oxlint-disable-next-line no-await-in-loop -- sequential by design
+    const page = await newPage(warnings, view)
+    try {
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        await gallerySearch(page, name, warnings)
+        console.log(`ok   ${name}`)
+    } catch (error) {
+        failures.push(`${name}: ${String(error).slice(0, 300)}`)
+        console.log(`FAIL ${name}`)
+    }
+    // oxlint-disable-next-line no-await-in-loop -- sequential by design
+    await page.close()
+}
+
+async function gallerySearch(page: Page, name: string, warnings: readonly string[]): Promise<void> {
+    await page.goto(`${origin}?${backend.slice(1)}`)
+    const input = page.locator('.cw-search input')
+    const cards = page.locator('.cw-card')
+    const total = await cards.count()
+    await page.locator('.cw-hero-stat:not([hidden])').waitFor({ timeout: 120_000 })
+    await page.keyboard.press('/')
+    if (!(await input.evaluate((node) => node === document.activeElement))) {
+        throw new Error('"/" did not focus the search')
+    }
+    // "LOD" is not in E06's text, but "Level of detail" is.
+    await input.fill('lod')
+    await page.locator('.cw-search').evaluate((node) => node.scrollIntoView({ block: 'start' }))
+    await page.screenshot({ path: `${outDir}${name}.png` })
+    const shown = await cards.locator('visible=true').locator('.cw-card-number').allTextContents()
+    if (shown.length === 0 || shown.length >= total || !shown.includes('E06')) {
+        throw new Error(`"lod" shows ${shown.length} of ${total} cards, expected E06 among them: ${shown.join(' ')}`)
+    }
+    await input.fill('zzzz')
+    await page.locator('.cw-search-empty').waitFor({ state: 'visible', timeout: 1000 })
+    await page.locator('.cw-search-clear').click()
+    const after = await cards.locator('visible=true').count()
+    if (after !== total || (await input.inputValue()) !== '') {
+        throw new Error(
+            `"Show every exhibit" left ${after} of ${total} cards and the query "${await input.inputValue()}"`,
+        )
+    }
+    const errors = warnings.filter((text) => !text.includes('GL Driver Message'))
+    if (errors.length > 0) {
+        throw new Error(`console: ${errors.join(' | ').slice(0, 200)}`)
+    }
 }
 
 await browser.close()

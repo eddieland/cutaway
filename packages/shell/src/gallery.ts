@@ -2,6 +2,8 @@ import { PALETTE, cssHex } from '@cutaway/core'
 import type { CapabilityTier } from '@cutaway/core'
 
 import { el, formatCount, setText } from './dom.ts'
+import { matchesSearch, prepareSearchText, queryWords } from './search.ts'
+import type { SearchText } from './search.ts'
 
 export interface GalleryCard {
     readonly id: string
@@ -125,6 +127,13 @@ const FOOTER: readonly {
     },
 ]
 
+interface CardNode {
+    readonly card: GalleryCard
+    readonly node: HTMLAnchorElement
+    readonly badge: HTMLElement
+    readonly search: SearchText
+}
+
 /** The front door: pitch, live hero, and a card for every exhibit in the catalogue. */
 export function createGallery(root: HTMLElement, options: GalleryOptions): Gallery {
     const page = el('main', 'cw-gallery')
@@ -176,9 +185,11 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     legendWrap.append(el('p', 'cw-legend-title', 'One visual language, in every exhibit'), legend)
 
     const wings = el('div', 'cw-wings')
-    const cardNodes: { card: GalleryCard; node: HTMLAnchorElement; badge: HTMLElement }[] = []
+    const cardNodes: CardNode[] = []
+    const wingNodes: { section: HTMLElement; cards: CardNode[] }[] = []
     for (const wing of options.wings) {
         const section = el('section', 'cw-wing')
+        const wingCards: CardNode[] = []
         const head = el('div', 'cw-wing-head')
         head.append(el('h2', '', wing.name), el('p', '', wing.blurb))
         const grid = el('div', 'cw-cards')
@@ -222,11 +233,47 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             body.append(badge)
             node.append(art, body)
             grid.append(node)
-            cardNodes.push({ card, node, badge })
+            const search = prepareSearchText(card.number, card.title, wing.name, card.note, card.teaches)
+            const item = { card, node, badge, search }
+            cardNodes.push(item)
+            wingCards.push(item)
         }
         section.append(head, grid)
         wings.append(section)
+        wingNodes.push({ section, cards: wingCards })
     }
+
+    const empty = el('div', 'cw-search-empty')
+    const emptyText = el('p')
+    const emptyClear = el('button', 'cw-search-clear', 'Show every exhibit')
+    emptyClear.type = 'button'
+    empty.append(emptyText, emptyClear)
+    empty.hidden = true
+    wings.append(empty)
+
+    const search = createSearch(cardNodes.length, cardNodes.filter(({ card }) => card.live).length, () => {
+        const words = queryWords(search.input.value)
+        const liveOnly = search.liveOnly()
+        let shown = 0
+        for (const wing of wingNodes) {
+            let shownInWing = 0
+            for (const item of wing.cards) {
+                const match = (!liveOnly || item.card.live) && matchesSearch(item.search, words)
+                item.node.hidden = !match
+                shownInWing += match ? 1 : 0
+            }
+            wing.section.hidden = shownInWing === 0
+            shown += shownInWing
+        }
+        search.setShown(shown, words.length > 0 || liveOnly)
+        empty.hidden = shown > 0
+        const query = search.input.value.trim()
+        setText(emptyText, `No ${liveOnly ? 'live ' : ''}exhibit matches “${query}”.`)
+    })
+    emptyClear.addEventListener('click', () => {
+        search.clear()
+        search.input.focus()
+    })
 
     const footer = el('footer', 'cw-footer')
     const columns = el('nav', 'cw-footer-columns')
@@ -271,7 +318,25 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         ),
     )
 
-    page.append(hero, legendWrap, wings, footer)
+    const keys = new AbortController()
+    // "/" jumps to the search, as on most sites that have one.
+    addEventListener(
+        'keydown',
+        (event) => {
+            if (page.hidden !== false || event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+                return
+            }
+            const target = event.target
+            if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+                return
+            }
+            event.preventDefault()
+            search.input.focus()
+        },
+        { signal: keys.signal },
+    )
+
+    page.append(hero, legendWrap, search.root, wings, footer)
     root.append(page)
 
     return {
@@ -300,7 +365,86 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             page.hidden = !visible
         },
         dispose() {
+            keys.abort()
             page.remove()
+        },
+    }
+}
+
+interface Search {
+    readonly root: HTMLElement
+    readonly input: HTMLInputElement
+    liveOnly: () => boolean
+    /** How many cards the filter left, and whether any filter is on. */
+    setShown: (shown: number, filtered: boolean) => void
+    /** Empty the query, turn off "Live only", and show everything again. */
+    clear: () => void
+}
+
+/** The search box and its "Live only" switch. `onChange` runs after every edit to either. */
+function createSearch(total: number, live: number, onChange: () => void): Search {
+    const root = el('section', 'cw-search')
+    root.setAttribute('role', 'search')
+    const row = el('div', 'cw-search-row')
+    const field = el('label', 'cw-search-field')
+    const input = el('input')
+    input.type = 'search'
+    input.name = 'q'
+    input.placeholder = 'Search: frustum, LOD, noise, E12'
+    input.setAttribute('aria-label', 'Search the exhibits')
+    input.setAttribute('enterkeyhint', 'search')
+    input.autocomplete = 'off'
+    input.spellcheck = false
+    const hint = el('kbd', 'cw-search-key', '/')
+    hint.setAttribute('aria-hidden', 'true')
+    field.append(el('span', 'cw-search-icon'), input, hint)
+    const liveButton = el('button', 'cw-search-live', 'Live only')
+    liveButton.type = 'button'
+    liveButton.setAttribute('aria-pressed', 'false')
+    row.append(field, liveButton)
+    const count = el('p', 'cw-search-count')
+    count.setAttribute('aria-live', 'polite')
+    const everything = `${total} exhibits, ${live} live`
+    count.textContent = everything
+    root.append(row, count)
+
+    let liveOnly = false
+    function setLiveOnly(on: boolean): void {
+        liveOnly = on
+        liveButton.setAttribute('aria-pressed', String(on))
+    }
+    input.addEventListener('input', onChange)
+    liveButton.addEventListener('click', () => {
+        setLiveOnly(!liveOnly)
+        onChange()
+    })
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            // On a phone this drops the keyboard, which otherwise covers the results.
+            input.blur()
+        } else if (event.key === 'Escape') {
+            // Escape empties the box first, then leaves it.
+            if (input.value === '') {
+                input.blur()
+                return
+            }
+            event.preventDefault()
+            input.value = ''
+            onChange()
+        }
+    })
+
+    return {
+        root,
+        input,
+        liveOnly: () => liveOnly,
+        setShown(shown, filtered) {
+            setText(count, filtered ? `${shown} of ${total} exhibits` : everything)
+        },
+        clear() {
+            input.value = ''
+            setLiveOnly(false)
+            onChange()
         },
     }
 }
