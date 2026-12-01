@@ -309,7 +309,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   compute pass. _Built CPU-first, on the `basic` tier: agents step in script, 20,000 by default and 50,000 on the
   slider. The compute pass follows with Phase 4 and becomes this exhibit's GPU comparison (D42)._
 
-#### E22 Crowd · `full`
+#### E22 Crowd · `basic`
 
 - **Teaches.** Animating thousands of characters: bake the skeleton's poses into a texture and let each instance read
   its own frame.

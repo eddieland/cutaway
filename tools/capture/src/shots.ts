@@ -547,4 +547,20 @@ export const SHOTS: readonly ShotCheck[] = [
         // Two hundred agents searching visit tens of thousands of cells between them, every tick.
         expect: { headline: [200, 200], headlineOf: [20_000, 20_000], pathCells: [20_000, 2_000_000] },
     },
+    {
+        exhibit: '22-crowd',
+        shot: 'hook',
+        thumb: true,
+        // The crowd is one draw; the wall, the ground and the debug lines are the rest.
+        expect: { headline: [3000, 3000], uploads: [0, 0], drawCalls: [4, 6], triangles: [1_200_000, 1_300_000] },
+        phone: { headline: [3000, 3000], uploads: [0, 0], drawCalls: [4, 6] },
+    },
+    { exhibit: '22-crowd', shot: 'lens', expect: { headline: [3000, 3000], drawCalls: [4, 7] } },
+    { exhibit: '22-crowd', shot: 'many', expect: { headline: [10_000, 10_000], drawCalls: [4, 6] } },
+    {
+        exhibit: '22-crowd',
+        shot: 'broken',
+        // A skeleton, an upload and a draw call each: twenty bones for each of three hundred.
+        expect: { headline: [300, 300], headlineOf: [3000, 3000], uploads: [6000, 6000], drawCalls: [303, 306] },
+    },
 ]
