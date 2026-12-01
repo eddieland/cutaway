@@ -49,3 +49,51 @@ export function fractalNoise2(seed: number, x: number, z: number, octaves: numbe
     }
     return sum
 }
+
+/** A hash of a 3D lattice point: the 2D hash, with y folded into the seed. */
+function hashCell3(seed: number, x: number, y: number, z: number): number {
+    return hashCell(seed ^ Math.imul(y, 0x27d4eb2d), x, z)
+}
+
+/**
+ * Value noise in three dimensions, for density rather than height (E57 Caves): the same idea as `valueNoise2`,
+ * with eight corners to blend instead of four. Returns a value in [0, 1).
+ */
+export function valueNoise3(seed: number, x: number, y: number, z: number): number {
+    const x0 = Math.floor(x)
+    const y0 = Math.floor(y)
+    const z0 = Math.floor(z)
+    const tx = ease(x - x0)
+    const ty = ease(y - y0)
+    const tz = ease(z - z0)
+    let below = 0
+    let above = 0
+    for (let dy = 0; dy < 2; dy++) {
+        const a = hashToFloat(hashCell3(seed, x0, y0 + dy, z0))
+        const b = hashToFloat(hashCell3(seed, x0 + 1, y0 + dy, z0))
+        const c = hashToFloat(hashCell3(seed, x0, y0 + dy, z0 + 1))
+        const d = hashToFloat(hashCell3(seed, x0 + 1, y0 + dy, z0 + 1))
+        const near = a + (b - a) * tx
+        const far = c + (d - c) * tx
+        const layer = near + (far - near) * tz
+        if (dy === 0) {
+            below = layer
+        } else {
+            above = layer
+        }
+    }
+    return below + (above - below) * ty
+}
+
+/** Octaves of `valueNoise3`, as `fractalNoise2` sums octaves of the 2D noise. */
+export function fractalNoise3(seed: number, x: number, y: number, z: number, octaves: number, gain: number): number {
+    let sum = 0
+    let strength = 1
+    let frequency = 1
+    for (let octave = 0; octave < octaves; octave++) {
+        sum += (valueNoise3(seed + octave * 7919, x * frequency, y * frequency, z * frequency) * 2 - 1) * strength
+        strength *= gain
+        frequency *= 2
+    }
+    return sum
+}

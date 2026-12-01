@@ -453,6 +453,10 @@ headless, and is tested on counts.
 
 - **Teaches.** Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a
   height field cannot make.
+- **Hook.** A hill of blocks with ledges, an arch and caves. "Blocks over air" on the HUD.
+- **Reveal.** The Lens cuts the hill open: the density field as contours on the cut, the threshold drawn bold.
+- **Break it.** 2D noise: one height per column, and "blocks over air" falls to 0.
+- **Play.** Threshold; noise scale.
 
 #### E58 Biomes · `basic` · stretch
 

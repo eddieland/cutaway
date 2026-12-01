@@ -1600,3 +1600,32 @@ Choosing at random with backtracking on can take seconds at full speed, in fresh
 
 **Reopen when.** A tile set needs more than 32 tiles (masks of two words), or a phone shows the solve at full speed over
 the script budget.
+
+---
+
+## D49. E57 Caves: one diorama, rebuilt on the main thread, and a cut that shows the field
+
+**Decision.** Four choices in E57.
+
+1. The world is one diorama of 64 by 48 by 64 blocks, not a streamed world, cut open on every side.
+2. Density, blocks, the two counts and eight chunk meshes are rebuilt on the main thread when a control changes. The
+   density is kept, so moving the threshold skips the noise.
+3. The reveal is a cut: under the Lens the half of the hill nearer the camera is not drawn, and a plane at the cut shows
+   the density there as contours, the threshold's contour bold. Where the cut is air the plane is not drawn.
+4. 3D value noise joined `core` (`valueNoise3`, `fractalNoise3`), beside the 2D noise it extends.
+
+**Why.** (1) The lesson is a shape, not a distance: a diorama shows caves where its sides cut through them, and needs
+none of E15's streaming. (2) A change is a deliberate act, a slider let go, not a frame-by-frame cost, and E52's worker
+pool would add a protocol and a second copy of the world to an exhibit whose idea is one formula. It costs 70 to 120 ms
+a change in headless Chromium. (3) Contours on darkened geometry is the shared language's look for a generator field; a
+cut shows the field where a caption could only describe it, and leaving air open lets the cave behind the cut be seen.
+(4) The rule in AGENTS: shared maths goes to `core` when it is the same kind of thing as what is there.
+
+**Cost.** A phone may take several hundred milliseconds per change, a visible pause on a slider. The diorama's cut sides
+are flat walls of rock, which read as a cake more than a hill.
+
+**Alternatives.** _Mesh in E52's worker pool._ No pause, more code; the first thing to do if the device pass shows the
+pause. _Marching cubes for a smooth surface._ The usual partner of density fields, and a second idea; blocks keep it
+beside E52 and E53.
+
+**Reopen when.** A phone's rebuild is over about 200 ms.

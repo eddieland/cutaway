@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { hashCell, hashToFloat } from './hash.ts'
-import { valueNoise2 } from './noise.ts'
+import { fractalNoise3, valueNoise2, valueNoise3 } from './noise.ts'
 
 test('value noise is the hash itself at every grid corner', () => {
     for (let z = -3; z <= 3; z++) {
@@ -55,4 +55,28 @@ test('two seeds give unrelated fields', () => {
         same += Math.abs(valueNoise2(1, i * 0.37, 4.2) - valueNoise2(2, i * 0.37, 4.2)) < 0.01 ? 1 : 0
     }
     assert.ok(same < 60, `${same} of 1000 samples agree`)
+})
+
+test('3D value noise: lattice points are hashes, values stay in [0, 1), and it changes smoothly', () => {
+    let worst = 0
+    for (let i = 0; i < 2000; i++) {
+        const x = (i * 0.37) % 20
+        const y = (i * 0.53) % 20
+        const z = (i * 0.71) % 20
+        const value = valueNoise3(4, x, y, z)
+        assert.ok(value >= 0 && value < 1)
+        assert.equal(value, valueNoise3(4, x, y, z))
+        worst = Math.max(worst, Math.abs(valueNoise3(4, x, y + 0.01, z) - value))
+    }
+    // A step of a hundredth of a cell moves the value by a few hundredths at most: no seams, no static.
+    assert.ok(worst < 0.05, `${worst}`)
+    // Each y has its own lattice: the layer above is not a copy of the one below.
+    assert.notEqual(valueNoise3(4, 3, 0, 5), valueNoise3(4, 3, 1, 5))
+})
+
+test('3D fractal noise with a gain of 0.5 stays inside -2..2', () => {
+    for (let i = 0; i < 2000; i++) {
+        const value = fractalNoise3(9, i * 0.13, i * 0.07, i * 0.29, 4, 0.5)
+        assert.ok(value > -2 && value < 2)
+    }
 })

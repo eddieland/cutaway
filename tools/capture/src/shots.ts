@@ -640,4 +640,17 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     // Cells chosen at random: more holes than choosing the most constrained.
     { exhibit: '56-tiles-that-fit', shot: 'random', expect: { holes: [4, 14], backtracks: [0, 0] } },
+    {
+        exhibit: '57-caves',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: about two thousand blocks over air, and caves no path from the sky reaches.
+        expect: { headline: [1000, 4000], sealed: [50, 2000], solid: [80_000, 130_000] },
+        phone: { headline: [1000, 4000] },
+    },
+    { exhibit: '57-caves', shot: 'lens', expect: { headline: [1000, 4000] } },
+    // Break it: a height field. Not one block over air, and nothing sealed.
+    { exhibit: '57-caves', shot: 'broken', expect: { headline: [0, 0], sealed: [0, 0] } },
+    // A higher threshold: less rock, more sealed air.
+    { exhibit: '57-caves', shot: 'hollow', expect: { solid: [50_000, 95_000], sealed: [300, 5000] } },
 ]
