@@ -1,7 +1,7 @@
 export { FixedClock } from './clock.ts'
 export { createRng, hashString, type Rng } from './rng.ts'
 export { hashCell, hashToFloat, nextHash, scramble } from './hash.ts'
-export { fractalNoise2, valueNoise2 } from './noise.ts'
+export { fractalNoise2, fractalNoise3, valueNoise2, valueNoise3 } from './noise.ts'
 export {
     CORRIDOR_FLOOR,
     MIN_LEAF,
@@ -228,3 +228,27 @@ export {
     type CrowdClip,
     type CrowdManifest,
 } from './crowd.ts'
+export {
+    KTX2_SUPERCOMPRESSION_NONE,
+    KTX2_SUPERCOMPRESSION_ZSTD,
+    VK_FORMAT_R8G8B8A8_SRGB,
+    fullMipCount,
+    isTextureManifest,
+    ktx2IndexBytes,
+    readKtx2Index,
+    type Ktx2Index,
+    type Ktx2Level,
+    type TextureManifest,
+} from './ktx2.ts'
+export {
+    WFC_DX,
+    WFC_DZ,
+    WFC_EVENT,
+    WaveCollapse,
+    buildTileSet,
+    popCount,
+    rotateTile,
+    type TileSet,
+    type WfcOptions,
+    type WfcTile,
+} from './wfc.ts'

@@ -1165,10 +1165,12 @@ resize takes there, and whether the fog is in fact the frame's cost on a tile-ba
 
 ---
 
-## D40. Proposed: KTX2 textures from what three and Node already ship
+## D40. KTX2 textures from what three and Node already ship
 
-Not decided. This is a proposal for the human, written because the bake's KTX2 half was left out of Phase 5: encoding
-"needs the Khronos `ktx` command-line tool" (ARCHITECTURE), and nothing may be installed without asking.
+Decided on 2026-12-01: the human accepted the proposal below for E11, with the memory bar labelled "uncompressed". It
+was first written as a proposal because the bake's KTX2 half was left out of Phase 5: encoding "needs the Khronos `ktx`
+command-line tool" (ARCHITECTURE), and nothing may be installed without asking. The proposal is kept as it was written;
+"As built" at the end says what changed on the way.
 
 **Question.** Can the bake write KTX2 files with what is already installed, well enough for E11 Sharpen on Approach?
 
@@ -1209,6 +1211,30 @@ loses nothing; as a lesson in _compressed_ textures it is not one.
 was written. That the host honours Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
 
 **To decide.** Accept this for E11, with the memory bar labelled "uncompressed"; or approve one of the encoders.
+_Accepted._
+
+**As built** (`tools/bake/src/ktx2.ts`, `packages/core/src/ktx2.ts`).
+
+- _The sources are JPEG, not PNG._ The CC0 photographs that exist at 2,048 pixels are published as JPEG (or EXR and PNG
+  at many times the size). Committing JPEGs keeps eight textures at 15 MB in the repository, byte for byte what Poly
+  Haven publishes, where PNGs of the same pixels would be about 70 MB. So the bake gained a small baseline JPEG decoder
+  (`tools/bake/src/jpeg.ts`, about 300 lines): Huffman tables, the inverse DCT and YCbCr to RGB. It refuses progressive
+  and arithmetic-coded files. Against Pillow 13 it agrees to within one level on average; 1.3% of samples differ by more
+  than three, at most by 18, nearly all in blue. Nobody can see that in a texture, and a test holds it to three levels
+  at a dozen pixels.
+- _Where they came from._ polyhaven.com is not reachable from the agent's machine. The files came from a CC0 mirror on
+  GitHub that lists each file's SHA-256 and Poly Haven URL; each matched. `assets/polyhaven-textures/README.md` has the
+  table, so anyone can check a file against Poly Haven.
+- _Mips are averaged as light,_ not as sRGB numbers, or each level comes out darker than the one before.
+- _Each level is compressed on its own,_ at Zstandard level 9 (19 saves a few per cent and takes ten times as long).
+  three's writer puts the smallest level first, so the tail of tiny levels is one contiguous range.
+- _What was checked._ A test writes a file, finds every level through our own index reader, and decompresses each with
+  Node's Zstandard and with the `zstddec` three ships for the browser: both give the pixels that went in, and three's
+  `read` agrees on every level's place. `KTX2Loader`'s raw path itself was not run, because E11 does not use it: E11
+  reads the index and fetches levels itself, which is the lesson.
+- _Size._ Eight 2,048-pixel textures: 15 MB of JPEG become 80 MB of KTX2 (5.7 to 14.2 MB each); each is 21.3 MB in
+  memory with every level. Made in 13 seconds; the bake keeps them under a directory named after a hash of the sources
+  and remakes them only when that changes.
 
 ---
 
@@ -1436,3 +1462,199 @@ Whether a thumb can place a tower where it means to on a real phone is untested.
 
 **Reopen when.** Phase 8 builds the one continuous world (the siege should then happen in it), or play on a phone shows
 the cells are still too small.
+
+---
+
+## D46. Vercel honours HTTP Range, so a KTX2 file is fetched one level at a time (spike S6)
+
+**Question.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, the roadmap's fallback was to
+bake one file per resolution tier.
+
+**Answer: yes.** Asked on 2026-12-01 with `curl` from the agent's machine, against `cutaway.eddie.land`, which is the
+same Vercel deployment type and CDN that serves every preview.
+
+| Request                                                        | Answer                                           |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| `kit.bin`, `kit-lods.bin`, `world.json`, bytes 100 to 299      | 206, `Content-Range: bytes 100-299/…`, 200 bytes |
+| `crowd.bin`, bytes 1,000 to 1,999, never fetched before (MISS) | 206 and the right 1,000 bytes                    |
+| `hlod.json`, bytes 0 to 99, with a browser's `Accept-Encoding` | 206, 100 bytes, and no `Content-Encoding`        |
+| `kit.bin`, the last 64 bytes (`bytes=-64`), and `620000-`      | 206 both                                         |
+
+Every ranged answer was compared byte for byte with the same slice of the whole file. A full answer says
+`Accept-Ranges: bytes`. Vercel does not compress a ranged answer even when the browser offers to accept one, which
+matters: a compressed answer to a Range request would be a range of the compressed stream, not of the file.
+
+**What was not asked.** The `.ktx2` files themselves. A preview deployment is behind Vercel Authentication (every
+request is redirected to a sign-in), so the files this branch bakes could not be fetched from here before it is merged.
+Nothing in the answers above depends on the file's type, and none of the files above is of a type Vercel compresses, but
+the 14 MB files are larger than anything tested. The first visit to E11 on the live site answers it: the HUD counts
+requests whose range was ignored.
+
+**What E11 does with it.** One request for a file's first 1 KB (header and level index), then one request per level,
+smallest first, except the tail of levels at 64 pixels and below, which three's writer stores together and is one
+request. If a server answers a Range request with the whole file (a 200), the transport cuts out the slice it asked for,
+so the exhibit still works, and counts it.
+
+**Alternatives.** One file per level: twelve files a texture and no index to read; works on any static host. Kept as the
+fallback, not needed.
+
+**Reopen when.** The live site answers a `.ktx2` Range request with a 200, or the site moves host.
+
+---
+
+## D47. Texture streaming: a level at a time by range, a texture rebuilt per level, and a simulated device limit
+
+**Decision.** Seven choices in `stream/textures.ts`, `gfx/texture-levels.ts` and E11 Sharpen on Approach.
+
+1. A texture arrives in three kinds of request: its first kilobyte (header and level index), its tail (every level of 64
+   texels and fewer, stored together, about 22 kB decoded) in one range, then one level per request, each twice the size
+   of the one before, while its surface wants sharper.
+2. The level a surface wants is `floor(log2(texels under one pixel))` at the nearest point of the panel, in device
+   pixels. A panel off screen wants only its tail and matters not at all.
+3. A texture holds a contiguous run of levels from its finest to one texel. A level finer than wanted is cached, not
+   dropped. Held plus in-flight bytes never pass the budget; to make room, drop the cached level needed longest ago (the
+   LRU over levels), then the finest level of the texture that matters least, if it matters less than the asker. A
+   request that could not fit even after every allowed drop is not started, and nothing is dropped for it.
+4. When a texture's levels change, `gfx` makes a new texture at the finest level's size with the rest as its mip chain
+   and frees the old one, at most one rebuild a frame.
+5. Levels are decompressed with three's `zstddec` in two workers, through the same `WorkerPool` as chunks.
+6. Break it is a loader that does not stream: each file whole, every level held, no budget. A simulated device limit of
+   96 MB stands in for the tab being killed: the request that would pass it is not made, and the exhibit says so.
+7. The memory bar is a gauge under each photograph, as long as the share of its 21.3 MB it holds and coloured by its
+   finest level; the total against the budget is the headline.
+
+**Why.** (1) The writer stores the smallest levels first and together, so the tail is one cheap request that puts
+something on every panel at once; after that a level is the natural unit, since each costs four times the one before and
+the decision to fetch it is made one step at a time. (2) It is what the GPU itself does per pixel, so the level fetched
+is the level that would be sampled; the nearest point is conservative. (3) Caching unneeded levels makes turning back
+free, and "only drop for something more important" stops two textures of equal weight taking memory from each other in
+turns. The dry run before dropping is the same rule E12's memory budget follows: never free room that then goes unused.
+(4) Neither WebGPU nor WebGL 2 has sparse or partially resident textures, and three cannot grow a texture's mip count in
+place: a new texture is the only way to add a finer level. Re-uploading the coarse levels costs about a third more than
+the new level alone. (6) Letting a phone really run out of memory kills the tab, which teaches nothing. 96 MB is under
+`basic`'s 128 MB so the rest of the page keeps its share. (7) One long bar along the wall, the first design, put its
+start behind the camera on most of the walk; a gauge under each photograph is always in view with the photograph it
+measures.
+
+**What the capture showed** (WebGL 2, software renderer, 960 by 540, network instant): the hook holds 7.6 MB of a 40 MB
+budget in 30 requests; from the end of the wall, 2.3 MB; with a 4 MB budget, 3.6 MB held and one photograph softer than
+it wants; with streaming off, four whole files (85 MB) and the out-of-memory on the fifth. No server ignored a range.
+The dev server and Vercel both answer 206 (D46).
+
+**Cost.** A level 0 is a 4 to 10 MB download and a 16 MB upload in one frame; on a phone that upload is a hitch, which
+E13's tools could show. The memory counted is uncompressed RGBA8 (D40). The decoded levels are also held in script
+memory, to rebuild from, so the page holds each byte twice.
+
+**Alternatives.**
+
+- _One GPU texture per level, chosen in the shader._ No rebuilds, but a sampler per level and no hardware filtering
+  between levels.
+- _Allocate every texture at full size and upload levels into it._ Simple, and it spends the full 21.3 MB per texture
+  whatever is shown, which is the memory streaming exists to save.
+- _Fetch each level by its own URL._ Needed only if the host ignored ranges, which it does not (D46).
+
+**Reopen when.** The device pass shows the level-0 upload as a hitch on a phone (slice it by rows), or Basis encoding
+becomes available (D40), which quarters the memory.
+
+---
+
+## D48. E56 Tiles That Fit: a solver in `core`, rules that reach round corners, and backtracking as the break-it
+
+**Decision.** Six choices in `core/wfc.ts` and E56.
+
+1. The solver is in `core`, beside the other generators (dungeon, voxels, town scatter). Options are a 32-bit mask a
+   cell, so a tile set has at most 32 tiles; every change goes on a trail, and a backtrack undoes the trail to the last
+   decision, forbids that decision's tile, and propagates; failing that, it goes back one more.
+2. Ties between cells with the fewest options go to a cell at random (seeded), not the first in reading order.
+3. After 500 undone decisions in one attempt the solver starts the town again, the generator carrying on.
+4. Tile edges carry sockets, and a table says which sockets fit, not only equal ones: a house front fits a kerb.
+5. The break-it switch removes backtracking, not propagation, as the catalogue first had it. A hole is left as a hole,
+   constrains nothing, and the solve goes on around it.
+6. The second choice offered is "next cell: at random", against "fewest options".
+
+**Why.** (1) The human's brief for the build asked for the solver in `core` or `sim`, headless and tested on counts; it
+is a generator, and generators are in `core`. A mask and a trail keep a step allocation-free and an undo cheap. (2)
+Index order makes the solve sweep in rows, which hides "the most constrained goes first". (3) Chronological backtracking
+can dig back through hundreds of decisions for a mistake made early: with the town's rules it happened in 1 of 200 towns
+choosing by fewest options, and in most towns choosing at random. (4) The first rules tried (road, plot and water edges
+that fit only themselves) never contradicted in 200 towns: arc consistency is enough for rules that loose, and with no
+contradictions there is nothing to undo or to show. Rules a town planner would write, where a house must face a street
+and a park may not, reach round corners, and they fail about twice a town. (5) The brief asked for it, and without
+propagation there is no wave function collapse left to watch; contradictions and their undoing are the failure mode
+worth showing. (6) Measured: at random leaves four times the holes, and with backtracking it thrashes. It is the
+lesson's second half, "place the most constrained cell first", made visible.
+
+**Measured** (Node, seeds 1 to 200, 20 by 20): see the table in `exhibits/56-tiles-that-fit/NOTES.md`. With backtracking
+and fewest options first, no town has a hole and a solve takes about 1 ms.
+
+**Cost.** Backtracking is chronological: it undoes the most recent decision, which is not always the one at fault. A
+solver that jumps back to the culprit (conflict-directed backjumping) would thrash less, and would be a second idea.
+Choosing at random with backtracking on can take seconds at full speed, in fresh starts.
+
+**Alternatives.**
+
+- _Restart on every contradiction, with no backtracking._ What many implementations do. Simple, and the town vanishes
+  each time, which shows nothing about where it failed.
+- _The solver in the exhibit._ The brief asked for a package, and a later exhibit (E58's regions, a dungeon's rooms)
+  could use it.
+
+**Reopen when.** A tile set needs more than 32 tiles (masks of two words), or a phone shows the solve at full speed over
+the script budget.
+
+---
+
+## D49. E57 Caves: one diorama, rebuilt on the main thread, and a cut that shows the field
+
+**Decision.** Four choices in E57.
+
+1. The world is one diorama of 64 by 48 by 64 blocks, not a streamed world, cut open on every side.
+2. Density, blocks, the two counts and eight chunk meshes are rebuilt on the main thread when a control changes. The
+   density is kept, so moving the threshold skips the noise.
+3. The reveal is a cut: under the Lens the half of the hill nearer the camera is not drawn, and a plane at the cut shows
+   the density there as contours, the threshold's contour bold. Where the cut is air the plane is not drawn.
+4. 3D value noise joined `core` (`valueNoise3`, `fractalNoise3`), beside the 2D noise it extends.
+
+**Why.** (1) The lesson is a shape, not a distance: a diorama shows caves where its sides cut through them, and needs
+none of E15's streaming. (2) A change is a deliberate act, a slider let go, not a frame-by-frame cost, and E52's worker
+pool would add a protocol and a second copy of the world to an exhibit whose idea is one formula. It costs 70 to 120 ms
+a change in headless Chromium. (3) Contours on darkened geometry is the shared language's look for a generator field; a
+cut shows the field where a caption could only describe it, and leaving air open lets the cave behind the cut be seen.
+(4) The rule in AGENTS: shared maths goes to `core` when it is the same kind of thing as what is there.
+
+**Cost.** A phone may take several hundred milliseconds per change, a visible pause on a slider. The diorama's cut sides
+are flat walls of rock, which read as a cake more than a hill.
+
+**Alternatives.** _Mesh in E52's worker pool._ No pause, more code; the first thing to do if the device pass shows the
+pause. _Marching cubes for a smooth surface._ The usual partner of density fields, and a second idea; blocks keep it
+beside E52 and E53.
+
+**Reopen when.** A phone's rebuild is over about 200 ms.
+
+---
+
+## D50. E58 Biomes: weights from distance in climate, one recipe mixed, and the seam as the number
+
+**Decision.** Three choices in E58.
+
+1. A biome is a point in (temperature, moisture). Every point of land weighs every biome by
+   `exp(-(d² - d²nearest) / blend²)`, normalised: the nearest always weighs most, and `blend` is how far into the
+   neighbours a biome reaches.
+2. Everything a biome decides is mixed by the same weights: height, colour, bushes a square metre. There is no separate
+   border rule.
+3. The headline is the worst seam: across neighbouring points with different nearest biomes, the step less the smaller
+   step either biome's own recipe would make there.
+
+**Why.** (1) It needs no table of which biome borders which, it gives weights that sum to one at every point, and its
+one setting has a meaning a slider can show. Measuring from the nearest keeps the weights from vanishing far from every
+biome. (2) One mixing rule for everything is the whole idea; a border with its own rules is a second idea. (3) The
+steepest step at a border, the first measure tried, mostly measured how steep the mountains are: blending only took it
+from 8.7 m to 2.1 m for seed 1, because a mountain's own slope at its edge is steep. Taking away what the recipes
+themselves ask for leaves the seam alone: 8.7 m to 1.0 m.
+
+**Cost.** Each point evaluates every biome's noise with a real weight: up to five at a three-way border. Fine for one
+small square; a streamed world would want the weights cut off below a share.
+
+**Alternatives.** _Voronoi regions with a blend band of fixed width in metres._ The more common game answer, and two
+ideas (cells, then bands). _Blending in the shader only._ Smooths colour and nothing else: the cliffs would stay.
+
+**Reopen when.** The biomes move into a streamed world (E15), where blending must be the same in every chunk.

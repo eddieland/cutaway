@@ -77,6 +77,36 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [50_000, 50_000] },
     },
     {
+        exhibit: '11-sharpen-on-approach',
+        shot: 'hook',
+        thumb: true,
+        // Under the budget, every photograph as sharp as it wants, and every request a real range.
+        expect: {
+            headline: [3, 40],
+            headlineOf: [40, 40],
+            softer: [0, 0],
+            outOfMemory: [0, 0],
+            rangeIgnored: [0, 0],
+            requests: [16, 60],
+        },
+        phone: { headline: [3, 40], softer: [0, 0], outOfMemory: [0, 0], rangeIgnored: [0, 0] },
+    },
+    { exhibit: '11-sharpen-on-approach', shot: 'lens', expect: { headline: [3, 40], softer: [0, 0] } },
+    // From the end of the wall everything is small: a few megabytes of a 40 MB budget.
+    { exhibit: '11-sharpen-on-approach', shot: 'far', expect: { headline: [0.5, 5], softer: [0, 0] } },
+    {
+        exhibit: '11-sharpen-on-approach',
+        shot: 'tight',
+        // A 4 MB budget: held bytes stay under it, and some photographs are softer than they want.
+        expect: { headline: [1, 4], headlineOf: [4, 4], softer: [1, 8], outOfMemory: [0, 0] },
+    },
+    {
+        exhibit: '11-sharpen-on-approach',
+        shot: 'broken',
+        // Whole files: through the 40 MB budget, stopped short of the 96 MB device limit by the out-of-memory.
+        expect: { headline: [41, 96], outOfMemory: [1, 1], requests: [4, 8] },
+    },
+    {
         exhibit: '12-the-conveyor',
         shot: 'hook',
         expect: { headline: [20, 80], headlineOf: [1024, 1024], holes: [0, 0], queued: [0, 0] },
@@ -580,4 +610,60 @@ export const SHOTS: readonly ShotCheck[] = [
         // The same thirty towers, no longer walls: the path is the straight one again.
         expect: { headline: [23, 23], towers: [30, 30] },
     },
+    {
+        exhibit: '56-tiles-that-fit',
+        shot: 'hook',
+        thumb: true,
+        // Town 7, finished: every cell decided, three contradictions met and undone, no holes.
+        expect: {
+            headline: [400, 400],
+            headlineOf: [400, 400],
+            holes: [0, 0],
+            contradictions: [1, 6],
+            backtracks: [1, 10],
+        },
+        phone: { headline: [400, 400], holes: [0, 0] },
+    },
+    // Part-way, under the Lens: most of the town still has many options.
+    { exhibit: '56-tiles-that-fit', shot: 'lens', expect: { headline: [40, 150], optionsLeft: [4000, 11_000] } },
+    // Stopped at the first contradiction, which has just been undone.
+    {
+        exhibit: '56-tiles-that-fit',
+        shot: 'flash',
+        expect: { contradictions: [1, 1], backtracks: [1, 1], holes: [0, 0] },
+    },
+    // Break it: the same town without backtracking keeps its contradictions as holes.
+    {
+        exhibit: '56-tiles-that-fit',
+        shot: 'broken',
+        expect: { holes: [3, 8], backtracks: [0, 0], headline: [390, 397] },
+    },
+    // Cells chosen at random: more holes than choosing the most constrained.
+    { exhibit: '56-tiles-that-fit', shot: 'random', expect: { holes: [4, 14], backtracks: [0, 0] } },
+    {
+        exhibit: '57-caves',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: about two thousand blocks over air, and caves no path from the sky reaches.
+        expect: { headline: [1000, 4000], sealed: [50, 2000], solid: [80_000, 130_000] },
+        phone: { headline: [1000, 4000] },
+    },
+    { exhibit: '57-caves', shot: 'lens', expect: { headline: [1000, 4000] } },
+    // Break it: a height field. Not one block over air, and nothing sealed.
+    { exhibit: '57-caves', shot: 'broken', expect: { headline: [0, 0], sealed: [0, 0] } },
+    // A higher threshold: less rock, more sealed air.
+    { exhibit: '57-caves', shot: 'hollow', expect: { solid: [50_000, 95_000], sealed: [300, 5000] } },
+    {
+        exhibit: '58-biomes',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: five biomes, and the worst seam at any border about a metre.
+        expect: { headline: [0.3, 1.8], biomes: [3, 5], borders: [100, 1000], bushes: [100, 2000] },
+        phone: { headline: [0.3, 1.8] },
+    },
+    { exhibit: '58-biomes', shot: 'lens', expect: { headline: [0.3, 1.8] } },
+    // Break it: no blending, and the same borders become cliffs.
+    { exhibit: '58-biomes', shot: 'broken', expect: { headline: [5, 20] } },
+    // The widest blend: the seam falls further.
+    { exhibit: '58-biomes', shot: 'wide', expect: { headline: [0.2, 1] } },
 ]

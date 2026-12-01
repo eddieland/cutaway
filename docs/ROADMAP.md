@@ -227,12 +227,20 @@ between the two paths in one exhibit shows it. **Share point 3.**
       `core/lod.ts`, tested on counts; `gfx/lod.ts` draws the result through the slot list (D36)._
 - [x] **E06 Far Enough.** _Built; the device pass and the human's Prediction and Explanation are open. A town of 50,000
       objects, since the kit has no statue (D36)._
-- [ ] KTX2 textures in the bake. _Not built: encoding needs a tool that is not installed. D40 proposes a way to make
-      KTX2 files with what three and Node already ship, for the human to accept or refuse._
-- [ ] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
-      file per resolution tier.
-- [ ] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
-- [ ] **E11 Sharpen on Approach.**
+- [x] KTX2 textures in the bake. _Eight 2,048-pixel CC0 photographs from Poly Haven, committed as the JPEGs Poly Haven
+      publishes, each baked into a KTX2 file: twelve levels, RGBA8 in sRGB, each level compressed alone with Zstandard.
+      80 MB in all (D40, accepted by the human; "As built" there)._
+- [x] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
+      file per resolution tier. _Yes: Vercel answers 206 with the exact bytes, cold or cached, and never compresses a
+      ranged answer (D46). Asked of the live site; the preview is behind a sign-in, so the `.ktx2` files themselves are
+      answered by E11's first visit after the merge._
+- [x] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
+      _`stream/textures.ts` reads a KTX2 file's index by Range, fetches the tail in one more, then one level at a time,
+      under a byte budget with an LRU over levels; tested on counts. `gfx/texture-levels.ts` decompresses in workers and
+      makes a texture of what is held (D47)._
+- [x] **E11 Sharpen on Approach.** _Built; the device pass and the human's Prediction and Explanation are open. Eight
+      2,048-pixel photographs; streaming holds a walk of the wall at 8 MB of a 40 MB budget in the capture's small
+      window, and streaming off reaches 85 MB and the simulated out-of-memory (D47)._
 - [x] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach. _The bake writes a tile
       tree over E12's world: six levels, a stand-in per tile, 1.4 MB (D37, D38). Refinement by screen-space error is
       E14's `technique.ts`; each level loads through one of E12's streamers._
@@ -329,7 +337,15 @@ build order.
 - [x] **E15 Infinite.** After E53 and all of Phase 3. _Built on `stream`'s scheduler with a generator transport (D29);
       the device pass and the human's Prediction and Explanation are open. Journey results are in its notes. "No edge"
       has a size: see "No edge" there._
-- [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.
+- [x] Stretch: **E56 Tiles That Fit.** _Built; the device pass and the human's Prediction and Explanation are open. The
+      solver is `core/wfc.ts`, tested on counts: every one of 200 towns satisfies every rule with backtracking, the same
+      seed gives the same town, and towns with holes fall from 168 of 200 to none (D48)._
+- [x] Stretch: **E57 Caves.** _Built; the device pass and the human's Prediction and Explanation are open. A 64 by 48 by
+      64 diorama from 3D value noise (new in `core`) minus a height gradient; about 2,000 blocks over air, and 0 with
+      the noise made 2D, which a test holds. Meshed on the main thread with E53's mesher (D49)._
+- [x] Stretch: **E58 Biomes.** _Built; the device pass and the human's Prediction and Explanation are open. Five biomes
+      mixed by weights from two slow fields; the worst seam at a border is about 1 m blended and 7 to 13 m without,
+      which a test holds (D50)._
 
 **Done when.** You can walk a voxel world with no edge on a phone, and a stranger can explain from E54 and E55 why a
 dungeon is a graph.

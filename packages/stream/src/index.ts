@@ -58,3 +58,12 @@ export {
 export { spawnDecodeWorker } from './spawn.ts'
 export { chunkInView } from './view.ts'
 export { HitchLog, STREAM_BUDGET_MS, isHitch, otherMs, streamMs, type FrameCost } from './hitch.ts'
+export {
+    INDEX_REQUEST_BYTES,
+    TEXTURE_STATE,
+    TextureStreamer,
+    defaultTexturePolicy,
+    type LevelDecoder,
+    type TexturePolicy,
+    type TextureStreamerOptions,
+} from './textures.ts'

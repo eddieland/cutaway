@@ -7,6 +7,7 @@
  *   crowd.bin, crowd.json, .png  one character, simplified, with its animation clips as a table of poses
  *   world.json, world-<hash>/    the streamed world: a manifest and one recipe per chunk
  *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
+ *   textures.json, textures-<hash>/  large CC0 photographs as KTX2 files with full mip chains (D40), for E11
  *
  *   node tools/bake/src/bake.ts
  *
@@ -14,7 +15,7 @@
  * decision D20.
  */
 import { createHash } from 'node:crypto'
-import { copyFile, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import {
@@ -23,19 +24,22 @@ import {
     WORLD,
     WORLD_KINDS,
     concatMeshTables,
+    isTextureManifest,
     expandedSize,
     generateChunk,
     parseMeshTable,
     writeChunkRecipe,
     writeMeshTable,
 } from '@cutaway/core'
-import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest } from '@cutaway/core'
+import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest, TextureManifest } from '@cutaway/core'
 
 import { Palette } from './colour.ts'
 import { CROWD_CLIPS, CROWD_TRIANGLES, bakeCrowd } from './crowd.ts'
 import { loadFlatMesh } from './gltf.ts'
 import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColours } from './hlod.ts'
 import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
+import { readJpeg } from './jpeg.ts'
+import { writeKtx2 } from './ktx2.ts'
 import { bakeLodChain } from './lod.ts'
 import { readPng } from './png.ts'
 import { simplifierReady } from './simplify.ts'
@@ -283,3 +287,64 @@ for (const [l, level] of levels.entries()) {
             `${(sum(level.liveBytes) / 2 ** 20).toFixed(1)} MB (${kB(sum(level.liveBytes) / count)} each)`,
     )
 }
+
+// ----- Streamed textures: each CC0 photograph as a KTX2 file with its whole mip chain (D40) -----
+// Encoding takes seconds a texture, so the output is kept, under a directory named after a hash of the sources
+// and of this step's settings, and remade only when either changes.
+const textureSourceDir = `${root}assets/polyhaven-textures/`
+const textureNames = (await readdir(textureSourceDir))
+    .filter((file) => file.endsWith('_diff_2k.jpg'))
+    .map((file) => file.slice(0, -'_diff_2k.jpg'.length))
+    .toSorted()
+const textureHash = createHash('sha256').update('ktx2 rgba8 srgb, box mips, zstd 9, v1')
+const textureSources = await Promise.all(textureNames.map((name) => readFile(`${textureSourceDir}${name}_diff_2k.jpg`)))
+for (const bytes of textureSources) {
+    textureHash.update(bytes)
+}
+const textureDir = `textures-${textureHash.digest('hex').slice(0, 8)}/`
+const staleTextures = (await readdir(outDir)).filter(
+    (entry) => entry.startsWith('textures-') && `${entry}/` !== textureDir,
+)
+await Promise.all(staleTextures.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
+const textureManifestPath = `${outDir}${textureDir}textures.json`
+const kept: unknown = await readFile(textureManifestPath, 'utf8').then(JSON.parse, () => null)
+let textureManifest: TextureManifest
+if (isTextureManifest(kept)) {
+    textureManifest = kept
+    console.log(`textures: ${textureNames.length} KTX2 files unchanged, in ${textureDir}`)
+} else {
+    await mkdir(`${outDir}${textureDir}`, { recursive: true })
+    const started = process.hrtime.bigint()
+    const textures: TextureManifest['textures'][number][] = []
+    for (const [i, name] of textureNames.entries()) {
+        // oxlint-disable-next-line no-await-in-loop -- one at a time: each holds about 100 MB while it is made
+        const baked = writeKtx2(await readJpeg(`${textureSourceDir}${name}_diff_2k.jpg`))
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await writeFile(`${outDir}${textureDir}${name}.ktx2`, baked.bytes)
+        textures.push({
+            name,
+            file: `${name}.ktx2`,
+            bytes: baked.bytes.byteLength,
+            sourceBytes: textureSources[i]?.byteLength ?? 0,
+            width: baked.levels[0]?.width ?? 0,
+        })
+        const sizes = baked.levels.map((level) => `${level.width} ${kB(level.wireBytes)}`)
+        console.log(`       ${name.padEnd(28)} ${kB(baked.bytes.byteLength)}: ${sizes.slice(0, 4).join(' | ')} ...`)
+    }
+    textureManifest = {
+        version: 1,
+        source: 'Poly Haven (CC0), see assets/polyhaven-textures/README.md',
+        dir: textureDir,
+        textures,
+    }
+    await writeFile(textureManifestPath, JSON.stringify(textureManifest))
+    const seconds = Number(process.hrtime.bigint() - started) / 1e9
+    console.log(`textures: ${textures.length} KTX2 files made in ${seconds.toFixed(1)} s, in ${textureDir}`)
+}
+await writeFile(`${outDir}textures.json`, JSON.stringify(textureManifest))
+const wire = sum(textureManifest.textures.map((texture) => texture.bytes))
+const jpegBytes = sum(textureManifest.textures.map((texture) => texture.sourceBytes))
+console.log(
+    `          ${(wire / 2 ** 20).toFixed(1)} MB of KTX2 from ${(jpegBytes / 2 ** 20).toFixed(1)} MB of JPEG; ` +
+        `each is ${(((4 / 3) * 4 * 2048 * 2048) / 2 ** 20).toFixed(1)} MB once decompressed with every level`,
+)

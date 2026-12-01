@@ -224,6 +224,9 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   coverage; an LRU over levels. Depends on spike S6. Needs large CC0 textures, because a low-poly palette texture cannot
   show any of this.
 - **Done when.** Texture memory holds under the budget during a full walk of the wall.
+- _Build note._ The textures are RGBA8 compressed with Zstandard, not Basis (D40), so the memory counted is
+  uncompressed: four times what a phone's ETC2 or ASTC would hold. The memory bar is a gauge under each photograph, with
+  the total against the budget as the headline, and the simulated device limit is 96 MB (D47).
 
 #### E12 The Conveyor · `basic` · signature exhibit
 
@@ -438,18 +441,31 @@ headless, and is tested on counts.
 
 - **Teaches.** Wave function collapse: give each tile rules about its neighbours, then place the most constrained cell
   first and spread the consequences.
+- **Hook.** A town assembles itself, cell by cell: streets, houses facing them, parks, a river and its bridges.
 - **Reveal.** A heat map of how many choices each cell has left, cooling as the solve spreads.
-- **Break it.** No propagation: contradictions appear as red crosses.
+- **Break it.** No backtracking: contradictions stay as red crosses, holes in the town. With it on, each one flashes and
+  is undone.
+- **Play.** Next cell: fewest options, or at random. Decisions a second.
+- _Build note._ The break-it switch was "no propagation"; the brief for the build asked for backtracking instead, since
+  without propagation there is no wave function collapse left to watch. The solver is in `core` (D48).
 
 #### E57 Caves · `basic` · stretch
 
 - **Teaches.** Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a
   height field cannot make.
+- **Hook.** A hill of blocks with ledges, an arch and caves. "Blocks over air" on the HUD.
+- **Reveal.** The Lens cuts the hill open: the density field as contours on the cut, the threshold drawn bold.
+- **Break it.** 2D noise: one height per column, and "blocks over air" falls to 0.
+- **Play.** Threshold; noise scale.
 
 #### E58 Biomes · `basic` · stretch
 
 - **Teaches.** Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is the
   hard part.
+- **Hook.** Desert, grassland, forest, swamp and snow on one square of land, with no seam between them.
+- **Reveal.** The Lens: each biome flat, the two fields as contours, the blended border bands hatched.
+- **Break it.** No blending: every border becomes a cliff. "Worst seam" goes from about 1 m to about 9 m.
+- **Play.** Blend width.
 
 ### Capstone
 
