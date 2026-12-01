@@ -46,6 +46,13 @@ export interface InstanceSetOptions {
     readonly ghosts?: boolean
     /** Allow `setSeparate(true)`: one draw call per instance. Only for small sets. */
     readonly allowSeparate?: boolean
+    /**
+     * The most instances that are ever drawn at once, when that is far fewer than exist. The
+     * slot list is then only this long, which is what gets uploaded every frame: with half a
+     * million objects and a few thousand in view, the list of what to draw stays short (E03).
+     * Whoever fills the list must then call `setDrawn` for every run before the first frame.
+     */
+    readonly slotCapacity?: number
 }
 
 function textureWidth(texels: number): number {
@@ -114,10 +121,11 @@ export class InstanceSet {
         this.data = texels
         const dataTexture = new DataTexture(texels, dataWidth, dataHeight, RGBAFormat, FloatType)
 
-        const slotsWidth = textureWidth(this.count)
-        const slotsHeight = Math.ceil(this.count / slotsWidth)
+        const slotCount = Math.min(this.count, options.slotCapacity ?? this.count)
+        const slotsWidth = textureWidth(slotCount)
+        const slotsHeight = Math.ceil(slotCount / slotsWidth)
         this.slots = new Uint32Array(slotsWidth * slotsHeight)
-        for (let i = 0; i < this.count; i++) {
+        for (let i = 0; i < slotCount; i++) {
             this.slots[i] = i
         }
         const slotsTexture = new DataTexture(this.slots, slotsWidth, slotsHeight, RedIntegerFormat, UnsignedIntType)
@@ -161,7 +169,9 @@ export class InstanceSet {
             mesh.name = `instances-${run.model.name}`
             // Rule 4: three is the canvas, not the lesson. Its culling stays off.
             mesh.frustumCulled = false
-            mesh.count = run.count
+            // With a short slot list nothing is drawn until the caller has said what.
+            mesh.count = slotCount < this.count ? 0 : run.count
+            mesh.visible = mesh.count > 0
             mesh.userData['firstSlot'] = run.start
             this.#meshes.push(mesh)
             this.object.add(mesh)

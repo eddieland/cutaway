@@ -324,4 +324,27 @@ export const SHOTS: readonly ShotCheck[] = [
         // 4G with three requests at once: first frame well under half a second.
         expect: { stagedFirstMs: [350, 500], bundleFirstMs: [900, 1150], stage: [2, 4] },
     },
+    {
+        exhibit: '03-divide-the-world',
+        shot: 'hook',
+        thumb: true,
+        // Half a million objects, and a few thousand tests find the few thousand in view. One draw per kind.
+        expect: {
+            headlineOf: [500_000, 500_000],
+            headline: [1500, 12_000],
+            drawn: [3000, 30_000],
+            drawCalls: [10, 22],
+        },
+        phone: { headlineOf: [500_000, 500_000], headline: [800, 12_000] },
+    },
+    { exhibit: '03-divide-the-world', shot: 'boxes', expect: { headline: [1500, 12_000], boxes: [40, 560] } },
+    { exhibit: '03-divide-the-world', shot: 'grid', expect: { headline: [1500, 12_000], boxes: [40, 560] } },
+    {
+        exhibit: '03-divide-the-world',
+        shot: 'broken',
+        // Break it: one test per object that exists, for the same picture.
+        expect: { headline: [500_000, 500_000], drawn: [3000, 30_000], groupsIn: [0, 0] },
+    },
+    { exhibit: '03-divide-the-world', shot: 'coarse', expect: { headline: [6000, 40_000], boxes: [10, 300] } },
+    { exhibit: '03-divide-the-world', shot: 'lens', expect: { boxes: [20, 560] } },
 ]
