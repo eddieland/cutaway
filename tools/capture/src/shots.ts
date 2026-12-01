@@ -293,4 +293,35 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     // No edge: 300 km from the start, the same counts.
     { exhibit: '15-infinite', shot: 'far', expect: { headline: [20, 60], holes: [0, 0], downloaded: [0, 0] } },
+    {
+        exhibit: '10-first-frame',
+        shot: 'hook',
+        thumb: true,
+        // 3G, three seconds in: the page and the layout are here, so the town is grey blocks. Staged, the first
+        // frame came in under two seconds; as one bundle it would be over five.
+        expect: {
+            stage: [2, 2],
+            headline: [1700, 2100],
+            stagedFirstMs: [1700, 2100],
+            bundleFirstMs: [4900, 5500],
+            arrivedKb: [255, 285],
+        },
+        phone: { stage: [2, 2], stagedFirstMs: [1700, 2100], bundleFirstMs: [4900, 5500] },
+    },
+    { exhibit: '10-first-frame', shot: 'shapes', expect: { stage: [3, 3] } },
+    { exhibit: '10-first-frame', shot: 'done', expect: { stage: [5, 5], arrivedKb: [880, 940] } },
+    { exhibit: '10-first-frame', shot: 'dock', expect: { stage: [3, 3], drawCalls: [8, 40] } },
+    {
+        exhibit: '10-first-frame',
+        shot: 'broken',
+        // Break it: the same moment with one big bundle. Nothing has arrived, so nothing is drawn but the crate.
+        expect: { stage: [0, 0], arrivedKb: [0, 0], headline: [4900, 5500] },
+    },
+    { exhibit: '10-first-frame', shot: 'brokenDock', expect: { stage: [0, 0], arrivedKb: [0, 0] } },
+    {
+        exhibit: '10-first-frame',
+        shot: 'fast',
+        // 4G with three requests at once: first frame well under half a second.
+        expect: { stagedFirstMs: [350, 500], bundleFirstMs: [900, 1150], stage: [2, 4] },
+    },
 ]

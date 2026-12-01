@@ -11,7 +11,7 @@
  * decision D20.
  */
 import { createHash } from 'node:crypto'
-import { copyFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import {
@@ -47,6 +47,8 @@ await writeFile(
         source: 'KayKit City Builder Bits 1.0 (CC0)',
         texture: 'kit.png',
         models: names,
+        // Sizes of the two files beside this one, so a loader can plan before either has arrived (E10).
+        bytes: { bin: kitBytes.byteLength, texture: (await stat(`${sourceDir}citybits_texture.png`)).size },
     }),
 )
 await copyFile(`${sourceDir}citybits_texture.png`, `${outDir}kit.png`)
