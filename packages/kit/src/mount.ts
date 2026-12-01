@@ -51,6 +51,15 @@ export interface MountOptions {
     /** Deliver a perf report; resolves to a short status for the viewer. */
     sendReport: (report: unknown) => Promise<string>
     copyLink: () => Promise<string>
+    /**
+     * The device pass: measure, do not capture. With a shot's name the exhibit is put in that shot's state and
+     * told it is in `shot` mode, but time is real, the governor runs and no frame is held. Every frame's times
+     * are handed to `onFrame`.
+     */
+    readonly measure?: {
+        readonly shot: string
+        onFrame: (frameMs: number, cpuMs: number) => void
+    }
 }
 
 export interface MountedExhibit {
@@ -58,6 +67,14 @@ export interface MountedExhibit {
     counters: () => Record<string, number>
     /** Stop or resume the frame loop, for when the canvas scrolls out of view. */
     setRunning: (running: boolean) => void
+    /** True once the exhibit's content has arrived: what a capture waits for before it holds a frame. */
+    ready: () => boolean
+    /** The pixel ratio the canvas is drawn at now. */
+    pixelRatio: () => number
+    /** The capture shot whose state the exhibit was mounted in, or ''. */
+    shotName: () => string
+    /** The label under the headline number, or '' when the exhibit has none. */
+    headlineLabel: () => string
     /** Unmount. Resolves to the leak check: GPU objects left behind, which should be zero. */
     dispose: () => { geometries: number; textures: number }
 }
@@ -92,9 +109,12 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
 
     // A shot is a preset query. Parameters given explicitly in the URL still win.
     const pageQuery = new URLSearchParams(options.query)
-    const shotName = options.mode === 'exhibit' ? (pageQuery.get('shot') ?? '') : ''
+    const { measure } = options
+    const shotName = measure?.shot ?? (options.mode === 'exhibit' ? (pageQuery.get('shot') ?? '') : '')
     const shot = shotName === '' ? undefined : module.shots?.[shotName]
     const mode = shot === undefined ? options.mode : 'shot'
+    /** A capture holds a frame on a perfect clock. A measurement of the same state runs on. */
+    const capturing = shot !== undefined && measure === undefined
     const query = shot === undefined ? options.query : `${options.query}&${shot.query}`
     const chrome = mode !== 'hero'
 
@@ -157,8 +177,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     let heightCss = 1
     const lastFrame = { frameMs: 0, cpuMs: 0, renderMs: 0 }
     const governor = new ResolutionGovernor(Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1))
-    governor.enabled = mode !== 'shot'
-    if (mode === 'shot') {
+    governor.enabled = !capturing
+    if (capturing) {
         governor.ratio = 1
     }
     const resolution: ResolutionControl = { governor, compareInLens: false }
@@ -386,7 +406,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         const frameMs = lastMs < 0 ? 1000 / 60 : nowMs - lastMs
         lastMs = nowMs
         // A capture runs on a perfect clock: the same frames on any machine.
-        const dtS = mode === 'shot' ? 1 / 60 : Math.min(frameMs / 1000, 0.1)
+        const dtS = capturing ? 1 / 60 : Math.min(frameMs / 1000, 0.1)
 
         const lensModeNow = lensMode.value
         comparing = resolution.compareInLens && lensModeNow !== 'off' && !cameras.frozen
@@ -518,6 +538,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         meter.push(frameMs)
         cpuMeter.push(cpuMs)
         hud.sample(sample)
+        measure?.onFrame(frameMs, cpuMs)
         if (governor.update(frameMs)) {
             resize()
         }
@@ -551,7 +572,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             replaceQuery(params.toQuery(options.keepParams))
         }
 
-        if (shot !== undefined && frameCount >= shot.frames && (instance.shotReady?.() ?? true)) {
+        if (capturing && frameCount >= shot.frames && (instance.shotReady?.() ?? true)) {
             // Hold this frame. The harness screenshots it and reads the counters.
             shotDone = true
             globalThis.cutawayProbe = {
@@ -578,6 +599,10 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
 
     return {
         counters: () => hud.snapshot(),
+        ready: () => frameCount >= (shot?.frames ?? 1) && (instance.shotReady?.() ?? true),
+        pixelRatio: () => appliedRatio,
+        shotName: () => (shot === undefined ? '' : shotName),
+        headlineLabel: () => hud.headlineLabel(),
         setRunning(next) {
             if (next === running) {
                 return

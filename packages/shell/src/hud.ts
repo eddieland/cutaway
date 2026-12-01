@@ -31,6 +31,8 @@ export interface Hud {
     sample: (frame: FrameSample) => void
     /** Every counter's current value, for reports and capture tests. */
     snapshot: () => Record<string, number>
+    /** The headline's label, or '' when no headline was asked for. */
+    headlineLabel: () => string
     dispose: () => void
 }
 
@@ -218,6 +220,7 @@ export function createHud(root: HTMLElement): Hud {
             }
             return out
         },
+        headlineLabel: () => headlineLabel.textContent,
         dispose() {
             hud.remove()
             meter.remove()

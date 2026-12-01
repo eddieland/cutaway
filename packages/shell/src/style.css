@@ -1627,3 +1627,176 @@ button {
         padding-bottom: 44px;
     }
 }
+
+/* ----- The device pass (/?pass) ----- */
+
+.cw-pass {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    /* minmax(0, ...) lets the card shrink to the screen whatever its table would like. */
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: calc(var(--safe-t) + 16px) 16px calc(var(--safe-b) + 16px);
+    background: var(--stage);
+    overflow: auto;
+}
+
+.cw-pass[hidden],
+.cw-pass-strip[hidden] {
+    display: none;
+}
+
+.cw-pass-card {
+    width: min(640px, 100%);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius);
+    background: var(--stage-2);
+}
+
+.cw-pass.is-summary {
+    place-items: start center;
+}
+
+.cw-pass.is-summary .cw-pass-card {
+    width: min(960px, 100%);
+}
+
+.cw-pass-card h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+}
+
+.cw-pass-line {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.cw-pass-line.is-ok,
+.cw-pass-line.is-warn,
+.cw-pass-line.is-bad {
+    color: var(--text);
+}
+
+.cw-pass-mark {
+    flex: 0 0 18px;
+    font: 700 14px var(--mono);
+    text-align: center;
+}
+
+.is-ok > .cw-pass-mark {
+    color: var(--drawn);
+}
+
+.is-warn > .cw-pass-mark {
+    color: var(--flag);
+}
+
+.is-bad > .cw-pass-mark {
+    color: var(--rejected);
+}
+
+.cw-pass-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.cw-pass-input {
+    min-height: var(--tap);
+    padding: 0 12px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 10px;
+    background: var(--stage);
+    color: var(--text);
+    font: 500 16px var(--sans);
+}
+
+.cw-pass-start {
+    flex: 0 0 auto;
+    min-height: 52px;
+    font-size: 16px;
+}
+
+.cw-pass-scroll {
+    overflow-x: auto;
+}
+
+.cw-pass-table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 500 12px var(--mono);
+    white-space: nowrap;
+}
+
+.cw-pass-table th,
+.cw-pass-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--hair);
+    text-align: right;
+}
+
+.cw-pass-table th {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.cw-pass-table th:first-child,
+.cw-pass-table td:first-child {
+    text-align: left;
+}
+
+.cw-pass-markdown {
+    width: 100%;
+    min-height: 180px;
+    padding: 10px;
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    background: var(--stage);
+    color: var(--muted);
+    font: 500 11px/1.5 var(--mono);
+    resize: vertical;
+}
+
+.cw-pass-strip {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 10px 14px calc(var(--safe-b) + 10px);
+    background: var(--glass-strong);
+    border-top: 1px solid var(--hair);
+    pointer-events: none;
+}
+
+.cw-pass-strip-text {
+    font: 500 12px var(--mono);
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.cw-pass-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hair);
+    overflow: hidden;
+}
+
+.cw-pass-bar-fill {
+    height: 100%;
+    width: 0;
+    background: var(--ink);
+}

@@ -25,7 +25,8 @@
     "test": "node --test --test-reporter=dot \"{packages,exhibits,tools}/*/src/**/*.test.ts\"",
     "check": "npm run fmt:check && npm run lint && npm test",
     "verify": "npm run check && npm run build",
-    "capture": "npm run bake && node tools/capture/src/capture.ts"
+    "capture": "npm run bake && node tools/capture/src/capture.ts",
+    "pass-check": "npm run bake && node tools/capture/src/pass.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
