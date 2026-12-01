@@ -113,6 +113,9 @@ Interface (`shell`)
 - [x] Control panel: sliders and toggles in a bottom sheet, each bound to URL state.
 - [x] Captions and the lesson engine: steps, camera cues, "do this to continue" gates.
 - [x] Gallery: the list of exhibits, with a card for anything the device cannot run.
+- [x] Gallery search: every word of the query must appear in a card's number, title, wing, note or Teaches line; a word
+      of three letters or more also matches initials, so `LOD` finds "Level of detail". A "Live only" switch, and `/` to
+      focus it on a keyboard. _Added after Phase 5; the on-screen keyboard is unconfirmed on a real phone._
 - [x] "Send report" button that posts a perf snapshot through the device bridge.
 
 Wiring (`kit`, `tools/capture`)

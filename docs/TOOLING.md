@@ -505,6 +505,9 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - `npm run capture` bakes, then opens every shot listed in `tools/capture/src/shots.ts` with `?gl=1` at 960×540, waits
   for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter
   against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
+- A full run (no `--only`) also drives the gallery's search at both viewports: `/` must focus it, `lod` must narrow the
+  cards and include E06, a query with no match must show the empty state, and its button must bring every card back. The
+  screenshots are `gallery-search.png` and `gallery-search-phone.png`.
 - The first shot of each exhibit runs a second time as a phone: 390×844 in portrait, pixel ratio 2, touch on. Its files
   end in `-phone`. Counters there are checked against the shot's `phone` ranges, since counts change with the screen's
   shape.

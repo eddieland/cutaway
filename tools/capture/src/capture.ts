@@ -305,6 +305,59 @@ for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
     await page.close()
 }
 
+// Gallery search, at both viewports: the "/" shortcut, a query that narrows the list, one that empties it, and the
+// way back. Skipped with --only, which is about one exhibit.
+for (const view of only === '' ? [DESKTOP, PHONE] : []) {
+    const name = `gallery-search${view.name === 'phone' ? '-phone' : ''}`
+    const warnings: string[] = []
+    // oxlint-disable-next-line no-await-in-loop -- sequential by design
+    const page = await newPage(warnings, view)
+    try {
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        await gallerySearch(page, name, warnings)
+        console.log(`ok   ${name}`)
+    } catch (error) {
+        failures.push(`${name}: ${String(error).slice(0, 300)}`)
+        console.log(`FAIL ${name}`)
+    }
+    // oxlint-disable-next-line no-await-in-loop -- sequential by design
+    await page.close()
+}
+
+async function gallerySearch(page: Page, name: string, warnings: readonly string[]): Promise<void> {
+    await page.goto(`${origin}?${backend.slice(1)}`)
+    const input = page.locator('.cw-search input')
+    const cards = page.locator('.cw-card')
+    const total = await cards.count()
+    await page.locator('.cw-hero-stat:not([hidden])').waitFor({ timeout: 120_000 })
+    await page.keyboard.press('/')
+    if (!(await input.evaluate((node) => node === document.activeElement))) {
+        throw new Error('"/" did not focus the search')
+    }
+    // "LOD" is not in E06's text, but "Level of detail" is.
+    await input.fill('lod')
+    const shown = await cards.locator('visible=true').count()
+    if (shown === 0 || shown >= total) {
+        throw new Error(`"lod" shows ${shown} of ${total} cards`)
+    }
+    await page.locator('.cw-card[href="?x=06-far-enough"]').waitFor({ state: 'visible', timeout: 1000 })
+    await page.locator('.cw-search').evaluate((node) => node.scrollIntoView({ block: 'start' }))
+    await page.screenshot({ path: `${outDir}${name}.png` })
+    await input.fill('zzzz')
+    await page.locator('.cw-search-empty').waitFor({ state: 'visible', timeout: 1000 })
+    await page.locator('.cw-search-clear').click()
+    const after = await cards.locator('visible=true').count()
+    if (after !== total || (await input.inputValue()) !== '') {
+        throw new Error(
+            `"Show every exhibit" left ${after} of ${total} cards and the query "${await input.inputValue()}"`,
+        )
+    }
+    const errors = warnings.filter((text) => !text.includes('GL Driver Message'))
+    if (errors.length > 0) {
+        throw new Error(`console: ${errors.join(' | ').slice(0, 200)}`)
+    }
+}
+
 await browser.close()
 await server.close()
 if (failures.length > 0) {
