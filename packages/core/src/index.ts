@@ -30,6 +30,7 @@ export {
 } from './dungeon-mesh.ts'
 export { RingBuffer } from './ring.ts'
 export { FrameMeter } from './meter.ts'
+export { ResolutionGovernor } from './governor.ts'
 export { Signal } from './signal.ts'
 export {
     ParamStore,
@@ -138,12 +139,18 @@ export {
 } from './lod.ts'
 export {
     FLOATS_PER_VERTEX,
+    TILE_QUAD_TOP,
+    TILE_QUAD_WALLS,
+    concatMeshTables,
     expandedSize,
     isKitLodManifest,
     parseChunkRecipe,
     parseMeshTable,
+    parseTileMesh,
+    tileMeshLiveBytes,
     writeChunkRecipe,
     writeMeshTable,
+    writeTileMesh,
     type ChunkRecipe,
     type ChunkRecipeSource,
     type KitLodLevel,
@@ -151,7 +158,19 @@ export {
     type KitLodModel,
     type MeshSource,
     type MeshTable,
+    type TileMesh,
+    type TileQuads,
 } from './baked.ts'
+export {
+    HLOD_LEVELS,
+    isHlodManifest,
+    standInKeeps,
+    standInLevel,
+    type HlodKind,
+    type HlodLevelManifest,
+    type HlodLevelSpec,
+    type HlodManifest,
+} from './hlod.ts'
 export {
     AIR,
     BLOCK_UV,

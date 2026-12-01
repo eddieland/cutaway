@@ -6,7 +6,8 @@
  * Pure logic. Feed it one frame time per frame; it never reads a clock.
  */
 export class ResolutionGovernor {
-    readonly minRatio: number
+    /** The floor. An exhibit may move it (E32 lowers it below 1, so a plain screen has room to scale too). */
+    minRatio: number
     readonly maxRatio: number
     readonly budgetMs: number
     ratio: number

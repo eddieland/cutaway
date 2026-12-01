@@ -1,5 +1,4 @@
 export { createGfx, type Gfx, type GfxOptions } from './renderer.ts'
-export { ResolutionGovernor } from './governor.ts'
 export { Cameras } from './cameras.ts'
 export { OrbitRig, WalkRig } from './rigs.ts'
 export { DebugDraw, type DebugDrawOptions } from './debug-draw.ts'
@@ -14,3 +13,4 @@ export { ChunkMeshes, createWorldGround, type ChunkMeshesOptions } from './chunk
 export { createChunkMaterial } from './chunks.tsl.ts'
 export { GeometryUploader, createChunkGeometry } from './uploader.ts'
 export { DungeonView } from './dungeon.ts'
+export { ScaledFrame } from './scaled-frame.ts'
