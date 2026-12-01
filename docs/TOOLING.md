@@ -625,6 +625,8 @@ One-time setup, done by the human in Phase 0:
 - Add the `cutaway.eddie.land` domain and its DNS record.
 - Decide whether preview deployments should require a Vercel login. If they do, a phone has to be signed in to Vercel to
   open them.
+- Turn on Web Analytics for the project (Analytics tab, Enable). The build already adds the script on Vercel and nowhere
+  else (D33); until this is on, that script is a 404 on the deployed site.
 
 If Vercel's npm is older than 11.10, it ignores `min-release-age` and logs a warning. That is harmless: `npm ci`
 installs exactly what the lockfile says, and the cooldown matters when versions are chosen, which happens locally.
