@@ -754,3 +754,38 @@ what merging saves, to hide an artefact the exhibit is meant to show.
 meshes differ only by T-junction cracks, counted in a capture".
 
 **Reopen when.** A real GPU gives a different count, which it will: rasterisers differ in how they round.
+
+---
+
+## D31. E10's staged load is a recorded replay of the real files' sizes
+
+**Decision.** Four choices in E10 First Frame.
+
+1. The load the viewer watches is a replay. A loader (`StagedLoad`) runs to the end on the simulated transport when a
+   setting changes; the exhibit plays the record back on the simulation clock.
+2. The manifest's sizes are the real files' sizes where a page can know them (layout, models, palette), and constants
+   measured from the production build where it cannot (the page's own script, the decode worker).
+3. "First frame" is the first pixels: the stage and its streets, which need the page's code and nothing else.
+4. The catalogue's fifth stage, light, is the decode worker's script.
+
+**Why.** (1) The site has already loaded by the time anyone opens an exhibit, so a staged load can only be shown again,
+not shown. A record makes it repeatable for a seed, lets pause and single step work, and keeps the loader itself honest:
+it is ordinary code against a `Transport`, tested headless. (2) The lesson is about this site's own startup, so the
+numbers should be its own. (3) is the catalogue's question read literally: "what has to arrive before the first pixel?".
+(4) Nothing the site downloads is light; the worker that bakes occlusion (D23) is the nearest true thing, and it makes
+"the exhibit's own code split into stages" real.
+
+**Alternatives.**
+
+- _Throttle the real fetches._ What E12 does, with the simulated transport in front of the real one. The page's script
+  cannot be fetched again by itself, and the cache would answer the rest.
+- _Read sizes from the browser's resource timing._ True for one visit; different in development, in production and with
+  a warm cache, so no capture could assert on it.
+- _Invent a lightmap file._ A fifth crate of a satisfying size, for a file that does not exist.
+
+**Cost.** The two code sizes are typed in and will drift: they were 246 kB and 2.2 kB gzip on 2026-11-30. Data sizes are
+on disk, not as served. The time-to-first-frame budget this exhibit checks, half a second at simulated 4G, is its own
+proposal; ARCHITECTURE has none.
+
+**Reopen when.** The build can write its own sizes into a manifest (then the constants go), or a real first frame is
+measured on a phone and disagrees with the model.

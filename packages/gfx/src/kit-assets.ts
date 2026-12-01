@@ -31,6 +31,8 @@ export interface ArtKit {
     readonly texture: Texture
     /** The baked mesh table as downloaded. Decode workers are handed a copy of it. */
     readonly bin: ArrayBuffer
+    /** Bytes of the palette texture's file, from the manifest. 0 if an older bake did not say. */
+    readonly textureBytes: number
     readonly table: MeshTable
     model: (name: string) => KitModel
     dispose: () => void
@@ -40,6 +42,7 @@ interface Manifest {
     texture: string
     /** Model names, in mesh-table order. */
     models: string[]
+    bytes?: { texture?: number }
 }
 
 function isManifest(value: unknown): value is Manifest {
@@ -118,6 +121,7 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
         models,
         texture,
         bin,
+        textureBytes: manifest.bytes?.texture ?? 0,
         table,
         model(name) {
             const model = models.get(name)

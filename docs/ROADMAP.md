@@ -172,8 +172,9 @@ first set worth showing people.
       answer is D20. The phone column is open: open `/spike-s3.html` on each phone._
 - [x] Time-sliced GPU upload in `gfx`, and pipeline warm-up before first use. _D21. Run on WebGL 2 on a software
       renderer only._
-- [ ] **E10 First Frame.** _Not started. What it needs is in place: the simulated transport, and chunk recipes, which
-      can be drawn as boxes before the kit has arrived._
+- [x] **E10 First Frame.** _Built; the device pass and the human's Prediction and Explanation are open. The load is a
+      replay on the simulated network, with the real files' sizes (D31). No real first frame on a real network was
+      measured._
 - [x] **E12 The Conveyor.** _Built; the device pass and the human's Prediction and Explanation are open. Its third
       break-it switch does not behave as the catalogue says: D21._
 - [x] **E13 Hitch Hunter.** _Built; the device pass and the human's Prediction and Explanation are open. Whether "no
