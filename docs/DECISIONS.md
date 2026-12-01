@@ -1555,3 +1555,48 @@ memory, to rebuild from, so the page holds each byte twice.
 
 **Reopen when.** The device pass shows the level-0 upload as a hitch on a phone (slice it by rows), or Basis encoding
 becomes available (D40), which quarters the memory.
+
+---
+
+## D48. E56 Tiles That Fit: a solver in `core`, rules that reach round corners, and backtracking as the break-it
+
+**Decision.** Six choices in `core/wfc.ts` and E56.
+
+1. The solver is in `core`, beside the other generators (dungeon, voxels, town scatter). Options are a 32-bit mask a
+   cell, so a tile set has at most 32 tiles; every change goes on a trail, and a backtrack undoes the trail to the last
+   decision, forbids that decision's tile, and propagates; failing that, it goes back one more.
+2. Ties between cells with the fewest options go to a cell at random (seeded), not the first in reading order.
+3. After 500 undone decisions in one attempt the solver starts the town again, the generator carrying on.
+4. Tile edges carry sockets, and a table says which sockets fit, not only equal ones: a house front fits a kerb.
+5. The break-it switch removes backtracking, not propagation, as the catalogue first had it. A hole is left as a hole,
+   constrains nothing, and the solve goes on around it.
+6. The second choice offered is "next cell: at random", against "fewest options".
+
+**Why.** (1) The human's brief for the build asked for the solver in `core` or `sim`, headless and tested on counts; it
+is a generator, and generators are in `core`. A mask and a trail keep a step allocation-free and an undo cheap. (2)
+Index order makes the solve sweep in rows, which hides "the most constrained goes first". (3) Chronological backtracking
+can dig back through hundreds of decisions for a mistake made early: with the town's rules it happened in 1 of 200 towns
+choosing by fewest options, and in most towns choosing at random. (4) The first rules tried (road, plot and water edges
+that fit only themselves) never contradicted in 200 towns: arc consistency is enough for rules that loose, and with no
+contradictions there is nothing to undo or to show. Rules a town planner would write, where a house must face a street
+and a park may not, reach round corners, and they fail about twice a town. (5) The brief asked for it, and without
+propagation there is no wave function collapse left to watch; contradictions and their undoing are the failure mode
+worth showing. (6) Measured: at random leaves four times the holes, and with backtracking it thrashes. It is the
+lesson's second half, "place the most constrained cell first", made visible.
+
+**Measured** (Node, seeds 1 to 200, 20 by 20): see the table in `exhibits/56-tiles-that-fit/NOTES.md`. With backtracking
+and fewest options first, no town has a hole and a solve takes about 1 ms.
+
+**Cost.** Backtracking is chronological: it undoes the most recent decision, which is not always the one at fault. A
+solver that jumps back to the culprit (conflict-directed backjumping) would thrash less, and would be a second idea.
+Choosing at random with backtracking on can take seconds at full speed, in fresh starts.
+
+**Alternatives.**
+
+- _Restart on every contradiction, with no backtracking._ What many implementations do. Simple, and the town vanishes
+  each time, which shows nothing about where it failed.
+- _The solver in the exhibit._ The brief asked for a package, and a later exhibit (E58's regions, a dungeon's rooms)
+  could use it.
+
+**Reopen when.** A tile set needs more than 32 tiles (masks of two words), or a phone shows the solve at full speed over
+the script budget.

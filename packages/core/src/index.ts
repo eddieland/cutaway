@@ -240,3 +240,15 @@ export {
     type Ktx2Level,
     type TextureManifest,
 } from './ktx2.ts'
+export {
+    WFC_DX,
+    WFC_DZ,
+    WFC_EVENT,
+    WaveCollapse,
+    buildTileSet,
+    popCount,
+    rotateTile,
+    type TileSet,
+    type WfcOptions,
+    type WfcTile,
+} from './wfc.ts'

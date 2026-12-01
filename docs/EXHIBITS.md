@@ -441,8 +441,13 @@ headless, and is tested on counts.
 
 - **Teaches.** Wave function collapse: give each tile rules about its neighbours, then place the most constrained cell
   first and spread the consequences.
+- **Hook.** A town assembles itself, cell by cell: streets, houses facing them, parks, a river and its bridges.
 - **Reveal.** A heat map of how many choices each cell has left, cooling as the solve spreads.
-- **Break it.** No propagation: contradictions appear as red crosses.
+- **Break it.** No backtracking: contradictions stay as red crosses, holes in the town. With it on, each one flashes and
+  is undone.
+- **Play.** Next cell: fewest options, or at random. Decisions a second.
+- _Build note._ The break-it switch was "no propagation"; the brief for the build asked for backtracking instead, since
+  without propagation there is no wave function collapse left to watch. The solver is in `core` (D48).
 
 #### E57 Caves · `basic` · stretch
 

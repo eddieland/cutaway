@@ -610,4 +610,34 @@ export const SHOTS: readonly ShotCheck[] = [
         // The same thirty towers, no longer walls: the path is the straight one again.
         expect: { headline: [23, 23], towers: [30, 30] },
     },
+    {
+        exhibit: '56-tiles-that-fit',
+        shot: 'hook',
+        thumb: true,
+        // Town 7, finished: every cell decided, three contradictions met and undone, no holes.
+        expect: {
+            headline: [400, 400],
+            headlineOf: [400, 400],
+            holes: [0, 0],
+            contradictions: [1, 6],
+            backtracks: [1, 10],
+        },
+        phone: { headline: [400, 400], holes: [0, 0] },
+    },
+    // Part-way, under the Lens: most of the town still has many options.
+    { exhibit: '56-tiles-that-fit', shot: 'lens', expect: { headline: [40, 150], optionsLeft: [4000, 11_000] } },
+    // Stopped at the first contradiction, which has just been undone.
+    {
+        exhibit: '56-tiles-that-fit',
+        shot: 'flash',
+        expect: { contradictions: [1, 1], backtracks: [1, 1], holes: [0, 0] },
+    },
+    // Break it: the same town without backtracking keeps its contradictions as holes.
+    {
+        exhibit: '56-tiles-that-fit',
+        shot: 'broken',
+        expect: { holes: [3, 8], backtracks: [0, 0], headline: [390, 397] },
+    },
+    // Cells chosen at random: more holes than choosing the most constrained.
+    { exhibit: '56-tiles-that-fit', shot: 'random', expect: { holes: [4, 14], backtracks: [0, 0] } },
 ]

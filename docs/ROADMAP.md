@@ -337,7 +337,10 @@ build order.
 - [x] **E15 Infinite.** After E53 and all of Phase 3. _Built on `stream`'s scheduler with a generator transport (D29);
       the device pass and the human's Prediction and Explanation are open. Journey results are in its notes. "No edge"
       has a size: see "No edge" there._
-- [ ] Stretch: **E56 Tiles That Fit**, **E57 Caves**, **E58 Biomes**.
+- [x] Stretch: **E56 Tiles That Fit.** _Built; the device pass and the human's Prediction and Explanation are open. The
+      solver is `core/wfc.ts`, tested on counts: every one of 200 towns satisfies every rule with backtracking, the same
+      seed gives the same town, and towns with holes fall from 168 of 200 to none (D48)._
+- [ ] Stretch: **E57 Caves**, **E58 Biomes**.
 
 **Done when.** You can walk a voxel world with no edge on a phone, and a stranger can explain from E54 and E55 why a
 dungeon is a graph.
