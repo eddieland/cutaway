@@ -228,3 +228,15 @@ export {
     type CrowdClip,
     type CrowdManifest,
 } from './crowd.ts'
+export {
+    KTX2_SUPERCOMPRESSION_NONE,
+    KTX2_SUPERCOMPRESSION_ZSTD,
+    VK_FORMAT_R8G8B8A8_SRGB,
+    fullMipCount,
+    isTextureManifest,
+    ktx2IndexBytes,
+    readKtx2Index,
+    type Ktx2Index,
+    type Ktx2Level,
+    type TextureManifest,
+} from './ktx2.ts'

@@ -339,8 +339,9 @@ exhibits that share the streamed world.
 
 ## Assets
 
-- **Sources.** CC0 packs are committed under `assets/`: the city kit (D15) and one rigged character (D43). Anything
-  whose licence restricts redistribution stays in `assets-src/`, which git ignores (see D8).
+- **Sources.** CC0 packs are committed under `assets/`: the city kit (D15), one rigged character (D43), and eight large
+  photographs for texture streaming (D40). Anything whose licence restricts redistribution stays in `assets-src/`, which
+  git ignores (see D8).
 - **Baking.** `tools/bake` reads sources and writes runtime files plus a manifest into `apps/lab/public/baked/`. Baked
   output is a build product and is not committed.
 - **Manifest.** Byte sizes on the wire and decoded, triangle counts, districts and the chunk grid, with the chunk files
@@ -349,10 +350,11 @@ exhibits that share the streamed world.
   tree with its size and error.
 - **Formats.** Three small binary layouts, defined in `packages/core/src/baked.ts`: a mesh table (the kit, and again for
   its LOD levels), a chunk recipe (D20), and a tile mesh, which is a list of rectangles (D38).
-- **Runtime decoders** ship with three: the meshopt decoder and the Basis texture transcoder.
+- **Runtime decoders** ship with three: the meshopt decoder, the Basis texture transcoder, and `zstddec`, which E11 uses
+  to decompress one KTX2 level at a time.
 - **Bake-time tools.** Mesh simplification uses the meshopt build bundled in three's addons (D35); clustering will use
-  the one beside it. Compressing textures to KTX2 needs the Khronos `ktx` command-line tool, which is not installed; D40
-  proposes a way to write uncompressed KTX2 without it.
+  the one beside it. KTX2 textures are written with three's `ktx-parse` and Node's Zstandard: RGBA8 levels, each
+  compressed alone, from JPEG sources read by a small decoder in the bake (D40). There is no Basis encoder.
 
 Low-poly packs usually colour everything from one tiny palette texture. That is good for the frame budget and useless
 for a texture-streaming lesson, so that exhibit brings its own large CC0 textures.

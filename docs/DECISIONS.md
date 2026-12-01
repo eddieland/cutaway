@@ -1165,10 +1165,12 @@ resize takes there, and whether the fog is in fact the frame's cost on a tile-ba
 
 ---
 
-## D40. Proposed: KTX2 textures from what three and Node already ship
+## D40. KTX2 textures from what three and Node already ship
 
-Not decided. This is a proposal for the human, written because the bake's KTX2 half was left out of Phase 5: encoding
-"needs the Khronos `ktx` command-line tool" (ARCHITECTURE), and nothing may be installed without asking.
+Decided on 2026-12-01: the human accepted the proposal below for E11, with the memory bar labelled "uncompressed". It
+was first written as a proposal because the bake's KTX2 half was left out of Phase 5: encoding "needs the Khronos `ktx`
+command-line tool" (ARCHITECTURE), and nothing may be installed without asking. The proposal is kept as it was written;
+"As built" at the end says what changed on the way.
 
 **Question.** Can the bake write KTX2 files with what is already installed, well enough for E11 Sharpen on Approach?
 
@@ -1209,6 +1211,30 @@ loses nothing; as a lesson in _compressed_ textures it is not one.
 was written. That the host honours Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
 
 **To decide.** Accept this for E11, with the memory bar labelled "uncompressed"; or approve one of the encoders.
+_Accepted._
+
+**As built** (`tools/bake/src/ktx2.ts`, `packages/core/src/ktx2.ts`).
+
+- _The sources are JPEG, not PNG._ The CC0 photographs that exist at 2,048 pixels are published as JPEG (or EXR and PNG
+  at many times the size). Committing JPEGs keeps eight textures at 15 MB in the repository, byte for byte what Poly
+  Haven publishes, where PNGs of the same pixels would be about 70 MB. So the bake gained a small baseline JPEG decoder
+  (`tools/bake/src/jpeg.ts`, about 300 lines): Huffman tables, the inverse DCT and YCbCr to RGB. It refuses progressive
+  and arithmetic-coded files. Against Pillow 13 it agrees to within one level on average; 1.3% of samples differ by more
+  than three, at most by 18, nearly all in blue. Nobody can see that in a texture, and a test holds it to three levels
+  at a dozen pixels.
+- _Where they came from._ polyhaven.com is not reachable from the agent's machine. The files came from a CC0 mirror on
+  GitHub that lists each file's SHA-256 and Poly Haven URL; each matched. `assets/polyhaven-textures/README.md` has the
+  table, so anyone can check a file against Poly Haven.
+- _Mips are averaged as light,_ not as sRGB numbers, or each level comes out darker than the one before.
+- _Each level is compressed on its own,_ at Zstandard level 9 (19 saves a few per cent and takes ten times as long).
+  three's writer puts the smallest level first, so the tail of tiny levels is one contiguous range.
+- _What was checked._ A test writes a file, finds every level through our own index reader, and decompresses each with
+  Node's Zstandard and with the `zstddec` three ships for the browser: both give the pixels that went in, and three's
+  `read` agrees on every level's place. `KTX2Loader`'s raw path itself was not run, because E11 does not use it: E11
+  reads the index and fetches levels itself, which is the lesson.
+- _Size._ Eight 2,048-pixel textures: 15 MB of JPEG become 80 MB of KTX2 (5.7 to 14.2 MB each); each is 21.3 MB in
+  memory with every level. Made in 13 seconds; the bake keeps them under a directory named after a hash of the sources
+  and remakes them only when that changes.
 
 ---
 

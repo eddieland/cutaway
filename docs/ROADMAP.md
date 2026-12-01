@@ -227,8 +227,9 @@ between the two paths in one exhibit shows it. **Share point 3.**
       `core/lod.ts`, tested on counts; `gfx/lod.ts` draws the result through the slot list (D36)._
 - [x] **E06 Far Enough.** _Built; the device pass and the human's Prediction and Explanation are open. A town of 50,000
       objects, since the kit has no statue (D36)._
-- [ ] KTX2 textures in the bake. _Not built: encoding needs a tool that is not installed. D40 proposes a way to make
-      KTX2 files with what three and Node already ship, for the human to accept or refuse._
+- [x] KTX2 textures in the bake. _Eight 2,048-pixel CC0 photographs from Poly Haven, committed as the JPEGs Poly Haven
+      publishes, each baked into a KTX2 file: twelve levels, RGBA8 in sRGB, each level compressed alone with Zstandard.
+      80 MB in all (D40, accepted by the human; "As built" there)._
 - [ ] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
       file per resolution tier.
 - [ ] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
