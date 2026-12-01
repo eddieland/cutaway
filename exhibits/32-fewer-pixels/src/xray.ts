@@ -5,8 +5,8 @@ import type { RingBuffer } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
 
 /** The chart's size as a share of the camera's distance to it, so it looks the same from anywhere. */
-const WIDTH = 0.62
-const HEIGHT = 0.2
+const WIDTH = 0.46
+const HEIGHT = 0.15
 /** Frames between plotted points. The whole history is 1,200 frames; this draws 150 segments. */
 const STRIDE = 8
 /** The top of the frame-time scale, in budgets. */

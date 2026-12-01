@@ -33,7 +33,7 @@ function run(seconds: number, governed: boolean, msPerLayerMegapixel: number) {
     let lowest = governor.ratio
     for (let frame = 0; frame < seconds * 60; frame++) {
         applySettings(governor, { governed, floorRatio: DEFAULT_FLOOR })
-        pilot.step(1 / 60, governor.ratio, governor.minRatio, governor.maxRatio)
+        pilot.step(1 / 60, governor.ratio, governor.minRatio, governor.maxRatio, governed)
         const ms = deviceFrameMs(pilot.layers, governor.ratio, msPerLayerMegapixel)
         frames.push(ms)
         changes += governor.update(ms) ? 1 : 0
@@ -105,15 +105,16 @@ test('the autopilot finds the edge of whatever device it is on', () => {
 })
 
 test('on a modelled phone the governor gives up pixels and keeps the frames', () => {
-    // 0.9 ms per layer per million pixels: twelve layers at native is 4 + 12 * 1.32 * 0.9 = 18 ms.
-    const governed = run(CYCLE_S * 4, true, 0.9)
-    const locked = run(CYCLE_S * 4, false, 0.9)
+    // 1.5 ms per layer per million pixels: twelve layers at native is 4 + 12 * 1.32 * 1.5 = 28 ms.
+    const governed = run(CYCLE_S * 6, true, 1.5)
+    const locked = run(CYCLE_S * 6, false, 1.5)
     assert.ok(governed.lowest < 2, 'the resolution came down')
-    assert.ok(governed.changes >= 4, `${governed.changes} changes: it breathes`)
-    assert.ok(governed.over < 0.1, `${(governed.over * 100).toFixed(1)}% of frames over budget with the governor`)
+    assert.ok(governed.changes >= 6, `${governed.changes} changes: it breathes`)
+    assert.ok(governed.over < 0.05, `${(governed.over * 100).toFixed(1)}% of frames over budget with the governor`)
     assert.equal(locked.changes, 0)
     assert.equal(locked.lowest, 2)
-    assert.ok(locked.over > governed.over * 3, `${(locked.over * 100).toFixed(1)}% over budget locked at native`)
+    assert.equal(locked.peak, 12, 'with nothing to judge by, the fog stays as it was')
+    assert.ok(locked.over > 0.3, `${(locked.over * 100).toFixed(1)}% over budget locked at native`)
 })
 
 test('a fast device is pushed until the governor has work, and a slow one is let off', () => {

@@ -45,11 +45,61 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device                                          | Headline number                 | CPU ms | GPU ms | Notes                                                                                     |
+| ----------------------------------------------- | ------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------- |
+| Headless Chromium, SwiftShader, WebGL 2 (agent) | pixels drawn 129,600 of 518,400 | n/a    | n/a    | The capture names the pixel ratio (0.5 here); its frame times, seconds each, mean nothing |
+| Reference phone 1                               |                                 |        |        |                                                                                           |
+| Reference phone 2                               |                                 |        |        |                                                                                           |
+
+Counts from the capture shots (960 x 540, seed 1, 20,000 objects, twelve layers of fog): 23 draw calls and 2.1 million
+triangles at either resolution, since the technique changes neither. With the Lens out, 47 draw calls and 4.2 million
+triangles: the scene is drawn twice (D39). In the phone-shaped capture (390 x 844, device pixel ratio 2) the headline
+reads 329,160 of 1,316,640 at a ratio of 1.
+
+One live run, not a capture: 75 seconds in headless Chromium with the governor on and 1,000 objects. At half a second a
+frame on the software renderer every frame is "slow", and the governor stepped from 1 down to its floor of 0.5 in two
+changes, as it should. That is the only time the governor has been seen to act in a browser.
+
+### What a modelled phone does
+
+From `src/technique.test.ts`, which runs the governor and the fog's autopilot against a made-up device whose frame costs
+4 ms plus so much for every million pixels of every layer of fog, on a 390 x 844 screen at a pixel ratio of 2, for six
+cycles of fog (216 seconds). "Over budget" is the governor's own measure: more than a fifth over 16.7 ms.
+
+| Device (ms per layer per megapixel) | Governor | Resolution changes | Lowest ratio | Frames over budget | Slowest frame | Fog's peak |
+| ----------------------------------- | -------- | ------------------ | ------------ | ------------------ | ------------- | ---------- |
+| Fast (0.15)                         | on       | 10                 | 1.75         | 0.8%               | 23 ms         | 96 layers  |
+| Middling (1.5)                      | on       | 18                 | 1.5          | 1.5%               | 22 ms         | 12 layers  |
+| Middling (1.5)                      | locked   | 0                  | 2            | 39.8%              | 28 ms         | 12 layers  |
+| Slow (40)                           | on       | 16                 | 0.5          | 35.5%              | 109 ms        | 4 layers   |
+| Slow (40)                           | locked   | 0                  | 2            | 100%               | 636 ms        | 12 layers  |
+
+The fast device shrugs off the first three cycles, so the autopilot doubles the fog until the governor has work. The
+slow one cannot hold its frames even on the floor, so the autopilot thins the fog to four layers; a floor is a floor.
+These are a model's numbers. No real GPU was asked.
 
 ## What surprised me
 
 ## Explanation, in my own words
 
 ## Device quirks found
+
+None recorded yet. Nothing here has run on a phone, on a real GPU, or on the WebGPU backend.
+
+## For the device pass
+
+Everything this exhibit claims is about frame time, and only a real GPU has one:
+
+- Does the fog slow the frame at all? It is meant to be the frame's whole cost. If twelve layers do nothing on a phone,
+  note how many it takes; if the autopilot reaches 96 and the staircase is still flat, the load needs to be heavier.
+- With the governor on, does the frame-time strip come back under its line within a second or two of the fog thickening?
+  Does the staircase climb back as it clears?
+- Governor off, Fog at 96: does the strip stay over the line? Does the phone get warm, and does the same scene then run
+  slower than it did cold (the catalogue's "heat")?
+- Can a change of resolution be felt as a hitch? The drawing buffer is reallocated at each step.
+- Lens out: is the difference between the two sides visible at 0.75? At 0.5? On a phone's small, dense screen the honest
+  answer may be "barely", which is the reason phones can afford this.
+- The plot: can it be read in portrait, in daylight? Are its labels clear of the HUD?
+- Does a pixel ratio below 1 look acceptable on a desktop screen whose own ratio is 1?
+- Everything on the WebGPU backend: every check so far ran on WebGL 2 (D13). The off-screen frame the Lens compares with
+  is a half-float, four-sample render target, which has only been made there.

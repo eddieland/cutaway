@@ -23,7 +23,8 @@ const OVER_WINDOW = 120
 function mount(ctx: ExhibitContext): ExhibitInstance {
     const { gfx, panel, hud } = ctx
     const { governor } = gfx.resolution
-    const scene = buildFogScene(gfx, ctx.seed, 20_000)
+    ctx.params.register({ kind: 'number', id: 'n', value: 20_000, min: 1000, max: 50_000, step: 1000 })
+    const scene = buildFogScene(gfx, ctx.seed, ctx.params.number('n'))
     // The Lens compares resolutions here, so it needs its own side of the screen drawn at native.
     gfx.resolution.compareInLens = true
 
@@ -102,7 +103,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         update(dtS) {
             // The fog rolls in and out on the simulation clock: pause, and the weather stops.
             if (auto) {
-                pilot.step(dtS, governor.ratio, governor.minRatio, governor.maxRatio)
+                pilot.step(dtS, governor.ratio, governor.minRatio, governor.maxRatio, governed.value)
             }
         },
 
@@ -141,7 +142,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 gfx.debug,
                 cull,
                 0,
-                scene.radiusM * 0.36,
+                // Low in the sky, clear of the frame-time strip at the top of the screen.
+                orbit.distanceM * 0.13,
                 0,
                 orbit.distanceM * Math.min(1, gfx.aspect * 1.1),
                 ratios,

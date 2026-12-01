@@ -11,7 +11,8 @@ import type { StageUniforms } from './stage.tsl.ts'
  */
 export function createScaledFrameMaterial(stage: StageUniforms, frame: Texture): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
-    material.colorNode = vec4(texture(frame, uv()).rgb, 1)
+    // three reads a render target with v running down the screen, on both backends; a plane's UVs run up.
+    material.colorNode = vec4(texture(frame, uv().flipY()).rgb, 1)
     material.maskNode = lensMask(stage).lessThan(0.5)
     material.depthTest = false
     material.depthWrite = false

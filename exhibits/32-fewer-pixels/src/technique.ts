@@ -88,13 +88,18 @@ export class LoadPilot {
     #actedS = 0
     #flooredS = 0
 
-    /** One step of simulated time. `ratio` is the governor's choice now, between its floor and its cap. */
-    step(dtS: number, ratio: number, minRatio: number, maxRatio: number): void {
+    /**
+     * One step of simulated time. `ratio` is the governor's choice now, between its floor and its cap. With
+     * the governor switched off there is nothing to judge the cycle by, and the peak stays where it is.
+     */
+    step(dtS: number, ratio: number, minRatio: number, maxRatio: number, governed = true): void {
         this.#phaseS += dtS
         this.#actedS += ratio < maxRatio ? dtS : 0
         this.#flooredS += ratio <= minRatio && minRatio < maxRatio ? dtS : 0
         if (this.#phaseS >= CYCLE_S) {
-            if (this.#actedS === 0) {
+            if (!governed) {
+                // Locked at native: leave the fog as the last governed cycle found it.
+            } else if (this.#actedS === 0) {
                 this.peak = Math.min(MAX_LAYERS, this.peak * 2)
             } else if (this.#flooredS > CYCLE_S / 3) {
                 this.peak = Math.max(LEAST_LAYERS * 2, this.peak * 0.75)
