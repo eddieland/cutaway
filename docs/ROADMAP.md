@@ -234,8 +234,13 @@ between the two paths in one exhibit shows it. **Share point 3.**
       file per resolution tier. _Yes: Vercel answers 206 with the exact bytes, cold or cached, and never compresses a
       ranged answer (D46). Asked of the live site; the preview is behind a sign-in, so the `.ktx2` files themselves are
       answered by E11's first visit after the merge._
-- [ ] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
-- [ ] **E11 Sharpen on Approach.**
+- [x] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
+      _`stream/textures.ts` reads a KTX2 file's index by Range, fetches the tail in one more, then one level at a time,
+      under a byte budget with an LRU over levels; tested on counts. `gfx/texture-levels.ts` decompresses in workers and
+      makes a texture of what is held (D47)._
+- [x] **E11 Sharpen on Approach.** _Built; the device pass and the human's Prediction and Explanation are open. Eight
+      2,048-pixel photographs; streaming holds a walk of the wall at 8 MB of a 40 MB budget in the capture's small
+      window, and streaming off reaches 85 MB and the simulated out-of-memory (D47)._
 - [x] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach. _The bake writes a tile
       tree over E12's world: six levels, a stand-in per tile, 1.4 MB (D37, D38). Refinement by screen-space error is
       E14's `technique.ts`; each level loads through one of E12's streamers._

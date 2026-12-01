@@ -18,8 +18,13 @@ export interface Transport {
     readonly generates?: boolean
 }
 
-/** The real network. `baseUrl` ends with a slash; request URLs are relative to it. */
-export function createFetchTransport(baseUrl: string): Transport {
+/**
+ * The real network. `baseUrl` ends with a slash; request URLs are relative to it.
+ *
+ * A server may answer a Range request with the whole file (status 200 instead of 206). The bytes asked for are cut
+ * out of it, so the caller still gets its range, and `onRangeIgnored` is told: the whole file crossed the wire.
+ */
+export function createFetchTransport(baseUrl: string, onRangeIgnored?: () => void): Transport {
     return {
         async fetch(url, range, signal) {
             const headers: Record<string, string> = {}
@@ -30,7 +35,12 @@ export function createFetchTransport(baseUrl: string): Transport {
             if (!response.ok) {
                 throw new Error(`${url}: HTTP ${response.status}`)
             }
-            return response.arrayBuffer()
+            const bytes = await response.arrayBuffer()
+            if (range !== null && response.status === 200) {
+                onRangeIgnored?.()
+                return bytes.slice(range.start, range.end)
+            }
+            return bytes
         },
     }
 }

@@ -1499,3 +1499,59 @@ so the exhibit still works, and counts it.
 fallback, not needed.
 
 **Reopen when.** The live site answers a `.ktx2` Range request with a 200, or the site moves host.
+
+---
+
+## D47. Texture streaming: a level at a time by range, a texture rebuilt per level, and a simulated device limit
+
+**Decision.** Seven choices in `stream/textures.ts`, `gfx/texture-levels.ts` and E11 Sharpen on Approach.
+
+1. A texture arrives in three kinds of request: its first kilobyte (header and level index), its tail (every level of 64
+   texels and fewer, stored together, about 22 kB decoded) in one range, then one level per request, each twice the size
+   of the one before, while its surface wants sharper.
+2. The level a surface wants is `floor(log2(texels under one pixel))` at the nearest point of the panel, in device
+   pixels. A panel off screen wants only its tail and matters not at all.
+3. A texture holds a contiguous run of levels from its finest to one texel. A level finer than wanted is cached, not
+   dropped. Held plus in-flight bytes never pass the budget; to make room, drop the cached level needed longest ago (the
+   LRU over levels), then the finest level of the texture that matters least, if it matters less than the asker. A
+   request that could not fit even after every allowed drop is not started, and nothing is dropped for it.
+4. When a texture's levels change, `gfx` makes a new texture at the finest level's size with the rest as its mip chain
+   and frees the old one, at most one rebuild a frame.
+5. Levels are decompressed with three's `zstddec` in two workers, through the same `WorkerPool` as chunks.
+6. Break it is a loader that does not stream: each file whole, every level held, no budget. A simulated device limit of
+   96 MB stands in for the tab being killed: the request that would pass it is not made, and the exhibit says so.
+7. The memory bar is a gauge under each photograph, as long as the share of its 21.3 MB it holds and coloured by its
+   finest level; the total against the budget is the headline.
+
+**Why.** (1) The writer stores the smallest levels first and together, so the tail is one cheap request that puts
+something on every panel at once; after that a level is the natural unit, since each costs four times the one before and
+the decision to fetch it is made one step at a time. (2) It is what the GPU itself does per pixel, so the level fetched
+is the level that would be sampled; the nearest point is conservative. (3) Caching unneeded levels makes turning back
+free, and "only drop for something more important" stops two textures of equal weight taking memory from each other in
+turns. The dry run before dropping is the same rule E12's memory budget follows: never free room that then goes unused.
+(4) Neither WebGPU nor WebGL 2 has sparse or partially resident textures, and three cannot grow a texture's mip count in
+place: a new texture is the only way to add a finer level. Re-uploading the coarse levels costs about a third more than
+the new level alone. (6) Letting a phone really run out of memory kills the tab, which teaches nothing. 96 MB is under
+`basic`'s 128 MB so the rest of the page keeps its share. (7) One long bar along the wall, the first design, put its
+start behind the camera on most of the walk; a gauge under each photograph is always in view with the photograph it
+measures.
+
+**What the capture showed** (WebGL 2, software renderer, 960 by 540, network instant): the hook holds 7.6 MB of a 40 MB
+budget in 30 requests; from the end of the wall, 2.3 MB; with a 4 MB budget, 3.6 MB held and one photograph softer than
+it wants; with streaming off, four whole files (85 MB) and the out-of-memory on the fifth. No server ignored a range.
+The dev server and Vercel both answer 206 (D46).
+
+**Cost.** A level 0 is a 4 to 10 MB download and a 16 MB upload in one frame; on a phone that upload is a hitch, which
+E13's tools could show. The memory counted is uncompressed RGBA8 (D40). The decoded levels are also held in script
+memory, to rebuild from, so the page holds each byte twice.
+
+**Alternatives.**
+
+- _One GPU texture per level, chosen in the shader._ No rebuilds, but a sampler per level and no hardware filtering
+  between levels.
+- _Allocate every texture at full size and upload levels into it._ Simple, and it spends the full 21.3 MB per texture
+  whatever is shown, which is the memory streaming exists to save.
+- _Fetch each level by its own URL._ Needed only if the host ignored ranges, which it does not (D46).
+
+**Reopen when.** The device pass shows the level-0 upload as a hitch on a phone (slice it by rows), or Basis encoding
+becomes available (D40), which quarters the memory.

@@ -77,6 +77,36 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [50_000, 50_000] },
     },
     {
+        exhibit: '11-sharpen-on-approach',
+        shot: 'hook',
+        thumb: true,
+        // Under the budget, every photograph as sharp as it wants, and every request a real range.
+        expect: {
+            headline: [3, 40],
+            headlineOf: [40, 40],
+            softer: [0, 0],
+            outOfMemory: [0, 0],
+            rangeIgnored: [0, 0],
+            requests: [16, 60],
+        },
+        phone: { headline: [3, 40], softer: [0, 0], outOfMemory: [0, 0], rangeIgnored: [0, 0] },
+    },
+    { exhibit: '11-sharpen-on-approach', shot: 'lens', expect: { headline: [3, 40], softer: [0, 0] } },
+    // From the end of the wall everything is small: a few megabytes of a 40 MB budget.
+    { exhibit: '11-sharpen-on-approach', shot: 'far', expect: { headline: [0.5, 5], softer: [0, 0] } },
+    {
+        exhibit: '11-sharpen-on-approach',
+        shot: 'tight',
+        // A 4 MB budget: held bytes stay under it, and some photographs are softer than they want.
+        expect: { headline: [1, 4], headlineOf: [4, 4], softer: [1, 8], outOfMemory: [0, 0] },
+    },
+    {
+        exhibit: '11-sharpen-on-approach',
+        shot: 'broken',
+        // Whole files: through the 40 MB budget, stopped short of the 96 MB device limit by the out-of-memory.
+        expect: { headline: [41, 96], outOfMemory: [1, 1], requests: [4, 8] },
+    },
+    {
         exhibit: '12-the-conveyor',
         shot: 'hook',
         expect: { headline: [20, 80], headlineOf: [1024, 1024], holes: [0, 0], queued: [0, 0] },

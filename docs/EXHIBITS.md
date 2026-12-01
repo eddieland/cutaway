@@ -224,6 +224,9 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   coverage; an LRU over levels. Depends on spike S6. Needs large CC0 textures, because a low-poly palette texture cannot
   show any of this.
 - **Done when.** Texture memory holds under the budget during a full walk of the wall.
+- _Build note._ The textures are RGBA8 compressed with Zstandard, not Basis (D40), so the memory counted is
+  uncompressed: four times what a phone's ETC2 or ASTC would hold. The memory bar is a gauge under each photograph, with
+  the total against the budget as the headline, and the simulated device limit is 96 MB (D47).
 
 #### E12 The Conveyor · `basic` · signature exhibit
 
