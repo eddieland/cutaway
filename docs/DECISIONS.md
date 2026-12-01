@@ -1636,10 +1636,11 @@ beside E52 and E53.
 
 **Decision.** Three choices in E58.
 
-1. A biome is a point in (temperature, moisture). Every point of land weighs every biome by `exp(-(d² - d²nearest) /
-   blend²)`, normalised: the nearest always weighs most, and `blend` is how far into the neighbours a biome reaches.
-2. Everything a biome decides is mixed by the same weights: height, colour, bushes a square metre. There is no
-   separate border rule.
+1. A biome is a point in (temperature, moisture). Every point of land weighs every biome by
+   `exp(-(d² - d²nearest) / blend²)`, normalised: the nearest always weighs most, and `blend` is how far into the
+   neighbours a biome reaches.
+2. Everything a biome decides is mixed by the same weights: height, colour, bushes a square metre. There is no separate
+   border rule.
 3. The headline is the worst seam: across neighbouring points with different nearest biomes, the step less the smaller
    step either biome's own recipe would make there.
 

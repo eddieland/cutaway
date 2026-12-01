@@ -19,14 +19,13 @@ part. Needs: basic
 ## Technique
 
 `src/technique.ts`. Temperature and moisture are value noise with a wavelength of 110 m, far slower than any hill. Five
-biomes each sit at a point in (temperature, moisture) and carry a recipe: base height, relief and roughness of their
-own detail noise, a colour from the kit's palette, bushes a square metre. Each point weighs every biome by
+biomes each sit at a point in (temperature, moisture) and carry a recipe: base height, relief and roughness of their own
+detail noise, a colour from the kit's palette, bushes a square metre. Each point weighs every biome by
 `exp(-(d² - d²nearest) / blend²)`, normalised, and mixes the recipes by those weights: height, colour and bush density
 alike. With the blend at 0 the nearest takes everything. The seam is measured where two neighbouring points have
 different nearest biomes, as the step between them less the smaller step either recipe would make alone.
 
-Nothing of three's is the lesson; the land is one height-field mesh and the bushes are kit pieces through the slot
-list.
+Nothing of three's is the lesson; the land is one height-field mesh and the bushes are kit pieces through the slot list.
 
 ## Targets
 

@@ -343,9 +343,9 @@ build order.
 - [x] Stretch: **E57 Caves.** _Built; the device pass and the human's Prediction and Explanation are open. A 64 by 48 by
       64 diorama from 3D value noise (new in `core`) minus a height gradient; about 2,000 blocks over air, and 0 with
       the noise made 2D, which a test holds. Meshed on the main thread with E53's mesher (D49)._
-- [x] Stretch: **E58 Biomes.** _Built; the device pass and the human's Prediction and Explanation are open. Five
-      biomes mixed by weights from two slow fields; the worst seam at a border is about 1 m blended and 7 to 13 m
-      without, which a test holds (D50)._
+- [x] Stretch: **E58 Biomes.** _Built; the device pass and the human's Prediction and Explanation are open. Five biomes
+      mixed by weights from two slow fields; the worst seam at a border is about 1 m blended and 7 to 13 m without,
+      which a test holds (D50)._
 
 **Done when.** You can walk a voxel world with no edge on a phone, and a stranger can explain from E54 and E55 why a
 dungeon is a graph.
