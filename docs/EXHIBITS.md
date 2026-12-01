@@ -462,6 +462,10 @@ headless, and is tested on counts.
 
 - **Teaches.** Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is the
   hard part.
+- **Hook.** Desert, grassland, forest, swamp and snow on one square of land, with no seam between them.
+- **Reveal.** The Lens: each biome flat, the two fields as contours, the blended border bands hatched.
+- **Break it.** No blending: every border becomes a cliff. "Worst seam" goes from about 1 m to about 9 m.
+- **Play.** Blend width.
 
 ### Capstone
 

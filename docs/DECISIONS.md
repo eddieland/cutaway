@@ -1629,3 +1629,31 @@ pause. _Marching cubes for a smooth surface._ The usual partner of density field
 beside E52 and E53.
 
 **Reopen when.** A phone's rebuild is over about 200 ms.
+
+---
+
+## D50. E58 Biomes: weights from distance in climate, one recipe mixed, and the seam as the number
+
+**Decision.** Three choices in E58.
+
+1. A biome is a point in (temperature, moisture). Every point of land weighs every biome by `exp(-(d² - d²nearest) /
+   blend²)`, normalised: the nearest always weighs most, and `blend` is how far into the neighbours a biome reaches.
+2. Everything a biome decides is mixed by the same weights: height, colour, bushes a square metre. There is no
+   separate border rule.
+3. The headline is the worst seam: across neighbouring points with different nearest biomes, the step less the smaller
+   step either biome's own recipe would make there.
+
+**Why.** (1) It needs no table of which biome borders which, it gives weights that sum to one at every point, and its
+one setting has a meaning a slider can show. Measuring from the nearest keeps the weights from vanishing far from every
+biome. (2) One mixing rule for everything is the whole idea; a border with its own rules is a second idea. (3) The
+steepest step at a border, the first measure tried, mostly measured how steep the mountains are: blending only took it
+from 8.7 m to 2.1 m for seed 1, because a mountain's own slope at its edge is steep. Taking away what the recipes
+themselves ask for leaves the seam alone: 8.7 m to 1.0 m.
+
+**Cost.** Each point evaluates every biome's noise with a real weight: up to five at a three-way border. Fine for one
+small square; a streamed world would want the weights cut off below a share.
+
+**Alternatives.** _Voronoi regions with a blend band of fixed width in metres._ The more common game answer, and two
+ideas (cells, then bands). _Blending in the shader only._ Smooths colour and nothing else: the cliffs would stay.
+
+**Reopen when.** The biomes move into a streamed world (E15), where blending must be the same in every chunk.
