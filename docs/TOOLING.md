@@ -411,17 +411,17 @@ export function installDeviceBridge(): void {
 
 ## Commands
 
-| Command            | What it does                                                                   |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `npm run dev`      | Bake, then the Vite dev server, visible on the local network                   |
-| `npm run bake`     | Write the kit's mesh table and the chunked world into `apps/lab/public/baked/` |
-| `npm run capture`  | Bake, then headless screenshots and checks into `.lab/captures/`               |
-| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate            |
-| `npm run verify`   | `check` plus a production build. The CI gate                                   |
-| `npm run fmt`      | Remove unused imports, then format everything in place                         |
-| `npm run lint:fix` | Apply safe lint fixes                                                          |
-| `npm test`         | Unit tests only                                                                |
-| `npm run build`    | Bake, then a production build into `apps/lab/dist`                             |
+| Command            | What it does                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run dev`      | Bake, then the Vite dev server, visible on the local network                                     |
+| `npm run bake`     | Write the kit, its LOD chains, the chunked world and its tile tree into `apps/lab/public/baked/` |
+| `npm run capture`  | Bake, then headless screenshots and checks into `.lab/captures/`                                 |
+| `npm run check`    | Format check, lint with type check, unit tests. The pre-commit gate                              |
+| `npm run verify`   | `check` plus a production build. The CI gate                                                     |
+| `npm run fmt`      | Remove unused imports, then format everything in place                                           |
+| `npm run lint:fix` | Apply safe lint fixes                                                                            |
+| `npm test`         | Unit tests only                                                                                  |
+| `npm run build`    | Bake, then a production build into `apps/lab/dist`                                               |
 
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
 
@@ -606,14 +606,18 @@ jobs:
         {
             "source": "/baked/world-(.*)/(.*)",
             "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+        },
+        {
+            "source": "/baked/hlod-(.*)/(.*)",
+            "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
         }
     ]
 }
 ```
 
 Vite puts content-hashed file names in `assets/`, so those files can be cached forever. The bake names the world's
-directory after a hash of its chunks, so they can be too. Everything else gets Vercel's defaults. The second header rule
-has not been checked against a deployment.
+directory after a hash of its chunks and the tile tree's after a hash of its tiles, so they can be too. Everything else
+gets Vercel's defaults. The second and third header rules have not been checked against a deployment.
 
 The workflow in the repository adds a second, non-blocking `capture` job to this one, which runs the capture tests on
 the WebGL 2 backend. It passed on its first run on a hosted runner; make it blocking once it has done so a few more

@@ -210,15 +210,24 @@ between the two paths in one exhibit shows it. **Share point 3.**
 
 **Goal.** Spend triangles and texels only where they can be seen.
 
-- [ ] `tools/bake`, second version: LOD chains via mesh simplification; KTX2 textures.
-- [ ] Screen-space-error LOD selection with hysteresis and dithered cross-fade.
-- [ ] **E06 Far Enough.**
+- [x] `tools/bake`, second version: LOD chains via mesh simplification. _Each kit model gets a chain made with the
+      meshopt simplifier in three's addons, ending in its bounding box: 63 levels, 597 kB, each level's error in
+      `kit.json` (D35). KTX2 textures are not done: see the next line but two._
+- [x] Screen-space-error LOD selection with hysteresis and dithered cross-fade. _The rule and the per-object state are
+      `core/lod.ts`, tested on counts; `gfx/lod.ts` draws the result through the slot list (D36)._
+- [x] **E06 Far Enough.** _Built; the device pass and the human's Prediction and Explanation are open. A town of 50,000
+      objects, since the kit has no statue (D36)._
+- [ ] KTX2 textures in the bake. _Not built: encoding needs a tool that is not installed. D40 proposes a way to make
+      KTX2 files with what three and Node already ship, for the human to accept or refuse._
 - [ ] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
       file per resolution tier.
 - [ ] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
 - [ ] **E11 Sharpen on Approach.**
-- [ ] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach.
-- [ ] **E14 Horizon.**
+- [x] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach. _The bake writes a tile
+      tree over E12's world: six levels, a stand-in per tile, 1.4 MB (D37, D38). Refinement by screen-space error is
+      E14's `technique.ts`; each level loads through one of E12's streamers._
+- [x] **E14 Horizon.** _Built; the device pass and the human's Prediction and Explanation are open. The world is flat:
+      the "peak" is a height slider (D38)._
 - [ ] Stretch: **E07 Meshlets.**
 
 **Done when.** E14 shows the whole world to the horizon on a phone, inside the frame and memory budgets.
@@ -245,7 +254,9 @@ between the two paths in one exhibit shows it. **Share point 3.**
 
 - [ ] Per-pass GPU timings surfaced as data, not only as a HUD strip.
 - [ ] **E30 Where the Milliseconds Go.**
-- [ ] **E32 Fewer Pixels**, which explains the resolution governor that has been running since Phase 1.
+- [x] **E32 Fewer Pixels**, which explains the resolution governor that has been running since Phase 1. _Built ahead of
+      its phase, with Phase 5; the device pass and the human's Prediction and Explanation are open. Nothing about real
+      frame times could be checked without a GPU (D39)._
 - [ ] Stretch: **E31 Many Lights.**
 
 ---

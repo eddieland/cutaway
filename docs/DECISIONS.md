@@ -881,3 +881,331 @@ object per mesh, so 2,000 of them stay allocated once the slider has been to the
 
 **Reopen when.** The phones show the plot is not a line (then something other than calls is being measured), or the
 chart cannot be read in portrait.
+
+---
+
+## D35. LOD chains: weld, simplify, split again, and end in a box
+
+**Decision.** Five choices in the bake's second version (`tools/bake/src/lod.ts`, `simplify.ts`).
+
+1. Every kit model gets a chain of levels made with the meshopt simplifier that ships in three's addons
+   (`examples/jsm/libs/meshopt_simplifier.module.js`, meshoptimizer 1.1 in r187): a half, a quarter, an eighth of its
+   triangles and so on, each made from the original, each with the error the simplifier reports as a distance.
+2. Before simplifying, vertices are welded by position and UV and their normals set aside. Afterwards each corner is
+   given back the original vertex at its position that faces most nearly the way its new triangle does, normal and
+   colour together; a triangle whose corners still sit in different palette swatches takes one UV for all three.
+3. The last level of every chain is the model's bounding box, ten triangles, each face in the palette colour nearest the
+   average colour of the side it replaces. Its error is measured by sampling, since no simplifier made it.
+4. A level that has lost a whole side of the model is thrown out, whatever error it reports.
+5. Level 0 is the model in `kit.bin`. Everything below goes in a second mesh table, `kit-lods.bin`, in the same layout;
+   `kit.json` says which entries are whose, with each level's triangles, bytes and error.
+
+**Why.** (2) is forced by the kit. It is flat-shaded, so every corner of every face has a vertex of its own, and a
+simplifier sees a mesh made of nothing but seams: given the kit as it is, it removes almost nothing. And the kit's
+colour is a UV into one small palette texture, so a triangle that straddles two swatches interpolates through every
+colour between them. (3) is the catalogue's "flat impostor" in the one form a bake without a GPU can make: the
+simplifier leaves a boxy building at 70 to 160 triangles, and a box says the same thing in ten.
+
+**Found on the way.**
+
+- Without the `Prune` flag a building stops at about a third of its triangles however low the target (366 of 1,333): its
+  windows and awnings are separate parts, and edge collapse cannot remove a part. Without `Permissive` it cannot
+  collapse across a colour boundary, and the kit is mostly colour boundaries.
+- (4) came from a capture. Pushed to 80 triangles, the tallest building lost its roof: the simplifier reported an error
+  of 0.49, which is true as a distance (every point of the missing roof is within half a metre of a wall) and a hole as
+  a picture. The first version of (2) had the same blind spot in colour: a roof triangle left with two wall corners was
+  painted as wall. Comparing a shot with LOD against the same shot without showed both, as a town of coloured roofs. An
+  error in metres does not see a missing face. The rule now is that a side the original closes off (surface facing it of
+  at least half the box's face) must stay at least a quarter closed, and a test holds every level of two buildings to
+  the original's roof and wall colours.
+- The same comparison showed far buildings, drawn as boxes, more colourful than the buildings they stood for. A box face
+  had taken the _commonest_ colour of its side, and a wall of solid brick is redder than a wall of brick and windows. A
+  face now takes the average, in linear light, and the palette is searched for the nearest point to it. That needs the
+  palette's pixels, so the bake has a PNG reader of its own (`png.ts`: Node inflates, sixty lines undo the scanline
+  filters).
+
+**The result.** 63 levels below the 21 originals, 8,894 triangles against the kit's 10,338, 597 kB against 606 kB. The
+tallest chain is six levels (a taxi: 1,256, 628, 314, 156, 68, 39, 10). The per-model table is printed by `npm run bake`
+and kept in E06's notes.
+
+**Alternatives.**
+
+- _`simplifyWithAttributes`, with UV as a weighted attribute._ Tried: the counts and errors came out the same as without
+  it, and it still makes cross-swatch triangles.
+- _`simplifySloppy`._ Vertex clustering: it ignores topology, so it reaches any count, and it smears a model into a
+  blob. Kept in mind for D38 and rejected there for a different reason.
+- _Each level made from the one before._ Errors would add up along the chain, and the figure recorded would no longer be
+  a distance from the original.
+- _A rendered impostor: a camera-facing quad with a picture of the model._ The catalogue's stretch goal as written. It
+  needs a renderer at bake time, and the bake runs in Node on the build machine.
+
+**Cost.** The errors of the simplified levels are the simplifier's own estimates. A test measures three chains against
+them by sampling and allows a quarter over; the bake does not measure every level. A distance is also all they are: (4)
+catches a missing side, and nothing catches a subtler change of shape. The kit is small, so its chains are short: the
+richest model has 1,333 triangles.
+
+**Reopen when.** A model arrives that is not boxy (a statue, a tree with real foliage), or the phones show a level
+switching visibly at one pixel of error.
+
+---
+
+## D36. LOD selection: one pixel of error, in CSS pixels, stepped up at once and down with room to spare
+
+**Decision.** Six choices in `core/lod.ts`, `gfx/lod.ts` and E06 Far Enough.
+
+1. A level is chosen by its error projected to pixels, and a pixel means a CSS pixel: the canvas's height as the page
+   sees it, not its drawing buffer.
+2. Hysteresis is one-sided. The moment the level drawn exceeds the allowed error, the finer one replaces it. A coarser
+   level is adopted only when its error is under 80% of the allowance.
+3. A switch is a dither, not a blend. For 0.3 s both levels are drawn, each keeping its own share of a screen-space
+   noise pattern, with the threshold carried in the top byte of the object's entry in the slot list.
+4. A level is one instanced draw per kind (D12 again): choosing a level is writing an object's number into a different
+   stretch of the slot list, which is twice as long as the object count so that a fading object can be listed twice.
+5. A chain may end in nothing at all, with the object's size as that level's error. E06's chains do.
+6. E06's world is the town of E02, 50,000 objects, and its flight starts at a building's front.
+
+**Why.** (1) The governor changes the drawing buffer under every exhibit. If the error were in device pixels, every step
+of the governor would re-choose every level. It also keeps the counts the same on every screen of one shape, which the
+capture tests need. (2) The promise is "never more than the allowed error", so the direction that would break it cannot
+wait; only the direction that merely wastes triangles can. (3) Blending two levels needs them sorted and both
+transparent; a dither needs neither, and each pixel is shaded once. (5) is what makes the catalogue's "millions to
+thousands" true: a town a kilometre away is 50,000 things that are each already a box, and a box cannot be simpler, only
+absent. (6) The kit has no statue, and the bake has no way to make one worth looking at.
+
+**What the captures show (960 x 540, seed 1, one pixel allowed).** At 4 m, 1.37 million of 5.27 million triangles in 62
+draw calls. At a kilometre, 27,880 triangles in 11 draw calls, with 47,212 objects too small to draw. Choosing levels
+for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
+
+**Cost.**
+
+- The selection visits every object every frame. 2 to 4 ms here is most of the script budget (5 ms) before a phone has
+  been asked. E03's hierarchy is the fix if it is needed: objects in a far cell share a level.
+- Leaving small objects out is the one place the picture is knowingly changed by more than a level's error: a thing half
+  a pixel across still tints its pixel. At a kilometre the town with and without the technique is the same speckle to
+  the eye and not the same pixels: see E06's notes for the count.
+- On a phone, one CSS pixel is two or three device pixels, so "one pixel" is a looser promise there than on a desktop.
+- While an object fades it is drawn twice. A fast flight has a few hundred objects fading at once.
+
+**Alternatives.**
+
+- _Distance bands per model._ What three's `LOD` object does, and what the exhibit is there to replace: it has to be
+  tuned per model, per field of view and per screen.
+- _Symmetric hysteresis, a band centred on the boundary._ Fewer triangles in the band, and the allowance is exceeded for
+  half of it.
+- _Alpha cross-fade._ Smoother on a still image. Sorting 50,000 instances per frame, or order-independent blending.
+- _A generated statue of a few hundred thousand triangles._ It would make the hook literal and give the simplifier
+  something to do. It is a second art style and megabytes of geometry for one exhibit.
+
+**Reopen when.** A phone cannot afford the selection loop, or the dither can be seen crawling at 0.3 s.
+
+---
+
+## D37. E14 reuses E12's world
+
+**Question.** Does Horizon need a larger world than the Conveyor's 32 by 32 chunks?
+
+**Decision.** No. E14 draws the same 1,024 chunks, and reaches the horizon the same way E12 travels for ever: the world
+wraps (D22). Past its own edge the walk down the tree starts again from another copy of the top tile, and at the default
+view distance of three kilometres about sixty copies of the whole world are in view at once, each one mesh.
+
+**Why.**
+
+- _Bytes._ A stand-in costs bytes in proportion to its area divided by the square of its error, so every level of the
+  tree costs about as much as every other, and all of them scale with the world's area. The tree over this world is 1.4
+  MB beside 443 kB of chunks. A world four times the side would be 16,384 chunk files and about 30 MB before anything is
+  drawn, to show the same six levels.
+- _The lesson does not need it._ What the exhibit teaches is that a tile and its stand-in are interchangeable beyond a
+  distance. Whether the far tile is a different place or the same place again changes nothing in the technique, and the
+  walk, the errors and the loading are exercised to a depth of six either way.
+- _Sharing._ The chunk files, the decode worker's expander and the ground are E12's, so the two exhibits show the same
+  place with and without stand-ins, which is the comparison the break-it switch makes.
+
+**Cost.** From 90 m up the repeat is there to be seen: the same pattern of districts every 768 m. A world that was
+really three kilometres across would look like a place; this looks like a wallpaper of one. And "stand on a peak" is not
+met: the world is flat (D38).
+
+**Alternatives.**
+
+- _A 64 by 64 or 128 by 128 world baked for E14 alone._ The honest horizon. 4 or 16 times the bytes and the bake time,
+  and a second world for the capture and the cache to carry.
+- _An island with an edge, falling off into the dark stage as the dioramas do._ No repeat, and a horizon 400 m away.
+
+**Reopen when.** The repeat is what people remember, or Phase 8 builds the one continuous world, which should be this
+exhibit's too.
+
+---
+
+## D38. The tile tree: a streamer per level, recipes near, blocks far
+
+**Decision.** Eight choices in the tile tree (`core/hlod.ts`, `tools/bake/src/hlod.ts`) and E14 Horizon.
+
+1. The tree is a quadtree whose leaves are E12's chunks: six levels, tiles of 24 m to 768 m, each level's target error
+   twice the one below (0.2 m at level 1, 3.2 m at the top).
+2. Each level is loaded by a `ChunkStreamer` of its own. A level is a grid of square tiles, which is what the streamer
+   schedules; it is given that level's tile size and a load radius worked out from the error rule. `stream` did not
+   change. The six share one simulated network and one worker pool.
+3. Levels 1 and 2 are recipes: the tile's objects, each at the simplest level of its LOD chain (D35) that the target
+   allows, with anything smaller than the target left out. The decode worker expands them as it expands a chunk.
+4. Levels 3 to 5 are meshes, and no simplifier makes them. The whole world is drawn into a height grid with one cell per
+   target error, each coarser grid is made from the finer by joining four cells, and a tile's mesh is the tops and walls
+   of its part of the grid, greedily merged. On the wire it is a list of rectangles, eight bytes each.
+5. A tile is split only when all four of its children have arrived, and merges back only with room to spare.
+6. Geometry is shared between copies of the same tile, so the sixty copies of the world at the horizon are one mesh on
+   the GPU. The memory budget rations levels 0 to 2, shared out each frame by what each has to hold, and leaves the 21
+   coarse tiles alone.
+7. The "peak" is a height slider, opening at 40 m.
+8. The allowed error opens at four pixels, where E06 allows one.
+
+**Why.**
+
+- (2) is the catalogue's "loading goes through E12's scheduler", taken literally. The alternative was to teach the
+  streamer about trees.
+- (3) and (4) follow from what was measured. At an error of 0.2 to 0.4 m a building is still itself, simplified: D35's
+  chains do that, and a recipe costs 8 bytes an object where a mesh costs kilobytes. From about 0.8 m a building is a
+  box and cannot be simplified further, so the bake has to merge, and the two simplifiers on offer cannot: edge collapse
+  never joins separate objects, and vertex clustering deletes any object smaller than its cell, which at 3.2 m is every
+  building. A height grid keeps a block wherever half of one was, at every level, and the levels agree with each other
+  because each is made from the one below.
+- (4), the rectangles: the same mesh as vertices was 12 MB for the three levels. As rectangles it is 0.7 MB.
+- (5) is what lets streaming be late without a hole: the parent is always there.
+- (6) Without sharing, the first capture held 180 MB. And fixed shares starved one level while another sat idle: from 40
+  m up no chunk is near enough to be wanted, so the chunks' share was memory nobody used.
+- (7) The streamed world has no height, and its chunk format has no y (D20). A hill would be a second kind of content.
+- (8) is memory. Halving the allowed error doubles every level's load radius and so quadruples what each level holds. At
+  two pixels the phone-shaped capture (390 x 844) filled a 96 MB budget and drew tiles up to 2.9 px wrong for want of
+  room; a desktop screen is taller still. At four the budget is not the limit on either.
+
+**The result.** Level by level, from `npm run bake`: tile size, tiles, kind, triangles a tile, bytes on the wire for the
+level, bytes decoded for the level.
+
+| Level | Tile  | Tiles | Kind   | Target error | Triangles a tile | On the wire | Decoded  |
+| ----- | ----- | ----- | ------ | ------------ | ---------------- | ----------- | -------- |
+| 0     | 24 m  | 1,024 | chunk  | 0            | 9,063            | 443 kB      | 500.8 MB |
+| 1     | 48 m  | 256   | recipe | 0.2 m        | 5,481            | 434 kB      | 103.0 MB |
+| 2     | 96 m  | 64    | recipe | 0.4 m        | 10,334           | 384 kB      | 45.3 MB  |
+| 3     | 192 m | 16    | mesh   | 0.8 m        | 8,659            | 544 kB      | 9.2 MB   |
+| 4     | 384 m | 4     | mesh   | 1.6 m        | 7,387            | 116 kB      | 2.0 MB   |
+| 5     | 768 m | 1     | mesh   | 3.2 m        | 7,948            | 31 kB       | 0.5 MB   |
+
+The whole bake, kit and world and tree, takes under two seconds and writes 7.6 MB.
+
+**Cost.**
+
+- A tile swaps for its children in one frame. E06's cross-fade is not applied to tiles: both would have to be drawn and
+  dithered, and the tiles of two levels do not share a material instance. The swap is within the allowed error and is
+  still a pop, most of all where recipes give way to blocks at about 190 m.
+- The mesh levels are flat-topped blocks in two colours a building. From above, a far district is a field of coloured
+  squares. Their recorded error is the cell size, which is a bound on where an edge can be, not a measurement.
+- Stand-ins have no baked occlusion; they are shaded as if 86% open, to match the chunks on average.
+- Six streamers tick every frame, and each has its own concurrency cap of four.
+- A load radius is a circle about the camera, and what the walk needs is "the children of any tile that is too coarse".
+  The circle has to cover a whole parent's diagonal beyond the split distance, so more is loaded than is drawn. The
+  memory budget trims it, nearest first.
+
+**Not verified.** Memory on a phone. The error is in CSS pixels of the canvas's height, so a tall portrait screen asks
+for more detail than the capture's 540 pixels: about 2.4 times the ground at each level. The budget holds whatever the
+screen, and what gives way is detail, which shows as "worst error" rising above the allowance. three also keeps a CPU
+copy of every vertex buffer (D24), so real use is about twice the "memory" counter.
+
+**Alternatives.**
+
+- _Meshes at every level, made with meshopt from the merged chunks._ One kind of stand-in. About 20 MB for level 1
+  alone, and at the coarse end the problem above.
+- _One streamer that understands the tree._ Loads exactly the children of split tiles. A rewrite of the class E12, E13
+  and E15 are tested against.
+- _Load the top three levels whole at start and stream only the rest._ 21 files, 0.7 MB: simpler, and it would be honest
+  to say so. Kept in the streamers so that every level shows its lifecycle in the observer's view.
+
+**Reopen when.** The pops are what a viewer sees first (then dither tiles), or a phone cannot hold the budget.
+
+---
+
+## D39. The governor lives in `core`, and E32's Lens draws the scene twice
+
+**Decision.** Four choices in E32 Fewer Pixels.
+
+1. `ResolutionGovernor` moved from `gfx` to `core`. It is the same class; `kit` still owns the one instance per mounted
+   exhibit, and now hands it to the exhibit as `gfx.resolution.governor`.
+2. E32 lowers the governor's floor to half the CSS resolution. Everywhere else it stays at 1.
+3. E32's Lens compares resolutions, and that takes two renders: the scene at the governor's resolution into an
+   off-screen target, the scene again on the canvas at the device's resolution, and the first stretched over the second
+   wherever the Lens is not (`ScaledFrame` in `gfx`). While it compares, the scene's materials are told the Lens is
+   away.
+4. The load is fog: up to 96 horizontal sheets of blended, noise-shaded pixels in one draw call. An autopilot thickens
+   and thins it in a 36-second cycle and doubles the peak after any cycle in which the governor did nothing.
+
+**Why.** (1) The governor never touched three; it is arithmetic on frame times. In `core` its tests run with the
+exhibit's, and the exhibit's own test can put it on a modelled phone. (2) On a screen whose pixel ratio is 1 the
+governor has nowhere to go between its cap and its floor, and the exhibit would show a flat line. (3) A canvas has one
+resolution. The rule that the Lens is "a mix at the end of each material, never a second render" cannot hold when what
+is being compared is the render itself. (4) Dynamic resolution only helps a frame whose cost is its pixels, so the load
+has to be pixels and nothing else: the fog adds no draw calls and almost no triangles. And a fixed load would leave a
+fast GPU idle and a slow one pinned, so the load looks for the edge of whatever it is running on.
+
+**Cost.** With the Lens out the frame costs more than either resolution alone, the draw-call and triangle counters
+double, and the governor, which only sees frame times, will lower the resolution further because of it. Dynamic
+resolution by resizing the canvas reallocates the drawing buffer at every step; E32 shows the steps and does not measure
+what one costs.
+
+**Not verified.** Anything that depends on a real frame time. A capture runs at seconds a frame on a software renderer
+with the governor switched off, so no capture shows the resolution move: the shots name a pixel ratio and photograph it.
+What is tested is the logic, headless: the governor and the fog's autopilot on a modelled fill-bound phone hold 90% of
+frames on budget where the same phone locked at native does not. Whether a real phone behaves like the model, how long a
+resize takes there, and whether the fog is in fact the frame's cost on a tile-based GPU are for the device pass.
+
+**Alternatives.**
+
+- _A render-target scale instead of a canvas resize, always._ What most engines do: the interface stays sharp and no
+  buffer is reallocated. It is a change to every exhibit's frame, and E32 is there to explain the governor as it is.
+- _The plot as a widget beside the canvas,_ like E13's seismograph. Easier to read on a phone; not in the world (D34).
+- _A "simulated slow device" switch_ feeding the governor a modelled frame time, so that every screen breathes. The plot
+  would then show a number that is not the frame's.
+
+**Reopen when.** A phone shows resizes hitching (then scale a render target), or the fog is not what slows the frame.
+
+---
+
+## D40. Proposed: KTX2 textures from what three and Node already ship
+
+Not decided. This is a proposal for the human, written because the bake's KTX2 half was left out of Phase 5: encoding
+"needs the Khronos `ktx` command-line tool" (ARCHITECTURE), and nothing may be installed without asking.
+
+**Question.** Can the bake write KTX2 files with what is already installed, well enough for E11 Sharpen on Approach?
+
+**What is installed.** Checked in `node_modules/three` (r187) and Node 26 on 2026-12-01.
+
+- `examples/jsm/libs/ktx-parse.module.js` exports `read`, `write` and `createDefaultContainer`: the KTX2 container can
+  be written, with a level index, from Node.
+- `examples/jsm/loaders/KTX2Loader.js` has a path for uncompressed formats (`createRawTexture`), which accepts
+  `VK_FORMAT_R8G8B8A8_SRGB` and `_UNORM` with no supercompression or with Zstandard, and decodes the latter with the
+  bundled `zstddec.module.js`.
+- `node:zlib` has `zstdCompressSync`, and `inflateSync`, which is all a PNG reader needs.
+- `examples/jsm/libs/basis/` is the transcoder only. There is no Basis or UASTC encoder anywhere in three.
+
+**Proposal.** The bake reads CC0 PNG sources with the small reader it already has for the palette
+(`tools/bake/src/png.ts`: inflate, then undo the five scanline filters), builds the mip chain by box filter, compresses
+each level with Zstandard, and writes one KTX2 file per texture with `ktx-parse`. At run time E11 reads the file's
+header and level index with one Range request, then fetches levels by Range, smallest first, and decompresses each in a
+worker with `zstddec`.
+
+**What that keeps of E11.** The whole streaming lesson: a level index, levels fetched by HTTP range, wanted level from
+screen coverage, an LRU over levels, a memory bar and its budget. Spike S6 is unchanged.
+
+**What it gives up.** The textures are RGBA8 on the GPU: four bytes a texel where a Basis file transcodes to one (ETC2,
+ASTC or BC7). So the memory bar counts four times what a shipped game's would, and downloads are about PNG-sized. The
+catalogue's "transcode with Basis" becomes "decompress with Zstandard". As a lesson in _streaming_ texture levels this
+loses nothing; as a lesson in _compressed_ textures it is not one.
+
+**Alternatives.**
+
+- _Install the Khronos `ktx` tool (or `basisu`) on the bake machine and in CI._ The real thing. A native binary in the
+  build, which Vercel's build image does not have, so the outputs would have to be committed or the bake skipped there;
+  and committing baked output is against rule 7.
+- _A Basis encoder compiled to WebAssembly, as a dev dependency._ Runs anywhere Node does. A new dependency (rule 1).
+- _Skip KTX2: one PNG per mip level,_ fetched whole. Nothing to write. No level index and no range requests, which are
+  two of E11's four ideas.
+
+**Not checked.** That `ktx-parse`'s `write` and `KTX2Loader`'s raw path agree on a file with Zstandard levels: no file
+was written. That the host honours Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
+
+**To decide.** Accept this for E11, with the memory bar labelled "uncompressed"; or approve one of the encoders.
