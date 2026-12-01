@@ -28,6 +28,7 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '55-doorways': async () => (await import('@cutaway/exhibit-55-doorways')).exhibit,
     '56-tiles-that-fit': async () => (await import('@cutaway/exhibit-56-tiles-that-fit')).exhibit,
     '57-caves': async () => (await import('@cutaway/exhibit-57-caves')).exhibit,
+    '58-biomes': async () => (await import('@cutaway/exhibit-58-biomes')).exhibit,
 }
 
 /** The exhibit the gallery's hero runs. */

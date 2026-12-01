@@ -653,4 +653,17 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '57-caves', shot: 'broken', expect: { headline: [0, 0], sealed: [0, 0] } },
     // A higher threshold: less rock, more sealed air.
     { exhibit: '57-caves', shot: 'hollow', expect: { solid: [50_000, 95_000], sealed: [300, 5000] } },
+    {
+        exhibit: '58-biomes',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: five biomes, and the worst seam at any border about a metre.
+        expect: { headline: [0.3, 1.8], biomes: [3, 5], borders: [100, 1000], bushes: [100, 2000] },
+        phone: { headline: [0.3, 1.8] },
+    },
+    { exhibit: '58-biomes', shot: 'lens', expect: { headline: [0.3, 1.8] } },
+    // Break it: no blending, and the same borders become cliffs.
+    { exhibit: '58-biomes', shot: 'broken', expect: { headline: [5, 20] } },
+    // The widest blend: the seam falls further.
+    { exhibit: '58-biomes', shot: 'wide', expect: { headline: [0.2, 1] } },
 ]
