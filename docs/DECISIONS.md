@@ -1462,3 +1462,40 @@ Whether a thumb can place a tower where it means to on a real phone is untested.
 
 **Reopen when.** Phase 8 builds the one continuous world (the siege should then happen in it), or play on a phone shows
 the cells are still too small.
+
+---
+
+## D46. Vercel honours HTTP Range, so a KTX2 file is fetched one level at a time (spike S6)
+
+**Question.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, the roadmap's fallback was to
+bake one file per resolution tier.
+
+**Answer: yes.** Asked on 2026-12-01 with `curl` from the agent's machine, against `cutaway.eddie.land`, which is the
+same Vercel deployment type and CDN that serves every preview.
+
+| Request                                                        | Answer                                           |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| `kit.bin`, `kit-lods.bin`, `world.json`, bytes 100 to 299      | 206, `Content-Range: bytes 100-299/…`, 200 bytes |
+| `crowd.bin`, bytes 1,000 to 1,999, never fetched before (MISS) | 206 and the right 1,000 bytes                    |
+| `hlod.json`, bytes 0 to 99, with a browser's `Accept-Encoding` | 206, 100 bytes, and no `Content-Encoding`        |
+| `kit.bin`, the last 64 bytes (`bytes=-64`), and `620000-`      | 206 both                                         |
+
+Every ranged answer was compared byte for byte with the same slice of the whole file. A full answer says
+`Accept-Ranges: bytes`. Vercel does not compress a ranged answer even when the browser offers to accept one, which
+matters: a compressed answer to a Range request would be a range of the compressed stream, not of the file.
+
+**What was not asked.** The `.ktx2` files themselves. A preview deployment is behind Vercel Authentication (every
+request is redirected to a sign-in), so the files this branch bakes could not be fetched from here before it is merged.
+Nothing in the answers above depends on the file's type, and none of the files above is of a type Vercel compresses, but
+the 14 MB files are larger than anything tested. The first visit to E11 on the live site answers it: the HUD counts
+requests whose range was ignored.
+
+**What E11 does with it.** One request for a file's first 1 KB (header and level index), then one request per level,
+smallest first, except the tail of levels at 64 pixels and below, which three's writer stores together and is one
+request. If a server answers a Range request with the whole file (a 200), the transport cuts out the slice it asked for,
+so the exhibit still works, and counts it.
+
+**Alternatives.** One file per level: twelve files a texture and no index to read; works on any static host. Kept as the
+fallback, not needed.
+
+**Reopen when.** The live site answers a `.ktx2` Range request with a 200, or the site moves host.

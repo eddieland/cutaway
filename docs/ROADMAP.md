@@ -230,8 +230,10 @@ between the two paths in one exhibit shows it. **Share point 3.**
 - [x] KTX2 textures in the bake. _Eight 2,048-pixel CC0 photographs from Poly Haven, committed as the JPEGs Poly Haven
       publishes, each baked into a KTX2 file: twelve levels, RGBA8 in sRGB, each level compressed alone with Zstandard.
       80 MB in all (D40, accepted by the human; "As built" there)._
-- [ ] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
-      file per resolution tier.
+- [x] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
+      file per resolution tier. _Yes: Vercel answers 206 with the exact bytes, cold or cached, and never compresses a
+      ranged answer (D46). Asked of the live site; the preview is behind a sign-in, so the `.ktx2` files themselves are
+      answered by E11's first visit after the merge._
 - [ ] Texture streaming in `stream` and `gfx`: smallest mips first, wanted mip from screen coverage, memory budget.
 - [ ] **E11 Sharpen on Approach.**
 - [x] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach. _The bake writes a tile
