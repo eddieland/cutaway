@@ -141,12 +141,14 @@ first set worth showing people.
 - [x] Seeded world scatter: a function from seed to tens of thousands of placed objects.
 - [x] Instance buffers in `gfx`: one draw for many objects, visibility driven by an index list. _Data textures, not
       vertex buffers; see D12._
-- [ ] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume
-      hierarchy. All unit-tested. _Planes and the sphere and box tests are in `core/frustum.ts`, tested, since E55
-      needed them; E02 imports them. The grid and the hierarchy wait for E03._
+- [x] `core`: plane extraction from a view-projection matrix, sphere and box tests, uniform grid, bounding-volume
+      hierarchy. All unit-tested. _Planes and the sphere and box tests are in `core/frustum.ts`, where E55 first needed
+      them, now with a three-way box test and the frustum's corners. The grid and the hierarchy are
+      `core/hierarchy.ts`._
 - [ ] **E01 The Draw Call Tax.**
 - [x] **E02 The Frozen Frustum.** _Built; the device pass and the human's Prediction and Explanation are open._
-- [ ] **E03 Divide the World.**
+- [x] **E03 Divide the World.** _Built; the device pass and the human's Prediction and Explanation are open. Half a
+      million objects cull in 0.1 ms in Node and under 1 ms in headless Chromium; a phone has not been asked. See D32._
 
 **Done when.** All three pass the checklist. **Share point 1:** send the gallery link to someone.
 

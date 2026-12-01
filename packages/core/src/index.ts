@@ -63,6 +63,9 @@ export {
 } from './intents.ts'
 export { lookAt, mat4, multiply, perspective, type Mat4 } from './mat4.ts'
 export {
+    BOX_INSIDE,
+    BOX_OUTSIDE,
+    BOX_STRADDLES,
     PLANE_BOTTOM,
     PLANE_COUNT,
     PLANE_FAR,
@@ -72,10 +75,24 @@ export {
     PLANE_STRIDE,
     PLANE_TOP,
     boxInFrustum,
+    classifyBox,
     extractPlanes,
+    frustumCorners,
     normalizePlanes,
     sphereInFrustum,
 } from './frustum.ts'
+export {
+    buildBvh,
+    buildGrid,
+    createCullStats,
+    createCullTrail,
+    cullBvh,
+    cullGrid,
+    type Bvh,
+    type CullStats,
+    type CullTrail,
+    type UniformGrid,
+} from './hierarchy.ts'
 export {
     TOWN_KINDS,
     computeTownBounds,

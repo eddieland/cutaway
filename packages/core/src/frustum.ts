@@ -113,3 +113,99 @@ export function boxInFrustum(
     }
     return true
 }
+
+/** What a box is to a frustum: wholly outside it, cut by its surface, or wholly inside it. */
+export const BOX_OUTSIDE = 0
+export const BOX_STRADDLES = 1
+export const BOX_INSIDE = 2
+
+/**
+ * Box against the frustum, with three answers instead of two.
+ *
+ * `boxInFrustum` only asks "could any of it be visible?". A hierarchy needs to know one thing
+ * more: is *all* of it visible? If a region's box is entirely in front of all six planes,
+ * then so is everything in the region, and none of it needs a test of its own.
+ *
+ * Per plane: the box's centre is `distance` in front of it, and the box reaches `reach`
+ * toward it. Further behind than its reach, the whole box is behind: outside. Less far in
+ * front than its reach, some of it pokes through: not wholly inside.
+ *
+ * Like the other tests this one is conservative. It may say "straddles" of a box that is
+ * really outside, near a corner of the frustum. It never says "outside" or "inside" wrongly.
+ */
+export function classifyBox(
+    planes: Float32Array,
+    x: number,
+    y: number,
+    z: number,
+    halfX: number,
+    halfY: number,
+    halfZ: number,
+): number {
+    let result = BOX_INSIDE
+    for (let p = 0; p < PLANE_COUNT * PLANE_STRIDE; p += PLANE_STRIDE) {
+        const a = planes[p] ?? 0
+        const b = planes[p + 1] ?? 0
+        const c = planes[p + 2] ?? 0
+        const distance = a * x + b * y + c * z + (planes[p + 3] ?? 0)
+        const reach = Math.abs(a) * halfX + Math.abs(b) * halfY + Math.abs(c) * halfZ
+        if (distance < -reach) {
+            return BOX_OUTSIDE
+        }
+        if (distance < reach) {
+            result = BOX_STRADDLES
+        }
+    }
+    return result
+}
+
+/**
+ * The frustum's eight corners, from its planes: 24 numbers written to `out`. Each corner is
+ * where three planes meet (one of left and right, one of bottom and top, one of near and
+ * far), and three planes meet at
+ *
+ *     p = -(d1 (n2 x n3) + d2 (n3 x n1) + d3 (n1 x n2)) / (n1 . (n2 x n3))
+ *
+ * A uniform grid uses the corners to find which of its cells the frustum can reach at all.
+ */
+export function frustumCorners(planes: Float32Array, out: Float32Array): Float32Array {
+    let corner = 0
+    for (const depth of [PLANE_NEAR, PLANE_FAR]) {
+        for (const vertical of [PLANE_BOTTOM, PLANE_TOP]) {
+            for (const side of [PLANE_LEFT, PLANE_RIGHT]) {
+                meetingPoint(planes, side, vertical, depth, out, corner * 3)
+                corner += 1
+            }
+        }
+    }
+    return out
+}
+
+function meetingPoint(planes: Float32Array, p1: number, p2: number, p3: number, out: Float32Array, at: number): void {
+    const ax = planes[p1] ?? 0
+    const ay = planes[p1 + 1] ?? 0
+    const az = planes[p1 + 2] ?? 0
+    const bx = planes[p2] ?? 0
+    const by = planes[p2 + 1] ?? 0
+    const bz = planes[p2 + 2] ?? 0
+    const cx = planes[p3] ?? 0
+    const cy = planes[p3 + 1] ?? 0
+    const cz = planes[p3 + 2] ?? 0
+    // The three cross products: b x c, c x a, a x b.
+    const bcX = by * cz - bz * cy
+    const bcY = bz * cx - bx * cz
+    const bcZ = bx * cy - by * cx
+    const caX = cy * az - cz * ay
+    const caY = cz * ax - cx * az
+    const caZ = cx * ay - cy * ax
+    const abX = ay * bz - az * by
+    const abY = az * bx - ax * bz
+    const abZ = ax * by - ay * bx
+    const scale = -1 / (ax * bcX + ay * bcY + az * bcZ)
+    const d1 = planes[p1 + 3] ?? 0
+    const d2 = planes[p2 + 3] ?? 0
+    const d3 = planes[p3 + 3] ?? 0
+    out[at] = (d1 * bcX + d2 * caX + d3 * abX) * scale
+    out[at + 1] = (d1 * bcY + d2 * caY + d3 * abY) * scale
+    out[at + 2] = (d1 * bcZ + d2 * caZ + d3 * abZ) * scale
+}

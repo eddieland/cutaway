@@ -789,3 +789,40 @@ proposal; ARCHITECTURE has none.
 
 **Reopen when.** The build can write its own sizes into a manifest (then the constants go), or a real first frame is
 measured on a phone and disagrees with the model.
+
+---
+
+## D32. E03 culls through a list of visible objects, and the slot list is only as long as what can be seen
+
+**Decision.** Three choices in E03 Divide the World.
+
+1. `cullGrid` and `cullBvh` write the numbers of the visible objects to a list, in the order they are found. A counting
+   sort by kind then packs them into the slot list, one stretch per model.
+2. `InstanceSet` takes a `slotCapacity`. E03's is 65,536 for 500,000 objects.
+3. Both structures are in one file, `core/hierarchy.ts`, built on the same three-way test and the same "order" list
+   where a group is a contiguous stretch.
+
+**Why.** (1) E02 keeps each model's objects in one run and culls run by run, which works because it visits every object.
+A hierarchy visits regions, and a region holds every kind. Sorting what survives costs time in proportion to what is
+visible, which is the point of the exhibit. (2) The slot list is a texture uploaded whole every frame. Sized for
+everything that exists it would be 2 MB a frame to say which 7,000 objects to draw. (3) The two are the same idea with
+different groups, and reading them side by side is the lesson of the "grid or tree" switch.
+
+**Alternatives.**
+
+- _One structure per kind of object._ No sort afterwards; eighteen trees to build and walk, most of them nearly empty
+  under any one frustum.
+- _Upload only the part of the slot texture that changed._ three r187 uploads a data texture whole.
+- _Sort the objects along a space-filling curve and cull runs of that._ A grid by another name, and one more idea than
+  the exhibit has room for.
+
+**Cost.** If more than `slotCapacity` objects are ever visible, the rest are not drawn; the far plane's slider stops
+before that. The instance data for half a million objects is 16 MB on the GPU and as much again on the CPU.
+
+**Finding.** On this town a uniform grid tests as few objects as the tree and builds ten times faster. The town is
+evenly dense, which is a grid's best case. The exhibit shows both and does not pretend the tree wins.
+
+**Not verified.** A phone. Brute force over 500,000 objects is 6.4 ms in Node, which should be an obvious spike on a
+phone, and the 16 MB float texture has only been made on WebGL 2 on a software renderer.
+
+**Reopen when.** A phone cannot hold the instance texture, or an uneven world arrives where the two structures differ.
