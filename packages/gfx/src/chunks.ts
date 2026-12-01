@@ -263,11 +263,20 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     }
 }
 
-/** A ground quad that follows the camera. Dispose its geometry and material when done. */
-export function createWorldGround(stage: StageUniforms, chunkSizeM: number, sizeM: number): Mesh {
+/**
+ * A ground quad that follows the camera. Dispose its geometry and material when done. With `patternFadeM`, the
+ * street pattern fades to a flat colour between those two distances from the camera: for a ground seen to the
+ * horizon (E14).
+ */
+export function createWorldGround(
+    stage: StageUniforms,
+    chunkSizeM: number,
+    sizeM: number,
+    patternFadeM?: readonly [number, number],
+): Mesh {
     const geometry = new PlaneGeometry(sizeM, sizeM)
     geometry.rotateX(-Math.PI / 2)
-    const mesh = new Mesh(geometry, createWorldGroundMaterial(stage, chunkSizeM))
+    const mesh = new Mesh(geometry, createWorldGroundMaterial(stage, chunkSizeM, patternFadeM))
     mesh.name = 'world-ground'
     mesh.frustumCulled = false
     mesh.renderOrder = -1

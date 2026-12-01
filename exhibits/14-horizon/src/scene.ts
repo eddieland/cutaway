@@ -25,8 +25,13 @@ const WORLD_HEIGHT_M = 5
 const MAX_PART_VERTICES = 16_384
 /** The ground quad reaches this far in every direction: beyond the longest view distance. */
 const GROUND_SIZE_M = 12_000
-/** Bytes the pretend clock of a capture charges per millisecond of upload (see `createWorldStream` in kit). */
-const SHOT_UPLOAD_BYTES_PER_MS = 400_000
+/** The ground's street pattern fades out between these distances from the camera: beyond, it would only shimmer. */
+const GROUND_PATTERN_FADE_M = [220, 650] as const
+/**
+ * Bytes the pretend clock of a capture charges per millisecond of upload (see `createWorldStream` in kit). Fast:
+ * upload slicing is E13's subject, and a capture of this exhibit should not spend its frames on it.
+ */
+const SHOT_UPLOAD_BYTES_PER_MS = 4_000_000
 
 /** The tile tree, wired up: one of E12's streamers for each level, sharing a network and a worker pool. */
 export interface HorizonScene {
@@ -174,7 +179,7 @@ export async function buildHorizonScene(ctx: ExhibitContext): Promise<HorizonSce
     // One pipeline per level, compiled before any tile arrives, and one at a time: three compiles one at once.
     await meshes[0]?.warm(materials, gfx.scene, gfx.cameras.cull)
 
-    const ground = createWorldGround(gfx.stage, manifest.chunkSizeM, GROUND_SIZE_M)
+    const ground = createWorldGround(gfx.stage, manifest.chunkSizeM, GROUND_SIZE_M, GROUND_PATTERN_FADE_M)
     ground.name = 'e14-ground'
     gfx.scene.add(ground)
     for (const sink of meshes) {

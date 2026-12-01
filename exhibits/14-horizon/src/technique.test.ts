@@ -10,6 +10,7 @@ import {
     chunksWithinM,
     distanceToTileM,
     loadRadiusM,
+    shareBudget,
 } from './technique.ts'
 import type { HorizonSettings, LiveTiles, TileTree } from './technique.ts'
 
@@ -224,4 +225,21 @@ test('the error labelled on a tile is its own error seen from here', () => {
         const d = distanceToTileM(TREE, level, selector.tx[i]!, selector.tz[i]!, 400, 3, 300)
         assert.ok(Math.abs(selector.px[i]! - projectedPx(TREE.maxErrorM[level]!, d, K)) < 1e-4)
     }
+})
+
+test('the memory budget goes to the levels that have ground to hold, in proportion to what it weighs', () => {
+    const out = new Float64Array(3)
+    // Three levels asking for 100 m, 200 m and 400 m of ground, each a quarter as heavy as the one before.
+    shareBudget([100, 200, 400], [16, 4, 1], 3, 90, out)
+    assert.deepEqual([...out], [30, 30, 30], 'four times the ground at a quarter the weight is the same bytes')
+    // From high up no chunk is asked for, and its share goes to the others.
+    shareBudget([0, 200, 400], [16, 4, 1], 3, 90, out)
+    assert.deepEqual([...out], [0, 45, 45])
+    shareBudget([0, 0, 0], [16, 4, 1], 3, 90, out)
+    assert.deepEqual([...out], [0, 0, 0])
+    // With the real radii: down in the street the chunks get a share, and the three always add up to the budget.
+    const radii = [0, 1, 2].map((level) => loadRadiusM(TREE, level, 3, K, SETTINGS))
+    shareBudget(radii, [870, 179, 79], 3, 64, out)
+    assert.ok(out[0]! > 5 && out[1]! > 5 && out[2]! > 5, [...out].join(', '))
+    assert.ok(Math.abs(out[0]! + out[1]! + out[2]! - 64) < 1e-9)
 })

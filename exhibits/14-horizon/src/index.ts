@@ -6,7 +6,7 @@ import { CHUNK_STATE, chunkInView } from '@cutaway/stream'
 
 import { createLesson } from './lesson.ts'
 import { buildHorizonScene } from './scene.ts'
-import { DEFAULT_ALLOWED_PX, HYSTERESIS, TileSelector, chunksWithinM, loadRadiusM } from './technique.ts'
+import { DEFAULT_ALLOWED_PX, HYSTERESIS, TileSelector, chunksWithinM, loadRadiusM, shareBudget } from './technique.ts'
 import type { HorizonSettings } from './technique.ts'
 import { drawTileTree, drawTraveller } from './xray.ts'
 
@@ -16,10 +16,12 @@ const VIEW_HALF_ANGLE_RAD = 0.95
 const VIEW_COS = Math.cos(VIEW_HALF_ANGLE_RAD)
 const VIEW_SIN = Math.sin(VIEW_HALF_ANGLE_RAD)
 const ALLOWED_PX_STEPS = [1, 2, 4, 8] as const
-/** How the memory budget is shared out between the levels that are scheduled against it. */
-const MEMORY_SHARE = [0.4, 0.3, 0.3] as const
+/** The memory budget rations the finest levels: chunks and the two levels of recipes. The rest are 21 files. */
+const RATIONED_LEVELS = 3
 /** With the stand-ins off, chunks are asked for no further than this, however far the view is set. */
 const MOST_CHUNK_REACH_M = 1200
+/** "Worst error" stops counting here. */
+const MOST_PX_SHOWN = 99
 /** A 4G link, as E12's preset has it. */
 const BANDWIDTH_BYTES_PER_S = 1_125_000
 const LEVEL_NAME = ['chunks', 'level 1', 'level 2', 'level 3', 'level 4', 'whole world']
@@ -43,7 +45,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         value: 3000,
         unit: ' m',
     })
-    const altitude = panel.slider({ id: 'alt', label: 'Height', min: 3, max: 200, step: 1, value: 90, unit: ' m' })
+    const altitude = panel.slider({ id: 'alt', label: 'Height', min: 3, max: 200, step: 1, value: 40, unit: ' m' })
     const speed = panel.slider({ id: 'v', label: 'Travel speed', min: 0, max: 60, step: 2, value: 16, unit: ' m/s' })
     const allowed = panel.slider({
         id: 'err',
@@ -62,7 +64,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         min: 32,
         max: 192,
         step: 8,
-        value: 96,
+        value: 64,
         unit: ' MB',
     })
     // Captures set this to 0 to photograph a load in progress instead of a settled world.
@@ -72,7 +74,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const [startX, startZ] = busiestCorner(scene.manifest.levels[0]?.triangles ?? [], tree.tilesPerSide[0] ?? 1)
     const traveller = new Traveller(ctx, startX * tree.chunkSizeM, startZ * tree.chunkSizeM, -0.6)
     const walk = traveller.walk
-    walk.pitchRad = -0.24
+    walk.pitchRad = -0.16
     const observer = new OrbitRig()
     observer.panEnabled = false
     observer.minDistanceM = 150
@@ -119,6 +121,13 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     const selector = new TileSelector()
     const settings: HorizonSettings = { allowedPx: DEFAULT_ALLOWED_PX, hysteresis: HYSTERESIS, viewDistanceM: 3000 }
+    /** Per level: how far its tiles are loaded this frame, and how many bytes a square metre of them weighs. */
+    const reach = new Float32Array(tree.levels)
+    const bytesPerM2 = Float32Array.from(scene.manifest.levels, (level, l) => {
+        const bytes = level.liveBytes.reduce((sum, n) => sum + n, 0) / level.liveBytes.length
+        return bytes / (tree.tileSizeM[l] ?? 1) ** 2
+    })
+    const budgets = new Float64Array(RATIONED_LEVELS)
     /** Per level, per streamer slot: 1 when the walk chose that tile this frame. */
     const chosen = streamers.map((streamer) => new Uint8Array(streamer.capacity))
     // Simulated seconds that passed in fixed steps since the last display frame.
@@ -180,27 +189,30 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             const camY = walk.eyeHeightM
             network.latencyMs = latency.value
             network.bandwidthBytesPerS = BANDWIDTH_BYTES_PER_S
-            const budgetBytes = memory.value * 2 ** 20
             const { dirX, dirZ, faceX, faceZ, speedMPerS } = traveller
+            for (let level = 0; level <= top; level++) {
+                let reachM = loadRadiusM(tree, level, camY, pxPerRadian, settings)
+                if (!withTree) {
+                    // Break it: no stand-ins. Everything out to the view distance has to be real chunks.
+                    reachM = level === 0 ? Math.min(viewM, MOST_CHUNK_REACH_M) : 0
+                }
+                reach[level] = reachM
+            }
+            // The fine levels share the memory budget by what each has to hold. The coarse levels are a
+            // handful of files, shared by every copy of the world: they are not rationed.
+            shareBudget(reach, bytesPerM2, RATIONED_LEVELS, memory.value * 2 ** 20, budgets)
             for (let level = 0; level <= top; level++) {
                 const policy = policies[level]
                 const streamer = streamers[level]
                 if (policy === undefined || streamer === undefined) {
                     continue
                 }
-                let reachM = loadRadiusM(tree, level, camY, pxPerRadian, settings)
-                if (!withTree) {
-                    // Break it: no stand-ins. Everything out to the view distance has to be real chunks.
-                    reachM = level === 0 ? Math.min(viewM, MOST_CHUNK_REACH_M) : 0
-                }
+                const reachM = reach[level] ?? 0
                 policy.loadRadiusM = reachM
                 policy.keepRadiusM = reachM === 0 ? 0 : reachM * 1.15 + (tree.tileSizeM[level] ?? 0) * 0.5
                 policy.maxConcurrent = 4
                 policy.uploadBudgetMs = 1
-                // The coarse levels are a handful of files, shared by every copy of the world: they are not
-                // rationed. The fine ones share the budget, or the chunks get all of it when they are alone.
-                const share = withTree ? (MEMORY_SHARE[level] ?? Infinity) : 1
-                policy.memoryBudgetBytes = budgetBytes * share
+                policy.memoryBudgetBytes = level < RATIONED_LEVELS ? (budgets[level] ?? 0) : Infinity
                 streamer.tick(pendingS, walk.x, walk.z, dirX, dirZ, speedMPerS)
             }
             pendingS = 0
@@ -265,8 +277,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                     drawLifecycle(gfx.debugObserver, streamer, tree.tileSizeM[level] ?? 0, ctx.clock.timeS, false, y)
                 })
                 if (withTree) {
-                    const near = observer.distanceM * 0.9
-                    drawTileTree(gfx.debugObserver, tree, selector, stackM, walk.x, walk.z, near, 48)
+                    const near = observer.distanceM * 0.7
+                    drawTileTree(gfx.debugObserver, tree, selector, stackM, walk.x, walk.z, near, 32)
                 }
                 drawTraveller(gfx.debugObserver, walk.x, camY, walk.z, faceX, faceZ, viewM)
             } else if (ctx.lens.mode.value !== 'off' && withTree) {
@@ -285,7 +297,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             const wanted = chunksWithinM(tree, viewM)
             trianglesHud.set(triangles, Math.round(wanted * chunkTriangles))
             tilesHud.set(drawn)
-            worstHud.set(withTree ? selector.worstPx : 0)
+            // A tile the camera stands on is at no distance at all, and its error in pixels has no top.
+            worstHud.set(withTree ? Math.min(MOST_PX_SHOWN, selector.worstPx) : 0)
             waitingHud.set(withTree ? selector.waiting : 0)
             // With the tree: whole-world tiles in view that have nothing to draw yet. Without: chunks.
             missingHud.set(withTree ? selector.holes : Math.max(0, wanted - (streamers[0]?.liveCount ?? 0)))
@@ -348,14 +361,15 @@ export const exhibit = defineExhibit({
         // The same view with the Lens wiped half across: each tile in the colour of its level.
         lens: { query: 'lat=0&lens=wipe&lx=0.5', frames: 12 },
         // From above: the tree of tiles, each labelled with its error.
-        observer: { query: 'lat=0&obs=1', frames: 12 },
+        observer: { query: 'lat=0&obs=1&vd=1500', frames: 12 },
         // Down in the street: real chunks underfoot, stand-ins beyond.
         street: { query: 'lat=0&alt=3', frames: 12 },
         // A slow network caught mid-load: coarse tiles are drawn while their children are on the way.
-        loading: { query: 'obs=1&alt=3&lat=1200&settle=0', frames: 50 },
-        // Break it: no stand-ins. A short view, or (from above) the budget full and the world still missing.
+        loading: { query: 'obs=1&alt=3&vd=1500&lat=250&settle=0', frames: 45 },
+        // Break it: no stand-ins. A short view from where you stand; and from above, the budget spent on a
+        // patch of chunks in the middle of a ring that should have been full.
         broken: { query: 'lat=0&tree=0&vd=500&alt=20', frames: 12 },
-        brokenfar: { query: 'lat=0&tree=0&obs=1&alt=20&mem=64', frames: 12 },
+        brokenfar: { query: 'lat=0&tree=0&obs=1&alt=20&vd=1000', frames: 12 },
     },
     mount,
 })

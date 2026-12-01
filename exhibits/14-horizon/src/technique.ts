@@ -64,8 +64,13 @@ export interface HorizonSettings {
     viewDistanceM: number
 }
 
-/** How far the default settings let a stand-in be wrong, and how much room a merge needs. */
-export const DEFAULT_ALLOWED_PX = 2
+/**
+ * How far the default settings let a stand-in be wrong. Four pixels, where E06 allows one: every halving of
+ * this quadruples the ground each level has to hold in memory, and at two pixels a desktop screen asks for more
+ * than the default memory budget has. The slider goes down to one; watch "memory" and "worst error" as it does.
+ */
+export const DEFAULT_ALLOWED_PX = 4
+/** How much room a split tile needs before it merges back, as a share of the allowed error. */
 export const HYSTERESIS = 0.2
 
 function wrap(c: number, size: number): number {
@@ -287,6 +292,30 @@ export function loadRadiusM(
         return 0
     }
     return Math.sqrt(reach * reach - up * up) + tree.tileSizeM[level + 1]! * Math.SQRT2
+}
+
+/**
+ * Share a memory budget out between the rationed levels, in proportion to what each would hold if it had all
+ * it asked for: the ground inside its load radius, times how many bytes that level's tiles weigh per square
+ * metre. Writes each level's budget in bytes to `out`. A level whose radius is zero (chunks, seen from high
+ * up) gets nothing, and the others get its share.
+ */
+export function shareBudget(
+    radiiM: ArrayLike<number>,
+    bytesPerM2: ArrayLike<number>,
+    levels: number,
+    budgetBytes: number,
+    out: Float64Array,
+): void {
+    let total = 0
+    for (let level = 0; level < levels; level++) {
+        const wanted = Math.PI * radiiM[level]! * radiiM[level]! * bytesPerM2[level]!
+        out[level] = wanted
+        total += wanted
+    }
+    for (let level = 0; level < levels; level++) {
+        out[level] = total === 0 ? 0 : (out[level]! / total) * budgetBytes
+    }
 }
 
 /**
