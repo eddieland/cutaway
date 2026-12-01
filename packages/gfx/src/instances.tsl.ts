@@ -51,7 +51,7 @@ function fetch2(tex: DataTexture, index: Node<'uint'>, width: number): Node<'vec
  * writing a shorter list. `firstSlot` is where this draw's run starts in the list; with
  * `fromEnd` the run is read backwards from the end, which is where rejects are parked.
  */
-function instanceLookup(tex: InstanceTextures, firstSlot: Node<'uint'>, fromEnd: boolean) {
+export function instanceLookup(tex: InstanceTextures, firstSlot: Node<'uint'>, fromEnd: boolean) {
     const slotIndex = fromEnd ? firstSlot.sub(instanceIndex) : firstSlot.add(instanceIndex)
     // The slot texture holds unsigned integers; the cast only tells the type checker so.
     const slot = fetch2(tex.slots, slotIndex, tex.slotsWidth).x.toUint().toVar()
@@ -62,14 +62,14 @@ function instanceLookup(tex: InstanceTextures, firstSlot: Node<'uint'>, fromEnd:
     return { position: a.xyz, scale: a.w, yaw: b.x, sway: b.y, kind: b.z.toUint(), flags }
 }
 
-function rotateY(v: Node<'vec3'>, yaw: Node<'float'>): Node<'vec3'> {
+export function rotateY(v: Node<'vec3'>, yaw: Node<'float'>): Node<'vec3'> {
     const c = cos(yaw)
     const s = sin(yaw)
     return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)))
 }
 
 /** Per-object uniform: each mesh reads its own first slot from `userData.firstSlot`. */
-function firstSlotUniform(): Node<'uint'> {
+export function firstSlotUniform(): Node<'uint'> {
     return uniform(0, 'uint').onObjectUpdate(({ object }) => {
         const value: unknown = object?.userData['firstSlot']
         return typeof value === 'number' ? value : 0

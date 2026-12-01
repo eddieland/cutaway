@@ -42,6 +42,16 @@ export const PALETTE = {
 
 export type PaletteKey = keyof typeof PALETTE
 
+/**
+ * The heat ramp for LOD levels and mip levels: white is finest, through yellow and orange, to deep red. Level 0
+ * first. Anything coarser than the ramp is long is the last colour.
+ */
+export const LOD_RAMP = [0xffffff, 0xfff0a0, 0xffd54a, 0xffa23d, 0xf2602d, 0xc0241e, 0x7a0c12] as const
+
+export function lodRampHex(level: number): number {
+    return LOD_RAMP[Math.min(LOD_RAMP.length - 1, Math.max(0, Math.floor(level)))] ?? LOD_RAMP[0]
+}
+
 /** "#rrggbb" for CSS. */
 export function cssHex(hex: number): string {
     return `#${hex.toString(16).padStart(6, '0')}`

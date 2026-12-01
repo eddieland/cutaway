@@ -12,8 +12,8 @@ import type { Texture } from 'three'
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import { FLOATS_PER_VERTEX, parseMeshTable } from '@cutaway/core'
-import type { MeshTable } from '@cutaway/core'
+import { FLOATS_PER_VERTEX, isKitLodManifest, parseMeshTable } from '@cutaway/core'
+import type { KitLodManifest, MeshTable } from '@cutaway/core'
 
 /** One model from the baked art kit. */
 export interface KitModel {
@@ -34,6 +34,10 @@ export interface ArtKit {
     /** Bytes of the palette texture's file, from the manifest. 0 if an older bake did not say. */
     readonly textureBytes: number
     readonly table: MeshTable
+    /** Model names, in mesh-table order. */
+    readonly names: readonly string[]
+    /** Where the LOD chains are and what they hold, or null if the bake wrote none. `loadKitLods` reads them. */
+    readonly lods: KitLodManifest | null
     model: (name: string) => KitModel
     dispose: () => void
 }
@@ -43,6 +47,7 @@ interface Manifest {
     /** Model names, in mesh-table order. */
     models: string[]
     bytes?: { texture?: number }
+    lods?: unknown
 }
 
 function isManifest(value: unknown): value is Manifest {
@@ -54,6 +59,41 @@ function isManifest(value: unknown): value is Manifest {
         'texture' in value &&
         typeof value.texture === 'string'
     )
+}
+
+/** Entry `m` of a mesh table as a geometry three can draw. */
+export function modelFromTable(table: MeshTable, m: number, name: string): KitModel {
+    const vertexCount = table.vertexCount[m] ?? 0
+    const vertexStart = (table.vertexStart[m] ?? 0) * FLOATS_PER_VERTEX
+    const indexStart = table.indexStart[m] ?? 0
+    const indexCount = table.indexCount[m] ?? 0
+    const vertices = table.vertices
+    const position = new Float32Array(vertexCount * 3)
+    const normal = new Float32Array(vertexCount * 3)
+    const uv = new Float32Array(vertexCount * 2)
+    for (let v = 0; v < vertexCount; v++) {
+        const at = vertexStart + v * FLOATS_PER_VERTEX
+        position[v * 3] = vertices[at] ?? 0
+        position[v * 3 + 1] = vertices[at + 1] ?? 0
+        position[v * 3 + 2] = vertices[at + 2] ?? 0
+        normal[v * 3] = vertices[at + 3] ?? 0
+        normal[v * 3 + 1] = vertices[at + 4] ?? 0
+        normal[v * 3 + 2] = vertices[at + 5] ?? 0
+        uv[v * 2] = vertices[at + 6] ?? 0
+        uv[v * 2 + 1] = vertices[at + 7] ?? 0
+    }
+    const geometry = new BufferGeometry()
+    geometry.setAttribute('position', new BufferAttribute(position, 3))
+    geometry.setAttribute('normal', new BufferAttribute(normal, 3))
+    geometry.setAttribute('uv', new BufferAttribute(uv, 2))
+    geometry.setIndex(new BufferAttribute(table.indices.slice(indexStart, indexStart + indexCount), 1))
+    return {
+        name,
+        geometry,
+        triangles: indexCount / 3,
+        min: [table.min[m * 3] ?? 0, table.min[m * 3 + 1] ?? 0, table.min[m * 3 + 2] ?? 0],
+        max: [table.max[m * 3] ?? 0, table.max[m * 3 + 1] ?? 0, table.max[m * 3 + 2] ?? 0],
+    }
 }
 
 /**
@@ -84,37 +124,7 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
 
     const models = new Map<string, KitModel>()
     for (const [m, name] of manifest.models.entries()) {
-        const vertexCount = table.vertexCount[m] ?? 0
-        const vertexStart = (table.vertexStart[m] ?? 0) * FLOATS_PER_VERTEX
-        const indexStart = table.indexStart[m] ?? 0
-        const indexCount = table.indexCount[m] ?? 0
-        const vertices = table.vertices
-        const position = new Float32Array(vertexCount * 3)
-        const normal = new Float32Array(vertexCount * 3)
-        const uv = new Float32Array(vertexCount * 2)
-        for (let v = 0; v < vertexCount; v++) {
-            const at = vertexStart + v * FLOATS_PER_VERTEX
-            position[v * 3] = vertices[at] ?? 0
-            position[v * 3 + 1] = vertices[at + 1] ?? 0
-            position[v * 3 + 2] = vertices[at + 2] ?? 0
-            normal[v * 3] = vertices[at + 3] ?? 0
-            normal[v * 3 + 1] = vertices[at + 4] ?? 0
-            normal[v * 3 + 2] = vertices[at + 5] ?? 0
-            uv[v * 2] = vertices[at + 6] ?? 0
-            uv[v * 2 + 1] = vertices[at + 7] ?? 0
-        }
-        const geometry = new BufferGeometry()
-        geometry.setAttribute('position', new BufferAttribute(position, 3))
-        geometry.setAttribute('normal', new BufferAttribute(normal, 3))
-        geometry.setAttribute('uv', new BufferAttribute(uv, 2))
-        geometry.setIndex(new BufferAttribute(table.indices.slice(indexStart, indexStart + indexCount), 1))
-        models.set(name, {
-            name,
-            geometry,
-            triangles: indexCount / 3,
-            min: [table.min[m * 3] ?? 0, table.min[m * 3 + 1] ?? 0, table.min[m * 3 + 2] ?? 0],
-            max: [table.max[m * 3] ?? 0, table.max[m * 3 + 1] ?? 0, table.max[m * 3 + 2] ?? 0],
-        })
+        models.set(name, modelFromTable(table, m, name))
     }
 
     return {
@@ -123,6 +133,8 @@ export async function loadArtKit(baseUrl: string, signal: AbortSignal): Promise<
         bin,
         textureBytes: manifest.bytes?.texture ?? 0,
         table,
+        names: manifest.models,
+        lods: isKitLodManifest(manifest.lods) ? manifest.lods : null,
         model(name) {
             const model = models.get(name)
             if (model === undefined) {
