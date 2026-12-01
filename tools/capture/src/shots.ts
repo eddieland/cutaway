@@ -347,4 +347,22 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: '03-divide-the-world', shot: 'coarse', expect: { headline: [6000, 40_000], boxes: [10, 300] } },
     { exhibit: '03-divide-the-world', shot: 'lens', expect: { boxes: [20, 560] } },
+    {
+        exhibit: '01-draw-call-tax',
+        shot: 'hook',
+        thumb: true,
+        // 20,000 objects of three kinds: three draw calls, plus the lawn and the plot's lines.
+        expect: { headline: [3, 3], objects: [20_000, 20_000], drawCalls: [4, 7] },
+        phone: { headline: [3, 3], drawCalls: [4, 7] },
+    },
+    { exhibit: '01-draw-call-tax', shot: 'some', expect: { headline: [40, 40], drawCalls: [41, 45] } },
+    {
+        exhibit: '01-draw-call-tax',
+        shot: 'broken',
+        // Break it: ten objects per call, the cap. Two thousand draw calls for the same 20,000 objects.
+        expect: { headline: [2000, 2000], objects: [20_000, 20_000], drawCalls: [2001, 2005] },
+        // The same picture: only the plot's own mark, which says where the slider is, has moved.
+        samePixelsAs: { shot: 'hook', atMost: 600, tolerance: 2 },
+    },
+    { exhibit: '01-draw-call-tax', shot: 'plot', expect: { points: [10, 11], headline: [2000, 2000] } },
 ]

@@ -42,10 +42,9 @@ cutaway/
 │  └─ sim/                 simulations                     (arrives in Phase 6)
 ├─ exhibits/
 │  ├─ 00-hello-xray/
-│  ├─ 02-frozen-frustum/   one folder per exhibit
-│  ├─ 12-the-conveyor/
-│  ├─ 13-hitch-hunter/
-│  └─ 50-seed/ ... 55-doorways/   the Worlds wing
+│  ├─ 01-draw-call-tax/ ... 03-divide-the-world/   culling on the CPU; one folder per exhibit
+│  ├─ 10-first-frame/ ... 15-infinite/             streaming
+│  └─ 50-seed/ ... 55-doorways/                    the Worlds wing
 ├─ tools/
 │  ├─ capture/             Playwright harness: shots, counters, leak check
 │  ├─ bake/                asset pipeline CLI: the kit's mesh table, the chunked world
@@ -59,16 +58,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                              |
-| ------------ | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`       | Node and browser | nothing              | Plane and bounds maths, Morton codes, heap, LRU, ring buffer, pools, fixed-step clock, seeded RNG, position hash and value noise, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, the baked binary formats, the palette and the kit's swatch table |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                                                                                                              |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real and simulated), worker protocol                                                                                                                                                                                                                                 |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, the dungeon view, culling passes, LOD selection, debug draw, the Lens, timers                                                                                                                                                                                |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                                                                                                               |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, and the streamed world's wiring (`createWorldStream`, `Traveller`)                                                                                                                               |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                              |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                                                                                                                 |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | ---------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`       | Node and browser | nothing              | Plane and bounds maths, a uniform grid and a bounding-volume hierarchy, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, the baked binary formats, the palette and the kit's swatch table |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                                                                                                                                                                     |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log                                                                                                                                                                                                                                                                      |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, the dungeon view, culling passes, LOD selection, debug draw, the Lens, timers                                                                                                                                                                                                                                       |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                                                                                                                                                                      |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveller`) and its observer overlay                                                                                                                                                                 |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                     |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                                                                                                                                                                        |
 
 Why these lines:
 
@@ -274,6 +273,10 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
   `SharedArrayBuffer` is not used (see D11).
 - **Upload.** A decoded chunk is one or more parts. Each is uploaded by a forced, timed draw (D24), nearest chunk first,
   until the frame's millisecond budget is spent. At least one part always goes through.
+- **Generated worlds.** A transport may be a generator (`generator.ts`): its `fetch` makes the chunk instead of
+  downloading it, and the streamer counts its bytes apart. Nothing else changes, which is E15's lesson. The concurrency
+  cap is then the number of generator workers, and every chunk is charged the same estimate against the memory budget,
+  since its size is not known before it is made (D29).
 - **Memory.** A byte-accounted LRU with a budget the viewer can drag. The budget counts chunks that are on their way as
   well as those that have arrived, and a chunk may only push out one that is further away than itself.
 
@@ -314,7 +317,7 @@ Starting values. They are guesses until Phase 0 calibrates them on the reference
 | Main-thread script per frame       | 5 ms                                  |                                                                                               |
 | Draw calls                         | 150                                   |                                                                                               |
 | Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                                                               |
-| Script before first frame          | 300 kB gzip                           | Measured 241 kB gzip after Phase 3, of which three is most                                    |
+| Script before first frame          | 300 kB gzip                           | Measured 246 kB gzip after Track W, of which three is 222 kB; E10 replays it                  |
 | Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk of 3 to 4 kB; the streaming exhibits share a further 10 kB |
 | GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                                                               |
 | Allocations inside per-frame loops | Zero                                  |                                                                                               |

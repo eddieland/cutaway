@@ -145,7 +145,8 @@ first set worth showing people.
       hierarchy. All unit-tested. _Planes and the sphere and box tests are in `core/frustum.ts`, where E55 first needed
       them, now with a three-way box test and the frustum's corners. The grid and the hierarchy are
       `core/hierarchy.ts`._
-- [ ] **E01 The Draw Call Tax.**
+- [x] **E01 The Draw Call Tax.** _Built; the device pass and the human's Prediction and Explanation are open. A park of
+      bushes, since the kit has no tree; the plot stands in the world (D34)._
 - [x] **E02 The Frozen Frustum.** _Built; the device pass and the human's Prediction and Explanation are open._
 - [x] **E03 Divide the World.** _Built; the device pass and the human's Prediction and Explanation are open. Half a
       million objects cull in 0.1 ms in Node and under 1 ms in headless Chromium; a phone has not been asked. See D32._

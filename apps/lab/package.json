@@ -11,6 +11,7 @@
   "dependencies": {
     "@cutaway/core": "*",
     "@cutaway/exhibit-00-hello-xray": "*",
+    "@cutaway/exhibit-01-draw-call-tax": "*",
     "@cutaway/exhibit-02-frozen-frustum": "*",
     "@cutaway/exhibit-03-divide-the-world": "*",
     "@cutaway/exhibit-10-first-frame": "*",

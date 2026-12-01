@@ -853,3 +853,31 @@ add the queue stub when something is worth counting.
 first; until then the script is a 404 on the deployed site.
 
 **Reopen when.** A custom event is wanted, or the host changes (D11), which takes the script with it.
+
+---
+
+## D34. E01 draws the same instances in pieces, and plots the tax in the world
+
+**Decision.** Two choices in E01 The Draw Call Tax.
+
+1. The comparison path is `InstanceSet.setPerDraw`: the run of one model is drawn by several meshes, each given its own
+   stretch of the slot list, up to a cap of 1,700 pieces a model. Nothing else about the draw changes.
+2. The plot of renderer time against draw calls is drawn in the scene with debug lines, facing the camera.
+
+**Why.** (1) To show that a draw call has a price, everything but the number of calls has to stay the same: the same
+shader, the same textures, the same triangles. Cutting one instanced draw into pieces changes only the count. (2) Rule
+11: the lesson is in the world. A chart in the HUD would be text beside the canvas.
+
+**Alternatives.**
+
+- _One ordinary mesh per object, each with its own matrix._ What "no instancing" usually means, and what E00's break-it
+  switch does for 56 objects. For 20,000 it also changes the shader and how transforms reach the GPU, so the line would
+  measure more than calls.
+- _A plot widget in `shell`,_ beside the seismograph. Easier to read on a small screen; not in the world.
+
+**Cost.** The price measured is three's own per-call work plus the driver's, on whatever backend is running. On the
+software renderer it is about 0.3 ms a call, which no phone will reproduce. A piece is a mesh, and three keeps a render
+object per mesh, so 2,000 of them stay allocated once the slider has been to the far end.
+
+**Reopen when.** The phones show the plot is not a line (then something other than calls is being measured), or the
+chart cannot be read in portrait.

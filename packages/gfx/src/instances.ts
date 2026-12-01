@@ -53,6 +53,11 @@ export interface InstanceSetOptions {
      * Whoever fills the list must then call `setDrawn` for every run before the first frame.
      */
     readonly slotCapacity?: number
+    /**
+     * Allow `setPerDraw`: the same instances drawn in pieces, one draw call each, up to this
+     * many pieces per run. Purely for comparison (E01): the picture does not change.
+     */
+    readonly maxPieces?: number
 }
 
 function textureWidth(texels: number): number {
@@ -107,6 +112,13 @@ export class InstanceSet {
     readonly #materials: Material[] = []
     #separateOn = false
     #wireOn = false
+    /** Extra meshes per run, for drawing a run in pieces. Made the first time they are needed. */
+    readonly #pieces: Mesh[][] = []
+    readonly #drawnFirst: number[] = []
+    readonly #drawnCount: number[] = []
+    readonly #material: Material
+    readonly #maxPieces: number
+    #perDraw = Infinity
 
     constructor(options: InstanceSetOptions) {
         const { kit, stage, runs, data } = options
@@ -159,6 +171,8 @@ export class InstanceSet {
 
         const material = createInstanceMaterial(stage, this.#textures)
         this.#materials.push(material)
+        this.#material = material
+        this.#maxPieces = Math.max(1, options.maxPieces ?? 1)
         const wireMaterial = options.wireOverlay === true ? createWireOverlayMaterial(stage, this.#textures) : null
         if (wireMaterial !== null) {
             this.#materials.push(wireMaterial)
@@ -174,6 +188,9 @@ export class InstanceSet {
             mesh.visible = mesh.count > 0
             mesh.userData['firstSlot'] = run.start
             this.#meshes.push(mesh)
+            this.#pieces.push([])
+            this.#drawnFirst.push(run.start)
+            this.#drawnCount.push(mesh.count)
             this.object.add(mesh)
             if (wireMaterial !== null) {
                 const wire = new Mesh(run.model.geometry, wireMaterial)
@@ -221,19 +238,68 @@ export class InstanceSet {
 
     /** Model `run` draws `count` instances, taken from `slots` starting at `firstSlot`. */
     setDrawn(run: number, firstSlot: number, count: number): void {
-        const mesh = this.#meshes[run]
-        if (mesh === undefined) {
+        if (this.#meshes[run] === undefined) {
             return
         }
-        mesh.count = count
-        mesh.visible = count > 0 && !this.#separateOn
-        mesh.userData['firstSlot'] = firstSlot
+        this.#drawnFirst[run] = firstSlot
+        this.#drawnCount[run] = count
+        this.#layOut(run)
         const wire = this.#wires[run]
         if (wire !== undefined) {
             wire.count = count
             wire.visible = count > 0 && this.#wireOn
             wire.userData['firstSlot'] = firstSlot
         }
+    }
+
+    /**
+     * Draw every run in pieces of at most `perDraw` instances, each piece its own draw call.
+     * `Infinity` is one call per run, which is what instancing is for. Needs `maxPieces`; when
+     * a run would need more pieces than that, its pieces are made larger instead.
+     * Returns how many draw calls the runs now take between them.
+     */
+    setPerDraw(perDraw: number): number {
+        this.#perDraw = Math.max(1, perDraw)
+        let draws = 0
+        for (let run = 0; run < this.#meshes.length; run++) {
+            draws += this.#layOut(run)
+        }
+        return draws
+    }
+
+    /** Share a run's drawn instances out between its meshes. Returns how many of them draw. */
+    #layOut(run: number): number {
+        const mesh = this.#meshes[run]
+        const pieces = this.#pieces[run]
+        if (mesh === undefined || pieces === undefined) {
+            return 0
+        }
+        const first = this.#drawnFirst[run] ?? 0
+        const count = this.#drawnCount[run] ?? 0
+        const wanted = Math.min(this.#maxPieces, Math.max(1, Math.ceil(count / this.#perDraw)))
+        const each = Math.ceil(count / wanted)
+        mesh.count = Math.min(each, count)
+        mesh.visible = count > 0 && !this.#separateOn
+        mesh.userData['firstSlot'] = first
+        // The first piece is the run's own mesh; the rest are made as they are first needed.
+        while (pieces.length < wanted - 1) {
+            const piece = new Mesh(mesh.geometry, this.#material)
+            piece.name = `${mesh.name}-piece-${pieces.length + 1}`
+            piece.frustumCulled = false
+            pieces.push(piece)
+            this.object.add(piece)
+        }
+        for (let p = 0; p < pieces.length; p++) {
+            const piece = pieces[p]
+            if (piece === undefined) {
+                continue
+            }
+            const from = (p + 1) * each
+            piece.count = Math.max(0, Math.min(each, count - from))
+            piece.visible = p + 1 < wanted && piece.count > 0 && !this.#separateOn
+            piece.userData['firstSlot'] = first + from
+        }
+        return count > 0 ? wanted : 0
     }
 
     /** The last `count` slots of the list are rejects; draw them as ghosts. */
