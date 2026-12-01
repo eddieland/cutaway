@@ -235,9 +235,10 @@ for (const { check, view } of runs) {
         await page.screenshot({ path: `${outDir}${name}.png` })
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await writeFile(`${outDir}${name}.json`, `${JSON.stringify(probe, null, 2)}\n`)
-        // The scene alone, without the interface: for the blank check and for thumbnails.
+        // The scene alone, without the interface or the link to the source: for the blank check, for comparing
+        // two shots, and for thumbnails.
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.addStyleTag({ content: '.cw-ui, .cw-overlays { display: none !important; }' })
+        await page.addStyleTag({ content: '.cw-ui, .cw-overlays, .cw-repo { display: none !important; }' })
         const canvas = page.locator('canvas.cw-canvas')
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         const png = await canvas.screenshot({ type: 'png' })
