@@ -298,7 +298,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   collapses.
 - **Build.** `instancedArray` buffers, a `Fn(...).compute()` pass, touch position as a uniform.
 
-#### E21 Flow · `full`
+#### E21 Flow · `basic`
 
 - **Teaches.** Flow-field pathfinding: solve the path problem once for the map, not once per agent.
 - **Hook.** 50,000 agents pour toward a goal. Tap to drop a wall and the crowd parts around it.
@@ -306,7 +306,8 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   ripple.
 - **Break it.** A path search per agent, for only a few hundred agents. The frame dies.
 - **Build.** Grid, field solve and agent step in `sim`, tested headless over thousands of ticks; agents advance in a
-  compute pass.
+  compute pass. _Built CPU-first, on the `basic` tier: agents step in script, 20,000 by default and 50,000 on the
+  slider. The compute pass follows with Phase 4 and becomes this exhibit's GPU comparison (D42)._
 
 #### E22 Crowd · `full`
 

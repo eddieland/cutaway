@@ -203,8 +203,7 @@ function soakLine(soak: PassSoak | null): string {
         soak.heapStartMb < 0 ? '' : ` JS heap ${fixed(soak.heapStartMb, 0)} MB to ${fixed(soak.heapEndMb, 0)} MB.`
     return (
         `${fixed(soak.seconds / 60)} min of ${soak.number} ${soak.title}, playing itself; the tab survived. ` +
-        `First 30 s: ${frameLine(soak.start)}. Last 30 s: ${frameLine(soak.end)}. ` +
-        `${byMinute}` +
+        `First 30 s: ${frameLine(soak.start)}. Last 30 s: ${frameLine(soak.end)}. ${byMinute}` +
         `Pixel ratio ${fixed(soak.pixelRatioStart, 2)} to ${fixed(soak.pixelRatioEnd, 2)}.${heap}`
     )
 }

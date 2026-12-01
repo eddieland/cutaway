@@ -178,11 +178,11 @@ function summarize(report: PassReport, interrupted: boolean): PassSummary {
     }
     const { soak } = report
     if (soak !== null) {
+        const medians = `${soak.start.p50Ms.toFixed(1)} ms at the start, ${soak.end.p50Ms.toFixed(1)} ms at the end`
         lines.push({
             text:
                 soak.status === 'ok'
-                    ? `Soak, ${Math.round(soak.seconds)} s of ${soak.number}: median ${soak.start.p50Ms.toFixed(1)} ms ` +
-                      `at the start, ${soak.end.p50Ms.toFixed(1)} ms at the end`
+                    ? `Soak, ${Math.round(soak.seconds)} s of ${soak.number}: median ${medians}`
                     : `Soak: ${soak.detail}`,
             tone: soak.status === 'ok' && soak.end.p50Ms < soak.start.p50Ms * 1.25 ? 'ok' : 'warn',
         })

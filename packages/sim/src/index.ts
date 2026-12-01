@@ -3,6 +3,7 @@ export { FlowSolver, UNREACHED, wouldSeal, type FlowField } from './flow-field.t
 export {
     AGENT_FREE,
     AGENT_WALKING,
+    countDensity,
     countWalking,
     createAgents,
     evictFromCell,

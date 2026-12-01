@@ -3,7 +3,15 @@ import { test } from 'node:test'
 
 import { createRng } from '@cutaway/core'
 
-import { AGENT_WALKING, countWalking, createAgents, evictFromCell, placeAgent, stepAgents } from './agents.ts'
+import {
+    AGENT_WALKING,
+    countDensity,
+    countWalking,
+    createAgents,
+    evictFromCell,
+    placeAgent,
+    stepAgents,
+} from './agents.ts'
 import type { Agents } from './agents.ts'
 import { FlowSolver, UNREACHED } from './flow-field.ts'
 import { cellIndex, createGrid, setWall } from './grid.ts'
@@ -23,7 +31,7 @@ interface Run {
  * A crowd that pours from the left edge to a goal on the right, and is put back at the left when it arrives,
  * while walls are built in its way. Every tick it checks the promise the step makes.
  */
-function pour(seed: number, count: number, ticks: number, sliceCells: number): Run {
+function pour(seed: number, count: number, ticks: number, sliceCells: number, spreadMPerS = 0): Run {
     const grid = createGrid(64, 40, 1)
     const rng = createRng(seed)
     const goals = [cellIndex(grid, 62, 20)]
@@ -34,6 +42,7 @@ function pour(seed: number, count: number, ticks: number, sliceCells: number): R
     for (let i = 0; i < count; i++) {
         spawn(i)
     }
+    const density = spreadMPerS > 0 ? new Uint16Array(grid.width * grid.height) : null
     const run: Run = { grid, agents, solver, arrivals: 0, blocked: 0 }
     for (let tick = 0; tick < ticks; tick++) {
         if (tick % 40 === 20) {
@@ -46,7 +55,10 @@ function pour(seed: number, count: number, ticks: number, sliceCells: number): R
             }
         }
         solver.step(sliceCells)
-        stepAgents(agents, grid, solver.field, DT)
+        if (density !== null) {
+            countDensity(agents, grid, density)
+        }
+        stepAgents(agents, grid, solver.field, DT, 0, count, density, spreadMPerS)
         run.blocked += agents.blockedCount
         for (let a = 0; a < agents.arrivedCount; a++) {
             spawn(agents.arrived[a] ?? 0)
@@ -74,6 +86,23 @@ test('over thousands of ticks no agent is ever inside a wall or off the map, and
     assert.ok(run.arrivals > 2000, `${run.arrivals} arrivals`)
     // A hundred walls were built; whoever was not sealed in by one is still walking.
     assert.ok(countWalking(run.agents) > 1900, `${countWalking(run.agents)} still walking`)
+})
+
+/** How many cells have at least one agent standing in them. */
+function cellsOccupied(run: Run): number {
+    const density = new Uint16Array(run.grid.width * run.grid.height)
+    countDensity(run.agents, run.grid, density)
+    return density.reduce((n, d) => n + (d > 0 ? 1 : 0), 0)
+}
+
+test('leaning away from fuller cells spreads the crowd, and breaks none of the promises', () => {
+    const packed = pour(4, 4000, 3000, 400)
+    const spread = pour(4, 4000, 3000, 400, 0.4)
+    assert.ok(spread.arrivals > 4000, `${spread.arrivals} arrivals`)
+    assert.ok(
+        cellsOccupied(spread) > cellsOccupied(packed) * 1.3,
+        `${cellsOccupied(spread)} cells occupied with the lean, ${cellsOccupied(packed)} without`,
+    )
 })
 
 test('agents on a stale field are stopped by a new wall instead of walking through it', () => {

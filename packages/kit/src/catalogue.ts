@@ -196,7 +196,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'flow',
         'Flow',
         'scale',
-        'full',
+        'basic',
         'Flow-field pathfinding: solve the path problem once for the map, not once per agent.',
     ),
     entry(

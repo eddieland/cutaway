@@ -527,4 +527,24 @@ export const SHOTS: readonly ShotCheck[] = [
         // Break it: the governor off. Native resolution under the thickest fog.
         expect: { headline: [518_400, 518_400], ratio: [1, 1], layers: [96, 96], changes: [0, 0] },
     },
+    {
+        exhibit: '21-flow',
+        shot: 'hook',
+        thumb: true,
+        expect: { headline: [20_000, 20_000], pathCells: [0, 0], walls: [80, 300], drawCalls: [3, 6] },
+        phone: { headline: [20_000, 20_000], pathCells: [0, 0] },
+    },
+    { exhibit: '21-flow', shot: 'lens', expect: { headline: [20_000, 20_000], pathCells: [0, 0] } },
+    {
+        exhibit: '21-flow',
+        shot: 'ripple',
+        // Caught mid-solve: sixty cells of the flood a tick, and not yet the whole map.
+        expect: { pathCells: [60, 60], headline: [20_000, 20_000] },
+    },
+    {
+        exhibit: '21-flow',
+        shot: 'broken',
+        // Two hundred agents searching visit tens of thousands of cells between them, every tick.
+        expect: { headline: [200, 200], headlineOf: [20_000, 20_000], pathCells: [20_000, 2_000_000] },
+    },
 ]

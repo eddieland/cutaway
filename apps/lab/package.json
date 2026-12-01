@@ -20,6 +20,7 @@
     "@cutaway/exhibit-13-hitch-hunter": "*",
     "@cutaway/exhibit-14-horizon": "*",
     "@cutaway/exhibit-15-infinite": "*",
+    "@cutaway/exhibit-21-flow": "*",
     "@cutaway/exhibit-32-fewer-pixels": "*",
     "@cutaway/exhibit-50-seed": "*",
     "@cutaway/exhibit-51-octaves": "*",
@@ -30,6 +31,7 @@
     "@cutaway/gfx": "*",
     "@cutaway/kit": "*",
     "@cutaway/shell": "*",
+    "@cutaway/sim": "*",
     "@cutaway/spike-s3": "*",
     "@cutaway/stream": "*",
     "three": "0.187.0"
