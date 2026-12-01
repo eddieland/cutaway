@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@cutaway/core": "*"
+    "@cutaway/core": "*",
+    "three": "0.187.0"
   }
 }

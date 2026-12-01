@@ -185,6 +185,9 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** A simplified LOD chain baked offline; selection by projected error; dithered cross-fade. Stretch: a flat
   impostor for the furthest level.
 - **Done when.** At the default error the switch cannot be seen without the Lens.
+- _Build note._ The kit has no statue, so the hook is a town of 50,000 objects and the flight starts at a building's
+  front. "Millions to thousands" is 5.3 million to 28 thousand, and it gets there because each chain ends in nothing at
+  all: an object smaller than the allowed error is not drawn. See D36 in [DECISIONS.md](./DECISIONS.md).
 
 #### E07 Meshlets · `full` · stretch
 
@@ -263,6 +266,9 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Break it.** No stand-ins. Choose between a short view distance and a dead frame rate.
 - **Build.** The bake merges and simplifies per tree node; the runtime refines by error; loading goes through E12's
   scheduler.
+- _Build note._ The world is E12's, which is flat and wraps: the "peak" is a height slider, and the horizon is made of
+  copies of the coarsest tile. A stand-in is a thinned-out recipe near the camera and a mesh of blocks further out, not
+  the output of a mesh simplifier. See D37 and D38 in [DECISIONS.md](./DECISIONS.md).
 
 #### E15 Infinite · `basic` · finale of the Worlds wing
 
@@ -338,6 +344,8 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Hook.** A heavy scene, and a graph of resolution breathing in and out to hold 60 fps.
 - **Reveal.** A wipe Lens with native resolution on one side and scaled on the other.
 - **Break it.** Lock the resolution at native and raise the load slider.
+- _Build note._ The load is fog: sheets of blended pixels, so that the frame's cost is its pixel count. The Lens's
+  comparison draws the scene twice. See D39 in [DECISIONS.md](./DECISIONS.md).
 
 ### Worlds
 

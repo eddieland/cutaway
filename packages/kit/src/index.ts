@@ -10,6 +10,7 @@ export type {
     ExhibitShot,
     FrameTimes,
     LensState,
+    ResolutionControl,
     ViewSettings,
 } from './types.ts'
 

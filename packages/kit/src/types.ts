@@ -1,7 +1,7 @@
 import type { Scene } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, Rng } from '@cutaway/core'
+import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, ResolutionGovernor, Rng } from '@cutaway/core'
 import type { ArtKit, Cameras, DebugDraw, StageUniforms } from '@cutaway/gfx'
 import type { BarCard, BarCardOptions, Control, Hud, Panel, Seismograph, SeismographOptions } from '@cutaway/shell'
 
@@ -50,6 +50,21 @@ export interface ViewSettings {
     insetCaption: string
 }
 
+/** The frame's resolution: who decides it, and how to see what was decided. */
+export interface ResolutionControl {
+    /**
+     * The governor that turns frame times into a pixel ratio (packages/core/src/governor.ts). It runs under
+     * every exhibit; most never look at it. E32 reads it and moves its settings.
+     */
+    readonly governor: ResolutionGovernor
+    /**
+     * While the Lens is out, draw its side of the screen at the device's own resolution and the rest at the
+     * governor's, so the two can be compared. It costs a second render of the scene, and for as long as it
+     * is on no material shows its own Lens colours.
+     */
+    compareInLens: boolean
+}
+
 export interface ExhibitGfx {
     readonly renderer: WebGPURenderer
     readonly scene: Scene
@@ -69,8 +84,11 @@ export interface ExhibitGfx {
     readonly view: ViewSettings
     /** Width over height of the canvas. */
     readonly aspect: number
+    /** Height of the canvas in CSS pixels: what an error "in pixels" is measured against (E06, E14). */
+    readonly heightPx: number
     /** What the previous frame cost. Measurements for X-ray views; never schedule from them. */
     readonly lastFrame: FrameTimes
+    readonly resolution: ResolutionControl
 }
 
 /** One frame's wall-clock costs, in milliseconds. */

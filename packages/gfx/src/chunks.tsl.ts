@@ -1,11 +1,13 @@
 import type { Texture } from 'three'
 import {
+    cameraPosition,
     cos,
     float,
     length,
     mix,
     normalGeometry,
     positionWorld,
+    smoothstep,
     step,
     texture,
     uniform,
@@ -73,7 +75,11 @@ function band(value: Node<'float'>, from: number, to: number): Node<'float'> {
  * chunk edge, an alley through the middle, sidewalks and lots. One quad and no texture, so
  * the ground is there before any chunk is, and a missing chunk shows as empty lots.
  */
-export function createWorldGroundMaterial(stage: StageUniforms, chunkSizeM: number): MeshBasicNodeMaterial {
+export function createWorldGroundMaterial(
+    stage: StageUniforms,
+    chunkSizeM: number,
+    patternFadeM?: readonly [number, number],
+): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
     const edge = WORLD_STREET.halfWidthM
     const walk = WORLD_STREET.sidewalkM
@@ -100,7 +106,15 @@ export function createWorldGroundMaterial(stage: StageUniforms, chunkSizeM: numb
     const sidewalk = vec3(0.19, 0.2, 0.23)
     const lots = vec3(0.065, 0.095, 0.08)
     const paint = vec3(0.75, 0.7, 0.5)
-    const albedo = mix(mix(asphalt, paint, dash), mix(sidewalk, lots, inLots), inBlock)
+    const painted = mix(mix(asphalt, paint, dash), mix(sidewalk, lots, inLots), inBlock)
+    // Seen from far off, streets a fraction of a pixel wide shimmer. With a fade distance given, the pattern
+    // gives way to its own average colour between the two distances, which is what a mipmap would do.
+    const average = vec3(0.077, 0.098, 0.097)
+    const far =
+        patternFadeM === undefined
+            ? float(0)
+            : smoothstep(patternFadeM[0], patternFadeM[1], length(positionWorld.sub(cameraPosition)))
+    const albedo = mix(painted, average, far)
     const shaded = lit(stage, albedo, vec3(0, 1, 0))
     const dimmed = mix(shaded, shaded.mul(0.45), lensMask(stage))
     material.colorNode = vec4(fogged(stage, dimmed, positionWorld), 1)

@@ -365,4 +365,166 @@ export const SHOTS: readonly ShotCheck[] = [
         samePixelsAs: { shot: 'hook', atMost: 600, tolerance: 2 },
     },
     { exhibit: '01-draw-call-tax', shot: 'plot', expect: { points: [10, 11], headline: [2000, 2000] } },
+    {
+        exhibit: '06-far-enough',
+        shot: 'hook',
+        // A few metres from a building's front: the near town in full, the far town already simpler, and nothing
+        // switching while the camera only sways.
+        expect: {
+            headlineOf: [5_266_771, 5_266_771],
+            headline: [900_000, 2_000_000],
+            switches: [0, 0],
+            fading: [0, 0],
+            drawCalls: [40, 86],
+        },
+        // The error is judged against the canvas's height, and a portrait phone's is taller: more detail.
+        phone: { headline: [1_300_000, 2_800_000], switches: [0, 0], drawCalls: [40, 86] },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'lens',
+        thumb: true,
+        expect: { headline: [500_000, 1_200_000], dropped: [5000, 20_000] },
+    },
+    { exhibit: '06-far-enough', shot: 'mid', expect: { headline: [500_000, 1_200_000], switches: [0, 0] } },
+    {
+        exhibit: '06-far-enough',
+        shot: 'midfull',
+        // Break it: LOD off. Every triangle of every object, and nothing left out.
+        expect: { headline: [5_266_771, 5_266_771], dropped: [0, 0] },
+        // The same view with and without the technique is not the same pixels (46,939 of 518,400 differ visibly:
+        // the town fills the frame and every pixel is an edge). The bound is there to catch it getting worse, as
+        // it was when simplified buildings lost their roofs.
+        samePixelsAs: { shot: 'mid', atMost: 56_000, tolerance: 16 },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'far',
+        // A kilometre back: under 1% of the triangles, most objects too small to draw at all.
+        expect: { headline: [15_000, 50_000], dropped: [44_000, 49_500], drawCalls: [6, 20], switches: [0, 0] },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'farfull',
+        expect: { headline: [5_266_771, 5_266_771] },
+        // At a kilometre the whole town is about 3,000 pixels.
+        samePixelsAs: { shot: 'far', atMost: 1800, tolerance: 16 },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'steady',
+        // The camera sways, and with hysteresis nothing changes level.
+        expect: { switches: [0, 0], fading: [0, 0], headline: [400_000, 900_000] },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'nohyst',
+        // Break it: one threshold. The sway alone flips objects on a boundary to and fro.
+        expect: { switches: [30, 2000], headline: [250_000, 700_000] },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'fading',
+        // Mid-flight: objects in the middle of a switch are drawn at both levels.
+        expect: { fading: [300, 5000], switches: [500, 10_000] },
+    },
+    {
+        exhibit: '06-far-enough',
+        shot: 'nofade',
+        // Break it: no cross-fade. The same switches, and nothing ever fading.
+        expect: { fading: [0, 0], switches: [500, 10_000] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'hook',
+        // Three kilometres all round in under a quarter of a percent of what full chunks would take, with every
+        // stand-in inside the four pixels allowed and nothing missing.
+        expect: {
+            headlineOf: [444_860_477, 444_860_477],
+            headline: [500_000, 1_500_000],
+            tiles: [70, 180],
+            worstPx: [1, 4.001],
+            waiting: [0, 0],
+            missing: [0, 0],
+            memoryMb: [30, 80],
+            drawCalls: [35, 120],
+        },
+        // A taller screen asks for more detail at the same error in pixels.
+        phone: { tiles: [80, 240], worstPx: [1, 4.001], missing: [0, 0], memoryMb: [30, 80], drawCalls: [35, 140] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'lens',
+        thumb: true,
+        expect: { tiles: [70, 180], worstPx: [1, 4.001], missing: [0, 0] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'observer',
+        // Every tile in both views, so about twice the draw calls of the walk.
+        expect: { tiles: [40, 120], worstPx: [1, 4.001], waiting: [0, 0], missing: [0, 0], drawCalls: [100, 300] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'street',
+        // Down in the street the walk reaches real chunks, and the budget still holds.
+        expect: { tiles: [70, 200], worstPx: [1, 4.001], waiting: [0, 0], missing: [0, 0], memoryMb: [40, 80] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'loading',
+        // Caught mid-load on a slow network: something coarse is drawn while its children are on the way. The
+        // counts depend on how far the workers have got, so only that much is asserted.
+        expect: { tiles: [1, 120], waiting: [1, 400] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'broken',
+        // Break it: no stand-ins. The budget is spent on chunks near the camera and most of the disc is missing.
+        expect: { tiles: [100, 220], missing: [900, 1400], memoryMb: [50, 66], worstPx: [0, 0] },
+    },
+    {
+        exhibit: '14-horizon',
+        shot: 'brokenfar',
+        // The same at a kilometre, from above: no more chunks than before, and four times the hole.
+        expect: { tiles: [100, 220], missing: [4800, 5500], drawCalls: [200, 600] },
+    },
+    {
+        exhibit: '32-fewer-pixels',
+        shot: 'hook',
+        // The screen's own resolution: every pixel drawn. The fog is one draw call however thick.
+        expect: {
+            headline: [518_400, 518_400],
+            headlineOf: [518_400, 518_400],
+            ratio: [1, 1],
+            layers: [12, 12],
+            drawCalls: [18, 30],
+        },
+        // A device pixel ratio of 2, photographed at 1: a quarter of the pixels the phone has.
+        phone: { headline: [329_160, 329_160], headlineOf: [1_316_640, 1_316_640], drawCalls: [18, 30] },
+    },
+    {
+        exhibit: '32-fewer-pixels',
+        shot: 'scaled',
+        // Half the pixel ratio is a quarter of the pixels, and nothing else about the frame changes.
+        expect: {
+            headline: [129_600, 129_600],
+            headlineOf: [518_400, 518_400],
+            ratio: [0.5, 0.5],
+            drawCalls: [18, 30],
+        },
+    },
+    {
+        exhibit: '32-fewer-pixels',
+        shot: 'lens',
+        thumb: true,
+        // The comparison draws the scene twice: once at each resolution.
+        expect: { headline: [129_600, 129_600], ratio: [0.5, 0.5], drawCalls: [40, 60] },
+    },
+    {
+        exhibit: '32-fewer-pixels',
+        shot: 'locked',
+        // Break it: the governor off. Native resolution under the thickest fog.
+        expect: { headline: [518_400, 518_400], ratio: [1, 1], layers: [96, 96], changes: [0, 0] },
+    },
 ]

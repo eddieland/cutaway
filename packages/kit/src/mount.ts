@@ -1,8 +1,17 @@
 import { Color, Scene } from 'three'
 
-import { FixedClock, FrameMeter, Lesson, PALETTE, ParamStore, createRng, endIntentFrame } from '@cutaway/core'
+import {
+    FixedClock,
+    FrameMeter,
+    Lesson,
+    PALETTE,
+    ParamStore,
+    ResolutionGovernor,
+    createRng,
+    endIntentFrame,
+} from '@cutaway/core'
 import type { FrameSample, ScreenLabel, ViewRect } from '@cutaway/core'
-import { Cameras, DebugDraw, ResolutionGovernor, createStageUniforms } from '@cutaway/gfx'
+import { Cameras, DebugDraw, ScaledFrame, createStageUniforms } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
 import {
     createBarCard,
@@ -17,7 +26,14 @@ import {
     replaceQuery,
 } from '@cutaway/shell'
 
-import type { ExhibitContext, ExhibitGfx, ExhibitInstance, ExhibitModule, ViewSettings } from './types.ts'
+import type {
+    ExhibitContext,
+    ExhibitGfx,
+    ExhibitInstance,
+    ExhibitModule,
+    ResolutionControl,
+    ViewSettings,
+} from './types.ts'
 
 export interface MountOptions {
     readonly gfx: Gfx
@@ -140,6 +156,12 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     let widthCss = 1
     let heightCss = 1
     const lastFrame = { frameMs: 0, cpuMs: 0, renderMs: 0 }
+    const governor = new ResolutionGovernor(Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1))
+    governor.enabled = mode !== 'shot'
+    if (mode === 'shot') {
+        governor.ratio = 1
+    }
+    const resolution: ResolutionControl = { governor, compareInLens: false }
     const exhibitGfx: ExhibitGfx = {
         renderer,
         scene,
@@ -153,8 +175,12 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         clipZeroToOne: gfx.clipZeroToOne,
         view,
         lastFrame,
+        resolution,
         get aspect() {
             return widthCss / heightCss
+        },
+        get heightPx() {
+            return heightCss
         },
     }
 
@@ -207,23 +233,22 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         },
     }
 
-    const governor = new ResolutionGovernor(Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1))
-    governor.enabled = mode !== 'shot'
-    if (mode === 'shot') {
-        governor.ratio = 1
-    }
-
+    /** True while this frame shows two resolutions side by side (`ResolutionControl.compareInLens`). */
+    let comparing = false
+    let scaled: ScaledFrame | null = null
     let appliedRatio = 0
     const resize = (): void => {
         const w = Math.max(1, host.clientWidth)
         const h = Math.max(1, host.clientHeight)
-        if (w === widthCss && h === heightCss && governor.ratio === appliedRatio) {
+        // For a comparison the canvas itself is at the device's resolution; the scaled half is drawn apart.
+        const ratio = comparing ? governor.maxRatio : governor.ratio
+        if (w === widthCss && h === heightCss && ratio === appliedRatio) {
             return
         }
         widthCss = w
         heightCss = h
-        appliedRatio = governor.ratio
-        gfx.resize(w, h, governor.ratio)
+        appliedRatio = ratio
+        gfx.resize(w, h, ratio)
     }
 
     // Size the drawing buffer first, so the exhibit can frame its cameras for the real aspect.
@@ -293,7 +318,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         url: location.href,
         backend: gfx.backend,
         tier: gfx.tier,
-        pixelRatio: governor.ratio,
+        pixelRatio: appliedRatio,
         canvasCss: [widthCss, heightCss],
         frameMs: { average: meter.averageMs(), max: meter.maxMs(), overBudget: meter.overBudgetFrames },
         cpuMs: { average: cpuMeter.averageMs(), max: cpuMeter.maxMs() },
@@ -363,6 +388,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         // A capture runs on a perfect clock: the same frames on any machine.
         const dtS = mode === 'shot' ? 1 / 60 : Math.min(frameMs / 1000, 0.1)
 
+        const lensModeNow = lensMode.value
+        comparing = resolution.compareInLens && lensModeNow !== 'off' && !cameras.frozen
         resize()
         setAspect(widthCss / heightCss)
 
@@ -376,8 +403,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             lens.xCss = intents.pointerX
             lens.yCss = intents.pointerY
         }
-        const lensModeNow = lensMode.value
-        const ratio = governor.ratio
+        const ratio = appliedRatio
         stage.lensCircle.value.set(lens.xCss * ratio, lens.yCss * ratio, lensRadius.value * ratio)
         stage.lensMode.value.set(
             lensModeNow === 'circle' ? 1 : 0,
@@ -417,7 +443,20 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         stage.fogFarM.value = frozen ? view.observerFogFarM : view.fogFarM
         renderer.autoClear = true
         const renderStartMs = performance.now()
-        renderer.render(scene, cameras.view)
+        if (comparing) {
+            // Two resolutions in one picture: the scene at the governor's resolution, off screen; then at
+            // the canvas's own; then the first stretched over the second everywhere the Lens is not. The
+            // scene's materials are told the Lens is away, so the only thing it changes is the pixels.
+            const { x: circle, y: wipe, z: full } = stage.lensMode.value
+            stage.lensMode.value.set(0, 0, 0)
+            scaled ??= new ScaledFrame(stage)
+            scaled.capture(renderer, scene, cameras.view, widthCss * governor.ratio, heightCss * governor.ratio)
+            renderer.render(scene, cameras.view)
+            stage.lensMode.value.set(circle, wipe, full)
+            scaled.present(renderer)
+        } else {
+            renderer.render(scene, cameras.view)
+        }
         if (withInset) {
             layoutInset()
             // Same frame, second viewpoint: what the culling camera itself would show.
@@ -557,6 +596,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             debug.dispose()
             debugLens.dispose()
             debugObserver.dispose()
+            scaled?.dispose()
             input.dispose()
             hud.dispose()
             panel.dispose()

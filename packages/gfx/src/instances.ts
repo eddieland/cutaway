@@ -27,6 +27,8 @@ export interface InstanceRun {
     /** First instance id of this model's contiguous run. */
     readonly start: number
     readonly count: number
+    /** Copied into the run's meshes' `userData`, where a material's per-object uniform can read it. */
+    readonly userData?: Readonly<Record<string, number>>
 }
 
 export interface InstanceSetOptions {
@@ -47,12 +49,18 @@ export interface InstanceSetOptions {
     /** Allow `setSeparate(true)`: one draw call per instance. Only for small sets. */
     readonly allowSeparate?: boolean
     /**
-     * The most instances that are ever drawn at once, when that is far fewer than exist. The
-     * slot list is then only this long, which is what gets uploaded every frame: with half a
-     * million objects and a few thousand in view, the list of what to draw stays short (E03).
+     * The length of the slot list, when it is not one entry per instance. Shorter, when far
+     * fewer are ever drawn at once than exist: the list is what gets uploaded every frame, and
+     * with half a million objects and a few thousand in view it stays short (E03). Longer, when
+     * an instance can be listed twice (E06 lists an object in two levels while it fades).
      * Whoever fills the list must then call `setDrawn` for every run before the first frame.
      */
     readonly slotCapacity?: number
+    /**
+     * The material every run is drawn with, when it is not the usual one. It is built on the set's own textures
+     * and disposed with the set.
+     */
+    readonly createMaterial?: (stage: StageUniforms, textures: InstanceTextures) => Material
     /**
      * Allow `setPerDraw`: the same instances drawn in pieces, one draw call each, up to this
      * many pieces per run. Purely for comparison (E01): the picture does not change.
@@ -133,7 +141,7 @@ export class InstanceSet {
         this.data = texels
         const dataTexture = new DataTexture(texels, dataWidth, dataHeight, RGBAFormat, FloatType)
 
-        const slotCount = Math.min(this.count, options.slotCapacity ?? this.count)
+        const slotCount = options.slotCapacity ?? this.count
         const slotsWidth = textureWidth(slotCount)
         const slotsHeight = Math.ceil(slotCount / slotsWidth)
         this.slots = new Uint32Array(slotsWidth * slotsHeight)
@@ -169,7 +177,7 @@ export class InstanceSet {
             palette: kit.texture,
         }
 
-        const material = createInstanceMaterial(stage, this.#textures)
+        const material = (options.createMaterial ?? createInstanceMaterial)(stage, this.#textures)
         this.#materials.push(material)
         this.#material = material
         this.#maxPieces = Math.max(1, options.maxPieces ?? 1)
@@ -184,8 +192,9 @@ export class InstanceSet {
             // Rule 4: three is the canvas, not the lesson. Its culling stays off.
             mesh.frustumCulled = false
             // With a short slot list nothing is drawn until the caller has said what.
-            mesh.count = slotCount < this.count ? 0 : run.count
+            mesh.count = options.slotCapacity === undefined ? run.count : 0
             mesh.visible = mesh.count > 0
+            Object.assign(mesh.userData, run.userData)
             mesh.userData['firstSlot'] = run.start
             this.#meshes.push(mesh)
             this.#pieces.push([])

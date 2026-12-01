@@ -42,12 +42,13 @@ cutaway/
 │  └─ sim/                 simulations                     (arrives in Phase 6)
 ├─ exhibits/
 │  ├─ 00-hello-xray/
-│  ├─ 01-draw-call-tax/ ... 03-divide-the-world/   culling on the CPU; one folder per exhibit
+│  ├─ 01-draw-call-tax/ ... 06-far-enough/         culling and detail; one folder per exhibit
 │  ├─ 10-first-frame/ ... 15-infinite/             streaming
+│  ├─ 32-fewer-pixels/                             the frame
 │  └─ 50-seed/ ... 55-doorways/                    the Worlds wing
 ├─ tools/
 │  ├─ capture/             Playwright harness: shots, counters, leak check
-│  ├─ bake/                asset pipeline CLI: the kit's mesh table, the chunked world
+│  ├─ bake/                asset pipeline CLI: the kit's mesh table and LOD chains, the chunked world, its tile tree
 │  ├─ journeys/            simulated journeys through the streamer, as tables
 │  └─ spike-s3/            the payload-format benchmark (decision D20)
 ├─ assets/                 CC0 source assets, committed
@@ -58,16 +59,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------ | ---------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`       | Node and browser | nothing              | Plane and bounds maths, a uniform grid and a bounding-volume hierarchy, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, the baked binary formats, the palette and the kit's swatch table |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                                                                                                                                                                     |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log                                                                                                                                                                                                                                                                      |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, resolution governor, cameras, instance buffers, the dungeon view, culling passes, LOD selection, debug draw, the Lens, timers                                                                                                                                                                                                                                       |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                                                                                                                                                                      |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveller`) and its observer overlay                                                                                                                                                                 |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                     |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                                                                                                                                                                        |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------ | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core`       | Node and browser | nothing              | Plane and bounds maths, a uniform grid and a bounding-volume hierarchy, LOD selection by projected error, the tile tree's shape, the resolution governor, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, the baked binary formats, the palette and the kit's swatch table |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: flow fields, agents, later any game rules                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log                                                                                                                                                                                                                                                                                                                                                        |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, cameras, instance buffers, LOD instances, the dungeon view, chunk meshes, the scaled frame for comparing resolutions, debug draw, the Lens, timers                                                                                                                                                                                                                                                                                                    |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge                                                                                                                                                                                                                                                                                                                                                                                        |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveller`) and its observer overlay                                                                                                                                                                                                                                                   |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Why these lines:
 
@@ -147,7 +148,9 @@ export interface ExhibitInstance {
 ```
 
 `gfx.lastFrame` reports what the previous frame cost (frame, main thread, render call): measurements for X-ray views,
-never something to schedule from.
+never something to schedule from. `gfx.heightPx` is the canvas's height in CSS pixels, which is what an error "in
+pixels" is measured against (D36). `gfx.resolution` holds the resolution governor that runs under every exhibit; E32
+reads it, moves its floor, and asks for the Lens to compare resolutions (D39).
 
 Three things changed from the first sketch. `frame()` was added because cameras and culling have to keep running while
 the simulation is paused or single-stepped. `mode` exists because the gallery's hero is an exhibit mounted without
@@ -214,6 +217,28 @@ one draw per model       instance N of the draw looks up slot N, then that insta
 
 Culling on the CPU means writing a shorter list. The GPU-driven path below replaces the writer with a compute pass and
 keeps the rest. The Lens wire overlay and the red reject ghosts are further draws over the same two textures.
+
+Level of detail is the same list again (D36). Each level of each model is a draw of its own, and choosing a level for an
+object is writing its number into that draw's stretch of the list. While an object fades from one level to another it is
+in both stretches, and the top byte of each entry says which share of a dither pattern that entry may shade.
+
+## Detail
+
+Two ways to spend fewer triangles on what is far away, and they meet in the middle.
+
+```text
+per object      LOD chain       level 0 .. level n, then its box, then nothing     E06
+per region      tile tree       chunk -> recipe stand-ins -> mesh stand-ins        E14
+```
+
+Both use one rule: project an error in metres to pixels (`error / distance * pixels per radian`) and draw the coarsest
+thing whose error is allowed. `core/lod.ts` is the rule for objects; E14's `technique.ts` is the walk down the tree.
+
+- **Chains** are baked per kit model with the meshopt simplifier (D35). Their errors are in `kit.json`.
+- **The tree** is a quadtree over the streamed world: six levels, tiles of 24 m to 768 m, error doubling with size
+  (`core/hlod.ts`, D38). Near levels are recipes that reuse the chains; far levels are meshes of blocks.
+- **Loading** is one `ChunkStreamer` per level, each a grid with its own tile size and load radius, sharing a network
+  and a worker pool. A tile is split only when all four children are live, so the parent covers for late arrivals.
 
 ## Capability tiers
 
@@ -297,12 +322,14 @@ exhibits that share the streamed world.
   output is a build product and is not committed.
 - **Manifest.** Byte sizes on the wire and decoded, triangle counts, districts and the chunk grid, with the chunk files
   in a directory named after a hash of their content. The scheduler plans from the manifest alone, before any geometry
-  arrives. Bounds and LOD chains join it in Phase 5.
-- **Formats.** Two small binary layouts, defined in `packages/core/src/baked.ts`: a mesh table (the kit) and a chunk
-  recipe (D20).
+  arrives. `kit.json` lists each model's LOD chain with every level's error; `hlod.json` lists every tile of the tile
+  tree with its size and error.
+- **Formats.** Three small binary layouts, defined in `packages/core/src/baked.ts`: a mesh table (the kit, and again for
+  its LOD levels), a chunk recipe (D20), and a tile mesh, which is a list of rectangles (D38).
 - **Runtime decoders** ship with three: the meshopt decoder and the Basis texture transcoder.
-- **Bake-time tools.** Mesh simplification and clustering use the meshopt builds bundled in three's addons. Compressing
-  textures to KTX2 needs the Khronos `ktx` command-line tool installed locally, and only from Phase 5.
+- **Bake-time tools.** Mesh simplification uses the meshopt build bundled in three's addons (D35); clustering will use
+  the one beside it. Compressing textures to KTX2 needs the Khronos `ktx` command-line tool, which is not installed; D40
+  proposes a way to write uncompressed KTX2 without it.
 
 Low-poly packs usually colour everything from one tiny palette texture. That is good for the frame budget and useless
 for a texture-streaming lesson, so that exhibit brings its own large CC0 textures.
@@ -318,7 +345,7 @@ Starting values. They are guesses until Phase 0 calibrates them on the reference
 | Draw calls                         | 150                                   |                                                                                               |
 | Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                                                               |
 | Script before first frame          | 300 kB gzip                           | Measured 246 kB gzip after Track W, of which three is 222 kB; E10 replays it                  |
-| Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk of 3 to 4 kB; the streaming exhibits share a further 10 kB |
+| Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk of 3 to 7 kB; the streaming exhibits share a further 10 kB |
 | GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                                                               |
 | Allocations inside per-frame loops | Zero                                  |                                                                                               |
 | Soak                               | 5 minutes                             | No frame-time drift, no memory growth                                                         |

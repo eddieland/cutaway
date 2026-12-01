@@ -1,5 +1,5 @@
 import { BufferAttribute, Group, Mesh, PlaneGeometry } from 'three'
-import type { Material, Texture } from 'three'
+import type { BufferGeometry, Material, Texture } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
 import type { ChunkSink, DecodedChunk } from '@cutaway/stream'
@@ -18,6 +18,19 @@ export interface ChunkMeshesOptions {
      * Whoever supplies materials also disposes them.
      */
     readonly materialFor?: (district: number) => Material
+    /**
+     * Chunks that are the same file may share their geometry: give the same key for each. A world that wraps
+     * shows one tile again and again towards the horizon (E14), and the GPU need hold it only once. Leave it
+     * out and every chunk has geometry of its own.
+     */
+    readonly shareKey?: (cx: number, cz: number) => number
+}
+
+/** Geometry held for several chunks at once, and how many are using it. */
+interface Shared {
+    readonly geometry: BufferGeometry
+    readonly bytes: number
+    users: number
 }
 
 interface Entry {
@@ -38,6 +51,8 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     readonly object = new Group()
     /** Bytes handed to the GPU since the start. Only ever grows. */
     uploadedBytes = 0
+    /** Bytes of vertex and index data on the GPU now. Shared geometry counts once. */
+    heldBytes = 0
     /** World position of the centre of the chunk a slice was last uploaded for. */
     lastUploadX = 0
     lastUploadZ = 0
@@ -48,6 +63,7 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     readonly #spare: Mesh[] = []
     readonly #ownMaterial: Material | null
     readonly #used = new WeakSet<Material>()
+    readonly #shared = new Map<string, Shared>()
     #firstUses = 0
 
     constructor(options: ChunkMeshesOptions) {
@@ -86,11 +102,27 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
             }
             this.#entries.set(slot, entry)
         }
-        const geometry = createChunkGeometry(part.vertices, null)
-        geometry.setIndex(new BufferAttribute(part.indices, 1))
         const material = this.#options.materialFor?.(decoded.district) ?? this.#ownMaterial
         if (material === null) {
             return
+        }
+        const bytes = part.vertices.byteLength + part.indices.byteLength
+        const shareKey = this.#options.shareKey?.(cx, cz)
+        const shareId = shareKey === undefined ? '' : `${shareKey}/${slice}`
+        const shared = this.#shared.get(shareId)
+        let geometry = shared?.geometry
+        if (geometry === undefined) {
+            geometry = createChunkGeometry(part.vertices, null)
+            geometry.setIndex(new BufferAttribute(part.indices, 1))
+            this.#uploader.upload(geometry)
+            this.uploadedBytes += bytes
+            this.heldBytes += bytes
+            if (shareId !== '') {
+                this.#shared.set(shareId, { geometry, bytes, users: 1 })
+            }
+        } else if (shared !== undefined) {
+            // The same tile is already on the GPU for another copy of the world: use that.
+            shared.users += 1
         }
         const mesh = this.#spare.pop() ?? new Mesh(geometry, material)
         mesh.geometry = geometry
@@ -103,10 +135,10 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
         mesh.updateMatrixWorld()
         // A hue per chunk from its coordinates: neighbours differ, and a chunk keeps its colour.
         mesh.userData['hue'] = (((cx * 7 + cz * 13) % 17) + 17) / 17
-        this.#uploader.upload(geometry)
+        mesh.userData['share'] = shareId
+        mesh.userData['bytes'] = bytes
         this.lastUploadX = (cx + 0.5) * this.#options.chunkSizeM
         this.lastUploadZ = (cz + 0.5) * this.#options.chunkSizeM
-        this.uploadedBytes += part.vertices.byteLength + part.indices.byteLength
         entry.meshes.push(mesh)
     }
 
@@ -168,11 +200,27 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
         this.#entries.delete(slot)
         for (const mesh of entry.meshes) {
             this.object.remove(mesh)
-            mesh.geometry.dispose()
+            this.#release(mesh)
             mesh.geometry = this.#uploader.placeholder
             // Meshes are reused: three keeps per-mesh draw state that a fresh mesh would leak.
             this.#spare.push(mesh)
         }
+    }
+
+    /** Give up a mesh's geometry: disposed at once if it is the mesh's own, or when its last sharer lets go. */
+    #release(mesh: Mesh): void {
+        const shareId: unknown = mesh.userData['share']
+        const bytes: unknown = mesh.userData['bytes']
+        const shared = typeof shareId === 'string' ? this.#shared.get(shareId) : undefined
+        if (shared !== undefined && typeof shareId === 'string') {
+            shared.users -= 1
+            if (shared.users > 0) {
+                return
+            }
+            this.#shared.delete(shareId)
+        }
+        this.heldBytes -= typeof bytes === 'number' ? bytes : 0
+        mesh.geometry.dispose()
     }
 
     /** Draw this chunk or not. The exhibit's own culling calls this; three's is off. */
@@ -215,11 +263,20 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     }
 }
 
-/** A ground quad that follows the camera. Dispose its geometry and material when done. */
-export function createWorldGround(stage: StageUniforms, chunkSizeM: number, sizeM: number): Mesh {
+/**
+ * A ground quad that follows the camera. Dispose its geometry and material when done. With `patternFadeM`, the
+ * street pattern fades to a flat colour between those two distances from the camera: for a ground seen to the
+ * horizon (E14).
+ */
+export function createWorldGround(
+    stage: StageUniforms,
+    chunkSizeM: number,
+    sizeM: number,
+    patternFadeM?: readonly [number, number],
+): Mesh {
     const geometry = new PlaneGeometry(sizeM, sizeM)
     geometry.rotateX(-Math.PI / 2)
-    const mesh = new Mesh(geometry, createWorldGroundMaterial(stage, chunkSizeM))
+    const mesh = new Mesh(geometry, createWorldGroundMaterial(stage, chunkSizeM, patternFadeM))
     mesh.name = 'world-ground'
     mesh.frustumCulled = false
     mesh.renderOrder = -1
