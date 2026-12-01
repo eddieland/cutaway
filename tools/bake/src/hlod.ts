@@ -25,7 +25,8 @@ import {
 } from '@cutaway/core'
 import type { ChunkContent, HlodLevelSpec, KitLodManifest, MeshSource, MeshTable, WorldSpec } from '@cutaway/core'
 
-import { dominantUv } from './lod.ts'
+import { averageUv } from './colour.ts'
+import type { Palette } from './colour.ts'
 import type { LodLevel } from './lod.ts'
 
 export interface HlodSource {
@@ -243,14 +244,17 @@ export function coarsen(fine: HeightGrid): HeightGrid {
     return { size, cellM: fine.cellM * 2, steps, model }
 }
 
-/** The palette UVs a model's roof and walls are mostly coloured with: what its cells are painted. */
-export function standInColours(chains: readonly (readonly LodLevel[])[]): { top: number[][]; side: number[][] } {
+/** The palette UVs nearest the average colour of each model's roof and of its walls: what its cells are painted. */
+export function standInColours(
+    chains: readonly (readonly LodLevel[])[],
+    palette: Palette,
+): { top: number[][]; side: number[][] } {
     const top: number[][] = []
     const side: number[][] = []
     for (const chain of chains) {
         const mesh = chain[0]?.mesh
-        top.push(mesh === undefined ? [0, 0] : dominantUv(mesh, 0, 1, 0))
-        side.push(mesh === undefined ? [0, 0] : dominantUv(mesh, 0, 0, 1))
+        top.push(mesh === undefined ? [0, 0] : averageUv(mesh, palette, (_fx, fy) => fy >= 0.5))
+        side.push(mesh === undefined ? [0, 0] : averageUv(mesh, palette, (_fx, fy) => Math.abs(fy) < 0.5))
     }
     return { top, side }
 }

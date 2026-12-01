@@ -7,16 +7,20 @@
  *
  *   1. Halve. Simplify the original to a half, a quarter, an eighth... of its triangles, and note the error
  *      the simplifier reports for each. Every level is made from the original, so errors do not pile up.
- *   2. Box. Add the model's bounding box, coloured face by face, as a last level of ten triangles. Its error is
- *      measured, since no simplifier made it.
+ *   2. Box. Add the model's bounding box as a last level of ten triangles, each face in the average colour of
+ *      the side it replaces (colour.ts). Its error is measured, since no simplifier made it.
  *   3. Tidy. A level stays only if it is both simpler and worse than the one before. A level with more
- *      triangles and more error than a later one has nothing to offer.
+ *      triangles and more error than a later one has nothing to offer. And a level that has lost a whole side
+ *      is thrown out whatever its error: pushed far enough, the simplifier deletes a building's roof, which is
+ *      "near" the walls as distances go and a hole as pictures go.
  */
 import { FLOATS_PER_VERTEX } from '@cutaway/core'
 import type { MeshSource } from '@cutaway/core'
 
+import { averageUv } from './colour.ts'
+import type { Palette } from './colour.ts'
 import { sampledDistance } from './distance.ts'
-import { meshBytes, simplifyTo, triangleCount, weld } from './simplify.ts'
+import { facingAreas, meshBytes, simplifyTo, triangleCount, weld } from './simplify.ts'
 
 export interface LodLevel {
     readonly mesh: MeshSource
@@ -31,6 +35,10 @@ export interface LodLevel {
 const MIN_STEP = 0.7
 /** Below this a mesh is not worth a level of its own: the box does the job. */
 const MIN_TRIANGLES = 12
+/** A side counts as closed when the surface facing it is at least this share of the box's face on that side... */
+const SIDE_SHARE = 0.5
+/** ...and a level has lost that side when what it has facing it is under this share of the box's face. */
+const SIDE_KEPT = 0.25
 /** Samples across each box face when measuring its error against the model. */
 const BOX_SAMPLES_PER_EDGE = 6
 
@@ -44,51 +52,8 @@ const BOX_FACES: readonly (readonly [number, number, number, number, number, num
     [4, 6, 7, 5, 0, 1, 0],
 ]
 
-/**
- * The UV that covers the most surface among the triangles facing along `(nx, ny, nz)`: the colour the box's
- * face on that side should be. Falls back to the most common UV overall.
- */
-export function dominantUv(mesh: MeshSource, nx: number, ny: number, nz: number): [number, number] {
-    const area = new Map<string, { area: number; u: number; v: number }>()
-    const at = (index: number, offset: number): number => mesh.vertices[index * FLOATS_PER_VERTEX + offset] ?? 0
-    for (const facing of [true, false]) {
-        for (let t = 0; t < mesh.indices.length; t += 3) {
-            const a = mesh.indices[t] ?? 0
-            const b = mesh.indices[t + 1] ?? 0
-            const c = mesh.indices[t + 2] ?? 0
-            const ux = at(b, 0) - at(a, 0)
-            const uy = at(b, 1) - at(a, 1)
-            const uz = at(b, 2) - at(a, 2)
-            const vx = at(c, 0) - at(a, 0)
-            const vy = at(c, 1) - at(a, 1)
-            const vz = at(c, 2) - at(a, 2)
-            const fx = uy * vz - uz * vy
-            const fy = uz * vx - ux * vz
-            const fz = ux * vy - uy * vx
-            const twiceArea = Math.hypot(fx, fy, fz)
-            if (facing && fx * nx + fy * ny + fz * nz < twiceArea * 0.5) {
-                continue
-            }
-            const key = `${at(a, 6).toFixed(3)} ${at(a, 7).toFixed(3)}`
-            const entry = area.get(key) ?? { area: 0, u: at(a, 6), v: at(a, 7) }
-            entry.area += twiceArea
-            area.set(key, entry)
-        }
-        if (area.size > 0) {
-            break
-        }
-    }
-    let best = { area: -1, u: 0, v: 0 }
-    for (const entry of area.values()) {
-        if (entry.area > best.area) {
-            best = entry
-        }
-    }
-    return [best.u, best.v]
-}
-
-/** The model's bounding box as a mesh: four sides and a top, each in the colour most of that side has. */
-export function boxOf(mesh: MeshSource): MeshSource {
+/** The model's bounding box as a mesh: four sides and a top, each in the average colour of that side. */
+export function boxOf(mesh: MeshSource, palette: Palette): MeshSource {
     const [x0 = 0, y0 = 0, z0 = 0] = mesh.min
     const [x1 = 0, y1 = 0, z1 = 0] = mesh.max
     const corners = [
@@ -104,7 +69,8 @@ export function boxOf(mesh: MeshSource): MeshSource {
     const vertices: number[] = []
     const indices: number[] = []
     for (const [a, b, c, d, nx, ny, nz] of BOX_FACES) {
-        const [u, v] = dominantUv(mesh, nx, ny, nz)
+        // What faces within 60 degrees of this side is what the face stands in for.
+        const [u, v] = averageUv(mesh, palette, (fx, fy, fz) => fx * nx + fy * ny + fz * nz >= 0.5)
         const first = vertices.length / FLOATS_PER_VERTEX
         for (const corner of [a, b, c, d]) {
             const [x = 0, y = 0, z = 0] = corners[corner] ?? []
@@ -115,22 +81,27 @@ export function boxOf(mesh: MeshSource): MeshSource {
     return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices), min: mesh.min, max: mesh.max }
 }
 
-/** Build the chain for one model. Level 0 is the model itself. */
-export function bakeLodChain(original: MeshSource): LodLevel[] {
+/** Build the chain for one model. Level 0 is the model itself. `palette` is the texture its UVs point into. */
+export function bakeLodChain(original: MeshSource, palette: Palette): LodLevel[] {
     const full = triangleCount(original)
     const levels: LodLevel[] = [
         { mesh: original, triangles: full, errorM: 0, bytes: meshBytes(original), kind: 'original' },
     ]
     const candidates: LodLevel[] = []
     const welded = weld(original)
+    const box = boxOf(original, palette)
+    // The sides the original closes off: those where its surface is at least half the box's face.
+    const boxAreas = facingAreas(box)
+    const closed = facingAreas(original).map((area, side) => area >= (boxAreas[side] ?? 0) * SIDE_SHARE)
     for (let target = Math.floor(full / 2); target >= MIN_TRIANGLES; target = Math.floor(target / 2)) {
         const { mesh, errorM } = simplifyTo(welded, target, original)
         const triangles = triangleCount(mesh)
-        if (triangles >= MIN_TRIANGLES) {
+        const areas = facingAreas(mesh)
+        const whole = closed.every((was, side) => !was || (areas[side] ?? 0) >= (boxAreas[side] ?? 0) * SIDE_KEPT)
+        if (triangles >= MIN_TRIANGLES && whole) {
             candidates.push({ mesh, triangles, errorM, bytes: meshBytes(mesh), kind: 'simplified' })
         }
     }
-    const box = boxOf(original)
     candidates.push({
         mesh: box,
         triangles: triangleCount(box),

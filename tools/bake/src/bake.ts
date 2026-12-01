@@ -30,10 +30,12 @@ import {
 } from '@cutaway/core'
 import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest } from '@cutaway/core'
 
+import { Palette } from './colour.ts'
 import { loadFlatMesh } from './gltf.ts'
 import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColours } from './hlod.ts'
 import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
 import { bakeLodChain } from './lod.ts'
+import { readPng } from './png.ts'
 import { simplifierReady } from './simplify.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -53,7 +55,8 @@ await writeFile(`${outDir}kit.bin`, kitBytes)
 
 // ----- LOD chains: every level below the original, in a mesh table of their own -----
 await simplifierReady()
-const chains = meshes.map((mesh) => bakeLodChain(mesh))
+const palette = new Palette(await readPng(`${sourceDir}citybits_texture.png`))
+const chains = meshes.map((mesh) => bakeLodChain(mesh, palette))
 const lodMeshes = chains.flatMap((chain) => chain.slice(1).map((level) => level.mesh))
 const lodBytes = writeMeshTable(lodMeshes)
 await writeFile(`${outDir}kit-lods.bin`, lodBytes)
@@ -186,7 +189,7 @@ const source: HlodSource = {
     lods,
     table: concatMeshTables(kit, parseMeshTable(lodBytes.buffer)),
 }
-const colours = standInColours(chains)
+const colours = standInColours(chains, palette)
 // One height grid for the finest mesh level, and each coarser one made from the one before.
 let grid: HeightGrid | null = null
 const treeHash = createHash('sha256')
