@@ -1209,3 +1209,230 @@ loses nothing; as a lesson in _compressed_ textures it is not one.
 was written. That the host honours Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
 
 **To decide.** Accept this for E11, with the memory bar labelled "uncompressed"; or approve one of the encoders.
+
+---
+
+## D41. The device pass: one tap, every exhibit in its capture state, probes through three
+
+**Decision.** Eight choices in `/?pass` (`apps/lab/src/pass.ts`, `packages/core/src/device-pass.ts`,
+`packages/gfx/src/probes.ts`).
+
+1. Measuring a phone is a page the phone runs by itself: device facts, two GPU probes, every exhibit in the registry one
+   after another, a soak, and a summary with one button that copies Markdown laid out by where it is pasted.
+2. An exhibit is measured in the state of its first capture shot, after a three-second warm-up, for ten seconds. The
+   exhibit is told it is in `shot` mode, so it is in the state the captures photograph; but time is real, the governor
+   runs and no frame is held (`measure` in `mountExhibit`).
+3. What is recorded per exhibit: frame time at the median, the 95th percentile and the maximum, the count of frames over
+   25 ms, main-thread time the same way, the last GPU time where the device has timestamp queries, the pixel ratio the
+   governor ended on, and every HUD counter.
+4. A long frame is one over 25 ms: a refresh of a 60 Hz screen missed outright. The 16.7 ms budget is not used as the
+   line, because on a 60 Hz screen half of all healthy frames land a hair over it.
+5. Spikes S1 and S4 are probes written against three's own API, in `gfx`: `instancedArray`-style storage buffers, a
+   compute pass with an atomic counter, `IndirectStorageBufferAttribute`, one indirect draw into an off-screen target,
+   and both the buffer and the pixels read back and compared with what the CPU knows the answer to be. Each reports
+   pass, fail (ran, wrong answer) or error (threw), and skipped on a backend with no compute.
+6. The probes run at boot, before anything is drawn.
+7. The soak (spike S0) is E12 opened as a visitor finds it, travelling by itself, for five minutes; the first and last
+   half minute are compared, with a median per minute between.
+8. The run so far is kept in `localStorage` after every exhibit. If the tab dies in the soak, the next visit to `/?pass`
+   offers the interrupted run, and "did not finish" is the soak's answer.
+
+**Why.** (1) Phase 4 is blocked on phone spikes and no exhibit has a phone's number: the cost of measuring was the
+obstacle, so it was made one tap. (2) The capture state is the one state of each exhibit that is already named, checked
+and reproducible; and the governor is left on because that is what a visitor gets, with its result recorded beside the
+times it bought. (5) The roadmap's S1 was "open three's examples": the examples are not in the installed package and
+prove three's demos, not our use of its API. (6) A machine with no screen loses its WebGPU device at the first presented
+frame (D13), and the probes are the part it can still answer; on a phone the order costs nothing.
+
+**What was run headless.** `npm run pass-check` drives the page in Chromium twice. On the WebGPU backend
+(`/?pass=probes`, nothing ever drawn to the canvas) both probes pass on the software adapter: 682 of 1,024 objects
+counted, and an indirect draw of 10 instances whose columns are the ten that should be lit. That is more than D13 found:
+not only a buffer round trip but a render into an off-screen target and its read-back work there. On WebGL 2 the whole
+pass runs with its seconds cut to fractions: twenty exhibits mount in their shot's state, report frames and counters and
+unmount; the soak runs; the summary and the Markdown are produced.
+
+**What only a phone can prove.** Every number. Whether the probes pass on iOS and Android (the question S1 and S4 exist
+to answer). Whether the screen stays on for nine minutes (it is asked to, with a wake lock, after the tap). Whether the
+tab survives the soak. Whether ten seconds is long enough for a phone to show its heat: the pass as a whole is about
+nine minutes of continuous load, and the exhibits measured last are measured hot.
+
+**Cost.** A shot's state is a still for some exhibits: a capture wants no surprises, so an autopilot that would be
+flying in normal use may be standing. The soak is the one part that plays as a visitor sees it. The first exhibit is
+measured cold and the last hot, so rows are not comparable across the list without that in mind; `&only=` measures one.
+
+**Alternatives.**
+
+- _The "send report" button on every exhibit,_ which exists. Twenty exhibits, twenty taps, twenty pastes, and no agreed
+  state.
+- _Raw WebGPU for the probes._ It would prove the device and say nothing about three's path to it, which is the path
+  every `full` exhibit will take.
+- _Mounting each exhibit as a visitor finds it._ The real experience, and a different state on every run.
+
+**Reopen when.** A phone's results show ten seconds is too short, or the probes pass where a real `full` exhibit fails.
+
+---
+
+## D42. E21 Flow is CPU-first: script steps the agents, and the compute pass follows
+
+**Decision.** Six choices in the `sim` package and E21 Flow.
+
+1. Agents are stepped in script, on the main thread, and E21 is a `basic` exhibit. The compute pass the catalogue
+   describes is built in Phase 4, after S4 has run on phones, and becomes this exhibit's GPU comparison: the same field,
+   the same crowd, the step moved to the GPU and the count raised.
+2. The default is 20,000 agents; the slider goes to the catalogue's 50,000.
+3. No worker pool.
+4. The distance field is a breadth-first flood over four neighbours, and a cell points at the nearest of its eight.
+5. A solve is sliced over ticks at a budget on a slider; agents read the last finished field meanwhile.
+6. Agents do not see each other. A count of agents per cell leans each one away from fuller cells.
+
+**Why.** (1) Phase 4 is blocked on phones and Phase 6 was not: the field solve, the agent step and their tests are the
+same whichever side of the bus the step runs on, and every GPU exhibit's break-it switch is meant to be the CPU exhibit
+before it (ROADMAP). (2) and (3) are one measurement. In Node on the agent's machine `stepAgents` takes 1.1 ms for
+20,000 agents and 2.3 ms for 50,000, and 1.2 to 1.7 ms a tick for 20,000 in headless Chromium with the density count.
+The script budget is 5 ms on a phone that is perhaps three times slower: 20,000 should fit and 50,000 should not. A pool
+could not share the arrays (no `SharedArrayBuffer`, D11), so every tick would post five arrays out and back and draw a
+frame late, to save time that is inside the budget at the default. (4) is the solve that can be read in a minute and
+watched as a ripple. (5) is what makes the ripple the real solve and not a drawing of one, and shows the technique's
+latency: agents walk into a new wall for a moment. (6) Without it a crowd of points following one field collapses into
+single file; with it, it pours.
+
+**Cost.**
+
+- Counting distance in straight steps makes agents walk diagonally until level with the gate, then straight: the crowd
+  arrives with a denser rail along each edge of the gate, and a block inside the band casts a long wake. A Euclidean
+  field (fast marching, or a few sweeps) would fan in smoothly and would not be a flood a learner can follow.
+- The density lean is not avoidance. Agents overlap. Finding real neighbours is E23.
+- 20,000 is a guess about phones until the device pass says otherwise.
+
+**Alternatives.**
+
+- _Wait for Phase 4 and build it on compute, as the catalogue says._ No exhibit until two phones have run a spike.
+- _Step in the worker pool._ Above.
+- _Dijkstra with diagonal costs._ Truer distances, a priority queue in the page a learner reads, and the same rails,
+  since the nearest of eight neighbours is still one of eight directions.
+
+**Reopen when.** S4 passes on both phones (build the compute step), or a phone cannot hold 20,000 (lower the default, or
+move the step to a worker and accept the late frame).
+
+---
+
+## D43. The animated character is KayKit's Skeleton Minion
+
+**Decision.** The Scale wing's character is `Skeleton_Minion.glb` from KayKit Character Pack: Skeletons 1.0 by Kay
+Lousberg, committed unmodified under `assets/kaykit-skeletons/` with the pack's licence file.
+
+**Licence, checked 2026-12-01.** The pack's `LICENSE.txt`, fetched from its public repository
+(`KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0`), reads "License: (Creative Commons Zero, CC0)" and "free to
+use in personal, educational and commercial projects"; crediting the author is asked for and not required. D8 holds.
+
+**Why this one.** D15 noted the city kit has no characters. This is the same author's work, so it sits beside the kit:
+flat colours from one small palette texture, the same proportions. One file holds a rigged mesh of 5,288 triangles, 41
+joints and 95 clips, including a walk, a run, a hit, a death and a spawn, which is what E41 needs. Every part of it is
+skinned, which the same author's Adventurers pack is not: a knight's helmet, cape and sword there are rigid meshes
+parented to bones, and a bake would have to treat them as a second case. And a skeleton is what a siege wants.
+
+**Cost.** 4.8 MB in the repository, most of it clips that are not baked. It is one character: everyone in a crowd is the
+same skeleton. Its texture is inside the file; the bake copies the PNG's bytes out.
+
+**Alternatives.**
+
+- _KayKit Adventurers (CC0),_ five characters. Rigid attachments, above, and 3.6 MB each.
+- _Quaternius's packs (CC0)._ A different hand; they would not look like the kit.
+- _A stripped copy with only the baked clips._ A few hundred kilobytes, and a modified file whose provenance has to be
+  explained.
+
+**Reopen when.** An exhibit needs a second character, or the repository's size starts to matter.
+
+---
+
+## D44. The crowd: a half-float table of bone matrices, two bones a vertex, and `basic`
+
+**Decision.** Seven choices in the crowd's bake (`tools/bake/src/crowd.ts`), its format (`core/crowd.ts`), its draw
+(`gfx/crowd.ts`) and E22 Crowd.
+
+1. What is baked is bone matrices, not vertices: a table with a row per frame of animation and, per bone, the top three
+   rows of the matrix that carries a vertex from the bind pose to the posed one.
+2. The table is half floats, and goes to the GPU as an RGBA16F texture exactly as it is on the wire.
+3. A vertex keeps its two strongest bones, with weights that sum to one.
+4. The mesh is simplified from 5,288 triangles to 416 with the meshopt simplifier (D35), after welding by position; each
+   triangle takes one colour.
+5. Twelve clips are baked, at the 30 keys a second they were authored with, and a character is on exactly one frame of
+   one clip: no blending in time or between clips.
+6. E22 is `basic`, and so is the crowd draw. 3,000 characters by default, 10,000 on the slider.
+7. The break-it switch draws three's `SkinnedMesh`, with bone matrices copied from the same bake.
+
+**Why.** (1) is the catalogue's "bake the skeleton's poses into a texture": 20 bones are 60 texels a frame whatever the
+mesh, where vertex positions would be 834 texels a frame and tied to one mesh. (2) A pose is rotations and a few metres
+of offset, which half floats hold to a millimetre (tested); the table is 186 kB, half what floats would be, on the wire
+and on the GPU. (3) halves the texel reads of four bones, and the file has at most three. (6) Nothing in the technique
+needs compute. The vertex stage reads three textures with `textureLoad`, which WebGL 2 has and which every exhibit since
+D12 already depends on; the captures run it on WebGL 2, at 3,000 and at 10,000. So the catalogue's `full` was changed to
+`basic`, as the brief for this work asked if it held up. (7) is rule 4 turned round: the exhibit does not use three's
+skinning, and its switch shows what three's skinning costs.
+
+**Cost.**
+
+- A pose must be one that was baked. No blend from walk to run, no head that looks at you, no ragdoll.
+- Motion steps a frame at a time; visible at quarter speed.
+- Seven texel reads per vertex (one for the instance, six for two bones), for 2.5 million vertex runs at the default.
+  Not measured on a phone, which is why the default is 3,000.
+- One mesh for near and far. Most of 10,000 characters are a few pixels tall and still 416 triangles.
+- The break-it comparison flatters the ordinary way: no animation mixer runs and no bone hierarchy is walked.
+
+**Alternatives.**
+
+- _A vertex animation texture: a position per vertex per frame._ No skinning in the shader at all, one texel read. About
+  fourteen times the texels, and a new texture for every mesh or level of detail.
+- _Float32, or four bones._ More bytes or more reads for nothing visible at this size.
+- _Interpolate between two frames._ Twice the reads, to hide stepping that cannot be seen at speed.
+
+**Reopen when.** A phone cannot hold 3,000 (give the crowd E06's levels of detail first), or an exhibit needs a
+character to change clip smoothly.
+
+---
+
+## D45. E41 Siege: the path is the weapon, the rules are in `sim`, and the board is two chunks
+
+**Decision.** Six choices in `sim/siege.ts` and E41 Siege.
+
+1. Siege was built with Phase 6, ahead of the capstone phase it is listed under, and on the `basic` tier.
+2. Its lesson is that a tower is a wall: building re-solves the flow field, and a longer path past the same towers is
+   more time under fire. The number that moves is the steps from entrance to gate; the break-it switch stops towers
+   being walls.
+3. The rules are in `sim`, with no picture: waves, a purse, lives, one kind of tower, a refusal of any tower that would
+   seal the gate, and one fixed step. A whole game is a function of its seed and the cells tapped.
+4. A tower aims by cell. Agents are listed per cell each tick by a counting sort; a tower picks the fullest cell in
+   range and hits it and the eight round it.
+5. The board is 24 by 12 cells of 2 m: two chunks of E12's world by one, standing where those chunks would be, with the
+   city streamed all round by E12's own streamer.
+6. A hands-free player ships with the rules. It plays the front page, the captures and the device pass, and is the
+   tests' "sensible strategy".
+
+**Why.** (1) It needed E21 and E22 and nothing from Phase 4, and the brief for this work asked for it. (2) The brief
+left the lesson open. The candidates were this, "aim by cell, not by crowd" and "a game is a headless simulation".
+Aiming by cell changes a counter and not the frame time at this size; the headless simulation cannot be seen. A path
+that doubles under your finger can, and its absence loses the game. D17 allows a design technique as a lesson. (3) is
+the catalogue's one sentence about it. (5) Cells a finger can hit: 32 CSS pixels on a portrait phone, where the first
+board of 1 m cells gave 16. And a board that is exactly two chunks replaces them cleanly. (6) An exhibit must play
+itself in a hook, and the balance needed a player that could be run a thousand times.
+
+**The balance,** found by playing whole games headless and kept as tests: the hands-free player wins all five waves
+(10,000 agents) with 52 of 100 lives in 138 seconds of play; with twelve towers it loses in wave 3; with towers that are
+not walls it loses in wave 4.
+
+**Moved on the way.** `FlowGround`, the field drawn as the ground, went from E21's folder to `gfx` when Siege became its
+second user. `gfx` now depends on `sim`, which the layer rule allows (headless packages below, browser above).
+
+**Cost.** One tower and no upgrades: it is a slice. The streamed city is scenery, with its network made instant, and the
+two chunks under the board are fetched and never drawn. At most about 1,400 are on the board at once, not thousands.
+Whether a thumb can place a tower where it means to on a real phone is untested.
+
+**Alternatives.**
+
+- _Play in the city's streets,_ with buildings as the maze. The most literal "Conveyor's world". Streets are two cells
+  wide, buildings hide the crowd from any camera a phone can use, and the board's walls would depend on the kit's
+  bounding boxes, which the headless rules cannot load.
+- _An open stage, as E21 has._ Simpler, and nothing of E12 in it.
+
+**Reopen when.** Phase 8 builds the one continuous world (the siege should then happen in it), or play on a phone shows
+the cells are still too small.

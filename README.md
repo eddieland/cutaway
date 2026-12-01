@@ -24,8 +24,10 @@ explains.
 
 ## Status
 
-Phases 0 to 3 are built as far as they can be without a phone, Phase 5 (detail) has two of its three exhibits, and the
-Worlds track has all but its stretch goals.
+Phases 0 to 3 are built as far as they can be without a phone, Phase 5 (detail) has two of its three exhibits, Phase 6
+(scale) is built CPU-first, and the Worlds track has all but its stretch goals. Phase 4 (onto the GPU) waits for two
+spikes to be run on phones, which is now one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see
+"The device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
@@ -35,6 +37,9 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 - Detail is live: **E06 Far Enough** picks a level for each of 50,000 objects by its error in pixels, **E14 Horizon**
   draws the streamed world to three kilometres as a tree of tiles, and **E32 Fewer Pixels** puts the resolution governor
   on a plot.
+- Scale is live, on the CPU: **E21 Flow** routes 20,000 agents with one flow field and shows it re-solve as a ripple
+  when you drop a wall, and **E22 Crowd** animates 3,000 skeletons in one draw from poses baked into a texture. **E41
+  Siege** is a small tower defence made from the two, in the streamed city: playable in a couple of minutes.
 - The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
   a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
   portal culling through it.
@@ -74,4 +79,5 @@ because WebGPU only exists on secure origins. See "The phone loop" in the toolin
 ## Licence
 
 Code: [MIT](./LICENSE). Assets keep their own licences; only CC0 assets are committed (see decision D8). The art kit is
-a subset of KayKit City Builder Bits by Kay Lousberg (CC0), in `assets/kaykit-city-builder-bits/`.
+a subset of KayKit City Builder Bits by Kay Lousberg (CC0), in `assets/kaykit-city-builder-bits/`; the animated
+character is one skeleton from his KayKit Character Pack: Skeletons (CC0), in `assets/kaykit-skeletons/`.

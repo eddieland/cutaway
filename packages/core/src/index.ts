@@ -201,3 +201,30 @@ export {
     mergeMask,
     writeQuadCorners,
 } from './greedy.ts'
+export {
+    FrameSeries,
+    passMarkdown,
+    type FrameSummary,
+    type PassExhibit,
+    type PassFacts,
+    type PassReport,
+    type PassSoak,
+    type ProbeResult,
+    type ProbeStatus,
+} from './device-pass.ts'
+export {
+    CROWD_POSE_STRIDE,
+    CROWD_TEXELS_PER_BONE,
+    CROWD_VERTEX_FLOATS,
+    crowdFrame,
+    crowdLayout,
+    fromHalf,
+    isCrowdManifest,
+    parseCrowd,
+    poseVertex,
+    toHalf,
+    writeCrowd,
+    type CrowdAsset,
+    type CrowdClip,
+    type CrowdManifest,
+} from './crowd.ts'

@@ -1,6 +1,6 @@
 import '@cutaway/shell/style.css'
-import type { CapabilityTier } from '@cutaway/core'
-import { createGfx, loadArtKit, warmArtKit } from '@cutaway/gfx'
+import type { CapabilityTier, ProbeResult } from '@cutaway/core'
+import { createGfx, loadArtKit, runGpuProbes, warmArtKit } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
 import { CATALOGUE, WINGS, mountExhibit } from '@cutaway/kit'
 import type { MountedExhibit } from '@cutaway/kit'
@@ -15,6 +15,7 @@ import {
 } from '@cutaway/shell'
 import type { GalleryCard } from '@cutaway/shell'
 
+import type { PassEnv } from './pass.ts'
 import { HERO_EXHIBIT, REGISTRY } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
@@ -66,6 +67,7 @@ let tier: CapabilityTier = 'none'
 let mounted: MountedExhibit | null = null
 let removeCard: (() => void) | null = null
 let routeToken = 0
+let passProbes: ProbeResult[] = []
 const lifetime = new AbortController()
 
 function navigate(id: string | null): void {
@@ -186,6 +188,18 @@ async function route(): Promise<void> {
     }
 }
 
+function passEnv(device: Gfx): Omit<PassEnv, 'artKit'> {
+    return {
+        gfx: device,
+        host: exhibitCanvasSlot,
+        root: app,
+        assetsUrl: `${import.meta.env.BASE_URL}baked/`,
+        query: new URLSearchParams(location.search),
+        probes: passProbes,
+        bridge: import.meta.env.DEV,
+    }
+}
+
 async function boot(): Promise<void> {
     const query = new URLSearchParams(location.search)
     // ?tier=none and ?tier=basic let a capable device preview what a lesser one sees.
@@ -201,6 +215,18 @@ async function boot(): Promise<void> {
             // A lost WebGPU device leaves a blank canvas and no error. Start again on WebGL 2,
             // once: with ?gl=1 already set there is no device to lose.
             void reloadOnDeviceLoss(gfx.lost)
+            if (query.has('pass')) {
+                // Before anything is drawn: a machine with no screen to present to loses its WebGPU device at
+                // the first frame (D13), and the probes are the part of the pass it can still answer.
+                passProbes = await runGpuProbes(gfx.renderer, gfx.tier === 'full')
+            }
+            if (query.get('pass') === 'probes') {
+                // Facts and probes only: nothing more is loaded, and nothing is ever drawn to the canvas.
+                gallery.setVisible(false)
+                const { runDevicePass } = await import('./pass.ts')
+                await runDevicePass({ ...passEnv(gfx), artKit: null })
+                return
+            }
             artKit = await loadArtKit(`${import.meta.env.BASE_URL}baked/`, lifetime.signal)
             warmArtKit(gfx.renderer, artKit)
         } catch (error) {
@@ -212,6 +238,17 @@ async function boot(): Promise<void> {
     gallery.setTier(tier)
     if (tier === 'none') {
         canvas.remove()
+    }
+    if (query.has('pass') && gfx !== null && artKit !== null) {
+        // The device pass takes the page over: no gallery, no routing (docs/TOOLING.md, "The device pass").
+        gallery.setVisible(false)
+        document.body.classList.add('is-exhibit')
+        exhibitFrame.hidden = false
+        exhibitCanvasSlot.append(canvas)
+        // Loaded only when asked for: the gallery's first frame does not pay for the pass.
+        const { runDevicePass } = await import('./pass.ts')
+        await runDevicePass({ ...passEnv(gfx), artKit })
+        return
     }
     addEventListener('popstate', () => void route())
     await route()

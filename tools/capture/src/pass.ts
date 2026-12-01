@@ -1,0 +1,114 @@
+/**
+ * The device pass, checked headless. A phone is the only thing that can give its numbers meaning; this proves
+ * the page runs from the tap to the summary, and runs the GPU probes on whatever adapter the machine has.
+ *
+ *   npm run pass-check               both runs below
+ *   npm run pass-check -- --only 02  the second run on fewer exhibits
+ *
+ * 1. `?pass=probes` on the WebGPU backend. Headless Chromium has a software WebGPU adapter that works until
+ *    a canvas presents (D13), and the probes never present, so both spikes' logic runs here.
+ * 2. `?pass` on the WebGL 2 backend with seconds cut to fractions: every exhibit must mount in its shot's
+ *    state, report frames and counters, and unmount; then a short soak; then the summary and its Markdown.
+ */
+import { mkdir, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+import type { PassReport } from '@cutaway/core'
+
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+const outDir = `${root}.lab/captures/`
+const onlyAt = process.argv.indexOf('--only')
+const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
+
+const server = await createServer({
+    root: `${root}apps/lab`,
+    configFile: `${root}apps/lab/vite.config.ts`,
+    server: { port: 5198, strictPort: true, host: '127.0.0.1' },
+    logLevel: 'warn',
+})
+await server.listen()
+const origin = 'http://127.0.0.1:5198/'
+const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu'] })
+await mkdir(outDir, { recursive: true })
+const failures: string[] = []
+
+async function run(name: string, query: string, phone: boolean): Promise<PassReport | null> {
+    const warnings: string[] = []
+    const page = await browser.newPage(
+        phone
+            ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+            : { viewport: { width: 960, height: 540 } },
+    )
+    page.on('console', (message) => {
+        if (message.type() === 'warning' || message.type() === 'error') {
+            warnings.push(message.text())
+        }
+    })
+    page.on('pageerror', (error) => warnings.push(String(error)))
+    try {
+        await page.goto(`${origin}?${query}`)
+        const handle = await page.waitForFunction(
+            () => (globalThis.cutawayPass?.done === true ? globalThis.cutawayPass : null),
+            null,
+            { timeout: 900_000 },
+        )
+        const result = await handle.jsonValue()
+        if (result === null) {
+            throw new Error('no result')
+        }
+        await page.screenshot({ path: `${outDir}pass-${name}.png`, fullPage: true })
+        await writeFile(`${outDir}pass-${name}.md`, result.markdown)
+        for (const text of warnings.filter((line) => !line.includes('GL Driver Message'))) {
+            failures.push(`${name}: console: ${text.slice(0, 200)}`)
+        }
+        return result.report
+    } catch (error) {
+        failures.push(`${name}: ${String(error).slice(0, 300)}`)
+        return null
+    } finally {
+        await page.close()
+    }
+}
+
+const probes = await run('probes', 'pass=probes&auto=1&device=headless', false)
+for (const probe of probes?.probes ?? []) {
+    console.log(
+        `${probe.status === 'pass' ? 'ok  ' : 'FAIL'} probe ${probe.id} (${probes?.facts.backend}): ${probe.detail}`,
+    )
+    if (probe.status !== 'pass') {
+        failures.push(`probe ${probe.id}: ${probe.status}: ${probe.detail}`)
+    }
+}
+
+const full = await run('full', `pass&auto=1&gl=1&warm=0.3&measure=1&soak=4&only=${only}&device=headless`, true)
+for (const exhibit of full?.exhibits ?? []) {
+    const ok = exhibit.status === 'ok' && exhibit.frame.frames > 0 && exhibit.detail === ''
+    console.log(
+        `${ok ? 'ok  ' : 'FAIL'} ${exhibit.id} shot "${exhibit.shot}": ${exhibit.frame.frames} frames, ` +
+            `${Object.keys(exhibit.counters).length} counters ${exhibit.detail}`,
+    )
+    if (!ok) {
+        failures.push(`${exhibit.id}: ${exhibit.status} ${exhibit.detail}, ${exhibit.frame.frames} frames`)
+    }
+}
+if (full !== null) {
+    const soakOk = full.soak?.status === 'ok' && full.soak.end.frames > 0
+    console.log(`${soakOk ? 'ok  ' : 'FAIL'} soak of ${full.soak?.id ?? 'nothing'}: ${full.soak?.detail ?? ''}`)
+    if (!soakOk) {
+        failures.push(`soak: ${full.soak?.detail ?? 'did not run'}`)
+    }
+    if (full.exhibits.length === 0) {
+        failures.push('no exhibit was measured')
+    }
+}
+
+await browser.close()
+await server.close()
+if (failures.length > 0) {
+    console.error(`\n${failures.length} problem(s):\n${failures.join('\n')}`)
+    process.exit(1)
+}
+console.log('\nThe device pass runs end to end. Summary and Markdown are in .lab/captures/pass-*')

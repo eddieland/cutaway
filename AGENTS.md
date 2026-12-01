@@ -15,7 +15,7 @@ to understand what you wrote.
 ```text
 apps/lab/      Vite app: boot, the exhibit registry, static files
 exhibits/*/    one technique each: index, technique, scene, xray, lesson, NOTES.md
-packages/      core, stream (headless) · gfx (three) · shell (DOM) · kit (the API exhibits use)
+packages/      core, sim, stream (headless) · gfx (three) · shell (DOM) · kit (the API exhibits use)
 tools/         bake (asset pipeline) · capture (Playwright screenshots and counter checks)
 docs/          the plan: roadmap, exhibits, architecture, tooling, decisions
 .claude/       skills and the command allowlist for Claude Code
@@ -45,6 +45,7 @@ npm run fmt        # remove unused imports, then format in place
 npm run lint:fix   # apply safe lint fixes
 npm run dev        # bake the art kit, then the dev server
 npm run capture    # headless screenshots (desktop and phone), blank-canvas and counter checks
+npm run pass-check # the device pass (/?pass) driven headless; run it after touching kit's mount or the pass
 npx oxlint --type-aware --type-check -f agent   # terse diagnostics
 ```
 
@@ -133,8 +134,8 @@ one exhibit. It runs on the WebGL 2 backend with a software renderer, so it prov
 - Tests assert on counts (instances drawn, requests issued, chunks live). Never on milliseconds.
 - Phones are a primary target and desktop is fully supported. The budgets are in `docs/ARCHITECTURE.md`: 16.7 ms a
   frame, 150 draw calls, pixel ratio capped at 2.
-- You cannot measure a phone. Phone numbers come from the human, or from `.lab/device.ndjson`, where the dev server
-  appends reports sent from devices.
+- You cannot measure a phone. Phone numbers come from the human running the device pass (`/?pass`, in
+  `docs/TOOLING.md`), or from `.lab/device.ndjson`, where the dev server appends reports sent from devices.
 
 ## Order of work for an exhibit
 

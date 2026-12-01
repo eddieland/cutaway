@@ -1,9 +1,10 @@
 /**
- * Asset bake. Two products, both under apps/lab/public/baked/ (a build product, not
+ * Asset bake. Its products, both under apps/lab/public/baked/ (a build product, not
  * committed):
  *
  *   kit.bin, kit.json, kit.png   the CC0 kit's models as one mesh table, and its palette
  *   kit-lods.bin                 a LOD chain per kit model: a second mesh table, listed in kit.json
+ *   crowd.bin, crowd.json, .png  one character, simplified, with its animation clips as a table of poses
  *   world.json, world-<hash>/    the streamed world: a manifest and one recipe per chunk
  *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
  *
@@ -31,6 +32,7 @@ import {
 import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest } from '@cutaway/core'
 
 import { Palette } from './colour.ts'
+import { CROWD_CLIPS, CROWD_TRIANGLES, bakeCrowd } from './crowd.ts'
 import { loadFlatMesh } from './gltf.ts'
 import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColours } from './hlod.ts'
 import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
@@ -103,6 +105,24 @@ for (const [m, chain] of chains.entries()) {
     )
     console.log(`       ${(names[m] ?? '').replace('_withoutBase', '').padEnd(12)} ${cells.join(' | ')}`)
 }
+
+// ----- The crowd: one rigged character, simplified, and its clips as a table of poses (D43) -----
+const crowd = await bakeCrowd(
+    `${root}assets/kaykit-skeletons/Skeleton_Minion.glb`,
+    'KayKit Character Pack: Skeletons 1.0 (CC0), Skeleton_Minion',
+    CROWD_CLIPS,
+    CROWD_TRIANGLES,
+)
+await writeFile(`${outDir}crowd.bin`, crowd.bin)
+await writeFile(`${outDir}crowd.png`, crowd.texture)
+await writeFile(`${outDir}crowd.json`, JSON.stringify(crowd.manifest))
+const made = crowd.manifest
+console.log(
+    `crowd: ${made.triangles} triangles (from ${made.sourceTriangles}), ${made.vertexCount} vertices, ` +
+        `${made.bones} bones, ${made.clips.length} clips, ${made.frames} frames, ` +
+        `${(crowd.bin.byteLength / 1024).toFixed(0)} kB`,
+)
+console.log(`       ${made.clips.map((clip) => `${clip.name} ${clip.frames}`).join(' | ')}`)
 
 // ----- The world -----
 const modelOfKind = WORLD_KINDS.map((kind) => {

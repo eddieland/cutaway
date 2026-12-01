@@ -298,7 +298,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   collapses.
 - **Build.** `instancedArray` buffers, a `Fn(...).compute()` pass, touch position as a uniform.
 
-#### E21 Flow · `full`
+#### E21 Flow · `basic`
 
 - **Teaches.** Flow-field pathfinding: solve the path problem once for the map, not once per agent.
 - **Hook.** 50,000 agents pour toward a goal. Tap to drop a wall and the crowd parts around it.
@@ -306,16 +306,19 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   ripple.
 - **Break it.** A path search per agent, for only a few hundred agents. The frame dies.
 - **Build.** Grid, field solve and agent step in `sim`, tested headless over thousands of ticks; agents advance in a
-  compute pass.
+  compute pass. _Built CPU-first, on the `basic` tier: agents step in script, 20,000 by default and 50,000 on the
+  slider. The compute pass follows with Phase 4 and becomes this exhibit's GPU comparison (D42)._
 
-#### E22 Crowd · `full`
+#### E22 Crowd · `basic`
 
 - **Teaches.** Animating thousands of characters: bake the skeleton's poses into a texture and let each instance read
   its own frame.
 - **Hook.** 10,000 characters, each on its own animation and timing.
 - **Reveal.** A panel shows the animation texture. Tap a character to highlight its row and current column.
 - **Break it.** Ordinary skinned meshes. A few hundred use up the budget.
-- **Build.** Bake the pack's clips to a texture; the vertex stage samples it; clip and time per instance.
+- **Build.** Bake the pack's clips to a texture; the vertex stage samples it; clip and time per instance. _Built on the
+  `basic` tier: the vertex stage reads the table with `textureLoad`, which WebGL 2 has. 3,000 characters by default
+  (D44). The panel that shows the texture is a wall in the world (D34)._
 
 #### E23 Neighbours · `full` · stretch
 
@@ -455,9 +458,20 @@ headless, and is tested on counts.
 One continuous world with streaming, GPU culling, LOD and crowds all running, and a guided flight through it with
 commentary. Pause anywhere and pull out the Lens.
 
-#### E41 Siege · `full` · optional
+#### E41 Siege · `basic` · optional
 
 A small playable tower-defence slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` and run headless.
+
+- **Teaches.** The path is the weapon: a tower is a wall, a wall re-solves the flow field, and a longer walk past the
+  same towers is more time under fire.
+- **Hook.** Ten thousand skeletons come through a square of the Conveyor's city in five waves, weaving between the
+  towers you tap into place.
+- **Reveal.** The Lens shows E21's map under the battle, the path from entrance to gate as one line, and each tower's
+  reach.
+- **Break it.** Towers stop being walls. The crowd walks straight through, the path snaps back to 23 steps, and the game
+  that was being won is lost.
+- **Build.** Rules in `sim`, tested by playing whole games headless; ground from E21, crowd from E22, city from E12.
+  _Built on the `basic` tier (D45)._
 
 ---
 

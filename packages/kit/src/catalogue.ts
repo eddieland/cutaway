@@ -196,7 +196,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'flow',
         'Flow',
         'scale',
-        'full',
+        'basic',
         'Flow-field pathfinding: solve the path problem once for the map, not once per agent.',
     ),
     entry(
@@ -204,7 +204,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'crowd',
         'Crowd',
         'scale',
-        'full',
+        'basic',
         "Animating thousands of characters: bake the skeleton's poses into a texture and let each instance read " +
             'its own frame.',
     ),
@@ -340,7 +340,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'siege',
         'Siege',
         'capstone',
-        'full',
+        'basic',
         'A small playable tower-defence slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` ' +
             'and run headless.',
         'optional',

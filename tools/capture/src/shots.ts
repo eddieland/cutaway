@@ -527,4 +527,57 @@ export const SHOTS: readonly ShotCheck[] = [
         // Break it: the governor off. Native resolution under the thickest fog.
         expect: { headline: [518_400, 518_400], ratio: [1, 1], layers: [96, 96], changes: [0, 0] },
     },
+    {
+        exhibit: '21-flow',
+        shot: 'hook',
+        thumb: true,
+        expect: { headline: [20_000, 20_000], pathCells: [0, 0], walls: [80, 300], drawCalls: [3, 6] },
+        phone: { headline: [20_000, 20_000], pathCells: [0, 0] },
+    },
+    { exhibit: '21-flow', shot: 'lens', expect: { headline: [20_000, 20_000], pathCells: [0, 0] } },
+    {
+        exhibit: '21-flow',
+        shot: 'ripple',
+        // Caught mid-solve: sixty cells of the flood a tick, and not yet the whole map.
+        expect: { pathCells: [60, 60], headline: [20_000, 20_000] },
+    },
+    {
+        exhibit: '21-flow',
+        shot: 'broken',
+        // Two hundred agents searching visit tens of thousands of cells between them, every tick.
+        expect: { headline: [200, 200], headlineOf: [20_000, 20_000], pathCells: [20_000, 2_000_000] },
+    },
+    {
+        exhibit: '22-crowd',
+        shot: 'hook',
+        thumb: true,
+        // The crowd is one draw; the wall, the ground and the debug lines are the rest.
+        expect: { headline: [3000, 3000], uploads: [0, 0], drawCalls: [4, 6], triangles: [1_200_000, 1_300_000] },
+        phone: { headline: [3000, 3000], uploads: [0, 0], drawCalls: [4, 6] },
+    },
+    { exhibit: '22-crowd', shot: 'lens', expect: { headline: [3000, 3000], drawCalls: [4, 7] } },
+    { exhibit: '22-crowd', shot: 'many', expect: { headline: [10_000, 10_000], drawCalls: [4, 6] } },
+    {
+        exhibit: '22-crowd',
+        shot: 'broken',
+        // A skeleton, an upload and a draw call each: twenty bones for each of three hundred.
+        expect: { headline: [300, 300], headlineOf: [3000, 3000], uploads: [6000, 6000], drawCalls: [303, 306] },
+    },
+    {
+        exhibit: '41-siege',
+        shot: 'hook',
+        thumb: true,
+        // Two minutes into a game the hands-free player is winning: thirty towers, and the path nearly doubled.
+        expect: { headline: [43, 43], towers: [30, 30], alive: [1200, 1450], lives: [52, 52], drawCalls: [30, 150] },
+        phone: { headline: [43, 43], towers: [30, 30], alive: [1200, 1450] },
+    },
+    // A new game: nothing built, and the path is the straight one.
+    { exhibit: '41-siege', shot: 'start', expect: { headline: [23, 23], towers: [0, 0], underFire: [0, 0] } },
+    { exhibit: '41-siege', shot: 'lens', expect: { headline: [43, 43], underFire: [20, 30] } },
+    {
+        exhibit: '41-siege',
+        shot: 'broken',
+        // The same thirty towers, no longer walls: the path is the straight one again.
+        expect: { headline: [23, 23], towers: [30, 30] },
+    },
 ]
