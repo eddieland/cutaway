@@ -425,9 +425,9 @@ export function installDeviceBridge(): void {
 
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
 
-Two tools are run directly, after a bake: `node tools/journeys/src/report.ts` prints the simulated-journey tables kept
-in E12's notes, and `node tools/spike-s3/src/node.ts` (or `browser.ts`, for a Chromium worker) reruns the payload-format
-benchmark of D20.
+Three tools are run directly, after a bake: `node tools/journeys/src/report.ts` prints the simulated-journey tables kept
+in E12's notes, `node tools/journeys/src/infinite.ts` prints the one in E15's, and `node tools/spike-s3/src/node.ts` (or
+`browser.ts`, for a Chromium worker) reruns the payload-format benchmark of D20.
 
 To pass a flag to Vite, run it in the app's folder (`cd apps/lab && npx vite --port 5173`). `npm run dev -- --port 5173`
 goes through two layers of `npm run`, and Vite receives `5173` as its root directory.
@@ -508,6 +508,10 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - The first shot of each exhibit runs a second time as a phone: 390×844 in portrait, pixel ratio 2, touch on. Its files
   end in `-phone`. Counters there are checked against the shot's `phone` ranges, since counts change with the screen's
   shape.
+- A check may say `samePixelsAs`: the shot's scene must match an earlier shot's, with at most so many pixels differing
+  by more than a tolerance. The log line gives both the count of pixels that are not exactly equal and the count over
+  the tolerance, and a picture of where they are is written beside the screenshots (D30). E53 and E01 use it to show
+  that a technique changed the counters and not the picture.
 - Every shot also fails on a blank canvas. The harness screenshots the canvas without the interface, shrinks it to 32×32
   in the page, and requires the brightest and darkest pixels to differ by at least 16 of 255. A lost device or a scene
   that drew nothing is one flat colour.
