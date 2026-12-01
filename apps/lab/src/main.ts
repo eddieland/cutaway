@@ -15,7 +15,6 @@ import {
 } from '@cutaway/shell'
 import type { GalleryCard } from '@cutaway/shell'
 
-import { runDevicePass } from './pass.ts'
 import type { PassEnv } from './pass.ts'
 import { HERO_EXHIBIT, REGISTRY } from './registry.ts'
 
@@ -224,6 +223,7 @@ async function boot(): Promise<void> {
             if (query.get('pass') === 'probes') {
                 // Facts and probes only: nothing more is loaded, and nothing is ever drawn to the canvas.
                 gallery.setVisible(false)
+                const { runDevicePass } = await import('./pass.ts')
                 await runDevicePass({ ...passEnv(gfx), artKit: null })
                 return
             }
@@ -245,6 +245,8 @@ async function boot(): Promise<void> {
         document.body.classList.add('is-exhibit')
         exhibitFrame.hidden = false
         exhibitCanvasSlot.append(canvas)
+        // Loaded only when asked for: the gallery's first frame does not pay for the pass.
+        const { runDevicePass } = await import('./pass.ts')
         await runDevicePass({ ...passEnv(gfx), artKit })
         return
     }
