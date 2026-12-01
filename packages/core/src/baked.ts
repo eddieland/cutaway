@@ -20,6 +20,17 @@
  *
  * A recipe is not geometry. The decoder expands it against the mesh table into vertices in
  * exactly the mesh table's vertex layout, so one format describes both ends.
+ *
+ * A third layout arrived with the tile tree (E14): a tile mesh, for a stand-in that is geometry of its own and
+ * not a list of kit models. It is a recipe too, of a simpler kind: a list of rectangles on a grid.
+ *
+ *     u32 magic "CWT1"   u16 span (cells along a side)   u16 colourCount   f32 cellM   f32 stepM
+ *     u32 quadCount   u32 reserved
+ *     per colour, 8 bytes: f32 u, f32 v (a point in the palette texture)
+ *     per quad, 8 bytes: u8 kind, u8 colour, u8 i, u8 j, u8 a, u8 b, u8 high, u8 low
+ *
+ * Kind 0 is a top: cells i to i + a by j to j + b, at height `high` steps. Kinds 1 to 4 are walls facing +x,
+ * -x, +z and -z: along the edge of line i, from cell j to j + a, from `low` steps up to `high`.
  */
 
 export const FLOATS_PER_VERTEX = 8
@@ -27,6 +38,8 @@ export const FLOATS_PER_VERTEX = 8
 const MESH_MAGIC = 0x314b5743
 /** "CWC1" */
 const CHUNK_MAGIC = 0x31435743
+/** "CWT1" */
+const TILE_MAGIC = 0x31545743
 const MESH_HEADER_BYTES = 16
 const MODEL_ENTRY_BYTES = 40
 const CHUNK_HEADER_BYTES = 12
@@ -186,6 +199,193 @@ export function parseMeshTable(buffer: ArrayBuffer): MeshTable {
     table.vertices = new Float32Array(buffer, verticesAt, vertexTotal * FLOATS_PER_VERTEX)
     table.indices = new Uint16Array(buffer, indicesAt, indexTotal)
     return table
+}
+
+function joinFloats(first: Float32Array, second: Float32Array): Float32Array {
+    const out = new Float32Array(first.length + second.length)
+    out.set(first)
+    out.set(second, first.length)
+    return out
+}
+
+/**
+ * Two mesh tables as one: the models of `a`, then the models of `b`. A recipe can then name a model of either
+ * with one number. Indices are relative to each model's own first vertex, so nothing needs rewriting.
+ */
+export function concatMeshTables(a: MeshTable, b: MeshTable): MeshTable {
+    const modelCount = a.modelCount + b.modelCount
+    const join = (first: Uint32Array, second: Uint32Array, shift: number): Uint32Array => {
+        const out = new Uint32Array(modelCount)
+        out.set(first)
+        second.forEach((value, m) => {
+            out[a.modelCount + m] = value + shift
+        })
+        return out
+    }
+    const indices = new Uint16Array(a.indices.length + b.indices.length)
+    indices.set(a.indices)
+    indices.set(b.indices, a.indices.length)
+    return {
+        modelCount,
+        vertexStart: join(a.vertexStart, b.vertexStart, a.vertices.length / FLOATS_PER_VERTEX),
+        vertexCount: join(a.vertexCount, b.vertexCount, 0),
+        indexStart: join(a.indexStart, b.indexStart, a.indices.length),
+        indexCount: join(a.indexCount, b.indexCount, 0),
+        min: joinFloats(a.min, b.min),
+        max: joinFloats(a.max, b.max),
+        vertices: joinFloats(a.vertices, b.vertices),
+        indices,
+    }
+}
+
+/** A decoded tile mesh: upload-ready parts, in the shape the streamer's sink takes. */
+export interface TileMesh {
+    readonly parts: { vertices: Float32Array<ArrayBuffer>; indices: Uint16Array<ArrayBuffer> }[]
+    readonly vertexCount: number
+    readonly triangleCount: number
+    /** Bytes of vertex and index data: what the GPU will hold. */
+    readonly bytes: number
+    readonly heightM: number
+}
+
+/** The rectangles of a tile mesh, before they are written or after they are read. */
+export interface TileQuads {
+    /** Cells along each side of the tile. At most 255. */
+    readonly span: number
+    readonly cellM: number
+    /** Heights are whole numbers of this. */
+    readonly stepM: number
+    /** Palette UVs, two floats each. A quad names one by its number. */
+    readonly colours: readonly number[]
+    /** Eight numbers a quad: kind, colour, i, j, a, b, high, low. Each fits a byte. */
+    readonly quads: readonly number[]
+}
+
+export const TILE_QUAD_TOP = 0
+/** Wall kinds, by the way they face: +x, -x, +z, -z. */
+export const TILE_QUAD_WALLS = [1, 2, 3, 4] as const
+const TILE_HEADER_BYTES = 24
+const TILE_QUAD_BYTES = 8
+/** Vertices per upload slice of a decoded tile mesh. Four a quad, so slices end on a whole quad. */
+const TILE_PART_VERTICES = 16_384
+/**
+ * Stand-ins carry no baked occlusion. Their normals are this long, as if every vertex were this open, so a
+ * stand-in is about as bright as the chunks it replaces (the decode worker's bake averages near this).
+ */
+const TILE_OPENNESS = 0.86
+
+export function writeTileMesh(tile: TileQuads): Uint8Array<ArrayBuffer> {
+    const quadCount = tile.quads.length / TILE_QUAD_BYTES
+    const colourCount = tile.colours.length / 2
+    if (tile.span > 255 || colourCount > 255 || tile.quads.some((value) => value < 0 || value > 255)) {
+        throw new Error('a tile mesh holds bytes: its grid, colours and heights must each fit in one')
+    }
+    const buffer = new ArrayBuffer(TILE_HEADER_BYTES + colourCount * 8 + quadCount * TILE_QUAD_BYTES)
+    const view = new DataView(buffer)
+    view.setUint32(0, TILE_MAGIC, true)
+    view.setUint16(4, tile.span, true)
+    view.setUint16(6, colourCount, true)
+    view.setFloat32(8, tile.cellM, true)
+    view.setFloat32(12, tile.stepM, true)
+    view.setUint32(16, quadCount, true)
+    tile.colours.forEach((value, i) => view.setFloat32(TILE_HEADER_BYTES + i * 4, value, true))
+    new Uint8Array(buffer, TILE_HEADER_BYTES + colourCount * 8).set(tile.quads)
+    return new Uint8Array(buffer)
+}
+
+/** What a tile mesh of `quadCount` rectangles weighs once expanded: four vertices and two triangles each. */
+export function tileMeshLiveBytes(quadCount: number): number {
+    return quadCount * (4 * FLOATS_PER_VERTEX * 4 + 6 * 2)
+}
+
+/**
+ * Read a tile mesh and expand its rectangles into vertices, local to the tile's corner. Each part gets buffers
+ * of its own, so they can be handed to another thread.
+ */
+export function parseTileMesh(buffer: ArrayBuffer): TileMesh {
+    const view = new DataView(buffer)
+    if (buffer.byteLength < TILE_HEADER_BYTES || view.getUint32(0, true) !== TILE_MAGIC) {
+        throw new Error('Not a tile mesh.')
+    }
+    const colourCount = view.getUint16(6, true)
+    const cellM = view.getFloat32(8, true)
+    const stepM = view.getFloat32(12, true)
+    const quadCount = view.getUint32(16, true)
+    const coloursAt = TILE_HEADER_BYTES
+    const quads = new Uint8Array(buffer, coloursAt + colourCount * 8, quadCount * TILE_QUAD_BYTES)
+    const quadsPerPart = TILE_PART_VERTICES / 4
+    const parts: TileMesh['parts'] = []
+    let heightM = 0
+    for (let first = 0; first < quadCount; first += quadsPerPart) {
+        const count = Math.min(quadsPerPart, quadCount - first)
+        const vertices = new Float32Array(count * 4 * FLOATS_PER_VERTEX)
+        const indices = new Uint16Array(count * 6)
+        for (let q = 0; q < count; q++) {
+            const at = (first + q) * TILE_QUAD_BYTES
+            const kind = quads[at] ?? 0
+            const colourAt = coloursAt + (quads[at + 1] ?? 0) * 8
+            const u = view.getFloat32(colourAt, true)
+            const v = view.getFloat32(colourAt + 4, true)
+            const i = quads[at + 2] ?? 0
+            const j = quads[at + 3] ?? 0
+            const a = quads[at + 4] ?? 0
+            const b = quads[at + 5] ?? 0
+            const high = (quads[at + 6] ?? 0) * stepM
+            const low = (quads[at + 7] ?? 0) * stepM
+            heightM = Math.max(heightM, high)
+            // Four corners, counter-clockwise seen from the side the quad faces.
+            let nx = 0
+            let ny = 0
+            let nz = 0
+            let corners: readonly number[]
+            if (kind === TILE_QUAD_TOP) {
+                const x0 = i * cellM
+                const x1 = (i + a) * cellM
+                const z0 = j * cellM
+                const z1 = (j + b) * cellM
+                ny = 1
+                corners = [x0, high, z0, x0, high, z1, x1, high, z1, x1, high, z0]
+            } else {
+                const from = j * cellM
+                const to = (j + a) * cellM
+                // Walls facing + stand on the far edge of their line of cells; walls facing - on the near edge.
+                const edge = (i + (kind === 1 || kind === 3 ? 1 : 0)) * cellM
+                if (kind === 1) {
+                    nx = 1
+                    corners = [edge, low, from, edge, high, from, edge, high, to, edge, low, to]
+                } else if (kind === 2) {
+                    nx = -1
+                    corners = [edge, low, to, edge, high, to, edge, high, from, edge, low, from]
+                } else if (kind === 3) {
+                    nz = 1
+                    corners = [to, low, edge, to, high, edge, from, high, edge, from, low, edge]
+                } else {
+                    nz = -1
+                    corners = [from, low, edge, from, high, edge, to, high, edge, to, low, edge]
+                }
+            }
+            for (let c = 0; c < 4; c++) {
+                const out = (q * 4 + c) * FLOATS_PER_VERTEX
+                vertices[out] = corners[c * 3] ?? 0
+                vertices[out + 1] = corners[c * 3 + 1] ?? 0
+                vertices[out + 2] = corners[c * 3 + 2] ?? 0
+                vertices[out + 3] = nx * TILE_OPENNESS
+                vertices[out + 4] = ny * TILE_OPENNESS
+                vertices[out + 5] = nz * TILE_OPENNESS
+                vertices[out + 6] = u
+                vertices[out + 7] = v
+            }
+            indices.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6)
+        }
+        parts.push({ vertices, indices })
+    }
+    return {
+        parts,
+        vertexCount: quadCount * 4,
+        triangleCount: quadCount * 2,
+        bytes: tileMeshLiveBytes(quadCount),
+        heightM,
+    }
 }
 
 export interface ChunkRecipe {

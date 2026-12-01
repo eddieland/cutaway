@@ -5,6 +5,7 @@
  *   kit.bin, kit.json, kit.png   the CC0 kit's models as one mesh table, and its palette
  *   kit-lods.bin                 a LOD chain per kit model: a second mesh table, listed in kit.json
  *   world.json, world-<hash>/    the streamed world: a manifest and one recipe per chunk
+ *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
  *
  *   node tools/bake/src/bake.ts
  *
@@ -17,17 +18,21 @@ import { fileURLToPath } from 'node:url'
 
 import {
     DISTRICTS,
+    HLOD_LEVELS,
     WORLD,
     WORLD_KINDS,
+    concatMeshTables,
     expandedSize,
     generateChunk,
     parseMeshTable,
     writeChunkRecipe,
     writeMeshTable,
 } from '@cutaway/core'
-import type { KitLodManifest } from '@cutaway/core'
+import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest } from '@cutaway/core'
 
 import { loadFlatMesh } from './gltf.ts'
+import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColours } from './hlod.ts'
+import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
 import { bakeLodChain } from './lod.ts'
 import { simplifierReady } from './simplify.ts'
 
@@ -106,6 +111,7 @@ const modelOfKind = WORLD_KINDS.map((kind) => {
 })
 const n = WORLD.sizeChunks
 const files: Uint8Array[] = []
+const contents: (ChunkContent & { model: number[] })[] = []
 const wireBytes: number[] = []
 const liveBytes: number[] = []
 const triangles: number[] = []
@@ -116,6 +122,7 @@ for (let cz = 0; cz < n; cz++) {
         const content = generateChunk(WORLD, cx, cz)
         const model = content.kind.map((kind) => modelOfKind[kind] ?? 0)
         const bytes = writeChunkRecipe({ ...content, cx, cz, model }, WORLD.chunkSizeM)
+        contents.push({ ...content, model })
         const size = expandedSize({ count: content.count, model }, kit)
         files.push(bytes)
         hash.update(bytes)
@@ -127,7 +134,7 @@ for (let cz = 0; cz < n; cz++) {
 }
 // One directory name for the whole world's content: its files can be cached forever.
 const dir = `world-${hash.digest('hex').slice(0, 8)}/`
-const stale = (await readdir(outDir)).filter((entry) => entry.startsWith('world-'))
+const stale = (await readdir(outDir)).filter((entry) => entry.startsWith('world-') || entry.startsWith('hlod-'))
 await Promise.all(stale.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
 await mkdir(`${outDir}${dir}`)
 await Promise.all(files.map((bytes, i) => writeFile(`${outDir}${dir}${i % n}_${Math.floor(i / n)}.bin`, bytes)))
@@ -163,4 +170,93 @@ console.log(
 for (const [d, name] of DISTRICTS.entries()) {
     const mine = triangles.filter((_, i) => district[i] === d)
     console.log(`       ${name}: ${mine.length} chunks, ${Math.round(sum(mine) / mine.length)} triangles each`)
+}
+
+// ----- The tile tree: a stand-in for every tile of every level above the chunks -----
+const source: HlodSource = {
+    world: WORLD,
+    chunk(cx, cz) {
+        const content = contents[(((cz % n) + n) % n) * n + (((cx % n) + n) % n)]
+        if (content === undefined) {
+            throw new Error(`no chunk ${cx}, ${cz}`)
+        }
+        return content
+    },
+    chains,
+    lods,
+    table: concatMeshTables(kit, parseMeshTable(lodBytes.buffer)),
+}
+const colours = standInColours(chains)
+// One height grid for the finest mesh level, and each coarser one made from the one before.
+let grid: HeightGrid | null = null
+const treeHash = createHash('sha256')
+const levelFiles: Uint8Array[][] = []
+const levels: HlodLevelManifest[] = []
+for (const [l, spec] of HLOD_LEVELS.entries()) {
+    const tilesPerSide = n / spec.spanChunks
+    if (spec.kind === 'chunk') {
+        // Level 0 is the world's own chunks, where they already are.
+        levelFiles.push([])
+        levels.push({ ...spec, tilesPerSide, dir, wireBytes, liveBytes, triangles, errorM: wireBytes.map(() => 0) })
+        continue
+    }
+    if (spec.kind === 'mesh') {
+        grid = grid === null ? rasterizeWorld(source, spec.targetErrorM) : coarsen(grid)
+    }
+    const tiles: BakedTile[] = []
+    for (let t = 0; t < tilesPerSide ** 2; t++) {
+        const tx = t % tilesPerSide
+        const tz = Math.floor(t / tilesPerSide)
+        const tile =
+            spec.kind === 'mesh' && grid !== null
+                ? meshTile(grid, grid.size / tilesPerSide, tx, tz, colours)
+                : bakeRecipeTile(source, spec, tx, tz)
+        tiles.push(tile)
+        treeHash.update(tile.bytes)
+    }
+    levelFiles.push(tiles.map((tile) => tile.bytes))
+    levels.push({
+        ...spec,
+        tilesPerSide,
+        dir: `level-${l}/`,
+        wireBytes: tiles.map((tile) => tile.bytes.byteLength),
+        liveBytes: tiles.map((tile) => tile.liveBytes),
+        triangles: tiles.map((tile) => tile.triangles),
+        errorM: tiles.map((tile) => Math.round(tile.errorM * 1e4) / 1e4),
+    })
+}
+const treeDir = `hlod-${treeHash.digest('hex').slice(0, 8)}/`
+for (const [l, level] of levels.entries()) {
+    if (level.kind === 'chunk') {
+        continue
+    }
+    const levelDir = `${treeDir}level-${l}/`
+    // oxlint-disable-next-line no-await-in-loop -- five directories, one after another
+    await mkdir(`${outDir}${levelDir}`, { recursive: true })
+    const side = level.tilesPerSide
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    await Promise.all(
+        (levelFiles[l] ?? []).map((bytes, i) =>
+            writeFile(`${outDir}${levelDir}${i % side}_${Math.floor(i / side)}.bin`, bytes),
+        ),
+    )
+    levels[l] = { ...level, dir: levelDir }
+}
+const hlod: HlodManifest = { version: 1, chunkSizeM: WORLD.chunkSizeM, sizeChunks: n, levels }
+const hlodText = JSON.stringify(hlod)
+await writeFile(`${outDir}hlod.json`, hlodText)
+
+console.log(
+    `tree: ${levels.length} levels over the world, manifest ${kB(hlodText.length)}. ` +
+        `Per level: tile size, tiles, kind, error (worst), triangles a tile (most), bytes on the wire, decoded`,
+)
+for (const [l, level] of levels.entries()) {
+    const count = level.triangles.length
+    console.log(
+        `       level ${l}: ${level.spanChunks * WORLD.chunkSizeM} m, ${count} ${level.kind} tiles, ` +
+            `${Math.max(...level.errorM).toFixed(2)} m, ` +
+            `${Math.round(sum(level.triangles) / count)} (${Math.max(...level.triangles)}) triangles, ` +
+            `${kB(sum(level.wireBytes))} (${kB(sum(level.wireBytes) / count)} each), ` +
+            `${(sum(level.liveBytes) / 2 ** 20).toFixed(1)} MB (${kB(sum(level.liveBytes) / count)} each)`,
+    )
 }

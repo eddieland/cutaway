@@ -48,7 +48,7 @@ const BOX_FACES: readonly (readonly [number, number, number, number, number, num
  * The UV that covers the most surface among the triangles facing along `(nx, ny, nz)`: the colour the box's
  * face on that side should be. Falls back to the most common UV overall.
  */
-function dominantUv(mesh: MeshSource, nx: number, ny: number, nz: number): [number, number] {
+export function dominantUv(mesh: MeshSource, nx: number, ny: number, nz: number): [number, number] {
     const area = new Map<string, { area: number; u: number; v: number }>()
     const at = (index: number, offset: number): number => mesh.vertices[index * FLOATS_PER_VERTEX + offset] ?? 0
     for (const facing of [true, false]) {
