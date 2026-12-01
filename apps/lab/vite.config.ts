@@ -28,9 +28,28 @@ function deviceBridge(): Plugin {
     }
 }
 
+/**
+ * Vercel builds only (Vercel sets VERCEL=1). Web Analytics is a script Vercel serves from the deployment
+ * itself, so a build made anywhere else would ask for a file that is not there and log a 404 (decision D33).
+ */
+function vercelAnalytics(): Plugin {
+    return {
+        name: 'cutaway-vercel-analytics',
+        apply: () => process.env['VERCEL'] === '1',
+        transformIndexHtml: {
+            // After Vite's own pass, which would warn that a classic script cannot be bundled.
+            order: 'post',
+            handler: (_html, ctx) =>
+                ctx.path.endsWith('/index.html')
+                    ? [{ tag: 'script', attrs: { defer: true, src: '/_vercel/insights/script.js' }, injectTo: 'head' }]
+                    : [],
+        },
+    }
+}
+
 export default defineConfig({
     base: './',
-    plugins: [deviceBridge()],
+    plugins: [deviceBridge(), vercelAnalytics()],
     build: {
         target: 'es2023',
         sourcemap: true,

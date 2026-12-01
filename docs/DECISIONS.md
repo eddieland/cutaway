@@ -829,7 +829,34 @@ phone, and the 16 MB float texture has only been made on WebGL 2 on a software r
 
 ---
 
-## D33. E01 draws the same instances in pieces, and plots the tax in the world
+## D33. Vercel Web Analytics, from a script tag and no package
+
+**Decision.** The lab's page loads Vercel Web Analytics with one `<script defer src="/_vercel/insights/script.js">`. A
+small plugin in `apps/lab/vite.config.ts` adds the tag, and only when the build runs on Vercel (`VERCEL=1`). The spike
+page is not counted.
+
+**Why.** The site is public and nothing said whether anyone opens it, on what kind of device, or which exhibit they land
+on. Vercel already hosts the site and serves the script from the deployment's own origin, so there is no third party, no
+cookie and no consent banner. The script reads `location`, so the `?x=…` of an exhibit is part of the page it reports.
+
+**Alternatives.**
+
+- _The `@vercel/analytics` package._ Vercel's documented route for a bundled app. It is a dependency whose main job is
+  to insert this same tag, and the dependency policy says no to that.
+- _The tag written into `index.html`._ Simpler, but every build asks for the script: the dev server, `npm run capture`
+  and a local preview would each log a 404, and the capture fails on a console error.
+
+**Cost.** About 2 KB more on the first load, deferred, from the same origin. Custom events (`window.va`) are not set up;
+add the queue stub when something is worth counting.
+
+**Not verified.** That page views arrive. Web Analytics has to be turned on for the project in the Vercel dashboard
+first; until then the script is a 404 on the deployed site.
+
+**Reopen when.** A custom event is wanted, or the host changes (D11), which takes the script with it.
+
+---
+
+## D34. E01 draws the same instances in pieces, and plots the tax in the world
 
 **Decision.** Two choices in E01 The Draw Call Tax.
 
