@@ -168,6 +168,18 @@ export class LodSelector {
     }
 
     /**
+     * End every fade where it stands and forget the switches counted so far. For the first frame, when
+     * objects go from "nothing chosen yet" to their levels and there is no old picture to fade from.
+     */
+    settle(): void {
+        this.from.set(this.level)
+        this.fade.fill(1)
+        this.lastSwitches = 0
+        this.totalSwitches = 0
+        this.fading = 0
+    }
+
+    /**
      * One frame. The camera is at `(camX, camY, camZ)`. Returns true when anything changed, so the caller
      * knows whether the list of what to draw has to be written again.
      */

@@ -180,6 +180,19 @@ test('a fade draws both levels on complementary shares of the pattern, then only
     assert.deepEqual([...runCount], [0, 0, 1, 0, 0])
 })
 
+test('settling ends every fade at once', () => {
+    const selector = new LodSelector(50)
+    const objects = row(50)
+    selector.update(objects, CHAINS, -300, 0, 0, PX_PER_RADIAN, { ...SETTINGS, fadeS: 1 }, 1 / 60)
+    assert.ok(selector.fading > 0 && selector.totalSwitches > 0)
+    const levels = [...selector.level]
+    selector.settle()
+    assert.deepEqual([...selector.level], levels, 'the levels chosen stay')
+    assert.deepEqual([...selector.from], levels)
+    assert.equal(selector.fading + selector.totalSwitches + selector.lastSwitches, 0)
+    assert.equal(selector.update(objects, CHAINS, -300, 0, 0, PX_PER_RADIAN, SETTINGS, 1 / 60), false)
+})
+
 test('the list holds every object once per level it is drawn at, grouped by run', () => {
     const count = 300
     const objects = row(count)

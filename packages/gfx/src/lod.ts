@@ -169,10 +169,13 @@ export class LodInstances {
         const { selector, chains } = this
         const objects = this.#objects
         const changed = selector.update(objects, chains, camX, camY, camZ, pxPerRadian, settings, dtS)
-        if (!changed && this.#primed) {
+        if (!this.#primed) {
+            // The first frame has nothing to fade from: every object simply starts at its level.
+            selector.settle()
+            this.#primed = true
+        } else if (!changed) {
             return
         }
-        this.#primed = true
         packLodSlots(selector, objects, chains, this.#set.slots, this.#runFirst, this.#runCount)
         let triangles = 0
         for (let run = 0; run < this.#setRun.length; run++) {
@@ -197,6 +200,14 @@ export class LodInstances {
             }
         }
         this.dropped = dropped
+    }
+
+    /**
+     * Treat the next `update` as the first: whatever fades are running end, and the switch counts start
+     * again. For when the view has jumped and there is no old picture to fade from.
+     */
+    restart(): void {
+        this.#primed = false
     }
 
     dispose(): void {
