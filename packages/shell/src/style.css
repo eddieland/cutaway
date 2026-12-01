@@ -1298,6 +1298,71 @@ button {
     margin: 0;
 }
 
+.cw-footer-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 26px 32px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hair);
+}
+
+.cw-footer-column h2 {
+    margin: 0 0 4px;
+    font: 600 11px var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c4cee0;
+}
+
+.cw-footer-column ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each row is a tap target: the link's own box is 44px tall, and its description sits under it. */
+.cw-footer-column li {
+    padding-bottom: 8px;
+}
+
+.cw-footer-column a {
+    display: inline-flex;
+    align-items: flex-end;
+    min-height: var(--tap);
+    padding-bottom: 2px;
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+    text-underline-offset: 3px;
+}
+
+.cw-footer-column a:hover {
+    color: #fff;
+    text-decoration-color: currentColor;
+}
+
+.cw-footer-column a::after {
+    content: '↗';
+    margin-left: 6px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.cw-footer-column li span {
+    display: block;
+}
+
+.cw-footer p.cw-footer-meta {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+    max-width: none;
+    font: 500 11px/1.7 var(--mono);
+    letter-spacing: 0.04em;
+}
+
 /* On a phone, cards that cannot be opened yet shrink to a row: 24 full cards is a long scroll. */
 @media (max-width: 600px) {
     .cw-card.is-soon {
