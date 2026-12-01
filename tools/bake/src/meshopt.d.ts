@@ -1,0 +1,44 @@
+/**
+ * Types for the meshoptimizer simplifier that ships in three's addons. three's own type package has none for it.
+ * Only what the bake calls is declared; the signatures were read from the installed file
+ * (`node_modules/three/examples/jsm/libs/meshopt_simplifier.module.js`, meshoptimizer 1.1 in three r187).
+ */
+declare module 'three/examples/jsm/libs/meshopt_simplifier.module.js' {
+    export type SimplifyFlag =
+        | 'LockBorder'
+        | 'Sparse'
+        | 'ErrorAbsolute'
+        | 'Prune'
+        | 'Regularize'
+        | 'Permissive'
+        | 'RegularizeLight'
+
+    export const MeshoptSimplifier: {
+        readonly supported: boolean
+        /** Resolves when the WebAssembly module has been compiled. */
+        readonly ready: Promise<void>
+        /**
+         * Edge-collapse simplification. Returns the new index list (into the same vertices) and the error it
+         * introduced: a distance in the mesh's own units when `ErrorAbsolute` is given, else a fraction of its extent.
+         */
+        simplify: (
+            indices: Uint32Array,
+            vertexPositions: Float32Array,
+            vertexPositionsStride: number,
+            targetIndexCount: number,
+            targetError: number,
+            flags?: SimplifyFlag[],
+        ) => [Uint32Array, number]
+        /** Vertex clustering on a grid: ignores topology, so it can merge separate objects. Same result shape. */
+        simplifySloppy: (
+            indices: Uint32Array,
+            vertexPositions: Float32Array,
+            vertexPositionsStride: number,
+            vertexLock: Uint8Array | null,
+            targetIndexCount: number,
+            targetError: number,
+        ) => [Uint32Array, number]
+        /** The factor between a relative error and a distance, for these positions. */
+        getScale: (vertexPositions: Float32Array, vertexPositionsStride: number) => number
+    }
+}

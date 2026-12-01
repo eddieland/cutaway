@@ -45,8 +45,10 @@ export {
 export { Lesson, lessonProblems, MAX_CAPTIONS, MAX_CAPTION_WORDS, type LessonStep } from './lesson.ts'
 export {
     KIT_SWATCH,
+    LOD_RAMP,
     PALETTE,
     cssHex,
+    lodRampHex,
     writeKitSwatchUv,
     type KitSwatch,
     type PaletteKey,
@@ -121,14 +123,32 @@ export {
     type WorldSpec,
 } from './world.ts'
 export {
+    LOD_COVER_ALL,
+    LOD_FADING_OUT,
+    LodSelector,
+    createLodChains,
+    packLodSlots,
+    pickLevel,
+    pixelsPerRadian,
+    projectedPx,
+    switchDistanceM,
+    type LodChains,
+    type LodObjects,
+    type LodSettings,
+} from './lod.ts'
+export {
     FLOATS_PER_VERTEX,
     expandedSize,
+    isKitLodManifest,
     parseChunkRecipe,
     parseMeshTable,
     writeChunkRecipe,
     writeMeshTable,
     type ChunkRecipe,
     type ChunkRecipeSource,
+    type KitLodLevel,
+    type KitLodManifest,
+    type KitLodModel,
     type MeshSource,
     type MeshTable,
 } from './baked.ts'

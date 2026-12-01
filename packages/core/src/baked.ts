@@ -48,6 +48,60 @@ export interface MeshTable {
     readonly indices: Uint16Array
 }
 
+/**
+ * The kit's LOD chains, as `kit.json` lists them under `lods`. The geometry of every level below the original is
+ * in a second mesh table (`file`), model after model and level after level; this says which entries are whose,
+ * and what each level costs and how wrong it is. Level 0 of a model is the model itself, in `kit.bin`.
+ */
+export interface KitLodManifest {
+    /** The mesh table with the levels, beside the manifest. */
+    readonly file: string
+    readonly bytes: number
+    /** Per model, in the kit's own order. */
+    readonly models: readonly KitLodModel[]
+}
+
+export interface KitLodModel {
+    /** Entry of this model's level 1 in the LOD mesh table. Level k is entry `first + k - 1`. */
+    readonly first: number
+    /** Levels from 1 up: each simpler than the one before, and further from the original. */
+    readonly levels: readonly KitLodLevel[]
+}
+
+export interface KitLodLevel {
+    readonly triangles: number
+    /** The furthest this level's surface is from the original's, in the model's own units. */
+    readonly errorM: number
+    readonly bytes: number
+}
+
+export function isKitLodManifest(value: unknown): value is KitLodManifest {
+    if (typeof value !== 'object' || value === null) {
+        return false
+    }
+    if (!('file' in value) || typeof value.file !== 'string' || !('models' in value) || !Array.isArray(value.models)) {
+        return false
+    }
+    return value.models.every(
+        (model: unknown) =>
+            typeof model === 'object' &&
+            model !== null &&
+            'first' in model &&
+            typeof model.first === 'number' &&
+            'levels' in model &&
+            Array.isArray(model.levels) &&
+            model.levels.every(
+                (level: unknown) =>
+                    typeof level === 'object' &&
+                    level !== null &&
+                    'errorM' in level &&
+                    typeof level.errorM === 'number' &&
+                    'triangles' in level &&
+                    typeof level.triangles === 'number',
+            ),
+    )
+}
+
 export interface MeshSource {
     readonly vertices: Float32Array
     readonly indices: Uint16Array | Uint32Array

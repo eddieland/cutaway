@@ -3,6 +3,7 @@
  * committed):
  *
  *   kit.bin, kit.json, kit.png   the CC0 kit's models as one mesh table, and its palette
+ *   kit-lods.bin                 a LOD chain per kit model: a second mesh table, listed in kit.json
  *   world.json, world-<hash>/    the streamed world: a manifest and one recipe per chunk
  *
  *   node tools/bake/src/bake.ts
@@ -24,8 +25,11 @@ import {
     writeChunkRecipe,
     writeMeshTable,
 } from '@cutaway/core'
+import type { KitLodManifest } from '@cutaway/core'
 
 import { loadFlatMesh } from './gltf.ts'
+import { bakeLodChain } from './lod.ts'
+import { simplifierReady } from './simplify.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const sourceDir = `${root}assets/kaykit-city-builder-bits/`
@@ -41,12 +45,37 @@ const meshes = await Promise.all(names.map((name) => loadFlatMesh(`${sourceDir}$
 const kitBytes = writeMeshTable(meshes)
 const kit = parseMeshTable(kitBytes.buffer)
 await writeFile(`${outDir}kit.bin`, kitBytes)
+
+// ----- LOD chains: every level below the original, in a mesh table of their own -----
+await simplifierReady()
+const chains = meshes.map((mesh) => bakeLodChain(mesh))
+const lodMeshes = chains.flatMap((chain) => chain.slice(1).map((level) => level.mesh))
+const lodBytes = writeMeshTable(lodMeshes)
+await writeFile(`${outDir}kit-lods.bin`, lodBytes)
+let lodEntry = 0
+const lods: KitLodManifest = {
+    file: 'kit-lods.bin',
+    bytes: lodBytes.byteLength,
+    models: chains.map((chain) => {
+        const first = lodEntry
+        lodEntry += chain.length - 1
+        return {
+            first,
+            levels: chain.slice(1).map(({ triangles, errorM, bytes }) => ({
+                triangles,
+                errorM: Math.round(errorM * 1e4) / 1e4,
+                bytes,
+            })),
+        }
+    }),
+}
 await writeFile(
     `${outDir}kit.json`,
     JSON.stringify({
         source: 'KayKit City Builder Bits 1.0 (CC0)',
         texture: 'kit.png',
         models: names,
+        lods,
         // Sizes of the two files beside this one, so a loader can plan before either has arrived (E10).
         bytes: { bin: kitBytes.byteLength, texture: (await stat(`${sourceDir}citybits_texture.png`)).size },
     }),
@@ -55,6 +84,17 @@ await copyFile(`${sourceDir}citybits_texture.png`, `${outDir}kit.png`)
 console.log(
     `kit: ${names.length} models, ${kit.indices.length / 3} triangles, ${(kitBytes.byteLength / 1024).toFixed(0)} kB`,
 )
+console.log(
+    `lods: ${lodMeshes.length} levels below the originals, ` +
+        `${lodMeshes.reduce((sum, mesh) => sum + mesh.indices.length / 3, 0)} triangles, ` +
+        `${(lodBytes.byteLength / 1024).toFixed(0)} kB. Per level: triangles, error in model units, bytes`,
+)
+for (const [m, chain] of chains.entries()) {
+    const cells = chain.map(
+        (level) => `${level.triangles} ${level.errorM.toFixed(3)} ${(level.bytes / 1024).toFixed(1)}k`,
+    )
+    console.log(`       ${(names[m] ?? '').replace('_withoutBase', '').padEnd(12)} ${cells.join(' | ')}`)
+}
 
 // ----- The world -----
 const modelOfKind = WORLD_KINDS.map((kind) => {
