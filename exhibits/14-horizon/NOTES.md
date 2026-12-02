@@ -52,11 +52,11 @@ _For the human._
 
 ## Measurements
 
-| Device                                          | Headline number                                 | CPU ms | GPU ms | Notes                                                           |
-| ----------------------------------------------- | ----------------------------------------------- | ------ | ------ | --------------------------------------------------------------- |
-| Headless Chromium, SwiftShader, WebGL 2 (agent) | triangles to the horizon 860,978 of 444,860,477 | n/a    | n/a    | Software rendering on a cloud VM. Frame time here means nothing |
-| Reference phone 1                               |                                                 |        |        |                                                                 |
-| Reference phone 2                               |                                                 |        |        |                                                                 |
+| Device                                          | Headline number                                 | CPU ms | GPU ms | Notes                                                                                                                                                                                                               |
+| ----------------------------------------------- | ----------------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, SwiftShader, WebGL 2 (agent) | triangles to the horizon 860,978 of 444,860,477 | n/a    | n/a    | Software rendering on a cloud VM. Frame time here means nothing                                                                                                                                                     |
+| iPhone 18 Pro Max                               | 984,456 of 444,860,477 triangles to the horizon | 2.0    | 2.6    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 602. Pixel ratio 2.00. tiles 123, worstPx 3.79, waiting 0, missing 0, memoryMb 74.70, drawCalls 74, triangles 427,496 |
+| Reference phone 2                               |                                                 |        |        |                                                                                                                                                                                                                     |
 
 Counts from the capture shots (960 x 540 unless it says otherwise, seed 1, four pixels allowed, a 64 MB budget, view
 distance 3 km, on an instant network so the world is settled). "Triangles to the horizon" is every tile the walk chose,
@@ -96,7 +96,8 @@ whatever its size, which is the point of the tree: four times the ground for the
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone, on a real GPU, or on the WebGPU backend.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.
 
 ## For the device pass
 

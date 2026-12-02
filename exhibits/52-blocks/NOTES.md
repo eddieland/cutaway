@@ -81,10 +81,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number                                     | CPU ms                                                | GPU ms | Notes                                                                          |
-| ------------------------------------ | --------------------------------------------------- | ----------------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
-| Agent's cloud machine, Node 26       | 93,391 of 12,487,824 faces                          | 0.47 to fill a chunk, 2.8 to mesh it; worst chunk 6.2 | n/a    | Main-thread numbers from Node, for scale: in the exhibit this runs in a worker |
-| Headless Chromium, WebGL 2, software | 93,391 of 12,487,824; 954,047 with Hidden faces off | 1.8 to 5.3 per chunk, in a worker                     | n/a    | 114 draw calls, 187 k triangles; 1.9 M with Hidden faces off                   |
+| Device                               | Headline number                                     | CPU ms                                                | GPU ms | Notes                                                                                                                                                                                                                 |
+| ------------------------------------ | --------------------------------------------------- | ----------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent's cloud machine, Node 26       | 93,391 of 12,487,824 faces                          | 0.47 to fill a chunk, 2.8 to mesh it; worst chunk 6.2 | n/a    | Main-thread numbers from Node, for scale: in the exhibit this runs in a worker                                                                                                                                        |
+| Headless Chromium, WebGL 2, software | 93,391 of 12,487,824; 954,047 with Hidden faces off | 1.8 to 5.3 per chunk, in a worker                     | n/a    | 114 draw calls, 187 k triangles; 1.9 M with Hidden faces off                                                                                                                                                          |
+| iPhone 18 Pro Max                    | 93,391 of 12,487,824 faces drawn                    | 3.0                                                   | 2.9    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 602. Pixel ratio 2.00. blocks 2,081,304, chunks 128, meshMs 2, editedFaces 0, edits 0, drawCalls 114, triangles 186,783 |
 
 ## What surprised me
 
@@ -92,4 +93,5 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone. The numbers to bring back are in the roadmap under SW1.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open. The numbers to bring back are in the roadmap under SW1.

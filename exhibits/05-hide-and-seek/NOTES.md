@@ -48,7 +48,8 @@ and no prop stands inside a building.
 
 ## Spikes
 
-S5, depth pyramid: answered yes on the software adapter (D54); the phones run its probe in the device pass.
+S5, depth pyramid: answered yes on the software adapter (D54), and on the iPhone 18 Pro Max on 2026-12-02 (6 levels, 683
+texels, 0 wrong). The second reference phone is still to run its probe.
 
 ## Build notes
 
@@ -78,11 +79,12 @@ S5, depth pyramid: answered yes on the software adapter (D54); the phones run it
 
 ## Measurements
 
-| Device                       | Headline number               | CPU ms | GPU ms | Notes                                                                                                                                                         |
-| ---------------------------- | ----------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 2,282 drawn of 73,840 in view | 37     | 1,614  | `hook`, WebGPU off screen on SwiftShader, 960 x 540. 71,558 hidden; 115,064 triangles. GPU ms is the software adapter's timestamp: nothing to do with a phone |
-| Headless Chromium (software) | 73,840 of 73,840              |        |        | `broken`: occlusion off, 3,814,020 triangles                                                                                                                  |
-| Headless Chromium (software) | 115 drawn a frame late        |        |        | `popin`: one phase, mid head-turn. `fixed`, the same moment with two phases: 0 late, 132 drawn by the second phase                                            |
+| Device                       | Headline number                      | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------ | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium (software) | 2,282 drawn of 73,840 in view        | 37     | 1,614  | `hook`, WebGPU off screen on SwiftShader, 960 x 540. 71,558 hidden; 115,064 triangles. GPU ms is the software adapter's timestamp: nothing to do with a phone                                                                               |
+| Headless Chromium (software) | 73,840 of 73,840                     |        |        | `broken`: occlusion off, 3,814,020 triangles                                                                                                                                                                                                |
+| Headless Chromium (software) | 115 drawn a frame late               |        |        | `popin`: one phase, mid head-turn. `fixed`, the same moment with two phases: 0 late, 132 drawn by the second phase                                                                                                                          |
+| iPhone 18 Pro Max            | 54 of 25,269 drawn, of those in view | 2.0    | 2.5    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. inView 25,269, occluded 25,224, late 0, secondPhase 6, drawnTriangles 2,488, objects 193,600, drawCalls 3, triangles 5 |
 
 ## What surprised me
 

@@ -41,11 +41,11 @@ _For the human. Not written before this build; see "What surprised me" if that m
 
 ## Measurements
 
-| Device                                          | Headline number       | CPU ms               | GPU ms | Notes                                                                                           |
-| ----------------------------------------------- | --------------------- | -------------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| Headless Chromium, SwiftShader, WebGL 2 (agent) | drawn 4,812 of 50,000 | cull loop 0.9 to 1.6 | n/a    | Software rendering on a cloud VM. The cull time is real CPU work; frame time is not meaningful. |
-| Reference phone 1                               |                       |                      |        |                                                                                                 |
-| Reference phone 2                               |                       |                      |        |                                                                                                 |
+| Device                                          | Headline number       | CPU ms               | GPU ms | Notes                                                                                                                                                                                               |
+| ----------------------------------------------- | --------------------- | -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, SwiftShader, WebGL 2 (agent) | drawn 4,812 of 50,000 | cull loop 0.9 to 1.6 | n/a    | Software rendering on a cloud VM. The cull time is real CPU work; frame time is not meaningful.                                                                                                     |
+| iPhone 18 Pro Max                               | 1,668 of 50,000 drawn | 3.0                  | 1.4    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 25.0 ms; 0 long of 602. Pixel ratio 2.00. tested 50,000, falsePositives 22, cullMs 1.21, drawCalls 20, triangles 194,350 |
+| Reference phone 2                               |                       |                      |        |                                                                                                                                                                                                     |
 
 Counts from the capture shots (960 x 540, seed 1): hook draws 5,288; box mode draws fewer and flags 0; culling off draws
 50,000.
@@ -56,4 +56,5 @@ Counts from the capture shots (960 x 540, seed 1): hook draws 5,288; box mode dr
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.

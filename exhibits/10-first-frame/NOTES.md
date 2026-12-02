@@ -88,10 +88,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number                                     | CPU ms | GPU ms | Notes                                                    |
-| ------------------------------------ | --------------------------------------------------- | ------ | ------ | -------------------------------------------------------- |
-| Agent's cloud machine, Node 26       | 3G: 1,867 ms staged, 5,183 ms as one bundle         | n/a    | n/a    | Simulated network, seed 1                                |
-| Headless Chromium, WebGL 2, software | The same two numbers; 18 draw calls, 70 k triangles | n/a    | n/a    | 33 draw calls at the dock, where the town is drawn twice |
+| Device                               | Headline number                                     | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                                                      |
+| ------------------------------------ | --------------------------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent's cloud machine, Node 26       | 3G: 1,867 ms staged, 5,183 ms as one bundle         | n/a    | n/a    | Simulated network, seed 1                                                                                                                                                                                                                                                  |
+| Headless Chromium, WebGL 2, software | The same two numbers; 18 draw calls, 70 k triangles | n/a    | n/a    | 33 draw calls at the dock, where the town is drawn twice                                                                                                                                                                                                                   |
+| iPhone 18 Pro Max                    | 1,867 ms to first frame                             | 1.0    | 0.8    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 601. Pixel ratio 2.00. stagedFirstMs 1,867, bundleFirstMs 5,183, stagedDoneMs 7,333, bundleDoneMs 5,183, clockMs 3,000, stage 2, arrivedKb 267, drawCalls 9, triangles 1,743 |
 
 The real first frame on a real network is not measured here at all. That is a phone, a throttled connection and a
 stopwatch, or the browser's own navigation timing.
@@ -102,4 +103,5 @@ stopwatch, or the browser's own navigation timing.
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.

@@ -74,10 +74,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number                                  | CPU ms                                                 | GPU ms | Notes                                          |
-| ------------------------------------ | ------------------------------------------------ | ------------------------------------------------------ | ------ | ---------------------------------------------- |
-| Agent's cloud machine, Node 26       | 30,846 quads for 93,391 faces                    | 1.2 a chunk to fill, mask, merge and count T-junctions | n/a    | Main-thread numbers from Node, for scale       |
-| Headless Chromium, WebGL 2, software | 61,692 of 186,782 triangles; 186,782 with it off | 0.9 to 1.6 per chunk, in a worker                      | n/a    | 114 draw calls; 2,057 pixels differ from E52's |
+| Device                               | Headline number                                  | CPU ms                                                 | GPU ms | Notes                                                                                                                                                                                                                                                              |
+| ------------------------------------ | ------------------------------------------------ | ------------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Agent's cloud machine, Node 26       | 30,846 quads for 93,391 faces                    | 1.2 a chunk to fill, mask, merge and count T-junctions | n/a    | Main-thread numbers from Node, for scale                                                                                                                                                                                                                           |
+| Headless Chromium, WebGL 2, software | 61,692 of 186,782 triangles; 186,782 with it off | 0.9 to 1.6 per chunk, in a worker                      | n/a    | 114 draw calls; 2,057 pixels differ from E52's                                                                                                                                                                                                                     |
+| iPhone 18 Pro Max                    | 61,692 of 186,782 triangles                      | 2.0                                                    | 1.4    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 603. Pixel ratio 2.00. vertices 123,384, plainVertices 373,564, quads 30,846, faces 93,391, tJunctions 21,829, chunks 128, meshMs 1, drawCalls 114, triangles 61,693 |
 
 ## What surprised me
 
@@ -85,4 +86,5 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.

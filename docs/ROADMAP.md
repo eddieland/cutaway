@@ -68,17 +68,25 @@ in place.
       phone were not._
 - [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in
       the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps
-      mouse and keyboard honest.
+      mouse and keyboard honest. _One so far: an iPhone 18 Pro Max (iOS 27.2.1, Chrome 158), recorded in the README from
+      its device pass on 2026-12-02. The second phone and the desktop browser are open._
 - [x] Choose a licence for the code (MIT).
 - [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end,
-      and whether the tab survives. _Automated, not yet run on a phone: the device pass (`/?pass`, D41) ends with a
-      five-minute soak of E12 and writes this line. `&soak=600` makes it ten._
+      and whether the tab survives. _Automated: the device pass (`/?pass`, D41) ends with a five-minute soak of E12 and
+      writes this line. `&soak=600` makes it ten._ **iPhone 18 Pro Max, 2026-12-02:** 5.0 min of E12 The Conveyor,
+      playing itself; the tab survived. First 30 s: p50 17.0, p95 17.0, max 33.0 ms; 3 long of 1800. Last 30 s: p50
+      17.0, p95 18.0, max 34.0 ms; 5 long of 1801. Median by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00
+      to 2.00.
 - [ ] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
       each phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
-      iOS. _Automated, not yet run on a phone: the device pass runs two probes of our own through three's API (compute
-      with a buffer read back; a compute-written indirect draw, read back) and writes this line. Both pass on headless
-      Chromium's software adapter (D41)._
+      iOS. _Automated: the device pass runs two probes of our own through three's API (compute with a buffer read back;
+      a compute-written indirect draw, read back) and writes this line. Both pass on headless Chromium's software
+      adapter (D41)._ **iPhone 18 Pro Max, 2026-12-02:** compute with a buffer read back, **pass** (counted 682 of 1024,
+      expected 682; 0 wrong entries in the list); indirect drawing, **pass** (indirect instance count 10, expected 10;
+      10 of 16 columns lit, 0 wrong).
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
+      _The iPhone's numbers are recorded there: every exhibit at 60 fps, the most script about 6 ms at p95 (E06). The
+      budgets wait for the second phone, which sets the floor._
 
 **Done when.** The URL runs at 60 fps on both phones, `npm run verify` is green locally and in CI, and the two spikes
 are written up.
@@ -203,7 +211,10 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       test exists (`packages/gfx/src/probes.ts`) and the device pass runs it: sixteen quads, every third rejected in a
       compute pass, survivors appended through an atomic counter, the count written into indirect arguments, one
       indirect draw into an off-screen target, pixels read back. It passes on headless Chromium's software WebGPU
-      adapter, compute half and draw half. Both phones are still to run it: open `/?pass=probes` (D41)._
+      adapter, compute half and draw half. The second phone is still to run it: open `/?pass=probes` (D41)._ **iPhone 18
+      Pro Max, 2026-12-02:** compute writes the instance count, one indirect draw, result read back: **pass** (indirect
+      instance count 10, expected 10; 10 of 16 columns lit, 0 wrong). The GPU culler against the CPU's test: **pass**
+      (GPU kept 34325 of 200000, CPU 34325; 0 disagree).
 - [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
       target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D52). Every
       shot up to E52 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
@@ -221,7 +232,9 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
 - [x] **Spike S5, depth pyramid.** Can a compute pass read the scene's depth and build a mip chain inside three's
       pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1. _Yes, on the
       software adapter: compute reads a `DepthTexture` with `textureLoad` and writes the levels into a storage buffer
-      (D54). A fourth device-pass probe checks it texel by texel; the phones are still to run it._
+      (D54). A fourth device-pass probe checks it texel by texel._ **iPhone 18 Pro Max, 2026-12-02:** compute builds a
+      depth pyramid from a drawn depth texture, read back: **pass** (6 levels, 683 texels, 0 wrong; nearest corner 0.250
+      (drawn at 0.25), top 1.000).
 - [x] **E21's compute step** (D42's promise). _The field stays in script; the agent step is a kernel, and the slider
       goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D56)._
 - [x] **E05 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of

@@ -52,7 +52,8 @@ cell; searching costs more than a hundred cells per agent per tick.
 ## Spikes
 
 None. The compute version was built in Phase 4 before S4 had run on a phone (D56); the device pass runs S4's probes and
-measures this exhibit's `gpu` state as a row of its own.
+measures this exhibit's `gpu` state as a row of its own. S4 passed on the iPhone 18 Pro Max on 2026-12-02, and the `gpu`
+state held 60 fps there with 200,000 agents.
 
 ## Build notes
 
@@ -87,12 +88,14 @@ measures this exhibit's `gpu` state as a row of its own.
 
 ## Measurements
 
-| Device                       | Headline number    | CPU ms | GPU ms | Notes                                                                                                                                         |
-| ---------------------------- | ------------------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 20,000 of 20,000   | 1.2    | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540. Simulation 1.2 ms a tick, 0 path cells, 5 draw calls, 84,643 triangles. Not a frame time      |
-| Headless Chromium (software) | 200 of 20,000      | 9.5    | n/a    | `broken` shot. 55,760 path cells a tick for 200 searching agents: 279 cells each                                                              |
-| Headless Chromium (software) | 200,000 of 200,000 | 0.57   | n/a    | `gpu` shot, WebGPU off screen: the step on the GPU, the field solved in script. Main thread per tick: the field's slice and three dispatches  |
-| Node 26, agent's machine     | 50,000 agents      | 2.3    | n/a    | `stepAgents` alone, 160 x 100 map; 20,000 agents 1.1 ms; one whole solve of 16,000 cells 1.5 ms; one A\* search 0.15 ms and 663 cells visited |
+| Device                       | Headline number                             | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headless Chromium (software) | 20,000 of 20,000                            | 1.2    | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540. Simulation 1.2 ms a tick, 0 path cells, 5 draw calls, 84,643 triangles. Not a frame time                                                                                                         |
+| Headless Chromium (software) | 200 of 20,000                               | 9.5    | n/a    | `broken` shot. 55,760 path cells a tick for 200 searching agents: 279 cells each                                                                                                                                                                 |
+| Headless Chromium (software) | 200,000 of 200,000                          | 0.57   | n/a    | `gpu` shot, WebGPU off screen: the step on the GPU, the field solved in script. Main thread per tick: the field's slice and three dispatches                                                                                                     |
+| Node 26, agent's machine     | 50,000 agents                               | 2.3    | n/a    | `stepAgents` alone, 160 x 100 map; 20,000 agents 1.1 ms; one whole solve of 16,000 cells 1.5 ms; one A\* search 0.15 ms and 663 cells visited                                                                                                    |
+| iPhone 18 Pro Max            | 20,000 of 20,000 agents finding their way   | 3.0    | 1.7    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 22.0 ms; 0 long of 601. Pixel ratio 2.00. pathCells 0, solveCells 5,615, simMs 1.61, gpuAgents 0, blocked 28, sealed 0, walls 145, drawCalls 5, triangles 84,643      |
+| iPhone 18 Pro Max            | 200,000 of 200,000 agents finding their way | 1.0    | 5.5    | Device pass 2026-12-02, webgpu, shot `gpu`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. pathCells 0, solveCells 5,615, simMs 0.06, gpuAgents 200,000, blocked 0, sealed 0, walls 145, drawCalls 5, triangles 804,643 |
 
 ## What surprised me
 

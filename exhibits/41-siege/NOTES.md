@@ -86,11 +86,12 @@ None.
 
 ## Measurements
 
-| Device                       | Headline number    | CPU ms | GPU ms | Notes                                                                                                                                          |
-| ---------------------------- | ------------------ | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 43 steps           | 11     | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540, 7,500 ticks into the hands-free game: 30 towers, 1,330 alive, 61 draw calls, 844,344 triangles |
-| Headless Chromium (software) | 23 steps           | n/a    | n/a    | `broken` shot: the same 30 towers, not walls                                                                                                   |
-| Node 26, agent's machine     | 10,000 agents, won | 0.02   | n/a    | A whole hands-free game: 8,300 ticks (138 s of play) in 0.6 s. 52 lives left, 35 towers, path 54 steps                                         |
+| Device                       | Headline number                | CPU ms | GPU ms | Notes                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------ | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium (software) | 43 steps                       | 11     | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540, 7,500 ticks into the hands-free game: 30 towers, 1,330 alive, 61 draw calls, 844,344 triangles                                                                                  |
+| Headless Chromium (software) | 23 steps                       | n/a    | n/a    | `broken` shot: the same 30 towers, not walls                                                                                                                                                                                    |
+| Node 26, agent's machine     | 10,000 agents, won             | 0.02   | n/a    | A whole hands-free game: 8,300 ticks (138 s of play) in 0.6 s. 52 lives left, 35 towers, path 54 steps                                                                                                                          |
+| iPhone 18 Pro Max            | 54 steps from entrance to gate | 2.0    | 2.5    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 602. Pixel ratio 2.00. underFire 34, lives 52, money 62, wave 5, alive 0, kills 9,952, towers 35, drawCalls 61, triangles 228,978 |
 
 ## What surprised me
 

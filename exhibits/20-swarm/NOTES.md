@@ -42,7 +42,8 @@ the swarm; speeds stay under the bound the rule implies.
 ## Spikes
 
 None of its own. It is the first exhibit built on S4's ground (compute, storage buffers, read back), which has passed on
-headless Chromium's software adapter only; the phones answer it in the device pass.
+headless Chromium's software adapter and, on 2026-12-02, on the iPhone 18 Pro Max in the device pass. The second
+reference phone is still to run it.
 
 ## Build notes
 
@@ -67,10 +68,11 @@ headless Chromium's software adapter only; the phones answer it in the device pa
 
 ## Measurements
 
-| Device                       | Headline number | CPU ms | GPU ms | Notes                                                                                                                           |
-| ---------------------------- | --------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 500,000         | 8      | n/a    | `hook`, WebGPU off screen on SwiftShader, 960 x 540. 5 draw calls, 1,000,075 triangles. CPU ms is the frame callback            |
-| Node 26, agent's machine     | 500,000         | 5.9    | n/a    | `stepSwarm` alone: 1.1 ms for 100,000, 5.9 ms for 500,000, 11.5 ms for 1,000,000. The break-it's cost before its 15.6 MB upload |
+| Device                       | Headline number   | CPU ms | GPU ms | Notes                                                                                                                                                                                                              |
+| ---------------------------- | ----------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headless Chromium (software) | 500,000           | 8      | n/a    | `hook`, WebGPU off screen on SwiftShader, 960 x 540. 5 draw calls, 1,000,075 triangles. CPU ms is the frame callback                                                                                               |
+| Node 26, agent's machine     | 500,000           | 5.9    | n/a    | `stepSwarm` alone: 1.1 ms for 100,000, 5.9 ms for 500,000, 11.5 ms for 1,000,000. The break-it's cost before its 15.6 MB upload                                                                                    |
+| iPhone 18 Pro Max            | 500,000 particles | 1.0    | 6.0    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. gpuUpdated 500,000, scriptUpdated 0, scriptMs 0, uploadKb 0, drawCalls 5, triangles 1,000,075 |
 
 ## What surprised me
 

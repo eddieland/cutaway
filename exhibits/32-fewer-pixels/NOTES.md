@@ -45,11 +45,11 @@ _For the human._
 
 ## Measurements
 
-| Device                                          | Headline number                 | CPU ms | GPU ms | Notes                                                                                     |
-| ----------------------------------------------- | ------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------- |
-| Headless Chromium, SwiftShader, WebGL 2 (agent) | pixels drawn 129,600 of 518,400 | n/a    | n/a    | The capture names the pixel ratio (0.5 here); its frame times, seconds each, mean nothing |
-| Reference phone 1                               |                                 |        |        |                                                                                           |
-| Reference phone 2                               |                                 |        |        |                                                                                           |
+| Device                                          | Headline number                   | CPU ms | GPU ms | Notes                                                                                                                                                                                               |
+| ----------------------------------------------- | --------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, SwiftShader, WebGL 2 (agent) | pixels drawn 129,600 of 518,400   | n/a    | n/a    | The capture names the pixel ratio (0.5 here); its frame times, seconds each, mean nothing                                                                                                           |
+| iPhone 18 Pro Max                               | 337,040 of 1,348,160 pixels drawn | 2.0    | 6.4    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 30.0 ms; 1 long of 601. Pixel ratio 1.00. ratio 1, layers 12, changes 1, overBudget 0, drawCalls 23, triangles 2,105,349 |
+| Reference phone 2                               |                                   |        |        |                                                                                                                                                                                                     |
 
 Counts from the capture shots (960 x 540, seed 1, 20,000 objects, twelve layers of fog): 23 draw calls and 2.1 million
 triangles at either resolution, since the technique changes neither. With the Lens out, 47 draw calls and 4.2 million
@@ -84,7 +84,8 @@ These are a model's numbers. No real GPU was asked.
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone, on a real GPU, or on the WebGPU backend.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.
 
 ## For the device pass
 
