@@ -48,18 +48,29 @@ export interface CrowdTextures {
     readonly bones: number
 }
 
+export interface CrowdMaterialOptions {
+    /**
+     * Which character this instance of the draw is. By default the draw's own instance number; a culled draw
+     * passes the survivor list's entry instead (the capstone).
+     */
+    readonly index?: Node<'uint'>
+    /** 1 plays the clips, 0 holds every character on its first frame. */
+    readonly animate?: Node<'float'>
+}
+
 /**
  * The technique of E22, in the vertex stage. Each character is an instance of one mesh. It works out which
  * frame of which clip it is on from the clock, and each vertex then reads its two bones' matrices for that
  * frame out of the pose table: six texel reads, and the character is posed. No skeleton exists at run time,
  * and nothing about any one character's pose is computed or uploaded by script.
  */
-export function createCrowdMaterial(stage: StageUniforms, tex: CrowdTextures) {
+export function createCrowdMaterial(stage: StageUniforms, tex: CrowdTextures, options: CrowdMaterialOptions = {}) {
     const material = new MeshBasicNodeMaterial()
     /** The character picked out for the X-ray, or -1. */
     const selected = uniform(-1)
     const w = uint(tex.instancesWidth)
-    const first = instanceIndex.mul(uint(2))
+    const character = options.index ?? instanceIndex
+    const first = character.mul(uint(2))
     const second = first.add(uint(1))
     const place = textureLoad(tex.instances, ivec2(first.mod(w).toInt(), first.div(w).toInt())).toVar()
     const clip = textureLoad(tex.instances, ivec2(second.mod(w).toInt(), second.div(w).toInt())).toVar()
@@ -67,7 +78,7 @@ export function createCrowdMaterial(stage: StageUniforms, tex: CrowdTextures) {
     // Which row of the table: how far through its clip this character is, as a frame number. A clip with a
     // negative frame count plays once and holds; any other wraps round.
     const frames = clip.y.abs()
-    const through = clip.z.add(stage.timeS.mul(clip.w))
+    const through = clip.z.add(stage.timeS.mul(clip.w).mul(options.animate ?? float(1)))
     const looped = mix(through.clamp(0, 0.9999), fract(through), step(0, clip.y))
     const row = clip.x
         .add(floor(looped.mul(frames)).min(frames.sub(1)))
@@ -106,7 +117,7 @@ export function createCrowdMaterial(stage: StageUniforms, tex: CrowdTextures) {
     const lens = lensMask(stage)
     const colour = mix(shaded, byBone.mul(shaded.add(0.35)), lens.mul(0.85))
     const picked = float(1)
-        .sub(step(0.5, instanceIndex.toFloat().sub(selected).abs()))
+        .sub(step(0.5, character.toFloat().sub(selected).abs()))
         .toVarying()
     const marked = mix(colour, swatch(PALETTE.frustum.hex), picked.mul(0.55))
     material.colorNode = vec4(fogged(stage, marked, worldVarying), 1)

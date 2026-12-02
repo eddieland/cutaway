@@ -16,6 +16,7 @@ import type { ArtKit, Gfx } from '@cutaway/gfx'
 import {
     createBarCard,
     createCaptions,
+    createChapterCard,
     createHud,
     createInput,
     createOverlays,
@@ -250,6 +251,11 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             },
             barCard(widgetOptions) {
                 const widget = createBarCard(dock, widgetOptions)
+                widgets.push(widget)
+                return widget
+            },
+            chapterCard(widgetOptions) {
+                const widget = createChapterCard(dock, widgetOptions)
                 widgets.push(widget)
                 return widget
             },

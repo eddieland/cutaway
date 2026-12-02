@@ -29,8 +29,6 @@ export interface GalleryOptions {
     readonly pitch: string
     readonly sub: string
     readonly wings: readonly GalleryWing[]
-    /** The exhibit the hero is running, for its call to action. */
-    readonly heroCard: GalleryCard | undefined
     onOpen: (id: string) => void
 }
 
@@ -39,6 +37,11 @@ export interface Gallery {
     readonly heroSlot: HTMLElement
     /** Called once the renderer has started and the device's tier is known. */
     setTier: (tier: CapabilityTier) => void
+    /**
+     * Which exhibit the hero runs, once the tier says which one the device can (D59): its call to action, and the
+     * words around its two live numbers ("This town has", "objects. Only the", "inside the wedge are being drawn.").
+     */
+    setHero: (card: GalleryCard | undefined, words: readonly [string, string, string]) => void
     /** Live numbers from the hero scene. */
     setHeroStat: (drawn: number, total: number) => void
     setVisible: (visible: boolean) => void
@@ -145,14 +148,10 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     const stat = el('p', 'cw-hero-stat')
     const statDrawn = el('strong', '', '–')
     const statTotal = el('span', '', '–')
-    stat.append(
-        el('span', 'cw-live-dot'),
-        'Live. This town has ',
-        statTotal,
-        ' objects. Only the ',
-        statDrawn,
-        ' inside the wedge are being drawn.',
-    )
+    const statBefore = el('span')
+    const statMiddle = el('span')
+    const statAfter = el('span')
+    stat.append(el('span', 'cw-live-dot'), statBefore, statTotal, statMiddle, statDrawn, statAfter)
     stat.hidden = true
     heroText.append(
         el('div', 'cw-eyebrow', 'Cutaway'),
@@ -160,16 +159,14 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         el('p', 'cw-sub', options.sub),
         stat,
     )
-    if (options.heroCard !== undefined) {
-        const card = options.heroCard
-        const cta = el('a', 'cw-cta', `Open ${card.title}`)
-        cta.href = `?x=${card.id}`
-        cta.addEventListener('click', (event) => {
-            event.preventDefault()
-            options.onOpen(card.id)
-        })
-        heroText.append(cta)
-    }
+    const cta = el('a', 'cw-cta')
+    cta.hidden = true
+    let ctaId = ''
+    cta.addEventListener('click', (event) => {
+        event.preventDefault()
+        options.onOpen(ctaId)
+    })
+    heroText.append(cta)
     hero.append(heroSlot, heroShade, heroText)
 
     const legend = el('ul', 'cw-legend')
@@ -355,6 +352,17 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
                         : 'Needs WebGPU compute: not on this device'
             }
             hero.classList.toggle('is-static', tier === 'none')
+        },
+        setHero(card, words) {
+            cta.hidden = card === undefined
+            if (card !== undefined) {
+                ctaId = card.id
+                cta.href = `?x=${card.id}`
+                setText(cta, `Open ${card.title}`)
+            }
+            setText(statBefore, `Live. ${words[0]} `)
+            setText(statMiddle, ` ${words[1]} `)
+            setText(statAfter, ` ${words[2]}`)
         },
         setHeroStat(drawn, total) {
             stat.hidden = false

@@ -222,6 +222,7 @@ export {
     type PassSource,
     type PassSummaryRow,
 } from './pass-ledger.ts'
+export { layoutStack, rulerStepMs, stackScale } from './frame-stack.ts'
 export {
     CROWD_POSE_STRIDE,
     CROWD_TEXELS_PER_BONE,

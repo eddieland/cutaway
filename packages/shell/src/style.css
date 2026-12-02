@@ -1626,6 +1626,28 @@ button {
     }
 }
 
+/* ---------- The tour's chapter card (E40) ---------- */
+
+.cw-chapter-line {
+    margin: 4px 0 6px;
+    font: 500 14px / 1.35 var(--sans);
+    color: var(--text);
+}
+
+.cw-chapter-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 600 12px var(--mono);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.cw-chapter-link::after {
+    content: ' →';
+    white-space: pre;
+}
+
 /* ---------- Seismograph and the replay card (E13) ---------- */
 
 .cw-seismo,

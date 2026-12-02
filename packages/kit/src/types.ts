@@ -12,7 +12,17 @@ import type {
     Rng,
 } from '@cutaway/core'
 import type { ArtKit, Cameras, DebugDraw, StageUniforms } from '@cutaway/gfx'
-import type { BarCard, BarCardOptions, Control, Hud, Panel, Seismograph, SeismographOptions } from '@cutaway/shell'
+import type {
+    BarCard,
+    BarCardOptions,
+    ChapterCard,
+    ChapterCardOptions,
+    Control,
+    Hud,
+    Panel,
+    Seismograph,
+    SeismographOptions,
+} from '@cutaway/shell'
 
 import type { ExhibitMeta } from './catalogue.ts'
 
@@ -163,6 +173,7 @@ export interface ExhibitContext {
     readonly widgets: {
         seismograph: (options: SeismographOptions) => Seismograph
         barCard: (options: BarCardOptions) => BarCard
+        chapterCard: (options: ChapterCardOptions) => ChapterCard
     }
     /** Show the virtual stick on touch screens. Exhibits that walk ask for it. */
     useStick: () => void
