@@ -58,7 +58,7 @@ const gallery = createGallery(app, {
 })
 app.append(exhibitFrame)
 // Last in the document, so it paints over the gallery's hero and the exhibit's frame alike.
-createRepoLink(app, REPO_URL)
+const repoLink = createRepoLink(app, REPO_URL)
 
 let gfx: Gfx | null = null
 let artKit: ArtKit | null = null
@@ -138,6 +138,12 @@ async function route(): Promise<void> {
     const inExhibit = meta !== undefined && loader !== undefined
     document.body.classList.toggle('is-exhibit', inExhibit)
     exhibitFrame.hidden = !inExhibit
+    // An exhibit's folder is named by its id, so the link can go straight to the code on screen.
+    if (inExhibit) {
+        repoLink.point(`${REPO_URL}/tree/main/exhibits/${meta.id}`, `Source of ${meta.number} ${meta.title} on GitHub`)
+    } else {
+        repoLink.point(REPO_URL, 'Source on GitHub')
+    }
     gallery.setVisible(!inExhibit)
     ;(inExhibit ? exhibitCanvasSlot : gallery.heroSlot).append(canvas)
     if (!inExhibit) {
