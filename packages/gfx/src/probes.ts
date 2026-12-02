@@ -1,9 +1,11 @@
-import { Mesh, OrthographicCamera, PlaneGeometry, RenderTarget, Scene } from 'three'
+import { BoxGeometry, Mesh, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RenderTarget, Scene } from 'three'
 import type { Material } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
+import { PLANE_COUNT, PLANE_STRIDE, createRng, extractPlanes, sphereInFrustum } from '@cutaway/core'
 import type { ProbeResult } from '@cutaway/core'
 
+import { GpuCuller } from './gpu-cull.ts'
 import { PROBE_REJECT_EVERY, createCompactionProbe, createIndirectProbe } from './probes.tsl.ts'
 
 /**
@@ -114,6 +116,99 @@ async function probeIndirectDraw(renderer: WebGPURenderer): Promise<ProbeResult>
     }
 }
 
+const CULL_OBJECTS = 200_000
+const CULL_KINDS = 3
+/** A disagreement this close to a plane is float rounding, GPU against CPU, and not a wrong answer. */
+const CULL_BORDER_M = 1e-3
+
+/** How far inside the frustum a sphere is: the least of its six plane distances plus its radius. */
+function margin(planes: Float32Array, x: number, y: number, z: number, radius: number): number {
+    let least = Infinity
+    for (let p = 0; p < PLANE_COUNT * PLANE_STRIDE; p += PLANE_STRIDE) {
+        const distance =
+            (planes[p] ?? 0) * x + (planes[p + 1] ?? 0) * y + (planes[p + 2] ?? 0) * z + (planes[p + 3] ?? 0)
+        least = Math.min(least, distance + radius)
+    }
+    return least
+}
+
+/**
+ * The GPU culler in `gfx` against the CPU's frustum test in `core`, for the same seeded spheres and the same
+ * camera. 200,000 spheres in three kinds are culled on the GPU; the compacted lists come back and are compared, as
+ * sets, with the CPU's answer. Pass means every survivor agrees, apart from spheres within a millimetre of a plane.
+ */
+async function probeGpuCull(renderer: WebGPURenderer): Promise<ProbeResult> {
+    const id = 'gpu-cull'
+    const name = 'GPU frustum culling agrees with the CPU'
+    const models = [0, 1, 2].map(() => new BoxGeometry(1, 1, 1))
+    let culler: GpuCuller | null = null
+    try {
+        culler = new GpuCuller(CULL_OBJECTS, models)
+        const { spheres } = culler.buffers
+        const rng = createRng(4242)
+        const data = spheres.array
+        for (let i = 0; i < CULL_OBJECTS; i++) {
+            data[i * 4] = rng.range(-500, 500)
+            data[i * 4 + 1] = rng.range(0, 20)
+            data[i * 4 + 2] = rng.range(-500, 500)
+            data[i * 4 + 3] = rng.range(0.3, 6)
+        }
+        culler.commitInstances()
+        culler.count = CULL_OBJECTS
+
+        const camera = new PerspectiveCamera(60, 16 / 9, 0.5, 400)
+        camera.name = 'probe-cull-camera'
+        camera.position.set(30, 12, 80)
+        camera.lookAt(-40, 0, -120)
+        camera.updateMatrixWorld()
+        camera.matrixWorldInverse.copy(camera.matrixWorld).invert()
+        const viewProjection = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+        const planes = extractPlanes(viewProjection.elements, true, new Float32Array(24))
+        culler.setPlanes(planes)
+        culler.cull(renderer)
+
+        const counts = await culler.readCounts(renderer)
+        const lists = await culler.readVisible(renderer)
+        const { perKind } = culler.buffers
+        let expected = 0
+        let wrong = 0
+        let border = 0
+        const onGpu = new Uint8Array(CULL_OBJECTS)
+        for (let kind = 0; kind < CULL_KINDS; kind++) {
+            for (let n = 0; n < (counts[kind] ?? 0); n++) {
+                const object = lists[kind * perKind + n] ?? 0
+                // Twice in a list, or in the wrong kind's list, is wrong whatever the test says.
+                wrong += onGpu[object] === 1 || object % CULL_KINDS !== kind ? 1 : 0
+                onGpu[object] = 1
+            }
+        }
+        for (let i = 0; i < CULL_OBJECTS; i++) {
+            const x = data[i * 4] ?? 0
+            const y = data[i * 4 + 1] ?? 0
+            const z = data[i * 4 + 2] ?? 0
+            const r = data[i * 4 + 3] ?? 0
+            const inside = sphereInFrustum(planes, x, y, z, r)
+            expected += inside ? 1 : 0
+            if (inside !== (onGpu[i] === 1)) {
+                const nearPlane = Math.abs(margin(planes, x, y, z, r)) < CULL_BORDER_M
+                border += nearPlane ? 1 : 0
+                wrong += nearPlane ? 0 : 1
+            }
+        }
+        const drawn = counts.reduce((sum, n) => sum + n, 0)
+        const near = border > 0 ? `, ${border} more within ${CULL_BORDER_M * 1000} mm of a plane` : ''
+        const detail = `GPU kept ${drawn} of ${CULL_OBJECTS}, CPU ${expected}; ${wrong} disagree${near}`
+        return { id, name, status: wrong === 0 && drawn > 0 ? 'pass' : 'fail', detail }
+    } catch (error) {
+        return { id, name, status: 'error', detail: describe(error) }
+    } finally {
+        culler?.dispose()
+        for (const model of models) {
+            model.dispose()
+        }
+    }
+}
+
 /** Every probe, in order. On a backend without compute each reports `skipped` instead of running. */
 export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean): Promise<ProbeResult[]> {
     if (!hasCompute) {
@@ -121,9 +216,11 @@ export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean
         return [
             { id: 'compute-readback', name: 'Compute writes a count, read back', status: 'skipped', detail },
             { id: 'indirect-draw', name: 'Compute-written indirect draw', status: 'skipped', detail },
+            { id: 'gpu-cull', name: 'GPU frustum culling agrees with the CPU', status: 'skipped', detail },
         ]
     }
     const compute = await probeComputeReadback(renderer)
     const indirect = await probeIndirectDraw(renderer)
-    return [compute, indirect]
+    const cull = await probeGpuCull(renderer)
+    return [compute, indirect, cull]
 }
