@@ -335,7 +335,7 @@ for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
 }
 
 // Gallery search, at both viewports: the "/" shortcut, a query that narrows the list, one that empties it, and the
-// way back.
+// way back. Then the section navigator.
 for (const view of searchGallery ? [DESKTOP, PHONE] : []) {
     const name = `gallery-search${view.name === 'phone' ? '-phone' : ''}`
     const warnings: string[] = []
@@ -380,9 +380,52 @@ async function gallerySearch(page: Page, name: string, warnings: readonly string
             `"Show every exhibit" left ${after} of ${total} cards and the query "${await input.inputValue()}"`,
         )
     }
+    await sectionNav(page, name.replace('search', 'nav'))
     const errors = warnings.filter((text) => !text.includes('GL Driver Message'))
     if (errors.length > 0) {
         throw new Error(`console: ${errors.join(' | ').slice(0, 200)}`)
+    }
+}
+
+/** The floating section navigator: hidden over the hero, opens past it, and its entries scroll to their wings. */
+async function sectionNav(page: Page, name: string): Promise<void> {
+    const toggle = page.locator('.cw-jump-toggle')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await toggle.waitFor({ state: 'hidden', timeout: 2000 })
+    await page
+        .locator('.cw-wing')
+        .first()
+        .evaluate((node) => node.scrollIntoView({ block: 'start' }))
+    await toggle.click()
+    // The list pops open with a short animation; the picture waits for it to end.
+    await page
+        .locator('.cw-jump-list')
+        .evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)))
+    await page.screenshot({ path: `${outDir}${name}.png` })
+    const current = await page.locator('.cw-jump-item[aria-current]').allTextContents()
+    if (current.length !== 1) {
+        throw new Error(`the navigator marks ${current.length} sections as the one being read`)
+    }
+    const entries = page.locator('.cw-jump-item')
+    const wings = page.locator('.cw-wing')
+    const last = (await wings.count()) - 1
+    // Entry 0 is the search, so wing n is entry n + 1.
+    await entries.nth(last + 1).click()
+    await page.waitForFunction(
+        (index) => {
+            const top = document.querySelectorAll('.cw-wing')[index]?.getBoundingClientRect().top
+            return top !== undefined && Math.abs(top) < 4
+        },
+        last,
+        { timeout: 5000 },
+    )
+    if (await page.locator('.cw-jump-list').isVisible()) {
+        throw new Error('the navigator stayed open after a jump')
+    }
+    await toggle.click()
+    await page.keyboard.press('Escape')
+    if (await page.locator('.cw-jump-list').isVisible()) {
+        throw new Error('Escape did not close the navigator')
     }
 }
 

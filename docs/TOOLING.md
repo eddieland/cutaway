@@ -511,6 +511,9 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - The run also drives the gallery's search at both viewports: `/` must focus it, `lod` must narrow the cards and include
   E06, a query with no match must show the empty state, and its button must bring every card back. The screenshots are
   `gallery-search.png` and `gallery-search-phone.png`.
+- The same check then drives the gallery's section navigator: it must be hidden over the hero, mark exactly one section
+  as the one being read, scroll to the wing whose entry is clicked and close, and close on Escape. The screenshots are
+  `gallery-nav.png` and `gallery-nav-phone.png`.
 - The first shot of each exhibit runs a second time as a phone: 390×844 in portrait, pixel ratio 2, touch on. Its files
   end in `-phone`. Counters there are checked against the shot's `phone` ranges, since counts change with the screen's
   shape.

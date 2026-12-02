@@ -129,6 +129,8 @@ Interface (`shell`)
 - [x] Gallery search: every word of the query must appear in a card's number, title, wing, note or Teaches line; a word
       of three letters or more also matches initials, so `LOD` finds "Level of detail". A "Live only" switch, and `/` to
       focus it on a keyboard. _Added after Phase 5; the on-screen keyboard is unconfirmed on a real phone._
+- [x] Gallery section navigator: a floating button in the corner, past the hero, that names the wing being read and pops
+      open a list of the wings to jump to. _Added after Phase 8; unconfirmed on a real phone._
 - [x] "Send report" button that posts a perf snapshot through the device bridge.
 
 Wiring (`kit`, `tools/capture`)

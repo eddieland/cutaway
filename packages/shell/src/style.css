@@ -1359,6 +1359,134 @@ button {
     }
 }
 
+/* ---------- Gallery section navigator ---------- */
+
+.cw-jump {
+    position: fixed;
+    right: calc(var(--safe-r) + 14px);
+    bottom: calc(var(--safe-b) + 14px);
+    z-index: 40;
+    display: flex;
+    /* The list is second in the document and drawn above the button. */
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.cw-jump-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 18px 0 16px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    font: 600 12px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.cw-jump-toggle[aria-expanded='true'] {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+/* Three bars from two borders and a stroke, so the shell needs no icon file. */
+.cw-jump-icon {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 10px;
+    border-top: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+}
+
+.cw-jump-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2px;
+    height: 2px;
+    background: currentColor;
+}
+
+.cw-jump-list {
+    min-width: 230px;
+    max-width: calc(100vw - var(--safe-l) - var(--safe-r) - 28px);
+    max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 100px);
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius);
+    background: var(--glass-strong);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+    transform-origin: bottom right;
+    animation: cw-jump-pop 0.14s ease-out;
+}
+
+@keyframes cw-jump-pop {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.96);
+    }
+}
+
+.cw-jump-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.cw-jump-item[aria-current='true'] {
+    background: rgba(143, 211, 255, 0.1);
+    color: var(--ink);
+}
+
+.cw-jump-detail {
+    flex: none;
+    font: 500 11px var(--mono);
+    color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cw-jump-toggle:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+    }
+
+    .cw-jump-item:hover {
+        background: rgba(143, 211, 255, 0.16);
+    }
+}
+
+/* A section the navigator jumped to takes the focus without a ring around the whole of it. */
+.cw-search:focus,
+.cw-wing:focus,
+.cw-made:focus {
+    outline: none;
+}
+
 .cw-wing {
     padding-top: 40px;
 }
