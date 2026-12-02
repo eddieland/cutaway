@@ -1,9 +1,13 @@
-import { appendFile, mkdir } from 'node:fs/promises'
+import { appendFile, mkdir, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 
+import { CATALOGUE, WINGS } from '../../packages/kit/src/catalogue.ts'
+
+/** The public address: the one index.html's canonical link and robots.txt name. */
+const SITE_URL = 'https://cutaway.eddie.land/'
 const reportDir = fileURLToPath(new URL('../../.lab/', import.meta.url))
 
 /** Dev only. Phones POST console output and perf reports here; agents read them from .lab/. */
@@ -47,9 +51,39 @@ function vercelAnalytics(): Plugin {
     }
 }
 
+/**
+ * Build only. `sitemap.xml`, which robots.txt points at: the gallery, every exhibit that is built and every written
+ * piece. Each is one address with one query, the same one the page gives as its canonical link.
+ */
+function sitemap(): Plugin {
+    return {
+        name: 'cutaway-sitemap',
+        apply: 'build',
+        async generateBundle() {
+            // An exhibit that is built has a folder; a wing with a piece has a Markdown file.
+            const built = new Set(await readdir(new URL('../../exhibits/', import.meta.url)))
+            const pieces = new Set(await readdir(new URL('./src/pieces/', import.meta.url)))
+            const pages = [
+                '',
+                ...CATALOGUE.filter((meta) => built.has(meta.id)).map((meta) => `?x=${meta.id}`),
+                ...WINGS.filter((wing) => pieces.has(`${wing.id}.md`)).map((wing) => `?read=${wing.id}`),
+            ]
+            const urls = pages.map((page) => `    <url><loc>${SITE_URL}${page}</loc></url>`)
+            this.emitFile({
+                type: 'asset',
+                fileName: 'sitemap.xml',
+                source:
+                    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+                    `${urls.join('\n')}\n</urlset>\n`,
+            })
+        },
+    }
+}
+
 export default defineConfig({
     base: './',
-    plugins: [deviceBridge(), vercelAnalytics()],
+    plugins: [deviceBridge(), vercelAnalytics(), sitemap()],
     build: {
         target: 'es2023',
         sourcemap: true,

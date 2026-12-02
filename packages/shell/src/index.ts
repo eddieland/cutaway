@@ -47,4 +47,5 @@ export {
     type Seismograph,
     type SeismographOptions,
 } from './widgets.ts'
+export { createPageMeta, type PageMeta, type PageMetaHandle } from './page-meta.ts'
 export { createPassScreen, type PassScreen, type PassScreenOptions, type PassSummary } from './pass-screen.ts'

@@ -2380,3 +2380,38 @@ rows than it has room for, there is a gap above the button.
   changing its interface for one caller.
 
 **Reopen when.** A phone on a cellular connection still shows a slow or jumpy first load, or a baked file is renamed.
+
+---
+
+## D67. One set of link-preview tags, in `index.html`; the script keeps the live document in step
+
+**Decision.** `apps/lab/index.html` carries the whole of what a link preview reads: a canonical link, the Open Graph
+tags (type, site name, address, title, description, and a 1200 by 630 card with its size and alt text), and
+`twitter:card`, with every address absolute and naming <https://cutaway.eddie.land>. The title and description are the
+same words as the page's own. As the route changes, `createPageMeta` in shell rewrites the title, the description, the
+canonical link and the matching Open Graph tags: an exhibit is "E02 The Frozen Frustum · Cutaway" with the catalogue's
+`teaches` line, a written piece takes its own heading, and the gallery goes back to what the file said. The canonical
+address keeps only `?x=` or `?read=`, so a link with a Lens, a tier or a seed in it is the same page. The build writes
+`sitemap.xml` from the catalogue, and `robots.txt` names it. `npm run og` draws the card and the iOS home-screen icon.
+
+**Why.** A shared link showed a bare address: there were no Open Graph tags and no image. Every route had the gallery's
+title, so tabs, history and bookmarks could not be told apart. The file stays the single source: the script reads the
+gallery's values from it and never repeats them.
+
+**Alternatives.**
+
+- _A preview of its own for each exhibit._ Preview crawlers run no script, and the site is one file whose routes are
+  query strings, so every link previews as the gallery. A card per exhibit needs an address per exhibit that the host
+  can answer with its own HTML: paths (`/x/02-frozen-frustum/`) written at build time, or a function at the edge. That
+  changes the routing (D11's static host, `base: './'`) and was not asked for.
+- _Separate `twitter:title`, `twitter:description` and `twitter:image`._ X falls back to the Open Graph ones; repeating
+  them is three more places to keep in step.
+- _A web app manifest._ Nothing installs the site yet; the touch icon covers a home-screen bookmark.
+
+**Cost.** Two committed pictures (about 145 KB, fetched only by crawlers and by iOS), and a card that shows E02's
+thumbnail as it was when `npm run og` last ran.
+
+**Not verified.** How the card looks in any real client (iMessage, Slack, X, LinkedIn), which needs the deployed site,
+and whether a search engine indexes the `?x=` pages separately.
+
+**Reopen when.** Someone wants a link to an exhibit to preview as that exhibit.
