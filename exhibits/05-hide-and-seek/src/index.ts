@@ -248,7 +248,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         },
 
         shotReady() {
-            return reads >= 2
+            // The counters come from a read-back; a capture holds its frame once one has arrived.
+            return reads >= 1
         },
 
         dispose() {
