@@ -211,8 +211,13 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
 - [x] **E20 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw. _Built;
       the device pass and the human's Prediction and Explanation are open. Half a million particles by default, a
       million on the slider; the script path's picture matches the GPU's to 44 pixels in the capture._
-- [ ] Compute culling and compaction in `gfx`, following the layout in ARCHITECTURE.
-- [ ] **E04 The Sieve.**
+- [x] Compute culling and compaction in `gfx`, following the layout in ARCHITECTURE. _`GpuCuller`: the survivor's atomic
+      add is on the indirect draw's own count, so one pass compacts and writes the arguments (D52). A third device-pass
+      probe culls 200,000 seeded spheres and agrees with core's CPU test exactly on the software adapter._
+- [x] **E04 The Sieve.** _Built; the device pass and the human's Prediction and Explanation are open. A field of a
+      million crates and bushes; about 10,500 drawn on the desktop capture; the main thread's cull is about 1 ms to
+      dispatch on the GPU path and 12.8 ms on the CPU path at a million, in headless Chromium. The GPU's count read back
+      agrees with the CPU's in every capture._
 - [ ] **Spike S5, depth pyramid.** Can a compute pass read the scene's depth and build a mip chain inside three's
       pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1.
 - [ ] **E05 Hide and Seek.**

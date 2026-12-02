@@ -67,7 +67,7 @@ export class GpuCuller {
      * The CPU path: `lists[k]` holds kind k's survivors in its first `counts[k]` entries. They are copied into the
      * same buffers the GPU path writes and uploaded, a few bytes per survivor, and the draws do not change.
      */
-    writeFromCpu(lists: readonly Uint32Array[], counts: readonly number[]): void {
+    writeFromCpu(lists: readonly Uint32Array[], counts: ArrayLike<number>): void {
         const { visible, args, perKind } = this.buffers
         const listArray = visible.array
         const argsArray = args.array

@@ -396,6 +396,37 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: '01-draw-call-tax', shot: 'plot', expect: { points: [10, 11], headline: [2000, 2000] } },
     {
+        exhibit: '04-the-sieve',
+        shot: 'hook',
+        thumb: true,
+        // A million tested on the GPU; the count read back agrees with the CPU's for the same planes.
+        expect: {
+            headlineOf: [1_000_000, 1_000_000],
+            headline: [1000, 60_000],
+            tested: [1_000_000, 1_000_000],
+            disagree: [0, 0],
+            uploadKb: [0, 0],
+        },
+        phone: { headlineOf: [1_000_000, 1_000_000], headline: [500, 60_000], disagree: [0, 0] },
+    },
+    {
+        exhibit: '04-the-sieve',
+        shot: 'frozen',
+        expect: { headlineOf: [1_000_000, 1_000_000], headline: [1000, 60_000], disagree: [0, 0] },
+    },
+    {
+        exhibit: '04-the-sieve',
+        shot: 'broken',
+        // The same answer, written by script: the survivors' list goes up instead.
+        expect: { headlineOf: [1_000_000, 1_000_000], headline: [1000, 60_000], uploadKb: [4, 240] },
+    },
+    {
+        exhibit: '04-the-sieve',
+        shot: 'plot',
+        // Eleven counts on each path.
+        expect: { points: [22, 22] },
+    },
+    {
         exhibit: '06-far-enough',
         shot: 'hook',
         // A few metres from a building's front: the near town in full, the far town already simpler, and nothing

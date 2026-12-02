@@ -1708,3 +1708,51 @@ adds. Software compute is slow: E20's million-particle state took over three min
 - _Wrapping every `renderer.render` in the exhibits with a target._ Every exhibit would carry capture code.
 
 **Reopen when.** A CI runner presents a WebGPU canvas, or an exhibit needs something only a presented canvas has.
+
+---
+
+## D52. GPU culling: the indirect count is the atomic counter, kinds interleave, and E04 checks itself
+
+**Decision.** Five choices in `gfx/gpu-cull.ts`, `gfx/gpu-cull.tsl.ts` and E04.
+
+1. Per instance, a bounding sphere (16 bytes, all the cull pass reads) and a transform (position and scale, 16 bytes) in
+   two storage buffers; a `u32` survival flag; and a visible-index list as long as the capacity.
+2. The cull pass appends a survivor with `atomicAdd` on its kind's instance count _inside the indirect arguments_, so
+   compaction and the draw's arguments are one pass. A one-thread pass before it zeroes the counts and writes the
+   arguments that never change.
+3. Instance i is of kind `i mod K`, and kind k's survivors fill the k-th stretch of the list. One indirect draw per
+   kind, each from its own offset into one arguments buffer, each a copy of the model's geometry (`setIndirect` belongs
+   to the geometry, and disposing a geometry that shares the kit's attributes would free the kit's buffers).
+4. The vertex stage reads the list and the transforms as read-only storage buffers, not as instanced attributes.
+5. The CPU path writes the same list and arguments and uploads them (`writeFromCpu`), so E04's break-it switch changes
+   only who writes the list. A device-pass probe and the exhibit itself compare the GPU's answer with core's
+   `sphereInFrustum`.
+
+**Why.** (2) is ARCHITECTURE's "indirect arguments written by the same compute pass" taken literally, and it removes the
+probes' second pass and its read of the counter. (3) lets the object count change without sorting anything, at the cost
+of a list stretch per kind sized for the worst case. (4) follows the risks table: storage buffers over instanced vertex
+buffers on iOS. (5) is the comparison the phase exists for: the break-it switch of every GPU exhibit is the CPU exhibit
+before it.
+
+**What was run.** On the software adapter: the probe culls 200,000 seeded spheres in three kinds against a fixed camera
+and reads the lists back; the GPU kept 34,325 and so did the CPU, as the same set, each object in its own kind's list.
+E04's captures compare the read-back count with a CPU count for the same planes in every shot: zero difference at a
+million.
+
+**Found on the way.** three r187 does not count indirect draws in `renderer.info` at all, neither the call nor its
+triangles. An exhibit that draws indirectly reports its own counts.
+
+**Cost.** The list is sized for the capacity in every kind's stretch: 4 MB at a million, a third of it ever used. The
+count read back for the HUD is a frame or two late. Spheres are loose round flat models, as in E02.
+
+**Alternatives.**
+
+- _A separate counter and a second pass that copies it into the arguments_ (the probes' layout). One more dispatch and
+  one more buffer, for the same result.
+- _Sorting instances by kind into contiguous runs_, as `InstanceSet` does. Tighter lists, and every change of count
+  re-sorts a million objects.
+- _One draw for all kinds_ through a merged mesh. One indirect draw, and every object pays for the biggest model's
+  vertices.
+
+**Reopen when.** S4 fails on a phone with this layout (try the probes' separate counter), or E05 needs the arguments
+written after a second test.
