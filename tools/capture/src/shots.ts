@@ -594,6 +594,45 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [300, 300], headlineOf: [3000, 3000], uploads: [6000, 6000], drawCalls: [303, 306] },
     },
     {
+        exhibit: '24-let-it-settle',
+        shot: 'hook',
+        thumb: true,
+        // A band round the ball is awake; the other 99.5% of the table is asleep. The grain count is exact: no rule
+        // makes or loses one, so every shot of this exhibit has the same total.
+        expect: {
+            headline: [300, 900],
+            headlineOf: [113_424, 113_424],
+            sliding: [40, 300],
+            grains: [2_778_980, 2_778_980],
+            drawCalls: [3, 6],
+        },
+        phone: {
+            headline: [300, 900],
+            headlineOf: [113_424, 113_424],
+            grains: [2_778_980, 2_778_980],
+            drawCalls: [3, 6],
+        },
+    },
+    { exhibit: '24-let-it-settle', shot: 'lens', expect: { headline: [300, 900], drawCalls: [3, 6] } },
+    {
+        exhibit: '24-let-it-settle',
+        shot: 'slump',
+        // Every cell woke when the angle dropped; twelve ticks on, thousands are still sliding.
+        expect: { headline: [20_000, 80_000], sliding: [5000, 40_000], grains: [2_778_980, 2_778_980] },
+    },
+    {
+        exhibit: '24-let-it-settle',
+        shot: 'broken',
+        // Every cell, every tick, and not one grain anywhere different: the picture is the hook's, pixel for pixel.
+        expect: {
+            headline: [113_424, 113_424],
+            headlineOf: [113_424, 113_424],
+            sliding: [40, 300],
+            grains: [2_778_980, 2_778_980],
+        },
+        samePixelsAs: { shot: 'hook', atMost: 0, tolerance: 0 },
+    },
+    {
         exhibit: '41-siege',
         shot: 'hook',
         thumb: true,

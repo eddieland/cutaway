@@ -1658,3 +1658,40 @@ small square; a streamed world would want the weights cut off below a share.
 ideas (cells, then bands). _Blending in the shader only._ Smooths colour and nothing else: the cliffs would stay.
 
 **Reopen when.** The biomes move into a streamed world (E15), where blending must be the same in every chunk.
+
+---
+
+## D51. E24 Let It Settle: grains counted per cell, moves decided together, and sleeping as the break-it
+
+**Decision.** Four choices in E24, the kinetic sand table.
+
+1. Sand is a grid of 2.5 mm cells, each holding a whole number of grains: a sandpile model. Grains move between cells;
+   no grain is tracked as a body of its own.
+2. A tick decides every move from the heights at its start, then applies them. A receiver takes one offer a tick, the
+   largest.
+3. The lesson is sleeping: only cells that changed, their neighbours, and cells the ball has just left are checked. The
+   break-it checks every cell, and must give the same table to the grain.
+4. The CPU, on the `basic` tier, with the bed's heights in an RG8 texture that the vertex stage reads.
+
+**Why.** (1) A groove is 25 mm wide on a table a metre across. Loose particles that resolve it and stack into ridges
+would be millions of bodies; whole numbers per cell give the same piles, the angle of repose as the one material
+property, and a total that is exact, which the HUD shows. (2) Deciding before applying makes the result independent of
+the order cells are visited in, which is what lets a test prove that sleeping changes nothing, and lets the capture
+compare pictures. One move in and one out per cell makes the sum of height squared fall with every move, so every
+avalanche ends. (3) A sand table is nearly all still, so the active set is a band a few hundred cells wide; the switch
+moves the headline 230-fold and leaves the picture alone, which separates cost from result more cleanly than any other
+break-it in the gallery. (4) Grids on the CPU are where E21 started too, and the active set is clearest as a list in
+script; WebGL 2 reads textures in the vertex stage (E22).
+
+**Cost.** Every frame copies all 147,456 cells into the texture and uploads 295 kB, whatever is awake. Sand moves one
+cell per tick in an avalanche, so a slump takes most of a second to cross the table. Sliding is to one neighbour per
+tick, which leaves faint eight-way facets on steep slopes.
+
+**Alternatives.** _Particles with a spatial hash._ Looser and splashier, and twenty thousand grains at most on a phone:
+too coarse to carve a groove, and its own exhibit (E23 is the GPU hash). _A compute pass over the bed._ Every cell every
+tick is cheap on a GPU, so the sleeping lesson would be lost; it is the natural Phase 4 comparison. _Visit cells in
+order and apply moves at once._ Simpler and settles faster, but the answer depends on the order, so sleeping and the
+full check would disagree and the switch could not be shown to be free. _Copy only the changed cells to the texture._
+Cheaper per frame, and the first thing to do if the device pass shows the copy.
+
+**Reopen when.** The device pass shows the per-frame copy or upload over about 1 ms on a phone.
