@@ -1756,3 +1756,34 @@ count read back for the HUD is a frame or two late. Spheres are loose round flat
 
 **Reopen when.** S4 fails on a phone with this layout (try the probes' separate counter), or E05 needs the arguments
 written after a second test.
+
+---
+
+## D53. The depth pyramid is built by compute inside three, into a storage buffer (spike S5)
+
+**Question.** Can a compute pass read the scene's depth and build a mip chain inside three's pipeline? If not: the raw
+device, or occlusion queries.
+
+**Answer, on headless Chromium's software adapter, 2026-12-02: yes.** A scene is drawn into a `RenderTarget` with a
+`DepthTexture` (32-bit float); compute passes read that texture with `textureLoad` and write every level of the pyramid;
+the result is read back. The probe draws a quad at depth 0.25 over half of a 64 x 32 target and compares all 683 texels
+of the six levels with a CPU build of the same picture: no difference. It runs in the device pass on every phone as
+`depth-pyramid`.
+
+**Decision.** Three choices in `core/hiz.ts` and `gfx/depth-pyramid.tsl.ts`.
+
+1. The pyramid lives in one storage buffer, level after level, not in the mip levels of a texture. The occlusion test
+   picks its level at run time from the size of an object's rectangle, and an offset into a buffer is a sum, where a
+   texture's mip level would need a sampler three's compute path does not give a level-of-detail choice through.
+2. Each level is its own dispatch, with the sizes baked in; a new size of target builds new passes.
+3. A texel takes the farthest of a 3 x 3 block of the level below, not 2 x 2, so odd sizes are covered without special
+   cases. It makes the test a little more cautious, never wrong.
+
+**Why not the alternatives.** The raw device was not needed. Occlusion queries answer one object at a time, a frame or
+more late, through the CPU: the opposite of the GPU-driven path, and three's API for them is per object. They are E05's
+catalogue "contrast" and are left out of the build (see E05's notes).
+
+**Cost.** Level 0 is half the drawing buffer: on a phone at pixel ratio 2, 390 x 844 texels, 1.3 MB with the rest. One
+dispatch per level, about eleven, every frame.
+
+**Reopen when.** A phone fails the `depth-pyramid` probe, or the dispatches cost more than the occlusion they save.

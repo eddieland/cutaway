@@ -1,10 +1,22 @@
-import { BoxGeometry, Mesh, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RenderTarget, Scene } from 'three'
+import {
+    BoxGeometry,
+    DepthTexture,
+    FloatType,
+    Mesh,
+    OrthographicCamera,
+    PerspectiveCamera,
+    PlaneGeometry,
+    RenderTarget,
+    Scene,
+} from 'three'
 import type { Material } from 'three'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import { PLANE_COUNT, PLANE_STRIDE, createRng, extractPlanes, sphereInFrustum } from '@cutaway/core'
+import { PLANE_COUNT, PLANE_STRIDE, buildPyramid, createRng, extractPlanes, sphereInFrustum } from '@cutaway/core'
 import type { ProbeResult } from '@cutaway/core'
 
+import { createDepthPyramid } from './depth-pyramid.tsl.ts'
 import { GpuCuller } from './gpu-cull.ts'
 import { PROBE_REJECT_EVERY, createCompactionProbe, createIndirectProbe } from './probes.tsl.ts'
 
@@ -209,6 +221,73 @@ async function probeGpuCull(renderer: WebGPURenderer): Promise<ProbeResult> {
     }
 }
 
+const PYRAMID_W = 64
+const PYRAMID_H = 32
+/** The probe's quad covers the left half of the target at this depth; the right half is cleared to 1. */
+const PYRAMID_NEAR_DEPTH = 0.25
+
+/**
+ * Spike S5 as a probe: can a compute pass read the scene's depth and build a pyramid from it inside three's
+ * pipeline? A quad is drawn at a known depth over half of a 64 x 32 target with a depth texture; the pyramid is
+ * built by compute from that texture, read back, and compared texel by texel with the CPU's answer.
+ */
+async function probeDepthPyramid(renderer: WebGPURenderer): Promise<ProbeResult> {
+    const id = 'depth-pyramid'
+    const name = 'Compute builds a depth pyramid from the scene'
+    const depth = new DepthTexture(PYRAMID_W, PYRAMID_H)
+    depth.type = FloatType
+    const target = new RenderTarget(PYRAMID_W, PYRAMID_H, { depthTexture: depth })
+    const geometry = new PlaneGeometry(1, 1)
+    const material = new MeshBasicNodeMaterial()
+    let pyramid: ReturnType<typeof createDepthPyramid> | null = null
+    try {
+        const quad = new Mesh(geometry, material)
+        quad.name = 'probe-depth-quad'
+        quad.frustumCulled = false
+        // The camera sees x from 0 to 2 and depth from 0 to 1: the unit quad at x = 0.5 covers the left half.
+        quad.position.set(0.5, 0, -PYRAMID_NEAR_DEPTH)
+        quad.scale.set(1, 2, 1)
+        const scene = new Scene()
+        scene.name = 'probe-depth-scene'
+        scene.add(quad)
+        const camera = new OrthographicCamera(0, 2, 1, -1, 0, 1)
+        camera.name = 'probe-depth-camera'
+        const previous = renderer.getRenderTarget()
+        renderer.setRenderTarget(target)
+        renderer.render(scene, camera)
+        renderer.setRenderTarget(previous)
+
+        pyramid = createDepthPyramid(depth, PYRAMID_W, PYRAMID_H)
+        await renderer.compute(pyramid.passes)
+        const built = new Float32Array(await renderer.getArrayBufferAsync(pyramid.buffer))
+        // The picture the GPU drew, as the CPU knows it: the near depth on the left half, the clear depth on the right.
+        const image = new Float32Array(PYRAMID_W * PYRAMID_H)
+        for (let i = 0; i < image.length; i++) {
+            image[i] = i % PYRAMID_W < PYRAMID_W / 2 ? PYRAMID_NEAR_DEPTH : 1
+        }
+        const expected = buildPyramid(image, PYRAMID_W, PYRAMID_H)
+        let wrong = 0
+        for (let i = 0; i < expected.length; i++) {
+            wrong += Math.abs((built[i] ?? -1) - (expected[i] ?? 0)) > 1e-3 ? 1 : 0
+        }
+        const first = built[0] ?? -1
+        const top = built[expected.length - 1] ?? -1
+        const detail =
+            `${pyramid.levels.length} levels, ${expected.length} texels, ${wrong} wrong; ` +
+            `nearest corner ${first.toFixed(3)} (drawn at ${PYRAMID_NEAR_DEPTH}), top ${top.toFixed(3)}`
+        return { id, name, status: wrong === 0 ? 'pass' : 'fail', detail }
+    } catch (error) {
+        return { id, name, status: 'error', detail: describe(error) }
+    } finally {
+        for (const pass of pyramid?.passes ?? []) {
+            pass.dispose()
+        }
+        target.dispose()
+        geometry.dispose()
+        material.dispose()
+    }
+}
+
 /** Every probe, in order. On a backend without compute each reports `skipped` instead of running. */
 export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean): Promise<ProbeResult[]> {
     if (!hasCompute) {
@@ -217,10 +296,12 @@ export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean
             { id: 'compute-readback', name: 'Compute writes a count, read back', status: 'skipped', detail },
             { id: 'indirect-draw', name: 'Compute-written indirect draw', status: 'skipped', detail },
             { id: 'gpu-cull', name: 'GPU frustum culling agrees with the CPU', status: 'skipped', detail },
+            { id: 'depth-pyramid', name: 'Compute builds a depth pyramid from the scene', status: 'skipped', detail },
         ]
     }
     const compute = await probeComputeReadback(renderer)
     const indirect = await probeIndirectDraw(renderer)
     const cull = await probeGpuCull(renderer)
-    return [compute, indirect, cull]
+    const pyramid = await probeDepthPyramid(renderer)
+    return [compute, indirect, cull, pyramid]
 }
