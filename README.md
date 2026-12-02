@@ -24,16 +24,20 @@ explains.
 
 ## Status
 
-Phases 0 to 3 are built as far as they can be without a phone, Phase 5 (detail) has two of its three exhibits, Phase 6
-(scale) is built CPU-first, and the Worlds track has all but its stretch goals. Phase 4 (onto the GPU) waits for two
-spikes to be run on phones, which is now one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see
-"The device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
+Phases 0 to 5 are built as far as they can be without a phone, Phase 6 (scale) has its compute step, and the Worlds
+track has all but its stretch goals. Phase 4 (onto the GPU) was built before its spikes ran on a phone; running them,
+and measuring every exhibit, is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device
+pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
 - The gallery is the front page: a live hero (E02 playing its own reveal) and a card for every exhibit in the catalogue.
 - **E00 Hello, X-ray**, **E02 The Frozen Frustum**, **E12 The Conveyor** and **E13 Hitch Hunter** are live. The last two
   share a streamed world of 1,024 chunks that wraps.
+- The GPU-driven wing is live, on devices with WebGPU compute: **E20 Swarm** steps half a million particles in a compute
+  pass, **E04 The Sieve** culls a million objects on the GPU and draws the survivors with indirect draws, and **E05 Hide
+  and Seek** culls a city by occlusion against a depth pyramid, in two phases. E21 Flow can step its crowd on the GPU
+  too.
 - Detail is live: **E06 Far Enough** picks a level for each of 50,000 objects by its error in pixels, **E14 Horizon**
   draws the streamed world to three kilometres as a tree of tiles, and **E32 Fewer Pixels** puts the resolution governor
   on a plot.
@@ -43,9 +47,10 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 - The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
   a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
   portal culling through it.
-- Everything has been verified in headless Chromium on a software renderer, and the deployed site has loaded on one
-  phone. **No device checklist has been worked through on a phone or a real GPU yet.** The device checklist is in each
-  exhibit's `NOTES.md` and the open items in [docs/ROADMAP.md](./docs/ROADMAP.md).
+- Everything has been verified in headless Chromium on a software renderer (WebGL 2, and WebGPU drawn off screen for the
+  compute exhibits), and the deployed site has loaded on one phone. **No device checklist has been worked through on a
+  phone or a real GPU yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in
+  [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 Reference phones: _to be chosen in Phase 0._
 

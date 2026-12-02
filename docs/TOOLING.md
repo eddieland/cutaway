@@ -554,20 +554,21 @@ pull request's preview URL works the same way.
 
 What it does, in order, and how long it takes:
 
-| Step            | What                                                                                             | Time  |
-| --------------- | ------------------------------------------------------------------------------------------------ | ----- |
-| Facts           | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores            | 1 s   |
-| Probes (S1, S4) | Compute with a buffer read back; a compute-written indirect draw, read back. Pass, fail or error | 1 s   |
-| Every exhibit   | Its first capture shot's state: 3 s of warm-up, then 10 s measured. Twenty exhibits              | 5 min |
-| Soak (S0)       | E12 playing itself for five minutes; the first and last half minute compared                     | 5 min |
-| Summary         | A table on screen, and one button: Copy as Markdown                                              |       |
+| Step                | What                                                                                                                                                                              | Time  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Facts               | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores                                                                                             | 1 s   |
+| Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute. Pass, fail or error | 2 s   |
+| Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured. Twenty-four exhibits                                                                                          | 6 min |
+| Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E21's `gpu`                                                                                   | 15 s  |
+| Soak (S0)           | E12 playing itself for five minutes; the first and last half minute compared                                                                                                      | 5 min |
+| Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                               |       |
 
 About ten minutes in all. The screen is asked to stay on; the tab must stay in front.
 
 Where the Markdown goes. It is laid out by destination:
 
 - **Device** is a table for the README's list of reference devices.
-- **Spikes** is three lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 in Phase 4.
+- **Spikes** is four lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 and S5 in Phase 4.
 - **Measurements** has one row per exhibit, under a heading that names the file: paste each into the Measurements table
   of that exhibit's `NOTES.md`. The columns are the template's.
 - **Budgets** is one table of every exhibit against the frame budget, for calibrating the table in ARCHITECTURE.
@@ -582,9 +583,9 @@ report is also appended to `.lab/device.ndjson`.
 If the tab dies part-way, opening `/?pass` again offers "Show the last run": everything measured before it died, marked
 as interrupted. A soak that did not finish is a result.
 
-`npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that both
-probes run and pass on Chromium's software WebGPU adapter, that on WebGL 2 every `basic` exhibit mounts in its shot's
-state, reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in
+`npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that the
+four probes run and pass on Chromium's software WebGPU adapter, that on WebGL 2 every `basic` exhibit mounts in its
+shot's state, reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in
 `.lab/captures/pass-*.md`, with a screenshot of the summary), and that every `full` exhibit, which WebGL 2 skips, is
 measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`). It takes about six minutes.
 

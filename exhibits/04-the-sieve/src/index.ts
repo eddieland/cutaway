@@ -23,6 +23,8 @@ import type { ScreenRect } from './xray.ts'
 const COUNT_STEP = 10_000
 /** The counts a sweep visits, first on the GPU path and then on the CPU path. */
 const SWEEP_COUNTS = [10_000, 100_000, 200_000, 300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1e6]
+/** Read-backs compared with a CPU count in a capture. */
+const CHECKS = 3
 /** Frames a sweep stays at each count: the first is cold, the second is the one that counts. */
 const SWEEP_FRAMES = 2
 
@@ -266,8 +268,11 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             const cullMs = performance.now() - startMs
             if (useGpu) {
                 if (!reading) {
-                    // In a capture, the CPU's answer for the same planes, to compare with what comes back.
-                    const expected = checking ? cullOnCpu(planes, sphereData, n, lists, counts, survivedData) : -1
+                    // In a capture, the CPU's answer for the same planes, to compare with what comes back. Only the
+                    // first few times: the device pass also mounts in a shot's state, and must measure the GPU path,
+                    // not this check, once its warm-up is over.
+                    const check = checking && checks < CHECKS
+                    const expected = check ? cullOnCpu(planes, sphereData, n, lists, counts, survivedData) : -1
                     void readBack(expected)
                 }
             } else {

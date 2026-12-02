@@ -70,7 +70,6 @@ measures this exhibit's `gpu` state as a row of its own.
   the budget on the slider. At 6,000 cells per tick the whole map solves in one tick and there is nothing to see.
 - **Sealing is allowed.** A ring of wall leaves a pocket no flood can reach; its cells are hatched red in every view,
   the agents inside stand still, and "cells sealed off" counts them. E41 Siege is where building such a wall is refused.
-
 - **The compute step (Phase 4, D55).** On a device with the full tier, "Agents stepped by" offers GPU. The field is the
   same and is still solved here, a slice a tick; it is packed into one `u32` a cell (distance, step, wall) and uploaded
   when it changes. Each tick is three dispatches: clear the per-cell counts, count agents into cells with atomic adds,
