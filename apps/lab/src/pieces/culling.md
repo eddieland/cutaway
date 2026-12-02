@@ -10,8 +10,9 @@ does not change, and a plot above the park draws the renderer's time against dra
 Chromium on a software renderer the slope is about 0.3 ms a call: 0.6 ms at 3 calls, 110 ms at 2,000. The shape is the
 claim, not the number.
 
-> **For you: your prediction.** The phone's pass did not sweep the slider, so its price per call is still to come. What
-> do you expect it to be, and will the line stay straight?
+On the iPhone 18 Pro Max's device pass the slider stayed at 20,000 objects per call: the renderer's call took 0.82 ms,
+and the plot had one point, so no slope. A phone's price per call, and whether its line stays straight, are not measured
+yet: they need a Sweep on each phone.
 
 ## Six planes
 
@@ -27,8 +28,12 @@ wholly in or out answers for everything inside it. In Node, leaves of 32 made 4,
 brute force. On the phone's pass: 2,138 tests in 0.59 ms. On this evenly spread town a plain grid did as well, and in
 Node built in 29 ms against the tree's 457.
 
-> **For you: your explanation.** Why does the count of tests follow the frustum's edge, not the size of the world? The
-> notes' Explanation is empty, and this is the idea the wing turns on.
+A box has three answers (`classifyBox`): outside, inside, or cut by the frustum's surface. Outside settles everything
+under it with one test, and so does inside: its objects are taken whole, one copy from the `order` list, untested. Only
+a box the surface cuts is opened, and only in a leaf it cuts is each object tested. So the tests gather in a band one
+leaf deep along the six planes, and the world either side costs a test per large box. On the phone's hook, 1,586 of the
+2,479 objects drawn were never tested themselves. The band is as long as the frustum's surface, so a long, low view
+tests more than the catalogue's 1,800.
 
 ## Hand it over
 
@@ -37,8 +42,9 @@ survivors, and writes each draw's instance count itself. In headless Chromium on
 share was 0.9 ms against 12.8 ms for E02's loop over the same million. On the phone it was 0.24 ms, and GPU and CPU
 counts disagreed by 0. The cost is 40 bytes of GPU memory an instance, 40 MB at a million.
 
-> **For you: your prediction.** Before E04 was built, what did you expect a million objects to cost the main thread? The
-> notes have no prediction yet.
+The brief's target was 0.01 ms. In headless Chromium on a software adapter, the plot's GPU line stays near 1 ms from
+10,000 objects to a million while the CPU line climbs to about 11 ms. On the phone only the hook ran, on the GPU path;
+the CPU path and the sweep are still to be measured there.
 
 ## Behind the wall
 
@@ -47,7 +53,11 @@ images, which is one frame old. Whip the camera with one phase and, in a softwar
 late; a second phase tests again against this frame's depth, and the count is 0. On the phone, 54 objects were drawn of
 25,269 in view. The price is two renders a frame and about eleven pyramid dispatches (D54, D55).
 
-> **For you: what surprised you.** 54 drawn of 25,269 in view, on the phone. Did you expect so few?
+At street level the nearest walls cover almost the whole screen. The test asks whether an object's nearest point is
+behind everything the pyramid records over its rectangle, and behind a wall nearly everything is: on the phone, of
+25,269 in view, 25,224 were hidden and 54 were drawn, 2,488 triangles. The two do not subtract exactly; the notes do not
+say why, and the second phase's count is the likely place to look. The pass measures its own moment of the walk, so it
+is not the capture's view, where 2,282 of 73,840 were drawn.
 
 ## Far enough
 
@@ -64,8 +74,11 @@ every triangle's normal, so a compute pass can drop a cluster when it is outside
 From outside, in the headless capture, 2,856 of the 5,120 face away and 144,896 triangles are drawn; the GPU's count and
 a CPU count of the same camera agree. Turn culling off and all 327,680 are drawn.
 
-> **For you: what surprised you.** More than half the moon is culled as facing away, not the half you might guess. Why
-> more than half from this distance? The notes leave the answer to you.
+From 84 m, the hook's distance in the capture, a moon of radius 24 m shows less than half of itself: seen from a
+distance `d`, a sphere's visible cap is `(1 - R/d) / 2` of its surface, here about 36%, so about 64% faces away. The
+cone test culls 56% of the clusters, less than that because it is conservative: a cluster on the horizon, or whose
+craters spread its normals, is kept if any triangle in it might face the camera. The 64% is a sum on a smooth sphere,
+not a measurement.
 
 ## What it cost
 
@@ -73,5 +86,5 @@ Every exhibit held 60 fps on the phone's pass. E06 is the one at the line: choos
 frame put its script at p50 5.0 ms against a 5 ms budget. On a slower phone it is the first to check. The second
 reference phone has not run the pass.
 
-> **For you: your eye.** The notes ask whether a level switch can be seen without the Lens at one pixel. Only you can
-> answer that.
+> **For you: your eye.** On a phone, at one pixel of allowed error and with the Lens off, fly out and in: watch the
+> roofs and the moment a building becomes a box. If a switch shows, note the allowed error at which it stops.

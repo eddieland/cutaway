@@ -8,8 +8,12 @@ Cutaway began as a gallery of rendering techniques. D17 widened it to how games 
 files, for two reasons: the owner asked for it, and the wing pays rendering back, since voxel meshing and portal culling
 need a generated world to stand on. Every generator here is a pure function of a seed and a position, tested headless.
 
-> **For you: why you wanted it.** D17 records that you asked for this wing and that the drift towards game design is
-> intended. Say why in your own words; a reader will want to know what the gallery is for.
+D17 also notes the line was already crossed: E21 Flow is pathfinding and E41 Siege a playable slice. The wing keeps what
+makes any exhibit here, one idea, a switch that breaks it, a number on screen, determinism; a generator that cannot be
+switched off or shown is a tech demo, not an exhibit. A separate project would have thrown away the shell, the X-ray kit
+and the learning loop, the expensive parts.
+
+> **For you: why you wanted it.** If you want to add your own reason for the wing, a sentence or two goes here.
 
 ## Nothing stored
 
@@ -21,8 +25,15 @@ shared random stream instead; in headless Chromium on a software renderer, 0% of
 capture, one octave gives a mean slope of 18%, six give 35%, and raw hash gives 547%, where only 4 town pieces can stand
 against 331.
 
-> **For you: your explanation.** Why must a world be a hash of position and not a stream of random numbers? The notes
-> show that it must, not why.
+A stream hands out its numbers in order, so a cell filled from it gets whatever the stream had reached when its turn
+came, and that depends on every cell filled before it: on the path the camera walked. Seeding the stream (D9) makes a
+whole run repeat, not a cell. E50 forgets each cell the disc leaves, so a returning cell is made at a different point in
+the stream and gets different numbers; that is the 0%. A hash of (seed, x, z) reads nothing else, so it can be asked in
+any order, any number of times, and the world can store 0 bytes and still be the same place when you come back.
+
+The rest of the wing stands on that. E51's noise blends hashes at a grid's corners, so terrain is a function of position
+too, and a voxel chunk can be meshed in a worker in any order because its border comes from the same function as its
+neighbour's (D27).
 
 ## Drawing only the surface
 
@@ -47,8 +58,12 @@ phone, 5 of 64 rooms were drawn; frustum culling alone drew 29 in the software c
 480 camera poses, and no visible cell was ever dropped. Doorways are kept as screen rectangles, which errs towards
 drawing a room too many.
 
-> **For you: your explanation.** Why does following doors beat asking what is inside the frustum? The notes leave it to
-> you.
+The frustum's question is about the camera, not the walls. Indoors most of the pyramid is behind a wall: a random pose
+in this dungeon has 18 rooms in the frustum, where the walk draws 1.3 on average. The frustum also asks every cell, so
+its cost grows with the dungeon. A line of sight can only leave a room through a doorway, and E54's straight corridors
+make every opening between two cells one doorway rectangle (D26). So the walk starts in the camera's cell, steps only
+through doorways still on screen, narrows the window at each, and never looks at a room it cannot reach. Its cost
+follows what is visible, not how many rooms there are: in Node a traversal tested 15 doorways in 0.005 ms.
 
 ## Rules beyond height
 
@@ -60,8 +75,12 @@ from rules that reach round corners, such as a house that must face a street (D4
 air beneath them; with 2D noise the count is 0. [E58 Biomes](?x=58-biomes) blends five recipes by two slow noise fields.
 On the phone the worst seam at a border was 1.02 m; the notes record 7 to 13 m without blending, over seeds 1 to 4.
 
-> **For you: what surprised you.** That loose rules never fail, perhaps, or how wide a biome border has to be. The "What
-> surprised me" sections are empty across the wing.
+Two results are worth a second look. E56's loose rules, where each socket fits only itself, never fail because checking
+that each neighbour keeps a tile that fits (arc consistency) is enough when every edge has one partner. Where rules
+reach round corners, the order of choice sets the cost: in Node over 200 towns, the most constrained cell first met 3.7
+contradictions a town and one fresh start in all 200; a cell at random met 1,075 a town and 724 fresh starts. And E58's
+seam needed a second measure: for seed 1 the steepest step at a border fell only from 8.7 m to 2.1 m with blending,
+because a mountain's own edge is steep; less the step the recipes ask for, it fell to 1.0 m (D50).
 
 ## What the phone said
 

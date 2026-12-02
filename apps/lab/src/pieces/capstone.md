@@ -22,8 +22,11 @@ On the iPhone 18 Pro Max's device pass, paused in chapter 1, the tour held 60 fp
 about 3.7 ms, of which the cull of 8,000 walkers was 0.03. Of those 8,000, 2,660 were drawn: 5,200 were outside the view
 and 140 behind the city. Script was the tight budget, at 5.0 ms at the 95th percentile against a budget of 5.
 
-> **For you: your prediction.** The Prediction section is empty. Before the device pass, which system did you expect to
-> cost the most? The budget nearest its line turned out to be script, not the GPU.
+On the GPU the city is the largest pass at 2.07 ms, then the crowd at 0.75, the present at 0.67 and the pyramid at 0.21.
+Script, the tile tree's refine plus 8,000 walkers stepped, sits at p50 4.0 and p95 5.0. The brief's target expected a
+few hundred walkers drawn; this shot drew 2,660. In headless Chromium on a software renderer the crowd is the largest
+pass, at 173.8 ms against the city's 92.7. The pass measured one shot, paused, for ten seconds; the flight itself has
+not been measured on a phone.
 
 ## What did not compose
 
@@ -35,8 +38,9 @@ Wiring was mostly moving code down a layer for its second user. Some things did 
 - E21's GPU step stayed in E21. The walkers are stepped in script, which is part of the tour's script time.
 - The observer view draws the city twice: 262 draws on the desktop capture, against a budget of 150.
 
-> **For you: what you saw.** Is the walkers' flicker visible on a phone? D59 reopens if it is. And did a stranger
-> understand something after two minutes, the roadmap's test for this phase?
+> **For you: what you saw.** On the phone, pause where walkers cross the switch distance: does one blink between
+> skeleton and box (D59 reopens if so)? And hand the link to a stranger: after two minutes, can they say what one system
+> does?
 
 ## The path is the weapon
 
@@ -53,9 +57,21 @@ not walls, in wave 4. On the iPhone's device pass, playing itself, it held 60 fp
 What it cost: one tower and no upgrades, since variety would be more rules and not more lesson. The city is scenery.
 Cells are 2 m, about 32 CSS pixels on a portrait phone, and whether a thumb finds them is untested.
 
-> **For you: what surprised you.** Did playing Siege by hand teach what the numbers say it should? Can you place a tower
-> with your thumb where you meant it?
+A tower hits the same whether or not it is a wall. The break-it game changes only how long the path keeps the crowd in
+range, and that alone turns the same towers from a win into a loss. In Node a whole game, 138 seconds of play, runs in
+0.6 s, which is what made balancing by play possible.
+
+> **For you: by hand.** Play one game on the phone in portrait: does a tap put the tower on the cell you meant, and did
+> stretching the path feel like what won it?
 
 ## Together
 
-> **For you: the explanation.** In your own words, what does the capstone show that the separate exhibits could not?
+Each exhibit shows a system's cost alone, on a stage built to make that system the whole frame. The capstone shows where
+the costs land when they share one. The GPU-driven cull, E04's lesson, is 0.03 ms of the iPhone's 3.7; the budget at its
+line is script, because the tile tree's refine and 8,000 walkers' steps add up on one thread, a sum no single exhibit
+could show. Order matters too: the city is drawn whatever happens, so its depth, made for the picture, becomes the
+pyramid the crowd is tested against, and E05's second phase has nothing left to do.
+
+It also shows what survives being wired. E06's hysteresis needs last frame's choice, which a stateless kernel does not
+keep, and per-object culling has nothing to act on in a city of merged meshes, so the crowd is what is culled (D59).
+Only putting the systems together finds those.

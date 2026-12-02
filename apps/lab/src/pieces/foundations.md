@@ -10,8 +10,8 @@ detail swaps a model for one you cannot tell apart. Done well, each looks like n
 So before any of them can be taught, the visitor needs instruments. [E00 Hello, X-ray](?x=00-hello-xray) teaches four:
 the Lens, the observer, the HUD and the break-it switch. Every later exhibit uses the same four, in the same places.
 
-> **For you: your prediction.** Before E00 was built, which of the four tools did you expect to matter most on a phone,
-> and which to be awkward under a thumb? The notes have no prediction yet.
+No measurement yet says which of the four matters most on a phone, or which is awkward under a thumb. The device pass
+ran E00 once, untouched, so it timed the Lens being drawn but never dragged.
 
 ## The Lens
 
@@ -26,8 +26,11 @@ moving the Lens changes no geometry and uploads nothing.
 The same test is written again on the CPU in `technique.ts`, because the HUD needs a number the shader cannot give it:
 how many objects are under the Lens. That counter follows the finger too.
 
-> **For you: your explanation.** In your own words, why can a whole diagnostic view cost one uniform and one line per
-> material? The notes keep an "Explanation, in my own words" section for this, and it is empty.
+Every material already runs a fragment shader for every pixel it covers, so the question needs no extra pass. The
+answer, `lensMask` in `packages/gfx/src/stage.tsl.ts`, reads two shared uniforms, the circle and which shape is on, and
+gives 1 inside and 0 outside; the material's last line mixes its two colours by it. There is no branch and no second
+shader, so moving the Lens, resizing it or swapping circle for wipe only writes a few numbers into those uniforms. That
+holds for colour. What the Lens adds as geometry, E00's wireframe and boxes, costs draws, and is switched off with it.
 
 ## The observer
 
@@ -52,8 +55,14 @@ On the iPhone 18 Pro Max's device pass (2026-12-02, WebGPU, the `hook` shot, unt
 38 of the 56 objects under the Lens. That phone reports frame and script times in whole milliseconds, so 1.0 means
 "under about 1.5".
 
-> **For you: the 29.** The notes expect about 16 draw calls with batching on; the phone's hook shot, Lens on, read 29.
-> If you know where the other 13 come from, or it surprised you, this is the place to say so.
+The 29 can be accounted for from the code. With batching on, the island's 13 kinds of model are 13 instanced draws, and
+the island itself is one. The Lens adds 14: its wireframe is a second draw of each model (`createWireOverlayMaterial` in
+`packages/gfx/src/instances.tsl.ts`), and its boxes are one set of debug lines. The last is three's own: the scene is
+drawn in linear colour and converted to the screen's sRGB by a full-screen pass, one more draw per render, which
+`renderer.info` counts. That is `13 + 1 + 13 + 1 + 1 = 29`. The same reading gives the 58 and 32 that the break-it and
+observer shots read in headless Chromium on WebGL 2, and with the Lens off and batching on it gives 15, so the notes'
+"about 16" fits a Lens-off view. The code and the counts are certain; the breakdown is read from the code, not from a
+dump of each draw.
 
 ## What it cost
 
@@ -65,5 +74,9 @@ speed claim waits for a phone.
 E00's device checklist is still open: every kit tool working on both phones, and state surviving a round trip through
 the URL. Only the first phone has been measured.
 
-> **For you: what surprised you.** Using the Lens and the observer on a real phone, what did you not expect? The "What
-> surprised me" section is empty, and the second reference phone has not run the pass.
+One number from the phone is worth a second look: the frame's 17.0 ms is not E00's cost. The work is the CPU's 1.0 ms
+and the GPU's 0.9; the rest is waiting for the display, whose 16.7 ms interval this phone reports in whole milliseconds
+as 17.0. Every exhibit on the pass reads 17.0 at p50 and p95, so the frame time says only that the work fitted.
+
+> **For you: on the phone.** Drag the Lens and open the Observer with one thumb, in portrait. Note anything that fought
+> the thumb or did not read.

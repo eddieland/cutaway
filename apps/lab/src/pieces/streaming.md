@@ -13,8 +13,10 @@ until it lands. On simulated 3G, in Node, the staged first frame comes at 1.87 s
 not free: one request at a time, the last file lands two seconds after the bundle would have. It is a replay of the real
 files' sizes (D31); no real network has timed it.
 
-> **For you: your prediction.** The brief expected staged to take about a third of the bundle's time; on simulated 3G it
-> is about 36%. What did you expect?
+The brief's target was staged at about a third of the bundle's time. In Node the ratio is 36% on simulated 3G, 42% on 4G
+(0.43 s against 1.02 s) and 35% on slow 3G (7.15 s against 20.42 s). The iPhone 18 Pro Max's device pass read the same
+1,867 ms, because the phone replays the recording. The first frame on a real phone over a real network has not been
+measured.
 
 ## What to fetch next
 
@@ -32,8 +34,13 @@ The third switch did not do what the catalogue said. Chunks are so small (D20) t
 trips, not bytes, so the cap of six requests is the bottleneck: on slow 3G, removing it takes 2,743 hole-ticks to 0.
 Only on a made-up 6 kB/s link does removing it hurt (D21).
 
-> **For you: what surprised you.** D21 leaves you a choice: reword E12's third switch, or raise the cap. Which lesson do
-> you want, and was the cap a surprise?
+The reason is arithmetic. On slow 3G each request waits 2,000 ms for its first byte and a chunk's few kilobytes then
+take a fraction of a second, so six at a time deliver at most six chunks every two seconds. On the 6 kB/s link the bytes
+are the wait, and each extra request slows the rest: 2,172 hole-ticks with the cap, 23,822 without. Both are simulated
+journeys in Node on nominal presets.
+
+> **For you: D21's choice.** Reword E12's third switch to "on a thin link, everything arrives late", or raise the
+> default cap (twelve would roughly halve the wait on 3G)?
 
 ## The single slow frame
 
@@ -43,8 +50,12 @@ upload a slice at a time, warm pipelines up ahead. In headless Chromium a typica
 because the worker also bakes ambient occlusion, without which decode would be too cheap to show (D23). On the iPhone's
 device pass the calm shot, standing still, recorded 0 hitches.
 
-> **For you: did you see it.** With a protection switched off, is the hitch visible on the phone to the eye, or only on
-> the strip?
+With a protection off, only headless Chromium on a software renderer has counted flags, on a pretend upload and compile
+clock so the counts repeat: 6 with worker decode off, 12 with sliced upload off, 3 with warm-up off. The device pass
+switched none off.
+
+> **For you: did you see it.** On the phone at 16 m/s, switch each protection off in turn: is the hitch visible to the
+> eye, or only on the strip? Warm-up off matters most, since WebGPU compiles differently from the WebGL 2 tested.
 
 ## Further than you can load
 
@@ -57,8 +68,16 @@ children in one frame, and the allowed error is four pixels, not E06's one, to f
 at 20 ms a chunk made 2,388 chunks over 12 km at 40 m/s with no holes; one worker at 200 ms a chunk could not keep up.
 Infinite has an honest size: about 50 km in one sitting, where the picture would start to shimmer (D29).
 
-> **For you: the explanation.** E15's claim is that streaming is scheduling and budgets, whatever the source. Say it in
-> your own words; the wing's Explanation sections are empty.
+The streamer asks its transport for a chunk by name and gets bytes back some time later; it never asks where they came
+from. E15 puts a generator where the network stood (D29): the name is the chunk's coordinates, the concurrency cap is
+the number of workers, cancelling means a chunk left the keep circle before its turn, and the memory budget charges
+every chunk an estimate of 96 kB because nobody knows its size before it is made. The priority order, the two radii and
+sliced upload are E12's, untouched.
+
+So the limits are the same kind of limit. A journey fails when chunks are needed faster than the source can make them,
+or when memory holds fewer than the load region wants. In Node at 40 m/s, about nine chunks a second, one worker at 80
+ms a chunk kept up and one at 200 ms made 28,067 hole-ticks; with memory for 21 chunks, where the load region wants
+about 28, holes opened and the budget was never exceeded. A network or a worker only changes the numbers.
 
 ## What is still open
 
