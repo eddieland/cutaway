@@ -411,18 +411,18 @@ export function installDeviceBridge(): void {
 
 ## Commands
 
-| Command              | What it does                                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Bake, then the Vite dev server, visible on the local network                                                |
-| `npm run bake`       | Write the kit, its LOD chains, the crowd, the chunked world and its tile tree into `apps/lab/public/baked/` |
-| `npm run capture`    | Bake, then headless screenshots and checks into `.lab/captures/`                                            |
-| `npm run pass-check` | Bake, then the device pass driven headless: the GPU probes on WebGPU, the whole page on WebGL 2             |
-| `npm run check`      | Format check, lint with type check, unit tests. The pre-commit gate                                         |
-| `npm run verify`     | `check` plus a production build. The CI gate                                                                |
-| `npm run fmt`        | Remove unused imports, then format everything in place                                                      |
-| `npm run lint:fix`   | Apply safe lint fixes                                                                                       |
-| `npm test`           | Unit tests only                                                                                             |
-| `npm run build`      | Bake, then a production build into `apps/lab/dist`                                                          |
+| Command              | What it does                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Bake, then the Vite dev server, visible on the local network                                                  |
+| `npm run bake`       | Write the kit, its LOD chains, the crowd, the chunked world and its tile tree into `apps/lab/public/baked/`   |
+| `npm run capture`    | Bake, then headless screenshots and checks into `.lab/captures/`                                              |
+| `npm run pass-check` | Bake, then the device pass driven headless: probes on WebGPU, the page on WebGL 2, `full` exhibits off screen |
+| `npm run check`      | Format check, lint with type check, unit tests. The pre-commit gate                                           |
+| `npm run verify`     | `check` plus a production build. The CI gate                                                                  |
+| `npm run fmt`        | Remove unused imports, then format everything in place                                                        |
+| `npm run lint:fix`   | Apply safe lint fixes                                                                                         |
+| `npm test`           | Unit tests only                                                                                               |
+| `npm run build`      | Bake, then a production build into `apps/lab/dist`                                                            |
 
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
 
@@ -525,6 +525,13 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - `npm run capture -- --only gallery` runs only the gallery search check.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
+- A `full` exhibit cannot run on WebGL 2, so its shots run on WebGPU with `?offscreen=1` (D52): the renderer draws into
+  an off-screen target and never presents, which the software adapter survives, and the held frame is read back and
+  painted into a 2D canvas over the real one, so the screenshot, the blank check and the counters are what they are for
+  every other shot. The log line says `webgpu, off screen`. `npm run capture -- --offscreen` runs every shot that way.
+  It works on a GitHub-hosted runner too (D52).
+- Indirect draws are not in `renderer.info` (three r187 counts only direct draws), so an exhibit that draws indirectly
+  reports its own counts beside `drawCalls` and `triangles`.
 - An exhibit whose content arrives asynchronously implements `shotReady()`; the harness holds the frame only once the
   frame count is reached and that returns true. The streaming exhibits use it to wait until every wanted chunk is live.
   Their shots also run on a pretend upload clock, so the counts repeat from run to run.
@@ -536,7 +543,9 @@ This is how an agent checks its own work: it cannot see the canvas, so it runs t
 this and not a scene-inspection MCP server is D19.
 
 Useful URL switches while testing by hand: `?gl=1` forces the WebGL 2 backend, `?tier=basic` does the same and is how to
-preview the `basic` tier, and `?tier=none` shows what a device with no usable renderer sees.
+preview the `basic` tier, `?tier=none` shows what a device with no usable renderer sees, and `?offscreen=1` draws on
+WebGPU without ever presenting (a capture's held frame is then painted from a read-back; otherwise the canvas stays
+empty).
 
 ## The device pass
 
@@ -546,20 +555,21 @@ pull request's preview URL works the same way.
 
 What it does, in order, and how long it takes:
 
-| Step            | What                                                                                             | Time  |
-| --------------- | ------------------------------------------------------------------------------------------------ | ----- |
-| Facts           | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores            | 1 s   |
-| Probes (S1, S4) | Compute with a buffer read back; a compute-written indirect draw, read back. Pass, fail or error | 1 s   |
-| Every exhibit   | Its first capture shot's state: 3 s of warm-up, then 10 s measured. Twenty exhibits              | 5 min |
-| Soak (S0)       | E12 playing itself for five minutes; the first and last half minute compared                     | 5 min |
-| Summary         | A table on screen, and one button: Copy as Markdown                                              |       |
+| Step                | What                                                                                                                                                                              | Time  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Facts               | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores                                                                                             | 1 s   |
+| Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute. Pass, fail or error | 2 s   |
+| Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured. Twenty-four exhibits                                                                                          | 6 min |
+| Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E21's `gpu`                                                                                   | 15 s  |
+| Soak (S0)           | E12 playing itself for five minutes; the first and last half minute compared                                                                                                      | 5 min |
+| Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                               |       |
 
 About ten minutes in all. The screen is asked to stay on; the tab must stay in front.
 
 Where the Markdown goes. It is laid out by destination:
 
 - **Device** is a table for the README's list of reference devices.
-- **Spikes** is three lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 in Phase 4.
+- **Spikes** is four lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 and S5 in Phase 4.
 - **Measurements** has one row per exhibit, under a heading that names the file: paste each into the Measurements table
   of that exhibit's `NOTES.md`. The columns are the template's.
 - **Budgets** is one table of every exhibit against the frame budget, for calibrating the table in ARCHITECTURE.
@@ -574,10 +584,11 @@ report is also appended to `.lab/device.ndjson`.
 If the tab dies part-way, opening `/?pass` again offers "Show the last run": everything measured before it died, marked
 as interrupted. A soak that did not finish is a result.
 
-`npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that both
-probes run and pass on Chromium's software WebGPU adapter, and that on WebGL 2 every exhibit mounts in its shot's state,
-reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in `.lab/captures/pass-*.md`,
-with a screenshot of the summary). It takes about four minutes.
+`npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that the
+four probes run and pass on Chromium's software WebGPU adapter, that on WebGL 2 every `basic` exhibit mounts in its
+shot's state, reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in
+`.lab/captures/pass-*.md`, with a screenshot of the summary), and that every `full` exhibit, which WebGL 2 skips, is
+measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`). It takes about six minutes.
 
 ## The phone loop
 

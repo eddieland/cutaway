@@ -7,7 +7,13 @@ import {
     CELL_M,
     MAP_HEIGHT,
     MAP_WIDTH,
+    PACK_DIR_X_SHIFT,
+    PACK_DIR_Y_SHIFT,
+    PACK_WALL,
     SPAWN_COLUMNS,
+    agentsForGpu,
+    agentsFromGpu,
+    packField,
     buildOpeningWalls,
     createFlowWorld,
     sealedCells,
@@ -141,4 +147,38 @@ test('the same seed gives the same crowd, and changing the count leaves earlier 
     const fresh = world(7, 4000)
     assert.deepEqual(small.agents.x.subarray(0, 1000), fresh.agents.x.subarray(0, 1000))
     assert.equal(countWalking(small.agents), 1000)
+})
+
+test('the packed field says what the field and the walls say, cell for cell', () => {
+    const w = world(4, 1000)
+    const packed = new Uint32Array(MAP_WIDTH * MAP_HEIGHT)
+    packField(w, packed)
+    const { dist, dirX, dirY } = w.solver.field
+    for (let cell = 0; cell < packed.length; cell++) {
+        const p = packed[cell]!
+        assert.equal(p & 0xffff, dist[cell])
+        assert.equal(((p >> PACK_DIR_X_SHIFT) & 3) - 1, dirX[cell])
+        assert.equal(((p >> PACK_DIR_Y_SHIFT) & 3) - 1, dirY[cell])
+        assert.equal((p & PACK_WALL) !== 0, w.grid.walls[cell] === 1)
+    }
+})
+
+test('agents handed to the GPU keep the walkers, add more in open cells, and come back the same', () => {
+    const w = world(5, 40_000)
+    w.count = 0
+    setAgentCount(w, 2000)
+    const a = new Float32Array(40_000 * 4)
+    const b = new Float32Array(40_000 * 4)
+    const firstX = w.agents.x[7]!
+    agentsForGpu(w, a, b, 30_000)
+    assert.equal(a[7 * 4], firstX)
+    for (let i = 0; i < 30_000; i++) {
+        assert.equal(b[i * 4 + 2], 1, `agent ${i} is not walking`)
+        const cell = Math.floor(a[i * 4 + 1]! / CELL_M) * MAP_WIDTH + Math.floor(a[i * 4]! / CELL_M)
+        assert.equal(w.grid.walls[cell], 0, `agent ${i} is in a wall`)
+    }
+    agentsFromGpu(w, a, b, 30_000)
+    assert.equal(w.count, 30_000)
+    assert.equal(w.agents.x[29_999], a[29_999 * 4])
+    assertNobodyInAWall(w, 'after the round trip')
 })

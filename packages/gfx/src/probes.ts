@@ -1,9 +1,23 @@
-import { Mesh, OrthographicCamera, PlaneGeometry, RenderTarget, Scene } from 'three'
+import {
+    BoxGeometry,
+    DepthTexture,
+    FloatType,
+    Mesh,
+    OrthographicCamera,
+    PerspectiveCamera,
+    PlaneGeometry,
+    RenderTarget,
+    Scene,
+} from 'three'
 import type { Material } from 'three'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 
+import { PLANE_COUNT, PLANE_STRIDE, buildPyramid, createRng, extractPlanes, sphereInFrustum } from '@cutaway/core'
 import type { ProbeResult } from '@cutaway/core'
 
+import { createDepthPyramid } from './depth-pyramid.tsl.ts'
+import { GpuCuller } from './gpu-cull.ts'
 import { PROBE_REJECT_EVERY, createCompactionProbe, createIndirectProbe } from './probes.tsl.ts'
 
 /**
@@ -114,6 +128,166 @@ async function probeIndirectDraw(renderer: WebGPURenderer): Promise<ProbeResult>
     }
 }
 
+const CULL_OBJECTS = 200_000
+const CULL_KINDS = 3
+/** A disagreement this close to a plane is float rounding, GPU against CPU, and not a wrong answer. */
+const CULL_BORDER_M = 1e-3
+
+/** How far inside the frustum a sphere is: the least of its six plane distances plus its radius. */
+function margin(planes: Float32Array, x: number, y: number, z: number, radius: number): number {
+    let least = Infinity
+    for (let p = 0; p < PLANE_COUNT * PLANE_STRIDE; p += PLANE_STRIDE) {
+        const distance =
+            (planes[p] ?? 0) * x + (planes[p + 1] ?? 0) * y + (planes[p + 2] ?? 0) * z + (planes[p + 3] ?? 0)
+        least = Math.min(least, distance + radius)
+    }
+    return least
+}
+
+/**
+ * The GPU culler in `gfx` against the CPU's frustum test in `core`, for the same seeded spheres and the same
+ * camera. 200,000 spheres in three kinds are culled on the GPU; the compacted lists come back and are compared, as
+ * sets, with the CPU's answer. Pass means every survivor agrees, apart from spheres within a millimetre of a plane.
+ */
+async function probeGpuCull(renderer: WebGPURenderer): Promise<ProbeResult> {
+    const id = 'gpu-cull'
+    const name = 'GPU frustum culling agrees with the CPU'
+    const models = [0, 1, 2].map(() => new BoxGeometry(1, 1, 1))
+    let culler: GpuCuller | null = null
+    try {
+        culler = new GpuCuller(CULL_OBJECTS, models)
+        const { spheres } = culler.buffers
+        const rng = createRng(4242)
+        const data = spheres.array
+        for (let i = 0; i < CULL_OBJECTS; i++) {
+            data[i * 4] = rng.range(-500, 500)
+            data[i * 4 + 1] = rng.range(0, 20)
+            data[i * 4 + 2] = rng.range(-500, 500)
+            data[i * 4 + 3] = rng.range(0.3, 6)
+        }
+        culler.commitInstances()
+        culler.count = CULL_OBJECTS
+
+        const camera = new PerspectiveCamera(60, 16 / 9, 0.5, 400)
+        camera.name = 'probe-cull-camera'
+        camera.position.set(30, 12, 80)
+        camera.lookAt(-40, 0, -120)
+        camera.updateMatrixWorld()
+        camera.matrixWorldInverse.copy(camera.matrixWorld).invert()
+        const viewProjection = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+        const planes = extractPlanes(viewProjection.elements, true, new Float32Array(24))
+        culler.setPlanes(planes)
+        culler.cull(renderer)
+
+        const counts = await culler.readCounts(renderer)
+        const lists = await culler.readVisible(renderer)
+        const { perKind } = culler.buffers
+        let expected = 0
+        let wrong = 0
+        let border = 0
+        const onGpu = new Uint8Array(CULL_OBJECTS)
+        for (let kind = 0; kind < CULL_KINDS; kind++) {
+            for (let n = 0; n < (counts[kind] ?? 0); n++) {
+                const object = lists[kind * perKind + n] ?? 0
+                // Twice in a list, or in the wrong kind's list, is wrong whatever the test says.
+                wrong += onGpu[object] === 1 || object % CULL_KINDS !== kind ? 1 : 0
+                onGpu[object] = 1
+            }
+        }
+        for (let i = 0; i < CULL_OBJECTS; i++) {
+            const x = data[i * 4] ?? 0
+            const y = data[i * 4 + 1] ?? 0
+            const z = data[i * 4 + 2] ?? 0
+            const r = data[i * 4 + 3] ?? 0
+            const inside = sphereInFrustum(planes, x, y, z, r)
+            expected += inside ? 1 : 0
+            if (inside !== (onGpu[i] === 1)) {
+                const nearPlane = Math.abs(margin(planes, x, y, z, r)) < CULL_BORDER_M
+                border += nearPlane ? 1 : 0
+                wrong += nearPlane ? 0 : 1
+            }
+        }
+        const drawn = counts.reduce((sum, n) => sum + n, 0)
+        const near = border > 0 ? `, ${border} more within ${CULL_BORDER_M * 1000} mm of a plane` : ''
+        const detail = `GPU kept ${drawn} of ${CULL_OBJECTS}, CPU ${expected}; ${wrong} disagree${near}`
+        return { id, name, status: wrong === 0 && drawn > 0 ? 'pass' : 'fail', detail }
+    } catch (error) {
+        return { id, name, status: 'error', detail: describe(error) }
+    } finally {
+        culler?.dispose()
+        for (const model of models) {
+            model.dispose()
+        }
+    }
+}
+
+const PYRAMID_W = 64
+const PYRAMID_H = 32
+/** The probe's quad covers the left half of the target at this depth; the right half is cleared to 1. */
+const PYRAMID_NEAR_DEPTH = 0.25
+
+/**
+ * Spike S5 as a probe: can a compute pass read the scene's depth and build a pyramid from it inside three's
+ * pipeline? A quad is drawn at a known depth over half of a 64 x 32 target with a depth texture; the pyramid is
+ * built by compute from that texture, read back, and compared texel by texel with the CPU's answer.
+ */
+async function probeDepthPyramid(renderer: WebGPURenderer): Promise<ProbeResult> {
+    const id = 'depth-pyramid'
+    const name = 'Compute builds a depth pyramid from the scene'
+    const depth = new DepthTexture(PYRAMID_W, PYRAMID_H)
+    depth.type = FloatType
+    const target = new RenderTarget(PYRAMID_W, PYRAMID_H, { depthTexture: depth })
+    const geometry = new PlaneGeometry(1, 1)
+    const material = new MeshBasicNodeMaterial()
+    let pyramid: ReturnType<typeof createDepthPyramid> | null = null
+    try {
+        const quad = new Mesh(geometry, material)
+        quad.name = 'probe-depth-quad'
+        quad.frustumCulled = false
+        // The camera sees x from 0 to 2 and depth from 0 to 1: the unit quad at x = 0.5 covers the left half.
+        quad.position.set(0.5, 0, -PYRAMID_NEAR_DEPTH)
+        quad.scale.set(1, 2, 1)
+        const scene = new Scene()
+        scene.name = 'probe-depth-scene'
+        scene.add(quad)
+        const camera = new OrthographicCamera(0, 2, 1, -1, 0, 1)
+        camera.name = 'probe-depth-camera'
+        const previous = renderer.getRenderTarget()
+        renderer.setRenderTarget(target)
+        renderer.render(scene, camera)
+        renderer.setRenderTarget(previous)
+
+        pyramid = createDepthPyramid(depth, PYRAMID_W, PYRAMID_H)
+        await renderer.compute(pyramid.passes)
+        const built = new Float32Array(await renderer.getArrayBufferAsync(pyramid.buffer))
+        // The picture the GPU drew, as the CPU knows it: the near depth on the left half, the clear depth on the right.
+        const image = new Float32Array(PYRAMID_W * PYRAMID_H)
+        for (let i = 0; i < image.length; i++) {
+            image[i] = i % PYRAMID_W < PYRAMID_W / 2 ? PYRAMID_NEAR_DEPTH : 1
+        }
+        const expected = buildPyramid(image, PYRAMID_W, PYRAMID_H)
+        let wrong = 0
+        for (let i = 0; i < expected.length; i++) {
+            wrong += Math.abs((built[i] ?? -1) - (expected[i] ?? 0)) > 1e-3 ? 1 : 0
+        }
+        const first = built[0] ?? -1
+        const top = built[expected.length - 1] ?? -1
+        const detail =
+            `${pyramid.levels.length} levels, ${expected.length} texels, ${wrong} wrong; ` +
+            `nearest corner ${first.toFixed(3)} (drawn at ${PYRAMID_NEAR_DEPTH}), top ${top.toFixed(3)}`
+        return { id, name, status: wrong === 0 ? 'pass' : 'fail', detail }
+    } catch (error) {
+        return { id, name, status: 'error', detail: describe(error) }
+    } finally {
+        for (const pass of pyramid?.passes ?? []) {
+            pass.dispose()
+        }
+        target.dispose()
+        geometry.dispose()
+        material.dispose()
+    }
+}
+
 /** Every probe, in order. On a backend without compute each reports `skipped` instead of running. */
 export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean): Promise<ProbeResult[]> {
     if (!hasCompute) {
@@ -121,9 +295,13 @@ export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean
         return [
             { id: 'compute-readback', name: 'Compute writes a count, read back', status: 'skipped', detail },
             { id: 'indirect-draw', name: 'Compute-written indirect draw', status: 'skipped', detail },
+            { id: 'gpu-cull', name: 'GPU frustum culling agrees with the CPU', status: 'skipped', detail },
+            { id: 'depth-pyramid', name: 'Compute builds a depth pyramid from the scene', status: 'skipped', detail },
         ]
     }
     const compute = await probeComputeReadback(renderer)
     const indirect = await probeIndirectDraw(renderer)
-    return [compute, indirect]
+    const cull = await probeGpuCull(renderer)
+    const pyramid = await probeDepthPyramid(renderer)
+    return [compute, indirect, cull, pyramid]
 }

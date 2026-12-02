@@ -244,7 +244,10 @@ export function passMarkdown(report: PassReport): string {
         `- **S1, feature check.** ${facts.label}: compute with a buffer read back, ` +
             `${probeLine(probes, 'compute-readback')}; indirect drawing, ${probeLine(probes, 'indirect-draw')}.`,
         `- **S4, indirect on device.** ${facts.label}: compute writes the instance count, one indirect draw, ` +
-            `result read back: ${probeLine(probes, 'indirect-draw')}.`,
+            `result read back: ${probeLine(probes, 'indirect-draw')}. The GPU culler against the CPU's test: ` +
+            `${probeLine(probes, 'gpu-cull')}.`,
+        `- **S5, depth pyramid.** ${facts.label}: compute builds a depth pyramid from a drawn depth texture, read ` +
+            `back: ${probeLine(probes, 'depth-pyramid')}.`,
         '',
         "## Measurements (one row for each exhibit's NOTES.md)",
         '',

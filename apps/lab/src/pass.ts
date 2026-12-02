@@ -19,6 +19,7 @@ import { REGISTRY } from './registry.ts'
  *   &warm=3&measure=10    seconds per exhibit before and during measurement
  *   &soak=300&soakx=12    seconds of soak (0 for none) and which exhibit
  *   &only=02              only exhibits whose id contains this
+ *   &needs=full           only exhibits of this tier (pass-check measures the `full` ones off screen)
  *   &device=Pixel+8       the device's name; &auto=1 starts without the tap (for the headless check)
  *
  * performance.now() and timers are used freely here: this page measures, it does not simulate.
@@ -222,7 +223,18 @@ interface Mounted {
     readonly cpu: FrameSeries
 }
 
-async function mountForPass(env: PassEnv, meta: ExhibitMeta, shotIndex: number, capacity: number): Promise<Mounted> {
+/**
+ * States measured beside each exhibit's first shot, on a device with the full tier: the compute path of an exhibit
+ * whose first shot is its script path. Each is (exhibit, shot name).
+ */
+const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] = [{ id: '21-flow', shot: 'gpu' }]
+
+async function mountForPass(
+    env: PassEnv,
+    meta: ExhibitMeta,
+    shotIndex: number | string,
+    capacity: number,
+): Promise<Mounted> {
     const load = REGISTRY[meta.id]
     const { artKit } = env
     if (load === undefined || artKit === null) {
@@ -231,7 +243,12 @@ async function mountForPass(env: PassEnv, meta: ExhibitMeta, shotIndex: number, 
     const module = await load()
     const frame = new FrameSeries(capacity)
     const cpu = new FrameSeries(capacity)
-    const shot = shotIndex < 0 ? '' : (Object.keys(module.shots ?? {})[shotIndex] ?? '')
+    const shot =
+        typeof shotIndex === 'string'
+            ? shotIndex
+            : shotIndex < 0
+              ? ''
+              : (Object.keys(module.shots ?? {})[shotIndex] ?? '')
     const mounted = await mountExhibit(module, {
         gfx: env.gfx,
         artKit,
@@ -261,6 +278,7 @@ async function measureExhibit(
     warmS: number,
     measureS: number,
     status: (phase: string, doneS: number) => void,
+    shotName?: string,
 ): Promise<PassExhibit> {
     const base = { id: meta.id, number: meta.number, title: meta.title }
     const blank = { frame: EMPTY, cpu: EMPTY, gpuMs: -1, pixelRatio: 0, headlineLabel: '', counters: {} }
@@ -271,7 +289,7 @@ async function measureExhibit(
     try {
         status('loading', 0)
         // Room for a 240 Hz screen.
-        run = await mountForPass(env, meta, 0, Math.ceil(measureS * 250) + 64)
+        run = await mountForPass(env, meta, shotName ?? 0, Math.ceil(measureS * 250) + 64)
         const { mounted, frame, cpu } = run
         const readyBy = performance.now() + READY_TIMEOUT_MS
         while (!mounted.ready() && performance.now() < readyBy) {
@@ -394,8 +412,15 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const soakS = probesOnly ? 0 : numberParam(query, 'soak', 300)
     const only = query.get('only') ?? ''
     const soakId = CATALOGUE.find((meta) => meta.id.includes(query.get('soakx') ?? '12-the-conveyor'))
-    const exhibits = probesOnly ? [] : CATALOGUE.filter((meta) => meta.id in REGISTRY && meta.id.includes(only))
-    const totalS = exhibits.length * (warmS + measureS + 1.5) + soakS + 5
+    const needs = query.get('needs')
+    const exhibits = probesOnly
+        ? []
+        : CATALOGUE.filter(
+              (meta) => meta.id in REGISTRY && meta.id.includes(only) && (needs === null || meta.needs === needs),
+          )
+    const computeStates = probesOnly || env.gfx.tier !== 'full' ? [] : COMPUTE_STATES.filter((s) => s.id.includes(only))
+    const measured = exhibits.length + computeStates.length
+    const totalS = measured * (warmS + measureS + 1.5) + soakS + 5
     const probe: PassProbe = { done: false, report: null, markdown: '' }
     globalThis.cutawayPass = probe
 
@@ -408,7 +433,7 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const screen = createPassScreen(env.root, {
         title: 'Measure this device',
         intro: [
-            `Tap Start, then put the device down. It runs ${exhibits.length} exhibits one after another and ` +
+            `Tap Start, then put the device down. It runs ${measured} exhibits one after another and ` +
                 `takes about ${Math.ceil(totalS / 60)} minutes.`,
             'Keep this tab in front. The screen is asked to stay on. At the end, one button copies the results.',
         ],
@@ -448,8 +473,29 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
         runs.push(run)
         store(current())
     }
+    for (const [index, state] of computeStates.entries()) {
+        const meta = CATALOGUE.find((m) => m.id === state.id)
+        if (meta === undefined) {
+            continue
+        }
+        const doneS = (exhibits.length + index) * (warmS + measureS + 1.5)
+        // oxlint-disable-next-line no-await-in-loop -- one at a time, as above
+        const run = await measureExhibit(
+            env,
+            meta,
+            warmS,
+            measureS,
+            (phase, s) => {
+                const text = `${exhibits.length + index + 1} of ${measured} · ${meta.number} on the GPU · ${phase}`
+                screen.setStatus(text, (doneS + s) / totalS)
+            },
+            state.shot,
+        )
+        runs.push(run)
+        store(current())
+    }
     if (soakS > 0 && soakId !== undefined) {
-        const doneS = exhibits.length * (warmS + measureS + 1.5)
+        const doneS = measured * (warmS + measureS + 1.5)
         soak = await soakExhibit(env, soakId, soakS, (s) => {
             const left = Math.ceil((soakS - s) / 60)
             screen.setStatus(`Soak · ${soakId.number} ${soakId.title} · about ${left} min left`, (doneS + s) / totalS)

@@ -22,6 +22,11 @@ export interface ShotCheck {
     readonly samePixelsAs?: { readonly shot: string; readonly atMost: number; readonly tolerance: number }
     /** Save this one as the gallery thumbnail. */
     readonly thumb?: boolean
+    /**
+     * Run this shot on WebGPU, drawn off screen (D52), though its exhibit is `basic`: for the compute path of a
+     * `basic` exhibit, which only a `full` device offers.
+     */
+    readonly webgpu?: boolean
 }
 
 export const SHOTS: readonly ShotCheck[] = [
@@ -396,6 +401,64 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: '01-draw-call-tax', shot: 'plot', expect: { points: [10, 11], headline: [2000, 2000] } },
     {
+        exhibit: '04-the-sieve',
+        shot: 'hook',
+        thumb: true,
+        // A million tested on the GPU; the count read back agrees with the CPU's for the same planes.
+        expect: {
+            headlineOf: [1_000_000, 1_000_000],
+            headline: [1000, 60_000],
+            tested: [1_000_000, 1_000_000],
+            disagree: [0, 0],
+            uploadKb: [0, 0],
+        },
+        phone: { headlineOf: [1_000_000, 1_000_000], headline: [500, 60_000], disagree: [0, 0] },
+    },
+    {
+        exhibit: '04-the-sieve',
+        shot: 'frozen',
+        expect: { headlineOf: [1_000_000, 1_000_000], headline: [1000, 60_000], disagree: [0, 0] },
+    },
+    {
+        exhibit: '04-the-sieve',
+        shot: 'broken',
+        // The same answer, written by script: the survivors' list goes up instead.
+        expect: { headlineOf: [1_000_000, 1_000_000], headline: [1000, 60_000], uploadKb: [4, 240] },
+    },
+    {
+        exhibit: '04-the-sieve',
+        shot: 'plot',
+        // Eleven counts on each path.
+        expect: { points: [22, 22] },
+    },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'hook',
+        thumb: true,
+        // Tens of thousands in the frustum, a few thousand not behind a building, and nothing a frame late.
+        expect: { inView: [30_000, 150_000], headline: [500, 10_000], occluded: [20_000, 150_000], late: [0, 0] },
+        phone: { inView: [10_000, 150_000], headline: [200, 10_000], late: [0, 0] },
+    },
+    { exhibit: '05-hide-and-seek', shot: 'lens', expect: { headline: [500, 10_000], occluded: [20_000, 150_000] } },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'broken',
+        // No occlusion test: everything in the frustum is drawn, and nothing is counted hidden.
+        expect: { inView: [30_000, 150_000], headline: [30_000, 150_000], occluded: [0, 0], late: [0, 0] },
+    },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'popin',
+        // One phase, mid head-turn: what the turn uncovers is missing for a frame.
+        expect: { late: [1, 100_000], secondPhase: [0, 0] },
+    },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'fixed',
+        // Two phases at the same moment: the second phase draws what the first missed, and nothing is late.
+        expect: { late: [0, 0], secondPhase: [1, 100_000] },
+    },
+    {
         exhibit: '06-far-enough',
         shot: 'hook',
         // A few metres from a building's front: the near town in full, the far town already simpler, and nothing
@@ -558,6 +621,36 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [518_400, 518_400], ratio: [1, 1], layers: [96, 96], changes: [0, 0] },
     },
     {
+        exhibit: '20-swarm',
+        shot: 'hook',
+        thumb: true,
+        // Half a million stepped by one compute pass, nothing stepped or uploaded by script; one draw for the
+        // swarm, then the ground, the buffer panel and the lines.
+        expect: {
+            headline: [500_000, 500_000],
+            gpuUpdated: [500_000, 500_000],
+            scriptUpdated: [0, 0],
+            uploadKb: [0, 0],
+            drawCalls: [3, 6],
+            triangles: [1_000_000, 1_000_200],
+        },
+        phone: { headline: [500_000, 500_000], gpuUpdated: [500_000, 500_000], uploadKb: [0, 0] },
+    },
+    { exhibit: '20-swarm', shot: 'lens', expect: { headline: [500_000, 500_000], gpuUpdated: [500_000, 500_000] } },
+    {
+        exhibit: '20-swarm',
+        shot: 'script',
+        // The same rule in script: half a million stepped on the CPU and 15.6 MB uploaded a frame. The picture
+        // is the GPU's to within rounding, which is the proof that the kernel is the script's rule.
+        expect: {
+            headline: [500_000, 500_000],
+            gpuUpdated: [0, 0],
+            scriptUpdated: [500_000, 500_000],
+            uploadKb: [15_625, 15_625],
+        },
+        samePixelsAs: { shot: 'hook', atMost: 1500, tolerance: 48 },
+    },
+    {
         exhibit: '21-flow',
         shot: 'hook',
         thumb: true,
@@ -576,6 +669,13 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'broken',
         // Two hundred agents searching visit tens of thousands of cells between them, every tick.
         expect: { headline: [200, 200], headlineOf: [20_000, 20_000], pathCells: [20_000, 2_000_000] },
+    },
+    {
+        exhibit: '21-flow',
+        shot: 'gpu',
+        webgpu: true,
+        // The compute step: ten times the default crowd, every one stepped on the GPU, the field still solved here.
+        expect: { headline: [200_000, 200_000], gpuAgents: [200_000, 200_000], pathCells: [0, 0] },
     },
     {
         exhibit: '22-crowd',

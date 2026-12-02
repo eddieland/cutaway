@@ -1695,3 +1695,207 @@ full check would disagree and the switch could not be shown to be free. _Copy on
 Cheaper per frame, and the first thing to do if the device pass shows the copy.
 
 **Reopen when.** The device pass shows the per-frame copy or upload over about 1 ms on a phone.
+
+---
+
+## D52. `full` exhibits are captured on WebGPU, drawn off screen and read back
+
+Answers D13's "Reopen when Phase 4 starts".
+
+**Decision.** Four choices in `gfx/renderer.ts`, `kit/mount.ts` and the capture harness.
+
+1. `?offscreen=1` creates the renderer as usual and then points three's output at a render target of the drawing
+   buffer's size (`renderer.setOutputRenderTarget`). three treats that target as the screen, colour space conversion
+   included, so the canvas's context is configured and never presented.
+2. Viewports go through `gfx.setViewport(x, y, w, h, scissor)`, which sets the canvas's viewport normally and the
+   target's (in its own pixels) off screen; the renderer's own `setViewport` is not read for an output target.
+3. When a capture holds its frame, `mount` reads the target back (`readRenderTargetPixelsAsync`), paints it into a 2D
+   canvas laid over the real one, and only then says the shot is ready. The harness screenshots the page as for any
+   other shot and finds the scene in that canvas for the blank check, the pixel comparison and the thumbnail.
+4. The harness picks the backend per exhibit from the catalogue: `basic` exhibits stay on WebGL 2 (D13), `full` ones run
+   off screen on WebGPU. `--offscreen` runs everything that way. The device pass check gains a third run that measures
+   the `full` exhibits off screen.
+
+**What was run.** On the agents' cloud machine (no GPU, SwiftShader), first E00, then every shot of every exhibit up to
+E52 with `--offscreen`: 53 shots passed with the counters the WebGL 2 run gives, including E02's 5.3 million triangles
+and E12's and E13's streamed world. (The run was stopped at E52 by an unrelated mistake: the registry was edited while
+it ran.) E00's screenshots match the WebGL 2 ones by eye. E20, the first `full` exhibit, captures this way in about a
+minute a shot at half a million particles.
+
+**One difference found.** With an output target, three's manual `clear()` clears the whole intermediate target and
+re-runs the output pass, which wiped the main view when the frozen inset was drawn: E00's observer shot came out black
+but for the inset. Off screen, `mount` skips that clear; the scene's colour background clears the inset's pass anyway.
+Whether the same clear misbehaves on a presented WebGPU canvas could not be checked here.
+
+**Why.** D41 had already found that the software adapter renders into a target and reads it back without losing the
+device, so the only question was whether three would send a whole frame there. `setOutputRenderTarget` does that with no
+change to any exhibit: the render-target swaps exhibits make (the uploader, E32's scaled frame) save and restore "no
+target", which off screen means the output target.
+
+**Cost.** A held frame is read back once, a few milliseconds. The capture proves what is drawn, through three's WebGPU
+path, on a software adapter; it proves nothing about speed, and nothing about presenting, which is the part a phone
+adds. Software compute is slow: E20's million-particle state took over three minutes and is not a shot.
+
+**Alternatives.**
+
+- _Captures for `full` exhibits on a machine with a GPU only (D13's fallback)._ An agent would build every Phase 4
+  exhibit without seeing it.
+- _An `OffscreenCanvas`._ Its WebGPU context still hands frames to the compositor, which is the step that loses the
+  device here.
+- _Wrapping every `renderer.render` in the exhibits with a target._ Every exhibit would carry capture code.
+
+**On CI.** The same mode works on a GitHub-hosted `ubuntu-latest` runner: in the non-blocking `capture` job on this
+branch's pull request, all of E20's off-screen shots passed, at about 75 s a shot.
+
+**Reopen when.** A CI runner presents a WebGPU canvas, or an exhibit needs something only a presented canvas has.
+
+---
+
+## D53. GPU culling: the indirect count is the atomic counter, kinds interleave, and E04 checks itself
+
+**Decision.** Five choices in `gfx/gpu-cull.ts`, `gfx/gpu-cull.tsl.ts` and E04.
+
+1. Per instance, a bounding sphere (16 bytes, all the cull pass reads) and a transform (position and scale, 16 bytes) in
+   two storage buffers; a `u32` survival flag; and a visible-index list as long as the capacity.
+2. The cull pass appends a survivor with `atomicAdd` on its kind's instance count _inside the indirect arguments_, so
+   compaction and the draw's arguments are one pass. A one-thread pass before it zeroes the counts and writes the
+   arguments that never change.
+3. Instance i is of kind `i mod K`, and kind k's survivors fill the k-th stretch of the list. One indirect draw per
+   kind, each from its own offset into one arguments buffer, each a copy of the model's geometry (`setIndirect` belongs
+   to the geometry, and disposing a geometry that shares the kit's attributes would free the kit's buffers).
+4. The vertex stage reads the list and the transforms as read-only storage buffers, not as instanced attributes.
+5. The CPU path writes the same list and arguments and uploads them (`writeFromCpu`), so E04's break-it switch changes
+   only who writes the list. A device-pass probe and the exhibit itself compare the GPU's answer with core's
+   `sphereInFrustum`.
+
+**Why.** (2) is ARCHITECTURE's "indirect arguments written by the same compute pass" taken literally, and it removes the
+probes' second pass and its read of the counter. (3) lets the object count change without sorting anything, at the cost
+of a list stretch per kind sized for the worst case. (4) follows the risks table: storage buffers over instanced vertex
+buffers on iOS. (5) is the comparison the phase exists for: the break-it switch of every GPU exhibit is the CPU exhibit
+before it.
+
+**What was run.** On the software adapter: the probe culls 200,000 seeded spheres in three kinds against a fixed camera
+and reads the lists back; the GPU kept 34,325 and so did the CPU, as the same set, each object in its own kind's list.
+E04's captures compare the read-back count with a CPU count for the same planes in every shot: zero difference at a
+million.
+
+**Found on the way.** three r187 does not count indirect draws in `renderer.info` at all, neither the call nor its
+triangles. An exhibit that draws indirectly reports its own counts.
+
+**Cost.** The list is sized for the capacity in every kind's stretch: 4 MB at a million, a third of it ever used. The
+count read back for the HUD is a frame or two late. Spheres are loose round flat models, as in E02.
+
+**Alternatives.**
+
+- _A separate counter and a second pass that copies it into the arguments_ (the probes' layout). One more dispatch and
+  one more buffer, for the same result.
+- _Sorting instances by kind into contiguous runs_, as `InstanceSet` does. Tighter lists, and every change of count
+  re-sorts a million objects.
+- _One draw for all kinds_ through a merged mesh. One indirect draw, and every object pays for the biggest model's
+  vertices.
+
+**Reopen when.** S4 fails on a phone with this layout (try the probes' separate counter), or E05 needs the arguments
+written after a second test.
+
+---
+
+## D54. The depth pyramid is built by compute inside three, into a storage buffer (spike S5)
+
+**Question.** Can a compute pass read the scene's depth and build a mip chain inside three's pipeline? If not: the raw
+device, or occlusion queries.
+
+**Answer, on headless Chromium's software adapter, 2026-12-02: yes.** A scene is drawn into a `RenderTarget` with a
+`DepthTexture` (32-bit float); compute passes read that texture with `textureLoad` and write every level of the pyramid;
+the result is read back. The probe draws a quad at depth 0.25 over half of a 64 x 32 target and compares all 683 texels
+of the six levels with a CPU build of the same picture: no difference. It runs in the device pass on every phone as
+`depth-pyramid`.
+
+**Decision.** Three choices in `core/hiz.ts` and `gfx/depth-pyramid.tsl.ts`.
+
+1. The pyramid lives in one storage buffer, level after level, not in the mip levels of a texture. The occlusion test
+   picks its level at run time from the size of an object's rectangle, and an offset into a buffer is a sum, where a
+   texture's mip level would need a sampler three's compute path does not give a level-of-detail choice through.
+2. Each level is its own dispatch, with the sizes baked in; a new size of target builds new passes.
+3. A texel takes the farthest of a 3 x 3 block of the level below, not 2 x 2, so odd sizes are covered without special
+   cases. It makes the test a little more cautious, never wrong.
+
+**Why not the alternatives.** The raw device was not needed. Occlusion queries answer one object at a time, a frame or
+more late, through the CPU: the opposite of the GPU-driven path, and three's API for them is per object. They are E05's
+catalogue "contrast" and are left out of the build (see E05's notes).
+
+**Cost.** Level 0 is half the drawing buffer: on a phone at pixel ratio 2, 390 x 844 texels, 1.3 MB with the rest. One
+dispatch per level, about eleven, every frame.
+
+**Reopen when.** A phone fails the `depth-pyramid` probe, or the dispatches cost more than the occlusion they save.
+
+---
+
+## D55. E05 draws its own frame twice, and the off-screen capture waits for the GPU
+
+**Decision.** Four choices in E05, `gfx` and `kit`.
+
+1. E05 renders the city itself, inside `frame()`, into a target of its own with a depth texture: the first phase's list,
+   the pyramid from that depth, the second phase's cull, the second phase's list over the first. kit's render then shows
+   the target with one quad and draws the X-ray over it.
+2. One-phase is the same machinery with the test moved before the first render and projected with last frame's camera
+   into last frame's pyramid. A last pass, in every mode, counts what is visible this frame but was not drawn: the
+   pop-in, as a number.
+3. The catalogue's contrast with three's per-object occlusion queries is left out.
+4. Off screen, a frame does not start until the GPU has finished the last one (`gfx.gpuBusy`, from the queue's
+   `onSubmittedWorkDone`): in a capture, in the leak check's visit, in the gallery. Only a measurement off screen
+   (pass-check's third run) does not wait.
+
+**Why.** (1) kit renders the scene once, with three's own ordering; two-phase needs two renders with a compute pass
+between them, so the exhibit owns its frame. (2) A pop-in that lasts one frame cannot be seen in a still, and is hard to
+see at all; a counter of objects drawn a frame late shows it in a capture and on a phone. (3) Occlusion queries are a
+second technique, and S5 made them unnecessary as a fallback. (4) A presented canvas makes the page wait when the GPU
+falls behind. A target that is never presented does not, so on the software adapter, at 1.6 s of GPU work a frame, E05's
+page queued frames far faster than they were done, and a read-back waited behind all of them; its first capture never
+finished. With the wait, each E05 shot takes about 20 s. A measurement must not wait: at several seconds of software GPU
+work a frame, E20 and E21's GPU state then measured no frames in pass-check's short window, where running on measures
+main-thread frames, which is all pass-check asks of it. A visit must wait too: on the hosted CI runner, the leak check's
+unthrottled visit to E20 left so much queued GPU work that the next page did not load within 30 s.
+
+**Cost.** Two renders a frame, each of three indirect draws plus the ground. The depth target is the drawing buffer's
+size and the pyramid and kernels are rebuilt whenever it changes, which the resolution governor makes happen now and
+then. The off-screen wait changes nothing on screen, but means an off-screen frame's timings are not a presented
+frame's.
+
+**Reopen when.** A phone shows the two renders cost more than they save, or kit grows a way for an exhibit to add a pass
+between two renders of its scene.
+
+---
+
+## D56. E21's compute step: the field stays on the CPU, the step moves, and E21 stays `basic`
+
+D42 promised this, "when S4 passes on both phones". It was built before the phones ran S4, at the human's request for
+Phase 4; the device pass now runs S4's probes and measures this path, so the phones answer both at once.
+
+**Decision.** Five choices in E21.
+
+1. The flood-fill solve stays in script, sliced over ticks as before. Its finished field, and the walls, are packed into
+   one `u32` a cell and uploaded when they change: a few kilobytes, now and then.
+2. Each tick on the GPU is three dispatches: clear the per-cell counts, count agents into cells with `atomicAdd`, and
+   `stepAgents` as a kernel, line for line, the density lean included. The crowd is drawn from the step's buffers.
+3. Arrivals, and agents standing where a wall was just built, reappear in the spawn columns at a place hashed on the
+   GPU. Walking into a wall is not counted on the GPU.
+4. E21 stays a `basic` exhibit. "Agents stepped by" appears only on a `full` device; the slider's top is 200,000 there
+   and 50,000 elsewhere, and the script never steps more than 50,000: the rest wait, as with the field off.
+5. The capture runs this state as a shot of its own on WebGPU off screen (`webgpu: true` in `shots.ts`), and the device
+   pass measures it as a second E21 row on a `full` device.
+
+**Why.** (1) The solve is the lesson's other half and is cheap (a whole map is 1.5 ms in Node); moving it would make the
+ripple a different thing. A breadth-first flood is also a poor fit for a GPU. (2) is the catalogue's "agents advance in
+a compute pass", with the crowd-spreading rule kept, since without it the crowd walks in single file. (3) The script's
+respawn hashes (seed, agent, lives) on the CPU; doing the same on the GPU would need the CPU hash in WGSL, for agents
+nobody follows by eye. (4) A phone without compute should still get the exhibit, and the comparison is only honest if
+both paths face the same map.
+
+**What was run.** On the software adapter: the `gpu` shot steps 200,000 agents with 0.57 ms of main-thread time a tick
+(the slice of the solve and three dispatches); 120 ticks of 20,000 form the same streams and wakes as the script path,
+by eye. `packField` and the hand-over in both directions are tested headless.
+
+**Cost.** The two paths agree on the rule, not to the bit. Switching from GPU to script reads two buffers back, a frame
+or two. "Walked into a wall" reads 0 on the GPU path.
+
+**Reopen when.** The solve itself becomes the cost (a much larger map), or E23 needs neighbours on the GPU.

@@ -28,6 +28,7 @@ export {
     type DungeonMeshOptions,
     type DungeonProps,
 } from './dungeon-mesh.ts'
+export { buildPyramid, pyramidLevels, pyramidTexels, type PyramidLevel } from './hiz.ts'
 export { RingBuffer } from './ring.ts'
 export { FrameMeter } from './meter.ts'
 export { ResolutionGovernor } from './governor.ts'
