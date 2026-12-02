@@ -43,6 +43,9 @@ export class PassTimer {
     constructor(renderer: WebGPURenderer, gpuTiming: boolean) {
         this.#renderer = renderer
         this.ledger = new PassLedger(gpuTiming ? 'gpu' : 'cpu')
+        // Passes drawn before this exhibit was mounted (the art kit's warm-up, the last exhibit) are not its own.
+        this.#renderCursor = poolOf(renderer, 'render')?.queryOffsets.size ?? 0
+        this.#computeCursor = poolOf(renderer, 'compute')?.queryOffsets.size ?? 0
     }
 
     /** Everything drawn from here to `end()` is counted under `label`. Labels do not nest. */
@@ -69,6 +72,10 @@ export class PassTimer {
         }
         this.#attribute(0)
         this.ledger.endFrame()
+        // three ends each pass's id with the frame number, but advances it only under its own animation loop, which
+        // kit does not use. Left alone, the same pass gets the same id every frame, and a later frame overwrites an
+        // earlier one in the pool. (The property is typed read-only; three itself assigns it.)
+        Reflect.set(this.#renderer.info, 'frame', this.#renderer.info.frame + 1)
         if (this.#pending) {
             return
         }

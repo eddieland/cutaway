@@ -583,6 +583,46 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { tiles: [100, 220], missing: [4800, 5500], drawCalls: [200, 600] },
     },
     {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'hook',
+        // Four passes, each timed apart: GPU time from timestamp queries, off screen on the software adapter. Any
+        // time above zero passes; milliseconds are never asserted.
+        expect: {
+            passes: [4, 4],
+            timed: [4, 4],
+            shadowMs: [1e-4, 1e6],
+            sceneMs: [1e-4, 1e6],
+            bloomMs: [1e-4, 1e6],
+            compositeMs: [1e-4, 1e6],
+            passDraws: [20, 60],
+        },
+        phone: { passes: [4, 4], timed: [4, 4], shadowMs: [1e-4, 1e6], compositeMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'exploded',
+        thumb: true,
+        expect: { passes: [4, 4], timed: [4, 4], shadowMs: [1e-4, 1e6], compositeMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'no-shadows',
+        // The shadow pass is gone from the plan, and nothing was ever timed under its name.
+        expect: { passes: [3, 3], timed: [3, 3], shadowMs: [0, 0], sceneMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'no-post',
+        expect: { passes: [2, 2], timed: [2, 2], bloomMs: [0, 0], compositeMs: [0, 0], sceneMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'untimed',
+        // Break it: one label for the whole frame. Its total is known; no pass is.
+        expect: { passes: [4, 4], timed: [1, 1], shadowMs: [0, 0], sceneMs: [0, 0], headline: [1, 1e9] },
+    },
+    { exhibit: '30-where-the-milliseconds-go', shot: 'lens', expect: { passes: [4, 4], timed: [4, 4] } },
+    {
         exhibit: '32-fewer-pixels',
         shot: 'hook',
         // The screen's own resolution: every pixel drawn. The fog is one draw call however thick.

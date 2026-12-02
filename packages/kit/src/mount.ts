@@ -181,6 +181,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         observerFogFarM: 900,
         showInset: true,
         insetCaption: 'culling camera',
+        passLabel: 'scene',
     }
     let widthCss = 1
     let heightCss = 1
@@ -499,7 +500,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             passes.begin('present')
             scaled.present(renderer)
         } else {
-            passes.begin('scene')
+            passes.begin(view.passLabel)
             renderer.render(scene, cameras.view)
         }
         passes.end()

@@ -57,6 +57,9 @@ export interface ViewSettings {
     /** While frozen, also show what the culling camera sees as a second, smaller view. */
     showInset: boolean
     insetCaption: string
+    /** What kit's own render of the scene is called in the frame's pass timings (D57). "scene" unless the exhibit
+     * draws the scene itself and kit's render is something else, such as a composite. */
+    passLabel: string
 }
 
 /** The frame's resolution: who decides it, and how to see what was decided. */
