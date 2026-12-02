@@ -1,7 +1,5 @@
 # Where the time goes, and what to give up
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 Every other wing spends the frame. This one looks at the frame itself: what it is made of, how long each part takes, and
 what to give up when the whole is too slow.
 
@@ -28,8 +26,8 @@ resolution, each shade every pixel of their target however little the town holds
 At a pixel ratio of 2 the passes that cost by the pixel outweigh the one that costs by the triangle: on the iPhone, 3.08
 ms of about 4 for bloom and composite, against 0.66 for the scene.
 
-> **For you: D58's choice.** Make the bloom cheaper (a smaller target, fewer taps), or make its cost the lesson's next
-> step?
+D58 leaves one choice open: make the bloom cheaper (a smaller target, fewer taps), or make its cost the lesson's next
+step.
 
 ## When the frame is too slow, draw fewer pixels
 
@@ -46,9 +44,6 @@ step; the pass did record E32's scene as the gallery's largest single pass, at 6
 
 The catalogue says phones need dynamic resolution more than desktops because of heat, and nothing tests it: the device
 pass measures ten seconds after three of warm-up, and a phone throttles only after a few minutes.
-
-> **For you: heat.** On the phone, Governor off and Fog at 96, for five minutes: does the frame strip at the end sit
-> higher than at the start? Then Governor on: where does the pixel ratio settle?
 
 ## Hundreds of lights, a few at a time
 

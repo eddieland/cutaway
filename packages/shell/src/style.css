@@ -1060,6 +1060,15 @@ button {
 .cw-hero-canvas {
     position: absolute;
     inset: 0;
+    /* Unseen until the scene reports its first numbers, then faded in: the first frames are the ones still
+       compiling and still empty. */
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+}
+
+.cw-hero.is-live .cw-hero-canvas,
+.cw-hero.is-static .cw-hero-canvas {
+    opacity: 1;
 }
 
 .cw-hero.is-static .cw-hero-canvas {
@@ -1116,15 +1125,14 @@ button {
 
 .cw-hero-stat {
     margin: 0 0 16px;
+    /* Room for the line at its longest, wrapped: a number growing from 0 to thousands must not add a row. */
+    min-height: 4.5em;
     font: 500 13px/1.5 var(--mono);
     color: var(--muted);
-    transition: opacity 0.4s var(--ease-out);
 }
 
-/* Holding their place until the renderer has something to say, so nothing above them moves when it does. */
-.cw-hero-stat.is-waiting,
-.cw-cta.is-waiting {
-    opacity: 0;
+.cw-hero-stat.is-pending,
+.cw-cta.is-pending {
     visibility: hidden;
 }
 
@@ -1158,9 +1166,7 @@ button {
     color: var(--stage);
     font-weight: 700;
     text-decoration: none;
-    transition:
-        opacity 0.4s var(--ease-out),
-        background 0.15s;
+    transition: background 0.15s;
 }
 
 .cw-cta::after {
@@ -1469,7 +1475,7 @@ button {
     font: 600 10.5px var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--flag);
+    color: var(--ink);
 }
 
 .cw-wing-film {
@@ -2140,6 +2146,11 @@ button {
         padding-left: max(20px, calc((100vw - 1180px) / 2 + 20px));
         padding-bottom: 44px;
     }
+
+    /* Wide enough that the live line never needs a third row. */
+    .cw-hero-stat {
+        min-height: 3em;
+    }
 }
 
 /* ----- The device pass (/?pass) ----- */
@@ -2351,7 +2362,7 @@ button {
     font: 600 11px var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--flag);
+    color: var(--ink);
 }
 
 .cw-article-body {
@@ -2393,16 +2404,4 @@ button {
     padding: 10px 16px;
     border-left: 3px solid var(--hair-strong);
     color: var(--muted);
-}
-
-/* A gap the human fills: dashed and yellow, like a flag in the X-ray views, so it cannot be mistaken for text. */
-.cw-article-body blockquote.cw-gap {
-    border: 1px dashed var(--flag);
-    border-radius: 10px;
-    background: rgba(255, 213, 74, 0.06);
-    color: var(--text);
-}
-
-.cw-article-body blockquote.cw-gap strong {
-    color: var(--flag);
 }

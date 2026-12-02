@@ -22,6 +22,13 @@
                 color-scheme: dark;
             }
         </style>
+        <!--
+            The art kit, which every scene needs before its first frame. Asked for here it downloads beside the
+            script; found by the script, it would only start once three had arrived and run (D66).
+        -->
+        <link rel="preload" href="./baked/kit.json" as="fetch" crossorigin />
+        <link rel="preload" href="./baked/kit.bin" as="fetch" crossorigin fetchpriority="low" />
+        <link rel="preload" href="./baked/kit.png" as="image" crossorigin />
     </head>
     <body>
         <div id="app"></div>

@@ -17,8 +17,8 @@ test('blocks: headings, paragraphs joined across lines, lists and quotes', () =>
             '  wrapped',
             '- second',
             '',
-            '> **For you: your prediction.** What did',
-            '> you expect?',
+            '> A quote, **bold** at',
+            '> its start.',
             '',
             '> A plain quote.',
         ].join('\n'),
@@ -33,9 +33,14 @@ test('blocks: headings, paragraphs joined across lines, lists and quotes', () =>
         [{ kind: 'text', text: 'first wrapped' }],
         [{ kind: 'text', text: 'second' }],
     ])
-    const [gap, plain] = blocks.slice(4)
-    assert.equal(gap?.kind === 'quote' && gap.isGap, true)
-    assert.equal(plain?.kind === 'quote' && plain.isGap, false)
+    assert.deepEqual(blocks[4], {
+        kind: 'quote',
+        content: [
+            { kind: 'text', text: 'A quote, ' },
+            { kind: 'strong', children: [{ kind: 'text', text: 'bold' }] },
+            { kind: 'text', text: ' at its start.' },
+        ],
+    })
 })
 
 test('inline marks, nested, and snake_case left alone', () => {

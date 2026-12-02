@@ -32,8 +32,6 @@ export interface WingIntro {
 /** A written piece about a wing (`?read=<wing>`). */
 export interface WingPiece {
     readonly title: string
-    /** "Draft", until the human has edited it. */
-    readonly status: string
 }
 
 /** "How this was made": a heading, a few short paragraphs, and figures that back them up. */
@@ -61,11 +59,6 @@ export interface GalleryOptions {
     readonly about: string
     readonly wings: readonly GalleryWing[]
     readonly made: MadeSection
-    /**
-     * The words `setHero` is most likely to give, so the hero's live line holds its place (and its line count)
-     * from the first paint, before the renderer has said which hero the device can run.
-     */
-    readonly heroWords: readonly [string, string, string]
     onOpen: (id: string) => void
     /** Open a wing's written piece. */
     onRead: (wing: string) => void
@@ -191,21 +184,17 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     const statMiddle = el('span')
     const statAfter = el('span')
     stat.append(el('span', 'cw-live-dot'), statBefore, statTotal, statMiddle, statDrawn, statAfter)
-    // Laid out but not shown until its numbers arrive: the pitch above it never moves.
-    stat.classList.add('is-waiting')
-    const setWords = (words: readonly [string, string, string]): void => {
-        setText(statBefore, `Live. ${words[0]} `)
-        setText(statMiddle, ` ${words[1]} `)
-        setText(statAfter, ` ${words[2]}`)
-    }
-    setWords(options.heroWords)
+    // Both hold their place from the first paint, unseen, until the renderer says what to put in them: the
+    // text above is anchored to the bottom of the hero, so anything that appeared late would push it up.
+    stat.classList.add('is-pending')
     heroText.append(
         el('div', 'cw-eyebrow', 'Cutaway'),
         el('h1', 'cw-pitch', options.pitch),
         el('p', 'cw-sub', options.sub),
         stat,
     )
-    const cta = el('a', 'cw-cta is-waiting', 'Open')
+    const cta = el('a', 'cw-cta')
+    cta.classList.add('is-pending')
     let ctaId = ''
     cta.addEventListener('click', (event) => {
         event.preventDefault()
@@ -302,10 +291,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         if (wing.piece !== undefined) {
             const read = el('a', 'cw-wing-read')
             read.href = `?read=${wing.id}`
-            read.append(
-                el('span', 'cw-wing-read-kind', `Read · ${wing.piece.status}`),
-                el('span', '', wing.piece.title),
-            )
+            read.append(el('span', 'cw-wing-read-kind', 'Read'), el('span', '', wing.piece.title))
             read.addEventListener('click', (event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey) {
                     return
@@ -451,23 +437,27 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
                         : 'Needs WebGPU compute: not on this device'
             }
             hero.classList.toggle('is-static', tier === 'none')
-            // No renderer, no live numbers: give the line's place back.
+            // With no renderer there is no scene to fade in and no live number to wait for.
             stat.hidden = tier === 'none'
         },
         setHero(card, words) {
             cta.hidden = card === undefined
+            cta.classList.remove('is-pending')
             if (card !== undefined) {
                 ctaId = card.id
                 cta.href = `?x=${card.id}`
                 setText(cta, `Open ${card.title}`)
-                cta.classList.remove('is-waiting')
             }
-            setWords(words)
+            setText(statBefore, `Live. ${words[0]} `)
+            setText(statMiddle, ` ${words[1]} `)
+            setText(statAfter, ` ${words[2]}`)
         },
         setHeroStat(drawn, total) {
+            stat.classList.remove('is-pending')
+            // The first numbers mean the scene is drawing: it fades in instead of popping.
+            hero.classList.add('is-live')
             setText(statDrawn, formatCount(drawn))
             setText(statTotal, formatCount(total))
-            stat.classList.remove('is-waiting')
         },
         setVisible(visible) {
             page.hidden = !visible
