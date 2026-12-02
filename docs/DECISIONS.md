@@ -1661,7 +1661,7 @@ ideas (cells, then bands). _Blending in the shader only._ Smooths colour and not
 
 ---
 
-## D51. `full` exhibits are captured on WebGPU, drawn off screen and read back
+## D52. `full` exhibits are captured on WebGPU, drawn off screen and read back
 
 Answers D13's "Reopen when Phase 4 starts".
 
@@ -1711,7 +1711,7 @@ adds. Software compute is slow: E20's million-particle state took over three min
 
 ---
 
-## D52. GPU culling: the indirect count is the atomic counter, kinds interleave, and E04 checks itself
+## D53. GPU culling: the indirect count is the atomic counter, kinds interleave, and E04 checks itself
 
 **Decision.** Five choices in `gfx/gpu-cull.ts`, `gfx/gpu-cull.tsl.ts` and E04.
 
@@ -1759,7 +1759,7 @@ written after a second test.
 
 ---
 
-## D53. The depth pyramid is built by compute inside three, into a storage buffer (spike S5)
+## D54. The depth pyramid is built by compute inside three, into a storage buffer (spike S5)
 
 **Question.** Can a compute pass read the scene's depth and build a mip chain inside three's pipeline? If not: the raw
 device, or occlusion queries.
@@ -1790,7 +1790,7 @@ dispatch per level, about eleven, every frame.
 
 ---
 
-## D54. E05 draws its own frame twice, and the off-screen capture waits for the GPU
+## D55. E05 draws its own frame twice, and the off-screen capture waits for the GPU
 
 **Decision.** Four choices in E05, `gfx` and `kit`.
 
@@ -1824,7 +1824,7 @@ between two renders of its scene.
 
 ---
 
-## D55. E21's compute step: the field stays on the CPU, the step moves, and E21 stays `basic`
+## D56. E21's compute step: the field stays on the CPU, the step moves, and E21 stays `basic`
 
 D42 promised this, "when S4 passes on both phones". It was built before the phones ran S4, at the human's request for
 Phase 4; the device pass now runs S4's probes and measures this path, so the phones answer both at once.

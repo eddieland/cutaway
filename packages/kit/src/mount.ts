@@ -484,7 +484,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             renderer.autoClear = false
             gfx.setViewport(insetRect.x, insetRect.y, insetRect.width, insetRect.height, true)
             // Off screen, three's manual clear wipes the whole output target and not the inset alone, which
-            // loses the main view (D51). The scene's colour background clears the inset's pass by itself.
+            // loses the main view (D52). The scene's colour background clears the inset's pass by itself.
             if (!gfx.offscreen) {
                 renderer.clear(true, true, false)
             }
@@ -597,7 +597,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         }
     }
     /**
-     * Off-screen mode never presents (D51): the held frame is read back from the GPU and painted into a 2D canvas
+     * Off-screen mode never presents (D52): the held frame is read back from the GPU and painted into a 2D canvas
      * laid over the real one, so a screenshot of the page shows the scene under the interface as usual.
      */
     let readbackCanvas: HTMLCanvasElement | null = null

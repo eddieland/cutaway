@@ -10,7 +10,7 @@ export interface GfxOptions {
     /**
      * Never present to the canvas: everything the renderer would put on screen goes into an off-screen target
      * instead, which `readPixels` returns. For capturing `full` exhibits on a machine with no GPU, whose software
-     * WebGPU adapter loses its device the moment a canvas presents but renders off screen correctly (D13, D51).
+     * WebGPU adapter loses its device the moment a canvas presents but renders off screen correctly (D13, D52).
      */
     readonly offscreen?: boolean
 }

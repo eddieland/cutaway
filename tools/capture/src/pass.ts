@@ -10,7 +10,7 @@
  * 2. `?pass` on the WebGL 2 backend with seconds cut to fractions: every exhibit must mount in its shot's
  *    state, report frames and counters, and unmount; then a short soak; then the summary and its Markdown.
  *    A `full` exhibit cannot run there and is reported skipped, which is what a `basic` phone would see.
- * 3. `?pass&needs=full` on WebGPU drawn off screen (D51): the `full` exhibits, measured the same way, so
+ * 3. `?pass&needs=full` on WebGPU drawn off screen (D52): the `full` exhibits, measured the same way, so
  *    the pass a phone runs is known to reach them.
  */
 import { mkdir, writeFile } from 'node:fs/promises'

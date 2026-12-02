@@ -525,7 +525,7 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - `npm run capture -- --only gallery` runs only the gallery search check.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
-- A `full` exhibit cannot run on WebGL 2, so its shots run on WebGPU with `?offscreen=1` (D51): the renderer draws into
+- A `full` exhibit cannot run on WebGL 2, so its shots run on WebGPU with `?offscreen=1` (D52): the renderer draws into
   an off-screen target and never presents, which the software adapter survives, and the held frame is read back and
   painted into a 2D canvas over the real one, so the screenshot, the blank check and the counters are what they are for
   every other shot. The log line says `webgpu, off screen`. `npm run capture -- --offscreen` runs every shot that way.

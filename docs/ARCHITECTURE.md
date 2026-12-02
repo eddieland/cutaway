@@ -288,7 +288,7 @@ indirect-args buffer     instance count, written by the same compute pass
 one indirect draw        the vertex stage looks up its transform through the index
 ```
 
-As built (`gfx/gpu-cull.ts`, D52): spheres and transforms are two storage buffers; the atomic counter _is_ each kind's
+As built (`gfx/gpu-cull.ts`, D53): spheres and transforms are two storage buffers; the atomic counter _is_ each kind's
 instance count in the arguments buffer, zeroed by a one-thread pass before the cull; instance i is of kind `i mod K`;
 one indirect draw per kind. three r187 leaves indirect draws out of `renderer.info`, so exhibits count them.
 

@@ -311,7 +311,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** Grid, field solve and agent step in `sim`, tested headless over thousands of ticks; agents advance in a
   compute pass. _Built CPU-first, on the `basic` tier: agents step in script, 20,000 by default and 50,000 on the
   slider. Phase 4 added the compute pass as a choice where the device has compute, with the count raised to 200,000 and
-  the script kept as the comparison (D42, D55)._
+  the script kept as the comparison (D42, D56)._
 
 #### E22 Crowd · `basic`
 

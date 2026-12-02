@@ -20,7 +20,7 @@ images makes the test cheap. It is also one frame out of date, and that has cons
 `technique.ts` holds the occlusion test, written to be read and tested on the CPU: the eight corners of a sphere's box
 projected to the screen, a rectangle and a nearest depth; the pyramid level at which that rectangle covers at most two
 texels each way; and one comparison. `hide.tsl.ts` runs the same test in compute, for every object, every frame. The
-pyramid is built by `gfx` (spike S5, D53) to the rule in `core/hiz.ts`.
+pyramid is built by `gfx` (spike S5, D54) to the rule in `core/hiz.ts`.
 
 Two-phase, each frame:
 
@@ -48,7 +48,7 @@ and no prop stands inside a building.
 
 ## Spikes
 
-S5, depth pyramid: answered yes on the software adapter (D53); the phones run its probe in the device pass.
+S5, depth pyramid: answered yes on the software adapter (D54); the phones run its probe in the device pass.
 
 ## Build notes
 
@@ -70,7 +70,7 @@ S5, depth pyramid: answered yes on the software adapter (D53); the phones run it
 - **The panel shows six levels** of the pyramid, each in a cell the screen's shape, depth turned back into metres so the
   near walls are pale and the far end of the street dark.
 - **Not built: the catalogue's contrast with three's occlusion queries.** S5 answered yes, so the fallback was not
-  needed, and a second technique in the same exhibit is a second idea. Recorded in D54.
+  needed, and a second technique in the same exhibit is a second idea. Recorded in D55.
 - **Props stand on the pavements,** two metres either side of every street's middle stay clear. With props scattered
   over the whole street a bush at the camera's feet hid all but 33 objects: correct, and no lesson.
 

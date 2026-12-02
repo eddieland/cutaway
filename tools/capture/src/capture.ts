@@ -17,7 +17,7 @@
  * device is lost as soon as a canvas presents. So captures default to three's WebGL 2
  * backend, which is the `basic` tier. A `full` exhibit cannot run there, so its shots run on WebGPU with
  * `offscreen=1`: the renderer draws into an off-screen target, never presents, and the held frame is read back
- * and painted into a 2D canvas for the screenshot (D51). The counters are the same either way.
+ * and painted into a 2D canvas for the screenshot (D52). The counters are the same either way.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'

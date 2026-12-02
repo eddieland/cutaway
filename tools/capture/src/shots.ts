@@ -23,7 +23,7 @@ export interface ShotCheck {
     /** Save this one as the gallery thumbnail. */
     readonly thumb?: boolean
     /**
-     * Run this shot on WebGPU, drawn off screen (D51), though its exhibit is `basic`: for the compute path of a
+     * Run this shot on WebGPU, drawn off screen (D52), though its exhibit is `basic`: for the compute path of a
      * `basic` exhibit, which only a `full` device offers.
      */
     readonly webgpu?: boolean

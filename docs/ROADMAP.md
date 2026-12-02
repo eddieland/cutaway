@@ -205,14 +205,14 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       indirect draw into an off-screen target, pixels read back. It passes on headless Chromium's software WebGPU
       adapter, compute half and draw half. Both phones are still to run it: open `/?pass=probes` (D41)._
 - [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
-      target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D51). Every
+      target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D52). Every
       shot up to E52 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
       the `full` exhibits the same way._
 - [x] **E20 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw. _Built;
       the device pass and the human's Prediction and Explanation are open. Half a million particles by default, a
       million on the slider; the script path's picture matches the GPU's to 44 pixels in the capture._
 - [x] Compute culling and compaction in `gfx`, following the layout in ARCHITECTURE. _`GpuCuller`: the survivor's atomic
-      add is on the indirect draw's own count, so one pass compacts and writes the arguments (D52). A third device-pass
+      add is on the indirect draw's own count, so one pass compacts and writes the arguments (D53). A third device-pass
       probe culls 200,000 seeded spheres and agrees with core's CPU test exactly on the software adapter._
 - [x] **E04 The Sieve.** _Built; the device pass and the human's Prediction and Explanation are open. A field of a
       million crates and bushes; about 10,500 drawn on the desktop capture; the main thread's cull is about 1 ms to
@@ -221,12 +221,12 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
 - [x] **Spike S5, depth pyramid.** Can a compute pass read the scene's depth and build a mip chain inside three's
       pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1. _Yes, on the
       software adapter: compute reads a `DepthTexture` with `textureLoad` and writes the levels into a storage buffer
-      (D53). A fourth device-pass probe checks it texel by texel; the phones are still to run it._
+      (D54). A fourth device-pass probe checks it texel by texel; the phones are still to run it._
 - [x] **E21's compute step** (D42's promise). _The field stays in script; the agent step is a kernel, and the slider
-      goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D55)._
+      goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D56)._
 - [x] **E05 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of
       193,600 objects: 2,282 drawn of 73,840 in view on the desktop capture. Mid head-turn, one phase leaves 115 objects
-      a frame late and two phases none (D54). three's occlusion queries, the catalogue's contrast, are not built._
+      a frame late and two phases none (D55). three's occlusion queries, the catalogue's contrast, are not built._
 
 **Done when.** E04 holds 60 fps on a phone with an instance count that E02's CPU path cannot survive, and switching
 between the two paths in one exhibit shows it. **Share point 3.**
@@ -280,7 +280,7 @@ between the two paths in one exhibit shows it. **Share point 3.**
 - [x] **E21 Flow.** _Built CPU-first on the `basic` tier; the device pass and the human's Prediction and Explanation are
       open. Agents step in script: 20,000 by default, 50,000 on the slider. The compute step came in Phase 4: where the
       device has compute, "Agents stepped by GPU" steps up to 200,000 with the same field, and the script stays as the
-      comparison (D55)._
+      comparison (D56)._
 - [x] Baked animation textures for instanced, individually animated characters. _The bake reads a CC0 rigged character
       (KayKit Skeleton Minion, D43), simplifies it to 416 triangles and samples twelve clips into a half-float table of
       bone matrices; `gfx` draws any number in one call (D44)._
