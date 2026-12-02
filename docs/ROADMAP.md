@@ -21,8 +21,8 @@ exhibit goes through four steps, and the first and last belong to the human.
    happen when the technique is switched off.
 2. **Build.** The agent implements against the exhibit brief: technique first, headless and tested; then the scene; then
    the X-ray view; then the lesson script.
-3. **Measure.** Run it on the reference phones. Write the real numbers beside the predictions. The gap between the two
-   is where the learning is.
+3. **Measure.** Run it on the reference phone. Write the real numbers beside the predictions. The gap between the two is
+   where the learning is.
 4. **Explain.** Read `technique.ts`, which is kept short for exactly this purpose, then write or rewrite the in-world
    captions yourself. A line you cannot explain is the next question to ask.
 
@@ -30,7 +30,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 
 | Phase | Name                | Size | Ships                                                               |
 | ----- | ------------------- | ---- | ------------------------------------------------------------------- |
-| 0     | Bootstrap           | S    | A deployed page on both phones, every gate working                  |
+| 0     | Bootstrap           | S    | A deployed page on the phone, every gate working                    |
 | 1     | Shell and X-ray kit | L    | E00 Hello, X-ray                                                    |
 | 2     | Culling on the CPU  | M    | E01 The Draw Call Tax, E02 The Frozen Frustum, E03 Divide the World |
 | 3     | Streaming           | L    | E10 First Frame, E12 The Conveyor, E13 Hitch Hunter                 |
@@ -50,7 +50,7 @@ exhibit that came before it.
 
 ## Phase 0. Bootstrap (S)
 
-**Goal.** A public URL showing a lit, spinning low-poly mesh at 60 fps on both reference phones, with every quality gate
+**Goal.** A public URL showing a lit, spinning low-poly mesh at 60 fps on the reference phone, with every quality gate
 in place.
 
 - [x] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit
@@ -67,30 +67,32 @@ in place.
 - [ ] Phone loop: tunnel URL opens on the phone, hot reload works, a `console.warn` on the phone lands in
       `.lab/device.ndjson`. _The dev-server half was checked with a POST from the dev machine; the tunnel and a real
       phone were not._
-- [ ] Choose two reference phones, ideally one iPhone and one mid-range Android. Record model, OS and browser version in
-      the README, along with the desktop browser you test on. The phones set the performance floor; the desktop keeps
-      mouse and keyboard honest. _One so far: an iPhone 18 Pro Max (iOS 27.2.1, Chrome 158), recorded in the README from
-      its device pass on 2026-12-02. The second phone and the desktop browser are open._
+- [ ] Choose the reference phone. Record model, OS and browser version in the README, along with the desktop browser you
+      test on. The phone is where the numbers come from; the desktop keeps mouse and keyboard honest. _The phone is an
+      iPhone 18 Pro Max (iOS 27.2.1, Chrome 158), recorded in the README from its device pass on 2026-12-02. The plan
+      asked for two, the second a mid-range Android to set the floor; there will be one (D65). The desktop browser is
+      open._
 - [x] Choose a licence for the code (MIT).
-- [ ] **Spike S0, soak.** Leave the page running for ten minutes on each phone. Record frame time at the start and end,
+- [ ] **Spike S0, soak.** Leave the page running for ten minutes on the phone. Record frame time at the start and end,
       and whether the tab survives. _Automated: the device pass (`/?pass`, D41) ends with a five-minute soak of E12 and
       writes this line. `&soak=600` makes it ten._ **iPhone 18 Pro Max, 2026-12-02:** 5.0 min of E12 The Conveyor,
       playing itself; the tab survived. First 30 s: p50 17.0, p95 17.0, max 33.0 ms; 3 long of 1800. Last 30 s: p50
       17.0, p95 18.0, max 34.0 ms; 5 long of 1801. Median by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00
       to 2.00.
-- [ ] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
-      each phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
+- [x] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
+      the phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
       iOS. _Automated: the device pass runs two probes of our own through three's API (compute with a buffer read back;
       a compute-written indirect draw, read back) and writes this line. Both pass on headless Chromium's software
       adapter (D41)._ **iPhone 18 Pro Max, 2026-12-02:** compute with a buffer read back, **pass** (counted 682 of 1024,
       expected 682; 0 wrong entries in the list); indirect drawing, **pass** (indirect instance count 10, expected 10;
       10 of 16 columns lit, 0 wrong).
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
-      _The iPhone's numbers are recorded there: every exhibit at 60 fps, the most script about 6 ms at p95 (E06). The
-      budgets wait for the second phone, which sets the floor._
+      _The iPhone's numbers are recorded there: every exhibit at 60 fps, the most script about 6 ms at p95 (E06). No
+      second phone is coming (D65), so nothing is left to wait for: whether the budgets stay as written, with E06 over
+      its script line, is the human's call._
 
-**Done when.** The URL runs at 60 fps on both phones, `npm run verify` is green locally and in CI, and the two spikes
-are written up.
+**Done when.** The URL runs at 60 fps on the phone, `npm run verify` is green locally and in CI, and the two spikes are
+written up.
 
 ---
 
@@ -143,7 +145,7 @@ Wiring (`kit`, `tools/capture`)
       (`packages/shell/src/label-layout.ts`). Seen in the phone capture; not yet checked on a real phone. A moved label
       has no line back to its anchor._
 
-**Done when.** E00 passes the exhibit checklist on both phones, and one command captures it.
+**Done when.** E00 passes the exhibit checklist on the phone, and one command captures it.
 
 ---
 
@@ -187,7 +189,7 @@ first set worth showing people.
       wraps (D22): 443 kB of chunk recipes and a 19 kB manifest._
 - [x] **Spike S3, payload format.** A small in-house binary layout decoded in a worker, or glTF per chunk? Measure
       decode time on a phone for both. Record the choice as a decision. _Measured in Node and in a Chromium worker; the
-      answer is D20. The phone column is open: open `/spike-s3.html` on each phone._
+      answer is D20. The phone column is open: open `/spike-s3.html` on the phone._
 - [x] Time-sliced GPU upload in `gfx`, and pipeline warm-up before first use. _D21. Run on WebGL 2 on a software
       renderer only._
 - [x] **E10 First Frame.** _Built; the device pass and the human's Prediction and Explanation are open. The load is a
@@ -207,15 +209,15 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
 
 **Goal.** Move the work off the CPU and show the counter that makes people look twice.
 
-- [ ] **Spike S4, indirect on device.** A minimal compute-writes-instance-count, indirect-draw test of our own, on both
-      phones. If iOS fails, find out whether a different buffer arrangement works before designing E04 around it. _The
+- [x] **Spike S4, indirect on device.** A minimal compute-writes-instance-count, indirect-draw test of our own, on the
+      phone. If iOS fails, find out whether a different buffer arrangement works before designing E04 around it. _The
       test exists (`packages/gfx/src/probes.ts`) and the device pass runs it: sixteen quads, every third rejected in a
       compute pass, survivors appended through an atomic counter, the count written into indirect arguments, one
       indirect draw into an off-screen target, pixels read back. It passes on headless Chromium's software WebGPU
-      adapter, compute half and draw half. The second phone is still to run it: open `/?pass=probes` (D41)._ **iPhone 18
-      Pro Max, 2026-12-02:** compute writes the instance count, one indirect draw, result read back: **pass** (indirect
-      instance count 10, expected 10; 10 of 16 columns lit, 0 wrong). The GPU culler against the CPU's test: **pass**
-      (GPU kept 34325 of 200000, CPU 34325; 0 disagree).
+      adapter, compute half and draw half. `/?pass=probes` runs it alone (D41)._ **iPhone 18 Pro Max, 2026-12-02:**
+      compute writes the instance count, one indirect draw, result read back: **pass** (indirect instance count 10,
+      expected 10; 10 of 16 columns lit, 0 wrong). The GPU culler against the CPU's test: **pass** (GPU kept 34325 of
+      200000, CPU 34325; 0 disagree).
 - [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
       target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D52). Every
       shot up to E52 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
@@ -382,7 +384,7 @@ build order.
 - [ ] **Spike SW1, is a main-thread fallback ever needed?** _Reworded when E52 was built. The spike first asked how long
       one 32-cubed chunk takes to mesh on the main thread, to decide whether E52 could ship before the worker pool
       existed. The pool exists and E52 meshes in it, with no main-thread path (D27). What is left for a phone: open E52
-      on each reference phone and record "last chunk, in a worker" from the HUD, how long the landscape takes to appear,
+      on the reference phone and record "last chunk, in a worker" from the HUD, how long the landscape takes to appear,
       and whether a dig lands within a frame or two. If a phone has too few cores for the pool to keep up, or workers
       fail to start, that is the case for a fallback. In a worker in headless Chromium on the agent's machine a chunk
       takes 1.8 to 5.3 ms._

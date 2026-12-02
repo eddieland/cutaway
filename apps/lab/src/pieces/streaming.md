@@ -82,4 +82,4 @@ about 28, holes opened and the budget was never exceeded. A network or a worker 
 ## What is still open
 
 Each phone number here is one device pass on one phone. Whether an upload slice fits in 4 ms while travelling, and how
-long decode takes on a slower phone, wait for the second reference phone.
+long decode takes on a slower phone, are not measured.

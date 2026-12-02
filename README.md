@@ -37,8 +37,8 @@ explains.
 
 ## Principles
 
-1. **Phones are first-class.** Every exhibit holds 60 fps on the reference phones and works with one thumb. On desktop
-   it takes advantage of the mouse, the keyboard and the bigger screen.
+1. **Phones are first-class.** Every exhibit holds 60 fps on the reference phone and works with one thumb. On desktop it
+   takes advantage of the mouse, the keyboard and the bigger screen.
 2. **Show the machinery.** No system ships without a way to see it working. If it cannot be seen, it does not teach.
 3. **One runtime dependency.** three.js. Everything else is written here, because writing it is the point.
 4. **Deterministic and linkable.** Seeded, fixed-step, and every state is a URL. That makes demos shareable and makes
@@ -89,7 +89,8 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
   through by hand on a phone yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in
   [docs/ROADMAP.md](./docs/ROADMAP.md).
 
-Reference devices. The second phone, ideally a mid-range Android, and the desktop browser are still to be chosen.
+Reference devices. One phone, a fast one, so its numbers are not a floor (D65). The desktop browser is still to be
+chosen.
 
 | Fact          | iPhone 18 Pro Max (device pass 2026-12-02)                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

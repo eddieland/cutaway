@@ -3,7 +3,7 @@
 The catalogue of demos, and the rules that make each one both a lesson and a show. Build order is in
 [ROADMAP.md](./ROADMAP.md).
 
-Object counts and timings below are targets to aim for, not measurements. Calibrate them on the reference phones.
+Object counts and timings below are targets to aim for, not measurements. Calibrate them on the reference phone.
 
 ## What makes an exhibit
 
@@ -85,7 +85,7 @@ An exhibit is done when all of these are true.
 - [ ] There is one reveal, one break-it switch, and a HUD number that follows the finger.
 - [ ] At most five captions of twelve words or fewer.
 - [ ] It works one-thumbed in portrait and in landscape on a phone, and with mouse and keyboard on desktop.
-- [ ] It stays inside every budget on both reference phones for five minutes, after a two-minute warm-up.
+- [ ] It stays inside every budget on the reference phone for five minutes, after a two-minute warm-up.
 - [ ] Every control is in the URL, and reopening the link reproduces the view.
 - [ ] `needs` is declared, and an unsupported device gets the explanation card.
 - [ ] Dispose leaves no GPU resources behind.
@@ -107,7 +107,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   follows.
 - **Reveal.** Tap the observer button. The view pulls back and your own camera is now an object in the scene.
 - **Break it.** Draw the island as separate objects instead of one batch; the draw-call counter jumps. A preview of E01.
-- **Done when.** Every kit tool works on both phones and state survives a round trip through the URL.
+- **Done when.** Every kit tool works on the phone and state survives a round trip through the URL.
 
 ### Culling
 
@@ -119,7 +119,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   draw calls draws itself as a straight line.
 - **Break it.** The far end of that slider. The exhibit caps the worst case so the phone stays responsive.
 - **Build.** Instance buffers in `gfx`; a many-meshes path purely for comparison.
-- **Done when.** The plot shows the linear cost on both phones.
+- **Done when.** The plot shows the linear cost on the phone.
 
 #### E02 The Frozen Frustum · `basic` · signature exhibit
 
@@ -133,8 +133,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   really in view, which shows what "conservative" means.
 - **Build.** `technique.ts`: plane extraction from the view-projection matrix, sphere and box tests, one tight loop over
   typed arrays with no allocation. three's own culling is switched off.
-- **Done when.** 50,000 tests cost 2 ms or less on the reference phones, and the reveal makes sense with captions
-  hidden.
+- **Done when.** 50,000 tests cost 2 ms or less on the reference phone, and the reveal makes sense with captions hidden.
 
 #### E03 Divide the World · `basic`
 
@@ -352,7 +351,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** Grains as whole numbers per cell, so none is ever made or lost. Moves are decided from the heights at the
   start of a tick and applied together, so the order cells are visited in cannot change the answer, and sleeping can be
   proved to change nothing: a test runs both and compares every cell.
-- **Done when.** Both phones hold 60 fps with sleeping on, and the break-it switch shows on the frame-time strip.
+- **Done when.** The phone holds 60 fps with sleeping on, and the break-it switch shows on the frame-time strip.
 
 ### The frame
 
@@ -431,7 +430,7 @@ headless, and is tested on counts.
 - **Play.** Dig and place with a tap; the affected chunk's face count follows the finger.
 - **Build.** Chunks of 32 cubed in typed arrays, filled from E51's field; a mesher that emits a face only where solid
   meets air, including across chunk borders; re-mesh one chunk on edit.
-- **Done when.** Editing a block re-meshes inside the script budget on the reference phones.
+- **Done when.** Editing a block re-meshes inside the script budget on the reference phone.
 
 #### E53 Bigger Quads · `basic`
 

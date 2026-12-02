@@ -47,7 +47,7 @@ count of the same frame in the capture (`agree`).
 
 S4, indirect on device: the probe has passed on headless Chromium's software adapter, and a third probe now checks the
 whole culler against the CPU. Both passed on the iPhone 18 Pro Max on 2026-12-02 (the GPU kept 34,325 of 200,000, the
-CPU the same, 0 disagree). The second reference phone is still to run them.
+CPU the same, 0 disagree).
 
 ## Build notes
 

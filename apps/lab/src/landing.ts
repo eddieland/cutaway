@@ -89,5 +89,5 @@ export const MADE: MadeSection = {
     ],
     source:
         'iPhone 18 Pro Max, iOS 27.2.1, Chrome 158, WebGPU at pixel ratio 2: the first device pass, 2 December ' +
-        '2026. A second phone, which sets the performance floor, has not run it yet.',
+        '2026. It is the one phone measured, and a fast one: these numbers are not a floor.',
 }

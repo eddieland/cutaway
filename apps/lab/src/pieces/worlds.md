@@ -85,4 +85,4 @@ because a mountain's own edge is steep; less the step the recipes ask for, it fe
 ## What the phone said
 
 On the iPhone 18 Pro Max every Worlds exhibit held 60 fps. Building the land the first time took 62 ms in E57 and 35 ms
-in E58, on the main thread; a change of control builds it again. The second reference phone has not run the pass yet.
+in E58, on the main thread; a change of control builds it again. It is the one phone measured.

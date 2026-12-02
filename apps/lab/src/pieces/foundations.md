@@ -71,8 +71,8 @@ S2 found that the software WebGPU adapter there loses its device as soon as a ca
 the WebGL 2 backend (D13): the `basic` tier on a software renderer, which proves what is drawn, never how fast. Every
 speed claim waits for a phone.
 
-E00's device checklist is still open: every kit tool working on both phones, and state surviving a round trip through
-the URL. Only the first phone has been measured.
+E00's device checklist is still open: every kit tool working on the phone, and state surviving a round trip through the
+URL. The phone has been measured untouched, not worked through by hand.
 
 One number from the phone is worth a second look: the frame's 17.0 ms is not E00's cost. The work is the CPU's 1.0 ms
 and the GPU's 0.9; the rest is waiting for the display, whose 16.7 ms interval this phone reports in whole milliseconds

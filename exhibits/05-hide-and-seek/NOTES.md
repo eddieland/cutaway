@@ -49,7 +49,7 @@ and no prop stands inside a building.
 ## Spikes
 
 S5, depth pyramid: answered yes on the software adapter (D54), and on the iPhone 18 Pro Max on 2026-12-02 (6 levels, 683
-texels, 0 wrong). The second reference phone is still to run its probe.
+texels, 0 wrong).
 
 ## Build notes
 

@@ -71,8 +71,8 @@ checked one sees, so the test runs both modes for 400 ticks and finds the same t
 ## What the phone said
 
 On the iPhone 18 Pro Max every exhibit in the wing held 60 fps, with at most one long frame in ten seconds. E21's
-script, at 3 ms, is among the closest in the gallery to its 5 ms budget. The second reference phone, which sets the
-floor, has not run the pass yet.
+script, at 3 ms, is among the closest in the gallery to its 5 ms budget. It is the one phone measured, and a fast one,
+so these numbers are not a floor.
 
 ## What the four add up to
 

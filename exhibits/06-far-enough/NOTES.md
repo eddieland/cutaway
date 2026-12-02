@@ -56,7 +56,6 @@ _For the human._
 | ----------------------------------------------- | ------------------------------------------- | -------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Headless Chromium, SwiftShader, WebGL 2 (agent) | triangles drawn 27,880 of 5,266,771 at 1 km | choosing levels 1.9 to 3.9 | n/a    | Software rendering on a cloud VM. The selection time is real CPU work; frame time means nothing                                                                                                                       |
 | iPhone 18 Pro Max                               | 1,813,431 of 5,266,771 triangles drawn      | 5.0                        | 4.5    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. distanceM 4, switches 0, fading 0, dropped 145, selectMs 2.95, drawCalls 59, triangles 1,813,434 |
-| Reference phone 2                               |                                             |                            |        |                                                                                                                                                                                                                       |
 
 Counts from the capture shots (960 x 540, seed 1, 50,000 objects, one pixel allowed):
 
@@ -152,7 +151,7 @@ Only a phone (or at least a real GPU) can answer these:
 - The catalogue's test: at one pixel of allowed error, flying out and in, can a switch be seen without the Lens? Look at
   roofs and at the moment a building becomes a box. If it can, at what allowed error does it stop?
 - "Choosing levels" on the HUD is the selection loop over all 50,000 objects. It is 2 to 4 ms in headless Chromium on
-  the agent's machine, and the whole script budget is 5 ms. What is it on each phone?
+  the agent's machine, and the whole script budget is 5 ms. What is it on the phone?
 - Cross-fade on: does the dither crawl or sparkle during the 0.3 s? Cross-fade off: are the pops plain?
 - Hysteresis off, camera left alone at about 100 m: does the town shimmer? "Switches a second" should be in the
   hundreds, and 0 with it on.
