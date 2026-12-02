@@ -273,7 +273,8 @@ between the two paths in one exhibit shows it. **Share point 3.**
       window, and streaming off reaches 85 MB and the simulated out-of-memory (D47)._
 - [x] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach. _The bake writes a tile
       tree over E12's world: six levels, a stand-in per tile, 1.4 MB (D37, D38). Refinement by screen-space error is
-      E14's `technique.ts`; each level loads through one of E12's streamers._
+      `core/tile-select.ts` (first written as E14's `technique.ts`); each level loads through one of E12's streamers,
+      wired by `kit/horizon-world.ts`._
 - [x] **E14 Horizon.** _Built; the device pass and the human's Prediction and Explanation are open. The world is flat:
       the "peak" is a height slider (D38)._
 - [ ] Stretch: **E07 Meshlets.**

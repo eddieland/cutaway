@@ -17,6 +17,12 @@ export type {
 
 export { createWorldStream, type WorldStream, type WorldStreamOptions } from './world-stream.ts'
 export { Traveller } from './traveller.ts'
+export {
+    buildHorizonWorld,
+    type HorizonRefineOptions,
+    type HorizonWorld,
+    type HorizonWorldOptions,
+} from './horizon-world.ts'
 export { drawLifecycle, drawRings, drawSeams, type StreamerView } from './stream-xray.ts'
 
 /** Identity helper: gives an exhibit's export its type, and a place to hang future checks. */
