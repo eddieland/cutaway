@@ -2415,3 +2415,35 @@ thumbnail as it was when `npm run og` last ran.
 and whether a search engine indexes the `?x=` pages separately.
 
 **Reopen when.** Someone wants a link to an exhibit to preview as that exhibit.
+
+---
+
+## D68. One reference phone
+
+**Decision.** The gallery is measured on one phone, the iPhone 18 Pro Max that ran the device pass on 2026-12-02. There
+is no second reference phone and none is planned. Every "both phones", "each phone" and "second phone" in the roadmap,
+the exhibit catalogue, the exhibits' notes and the site now reads as that one phone, and the empty "Reference phone 2"
+rows are gone from the Measurements tables.
+
+**Why.** The human's call: a second phone is not going to be bought to benchmark on, and a plan that waits for a device
+that is not coming never closes its checklists.
+
+**What it costs.** The plan wanted a mid-range Android to set the performance floor. The phone we have is a fast one, so
+its numbers say what a good phone does, not what a slow one does, and the gallery has never run on Android or on any
+WebGPU implementation but WebKit's. The site and the docs say so wherever they quote a number. The budgets in
+ARCHITECTURE stand as written; nothing measured argues for loosening them, and nothing measures how a slower phone sits
+inside them.
+
+**Supersedes.** The waits on a second phone in earlier entries: D12 and D42's "both phones", D56's quote of it, and in
+D64 the advice that the directions, and C in particular, should follow the second phone's pass. Those conditions are
+met, or not, by the one phone.
+
+**Alternatives.**
+
+- _Keep the second phone as an open item._ Honest about the gap, but it leaves Phase 0 and a row in ten notes files open
+  for good.
+- _Emulate a slow phone._ CPU throttling in desktop Chrome slows script and nothing else; it says little about a
+  mid-range GPU, a different driver or heat. Not a measurement.
+
+**Reopen when.** A second device turns up anyway. The device pass is one link (`/?pass`), and anyone's phone can run it
+and send back the Markdown.

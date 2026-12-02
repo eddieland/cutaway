@@ -391,7 +391,7 @@ for a texture-streaming lesson, so that exhibit brings its own large CC0 texture
 
 ## Performance budgets
 
-Starting values. They are guesses until Phase 0 calibrates them on the reference phones.
+Starting values. They were guesses until the reference phone ran the device pass; its numbers are below.
 
 | Budget                             | Start                                 | Note                                                                                          |
 | ---------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -408,8 +408,8 @@ Starting values. They are guesses until Phase 0 calibrates them on the reference
 ### Measured: iPhone 18 Pro Max
 
 The first device pass, 2026-12-02, on WebGPU: each exhibit's first shot, 3 s of warm-up and 10 s measured, untouched.
-Times are in ms; a long frame is over 25 ms. The budgets above stand until the second phone, which sets the floor, has
-run the pass.
+Times are in ms; a long frame is over 25 ms. It is the one reference phone (D68) and a fast one, so the budgets above
+stand as written: what a slower phone does inside them is not measured.
 
 | Exhibit   | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | Draw calls | Pixel ratio |
 | --------- | --------- | --------- | ---- | ----------- | ------- | ------- | ---------- | ----------- |

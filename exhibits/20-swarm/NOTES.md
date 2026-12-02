@@ -42,8 +42,7 @@ the swarm; speeds stay under the bound the rule implies.
 ## Spikes
 
 None of its own. It is the first exhibit built on S4's ground (compute, storage buffers, read back), which has passed on
-headless Chromium's software adapter and, on 2026-12-02, on the iPhone 18 Pro Max in the device pass. The second
-reference phone is still to run it.
+headless Chromium's software adapter and, on 2026-12-02, on the iPhone 18 Pro Max in the device pass.
 
 ## Build notes
 

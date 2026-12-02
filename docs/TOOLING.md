@@ -745,7 +745,7 @@ entry point, for example), so an upgrade is a deliberate task, not a routine bum
 
 1. Read the release notes and migration guide for every release being skipped.
 2. Change the version in every `package.json` that lists `three`, and `@types/three` at the root, in one commit.
-3. Run `npm run verify`, then the capture tests, then one device pass per reference phone.
+3. Run `npm run verify`, then the capture tests, then one device pass on the reference phone.
 4. Note any behaviour change in the affected exhibit's `NOTES.md`.
 
 Upgrade when an exhibit needs something newer or a device bug is fixed upstream. Otherwise stay put.

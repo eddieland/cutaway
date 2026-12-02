@@ -33,7 +33,7 @@ per call" gives back the price of a call.
 ## Targets
 
 - Headline: draw calls, 3 against 2,000 for the same picture.
-- Done when the plot shows the linear cost on both phones.
+- Done when the plot shows the linear cost on the phone.
 - Budgets at risk: draw calls, on purpose (the budget is 150 and the switch asks for 2,000), and triangles: the park is
   1.49 million, all in view.
 

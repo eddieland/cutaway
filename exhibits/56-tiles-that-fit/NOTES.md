@@ -51,7 +51,6 @@ _For the human._
 | Device            | Headline number          | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                               |
 | ----------------- | ------------------------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iPhone 18 Pro Max | 400 of 400 cells decided | 1.0    | 3.0    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 27.0 ms; 1 long of 601. Pixel ratio 2.00. contradictions 3, backtracks 3, holes 0, restarts 0, decisions 247, optionsLeft 0, pieces 346, drawCalls 15, triangles 158,952 |
-| Reference phone 2 |                          |        |        |                                                                                                                                                                                                                                                     |
 
 ## What the solver showed
 

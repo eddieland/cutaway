@@ -19,7 +19,7 @@ holds the CPU version of the same test, used for the "under the Lens" counter.
 
 ## Targets
 
-Every kit tool works on both phones; state survives a round trip through the URL.
+Every kit tool works on the phone; state survives a round trip through the URL.
 
 ## Spikes
 

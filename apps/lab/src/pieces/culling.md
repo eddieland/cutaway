@@ -10,7 +10,7 @@ claim, not the number.
 
 On the iPhone 18 Pro Max's device pass the slider stayed at 20,000 objects per call: the renderer's call took 0.82 ms,
 and the plot had one point, so no slope. A phone's price per call, and whether its line stays straight, are not measured
-yet: they need a Sweep on each phone.
+yet: they need a Sweep on the phone.
 
 ## Six planes
 
@@ -81,5 +81,5 @@ not a measurement.
 ## What it cost
 
 Every exhibit held 60 fps on the phone's pass. E06 is the one at the line: choosing levels for 50,000 objects every
-frame put its script at p50 5.0 ms against a 5 ms budget. On a slower phone it is the first to check. The second
-reference phone has not run the pass.
+frame put its script at p50 5.0 ms against a 5 ms budget. On a slower phone it is the first to check, and no slower
+phone has been measured.

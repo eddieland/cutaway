@@ -32,7 +32,7 @@ canvas back up to the page. Nothing of three's is switched off here: three has n
 ## Targets
 
 - Headline: with the governor on, the frame time returns under its budget within a second or two of the fog thickening,
-  on both reference phones; locked at native it does not.
+  on the reference phone; locked at native it does not.
 - Budgets at risk: the frame, by design. The fog is one draw call however thick it is.
 
 ## Spikes
@@ -49,7 +49,6 @@ _For the human._
 | ----------------------------------------------- | --------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Headless Chromium, SwiftShader, WebGL 2 (agent) | pixels drawn 129,600 of 518,400   | n/a    | n/a    | The capture names the pixel ratio (0.5 here); its frame times, seconds each, mean nothing                                                                                                           |
 | iPhone 18 Pro Max                               | 337,040 of 1,348,160 pixels drawn | 2.0    | 6.4    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 30.0 ms; 1 long of 601. Pixel ratio 1.00. ratio 1, layers 12, changes 1, overBudget 0, drawCalls 23, triangles 2,105,349 |
-| Reference phone 2                               |                                   |        |        |                                                                                                                                                                                                     |
 
 Counts from the capture shots (960 x 540, seed 1, 20,000 objects, twelve layers of fog): 23 draw calls and 2.1 million
 triangles at either resolution, since the technique changes neither. With the Lens out, 47 draw calls and 4.2 million
