@@ -559,12 +559,12 @@ What it does, in order, and how long it takes:
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Facts               | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores                                                                                             | 1 s   |
 | Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute. Pass, fail or error | 2 s   |
-| Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured, every pass timed. Twenty-six exhibits                                                                         | 6 min |
+| Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured, every pass timed. Thirty exhibits                                                                             | 7 min |
 | Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E21's `gpu`                                                                                   | 15 s  |
 | Soak (S0)           | E12 playing itself for five minutes; the first and last half minute compared                                                                                                      | 5 min |
 | Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                               |       |
 
-About ten minutes in all. The screen is asked to stay on; the tab must stay in front.
+About thirteen minutes in all. The screen is asked to stay on; the tab must stay in front.
 
 Where the Markdown goes. It is laid out by destination:
 
