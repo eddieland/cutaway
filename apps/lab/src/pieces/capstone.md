@@ -1,7 +1,5 @@
 # Everything at once
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 Every earlier exhibit teaches one system alone. The capstone asks what happens when they share a frame. Nothing in it is
 new: its work is an order in which each system can use what the one before it left behind.
 

@@ -2318,3 +2318,19 @@ strongest wings, but it spends the budget the phone is shortest of; it should fo
 
 **Reopen when.** The human has chosen; or the second phone's pass changes the picture (a phone with little GPU headroom
 would put C's and B's costs differently).
+
+---
+
+## D65. The written pieces are published as they stand, not flagged as drafts
+
+**Decision.** Supersedes one point of D61. The pieces at `?read=<wing>` are no longer marked as drafts: the line under
+each title, the "Draft" beside the wing's name on the page and on the gallery's link to it are gone, and the wing's name
+and the link's label are the ordinary ink colour instead of the flag yellow. The human asked for this after D61 was
+merged.
+
+**What stays.** The ten "For you" boxes that only the human or a phone can settle (D61's gaps, reduced from thirty-one
+when the rest were worked out from the notes) are still drawn as dashed yellow boxes, since each asks for something the
+pieces cannot yet say. The pieces can still be edited like any other document.
+
+**Reopen when.** A piece is rewritten enough that its provenance (agent-drafted from the notes) should be stated on the
+page, or the remaining boxes are answered and the box style has no users left.

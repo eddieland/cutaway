@@ -1424,7 +1424,7 @@ button {
     font: 600 10.5px var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--flag);
+    color: var(--ink);
 }
 
 .cw-wing-film {
@@ -2281,7 +2281,7 @@ button {
     font: 600 11px var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--flag);
+    color: var(--ink);
 }
 
 .cw-article-body {

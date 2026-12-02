@@ -59,7 +59,7 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 - The gallery is the front page: a live hero (E40's tour on a device with WebGPU compute, E02 playing its own reveal
   elsewhere), each wing opened by its best exhibit's clip, a card for every exhibit (its clip plays on hover, or when it
   is the card in the middle of a phone's screen), and a short "how this was made" with the device pass's numbers. Each
-  wing has a written piece (`?read=culling`), drafts for the human to edit.
+  wing has a written piece (`?read=culling`).
 - Two stretch exhibits: **E07 Meshlets** culls a 327,680-triangle moon cluster by cluster on the GPU, by the frustum and
   by which way each cluster faces; **E31 Many Lights** explains three's own clustered lighting addon by reading its cell
   lists back and showing them as a heat map.

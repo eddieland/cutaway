@@ -1,7 +1,5 @@
 # Learning to Read the Scene
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## The problem
 
 Every technique in this gallery is, when it works, invisible. Culling leaves out what you would not have seen. Level of

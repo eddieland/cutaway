@@ -1,7 +1,5 @@
 # A World Is a Function
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## Why this wing
 
 Cutaway began as a gallery of rendering techniques. D17 widened it to how games build places out of rules instead of

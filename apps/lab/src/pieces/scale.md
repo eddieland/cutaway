@@ -1,7 +1,5 @@
 # Paying Once, Not per Thing
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## The problem
 
 The Scale wing is four exhibits about numbers too large to handle one at a time: half a million particles, twenty

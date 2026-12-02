@@ -18,7 +18,7 @@ import type { GalleryCard, GalleryWing } from '@cutaway/shell'
 
 import { ABOUT, MADE, WING_INTROS } from './landing.ts'
 import type { PassEnv } from './pass.ts'
-import { PIECE_STATUS, pieceLoader } from './pieces.ts'
+import { pieceLoader } from './pieces.ts'
 import { HERO_WORDS, REGISTRY, heroFor } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
@@ -66,7 +66,7 @@ const gallery = createGallery(app, {
             Object.assign(entry, { intro: { card, lede: intro.lede } })
         }
         if (pieceLoader(wing.id) !== undefined) {
-            Object.assign(entry, { piece: { title: `${wing.name}, in writing`, status: PIECE_STATUS } })
+            Object.assign(entry, { piece: { title: `${wing.name}, in writing` } })
         }
         return entry
     }),
@@ -235,7 +235,6 @@ async function showPiece(token: number, wing: string, load: () => Promise<string
     }
     closeArticle = createArticle(app, {
         markdown,
-        status: PIECE_STATUS,
         wing: WINGS.find((item) => item.id === wing)?.name ?? wing,
         onBack: () => navigate(null),
         onOpen: (id) => navigate(id),

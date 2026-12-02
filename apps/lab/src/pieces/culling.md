@@ -1,7 +1,5 @@
 # The Work You Never Do
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## The tax
 
 This wing is six ways of not doing work, and it starts with the price. In [E01 The Draw Call Tax](?x=01-draw-call-tax) a

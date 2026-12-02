@@ -5,8 +5,6 @@ import type { Inline } from './markdown.ts'
 export interface ArticleOptions {
     /** The piece, in the Markdown `markdown.ts` reads. */
     readonly markdown: string
-    /** "Draft" until the human has edited it; shown above the title. */
-    readonly status: string
     /** The wing it belongs to, for the line above the title. */
     readonly wing: string
     onBack: () => void
@@ -18,7 +16,7 @@ export interface Article {
     dispose: () => void
 }
 
-/** A written piece, as a page of its own: a way back, a status, and the text. */
+/** A written piece, as a page of its own: a way back, the wing it belongs to, and the text. */
 export function createArticle(root: HTMLElement, options: ArticleOptions): Article {
     const page = el('main', 'cw-article')
     const bar = el('nav', 'cw-article-bar')
@@ -31,7 +29,7 @@ export function createArticle(root: HTMLElement, options: ArticleOptions): Artic
     bar.append(back)
 
     const body = el('article', 'cw-article-body')
-    body.append(el('p', 'cw-article-kicker', `${options.wing} · ${options.status}`))
+    body.append(el('p', 'cw-article-kicker', options.wing))
     for (const block of parseMarkdown(options.markdown)) {
         if (block.kind === 'list') {
             const list = el('ul')

@@ -1,7 +1,5 @@
 # What arrives, and when
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 A world bigger than a phone's memory arrives in pieces. This wing is about what to ask for, in what order, how much to
 hold, and how to take delivery without dropping a frame.
 

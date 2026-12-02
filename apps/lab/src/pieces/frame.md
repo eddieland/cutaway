@@ -1,7 +1,5 @@
 # Where the time goes, and what to give up
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 Every other wing spends the frame. This one looks at the frame itself: what it is made of, how long each part takes, and
 what to give up when the whole is too slow.
 
