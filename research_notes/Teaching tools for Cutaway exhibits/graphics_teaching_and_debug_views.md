@@ -348,24 +348,24 @@ is the opposite of Cutaway's.
 ### Inferences
 
 - Conventions that are genuinely shared across engines and tools:
-    - Cost heat ramp runs green (cheap) to red (expensive), with white or pink beyond red for "off the scale" (Unreal).
-    - Overdraw is additive brightness (Godot, Unity, Nanite) or a heat map (RenderDoc).
-    - Partition identity is a random flat colour per element (Nanite clusters/triangles/instances, Cesium Colorize).
-    - Ordered slices use red, green, blue, yellow from near to far (Godot PSSM splits).
-    - Mismatch views use blue = too little, red = too much, neutral or green = right (Unreal lightmap density, Unity
-      Mipmaps view).
-    - Visibility is taught by freezing and leaving: Unreal `FreezeRendering`, Cesium `debugFreezeFrame`.
-    - Buffers are shown as picture-in-picture in a screen corner (Godot's upper-left quadrant atlases).
+- Cost heat ramp runs green (cheap) to red (expensive), with white or pink beyond red for "off the scale" (Unreal).
+- Overdraw is additive brightness (Godot, Unity, Nanite) or a heat map (RenderDoc).
+- Partition identity is a random flat colour per element (Nanite clusters/triangles/instances, Cesium Colorize).
+- Ordered slices use red, green, blue, yellow from near to far (Godot PSSM splits).
+- Mismatch views use blue = too little, red = too much, neutral or green = right (Unreal lightmap density, Unity Mipmaps
+  view).
+- Visibility is taught by freezing and leaving: Unreal `FreezeRendering`, Cesium `debugFreezeFrame`.
+- Buffers are shown as picture-in-picture in a screen corner (Godot's upper-left quadrant atlases).
 - Conflicts with Cutaway's shared visual language (docs/EXHIBITS.md):
-    - Cutaway's LOD/mip ramp is white (finest) to deep red (coarsest). The white end agrees with Unreal (LOD 0 is
-      white). The red end means "cheapest" in Cutaway but "expensive" in every cost ramp above. A viewer arriving from
-      Unreal may read red LODs as a problem.
-    - Unreal draws a green box around occluded objects; Cutaway uses green for drawn/accepted and orange ghosts for
-      occluded. Cutaway's polarity is the more consistent one (green = kept everywhere); Unreal's is a known oddity.
-    - Cutaway's hierarchy colours (green accepted, red rejected, yellow split) have no engine counterpart to clash with,
-      and match traffic-light intuition.
-    - Cutaway's chunk lifecycle palette is its own; no engine convention was found for streaming states beyond Unity's
-      stripes-for-override and yellow-for-cannot-stream.
+- Cutaway's LOD/mip ramp is white (finest) to deep red (coarsest). The white end agrees with Unreal (LOD 0 is white).
+  The red end means "cheapest" in Cutaway but "expensive" in every cost ramp above. A viewer arriving from Unreal may
+  read red LODs as a problem.
+- Unreal draws a green box around occluded objects; Cutaway uses green for drawn/accepted and orange ghosts for
+  occluded. Cutaway's polarity is the more consistent one (green = kept everywhere); Unreal's is a known oddity.
+- Cutaway's hierarchy colours (green accepted, red rejected, yellow split) have no engine counterpart to clash with, and
+  match traffic-light intuition.
+- Cutaway's chunk lifecycle palette is its own; no engine convention was found for streaming states beyond Unity's
+  stripes-for-override and yellow-for-cannot-stream.
 - Engines rarely pair colour with pattern. Unity's diagonal stripes and Unreal's checkerboard are the only patterned
   signals found, both meaning "exception: the normal legend does not apply". Cutaway's rule that colour is never the
   only signal goes beyond current practice.
@@ -587,17 +587,17 @@ Other inferences:
   E21 beside Red Blob is the test case: same idea, but 50,000 agents and a per-agent-search switch.
 - Candidate new exhibits in neighbouring gaps, each with an obvious break-it switch and a visible failure mode, all
   feasible on the `basic` tier:
-    - Shadow maps: acne, peter-panning, cascade splits coloured red/green/blue/yellow (Godot's convention), texel
-      snapping on and off.
-    - Depth precision: z-fighting with a far-plane slider and a reversed-Z switch (prior art: `reversedZ` sample).
-    - Fixed timestep: variable versus fixed versus fixed-with-interpolation, with an induced hitch.
-    - Temporal anti-aliasing: jitter, history, ghosting when rejection is off.
-    - Physics broadphase: pair-test counter, brute force versus sweep-and-prune versus grid (pairs with E03 and E24).
-    - Netcode on one device: Gambetta's three panes in 3D with a simulated link (the `stream` transport already
-      simulates latency).
-    - Virtual texturing: the feedback buffer and page table as wall panels, extending E11.
-    - Deferred versus forward with a light-count slider, leading into E31.
-    - A scrubbable frame (section 3).
+- Shadow maps: acne, peter-panning, cascade splits coloured red/green/blue/yellow (Godot's convention), texel snapping
+  on and off.
+- Depth precision: z-fighting with a far-plane slider and a reversed-Z switch (prior art: `reversedZ` sample).
+- Fixed timestep: variable versus fixed versus fixed-with-interpolation, with an induced hitch.
+- Temporal anti-aliasing: jitter, history, ghosting when rejection is off.
+- Physics broadphase: pair-test counter, brute force versus sweep-and-prune versus grid (pairs with E03 and E24).
+- Netcode on one device: Gambetta's three panes in 3D with a simulated link (the `stream` transport already simulates
+  latency).
+- Virtual texturing: the feedback buffer and page table as wall panels, extending E11.
+- Deferred versus forward with a light-count slider, leading into E31.
+- A scrubbable frame (section 3).
 - Shading-only topics (SDFs, raymarching, noise art, PBR parameter play) are saturated; Cutaway adds little there.
 
 ### Gaps

@@ -881,7 +881,7 @@ Verification limits that bear on teaching quality:
 - Whether real visitors complete lessons, on which devices, and where they stop is unknown: no data exists to read.
 - Whether the hook and reveal of each exhibit work without captions is a human judgement the repository does not record.
 
-## B1. What mechanics do games and tools that teach systems through play, breaking and tuning use, and what is the evidence that they teach?
+## B1. What mechanics do games and tools that teach through play use, and what is the evidence?
 
 ### Takeaway
 
