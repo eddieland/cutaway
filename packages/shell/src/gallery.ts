@@ -5,6 +5,8 @@ import { createClipPlayer } from './clip-player.ts'
 import { el, formatCount, setText } from './dom.ts'
 import { matchesSearch, prepareSearchText, queryWords } from './search.ts'
 import type { SearchText } from './search.ts'
+import { createSectionNav } from './section-nav.ts'
+import type { NavSection } from './section-nav.ts'
 
 export interface GalleryCard {
     readonly id: string
@@ -221,7 +223,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
 
     const wings = el('div', 'cw-wings')
     const cardNodes: CardNode[] = []
-    const wingNodes: { section: HTMLElement; cards: CardNode[] }[] = []
+    const wingNodes: { name: string; section: HTMLElement; cards: CardNode[] }[] = []
     for (const wing of options.wings) {
         const section = el('section', 'cw-wing')
         const wingCards: CardNode[] = []
@@ -282,7 +284,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         }
         section.append(grid)
         wings.append(section)
-        wingNodes.push({ section, cards: wingCards })
+        wingNodes.push({ name: wing.name, section, cards: wingCards })
     }
 
     /** The wing's film and its piece: what the wing is about before its cards. */
@@ -429,7 +431,16 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         { signal: keys.signal },
     )
 
-    page.append(hero, about, legendWrap, search.root, wings, madeSection(options.made), footer)
+    const made = madeSection(options.made)
+    const sections: NavSection[] = [{ label: 'Search', detail: '', target: search.root }]
+    for (const wing of wingNodes) {
+        const count = wing.cards.length
+        sections.push({ label: wing.name, detail: `${count} exhibit${count === 1 ? '' : 's'}`, target: wing.section })
+    }
+    sections.push({ label: 'How this was made', detail: '', target: made })
+    const sectionNav = createSectionNav(sections, hero)
+
+    page.append(hero, about, legendWrap, search.root, wings, made, footer, sectionNav.root)
     root.append(page)
 
     return {
@@ -473,6 +484,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         },
         dispose() {
             clips.dispose()
+            sectionNav.dispose()
             keys.abort()
             page.remove()
         },
