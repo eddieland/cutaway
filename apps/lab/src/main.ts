@@ -283,6 +283,11 @@ async function boot(): Promise<void> {
                 await runDevicePass({ ...passEnv(gfx), artKit: null })
                 return
             }
+            // The scene's own code downloads while the art kit does, not after it. `route` asks again and is
+            // handed the same module, so a failure is left for it to report.
+            if (!query.has('pass') && !query.has('read')) {
+                void REGISTRY[query.get('x') ?? heroFor(tier, query)]?.().catch(() => null)
+            }
             artKit = await loadArtKit(`${import.meta.env.BASE_URL}baked/`, lifetime.signal)
             warmArtKit(gfx.renderer, artKit)
         } catch (error) {
