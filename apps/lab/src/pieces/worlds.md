@@ -1,7 +1,5 @@
 # A World Is a Function
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## Why this wing
 
 Cutaway began as a gallery of rendering techniques. D17 widened it to how games build places out of rules instead of
@@ -12,8 +10,6 @@ D17 also notes the line was already crossed: E21 Flow is pathfinding and E41 Sie
 makes any exhibit here, one idea, a switch that breaks it, a number on screen, determinism; a generator that cannot be
 switched off or shown is a tech demo, not an exhibit. A separate project would have thrown away the shell, the X-ray kit
 and the learning loop, the expensive parts.
-
-> **For you: why you wanted it.** If you want to add your own reason for the wing, a sentence or two goes here.
 
 ## Nothing stored
 

@@ -1,7 +1,5 @@
 # Everything at once
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 Every earlier exhibit teaches one system alone. The capstone asks what happens when they share a frame. Nothing in it is
 new: its work is an order in which each system can use what the one before it left behind.
 
@@ -38,9 +36,7 @@ Wiring was mostly moving code down a layer for its second user. Some things did 
 - E21's GPU step stayed in E21. The walkers are stepped in script, which is part of the tour's script time.
 - The observer view draws the city twice: 262 draws on the desktop capture, against a budget of 150.
 
-> **For you: what you saw.** On the phone, pause where walkers cross the switch distance: does one blink between
-> skeleton and box (D59 reopens if so)? And hand the link to a stranger: after two minutes, can they say what one system
-> does?
+Whether the walkers' flicker at the switch distance shows on a phone has not been checked; D59 reopens if it does.
 
 ## The path is the weapon
 
@@ -60,9 +56,6 @@ Cells are 2 m, about 32 CSS pixels on a portrait phone, and whether a thumb find
 A tower hits the same whether or not it is a wall. The break-it game changes only how long the path keeps the crowd in
 range, and that alone turns the same towers from a win into a loss. In Node a whole game, 138 seconds of play, runs in
 0.6 s, which is what made balancing by play possible.
-
-> **For you: by hand.** Play one game on the phone in portrait: does a tap put the tower on the cell you meant, and did
-> stretching the path feel like what won it?
 
 ## Together
 

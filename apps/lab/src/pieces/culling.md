@@ -1,7 +1,5 @@
 # The Work You Never Do
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## The tax
 
 This wing is six ways of not doing work, and it starts with the price. In [E01 The Draw Call Tax](?x=01-draw-call-tax) a
@@ -85,6 +83,3 @@ not a measurement.
 Every exhibit held 60 fps on the phone's pass. E06 is the one at the line: choosing levels for 50,000 objects every
 frame put its script at p50 5.0 ms against a 5 ms budget. On a slower phone it is the first to check. The second
 reference phone has not run the pass.
-
-> **For you: your eye.** On a phone, at one pixel of allowed error and with the Lens off, fly out and in: watch the
-> roofs and the moment a building becomes a box. If a switch shows, note the allowed error at which it stops.
