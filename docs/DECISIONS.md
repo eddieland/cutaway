@@ -1819,3 +1819,39 @@ frame's.
 
 **Reopen when.** A phone shows the two renders cost more than they save, or kit grows a way for an exhibit to add a pass
 between two renders of its scene.
+
+---
+
+## D55. E21's compute step: the field stays on the CPU, the step moves, and E21 stays `basic`
+
+D42 promised this, "when S4 passes on both phones". It was built before the phones ran S4, at the human's request for
+Phase 4; the device pass now runs S4's probes and measures this path, so the phones answer both at once.
+
+**Decision.** Five choices in E21.
+
+1. The flood-fill solve stays in script, sliced over ticks as before. Its finished field, and the walls, are packed into
+   one `u32` a cell and uploaded when they change: a few kilobytes, now and then.
+2. Each tick on the GPU is three dispatches: clear the per-cell counts, count agents into cells with `atomicAdd`, and
+   `stepAgents` as a kernel, line for line, the density lean included. The crowd is drawn from the step's buffers.
+3. Arrivals, and agents standing where a wall was just built, reappear in the spawn columns at a place hashed on the
+   GPU. Walking into a wall is not counted on the GPU.
+4. E21 stays a `basic` exhibit. "Agents stepped by" appears only on a `full` device; the slider's top is 200,000 there
+   and 50,000 elsewhere, and the script never steps more than 50,000: the rest wait, as with the field off.
+5. The capture runs this state as a shot of its own on WebGPU off screen (`webgpu: true` in `shots.ts`), and the device
+   pass measures it as a second E21 row on a `full` device.
+
+**Why.** (1) The solve is the lesson's other half and is cheap (a whole map is 1.5 ms in Node); moving it would make the
+ripple a different thing. A breadth-first flood is also a poor fit for a GPU. (2) is the catalogue's "agents advance in
+a compute pass", with the crowd-spreading rule kept, since without it the crowd walks in single file. (3) The script's
+respawn hashes (seed, agent, lives) on the CPU; doing the same on the GPU would need the CPU hash in WGSL, for agents
+nobody follows by eye. (4) A phone without compute should still get the exhibit, and the comparison is only honest if
+both paths face the same map.
+
+**What was run.** On the software adapter: the `gpu` shot steps 200,000 agents with 0.57 ms of main-thread time a tick
+(the slice of the solve and three dispatches); 120 ticks of 20,000 form the same streams and wakes as the script path,
+by eye. `packField` and the hand-over in both directions are tested headless.
+
+**Cost.** The two paths agree on the rule, not to the bit. Switching from GPU to script reads two buffers back, a frame
+or two. "Walked into a wall" reads 0 on the GPU path.
+
+**Reopen when.** The solve itself becomes the cost (a much larger map), or E23 needs neighbours on the GPU.

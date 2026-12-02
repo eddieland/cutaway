@@ -310,7 +310,8 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Break it.** A path search per agent, for only a few hundred agents. The frame dies.
 - **Build.** Grid, field solve and agent step in `sim`, tested headless over thousands of ticks; agents advance in a
   compute pass. _Built CPU-first, on the `basic` tier: agents step in script, 20,000 by default and 50,000 on the
-  slider. The compute pass follows with Phase 4 and becomes this exhibit's GPU comparison (D42)._
+  slider. Phase 4 added the compute pass as a choice where the device has compute, with the count raised to 200,000 and
+  the script kept as the comparison (D42, D55)._
 
 #### E22 Crowd · `basic`
 

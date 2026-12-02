@@ -4,7 +4,8 @@ import { FlowGround, INSTANCE_STRIDE, InstanceSet } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
 import { AGENT_WALKING } from '@cutaway/sim'
 
-import { createAgentMaterial } from './flow.tsl.ts'
+import type { FlowGpu } from './flow-gpu.tsl.ts'
+import { createAgentMaterial, createGpuAgentMaterial } from './flow.tsl.ts'
 import { CELL_M, MAP_HEIGHT, MAP_WIDTH } from './technique.ts'
 import type { FlowWorld } from './technique.ts'
 
@@ -21,6 +22,8 @@ export interface FlowScene {
     syncField: (world: FlowWorld) => void
     /** Rebuild the crates from the grid's walls. */
     syncWalls: (world: FlowWorld) => void
+    /** Draw the GPU's agents, `count` of them, instead of the script's; 0 goes back to the script's. */
+    showGpuAgents: (count: number) => void
     dispose: () => void
 }
 
@@ -43,7 +46,7 @@ function createDartGeometry(): BufferGeometry {
     return geometry
 }
 
-export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
+export function buildFlowScene(gfx: ExhibitGfx, capacity: number, gpu: FlowGpu | null): FlowScene {
     // ----- The ground, which is also the Lens's picture of the field -----
     const ground = new FlowGround(gfx.stage, MAP_WIDTH, MAP_HEIGHT, CELL_M)
     ground.object.name = 'e21-ground'
@@ -65,6 +68,18 @@ export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
     agents.frustumCulled = false
     agents.matrixAutoUpdate = false
     agents.count = 0
+
+    // ----- The same crowd when the GPU steps it: one draw straight from the step's buffers -----
+    const gpuMaterial = gpu === null ? null : createGpuAgentMaterial(gfx.stage, gpu, HALF_W_M, HALF_H_M)
+    const gpuAgents = gpuMaterial === null ? null : new Mesh(dart, gpuMaterial.material)
+    if (gpuAgents !== null) {
+        gpuAgents.name = 'e21-agents-gpu'
+        gpuAgents.frustumCulled = false
+        gpuAgents.matrixAutoUpdate = false
+        gpuAgents.count = 0
+        gpuAgents.visible = false
+        gfx.scene.add(gpuAgents)
+    }
 
     // ----- The walls: the kit's crate, one per wall cell, through the slot list (D12) -----
     const crate = gfx.artKit.model('box_A')
@@ -94,8 +109,17 @@ export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
             }
             agentTexture.needsUpdate = true
             agents.count = count
-            agents.visible = count > 0
+            agents.visible = count > 0 && gpuAgents?.visible !== true
             agentMaterial.uniforms.active.value = activeCount
+        },
+
+        showGpuAgents(count) {
+            if (gpuAgents === null) {
+                return
+            }
+            gpuAgents.count = count
+            gpuAgents.visible = count > 0
+            agents.visible = count === 0 && agents.count > 0
         },
 
         syncField(world) {
@@ -135,6 +159,10 @@ export function buildFlowScene(gfx: ExhibitGfx, capacity: number): FlowScene {
             ground.dispose()
             dart.dispose()
             agentMaterial.material.dispose()
+            if (gpuAgents !== null) {
+                gfx.scene.remove(gpuAgents)
+            }
+            gpuMaterial?.material.dispose()
             agentTexture.dispose()
         },
     }

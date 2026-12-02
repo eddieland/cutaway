@@ -222,6 +222,8 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1. _Yes, on the
       software adapter: compute reads a `DepthTexture` with `textureLoad` and writes the levels into a storage buffer
       (D53). A fourth device-pass probe checks it texel by texel; the phones are still to run it._
+- [x] **E21's compute step** (D42's promise). _The field stays in script; the agent step is a kernel, and the slider
+      goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D55)._
 - [x] **E05 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of
       193,600 objects: 2,282 drawn of 73,840 in view on the desktop capture. Mid head-turn, one phase leaves 115 objects
       a frame late and two phases none (D54). three's occlusion queries, the catalogue's contrast, are not built._
@@ -276,8 +278,9 @@ between the two paths in one exhibit shows it. **Share point 3.**
       search for comparison, and E41's rules. Tested on counts: every reachable cell has a path, no agent is ever in a
       wall, the same seed gives the same positions to the bit._
 - [x] **E21 Flow.** _Built CPU-first on the `basic` tier; the device pass and the human's Prediction and Explanation are
-      open. Agents step in script: 20,000 by default, 50,000 on the slider. The compute pass follows in Phase 4 and
-      becomes this exhibit's GPU comparison (D42)._
+      open. Agents step in script: 20,000 by default, 50,000 on the slider. The compute step came in Phase 4: where the
+      device has compute, "Agents stepped by GPU" steps up to 200,000 with the same field, and the script stays as the
+      comparison (D55)._
 - [x] Baked animation textures for instanced, individually animated characters. _The bake reads a CC0 rigged character
       (KayKit Skeleton Minion, D43), simplifies it to 416 triangles and samples twelve clips into a half-float table of
       bone matrices; `gfx` draws any number in one call (D44)._

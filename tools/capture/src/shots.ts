@@ -22,6 +22,11 @@ export interface ShotCheck {
     readonly samePixelsAs?: { readonly shot: string; readonly atMost: number; readonly tolerance: number }
     /** Save this one as the gallery thumbnail. */
     readonly thumb?: boolean
+    /**
+     * Run this shot on WebGPU, drawn off screen (D51), though its exhibit is `basic`: for the compute path of a
+     * `basic` exhibit, which only a `full` device offers.
+     */
+    readonly webgpu?: boolean
 }
 
 export const SHOTS: readonly ShotCheck[] = [
@@ -664,6 +669,13 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'broken',
         // Two hundred agents searching visit tens of thousands of cells between them, every tick.
         expect: { headline: [200, 200], headlineOf: [20_000, 20_000], pathCells: [20_000, 2_000_000] },
+    },
+    {
+        exhibit: '21-flow',
+        shot: 'gpu',
+        webgpu: true,
+        // The compute step: ten times the default crowd, every one stepped on the GPU, the field still solved here.
+        expect: { headline: [200_000, 200_000], gpuAgents: [200_000, 200_000], pathCells: [0, 0] },
     },
     {
         exhibit: '22-crowd',

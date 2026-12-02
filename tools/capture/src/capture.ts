@@ -37,15 +37,18 @@ const wantThumbs = process.argv.includes('--thumbs')
 const realGpu = process.argv.includes('--webgpu')
 const allOffscreen = process.argv.includes('--offscreen')
 const FULL = new Set(CATALOGUE.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
-/** Whether an exhibit's shots are drawn off screen on WebGPU, which `full` exhibits need on a machine with no GPU. */
-function offscreen(exhibit: string): boolean {
-    return !realGpu && (allOffscreen || FULL.has(exhibit))
+/**
+ * Whether a shot is drawn off screen on WebGPU: `full` exhibits need it on a machine with no GPU, and so does a
+ * `basic` exhibit's shot of its compute path.
+ */
+function offscreen(exhibit: string, check?: ShotCheck): boolean {
+    return !realGpu && (allOffscreen || FULL.has(exhibit) || check?.webgpu === true)
 }
-function backendFor(exhibit: string): string {
+function backendFor(exhibit: string, check?: ShotCheck): string {
     if (realGpu) {
         return ''
     }
-    return offscreen(exhibit) ? '&offscreen=1' : '&gl=1'
+    return offscreen(exhibit, check) ? '&offscreen=1' : '&gl=1'
 }
 const backend = backendFor('')
 const onlyAt = process.argv.indexOf('--only')
@@ -239,7 +242,7 @@ for (const { check, view } of runs) {
     const extra = check.query === undefined ? '' : `&${check.query}`
     try {
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.goto(`${origin}?x=${check.exhibit}&shot=${check.shot}${backendFor(check.exhibit)}${extra}`)
+        await page.goto(`${origin}?x=${check.exhibit}&shot=${check.shot}${backendFor(check.exhibit, check)}${extra}`)
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         const handle = await page.waitForFunction(
             () => (globalThis.cutawayProbe?.ready === true ? globalThis.cutawayProbe : null),
@@ -259,7 +262,7 @@ for (const { check, view } of runs) {
         // two shots, and for thumbnails.
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await page.addStyleTag({ content: '.cw-ui, .cw-overlays, .cw-repo { display: none !important; }' })
-        const canvas = page.locator(offscreen(check.exhibit) ? 'canvas.cw-canvas-readback' : 'canvas.cw-canvas')
+        const canvas = page.locator(offscreen(check.exhibit, check) ? 'canvas.cw-canvas-readback' : 'canvas.cw-canvas')
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         const png = await canvas.screenshot({ type: 'png' })
         // oxlint-disable-next-line no-await-in-loop -- sequential by design

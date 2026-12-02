@@ -5,14 +5,19 @@ import { OrbitRig } from '@cutaway/gfx'
 import { catalogueEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
+import { createFlowGpu } from './flow-gpu.tsl.ts'
 import { createLesson } from './lesson.ts'
 import { HALF_H_M, HALF_W_M, buildFlowScene } from './scene.ts'
 import {
     CELL_M,
     MAP_HEIGHT,
     MAP_WIDTH,
+    SPAWN_COLUMNS,
+    agentsForGpu,
+    agentsFromGpu,
     buildOpeningWalls,
     createFlowWorld,
+    packField,
     sealedCells,
     setAgentCount,
     setWallBlock,
@@ -20,8 +25,10 @@ import {
 } from './technique.ts'
 import { drawEnds, drawSealed, drawWork } from './xray.ts'
 
-/** The most agents the slider offers. The catalogue's hook; the default is lower (D42). */
+/** The most agents the script steps. The catalogue's hook; the default is lower (D42). */
 const CAPACITY = 50_000
+/** The most the GPU steps, on a device that has compute: the count raised, as D42 promised. */
+const GPU_CAPACITY = 200_000
 /** Ticks between the walls the hook builds for itself, and how many it keeps standing. */
 const AUTOPILOT_TICKS = 150
 const AUTOPILOT_BLOCKS = 5
@@ -35,12 +42,26 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
     // ----- Controls: the break-it switch, and three sliders to play with -----
     const useField = panel.toggle({ id: 'field', label: 'Flow field', value: true, primary: true, breakIt: true })
+    // The compute version of the step, where there is compute. The script is the comparison.
+    const gpuCapable = gfx.tier === 'full'
+    const stepBy = gpuCapable
+        ? panel.choice({
+              id: 'stepper',
+              label: 'Agents stepped by',
+              value: 'script',
+              primary: true,
+              options: [
+                  { value: 'script', label: 'script' },
+                  { value: 'gpu', label: 'GPU' },
+              ],
+          })
+        : null
     panel.section('Crowd')
     const agentCount = panel.slider({
         id: 'n',
         label: 'Agents',
         min: 1000,
-        max: CAPACITY,
+        max: gpuCapable ? GPU_CAPACITY : CAPACITY,
         step: 1000,
         value: hero ? 12_000 : 20_000,
     })
@@ -68,9 +89,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     const dropAtStart = ctx.params.number('drop') === 1
 
     // ----- World -----
-    const world = createFlowWorld(ctx.seed, CAPACITY)
+    const world = createFlowWorld(ctx.seed, gpuCapable ? GPU_CAPACITY : CAPACITY)
     buildOpeningWalls(world)
-    setAgentCount(world, agentCount.value)
+    setAgentCount(world, Math.min(agentCount.value, CAPACITY))
     // Four seconds of walking before the first frame, so the hook opens on a crowd already parted round the
     // blocks and drawn towards the gate, not on the even scatter it starts from.
     for (let t = 0; t < OPENING_TICKS; t++) {
@@ -81,7 +102,55 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             spreadMPerS: SPREAD_M_PER_S,
         })
     }
-    const scene = buildFlowScene(gfx, CAPACITY)
+    const gpu = gpuCapable ? createFlowGpu(GPU_CAPACITY, MAP_WIDTH, MAP_HEIGHT, CELL_M, SPAWN_COLUMNS) : null
+    const scene = buildFlowScene(gfx, CAPACITY, gpu)
+    const packed = new Uint32Array(MAP_WIDTH * MAP_HEIGHT)
+    const uploadField = (): void => {
+        if (gpu === null) {
+            return
+        }
+        packField(world, packed)
+        const array = gpu.field.array
+        if (array instanceof Uint32Array) {
+            array.set(packed)
+        }
+        gpu.field.needsUpdate = true
+    }
+    /** True while the GPU's agents are being read back for the script to carry on from. */
+    let syncing = false
+    let onGpu = false
+    const gpuArrays = (): { a: Float32Array; b: Float32Array } | null => {
+        const a = gpu?.agentsA.array
+        const b = gpu?.agentsB.array
+        return a instanceof Float32Array && b instanceof Float32Array ? { a, b } : null
+    }
+    const toGpu = (): void => {
+        const arrays = gpuArrays()
+        if (gpu === null || arrays === null) {
+            return
+        }
+        // Every place the GPU has is filled now: the slider then only changes how many are stepped and drawn.
+        agentsForGpu(world, arrays.a, arrays.b, GPU_CAPACITY)
+        gpu.agentsA.needsUpdate = true
+        gpu.agentsB.needsUpdate = true
+        uploadField()
+    }
+    const fromGpu = async (): Promise<void> => {
+        if (gpu === null) {
+            return
+        }
+        syncing = true
+        const [a, b] = await Promise.all([
+            gfx.renderer.getArrayBufferAsync(gpu.agentsA),
+            gfx.renderer.getArrayBufferAsync(gpu.agentsB),
+        ])
+        if (ctx.signal.aborted) {
+            return
+        }
+        agentsFromGpu(world, new Float32Array(a), new Float32Array(b), Math.min(agentCount.value, CAPACITY))
+        scene.showGpuAgents(0)
+        syncing = false
+    }
     scene.syncWalls(world)
     scene.syncField(world)
     let wallsDirty = false
@@ -127,7 +196,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     const routedHud = hud.headline('agents finding their way')
     const pathCellsHud = hud.counter('pathCells', 'path cells / tick')
     const solveCellsHud = hud.counter('solveCells', 'cells in the last re-solve')
-    const simMsHud = hud.counter('simMs', 'simulation', 'ms')
+    const simMsHud = hud.counter('simMs', 'simulation, main thread', 'ms')
+    const gpuAgentsHud = gpuCapable ? hud.counter('gpuAgents', 'stepped on the GPU / tick') : null
     const blockedHud = hud.counter('blocked', 'walked into a wall')
     const sealedHud = hud.counter('sealed', 'cells sealed off')
     const wallsHud = hud.counter('walls', 'wall cells')
@@ -181,8 +251,42 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
     return {
         update(dtS) {
-            if (world.count !== agentCount.value) {
-                setAgentCount(world, agentCount.value)
+            const wantGpu = stepBy?.value === 'gpu' && useField.value
+            if (wantGpu !== onGpu) {
+                onGpu = wantGpu
+                if (onGpu) {
+                    toGpu()
+                } else {
+                    void fromGpu()
+                }
+            }
+            if (syncing) {
+                return
+            }
+            if (onGpu && gpu !== null) {
+                // The field is still solved here, a slice a tick; the agents are stepped there.
+                const startMs = performance.now()
+                world.pathCells = world.solver.step(slice.value)
+                const n = agentCount.value
+                gpu.count.count = n
+                gpu.step.count = n
+                gpu.uniforms.dt.value = dtS
+                gpu.uniforms.spread.value = SPREAD_M_PER_S
+                gpu.uniforms.seed.value = ctx.seed
+                void gfx.renderer.compute([gpu.clear, gpu.count, gpu.step])
+                simMsSmoothed = simMsSmoothed * 0.9 + (performance.now() - startMs) * 0.1
+                if (world.solver.solving || world.solver.solves !== solvesSeen) {
+                    fieldDirty = true
+                }
+                if (world.solver.solves !== solvesSeen) {
+                    solvesSeen = world.solver.solves
+                    sealed = sealedCells(world)
+                }
+                return
+            }
+            const scriptCount = Math.min(agentCount.value, CAPACITY)
+            if (world.count !== scriptCount) {
+                setAgentCount(world, scriptCount)
             }
             if (autopilot && ctx.clock.tick % AUTOPILOT_TICKS === AUTOPILOT_TICKS - 30) {
                 autoBuild()
@@ -236,16 +340,25 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             if (fieldDirty) {
                 fieldDirty = false
                 scene.syncField(world)
+                if (onGpu) {
+                    uploadField()
+                }
             }
-            const walking = useField.value ? world.count : Math.min(world.count, searchers.value)
-            scene.syncAgents(world, walking)
+            let walking = useField.value ? world.count : Math.min(world.count, searchers.value)
+            if (onGpu && !syncing) {
+                walking = agentCount.value
+                scene.showGpuAgents(walking)
+            } else if (!syncing) {
+                scene.syncAgents(world, walking)
+            }
+            gpuAgentsHud?.set(onGpu ? walking : 0)
 
             orbit.autoRotateRadPerS = hero ? 0.03 : 0
             orbit.update(intents, dtS)
             orbit.apply(cull)
             gfx.cameras.update()
 
-            routedHud.set(walking, world.count)
+            routedHud.set(walking, agentCount.value)
             pathCellsHud.set(world.pathCells)
             solveCellsHud.set(world.solver.cellsLastSolve)
             simMsHud.set(simMsSmoothed)
@@ -262,6 +375,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
         dispose() {
             scene.dispose()
+            gpu?.clear.dispose()
+            gpu?.count.dispose()
+            gpu?.step.dispose()
         },
     }
 }
@@ -277,6 +393,8 @@ export const exhibit = defineExhibit({
         ripple: { query: 'lens=full&drop=1&slice=60&cam=22_0_2_0_1.15_70', frames: 14 },
         // Break it: a path search per agent. Two hundred walk; the rest wait.
         broken: { query: 'field=0', frames: 12 },
+        // The compute version: the same field, the step on the GPU, ten times the crowd. Needs the full tier.
+        gpu: { query: 'stepper=gpu&n=200000', frames: 14 },
     },
     mount,
 })

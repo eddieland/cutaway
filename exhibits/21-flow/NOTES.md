@@ -51,7 +51,8 @@ cell; searching costs more than a hundred cells per agent per tick.
 
 ## Spikes
 
-None. The compute version waits for S4 on real phones (Phase 4).
+None. The compute version was built in Phase 4 before S4 had run on a phone (D55); the device pass runs S4's probes and
+measures this exhibit's `gpu` state as a row of its own.
 
 ## Build notes
 
@@ -70,15 +71,29 @@ None. The compute version waits for S4 on real phones (Phase 4).
 - **Sealing is allowed.** A ring of wall leaves a pocket no flood can reach; its cells are hatched red in every view,
   the agents inside stand still, and "cells sealed off" counts them. E41 Siege is where building such a wall is refused.
 
+- **The compute step (Phase 4, D55).** On a device with the full tier, "Agents stepped by" offers GPU. The field is the
+  same and is still solved here, a slice a tick; it is packed into one `u32` a cell (distance, step, wall) and uploaded
+  when it changes. Each tick is three dispatches: clear the per-cell counts, count agents into cells with atomic adds,
+  and `stepAgents` as a kernel (`flow-gpu.tsl.ts`). The crowd is drawn straight from the step's buffers. The slider goes
+  to 200,000 on such a device; the script still steps at most 50,000, and the headline then reads "50,000 of 200,000",
+  as it reads "200 of 20,000" with the field off.
+- **What the GPU step does not do the same way.** An agent that reaches the gate, or finds a wall built where it stands,
+  appears again in the spawn columns at a place hashed on the GPU, not by the script's hash; and walking into a wall is
+  not counted. So the two paths agree on the rule, not to the bit. Switching back to script reads the GPU's agents back
+  once.
+- **Checked by eye, not by test.** 120 ticks of 20,000 agents on the software adapter form the same streams and wakes as
+  the script path. The kernel has no headless test; `packField` and the hand-over in both directions do.
+
 ## Prediction (before building)
 
 ## Measurements
 
-| Device                       | Headline number  | CPU ms | GPU ms | Notes                                                                                                                                         |
-| ---------------------------- | ---------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 20,000 of 20,000 | 1.2    | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540. Simulation 1.2 ms a tick, 0 path cells, 5 draw calls, 84,643 triangles. Not a frame time      |
-| Headless Chromium (software) | 200 of 20,000    | 9.5    | n/a    | `broken` shot. 55,760 path cells a tick for 200 searching agents: 279 cells each                                                              |
-| Node 26, agent's machine     | 50,000 agents    | 2.3    | n/a    | `stepAgents` alone, 160 x 100 map; 20,000 agents 1.1 ms; one whole solve of 16,000 cells 1.5 ms; one A\* search 0.15 ms and 663 cells visited |
+| Device                       | Headline number    | CPU ms | GPU ms | Notes                                                                                                                                         |
+| ---------------------------- | ------------------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium (software) | 20,000 of 20,000   | 1.2    | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540. Simulation 1.2 ms a tick, 0 path cells, 5 draw calls, 84,643 triangles. Not a frame time      |
+| Headless Chromium (software) | 200 of 20,000      | 9.5    | n/a    | `broken` shot. 55,760 path cells a tick for 200 searching agents: 279 cells each                                                              |
+| Headless Chromium (software) | 200,000 of 200,000 | 0.57   | n/a    | `gpu` shot, WebGPU off screen: the step on the GPU, the field solved in script. Main thread per tick: the field's slice and three dispatches  |
+| Node 26, agent's machine     | 50,000 agents      | 2.3    | n/a    | `stepAgents` alone, 160 x 100 map; 20,000 agents 1.1 ms; one whole solve of 16,000 cells 1.5 ms; one A\* search 0.15 ms and 663 cells visited |
 
 ## What surprised me
 

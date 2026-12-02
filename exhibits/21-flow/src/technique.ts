@@ -257,3 +257,65 @@ export function buildOpeningWalls(world: FlowWorld): void {
     }
     world.solver.step(Infinity)
 }
+
+// ----- The compute version of the step (D42): what the CPU hands the GPU -----
+
+/** Bits of a packed cell, as `flow-gpu.tsl.ts` reads them: distance, step x + 1, step y + 1, wall. */
+export const PACK_DIR_X_SHIFT = 16
+export const PACK_DIR_Y_SHIFT = 18
+export const PACK_WALL = 1 << 20
+
+/**
+ * The field and the walls, one `u32` per cell, for the GPU's step. Uploaded only when the field changes: the solve
+ * stays on the CPU, sliced over ticks as before, and the GPU reads the last finished field.
+ */
+export function packField(world: FlowWorld, out: Uint32Array): void {
+    const { dist, dirX, dirY } = world.solver.field
+    const { walls } = world.grid
+    for (let cell = 0; cell < out.length; cell++) {
+        out[cell] =
+            (dist[cell]! & 0xffff) |
+            ((dirX[cell]! + 1) << PACK_DIR_X_SHIFT) |
+            ((dirY[cell]! + 1) << PACK_DIR_Y_SHIFT) |
+            (walls[cell] === 1 ? PACK_WALL : 0)
+    }
+}
+
+/**
+ * Agents `from` to `to` for the GPU, as two vec4s each: (x, y, vx, vy) and (speed, lives, walking, 0). Those the
+ * script already has are copied; the rest are placed as `setAgentCount` places new ones, anywhere open on the map.
+ */
+export function agentsForGpu(world: FlowWorld, a: Float32Array, b: Float32Array, to: number): void {
+    const { x, y, vx, vy, speedMPerS, state } = world.agents
+    for (let i = 0; i < to; i++) {
+        if (i >= world.count) {
+            appear(world, i, true)
+        }
+        a[i * 4] = x[i]!
+        a[i * 4 + 1] = y[i]!
+        a[i * 4 + 2] = vx[i]!
+        a[i * 4 + 3] = vy[i]!
+        b[i * 4] = speedMPerS[i]!
+        b[i * 4 + 1] = world.lives[i]!
+        b[i * 4 + 2] = state[i] === AGENT_WALKING ? 1 : 0
+        b[i * 4 + 3] = 0
+    }
+    for (let i = world.count; i < to; i++) {
+        world.agents.state[i] = AGENT_FREE
+    }
+}
+
+/** The GPU's agents back into the script's arrays, for the first `count` of them. */
+export function agentsFromGpu(world: FlowWorld, a: Float32Array, b: Float32Array, count: number): void {
+    const { x, y, vx, vy, speedMPerS, state } = world.agents
+    for (let i = 0; i < count; i++) {
+        x[i] = a[i * 4]!
+        y[i] = a[i * 4 + 1]!
+        vx[i] = a[i * 4 + 2]!
+        vy[i] = a[i * 4 + 3]!
+        speedMPerS[i] = b[i * 4]!
+        world.lives[i] = b[i * 4 + 1]!
+        state[i] = b[i * 4 + 2]! > 0.5 ? AGENT_WALKING : AGENT_FREE
+    }
+    world.count = count
+}
