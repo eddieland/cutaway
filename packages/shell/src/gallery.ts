@@ -61,6 +61,11 @@ export interface GalleryOptions {
     readonly about: string
     readonly wings: readonly GalleryWing[]
     readonly made: MadeSection
+    /**
+     * The words `setHero` is most likely to give, so the hero's live line holds its place (and its line count)
+     * from the first paint, before the renderer has said which hero the device can run.
+     */
+    readonly heroWords: readonly [string, string, string]
     onOpen: (id: string) => void
     /** Open a wing's written piece. */
     onRead: (wing: string) => void
@@ -186,15 +191,21 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     const statMiddle = el('span')
     const statAfter = el('span')
     stat.append(el('span', 'cw-live-dot'), statBefore, statTotal, statMiddle, statDrawn, statAfter)
-    stat.hidden = true
+    // Laid out but not shown until its numbers arrive: the pitch above it never moves.
+    stat.classList.add('is-waiting')
+    const setWords = (words: readonly [string, string, string]): void => {
+        setText(statBefore, `Live. ${words[0]} `)
+        setText(statMiddle, ` ${words[1]} `)
+        setText(statAfter, ` ${words[2]}`)
+    }
+    setWords(options.heroWords)
     heroText.append(
         el('div', 'cw-eyebrow', 'Cutaway'),
         el('h1', 'cw-pitch', options.pitch),
         el('p', 'cw-sub', options.sub),
         stat,
     )
-    const cta = el('a', 'cw-cta')
-    cta.hidden = true
+    const cta = el('a', 'cw-cta is-waiting', 'Open')
     let ctaId = ''
     cta.addEventListener('click', (event) => {
         event.preventDefault()
@@ -248,11 +259,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             }
             const art = el('div', 'cw-card-art')
             if (card.thumb !== undefined) {
-                const img = el('img')
-                img.src = card.thumb
-                img.alt = ''
-                img.loading = 'lazy'
-                art.append(img)
+                art.append(still(card.thumb))
             }
             if (card.clip !== undefined && card.live) {
                 clips.add(art, card.clip, node)
@@ -322,11 +329,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             })
             const art = el('div', 'cw-wing-art')
             if (card.thumb !== undefined) {
-                const img = el('img')
-                img.src = card.thumb
-                img.alt = ''
-                img.loading = 'lazy'
-                art.append(img)
+                art.append(still(card.thumb))
             }
             if (card.clip !== undefined) {
                 clips.add(art, card.clip, film)
@@ -448,6 +451,8 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
                         : 'Needs WebGPU compute: not on this device'
             }
             hero.classList.toggle('is-static', tier === 'none')
+            // No renderer, no live numbers: give the line's place back.
+            stat.hidden = tier === 'none'
         },
         setHero(card, words) {
             cta.hidden = card === undefined
@@ -455,15 +460,14 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
                 ctaId = card.id
                 cta.href = `?x=${card.id}`
                 setText(cta, `Open ${card.title}`)
+                cta.classList.remove('is-waiting')
             }
-            setText(statBefore, `Live. ${words[0]} `)
-            setText(statMiddle, ` ${words[1]} `)
-            setText(statAfter, ` ${words[2]}`)
+            setWords(words)
         },
         setHeroStat(drawn, total) {
-            stat.hidden = false
             setText(statDrawn, formatCount(drawn))
             setText(statTotal, formatCount(total))
+            stat.classList.remove('is-waiting')
         },
         setVisible(visible) {
             page.hidden = !visible
@@ -477,6 +481,17 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             page.remove()
         },
     }
+}
+
+/** A card's screenshot. It fades in once decoded, so a slow connection fills the grid in and does not pop it in. */
+function still(src: string): HTMLImageElement {
+    const img = el('img')
+    img.alt = ''
+    img.loading = 'lazy'
+    img.decoding = 'async'
+    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true })
+    img.src = src
+    return img
 }
 
 /** How this was made: who does what, and what the phone said. */

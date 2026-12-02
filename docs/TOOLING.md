@@ -520,6 +520,8 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - Every shot also fails on a blank canvas. The harness screenshots the canvas without the interface, shrinks it to 32×32
   in the page, and requires the brightest and darkest pixels to differ by at least 16 of 255. A lost device or a scene
   that drew nothing is one flat colour.
+- The harness asks for reduced motion, which turns off every CSS transition and animation. The canvas fades in when a
+  scene first draws, and a screenshot must never catch it halfway.
 - Each line of output carries the frame's draw calls and triangles from `renderer.info.render`, as the HUD shows them,
   and the measured contrast.
 - `npm run capture -- --only 02` runs only the exhibits whose id contains `02`.

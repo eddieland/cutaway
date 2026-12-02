@@ -22,6 +22,7 @@ import { PIECE_STATUS, pieceLoader } from './pieces.ts'
 import { HERO_WORDS, REGISTRY, heroFor } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
+const HERO_FALLBACK_WORDS = ['This scene has', 'objects;', 'are being drawn.'] as const
 const ROUTE_PARAMS = ['x', 'gl', 'tier', 'offscreen', 'hero', 'clip', 'read']
 const REPO_URL = 'https://github.com/eddieland/cutaway'
 
@@ -35,6 +36,11 @@ const exhibitFrame = el('div', 'cw-exhibit')
 const exhibitCanvasSlot = el('div', 'cw-exhibit-canvas')
 exhibitFrame.append(exhibitCanvasSlot)
 exhibitFrame.hidden = true
+// The canvas stays out of sight until the scene mounted on it has drawn: between scenes it holds the last one's
+// frame, stretched to its new box.
+canvas.classList.add('is-arriving')
+// Leaving the gallery collapses the page, so the browser cannot put the scroll back by itself. route() does.
+history.scrollRestoration = 'manual'
 
 const cards: GalleryCard[] = CATALOGUE.map((meta) => ({
     id: meta.id,
@@ -71,6 +77,7 @@ const gallery = createGallery(app, {
         return entry
     }),
     made: MADE,
+    heroWords: HERO_WORDS[heroFor('basic', new URLSearchParams(location.search))] ?? HERO_FALLBACK_WORDS,
     onOpen: (id) => navigate(id),
     onRead: (wing) => navigate(null, wing),
 })
@@ -85,6 +92,10 @@ let mounted: MountedExhibit | null = null
 let removeCard: (() => void) | null = null
 let closeArticle: (() => void) | null = null
 let routeToken = 0
+/** Where the gallery was scrolled to when it was last left, to come back to. */
+let galleryScrollPx = 0
+/** Whether the hero is on screen. It only spends battery while it is. */
+let heroVisible = true
 let passProbes: ProbeResult[] = []
 const lifetime = new AbortController()
 
@@ -148,6 +159,10 @@ async function reloadOnDeviceLoss(lost: Promise<string>): Promise<void> {
 /** Show whatever the URL says: an exhibit, or the gallery with its live hero. */
 async function route(): Promise<void> {
     const token = ++routeToken
+    if (exhibitFrame.hidden !== false && closeArticle === null) {
+        galleryScrollPx = window.scrollY
+    }
+    canvas.classList.add('is-arriving')
     mounted?.dispose()
     mounted = null
     removeCard?.()
@@ -177,7 +192,8 @@ async function route(): Promise<void> {
     gallery.setVisible(!inExhibit)
     ;(inExhibit ? exhibitCanvasSlot : gallery.heroSlot).append(canvas)
     if (!inExhibit) {
-        window.scrollTo(0, 0)
+        // Back where the viewer was: opening a card far down the page and returning does not lose their place.
+        window.scrollTo(0, galleryScrollPx)
     }
 
     const heroLoader = REGISTRY[heroFor(tier, new URLSearchParams(location.search))]
@@ -218,6 +234,17 @@ async function route(): Promise<void> {
             return
         }
         mounted = next
+        if (!inExhibit) {
+            next.setRunning(heroVisible)
+        }
+        // Two frames on: the first is the one that compiles every pipeline.
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (token === routeToken) {
+                    canvas.classList.remove('is-arriving')
+                }
+            })
+        })
     } finally {
         loading.remove()
     }
@@ -295,7 +322,7 @@ async function boot(): Promise<void> {
     const heroId = heroFor(tier, query)
     gallery.setHero(
         cards.find((card) => card.id === heroId),
-        HERO_WORDS[heroId] ?? ['This scene has', 'objects;', 'are being drawn.'],
+        HERO_WORDS[heroId] ?? HERO_FALLBACK_WORDS,
     )
     if (tier === 'none') {
         canvas.remove()
@@ -306,6 +333,7 @@ async function boot(): Promise<void> {
         document.body.classList.add('is-exhibit')
         exhibitFrame.hidden = false
         exhibitCanvasSlot.append(canvas)
+        canvas.classList.remove('is-arriving')
         // Loaded only when asked for: the gallery's first frame does not pay for the pass.
         const { runDevicePass } = await import('./pass.ts')
         await runDevicePass({ ...passEnv(gfx), artKit })
@@ -314,11 +342,10 @@ async function boot(): Promise<void> {
     addEventListener('popstate', () => void route())
     await route()
 
-    // The hero only spends battery while it is on screen.
     new IntersectionObserver((entries) => {
-        const visible = entries.some((entry) => entry.isIntersecting)
+        heroVisible = entries.some((entry) => entry.isIntersecting)
         if (exhibitFrame.hidden !== false) {
-            mounted?.setRunning(visible)
+            mounted?.setRunning(heroVisible)
         }
     }).observe(gallery.heroSlot)
     setInterval(() => {

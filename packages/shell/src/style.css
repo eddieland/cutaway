@@ -27,6 +27,8 @@
     --tap: 44px;
     --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+    /* Things arrive fast and settle gently. One curve for every entrance. */
+    --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-l: env(safe-area-inset-left, 0px);
@@ -77,6 +79,30 @@ button {
     user-select: none;
     -webkit-user-select: none;
     outline: none;
+    transition: opacity 0.45s var(--ease-out);
+}
+
+/*
+ * Between scenes the canvas holds the last one's frame, stretched to its new box. It is kept out of sight until
+ * the new scene has drawn, then fades in; the exhibit's interface arrives with it, not piece by piece before it.
+ */
+.cw-canvas.is-arriving {
+    opacity: 0;
+    transition: none;
+}
+
+.cw-overlays {
+    transition: opacity 0.45s var(--ease-out);
+}
+
+.cw-canvas.is-arriving ~ .cw-overlays {
+    opacity: 0;
+    transition: none;
+}
+
+/* Not faded: a parent's opacity would switch off the glass panels' backdrop blur until the fade ended. */
+.cw-canvas.is-arriving ~ .cw-ui {
+    visibility: hidden;
 }
 
 .cw-hero-canvas .cw-canvas {
@@ -952,6 +978,7 @@ button {
     border: 1px solid var(--hair-strong);
     border-radius: 18px;
     background: var(--glass-strong);
+    animation: cw-arrive 0.3s var(--ease-out);
 }
 
 .cw-capability-card h2 {
@@ -996,6 +1023,8 @@ button {
     text-transform: uppercase;
     color: var(--ink);
     pointer-events: none;
+    /* An exhibit that is already cached opens without a spinner flashing past. */
+    animation: cw-arrive 0.3s 0.25s both;
 }
 
 .cw-loading::after {
@@ -1089,6 +1118,14 @@ button {
     margin: 0 0 16px;
     font: 500 13px/1.5 var(--mono);
     color: var(--muted);
+    transition: opacity 0.4s var(--ease-out);
+}
+
+/* Holding their place until the renderer has something to say, so nothing above them moves when it does. */
+.cw-hero-stat.is-waiting,
+.cw-cta.is-waiting {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .cw-hero-stat strong {
@@ -1121,6 +1158,9 @@ button {
     color: var(--stage);
     font-weight: 700;
     text-decoration: none;
+    transition:
+        opacity 0.4s var(--ease-out),
+        background 0.15s;
 }
 
 .cw-cta::after {
@@ -1213,6 +1253,7 @@ button {
     border: 1px solid var(--hair-strong);
     border-radius: 999px;
     background: var(--stage-2);
+    transition: border-color 0.15s;
 }
 
 .cw-search-field:focus-within {
@@ -1290,6 +1331,9 @@ button {
     text-transform: uppercase;
     color: var(--muted);
     cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s;
 }
 
 .cw-search-live[aria-pressed='true'] {
@@ -1413,6 +1457,7 @@ button {
     color: var(--text);
     text-decoration: none;
     font-weight: 600;
+    transition: border-color 0.15s;
 }
 
 .cw-wing-read:hover,
@@ -1433,6 +1478,7 @@ button {
     border-radius: var(--radius);
     overflow: hidden;
     color: inherit;
+    transition: border-color 0.15s;
 }
 
 .cw-wing-film:hover,
@@ -1452,6 +1498,13 @@ button {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-out);
+}
+
+.cw-wing-art img.is-loaded,
+.cw-card-art img.is-loaded {
+    opacity: 1;
 }
 
 .cw-wing-caption {
@@ -1580,7 +1633,7 @@ button {
     text-decoration: none;
     overflow: hidden;
     transition:
-        transform 0.15s,
+        transform 0.2s var(--ease-out),
         border-color 0.15s;
 }
 
@@ -1588,8 +1641,16 @@ button {
     border-color: var(--hair-strong);
 }
 
-.cw-card.is-live:hover {
-    transform: translateY(-3px);
+/* Only where there is a pointer to hover with: on a touch screen :hover sticks to the last card tapped. */
+@media (hover: hover) {
+    .cw-card.is-live:hover {
+        transform: translateY(-3px);
+        border-color: var(--ink);
+    }
+}
+
+.cw-card.is-live:active {
+    transform: scale(0.985);
     border-color: var(--ink);
 }
 
@@ -1609,6 +1670,8 @@ button {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-out);
 }
 
 .cw-card-number {
@@ -1815,6 +1878,12 @@ button {
 @keyframes cw-pulse {
     50% {
         opacity: 0.3;
+    }
+}
+
+@keyframes cw-arrive {
+    from {
+        opacity: 0;
     }
 }
 
@@ -2260,6 +2329,7 @@ button {
 .cw-article-body {
     max-width: 68ch;
     margin: 0 auto;
+    animation: cw-arrive 0.3s var(--ease-out);
 }
 
 .cw-article-back {
