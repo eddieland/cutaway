@@ -239,8 +239,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             agreeHud?.set(disagree)
         },
 
-        // The size's file has arrived and the GPU has answered three times since, the later ones for this camera.
-        shotReady: () => view !== null && loading === '' && lastGpu.frames >= 3 && frames >= 12,
+        // The size's file has arrived and the GPU has answered once; a capture's camera holds still, so once will do.
+        shotReady: () => view !== null && loading === '' && lastGpu.frames >= 1 && frames >= 12,
 
         dispose() {
             for (const other of views.values()) {

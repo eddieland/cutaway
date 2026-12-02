@@ -265,7 +265,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         },
 
         // The lists have been read back since the Lens and the grid were set up.
-        shotReady: () => heatReady && reads >= 3 && frames >= 12,
+        shotReady: () => heatReady && reads >= 1 && frames >= 12,
 
         dispose() {
             renderer.lighting = original
