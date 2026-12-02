@@ -31,10 +31,10 @@ import type { Node } from 'three/webgpu'
 import { PALETTE } from '@cutaway/core'
 import type { PyramidLevel } from '@cutaway/core'
 import { fogged, lensMask, lit, swatch } from '@cutaway/gfx'
-import type { StageUniforms } from '@cutaway/gfx'
+import type { PyramidShape, StageUniforms } from '@cutaway/gfx'
 
 import { KINDS } from './hide.tsl.ts'
-import type { HideBuffers, PyramidShape } from './hide.tsl.ts'
+import type { HideBuffers } from './hide.tsl.ts'
 
 function rotateY(v: Node<'vec3'>, yaw: Node<'float'>): Node<'vec3'> {
     const c = cos(yaw)

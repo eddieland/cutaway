@@ -1,3 +1,4 @@
+import type { CapabilityTier } from '@cutaway/core'
 import type { ExhibitModule } from '@cutaway/kit'
 
 /**
@@ -22,7 +23,9 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '21-flow': async () => (await import('@cutaway/exhibit-21-flow')).exhibit,
     '22-crowd': async () => (await import('@cutaway/exhibit-22-crowd')).exhibit,
     '24-let-it-settle': async () => (await import('@cutaway/exhibit-24-let-it-settle')).exhibit,
+    '30-where-the-milliseconds-go': async () => (await import('@cutaway/exhibit-30-where-the-milliseconds-go')).exhibit,
     '32-fewer-pixels': async () => (await import('@cutaway/exhibit-32-fewer-pixels')).exhibit,
+    '40-the-tour': async () => (await import('@cutaway/exhibit-40-the-tour')).exhibit,
     '41-siege': async () => (await import('@cutaway/exhibit-41-siege')).exhibit,
     '50-seed': async () => (await import('@cutaway/exhibit-50-seed')).exhibit,
     '51-octaves': async () => (await import('@cutaway/exhibit-51-octaves')).exhibit,
@@ -35,5 +38,19 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '58-biomes': async () => (await import('@cutaway/exhibit-58-biomes')).exhibit,
 }
 
-/** The exhibit the gallery's hero runs. */
-export const HERO_EXHIBIT = '02-frozen-frustum'
+/**
+ * The exhibit the gallery's hero runs: the tour, where the device can run it, and E02 playing its own reveal where
+ * it cannot (D59). `?hero=<id>` picks another, for testing. With the words around the hero's two live numbers.
+ */
+export function heroFor(tier: CapabilityTier, query: URLSearchParams): string {
+    const asked = query.get('hero')
+    if (asked !== null && asked in REGISTRY) {
+        return asked
+    }
+    return tier === 'full' && '40-the-tour' in REGISTRY ? '40-the-tour' : '02-frozen-frustum'
+}
+
+export const HERO_WORDS: Readonly<Record<string, readonly [string, string, string]>> = {
+    '02-frozen-frustum': ['This town has', 'objects. Only the', 'inside the wedge are being drawn.'],
+    '40-the-tour': ['This city has', 'people walking it. Only the', 'you can see are being drawn.'],
+}

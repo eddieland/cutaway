@@ -79,7 +79,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         gpu.uniforms.target.value.set(target.x, target.y, target.z)
         gpu.uniforms.pull.value = pull.value
         gpu.uniforms.dt.value = dtS
+        ctx.gfx.passes.begin('step')
         void renderer.compute(gpu.step)
+        ctx.gfx.passes.end()
     }
     let scriptDirty = false
     const stepScript = (dtS: number): void => {

@@ -356,6 +356,10 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Hook.** Tap "explode". The frame separates into floating layers, one per pass, each labelled with its milliseconds.
 - **Reveal.** Toggle shadows or post-processing and watch a layer vanish and the total fall.
 - **Build.** Timestamp queries per pass where the device supports them; CPU timings elsewhere, labelled as such.
+- _Build note._ The passes are the exhibit's own (a shadow map, the scene, a bloom, a composite), since three's shadow
+  maps and post-processing hide their passes inside one render. Exploded, each layer stands where its pass ended and the
+  gap behind it is its GPU time. The break-it switch times the frame as a whole. See D57 and D58 in
+  [DECISIONS.md](./DECISIONS.md).
 
 #### E31 Many Lights · `full` · stretch
 
@@ -494,6 +498,12 @@ headless, and is tested on counts.
 
 One continuous world with streaming, GPU culling, LOD and crowds all running, and a guided flight through it with
 commentary. Pause anywhere and pull out the Lens.
+
+- _Build note._ The world is E14's tile tree over E12's streamer; its people are 10,000 of E22's walkers on E21's flow
+  field over the city's streets, culled on the GPU against the frustum (E04), by size and level (E06's rule) and against
+  the city's own depth (E05's test). Every system has its own switch. Eight chapters, each linking to the exhibit that
+  taught it; E30's exploded frame is one of the instruments. It is the gallery's hero on a `full` device. See D59 in
+  [DECISIONS.md](./DECISIONS.md) and "Composition" in its notes.
 
 #### E41 Siege · `basic` · optional
 

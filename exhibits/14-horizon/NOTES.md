@@ -22,9 +22,11 @@ approach. The idea behind planet-scale map and city viewers. Needs: basic
 
 ## Technique
 
-`src/technique.ts` is the page: the walk down the tree (`TileSelector`), the distance to a tile, and how far each level
-has to be loaded so the walk finds what it asks for. Project a tile's baked error to pixels exactly as E06 projects a
-level's; draw the tile if that is allowed, else its four children, and only once all four have arrived.
+`packages/core/src/tile-select.ts` is the page, and `src/technique.ts` points at it: the walk down the tree
+(`TileSelector`), the distance to a tile, and how far each level has to be loaded so the walk finds what it asks for. It
+moved to `core`, and the wiring (`buildHorizonWorld` and its per-frame `refine`) to `kit/horizon-world.ts`, when E40
+needed the same world. Project a tile's baked error to pixels exactly as E06 projects a level's; draw the tile if that
+is allowed, else its four children, and only once all four have arrived.
 
 The tree is baked (`tools/bake/src/hlod.ts`, described in `packages/core/src/hlod.ts`): six levels over E12's world,
 from chunks of 24 m to one tile of 768 m, the error doubling with the tile. Levels 1 and 2 are recipes of the tile's

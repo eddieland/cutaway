@@ -16,10 +16,26 @@ export { DungeonView } from './dungeon.ts'
 export { ScaledFrame } from './scaled-frame.ts'
 export { runGpuProbes } from './probes.ts'
 export { GpuCuller } from './gpu-cull.ts'
-export { createDepthPyramid, type DepthPyramidBuffers } from './depth-pyramid.tsl.ts'
-export { INDIRECT_ARGS, gpuCullLookup, type GpuCullBuffers } from './gpu-cull.tsl.ts'
+export { createDepthPyramid, occludedBy, type DepthPyramidBuffers, type PyramidShape } from './depth-pyramid.tsl.ts'
+export {
+    INDIRECT_ARGS,
+    ROUTE_DRAWN,
+    ROUTE_OCCLUDED,
+    ROUTE_OUTSIDE,
+    ROUTE_TOO_SMALL,
+    gpuCullLookup,
+    type GpuCullBuffers,
+    type GpuCullRouting,
+    type RouteUniforms,
+} from './gpu-cull.tsl.ts'
 export { readAdapterFacts, type AdapterFacts } from './facts.ts'
 export { CrowdInstances, loadCrowdKit, type CrowdKit } from './crowd.ts'
-export { createPoseWallMaterial } from './crowd.tsl.ts'
+export {
+    createCrowdMaterial,
+    createPoseWallMaterial,
+    type CrowdMaterialOptions,
+    type CrowdTextures,
+} from './crowd.tsl.ts'
 export { FlowGround } from './flow-ground.ts'
 export { MipTextures, createLevelDecoder } from './texture-levels.ts'
+export { PassTimer } from './pass-timer.ts'

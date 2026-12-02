@@ -273,7 +273,8 @@ between the two paths in one exhibit shows it. **Share point 3.**
       window, and streaming off reaches 85 MB and the simulated out-of-memory (D47)._
 - [x] Hierarchical LOD: merged, simplified proxies for distant regions, refined as you approach. _The bake writes a tile
       tree over E12's world: six levels, a stand-in per tile, 1.4 MB (D37, D38). Refinement by screen-space error is
-      E14's `technique.ts`; each level loads through one of E12's streamers._
+      `core/tile-select.ts` (first written as E14's `technique.ts`); each level loads through one of E12's streamers,
+      wired by `kit/horizon-world.ts`._
 - [x] **E14 Horizon.** _Built; the device pass and the human's Prediction and Explanation are open. The world is flat:
       the "peak" is a height slider (D38)._
 - [ ] Stretch: **E07 Meshlets.**
@@ -314,8 +315,16 @@ rate has been measured on a phone._
 
 **Goal.** Turn the tools on the frame itself.
 
-- [ ] Per-pass GPU timings surfaced as data, not only as a HUD strip.
-- [ ] **E30 Where the Milliseconds Go.**
+- [x] Per-pass GPU timings surfaced as data, not only as a HUD strip. _Three's own timestamp pools, read by label (D57):
+      `ctx.gfx.passes` labels a stretch of drawing, `core/pass-ledger.ts` settles the answers per frame, the frame meter
+      opens a breakdown on a tap (`ms=1`), the capture prints a line per shot, and the device pass reports p50 and p95
+      per pass. Where the device has no timestamp queries every number is the CPU's time to submit, labelled as such.
+      Headless Chromium's software adapter has timestamp queries, so the off-screen captures run the GPU path._ **iPhone
+      18 Pro Max, 2026-12-02:** the device pass's Passes table filled from timestamp queries for every exhibit.
+- [x] **E30 Where the Milliseconds Go.** _Built; the device pass and the human's Prediction and Explanation are open.
+      Its own shadow map, scene, bloom and composite, each labelled; exploded, the layers stand as far apart as their
+      GPU time (D58)._ **iPhone 18 Pro Max:** 60 fps, about 4 ms of GPU; the bloom (1.9 ms) costs three times the scene,
+      which reopens D58.
 - [x] **E32 Fewer Pixels**, which explains the resolution governor that has been running since Phase 1. _Built ahead of
       its phase, with Phase 5; the device pass and the human's Prediction and Explanation are open. Nothing about real
       frame times could be checked without a GPU (D39)._
@@ -327,8 +336,14 @@ rate has been measured on a phone._
 
 **Goal.** One continuous world with everything switched on, and a guided flight through it.
 
-- [ ] A single world that streams (E12, E14), culls on the GPU (E04, E05), uses LOD (E06) and is populated (E21, E22).
-- [ ] **E40 The Tour:** a director's-commentary flight; pause anywhere and pull out the Lens.
+- [x] A single world that streams (E12, E14), culls on the GPU (E04, E05), uses LOD (E06) and is populated (E21, E22).
+      _E14's tile tree over E12's streamer (moved into `kit` and `core`), 10,000 of E22's walkers on E21's flow field
+      over the city's streets, culled on the GPU against the frustum, E06's pixel rule and the city's own depth pyramid
+      (D59). Every system has its own switch. What did not compose cleanly is in E40's notes, under "Composition"._
+- [x] **E40 The Tour:** a director's-commentary flight; pause anywhere and pull out the Lens. _Built, and the gallery's
+      hero on a `full` device; the device pass and the human's Prediction and Explanation are open. Eight chapters, each
+      with a line, an instrument (Lens, observer, or E30's exploded frame) and a link to the exhibit that taught it._
+      **iPhone 18 Pro Max:** 60 fps, script p95 5.0 ms (at the budget), GPU about 3.7 ms, 81 draws.
 - [x] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor. _Built
       ahead of its phase, with Phase 6, on the `basic` tier; the device pass and the human's Prediction and Explanation
       are open. Its rules are `packages/sim/src/siege.ts`; its lesson is that the path is the weapon (D45)._

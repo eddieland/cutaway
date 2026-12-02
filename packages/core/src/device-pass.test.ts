@@ -66,6 +66,11 @@ const run: PassExhibit = {
     frame,
     cpu: { ...frame, p50Ms: 3.21 },
     gpuMs: 4.56,
+    passSource: 'gpu',
+    passes: [
+        { label: 'shadow', p50Ms: 0.31, p95Ms: 0.35, frames: 590 },
+        { label: 'scene', p50Ms: 2.1, p95Ms: 2.4, frames: 590 },
+    ],
     pixelRatio: 2,
     headlineLabel: 'drawn',
     counters: { headline: 3412, headlineOf: 50_000, drawCalls: 14, cullMs: 1.234 },
@@ -98,4 +103,7 @@ test('the report names every place its parts are pasted, and says what was not r
     assert.ok(text.includes('indirect drawing, not run'))
     assert.ok(text.includes('| Test Phone | not measured | | | skipped: needs the full tier'))
     assert.ok(text.includes('| E02 | 16.7 | 17.4 | 33.4 | 2 of 600 | 3.2 |'))
+    // Passes, largest first, with where the times came from.
+    assert.ok(text.includes('Source: GPU timestamp queries.'))
+    assert.ok(text.includes('| E02 | scene 2.10 / 2.40, shadow 0.31 / 0.35 |'))
 })

@@ -1,8 +1,8 @@
 import { WorkerPool } from '@cutaway/stream'
 import type { DecodedChunk, PoolWorker } from '@cutaway/stream'
 
-import { isTileReply } from './protocol.ts'
-import type { TileInitMessage, TileRequest, ToTileWorker } from './protocol.ts'
+import { isTileReply } from './tile-protocol.ts'
+import type { TileInitMessage, TileRequest, ToTileWorker } from './tile-protocol.ts'
 
 export type TilePool = WorkerPool<TileRequest, ToTileWorker, DecodedChunk>
 

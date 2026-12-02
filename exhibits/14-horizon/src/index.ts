@@ -1,25 +1,15 @@
 import { cssHex, lodRampHex, pixelsPerRadian } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { Traveller, catalogueEntry, defineExhibit, drawLifecycle } from '@cutaway/kit'
-import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
-import { CHUNK_STATE, chunkInView } from '@cutaway/stream'
+import { Traveller, buildHorizonWorld, catalogueEntry, defineExhibit, drawLifecycle } from '@cutaway/kit'
+import type { ExhibitContext, ExhibitInstance, HorizonRefineOptions } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
-import { buildHorizonScene } from './scene.ts'
-import { DEFAULT_ALLOWED_PX, HYSTERESIS, TileSelector, chunksWithinM, loadRadiusM, shareBudget } from './technique.ts'
+import { DEFAULT_ALLOWED_PX, HYSTERESIS, chunksWithinM } from './technique.ts'
 import type { HorizonSettings } from './technique.ts'
 import { drawTileTree, drawTraveller } from './xray.ts'
 
 const FOV_DEG = 60
-/** Half the angle of the cone that counts as in view. Wider than the camera, for safety. */
-const VIEW_HALF_ANGLE_RAD = 0.95
-const VIEW_COS = Math.cos(VIEW_HALF_ANGLE_RAD)
-const VIEW_SIN = Math.sin(VIEW_HALF_ANGLE_RAD)
 const ALLOWED_PX_STEPS = [1, 2, 4, 8] as const
-/** The memory budget rations the finest levels: chunks and the two levels of recipes. The rest are 21 files. */
-const RATIONED_LEVELS = 3
-/** With the stand-ins off, chunks are asked for no further than this, however far the view is set. */
-const MOST_CHUNK_REACH_M = 1200
 /** "Worst error" stops counting here. */
 const MOST_PX_SHOWN = 99
 /** A 4G link, as E12's preset has it. */
@@ -28,8 +18,8 @@ const LEVEL_NAME = ['chunks', 'level 1', 'level 2', 'level 3', 'level 4', 'whole
 
 async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const { gfx, panel, hud } = ctx
-    const scene = await buildHorizonScene(ctx)
-    const { tree, streamers, policies, meshes, network } = scene
+    const world = await buildHorizonWorld(ctx)
+    const { tree, streamers, meshes, network, selector } = world
     const top = tree.levels - 1
 
     // ----- Controls -----
@@ -71,7 +61,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     ctx.params.register({ kind: 'bool', id: 'settle', value: true })
 
     // ----- Cameras -----
-    const [startX, startZ] = busiestCorner(scene.manifest.levels[0]?.triangles ?? [], tree.tilesPerSide[0] ?? 1)
+    const [startX, startZ] = busiestCorner(world.manifest.levels[0]?.triangles ?? [], tree.tilesPerSide[0] ?? 1)
     const traveller = new Traveller(ctx, startX * tree.chunkSizeM, startZ * tree.chunkSizeM, -0.6)
     const walk = traveller.walk
     walk.pitchRad = -0.16
@@ -106,7 +96,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const memoryHud = hud.counter('memoryMb', 'memory, MB')
     const levelsHud = hud.list('tiles at each level', tree.levels)
     const rampCss = Array.from({ length: tree.levels }, (_, level) => cssHex(lodRampHex(level)))
-    const chunkTriangles = scene.worldTriangles / (tree.tilesPerSide[0] ?? 1) ** 2
+    const chunkTriangles = world.worldTriangles / (tree.tilesPerSide[0] ?? 1) ** 2
 
     const originX = walk.x
     const originZ = walk.z
@@ -119,17 +109,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         }),
     )
 
-    const selector = new TileSelector()
     const settings: HorizonSettings = { allowedPx: DEFAULT_ALLOWED_PX, hysteresis: HYSTERESIS, viewDistanceM: 3000 }
-    /** Per level: how far its tiles are loaded this frame, and how many bytes a square metre of them weighs. */
-    const reach = new Float32Array(tree.levels)
-    const bytesPerM2 = Float32Array.from(scene.manifest.levels, (level, l) => {
-        const bytes = level.liveBytes.reduce((sum, n) => sum + n, 0) / level.liveBytes.length
-        return bytes / (tree.tileSizeM[l] ?? 1) ** 2
-    })
-    const budgets = new Float64Array(RATIONED_LEVELS)
-    /** Per level, per streamer slot: 1 when the walk chose that tile this frame. */
-    const chosen = streamers.map((streamer) => new Uint8Array(streamer.capacity))
+    const switches: HorizonRefineOptions = { standIns: true, stream: true, everything: false, memoryBudgetBytes: 0 }
     // Simulated seconds that passed in fixed steps since the last display frame.
     let pendingS = 0
     let wasObserving = false
@@ -179,10 +160,10 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 observer.apply(gfx.cameras.observer)
             }
             gfx.cameras.update()
-            scene.follow(walk.x, walk.z)
+            world.follow(walk.x, walk.z)
             travelledM = Math.max(travelledM, Math.hypot(walk.x - originX, walk.z - originZ))
 
-            // ----- Loading: each level's streamer is told how far its tiles are needed -----
+            // ----- The technique: each level is loaded as far as the walk needs, then the tree is walked -----
             settings.allowedPx = ALLOWED_PX_STEPS[allowed.value] ?? DEFAULT_ALLOWED_PX
             settings.viewDistanceM = viewM
             const pxPerRadian = pixelsPerRadian(gfx.heightPx, (FOV_DEG * Math.PI) / 180)
@@ -190,84 +171,26 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             network.latencyMs = latency.value
             network.bandwidthBytesPerS = BANDWIDTH_BYTES_PER_S
             const { dirX, dirZ, faceX, faceZ, speedMPerS } = traveller
-            for (let level = 0; level <= top; level++) {
-                let reachM = loadRadiusM(tree, level, camY, pxPerRadian, settings)
-                if (!withTree) {
-                    // Break it: no stand-ins. Everything out to the view distance has to be real chunks.
-                    reachM = level === 0 ? Math.min(viewM, MOST_CHUNK_REACH_M) : 0
-                }
-                reach[level] = reachM
-            }
-            // The fine levels share the memory budget by what each has to hold. The coarse levels are a
-            // handful of files, shared by every copy of the world: they are not rationed.
-            shareBudget(reach, bytesPerM2, RATIONED_LEVELS, memory.value * 2 ** 20, budgets)
-            for (let level = 0; level <= top; level++) {
-                const policy = policies[level]
-                const streamer = streamers[level]
-                if (policy === undefined || streamer === undefined) {
-                    continue
-                }
-                const reachM = reach[level] ?? 0
-                policy.loadRadiusM = reachM
-                policy.keepRadiusM = reachM === 0 ? 0 : reachM * 1.15 + (tree.tileSizeM[level] ?? 0) * 0.5
-                policy.maxConcurrent = 4
-                policy.uploadBudgetMs = 1
-                policy.memoryBudgetBytes = level < RATIONED_LEVELS ? (budgets[level] ?? 0) : Infinity
-                streamer.tick(pendingS, walk.x, walk.z, dirX, dirZ, speedMPerS)
-            }
+            // The wiring is kit's horizon-world.ts; the walk is core's tile-select.ts, through ./technique.ts.
+            switches.standIns = withTree
+            switches.everything = watching
+            switches.memoryBudgetBytes = memory.value * 2 ** 20
+            world.refine(
+                pendingS,
+                walk.x,
+                camY,
+                walk.z,
+                dirX,
+                dirZ,
+                speedMPerS,
+                faceX,
+                faceZ,
+                pxPerRadian,
+                settings,
+                switches,
+            )
             pendingS = 0
-
-            // ----- The technique: walk the tree and list the tiles to draw -----
-            for (const flags of chosen) {
-                flags.fill(0)
-            }
-            let triangles = 0
-            let drawn = 0
-            if (withTree) {
-                selector.select(tree, scene.live, walk.x, camY, walk.z, pxPerRadian, settings)
-                for (let i = 0; i < selector.count; i++) {
-                    const level = selector.level[i] ?? 0
-                    const flags = chosen[level]
-                    if (flags !== undefined) {
-                        flags[selector.slot[i] ?? 0] = 1
-                    }
-                    const n = tree.tilesPerSide[level] ?? 1
-                    const index = wrap(selector.tz[i] ?? 0, n) * n + wrap(selector.tx[i] ?? 0, n)
-                    triangles += scene.manifest.levels[level]?.triangles[index] ?? 0
-                }
-                drawn = selector.count
-            }
-
-            // ----- Draw what was chosen, and of that only what is in front of the camera -----
-            for (let level = 0; level <= top; level++) {
-                const streamer = streamers[level]
-                const sink = meshes[level]
-                const flags = chosen[level]
-                if (streamer === undefined || sink === undefined || flags === undefined) {
-                    continue
-                }
-                const size = tree.tileSizeM[level] ?? 0
-                const halfDiagonalM = size * Math.SQRT1_2
-                for (let slot = 0; slot < streamer.highWater; slot++) {
-                    if (streamer.state[slot] !== CHUNK_STATE.live) {
-                        continue
-                    }
-                    const tx = streamer.cx[slot] ?? 0
-                    const tz = streamer.cz[slot] ?? 0
-                    if (!withTree && level === 0) {
-                        // With no tree there is nothing to choose: every chunk that has arrived is drawn.
-                        flags[slot] = 1
-                        drawn += 1
-                        const n = tree.tilesPerSide[0] ?? 1
-                        triangles += scene.manifest.levels[0]?.triangles[wrap(tz, n) * n + wrap(tx, n)] ?? 0
-                    }
-                    const dx = (tx + 0.5) * size - walk.x
-                    const dz = (tz + 0.5) * size - walk.z
-                    const inView =
-                        watching || chunkInView(dx, dz, faceX, faceZ, viewM, halfDiagonalM, VIEW_COS, VIEW_SIN)
-                    sink.setVisible(slot, flags[slot] === 1 && inView)
-                }
-            }
+            const { triangles, drawn } = world
 
             // ----- X-ray -----
             if (watching) {
@@ -324,13 +247,9 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         },
 
         dispose() {
-            scene.dispose()
+            world.dispose()
         },
     }
-}
-
-function wrap(c: number, size: number): number {
-    return ((c % size) + size) % size
 }
 
 /** Where to start: the chunk corner with the most triangles around it, in chunks. */

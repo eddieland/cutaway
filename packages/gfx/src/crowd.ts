@@ -17,6 +17,7 @@ import { CROWD_TEXELS_PER_BONE, CROWD_VERTEX_FLOATS, isCrowdManifest, parseCrowd
 import type { CrowdAsset, CrowdClip } from '@cutaway/core'
 
 import { createCrowdMaterial } from './crowd.tsl.ts'
+import type { CrowdTextures } from './crowd.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
 /** Floats per character in `CrowdInstances.data`: x, z, yaw, scale, first frame, frames, phase, rate. */
@@ -117,6 +118,8 @@ export class CrowdInstances {
     readonly capacity: number
     /** The character the X-ray picks out, or -1. */
     readonly selected: { value: number }
+    /** The pose table and the characters' texture, for further materials over the same crowd (the capstone). */
+    readonly textures: CrowdTextures
 
     readonly #texture: DataTexture
     readonly #material: { dispose: () => void }
@@ -131,13 +134,14 @@ export class CrowdInstances {
         this.#texture.magFilter = NearestFilter
         this.#texture.generateMipmaps = false
         this.#texture.needsUpdate = true
-        const { material, selected } = createCrowdMaterial(stage, {
+        this.textures = {
             poses: kit.poses,
             instances: this.#texture,
             instancesWidth: INSTANCES_WIDTH,
             palette: kit.palette,
             bones: kit.asset.manifest.bones,
-        })
+        }
+        const { material, selected } = createCrowdMaterial(stage, this.textures)
         this.#material = material
         this.selected = selected
         this.object = new Mesh(kit.geometry, material)

@@ -273,7 +273,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 gpu.uniforms.dt.value = dtS
                 gpu.uniforms.spread.value = SPREAD_M_PER_S
                 gpu.uniforms.seed.value = ctx.seed
+                gfx.passes.begin('step')
                 void gfx.renderer.compute([gpu.clear, gpu.count, gpu.step])
+                gfx.passes.end()
                 simMsSmoothed = simMsSmoothed * 0.9 + (performance.now() - startMs) * 0.1
                 if (world.solver.solving || world.solver.solves !== solvesSeen) {
                     fieldDirty = true

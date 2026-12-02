@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { HLOD_LEVELS, pixelsPerRadian, projectedPx } from '@cutaway/core'
-
+import { HLOD_LEVELS } from './hlod.ts'
+import { pixelsPerRadian, projectedPx } from './lod.ts'
 import {
     DEFAULT_ALLOWED_PX,
     HYSTERESIS,
@@ -11,8 +11,8 @@ import {
     distanceToTileM,
     loadRadiusM,
     shareBudget,
-} from './technique.ts'
-import type { HorizonSettings, LiveTiles, TileTree } from './technique.ts'
+} from './tile-select.ts'
+import type { HorizonSettings, LiveTiles, TileTree } from './tile-select.ts'
 
 /** The tree the bake makes for the 32 x 32 chunk world, with every tile's error at its level's target. */
 function tree(): TileTree {
@@ -41,7 +41,7 @@ const EVERYTHING: LiveTiles = { slotOf: () => 1 }
 function loadedAround(camX: number, camY: number, camZ: number, settings: HorizonSettings): LiveTiles {
     return {
         slotOf(level, tx, tz) {
-            const size = TREE.tileSizeM[level]!
+            const size = TREE.tileSizeM[level] ?? 0
             const d = Math.hypot((tx + 0.5) * size - camX, (tz + 0.5) * size - camZ)
             return d <= loadRadiusM(TREE, level, camY, K, settings) ? 1 : -1
         },
@@ -52,9 +52,9 @@ function loadedAround(camX: number, camY: number, camZ: number, settings: Horizo
 function coverAt(selector: TileSelector, x: number, z: number): number {
     let cover = 0
     for (let i = 0; i < selector.count; i++) {
-        const size = TREE.tileSizeM[selector.level[i]!]!
-        const tx = selector.tx[i]!
-        const tz = selector.tz[i]!
+        const size = TREE.tileSizeM[selector.level[i] ?? 0] ?? 0
+        const tx = selector.tx[i] ?? 0
+        const tz = selector.tz[i] ?? 0
         if (x >= tx * size && x < (tx + 1) * size && z >= tz * size && z < (tz + 1) * size) {
             cover += 1
         }
@@ -91,11 +91,14 @@ test('every stand-in drawn is within the allowed error, and what is underfoot is
     const selector = new TileSelector()
     selector.select(TREE, EVERYTHING, 400, 3, 300, K, SETTINGS)
     for (let i = 0; i < selector.count; i++) {
-        assert.ok(selector.px[i]! <= SETTINGS.allowedPx + 1e-6, `level ${selector.level[i]} at ${selector.px[i]} px`)
+        assert.ok(
+            (selector.px[i] ?? 0) <= SETTINGS.allowedPx + 1e-6,
+            `level ${selector.level[i]} at ${selector.px[i]} px`,
+        )
     }
     assert.ok(selector.worstPx <= SETTINGS.allowedPx && selector.worstPx > SETTINGS.allowedPx / 2)
-    assert.ok(selector.perLevel[0]! > 0, 'chunks near the camera')
-    assert.ok(selector.perLevel[TOP]! > 0, 'whole worlds at the horizon')
+    assert.ok((selector.perLevel[0] ?? 0) > 0, 'chunks near the camera')
+    assert.ok((selector.perLevel[TOP] ?? 0) > 0, 'whole worlds at the horizon')
     assert.deepEqual(
         [...selector.perLevel.subarray(0, TREE.levels)].filter((n) => n === 0),
         [],
@@ -113,9 +116,9 @@ test('detail falls off with distance: along any line, the level never gets finer
             const z = 300 + Math.sin(angle) * r
             let level = -1
             for (let i = 0; i < selector.count; i++) {
-                const size = TREE.tileSizeM[selector.level[i]!]!
+                const size = TREE.tileSizeM[selector.level[i] ?? 0] ?? 0
                 if (Math.floor(x / size) === selector.tx[i] && Math.floor(z / size) === selector.tz[i]) {
-                    level = selector.level[i]!
+                    level = selector.level[i] ?? 0
                 }
             }
             // A big tile's far corner is further than a small tile beside it, so allow one level of slack.
@@ -195,15 +198,15 @@ test('from high up no chunk is wanted, and none is loaded', () => {
 test('a camera that breathes on a split boundary flips nothing with hysteresis, and does without', () => {
     // Stand where the tile at (2, 1) of level 3 is exactly at the allowed error, and sway a little.
     const level = 3
-    const boundary = (TREE.maxErrorM[level]! * K) / SETTINGS.allowedPx
-    const camZ = 1.5 * TREE.tileSizeM[level]!
+    const boundary = ((TREE.maxErrorM[level] ?? 0) * K) / SETTINGS.allowedPx
+    const camZ = 1.5 * (TREE.tileSizeM[level] ?? 0)
     const flips = (hysteresis: number): number => {
         const selector = new TileSelector()
         const settings = { ...SETTINGS, hysteresis }
         let changes = 0
         let last = 0
         for (let frame = 0; frame < 400; frame++) {
-            const camX = 2 * TREE.tileSizeM[level]! - boundary + Math.sin(frame * 0.6) * 0.3
+            const camX = 2 * (TREE.tileSizeM[level] ?? 0) - boundary + Math.sin(frame * 0.6) * 0.3
             selector.select(TREE, EVERYTHING, camX, 3, camZ, K, settings)
             // The first sway settles which side of the boundary things start on; count from then.
             if (frame > 20 && selector.count !== last) {
@@ -221,9 +224,9 @@ test('the error labelled on a tile is its own error seen from here', () => {
     const selector = new TileSelector()
     selector.select(TREE, EVERYTHING, 400, 3, 300, K, SETTINGS)
     for (let i = 0; i < selector.count; i++) {
-        const level = selector.level[i]!
-        const d = distanceToTileM(TREE, level, selector.tx[i]!, selector.tz[i]!, 400, 3, 300)
-        assert.ok(Math.abs(selector.px[i]! - projectedPx(TREE.maxErrorM[level]!, d, K)) < 1e-4)
+        const level = selector.level[i] ?? 0
+        const d = distanceToTileM(TREE, level, selector.tx[i] ?? 0, selector.tz[i] ?? 0, 400, 3, 300)
+        assert.ok(Math.abs((selector.px[i] ?? 0) - projectedPx(TREE.maxErrorM[level] ?? 0, d, K)) < 1e-4)
     }
 })
 
@@ -240,6 +243,6 @@ test('the memory budget goes to the levels that have ground to hold, in proporti
     // With the real radii: down in the street the chunks get a share, and the three always add up to the budget.
     const radii = [0, 1, 2].map((level) => loadRadiusM(TREE, level, 3, K, SETTINGS))
     shareBudget(radii, [870, 179, 79], 3, 64, out)
-    assert.ok(out[0]! > 5 && out[1]! > 5 && out[2]! > 5, [...out].join(', '))
-    assert.ok(Math.abs(out[0]! + out[1]! + out[2]! - 64) < 1e-9)
+    assert.ok((out[0] ?? 0) > 5 && (out[1] ?? 0) > 5 && (out[2] ?? 0) > 5, [...out].join(', '))
+    assert.ok(Math.abs((out[0] ?? 0) + (out[1] ?? 0) + (out[2] ?? 0) - 64) < 1e-9)
 })

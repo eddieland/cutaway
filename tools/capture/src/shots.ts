@@ -583,6 +583,99 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { tiles: [100, 220], missing: [4800, 5500], drawCalls: [200, 600] },
     },
     {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'hook',
+        // Four passes, each timed apart: GPU time from timestamp queries, off screen on the software adapter. Any
+        // time above zero passes; milliseconds are never asserted.
+        expect: {
+            passes: [4, 4],
+            timed: [4, 4],
+            shadowMs: [1e-4, 1e6],
+            sceneMs: [1e-4, 1e6],
+            bloomMs: [1e-4, 1e6],
+            compositeMs: [1e-4, 1e6],
+            passDraws: [20, 60],
+        },
+        phone: { passes: [4, 4], timed: [4, 4], shadowMs: [1e-4, 1e6], compositeMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'exploded',
+        thumb: true,
+        expect: { passes: [4, 4], timed: [4, 4], shadowMs: [1e-4, 1e6], compositeMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'no-shadows',
+        // The shadow pass is gone from the plan, and nothing was ever timed under its name.
+        expect: { passes: [3, 3], timed: [3, 3], shadowMs: [0, 0], sceneMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'no-post',
+        expect: { passes: [2, 2], timed: [2, 2], bloomMs: [0, 0], compositeMs: [0, 0], sceneMs: [1e-4, 1e6] },
+    },
+    {
+        exhibit: '30-where-the-milliseconds-go',
+        shot: 'untimed',
+        // Break it: one label for the whole frame. Its total is known; no pass is.
+        expect: { passes: [4, 4], timed: [1, 1], shadowMs: [0, 0], sceneMs: [0, 0], headline: [1, 1e9] },
+    },
+    { exhibit: '30-where-the-milliseconds-go', shot: 'lens', expect: { passes: [4, 4], timed: [4, 4] } },
+    {
+        exhibit: '40-the-tour',
+        shot: 'hook',
+        thumb: true,
+        // Street level, chapter 1: a crowd in view, some of it behind the city, the far ones as boxes.
+        expect: { headlineOf: [8000, 8000], headline: [1000, 7000], outside: [500, 7000], occluded: [1, 3000] },
+        phone: { headlineOf: [8000, 8000], headline: [300, 7000], outside: [500, 7800] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'horizon',
+        // High above, looking out: the tile tree's stand-ins, and no chunk at full detail.
+        expect: { cityTriangles: [100_000, 1_200_000], chunks: [0, 20] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-stand-ins',
+        // Break it: chunks only, out to the view distance. Far more triangles than the tree needs.
+        expect: { cityTriangles: [1_200_000, 6_000_000], chunks: [100, 2000] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'crowd',
+        expect: { headline: [500, 7000], outside: [500, 7500], blocked: [0, 200] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-frustum',
+        // Break it: nothing is outside the view any more, so nearly all 8,000 are drawn.
+        expect: { outside: [0, 0], headline: [7500, 8000] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-flow',
+        // Break it: two seconds of heading straight for the square, and the crowd piles up against the buildings.
+        expect: { blocked: [500, 8000] },
+    },
+    { exhibit: '40-the-tour', shot: 'observer', expect: { headline: [500, 7500], frameDraws: [100, 400] } },
+    { exhibit: '40-the-tour', shot: 'hidden', expect: { occluded: [50, 4000], headline: [500, 7500] } },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-occlusion',
+        // Break it: the same view; nothing counted behind the city, and those walkers drawn.
+        expect: { occluded: [0, 0], headline: [550, 8000] },
+    },
+    { exhibit: '40-the-tour', shot: 'far', expect: { tooSmall: [500, 8000], boxes: [500, 8000] } },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-detail',
+        // Break it: every walker at full detail, however far: no boxes, nobody too small.
+        expect: { tooSmall: [0, 0], boxes: [0, 0], headline: [7000, 8000] },
+    },
+    { exhibit: '40-the-tour', shot: 'exploded', expect: { headlineOf: [8000, 8000] } },
+    {
         exhibit: '32-fewer-pixels',
         shot: 'hook',
         // The screen's own resolution: every pixel drawn. The fog is one draw call however thick.

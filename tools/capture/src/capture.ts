@@ -294,6 +294,12 @@ for (const { check, view } of runs) {
         const status = problems.length === 0 ? 'ok  ' : 'FAIL'
         const numbers = `${drawCalls} draw calls, ${triangles} triangles, contrast ${contrast}${compared}`
         console.log(`${status} ${name} (${probe.backend}, ${size}) ${numbers}`)
+        // Per pass (D57): GPU timestamp queries off screen on WebGPU, the main thread's submit time on WebGL 2. Either
+        // way a software renderer's, so they say what is drawn and in what share, never how fast a phone is.
+        const passes = Object.entries(probe.passes)
+            .map(([label, ms]) => `${label} ${ms.toFixed(2)}`)
+            .join(', ')
+        console.log(`     passes, ${probe.passSource} ms: ${passes === '' ? 'none settled' : passes}`)
         for (const problem of problems) {
             failures.push(`${name}: ${problem}`)
         }

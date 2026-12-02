@@ -25,10 +25,13 @@ export { createGallery, type Gallery, type GalleryCard, type GalleryOptions, typ
 export { installDeviceBridge, report } from './device-bridge.ts'
 export {
     createBarCard,
+    createChapterCard,
     createSeismograph,
     type BarCard,
     type BarCardOptions,
     type BarPart,
+    type ChapterCard,
+    type ChapterCardOptions,
     type Seismograph,
     type SeismographOptions,
 } from './widgets.ts'

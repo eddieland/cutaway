@@ -1,9 +1,28 @@
 import type { Scene } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, ResolutionGovernor, Rng } from '@cutaway/core'
+import type {
+    CapabilityTier,
+    FixedClock,
+    Intents,
+    Lesson,
+    ParamStore,
+    PassLedger,
+    ResolutionGovernor,
+    Rng,
+} from '@cutaway/core'
 import type { ArtKit, Cameras, DebugDraw, StageUniforms } from '@cutaway/gfx'
-import type { BarCard, BarCardOptions, Control, Hud, Panel, Seismograph, SeismographOptions } from '@cutaway/shell'
+import type {
+    BarCard,
+    BarCardOptions,
+    ChapterCard,
+    ChapterCardOptions,
+    Control,
+    Hud,
+    Panel,
+    Seismograph,
+    SeismographOptions,
+} from '@cutaway/shell'
 
 import type { ExhibitMeta } from './catalogue.ts'
 
@@ -48,6 +67,9 @@ export interface ViewSettings {
     /** While frozen, also show what the culling camera sees as a second, smaller view. */
     showInset: boolean
     insetCaption: string
+    /** What kit's own render of the scene is called in the frame's pass timings (D57). "scene" unless the exhibit
+     * draws the scene itself and kit's render is something else, such as a composite. */
+    passLabel: string
 }
 
 /** The frame's resolution: who decides it, and how to see what was decided. */
@@ -63,6 +85,20 @@ export interface ResolutionControl {
      * is on no material shows its own Lens colours.
      */
     compareInLens: boolean
+}
+
+/**
+ * The frame, pass by pass (D57). kit labels its own renders ("scene", "inset"); an exhibit that draws or computes in
+ * `frame()` wraps each stretch in `begin(label)` and `end()`, and anything left unlabelled is counted as "other".
+ */
+export interface FramePasses {
+    begin: (label: string) => void
+    end: () => void
+    /**
+     * Milliseconds per label: GPU time from timestamp queries where the device has them (`ledger.source` 'gpu'),
+     * otherwise the main thread's time to submit each pass ('cpu'). A frame or two late on the GPU.
+     */
+    readonly ledger: PassLedger
 }
 
 export interface ExhibitGfx {
@@ -89,6 +125,7 @@ export interface ExhibitGfx {
     /** What the previous frame cost. Measurements for X-ray views; never schedule from them. */
     readonly lastFrame: FrameTimes
     readonly resolution: ResolutionControl
+    readonly passes: FramePasses
 }
 
 /** One frame's wall-clock costs, in milliseconds. */
@@ -136,6 +173,7 @@ export interface ExhibitContext {
     readonly widgets: {
         seismograph: (options: SeismographOptions) => Seismograph
         barCard: (options: BarCardOptions) => BarCard
+        chapterCard: (options: ChapterCardOptions) => ChapterCard
     }
     /** Show the virtual stick on touch screens. Exhibits that walk ask for it. */
     useStick: () => void

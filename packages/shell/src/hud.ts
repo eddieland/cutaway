@@ -1,4 +1,4 @@
-import type { FrameSample } from '@cutaway/core'
+import type { FrameSample, PassLedger } from '@cutaway/core'
 
 import { el, formatCount, setText } from './dom.ts'
 
@@ -27,6 +27,11 @@ export interface Hud {
     counter: (id: string, label: string, unit?: string) => Counter
     /** A list of at most `rows` lines. Update it a few times a second, not every frame. */
     list: (title: string, rows: number) => HudList
+    /**
+     * Where the frame's milliseconds went, pass by pass (D57): tapping the frame meter opens a breakdown read from
+     * `ledger`. `onToggle` hears the viewer open or close it, so the state can go in the URL.
+     */
+    passes: (ledger: PassLedger, open: boolean, onToggle: (open: boolean) => void) => void
     /** Feed one frame's timings. Draws the strip; never allocates. */
     sample: (frame: FrameSample) => void
     /** Every counter's current value, for reports and capture tests. */
@@ -42,6 +47,8 @@ const STRIP_H = 40
 /** The strip's full height is two budgets, so a frame at budget sits on the middle line. */
 const STRIP_RANGE_MS = 1000 / 30
 const BUDGET_MS = 1000 / 60
+/** Passes listed in the breakdown. */
+const PASS_ROWS = 12
 
 /**
  * The HUD: a headline number, named counters and the frame-time strip. Text updates are
@@ -58,7 +65,10 @@ export function createHud(root: HTMLElement): Hud {
     const counters = el('dl', 'cw-counters')
     hud.append(headlineBox, counters)
 
-    const meter = el('div', 'cw-meter')
+    const meter = el('button', 'cw-meter')
+    meter.type = 'button'
+    meter.title = 'Where the milliseconds go'
+    meter.setAttribute('aria-expanded', 'false')
     const canvas = el('canvas', 'cw-strip')
     const scale = Math.min(2, globalThis.devicePixelRatio || 1)
     canvas.width = STRIP_W * scale
@@ -69,7 +79,68 @@ export function createHud(root: HTMLElement): Hud {
     const gpuText = el('span', 'cw-meter-gpu', 'gpu –')
     readout.append(frameText, cpuText, gpuText)
     meter.append(canvas, readout)
-    root.append(hud, meter)
+    const breakdown = el('div', 'cw-passes')
+    breakdown.hidden = true
+    const breakdownTitle = el('div', 'cw-passes-title')
+    const breakdownRows = Array.from({ length: PASS_ROWS }, () => {
+        const row = el('div', 'cw-passes-row')
+        const name = el('span', 'cw-passes-name')
+        const bar = el('span', 'cw-passes-bar')
+        const fill = el('span', 'cw-passes-fill')
+        bar.append(fill)
+        const ms = el('span', 'cw-passes-ms')
+        row.append(name, bar, ms)
+        row.hidden = true
+        breakdown.append(row)
+        return { row, name, fill, ms }
+    })
+    const breakdownTotal = el('div', 'cw-passes-total')
+    breakdown.prepend(breakdownTitle)
+    breakdown.append(breakdownTotal)
+    root.append(hud, meter, breakdown)
+    let ledgerNow: PassLedger | null = null
+    let breakdownOpen = false
+
+    const drawBreakdown = (): void => {
+        const ledger = ledgerNow
+        if (ledger === null || !breakdownOpen) {
+            return
+        }
+        setText(
+            breakdownTitle,
+            ledger.source === 'gpu' ? 'GPU time per pass' : 'CPU time to submit each pass (no GPU timer here)',
+        )
+        // The bars share one scale: the frame's budget, or the total if that is longer.
+        const scaleMs = Math.max(BUDGET_MS, ledger.smoothedTotalMs)
+        let shown = 0
+        for (let i = 0; i < ledger.labels.length && shown < PASS_ROWS; i++) {
+            const ms = ledger.smoothedMs[i] ?? 0
+            if (ms < 0.0005) {
+                continue
+            }
+            const node = breakdownRows[shown]
+            shown += 1
+            if (node === undefined) {
+                break
+            }
+            node.row.hidden = false
+            setText(node.name, ledger.labels[i] ?? '')
+            setText(node.ms, ms.toFixed(2))
+            node.fill.style.width = `${Math.min(100, (ms / scaleMs) * 100).toFixed(1)}%`
+        }
+        for (let i = shown; i < PASS_ROWS; i++) {
+            const node = breakdownRows[i]
+            if (node !== undefined) {
+                node.row.hidden = true
+            }
+        }
+        setText(
+            breakdownTotal,
+            ledger.smoothedTotalMs < 0
+                ? 'waiting for the first answer'
+                : `total ${ledger.smoothedTotalMs.toFixed(2)} ms ${ledger.source}`,
+        )
+    }
 
     const context = canvas.getContext('2d')
     const frameMs = new Float32Array(STRIP_FRAMES)
@@ -177,6 +248,21 @@ export function createHud(root: HTMLElement): Hud {
                 },
             }
         },
+        passes(ledger, open, onToggle) {
+            ledgerNow = ledger
+            const show = (next: boolean): void => {
+                breakdownOpen = next
+                breakdown.hidden = !next
+                meter.setAttribute('aria-expanded', String(next))
+                meter.classList.toggle('is-open', next)
+                drawBreakdown()
+            }
+            show(open)
+            meter.addEventListener('click', () => {
+                show(!breakdownOpen)
+                onToggle(breakdownOpen)
+            })
+        },
         sample(frame) {
             frameMs[head] = frame.frameMs
             cpuMs[head] = frame.cpuMs
@@ -196,6 +282,7 @@ export function createHud(root: HTMLElement): Hud {
             setText(cpuText, `cpu ${smoothedCpu.toFixed(1)}`)
             setText(gpuText, smoothedGpu < 0 ? 'gpu n/a' : `gpu ${smoothedGpu.toFixed(1)}`)
             meter.classList.toggle('is-over', smoothedFrame > BUDGET_MS * 1.2)
+            drawBreakdown()
             for (const entry of values.values()) {
                 if (entry.value === entry.shown) {
                     continue
@@ -224,6 +311,7 @@ export function createHud(root: HTMLElement): Hud {
         dispose() {
             hud.remove()
             meter.remove()
+            breakdown.remove()
         },
     }
 }

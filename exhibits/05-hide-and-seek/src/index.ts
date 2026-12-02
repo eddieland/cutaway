@@ -183,7 +183,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             const mode = occlusion.value ? (twoPhase.value ? 'two' : 'one') : 'off'
             const first =
                 mode === 'two' ? kernels.firstTwoPhase : mode === 'one' ? kernels.firstOnePhase : kernels.firstNoTest
+            gfx.passes.begin('first test')
             void renderer.compute([kernels.reset, first])
+            gfx.passes.end()
 
             const previous = renderer.getRenderTarget()
             renderer.setRenderTarget(scene.target)
@@ -191,12 +193,18 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             scene.draws.forEach((draw, d) => {
                 draw.visible = d < KINDS
             })
+            gfx.passes.begin('first draw')
             renderer.render(scene.city, cull)
+            gfx.passes.end()
             // The pyramid of what is drawn so far.
+            gfx.passes.begin('pyramid')
             void renderer.compute(pyramid.passes)
+            gfx.passes.end()
             if (mode === 'two') {
                 // Phase 2: test everything against it, and draw what passes and was not drawn yet, over phase 1.
+                gfx.passes.begin('second test')
                 void renderer.compute(kernels.second)
+                gfx.passes.end()
                 scene.draws.forEach((draw, d) => {
                     draw.visible = d >= KINDS
                 })
@@ -205,13 +213,17 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 // A colour background clears the target whatever autoClear says; phase 2 must keep phase 1.
                 scene.city.background = null
                 renderer.autoClear = false
+                gfx.passes.begin('second draw')
                 renderer.render(scene.city, cull)
+                gfx.passes.end()
                 renderer.autoClear = autoClear
                 scene.city.background = background
             }
             renderer.setRenderTarget(previous)
             // Count what is visible now but was not drawn, and remember what is visible for the next frame.
+            gfx.passes.begin('settle')
             void renderer.compute(kernels.settle)
+            gfx.passes.end()
             buffers.vpLast.value.copy(buffers.vpNow.value)
             if (!reading) {
                 void readBack()

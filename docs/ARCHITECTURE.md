@@ -45,8 +45,8 @@ cutaway/
 │  ├─ 01-draw-call-tax/ ... 06-far-enough/         culling and detail; one folder per exhibit; 04 culls on the GPU
 │  ├─ 10-first-frame/ ... 15-infinite/             streaming; 11 streams textures
 │  ├─ 20-swarm/, 21-flow/, 22-crowd/               scale; 20 is the first compute exhibit
-│  ├─ 32-fewer-pixels/                             the frame
-│  ├─ 41-siege/                                    the playable slice
+│  ├─ 30-where-the-milliseconds-go/, 32-fewer-pixels/   the frame
+│  ├─ 40-the-tour/, 41-siege/                      the capstone and the playable slice
 │  └─ 50-seed/ ... 58-biomes/                      the Worlds wing
 ├─ tools/
 │  ├─ capture/             Playwright harness: shots, counters, leak check; the device pass, checked headless
@@ -61,16 +61,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------ | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `core`       | Node and browser | nothing              | Plane and bounds maths, a uniform grid and a bounding-volume hierarchy, LOD selection by projected error, the tile tree's shape, the resolution governor, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise in two and three dimensions, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, a wave function collapse solver, the baked binary formats (the crowd's among them), the palette and the kit's swatch table, frame-time statistics and the device pass's report |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: a grid, a flow-field solver that can be sliced over ticks, an agent step, an A\* search for comparison, and the rules of E41 Siege                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log, the texture streamer                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, cameras, instance buffers, LOD instances, the dungeon view, chunk meshes, the scaled frame for comparing resolutions, crowd instances that read a baked pose table, the flow field drawn as ground, streamed textures and their decode workers, debug draw, the Lens, timers, the device's facts and the GPU probes, the GPU culler, and the off-screen output for captures                                                                                                                                                                                                                     |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge, the device pass's screens                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveller`) and its observer overlay                                                                                                                                                                                                                                                                                                                                                                                             |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets, the device pass (`/?pass`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------ | ---------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`       | Node and browser | nothing              | Plane and bounds maths, a uniform grid and a bounding-volume hierarchy, LOD selection by projected error, the tile tree's shape and the walk down it, the resolution governor, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise in two and three dimensions, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, a wave function collapse solver, the baked binary formats (the crowd's among them), the palette and the kit's swatch table, frame-time statistics and the device pass's report, the pass ledger and the exploded frame's layout |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: a grid, a flow-field solver that can be sliced over ticks, an agent step, an A\* search for comparison, and the rules of E41 Siege                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log, the texture streamer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, cameras, instance buffers, LOD instances, the dungeon view, chunk meshes, the scaled frame for comparing resolutions, crowd instances that read a baked pose table, the flow field drawn as ground, streamed textures and their decode workers, debug draw, the Lens, timers, the device's facts and the GPU probes, the GPU culler (with a routed mode: frustum, size and level, occlusion), the per-pass timer, and the off-screen output for captures                                                                                                                                                                                                              |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge, the device pass's screens, the per-pass breakdown and the tour's chapter card                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalogue, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveller`, the tile tree's `buildHorizonWorld`) and its observer overlay                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets, the device pass (`/?pass`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 Why these lines:
 
@@ -190,7 +190,7 @@ Shared tools that turn a demo into a lesson. Every exhibit gets them from the co
 | Observer camera  | A second viewpoint that watches the player's camera from outside. While frozen the observer is the main view and the culling camera's own view is an inset: small on a phone, about 40% of the width on a wide screen               |
 | Freeze           | Detaches the culling camera from the view camera                                                                                                                                                                                    |
 | Debug draw       | Immediate-mode lines, boxes, spheres, frusta and labels. Three batches, one draw each: seen everywhere, seen only inside the Lens, seen only by the observer. Labels are drawn by the DOM layer (D14)                               |
-| HUD              | Frame-time strip (CPU always, GPU where timestamp queries exist) and named counters                                                                                                                                                 |
+| HUD              | Frame-time strip (CPU always, GPU where timestamp queries exist), named counters, and a tap on the strip for the frame by pass                                                                                                      |
 | Time controls    | Pause, quarter speed, single step                                                                                                                                                                                                   |
 | Network controls | Simulated bandwidth, latency and failure for streaming exhibits                                                                                                                                                                     |
 | Break-it switch  | Turns the taught technique off so its cost becomes visible                                                                                                                                                                          |
@@ -234,13 +234,16 @@ per region      tile tree       chunk -> recipe stand-ins -> mesh stand-ins     
 ```
 
 Both use one rule: project an error in metres to pixels (`error / distance * pixels per radian`) and draw the coarsest
-thing whose error is allowed. `core/lod.ts` is the rule for objects; E14's `technique.ts` is the walk down the tree.
+thing whose error is allowed. `core/lod.ts` is the rule for objects; `core/tile-select.ts` is the walk down the tree.
 
 - **Chains** are baked per kit model with the meshopt simplifier (D35). Their errors are in `kit.json`.
 - **The tree** is a quadtree over the streamed world: six levels, tiles of 24 m to 768 m, error doubling with size
   (`core/hlod.ts`, D38). Near levels are recipes that reuse the chains; far levels are meshes of blocks.
 - **Loading** is one `ChunkStreamer` per level, each a grid with its own tile size and load radius, sharing a network
   and a worker pool. A tile is split only when all four children are live, so the parent covers for late arrivals.
+- **Wiring** is `kit/horizon-world.ts`: `buildHorizonWorld` builds the streamers, the tile workers and the meshes, and
+  its `refine` runs the frame (load radii, budget shares, ticks, the walk, what is shown). E14 teaches it; E40 reuses
+  it.
 
 ## Crowds
 
@@ -262,6 +265,26 @@ characters (E22)   float texture, two texels each: place, and (clip, phase,    w
   exists at run time.
 - **A game** is rules over the same grid (`sim/siege.ts`, D45), stepped with no clock but the fixed one, so a whole game
   plays headless in under a second.
+
+## Passes and the capstone
+
+**The frame by pass** (D57). three writes a timestamp pair around every render and compute pass it encodes. Kit labels
+its own renders and an exhibit labels its own (`ctx.gfx.passes.begin(label)` / `end()`); `gfx/pass-timer.ts` notes which
+of three's pass ids fall under each label and reads their milliseconds once three resolves them; the ledger in `core`
+settles a frame once all its passes have answered. Where there are no timestamp queries, the same labels are timed on
+the CPU and say so.
+
+```text
+exhibit.frame        begin('shadow') ... end()   begin('cull') ... end()      labels its own passes
+kit render           begin(view.passLabel) ... end()                          "scene" unless the exhibit says
+kit, after render    passes.endFrame()                                        resolve three's pools, settle the ledger
+HUD, capture, pass   ledger.rows(), ledger.summary()                          a breakdown, a log line, p50 and p95
+```
+
+**The capstone** (E40, D59) composes the earlier systems in one frame, in this order: stream and refine the city (E12,
+E14), step the walkers (E21) and hand them to the GPU, draw the city into the capstone's own target, build a depth
+pyramid from it (E05), cull the walkers on the GPU against the frustum, by size and level, and against the pyramid (E04,
+E06, E05), then draw the survivors in three indirect draws over the city (E22). Kit's render shows the target.
 
 ## Capability tiers
 
@@ -408,7 +431,9 @@ run the pass.
 | E21 `gpu` | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 5          | 2.00        |
 | E22       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 5          | 2.00        |
 | E24       | 17.0      | 17.0      | 32.0 | 1 of 601    | 2.0     | 3.0     | 4          | 2.00        |
+| E30       | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 3.0     | 2          | 2.00        |
 | E32       | 17.0      | 17.0      | 30.0 | 1 of 601    | 2.0     | 2.0     | 23         | 1.00        |
+| E40       | 17.0      | 17.0      | 21.0 | 0 of 602    | 4.0     | 5.0     | 81         | 2.00        |
 | E41       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 61         | 2.00        |
 | E50       | 17.0      | 17.0      | 19.0 | 0 of 600    | 1.0     | 2.0     | 12         | 2.00        |
 | E51       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 3.0     | 8          | 2.00        |
@@ -428,6 +453,12 @@ What it says, so far:
   for 50,000 objects; E02, E21 and E52 are at 3. On a slower phone E06 is the first to check.
 - Draw calls peak at 114 (E52, E53), under the 150.
 - E32's ratio of 1.00 is its shot, which sets the ratio from the URL, not the governor stepping down.
+- A second pass the same day measured E30 and E40 (rows above; E40's draw calls are its own count, `frameDraws`, since
+  kit's counter sees only the quad that shows its target). Both hold 60 fps. E40's script is at the budget's line (p50
+  4.0, p95 5.0): the tile tree's refine plus 8,000 walkers stepped in script. Its GPU frame is about 3.7 ms: city 2.07,
+  crowd 0.75, present 0.67, pyramid 0.21, cull 0.03, by timestamp queries (D57).
+- The same pass's Passes table is the first per-pass data from a phone: the largest single pass anywhere is E32's scene
+  (6.4 ms, the fog), then E21's and E20's scenes at about 5.4. E30's bloom (1.9 ms) costs three times its scene.
 - Frame and script times arrive in whole milliseconds on this phone (Chrome on iOS is WebKit, whose clock is coarse), so
   the 16.7 ms frame reads as 17.0 and a script time of 1.0 means "under about 1.5". GPU times, from timestamp queries,
   are finer.

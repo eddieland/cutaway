@@ -24,15 +24,23 @@ explains.
 
 ## Status
 
-Phases 0 to 5 are built as far as they can be without a phone, Phase 6 (scale) has its compute step, and the Worlds
-track has all but its stretch goals. The first device pass ran on an iPhone 18 Pro Max on 2026-12-02: every exhibit held
-60 fps in its first shot, the five-minute soak did not drift, and the GPU spikes (S1, S4, S5) passed. Running it on
-another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device pass" in
-[docs/TOOLING.md](./docs/TOOLING.md)).
+Phases 0 to 8 are built as far as they can be without a phone: the frame (Phase 7) and the capstone (Phase 8) landed
+last, and the Worlds track has all but its stretch goals. The first device pass ran on an iPhone 18 Pro Max on
+2026-12-02: every exhibit held 60 fps in its first shot, the five-minute soak did not drift, and the GPU spikes (S1, S4,
+S5) passed. A second pass the same day added E30 and E40, both at 60 fps, and the first per-pass GPU times from a phone.
+Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device
+pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
-- The gallery is the front page: a live hero (E02 playing its own reveal) and a card for every exhibit in the catalogue.
+- The gallery is the front page: a live hero (E40's tour on a device with WebGPU compute, E02 playing its own reveal
+  elsewhere) and a card for every exhibit in the catalogue.
+- **E40 The Tour** is the capstone: one city that streams to the horizon as a tile tree, with ten thousand walkers on a
+  flow field, culled on the GPU by view, size and the city's own depth, and a guided flight through it in eight
+  chapters, each linking to the exhibit that taught its system. Every system has its own switch.
+- The frame is live: tap the frame meter in any exhibit for its milliseconds pass by pass (GPU timestamp queries where
+  the device has them). **E30 Where the Milliseconds Go** explodes a frame into its passes, each as far from the next as
+  its GPU time.
 - **E00 Hello, X-ray**, **E02 The Frozen Frustum**, **E12 The Conveyor** and **E13 Hitch Hunter** are live. The last two
   share a streamed world of 1,024 chunks that wraps.
 - The GPU-driven wing is live, on devices with WebGPU compute: **E20 Swarm** steps half a million particles in a compute

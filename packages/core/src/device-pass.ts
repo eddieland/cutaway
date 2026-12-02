@@ -1,3 +1,5 @@
+import type { PassSummaryRow } from './pass-ledger.ts'
+
 /**
  * The device pass: what `/?pass` measures on a phone, as plain data, and the Markdown it hands back. Nothing
  * here reads a clock or touches a browser; the page feeds it numbers.
@@ -115,6 +117,12 @@ export interface PassExhibit {
     readonly cpu: FrameSummary
     /** Latest GPU time from timestamp queries, or -1 when the device has none. */
     readonly gpuMs: number
+    /**
+     * The frame by pass over the measurement (D57): 'gpu' from timestamp queries, 'cpu' for the main thread's time to
+     * submit each pass where the device has no timer. Optional so that reports stored before it existed still load.
+     */
+    readonly passSource?: string
+    readonly passes?: readonly PassSummaryRow[]
     /** The pixel ratio the governor had settled on by the end. */
     readonly pixelRatio: number
     readonly headlineLabel: string
@@ -181,6 +189,22 @@ export function measurementRow(facts: PassFacts, date: string, run: PassExhibit)
         `Pixel ratio ${fixed(run.pixelRatio, 2)}. ${others}`
     const gpu = run.gpuMs < 0 ? 'n/a' : fixed(run.gpuMs)
     return `| ${facts.label} | ${headline} | ${fixed(run.cpu.p50Ms)} | ${gpu} | ${notes} |`
+}
+
+function passSourceText(report: PassReport): string {
+    const source = report.exhibits.find((run) => run.passSource !== undefined)?.passSource
+    if (source === 'gpu') {
+        return 'GPU timestamp queries'
+    }
+    return source === 'cpu' ? 'CPU time to submit each pass (this device has no GPU timer)' : 'not measured'
+}
+
+/** "scene 2.10 / 2.40, shadow 0.31 / 0.35", largest first. */
+export function passCells(rows: readonly PassSummaryRow[]): string {
+    return rows
+        .toSorted((a, b) => b.p50Ms - a.p50Ms)
+        .map((row) => `${row.label} ${fixed(row.p50Ms, 2)} / ${fixed(row.p95Ms, 2)}`)
+        .join(', ')
 }
 
 function probeLine(probes: readonly ProbeResult[], id: string): string {
@@ -261,6 +285,20 @@ export function passMarkdown(report: PassReport): string {
             '',
             measurementRow(facts, report.date, run),
         )
+    }
+    lines.push(
+        '',
+        '## Passes (ARCHITECTURE, performance budgets; E30)',
+        '',
+        `Milliseconds per pass, median and 95th percentile over the measurement. Source: ${passSourceText(report)}.`,
+        '',
+        '| Exhibit | Passes, p50 / p95 ms |',
+        '| ------- | -------------------- |',
+    )
+    for (const run of report.exhibits) {
+        if (run.status === 'ok' && run.passes !== undefined && run.passes.length > 0) {
+            lines.push(`| ${run.number} | ${passCells(run.passes)} |`)
+        }
     }
     lines.push(
         '',

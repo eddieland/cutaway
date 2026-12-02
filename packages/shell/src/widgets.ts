@@ -175,3 +175,60 @@ export function createBarCard(root: HTMLElement, options: BarCardOptions): BarCa
         },
     }
 }
+
+/** A guided tour's chapter: where we are, a line of commentary, and the exhibit that taught it (E40). */
+export interface ChapterCard {
+    /** `position` is something like "3 of 7"; `href` and `linkText` name the exhibit to open. */
+    show: (title: string, position: string, line: string, href: string, linkText: string) => void
+    hide: () => void
+    /** Height the widget takes up right now, in CSS pixels. 0 while hidden. */
+    heightPx: () => number
+    dispose: () => void
+}
+
+export interface ChapterCardOptions {
+    /** Called with -1 or +1 when the viewer steps to the previous or next chapter. */
+    onStep: (delta: number) => void
+}
+
+export function createChapterCard(root: HTMLElement, options: ChapterCardOptions): ChapterCard {
+    const card = el('div', 'cw-barcard cw-chapter')
+    const head = el('div', 'cw-barcard-head')
+    const title = el('div', 'cw-barcard-title')
+    const position = el('span', 'cw-barcard-position')
+    const prev = el('button', 'cw-caption-button', '‹')
+    const next = el('button', 'cw-caption-button', '›')
+    prev.type = next.type = 'button'
+    prev.setAttribute('aria-label', 'Previous chapter')
+    next.setAttribute('aria-label', 'Next chapter')
+    prev.addEventListener('click', () => options.onStep(-1))
+    next.addEventListener('click', () => options.onStep(1))
+    head.append(title, position, prev, next)
+    const line = el('p', 'cw-chapter-line')
+    const link = el('a', 'cw-chapter-link')
+    card.append(head, line, link)
+    card.hidden = true
+    root.append(card)
+    let shown = false
+    return {
+        show(text, where, commentary, href, linkText) {
+            shown = true
+            card.hidden = false
+            setText(title, text)
+            setText(position, where)
+            setText(line, commentary)
+            if (link.getAttribute('href') !== href) {
+                link.href = href
+            }
+            setText(link, linkText)
+        },
+        hide() {
+            shown = false
+            card.hidden = true
+        },
+        heightPx: () => (shown ? card.offsetHeight : 0),
+        dispose() {
+            card.remove()
+        },
+    }
+}

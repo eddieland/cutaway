@@ -16,10 +16,10 @@ import {
 import type { GalleryCard } from '@cutaway/shell'
 
 import type { PassEnv } from './pass.ts'
-import { HERO_EXHIBIT, REGISTRY } from './registry.ts'
+import { HERO_WORDS, REGISTRY, heroFor } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
-const ROUTE_PARAMS = ['x', 'gl', 'tier', 'offscreen']
+const ROUTE_PARAMS = ['x', 'gl', 'tier', 'offscreen', 'hero']
 const REPO_URL = 'https://github.com/eddieland/cutaway'
 
 if (import.meta.env.DEV) {
@@ -54,7 +54,6 @@ const gallery = createGallery(app, {
         blurb: wing.blurb,
         cards: cards.filter((card) => CATALOGUE.find((m) => m.id === card.id)?.wing === wing.id),
     })),
-    heroCard: cards.find((card) => card.id === HERO_EXHIBIT),
     onOpen: (id) => navigate(id),
 })
 app.append(exhibitFrame)
@@ -145,7 +144,7 @@ async function route(): Promise<void> {
         window.scrollTo(0, 0)
     }
 
-    const heroLoader = REGISTRY[HERO_EXHIBIT]
+    const heroLoader = REGISTRY[heroFor(tier, new URLSearchParams(location.search))]
     const load = inExhibit ? loader : heroLoader
     const blocked = tier === 'none' || (meta?.needs === 'full' && tier !== 'full')
     if (inExhibit && blocked) {
@@ -238,6 +237,11 @@ async function boot(): Promise<void> {
         }
     }
     gallery.setTier(tier)
+    const heroId = heroFor(tier, query)
+    gallery.setHero(
+        cards.find((card) => card.id === heroId),
+        HERO_WORDS[heroId] ?? ['This scene has', 'objects;', 'are being drawn.'],
+    )
     if (tier === 'none') {
         canvas.remove()
     }
