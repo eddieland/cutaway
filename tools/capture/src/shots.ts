@@ -329,6 +329,45 @@ export const SHOTS: readonly ShotCheck[] = [
     // No edge: 300 km from the start, the same counts.
     { exhibit: '15-infinite', shot: 'far', expect: { headline: [20, 60], holes: [0, 0], downloaded: [0, 0] } },
     {
+        exhibit: '07-meshlets',
+        shot: 'hook',
+        thumb: true,
+        // The whole moon in view, so nothing is outside; about half its clusters face away. The GPU's count agrees.
+        expect: {
+            headlineOf: [327_680, 327_680],
+            headline: [100_000, 230_000],
+            outside: [0, 0],
+            facingAway: [1500, 3500],
+            clusters: [5120, 5120],
+            disagree: [0, 0],
+        },
+        phone: { headline: [100_000, 230_000], disagree: [0, 0] },
+    },
+    {
+        exhibit: '07-meshlets',
+        shot: 'frozen',
+        expect: { headline: [100_000, 230_000], facingAway: [1500, 3500], disagree: [0, 0] },
+    },
+    { exhibit: '07-meshlets', shot: 'lens', expect: { headline: [100_000, 230_000], disagree: [0, 0] } },
+    {
+        exhibit: '07-meshlets',
+        shot: 'broken',
+        // Every cluster drawn: all 327,680 triangles.
+        expect: { headline: [327_680, 327_680], clustersDrawn: [5120, 5120], facingAway: [0, 0], disagree: [0, 0] },
+    },
+    {
+        exhibit: '07-meshlets',
+        shot: 'close',
+        // Close in with the cone test off: only the frustum culls, and it culls a lot.
+        expect: { outside: [500, 5000], facingAway: [0, 0], disagree: [0, 0] },
+    },
+    {
+        exhibit: '07-meshlets',
+        shot: 'small',
+        // Twice the clusters, each smaller: more of them culled, a tighter fit.
+        expect: { clusters: [10_240, 10_240], headline: [100_000, 230_000], disagree: [0, 0] },
+    },
+    {
         exhibit: '10-first-frame',
         shot: 'hook',
         thumb: true,
@@ -675,6 +714,28 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { tooSmall: [0, 0], boxes: [0, 0], headline: [7000, 8000] },
     },
     { exhibit: '40-the-tour', shot: 'exploded', expect: { headlineOf: [8000, 8000] } },
+    {
+        exhibit: '31-many-lights',
+        shot: 'hook',
+        thumb: true,
+        // 256 lights, a few in each lit cell; the addon's lists agree with technique.ts's count.
+        expect: { headlineOf: [256, 256], headline: [1, 12], cells: [2000, 40_000], disagree: [0, 0] },
+        phone: { headlineOf: [256, 256], headline: [1, 12] },
+    },
+    { exhibit: '31-many-lights', shot: 'lens', expect: { headline: [1, 12], disagree: [0, 0] } },
+    { exhibit: '31-many-lights', shot: 'frozen', expect: { headline: [1, 12] } },
+    {
+        exhibit: '31-many-lights',
+        shot: 'broken',
+        // One cell, holding every light in view.
+        expect: { cells: [1, 1], occupied: [1, 1], headline: [60, 256], disagree: [0, 0] },
+    },
+    {
+        exhibit: '31-many-lights',
+        shot: 'coarse',
+        // Big cells, many lights: fuller cells, and some at the addon's cap.
+        expect: { headlineOf: [512, 512], most: [20, 64], disagree: [0, 0] },
+    },
     {
         exhibit: '32-fewer-pixels',
         shot: 'hook',

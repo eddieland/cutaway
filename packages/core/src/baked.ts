@@ -490,3 +490,79 @@ export function expandedSize(
     }
     return { vertices, indices, bytes: vertices * FLOATS_PER_VERTEX * 4 + indices * 2 }
 }
+
+// ----- E07's clusters (tools/bake/src/meshlets.ts writes them) -----
+
+export interface MeshletSizeEntry {
+    /** The most triangles a cluster of this set holds. */
+    readonly maxTriangles: number
+    readonly file: string
+    readonly clusterCount: number
+    /** Length of the run of cluster vertices (u32 indices into the model's). */
+    readonly vertexRefs: number
+    /** Length of the run of triangle bytes, padded to a multiple of four. */
+    readonly triangleBytes: number
+    readonly bytes: number
+}
+
+export interface MeshletManifest {
+    readonly version: 1
+    /** Where the files are, under the baked directory. Named after a hash of them, so it can be cached for ever. */
+    readonly dir: string
+    readonly radiusM: number
+    readonly vertexCount: number
+    readonly triangleCount: number
+    readonly sizes: readonly MeshletSizeEntry[]
+}
+
+export function isMeshletManifest(value: unknown): value is MeshletManifest {
+    if (typeof value !== 'object' || value === null || !('sizes' in value) || !Array.isArray(value.sizes)) {
+        return false
+    }
+    const numbers = ['radiusM', 'vertexCount', 'triangleCount'] as const
+    if (
+        !('dir' in value) ||
+        typeof value.dir !== 'string' ||
+        !numbers.every((k) => typeof Reflect.get(value, k) === 'number')
+    ) {
+        return false
+    }
+    const fields = ['maxTriangles', 'clusterCount', 'vertexRefs', 'triangleBytes', 'bytes'] as const
+    return value.sizes.every(
+        (size: unknown) =>
+            typeof size === 'object' &&
+            size !== null &&
+            'file' in size &&
+            typeof size.file === 'string' &&
+            fields.every((k) => typeof Reflect.get(size, k) === 'number'),
+    )
+}
+
+/** One cluster file, as views on its buffer: the four runs the bake wrote, in order. */
+export interface MeshletSet {
+    /** Four u32 per cluster: vertex offset, offset into the triangle bytes, vertex count, triangle count. */
+    readonly clusters: Uint32Array
+    /** Eight f32 per cluster: sphere centre and radius, cone axis and cutoff. */
+    readonly bounds: Float32Array
+    readonly vertices: Uint32Array
+    /** The triangle bytes as u32 words, little-endian: byte i is in word i / 4, shifted by 8 * (i % 4). */
+    readonly triangleWords: Uint32Array
+}
+
+export function parseMeshletSet(buffer: ArrayBuffer, entry: MeshletSizeEntry): MeshletSet {
+    const n = entry.clusterCount
+    const clustersEnd = n * 16
+    const boundsEnd = clustersEnd + n * 32
+    const verticesEnd = boundsEnd + entry.vertexRefs * 4
+    if (buffer.byteLength !== verticesEnd + entry.triangleBytes) {
+        throw new Error(
+            `meshlet file is ${buffer.byteLength} bytes, the manifest says ${verticesEnd + entry.triangleBytes}`,
+        )
+    }
+    return {
+        clusters: new Uint32Array(buffer, 0, n * 4),
+        bounds: new Float32Array(buffer, clustersEnd, n * 8),
+        vertices: new Uint32Array(buffer, boundsEnd, entry.vertexRefs),
+        triangleWords: new Uint32Array(buffer, verticesEnd, entry.triangleBytes / 4),
+    }
+}
