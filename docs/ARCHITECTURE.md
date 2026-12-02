@@ -408,7 +408,7 @@ Starting values. They were guesses until the reference phone ran the device pass
 ### Measured: iPhone 18 Pro Max
 
 The first device pass, 2026-12-02, on WebGPU: each exhibit's first shot, 3 s of warm-up and 10 s measured, untouched.
-Times are in ms; a long frame is over 25 ms. It is the one reference phone (D66) and a fast one, so the budgets above
+Times are in ms; a long frame is over 25 ms. It is the one reference phone (D67) and a fast one, so the budgets above
 stand as written: what a slower phone does inside them is not measured.
 
 | Exhibit   | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | Draw calls | Pixel ratio |

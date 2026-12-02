@@ -89,7 +89,7 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
   through by hand on a phone yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in
   [docs/ROADMAP.md](./docs/ROADMAP.md).
 
-Reference devices. One phone, a fast one, so its numbers are not a floor (D66). The desktop browser is still to be
+Reference devices. One phone, a fast one, so its numbers are not a floor (D67). The desktop browser is still to be
 chosen.
 
 | Fact          | iPhone 18 Pro Max (device pass 2026-12-02)                                                                                                                                                                                                                                                                                                                                                                                     |
