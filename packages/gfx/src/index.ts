@@ -1,4 +1,4 @@
-export { createGfx, type Gfx, type GfxOptions } from './renderer.ts'
+export { createGfx, type Gfx, type GfxOptions, type Readback } from './renderer.ts'
 export { Cameras } from './cameras.ts'
 export { OrbitRig, WalkRig } from './rigs.ts'
 export { DebugDraw, type DebugDrawOptions } from './debug-draw.ts'

@@ -1658,3 +1658,53 @@ small square; a streamed world would want the weights cut off below a share.
 ideas (cells, then bands). _Blending in the shader only._ Smooths colour and nothing else: the cliffs would stay.
 
 **Reopen when.** The biomes move into a streamed world (E15), where blending must be the same in every chunk.
+
+---
+
+## D51. `full` exhibits are captured on WebGPU, drawn off screen and read back
+
+Answers D13's "Reopen when Phase 4 starts".
+
+**Decision.** Four choices in `gfx/renderer.ts`, `kit/mount.ts` and the capture harness.
+
+1. `?offscreen=1` creates the renderer as usual and then points three's output at a render target of the drawing
+   buffer's size (`renderer.setOutputRenderTarget`). three treats that target as the screen, colour space conversion
+   included, so the canvas's context is configured and never presented.
+2. Viewports go through `gfx.setViewport(x, y, w, h, scissor)`, which sets the canvas's viewport normally and the
+   target's (in its own pixels) off screen; the renderer's own `setViewport` is not read for an output target.
+3. When a capture holds its frame, `mount` reads the target back (`readRenderTargetPixelsAsync`), paints it into a 2D
+   canvas laid over the real one, and only then says the shot is ready. The harness screenshots the page as for any
+   other shot and finds the scene in that canvas for the blank check, the pixel comparison and the thumbnail.
+4. The harness picks the backend per exhibit from the catalogue: `basic` exhibits stay on WebGL 2 (D13), `full` ones run
+   off screen on WebGPU. `--offscreen` runs everything that way. The device pass check gains a third run that measures
+   the `full` exhibits off screen.
+
+**What was run.** On the agents' cloud machine (no GPU, SwiftShader), first E00, then every shot of every exhibit up to
+E52 with `--offscreen`: 53 shots passed with the counters the WebGL 2 run gives, including E02's 5.3 million triangles
+and E12's and E13's streamed world. (The run was stopped at E52 by an unrelated mistake: the registry was edited while
+it ran.) E00's screenshots match the WebGL 2 ones by eye. E20, the first `full` exhibit, captures this way in about a
+minute a shot at half a million particles.
+
+**One difference found.** With an output target, three's manual `clear()` clears the whole intermediate target and
+re-runs the output pass, which wiped the main view when the frozen inset was drawn: E00's observer shot came out black
+but for the inset. Off screen, `mount` skips that clear; the scene's colour background clears the inset's pass anyway.
+Whether the same clear misbehaves on a presented WebGPU canvas could not be checked here.
+
+**Why.** D41 had already found that the software adapter renders into a target and reads it back without losing the
+device, so the only question was whether three would send a whole frame there. `setOutputRenderTarget` does that with no
+change to any exhibit: the render-target swaps exhibits make (the uploader, E32's scaled frame) save and restore "no
+target", which off screen means the output target.
+
+**Cost.** A held frame is read back once, a few milliseconds. The capture proves what is drawn, through three's WebGPU
+path, on a software adapter; it proves nothing about speed, and nothing about presenting, which is the part a phone
+adds. Software compute is slow: E20's million-particle state took over three minutes and is not a shot.
+
+**Alternatives.**
+
+- _Captures for `full` exhibits on a machine with a GPU only (D13's fallback)._ An agent would build every Phase 4
+  exhibit without seeing it.
+- _An `OffscreenCanvas`._ Its WebGPU context still hands frames to the compositor, which is the step that loses the
+  device here.
+- _Wrapping every `renderer.render` in the exhibits with a target._ Every exhibit would carry capture code.
+
+**Reopen when.** A CI runner presents a WebGPU canvas, or an exhibit needs something only a presented canvas has.

@@ -19,6 +19,7 @@ import { REGISTRY } from './registry.ts'
  *   &warm=3&measure=10    seconds per exhibit before and during measurement
  *   &soak=300&soakx=12    seconds of soak (0 for none) and which exhibit
  *   &only=02              only exhibits whose id contains this
+ *   &needs=full           only exhibits of this tier (pass-check measures the `full` ones off screen)
  *   &device=Pixel+8       the device's name; &auto=1 starts without the tap (for the headless check)
  *
  * performance.now() and timers are used freely here: this page measures, it does not simulate.
@@ -394,7 +395,12 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const soakS = probesOnly ? 0 : numberParam(query, 'soak', 300)
     const only = query.get('only') ?? ''
     const soakId = CATALOGUE.find((meta) => meta.id.includes(query.get('soakx') ?? '12-the-conveyor'))
-    const exhibits = probesOnly ? [] : CATALOGUE.filter((meta) => meta.id in REGISTRY && meta.id.includes(only))
+    const needs = query.get('needs')
+    const exhibits = probesOnly
+        ? []
+        : CATALOGUE.filter(
+              (meta) => meta.id in REGISTRY && meta.id.includes(only) && (needs === null || meta.needs === needs),
+          )
     const totalS = exhibits.length * (warmS + measureS + 1.5) + soakS + 5
     const probe: PassProbe = { done: false, report: null, markdown: '' }
     globalThis.cutawayPass = probe

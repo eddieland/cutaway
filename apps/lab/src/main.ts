@@ -19,7 +19,7 @@ import type { PassEnv } from './pass.ts'
 import { HERO_EXHIBIT, REGISTRY } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
-const ROUTE_PARAMS = ['x', 'gl', 'tier']
+const ROUTE_PARAMS = ['x', 'gl', 'tier', 'offscreen']
 const REPO_URL = 'https://github.com/eddieland/cutaway'
 
 if (import.meta.env.DEV) {
@@ -74,7 +74,7 @@ function navigate(id: string | null): void {
     const query = new URLSearchParams(location.search)
     const next = new URLSearchParams()
     // Renderer overrides ride along; an exhibit's own parameters do not.
-    for (const key of ['gl', 'tier']) {
+    for (const key of ['gl', 'tier', 'offscreen']) {
         const value = query.get(key)
         if (value !== null) {
             next.set(key, value)
@@ -210,6 +210,8 @@ async function boot(): Promise<void> {
             gfx = await createGfx({
                 canvas,
                 forceWebGL: query.get('gl') === '1' || tierOverride === 'basic',
+                // For the capture harness on a machine with no GPU: WebGPU, rendered and read back, never presented.
+                offscreen: query.get('offscreen') === '1',
             })
             tier = gfx.tier
             // A lost WebGPU device leaves a blank canvas and no error. Start again on WebGL 2,

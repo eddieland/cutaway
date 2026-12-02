@@ -204,7 +204,13 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       compute pass, survivors appended through an atomic counter, the count written into indirect arguments, one
       indirect draw into an off-screen target, pixels read back. It passes on headless Chromium's software WebGPU
       adapter, compute half and draw half. Both phones are still to run it: open `/?pass=probes` (D41)._
-- [ ] **E20 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw.
+- [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
+      target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D51). Every
+      shot up to E52 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
+      the `full` exhibits the same way._
+- [x] **E20 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw. _Built;
+      the device pass and the human's Prediction and Explanation are open. Half a million particles by default, a
+      million on the slider; the script path's picture matches the GPU's to 44 pixels in the capture._
 - [ ] Compute culling and compaction in `gfx`, following the layout in ARCHITECTURE.
 - [ ] **E04 The Sieve.**
 - [ ] **Spike S5, depth pyramid.** Can a compute pass read the scene's depth and build a mip chain inside three's

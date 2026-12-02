@@ -456,8 +456,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         renderer.info.reset()
         const frozen = cameras.frozen
         const withInset = frozen && view.showInset && chrome
-        renderer.setViewport(0, 0, widthCss, heightCss)
-        renderer.setScissorTest(false)
+        gfx.setViewport(0, 0, widthCss, heightCss, false)
         stage.xray.value = frozen ? 1 : 0
         stage.fogNearM.value = frozen ? view.observerFogNearM : view.fogNearM
         stage.fogFarM.value = frozen ? view.observerFogFarM : view.fogFarM
@@ -481,15 +480,17 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             layoutInset()
             // Same frame, second viewpoint: what the culling camera itself would show.
             renderer.autoClear = false
-            renderer.setViewport(insetRect.x, insetRect.y, insetRect.width, insetRect.height)
-            renderer.setScissor(insetRect.x, insetRect.y, insetRect.width, insetRect.height)
-            renderer.setScissorTest(true)
-            renderer.clear(true, true, false)
+            gfx.setViewport(insetRect.x, insetRect.y, insetRect.width, insetRect.height, true)
+            // Off screen, three's manual clear wipes the whole output target and not the inset alone, which
+            // loses the main view (D51). The scene's colour background clears the inset's pass by itself.
+            if (!gfx.offscreen) {
+                renderer.clear(true, true, false)
+            }
             stage.xray.value = 0
             stage.fogNearM.value = view.fogNearM
             stage.fogFarM.value = view.fogFarM
             renderer.render(scene, cameras.cull)
-            renderer.setScissorTest(false)
+            gfx.setViewport(0, 0, widthCss, heightCss, false)
         }
         const renderMs = performance.now() - renderStartMs
         gfx.pollGpuTime()
@@ -575,16 +576,49 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         if (capturing && frameCount >= shot.frames && (instance.shotReady?.() ?? true)) {
             // Hold this frame. The harness screenshots it and reads the counters.
             shotDone = true
-            globalThis.cutawayProbe = {
+            const probe = {
                 ready: true,
                 exhibit: module.meta.id,
                 shot: shotName,
                 frames: frameCount,
-                backend: gfx.backend,
+                backend: gfx.offscreen ? `${gfx.backend}, off screen` : gfx.backend,
                 counters: hud.snapshot(),
+            }
+            if (gfx.offscreen) {
+                void showReadback(probe)
+            } else {
+                globalThis.cutawayProbe = probe
             }
         }
     }
+    /**
+     * Off-screen mode never presents (D51): the held frame is read back from the GPU and painted into a 2D canvas
+     * laid over the real one, so a screenshot of the page shows the scene under the interface as usual.
+     */
+    let readbackCanvas: HTMLCanvasElement | null = null
+    const showReadback = async (probe: CutawayProbe): Promise<void> => {
+        const picture = await gfx.readPixels()
+        if (picture === null || abort.signal.aborted) {
+            return
+        }
+        const canvas = el('canvas', 'cw-canvas-readback')
+        canvas.width = picture.widthPx
+        canvas.height = picture.heightPx
+        canvas.style.cssText = `position:absolute;left:0;top:0;width:${widthCss}px;height:${heightCss}px`
+        const context = canvas.getContext('2d')
+        const pixels = new Uint8ClampedArray(picture.widthPx * picture.heightPx * 4)
+        pixels.set(picture.rgba.subarray(0, pixels.length))
+        // The target holds no alpha worth keeping: the canvas is opaque.
+        for (let i = 3; i < pixels.length; i += 4) {
+            pixels[i] = 255
+        }
+        context?.putImageData(new ImageData(pixels, picture.widthPx, picture.heightPx), 0, 0)
+        host.prepend(canvas)
+        gfx.canvas.style.visibility = 'hidden'
+        readbackCanvas = canvas
+        globalThis.cutawayProbe = probe
+    }
+
     raf = requestAnimationFrame(frame)
 
     // Rendering pauses by itself in a hidden tab (no animation frames). Forget the gap when
@@ -633,6 +667,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             topBar?.dispose()
             overlayRoot.remove()
             ui.remove()
+            readbackCanvas?.remove()
+            gfx.canvas.style.visibility = ''
             lesson.changed.clear()
             params.changed.clear()
             globalThis.cutawayProbe = undefined

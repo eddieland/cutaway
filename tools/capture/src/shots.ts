@@ -558,6 +558,36 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [518_400, 518_400], ratio: [1, 1], layers: [96, 96], changes: [0, 0] },
     },
     {
+        exhibit: '20-swarm',
+        shot: 'hook',
+        thumb: true,
+        // Half a million stepped by one compute pass, nothing stepped or uploaded by script; one draw for the
+        // swarm, then the ground, the buffer panel and the lines.
+        expect: {
+            headline: [500_000, 500_000],
+            gpuUpdated: [500_000, 500_000],
+            scriptUpdated: [0, 0],
+            uploadKb: [0, 0],
+            drawCalls: [3, 6],
+            triangles: [1_000_000, 1_000_200],
+        },
+        phone: { headline: [500_000, 500_000], gpuUpdated: [500_000, 500_000], uploadKb: [0, 0] },
+    },
+    { exhibit: '20-swarm', shot: 'lens', expect: { headline: [500_000, 500_000], gpuUpdated: [500_000, 500_000] } },
+    {
+        exhibit: '20-swarm',
+        shot: 'script',
+        // The same rule in script: half a million stepped on the CPU and 15.6 MB uploaded a frame. The picture
+        // is the GPU's to within rounding, which is the proof that the kernel is the script's rule.
+        expect: {
+            headline: [500_000, 500_000],
+            gpuUpdated: [0, 0],
+            scriptUpdated: [500_000, 500_000],
+            uploadKb: [15_625, 15_625],
+        },
+        samePixelsAs: { shot: 'hook', atMost: 1500, tolerance: 48 },
+    },
+    {
         exhibit: '21-flow',
         shot: 'hook',
         thumb: true,

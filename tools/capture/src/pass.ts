@@ -9,6 +9,9 @@
  *    a canvas presents (D13), and the probes never present, so both spikes' logic runs here.
  * 2. `?pass` on the WebGL 2 backend with seconds cut to fractions: every exhibit must mount in its shot's
  *    state, report frames and counters, and unmount; then a short soak; then the summary and its Markdown.
+ *    A `full` exhibit cannot run there and is reported skipped, which is what a `basic` phone would see.
+ * 3. `?pass&needs=full` on WebGPU drawn off screen (D51): the `full` exhibits, measured the same way, so
+ *    the pass a phone runs is known to reach them.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -84,7 +87,19 @@ for (const probe of probes?.probes ?? []) {
 }
 
 const full = await run('full', `pass&auto=1&gl=1&warm=0.3&measure=1&soak=4&only=${only}&device=headless`, true)
+const gpu = await run(
+    'gpu',
+    `pass&auto=1&offscreen=1&warm=0.3&measure=1&soak=0&needs=full&only=${only}&device=headless`,
+    true,
+)
+const skippedHere = new Set<string>()
 for (const exhibit of full?.exhibits ?? []) {
+    if (exhibit.status === 'skipped') {
+        // A `full` exhibit on WebGL 2: measured by the third run instead.
+        skippedHere.add(exhibit.id)
+        console.log(`skip ${exhibit.id} on WebGL 2: ${exhibit.detail}`)
+        continue
+    }
     const ok = exhibit.status === 'ok' && exhibit.frame.frames > 0 && exhibit.detail === ''
     console.log(
         `${ok ? 'ok  ' : 'FAIL'} ${exhibit.id} shot "${exhibit.shot}": ${exhibit.frame.frames} frames, ` +
@@ -93,6 +108,20 @@ for (const exhibit of full?.exhibits ?? []) {
     if (!ok) {
         failures.push(`${exhibit.id}: ${exhibit.status} ${exhibit.detail}, ${exhibit.frame.frames} frames`)
     }
+}
+for (const exhibit of gpu?.exhibits ?? []) {
+    skippedHere.delete(exhibit.id)
+    const ok = exhibit.status === 'ok' && exhibit.frame.frames > 0 && exhibit.detail === ''
+    console.log(
+        `${ok ? 'ok  ' : 'FAIL'} ${exhibit.id} shot "${exhibit.shot}" on WebGPU off screen: ` +
+            `${exhibit.frame.frames} frames, ${Object.keys(exhibit.counters).length} counters ${exhibit.detail}`,
+    )
+    if (!ok) {
+        failures.push(`${exhibit.id} (WebGPU): ${exhibit.status} ${exhibit.detail}, ${exhibit.frame.frames} frames`)
+    }
+}
+for (const id of skippedHere) {
+    failures.push(`${id}: skipped on WebGL 2 and not measured on WebGPU`)
 }
 if (full !== null) {
     const soakOk = full.soak?.status === 'ok' && full.soak.end.frames > 0

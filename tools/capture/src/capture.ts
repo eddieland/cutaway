@@ -7,6 +7,7 @@
  *   npm run capture -- --only gallery  only the gallery search check
  *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
  *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
+ *   npm run capture -- --offscreen  every shot on WebGPU, rendered off screen and read back
  *
  * Every shot runs at a desktop viewport. The first shot of each exhibit runs again at a
  * phone viewport, because a portrait layout breaks in ways a landscape one does not. A shot
@@ -14,7 +15,9 @@
  *
  * Spike S2: headless Chromium offers a WebGPU adapter, but on a machine with no GPU the
  * device is lost as soon as a canvas presents. So captures default to three's WebGL 2
- * backend, which is the `basic` tier every current exhibit targets.
+ * backend, which is the `basic` tier. A `full` exhibit cannot run there, so its shots run on WebGPU with
+ * `offscreen=1`: the renderer draws into an off-screen target, never presents, and the held frame is read back
+ * and painted into a 2D canvas for the screenshot (D51). The counters are the same either way.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +26,7 @@ import { chromium } from 'playwright'
 import type { Page } from 'playwright'
 import { createServer } from 'vite'
 
+import { CATALOGUE } from '../../../packages/kit/src/catalogue.ts'
 import { SHOTS } from './shots.ts'
 import type { ShotCheck } from './shots.ts'
 
@@ -30,7 +34,20 @@ const root = fileURLToPath(new URL('../../../', import.meta.url))
 const outDir = `${root}.lab/captures/`
 const thumbDir = `${root}apps/lab/public/thumbs/`
 const wantThumbs = process.argv.includes('--thumbs')
-const backend = process.argv.includes('--webgpu') ? '' : '&gl=1'
+const realGpu = process.argv.includes('--webgpu')
+const allOffscreen = process.argv.includes('--offscreen')
+const FULL = new Set(CATALOGUE.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
+/** Whether an exhibit's shots are drawn off screen on WebGPU, which `full` exhibits need on a machine with no GPU. */
+function offscreen(exhibit: string): boolean {
+    return !realGpu && (allOffscreen || FULL.has(exhibit))
+}
+function backendFor(exhibit: string): string {
+    if (realGpu) {
+        return ''
+    }
+    return offscreen(exhibit) ? '&offscreen=1' : '&gl=1'
+}
+const backend = backendFor('')
 const onlyAt = process.argv.indexOf('--only')
 const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
 const shots = SHOTS.filter((check) => check.exhibit.includes(only))
@@ -222,7 +239,7 @@ for (const { check, view } of runs) {
     const extra = check.query === undefined ? '' : `&${check.query}`
     try {
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.goto(`${origin}?x=${check.exhibit}&shot=${check.shot}${backend}${extra}`)
+        await page.goto(`${origin}?x=${check.exhibit}&shot=${check.shot}${backendFor(check.exhibit)}${extra}`)
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         const handle = await page.waitForFunction(
             () => (globalThis.cutawayProbe?.ready === true ? globalThis.cutawayProbe : null),
@@ -242,7 +259,7 @@ for (const { check, view } of runs) {
         // two shots, and for thumbnails.
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await page.addStyleTag({ content: '.cw-ui, .cw-overlays, .cw-repo { display: none !important; }' })
-        const canvas = page.locator('canvas.cw-canvas')
+        const canvas = page.locator(offscreen(check.exhibit) ? 'canvas.cw-canvas-readback' : 'canvas.cw-canvas')
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         const png = await canvas.screenshot({ type: 'png' })
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
@@ -292,7 +309,7 @@ for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
     const page = await newPage(warnings)
     try {
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.goto(`${origin}?x=${exhibit}${backend}`)
+        await page.goto(`${origin}?x=${exhibit}${backendFor(exhibit)}`)
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await page.locator('.cw-topbar .cw-icon-button').click({ timeout: 120_000 })
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
