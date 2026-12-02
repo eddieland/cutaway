@@ -1978,3 +1978,52 @@ catalogued; a WebGPU device without timestamps shows CPU numbers, labelled.
 
 **Reopen when.** The phone's layer widths say the blur is a bigger cost than the scene, which would make the bloom a
 lesson of its own.
+
+---
+
+## D59. The capstone: one city, a crowd culled on the GPU against it, and the tour as the gallery's hero
+
+**Decision.** Six choices in E40 and the packages under it.
+
+1. **The world is E14's tile tree over E12's streamer**, moved down a layer for its second user: the walk to
+   `core/tile-select.ts`, the wiring and the per-frame refine to `kit/horizon-world.ts`. E14 calls the same code and its
+   captures give the same counters as before the move.
+2. **The population is E22's crowd on E21's flow field**, over the streets of an 8 x 8 chunk district: the walkable
+   cells follow from the world generator's street numbers, so nothing new is baked. The field is solved once; the agents
+   step in script.
+3. **What is culled is the crowd.** The city arrives as merged chunk meshes, which per-object culling cannot act on; the
+   crowd is 10,000 separate objects. `GpuCuller` gains a routed mode: each walker is tested against the frustum (E04),
+   then measured in pixels (E06's rule, in the kernel), then against the city's depth pyramid (E05's test, moved into
+   `gfx`), and joins one of three indirect draws: skeleton, box, or occlusion's ghosts. Each rejection is counted by
+   reason.
+4. **One phase of occlusion, occluders first.** The city is drawn whatever happens, so it is drawn first, its depth
+   becomes the pyramid, and the crowd is tested against this frame's city. E05's two phases exist because its occluders
+   are themselves culled; these are not.
+5. **Every system has a switch**, and each switch removes only its own system: Streaming (streamers not ticked),
+   Stand-ins (E14's break-it), Frustum, Occlusion and Detail (uniforms the kernel reads), Flow field (a field that
+   points straight at the square), Pose table (every walker on its first frame).
+6. **The tour is the gallery's hero where the device has the `full` tier**, and E02 where it does not. The hero's live
+   sentence is chosen with it.
+
+**Why.** (1) and (2) are the brief's "wire the existing systems together; don't rebuild them". (3) is where GPU culling
+has work to do in this world, and the crowd is the one population large enough to need it. (4) is the cheaper honest
+answer for static occluders: nothing pops in, and the "frame late" counter E05 teaches has nothing to count. (6): the
+roadmap's done-when is a stranger impressed in ten seconds on one link; the tour plays itself.
+
+**Costs.** E06's hysteresis and cross-fade do not survive the move to a stateless kernel: a walker can flicker between
+skeleton and box at the switch distance. The observer view draws the city twice (262 draws on the desktop capture); the
+tour itself stays near 80. 10,000 walkers are stepped in script; E21's GPU step was not moved down. The crowd is drawn
+into the capstone's own target, so the X-ray's debug lines are drawn over it without depth, as in E05.
+
+**Alternatives.**
+
+- _Cull the city's objects on the GPU instead of the crowd._ The decode workers would have to return the small props of
+  each chunk as instances, and the culler would need per-chunk blocks that stream in and out. A real engine does this;
+  it is the next step if the capstone needs more to cull.
+- _Import the exhibits it composes directly_ (exhibits importing exhibits is not forbidden by the lint). It would couple
+  E40 to five exhibits' internals; AGENTS.md's rule is to move reusable code down a layer.
+- _E05's two-phase test against last frame's pyramid._ More code and a frame of latency, for occluders that are never
+  hidden.
+
+**Reopen when.** A phone's device pass shows the crowd's step or the city's refine over the script budget, or the
+crowd's flicker at the switch distance is visible on a phone.

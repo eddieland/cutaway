@@ -43,7 +43,36 @@ three's own frustum culling, LOD and skinning are off, as everywhere.
 
 ## Composition
 
-Written as the parts were joined; see also D59.
+What was wired as it stood, what did not compose cleanly, and what changed to make it. See also D59.
+
+| System                 | Taught by | How it is used here                                                                               | Changed to fit                                                                                                                                                                                       |
+| ---------------------- | --------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Request scheduler      | E12       | One `ChunkStreamer` per level of the tile tree, sharing one simulated network and one worker pool | Nothing. It came in through E14's wiring, which already ran one streamer per level                                                                                                                   |
+| Tile tree              | E14       | The whole city to the horizon, refined every frame from the tour's camera                         | Moved down a layer for its second user: the walk to `core/tile-select.ts`, the wiring and the per-frame refine to `kit/horizon-world.ts`. The caller now picks the parent scene and the two switches |
+| GPU frustum culling    | E04       | `GpuCuller` culls the crowd, one thread per walker                                                | A routed mode: every instance is one object, and the cull picks which draw it joins instead of `i mod K`. E04's own path is untouched                                                                |
+| Occlusion              | E05       | The same depth-pyramid test, against the city's depth                                             | The test moved from E05 into `gfx` for its second user. One phase, not two: the city is drawn whatever happens, so it is the first phase and nothing is a frame late                                 |
+| Level of detail        | E06       | E06's error-to-pixels rule picks skeleton, box or nothing per walker, inside the cull kernel      | E06 selects on the CPU and writes slot lists; that cannot feed an indirect draw. The rule moved into the kernel, stateless, so there is no hysteresis and no cross-fade                              |
+| Flow field, agent step | E21       | One field over the city's streets, solved once; `sim`'s step moves up to 10,000 walkers in script | The street map is new (`src/streets.ts`), computed from the generator's numbers. E21's GPU step is private to E21 and was not moved: the script step is the one used                                 |
+| Baked poses            | E22       | The crowd material, reading each walker through the culler's survivor list                        | `createCrowdMaterial` gained an index node (which character this instance is) and an animation switch. `CrowdInstances` exposes its textures                                                         |
+| Pass timings           | E30       | Every pass labelled; the exploded frame drawn from the ledger in front of the camera              | E30's stack layout moved to `core/frame-stack.ts`                                                                                                                                                    |
+
+Did not compose, and left out:
+
+- **E05's two-phase test** and its "a frame late" counter. With the occluders drawn first there is no previous frame to
+  be late from.
+- **E22's break-it** (ordinary skinned meshes, a few hundred of which use up the budget). The capstone's switch for the
+  crowd holds every walker on its first frame instead: it shows what the table gives, not what it saves.
+- **E21's ripple.** The streets never change, so the field is solved once at the start (a few milliseconds).
+- **E12's and E14's own X-rays** (lifecycle colours, rings, the tree's boxes). The tile tree's levels show under the
+  Lens through E14's material; the observer shows the culling camera's wedge and the crowd's map.
+
+Costs found on the way:
+
+- The observer view draws the city twice: once from the culling camera, for the depth the cull needs, and once from
+  outside. On the desktop capture that is 262 draws against the budget of 150; it is an X-ray mode, and the budget is
+  for the tour.
+- The streamed city is in the kit's units, where a lot is two wide: a walker is 0.65 high, and the tour flies at three
+  to five units over the streets.
 
 ## Targets
 

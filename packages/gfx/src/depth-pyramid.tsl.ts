@@ -102,8 +102,8 @@ function pick(levels: readonly PyramidLevel[], k: Node<'int'>, field: (level: Py
 }
 
 /**
- * The occlusion test of E05's `technique.ts`, emitted inline into a kernel (E05 and the capstone's culler): true when the sphere is behind what the
- * pyramid holds, seen with `vp`. The three steps are the same, line for line.
+ * The occlusion test of E05's `technique.ts`, emitted inline into a kernel (E05's and the capstone's culler): true
+ * when the sphere is behind what the pyramid holds, seen with `vp`. The three steps are the same, line for line.
  */
 export function occludedBy(
     sphere: Node<'vec4'>,

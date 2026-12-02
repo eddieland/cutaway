@@ -1,4 +1,5 @@
 import { Vector4 } from 'three'
+import type { Texture } from 'three'
 import {
     cos,
     ivec2,
@@ -6,7 +7,9 @@ import {
     mix,
     normalGeometry,
     positionGeometry,
+    screenUV,
     sin,
+    texture,
     textureLoad,
     uint,
     uniform,
@@ -79,5 +82,16 @@ export function createGhostMaterial(
     material.depthTest = false
     material.depthWrite = false
     material.transparent = false
+    return material
+}
+
+/** Puts the picture the exhibit drew into its own target on the screen: a quad over the whole canvas (as E05's). */
+export function createPresentMaterial(picture: Texture): MeshBasicNodeMaterial {
+    const material = new MeshBasicNodeMaterial()
+    material.vertexNode = vec4(positionGeometry.xy.mul(2), 0, 1)
+    material.colorNode = vec4(texture(picture, screenUV).rgb, 1)
+    material.depthTest = false
+    material.depthWrite = false
+    material.fog = false
     return material
 }
