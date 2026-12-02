@@ -398,9 +398,10 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
 
     const frame = (nowMs: number): void => {
         raf = requestAnimationFrame(frame)
-        if (shotDone || (capturing && gfx.gpuBusy())) {
-            // A capture off screen waits for the GPU to finish the last frame first (Gfx.gpuBusy), so its
-            // read-backs are not queued behind a growing pile of frames. A measurement runs on, as a phone does.
+        if (shotDone || (measure === undefined && gfx.gpuBusy())) {
+            // Off screen, wait for the GPU to finish the last frame first (Gfx.gpuBusy), so neither a capture's
+            // read-backs nor the next page wait behind a growing pile of frames. Only the device pass's measurement
+            // runs on, as a phone does.
             return
         }
         // performance.now() only feeds the HUD and the governor, never the simulation.
@@ -496,7 +497,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         }
         const renderMs = performance.now() - renderStartMs
         gfx.pollGpuTime()
-        if (capturing) {
+        if (measure === undefined) {
             gfx.frameSubmitted()
         }
 

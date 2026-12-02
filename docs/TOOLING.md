@@ -529,6 +529,7 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   an off-screen target and never presents, which the software adapter survives, and the held frame is read back and
   painted into a 2D canvas over the real one, so the screenshot, the blank check and the counters are what they are for
   every other shot. The log line says `webgpu, off screen`. `npm run capture -- --offscreen` runs every shot that way.
+  It works on a GitHub-hosted runner too (D52).
 - Indirect draws are not in `renderer.info` (three r187 counts only direct draws), so an exhibit that draws indirectly
   reports its own counts beside `drawCalls` and `triangles`.
 - An exhibit whose content arrives asynchronously implements `shotReady()`; the harness holds the frame only once the
