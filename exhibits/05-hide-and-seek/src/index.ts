@@ -284,5 +284,13 @@ export const exhibit = defineExhibit({
         // The same moment with two phases: nothing is late.
         fixed: { query: 'whipnow=1', frames: 14 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2.5, query: 'lens=full', label: 'Lens: behind the walls' },
+            { atS: 5, query: 'occ=0&lens=off', label: 'Occlusion off' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

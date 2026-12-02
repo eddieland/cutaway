@@ -238,5 +238,13 @@ export const exhibit = defineExhibit({
         observer: { query: 'observer=1&lens=off', frames: 12 },
         broken: { query: 'batch=0&lens=off', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2.5, query: 'lens=circle&lensr=150&lx=0.5&ly=0.48', label: 'Lens on' },
+            { atS: 5, query: 'observer=1&lens=off', label: 'Observer' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

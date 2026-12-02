@@ -417,6 +417,7 @@ export function installDeviceBridge(): void {
 | `npm run bake`       | Write the kit, its LOD chains, the crowd, the chunked world and its tile tree into `apps/lab/public/baked/`   |
 | `npm run capture`    | Bake, then headless screenshots and checks into `.lab/captures/`                                              |
 | `npm run pass-check` | Bake, then the device pass driven headless: probes on WebGPU, the page on WebGL 2, `full` exhibits off screen |
+| `npm run clips`      | Bake, then film every exhibit's clip into `apps/lab/public/clips/` (committed); `-- --only 07` for one        |
 | `npm run check`      | Format check, lint with type check, unit tests. The pre-commit gate                                           |
 | `npm run verify`     | `check` plus a production build. The CI gate                                                                  |
 | `npm run fmt`        | Remove unused imports, then format everything in place                                                        |
@@ -538,6 +539,17 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
 - A software renderer needs most of a second per frame for the town, so shots render about a dozen frames. Each shot's
   frame count is in its exhibit's `shots` table. The whole run, ten shots and two leak checks, takes about 100 seconds
   on the agents' cloud machine.
+
+### Clips
+
+`npm run clips` films the gallery's short clips: each exhibit's `clip` (the hook, then the reveal, five to eight
+seconds), declared beside its shots. The page runs in hero mode with `?clip=1`, one fixed step of 1/24 s per frame, and
+holds each frame until the harness has screenshotted it, so the film is the same however slowly the software renderer
+draws. A second page encodes the frames to H.264 with the browser's own WebCodecs encoder, drawing the headline number
+in a corner, and `tools/capture/src/mp4.ts` boxes them into an MP4 (tested in `mp4.test.ts`). Nothing is installed for
+this; why, and what the encoder would not do, is D60. The files are committed, like the thumbnails: refilm an exhibit
+after changing what its hook or reveal shows. The whole set took about forty minutes on the agents' cloud machine; the
+`full` exhibits are the slow ones.
 
 This is how an agent checks its own work: it cannot see the canvas, so it runs the capture and then opens the PNGs. Why
 this and not a scene-inspection MCP server is D19.

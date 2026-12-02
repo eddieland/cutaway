@@ -26,7 +26,8 @@
     "check": "npm run fmt:check && npm run lint && npm test",
     "verify": "npm run check && npm run build",
     "capture": "npm run bake && node tools/capture/src/capture.ts",
-    "pass-check": "npm run bake && node tools/capture/src/pass.ts"
+    "pass-check": "npm run bake && node tools/capture/src/pass.ts",
+    "clips": "npm run bake && node tools/capture/src/clips.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

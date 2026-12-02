@@ -283,5 +283,10 @@ export const exhibit = defineExhibit({
         // Break it: every face of every block in the four middle columns.
         broken: { query: 'cull=0', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=wipe&lx=0.55', label: 'Cut open' }],
+        seconds: 6,
+    },
     mount,
 })

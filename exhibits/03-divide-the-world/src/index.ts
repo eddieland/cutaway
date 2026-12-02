@@ -251,5 +251,13 @@ export const exhibit = defineExhibit({
         // The Lens from where you fly: only boxes in view can be seen from here.
         lens: { query: 'lens=full', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2.5, query: 'obs=1&lens=full', label: 'From above, Lens on' },
+            { atS: 5, query: 'tree=0', label: 'Hierarchy off' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

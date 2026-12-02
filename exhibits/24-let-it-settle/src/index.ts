@@ -179,5 +179,10 @@ export const exhibit = defineExhibit({
         // Break it: every cell checked every tick. The sand is the same, grain for grain.
         broken: { query: 'sleep=0', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=full', label: 'Lens: awake cells' }],
+        seconds: 7,
+    },
     mount,
 })

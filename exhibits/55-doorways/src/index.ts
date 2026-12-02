@@ -309,5 +309,10 @@ export const exhibit = defineExhibit({
         // Where the hook's own walk begins.
         walk: { query: '', frames: 12 },
     },
+    clip: {
+        query: 'freeze=0&lens=off',
+        beats: [{ atS: 3, query: 'freeze=1', label: 'Freeze, fly out' }],
+        seconds: 7,
+    },
     mount,
 })

@@ -321,5 +321,10 @@ export const exhibit = defineExhibit({
         // Break it: whole files, no budget, and the simulated out-of-memory.
         broken: { query: 'at=12&stream=0', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=wipe&lx=0.6', label: 'Lens: mip levels' }],
+        seconds: 7,
+    },
     mount,
 })

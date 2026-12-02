@@ -332,5 +332,10 @@ export const exhibit = defineExhibit({
         // Break it: with the cap off, everything wanted is in flight at once.
         nocap: { query: 'obs=1&cap=0&lat=2000&settle=0', frames: 20 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'obs=1', label: 'Observer' }],
+        seconds: 7,
+    },
     mount,
 })

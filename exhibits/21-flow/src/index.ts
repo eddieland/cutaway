@@ -398,5 +398,10 @@ export const exhibit = defineExhibit({
         // The compute version: the same field, the step on the GPU, ten times the crowd. Needs the full tier.
         gpu: { query: 'stepper=gpu&n=200000', frames: 14 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=full', label: 'Lens: the flow field' }],
+        seconds: 7,
+    },
     mount,
 })

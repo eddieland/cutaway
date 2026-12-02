@@ -175,5 +175,10 @@ export const exhibit = defineExhibit({
         // A higher threshold: less rock, bigger caves.
         hollow: { query: 'thr=6', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=full', label: 'Lens: cut the field' }],
+        seconds: 6,
+    },
     mount,
 })

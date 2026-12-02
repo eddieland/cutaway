@@ -249,5 +249,10 @@ export const exhibit = defineExhibit({
         // 4G, with three requests side by side.
         fast: { query: 'net=4g&par=3&t=0.7', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3.5, query: 'obs=1', label: 'The loading dock' }],
+        seconds: 7,
+    },
     mount,
 })

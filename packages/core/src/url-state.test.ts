@@ -79,3 +79,15 @@ test('registering the same id twice is an error', () => {
     const store = storeFrom('')
     assert.throws(() => store.register(fov))
 })
+
+test('apply sets what a query names, notifies once per change and ignores the rest', () => {
+    const store = storeFrom('fov=40')
+    const changed: string[] = []
+    store.changed.on((id) => {
+        changed.push(id)
+    })
+    store.apply('fov=40&cull=0&bounds=box&nope=1')
+    assert.equal(store.bool('cull'), false)
+    assert.equal(store.text('bounds'), 'box')
+    assert.deepEqual(changed, ['cull', 'bounds'])
+})

@@ -163,5 +163,10 @@ export const exhibit = defineExhibit({
         static: { query: 'smooth=0', frames: 12 },
         lens: { query: 'lens=wipe&lx=0.5&octaves=3', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 2.5, query: 'explode=1', label: 'Explode the octaves' }],
+        seconds: 6,
+    },
     mount,
 })

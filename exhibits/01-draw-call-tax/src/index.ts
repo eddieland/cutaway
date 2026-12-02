@@ -149,5 +149,10 @@ export const exhibit = defineExhibit({
         // The reveal: the slider swept from end to end, and the plot it leaves.
         plot: { query: 'sweep=1', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'batch=0', label: 'Instancing off' }],
+        seconds: 6,
+    },
     mount,
 })

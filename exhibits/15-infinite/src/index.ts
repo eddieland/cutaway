@@ -351,5 +351,10 @@ export const exhibit = defineExhibit({
         // No edge: three hundred kilometres from the start, the same code makes the same kind of world.
         far: { query: 'at=9375_-7813&cam=16_16_2.2_-0.2', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'obs=1', label: 'Observer' }],
+        seconds: 7,
+    },
     mount,
 })
