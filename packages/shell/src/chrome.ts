@@ -38,13 +38,16 @@ const GITHUB_MARK =
     '.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013' +
     ' 0 0016 8c0-4.42-3.58-8-8-8z'
 
+export interface RepoLink {
+    /** Point the link somewhere else: the repository, or the folder of the exhibit on screen. */
+    point: (url: string, label: string) => void
+}
+
 /** The way out to the source, in the top right corner of the gallery and of every exhibit. */
-export function createRepoLink(root: HTMLElement, url: string): void {
+export function createRepoLink(root: HTMLElement, url: string): RepoLink {
     const link = el('a', 'cw-repo')
-    link.href = url
     link.target = '_blank'
     link.rel = 'noopener'
-    link.setAttribute('aria-label', 'Source on GitHub')
     const icon = document.createElementNS(SVG_NS, 'svg')
     icon.setAttribute('viewBox', '0 0 16 16')
     icon.setAttribute('aria-hidden', 'true')
@@ -53,6 +56,12 @@ export function createRepoLink(root: HTMLElement, url: string): void {
     icon.append(mark)
     link.append(icon, el('span', 'cw-repo-label', 'Source'))
     root.append(link)
+    const point = (next: string, label: string): void => {
+        link.href = next
+        link.setAttribute('aria-label', label)
+    }
+    point(url, 'Source on GitHub')
+    return { point }
 }
 
 export interface CapabilityCardOptions {

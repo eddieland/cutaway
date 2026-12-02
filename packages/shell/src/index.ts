@@ -18,6 +18,7 @@ export {
     createTopBar,
     replaceQuery,
     type CapabilityCardOptions,
+    type RepoLink,
     type TopBar,
     type TopBarOptions,
 } from './chrome.ts'
