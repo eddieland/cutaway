@@ -27,7 +27,8 @@
     "verify": "npm run check && npm run build",
     "capture": "npm run bake && node tools/capture/src/capture.ts",
     "pass-check": "npm run bake && node tools/capture/src/pass.ts",
-    "clips": "npm run bake && node tools/capture/src/clips.ts"
+    "clips": "npm run bake && node tools/capture/src/clips.ts",
+    "og": "node tools/capture/src/og.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

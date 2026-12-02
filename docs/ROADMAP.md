@@ -71,7 +71,7 @@ in place.
 - [ ] Choose the reference phone. Record model, OS and browser version in the README, along with the desktop browser you
       test on. The phone is where the numbers come from; the desktop keeps mouse and keyboard honest. _The phone is an
       iPhone 18 Pro Max (iOS 27.2.1, Chrome 158), recorded in the README from its device pass on 2026-12-02. The plan
-      asked for two, the second a mid-range Android to set the floor; there will be one (D67). The desktop browser is
+      asked for two, the second a mid-range Android to set the floor; there will be one (D68). The desktop browser is
       open._
 - [x] Choose a licence for the code (MIT).
 - [ ] **Spike S0, soak.** Leave the page running for ten minutes on the phone. Record frame time at the start and end,
@@ -89,7 +89,7 @@ in place.
       10 of 16 columns lit, 0 wrong).
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
       _The iPhone's numbers are recorded there: every exhibit at 60 fps, the most script about 6 ms at p95 (E06). No
-      second phone is coming (D67), so nothing is left to wait for: whether the budgets stay as written, with E06 over
+      second phone is coming (D68), so nothing is left to wait for: whether the budgets stay as written, with E06 over
       its script line, is the human's call._
 
 **Done when.** The URL runs at 60 fps on the phone, `npm run verify` is green locally and in CI, and the two spikes are
@@ -529,6 +529,6 @@ Candidate exhibits from the research report, each with its one idea, break-it, n
   a decision of the kind D17 records.
 - Hierarchical pathfinding, after E21 and E54.
 - Floating origin, beside E15. D29 chose not to rebase E15 itself.
-- Temporal anti-aliasing: the highest phone risk of the list, and only one phone to measure it on (D67).
+- Temporal anti-aliasing: the highest phone risk of the list, and only one phone to measure it on (D68).
 - A frame scrubbed draw by draw (see D64's direction A above).
 - Marching cubes after E57, a save as a delta after E52, Poisson-disk scattering and L-systems after E50.
