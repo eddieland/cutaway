@@ -1899,3 +1899,82 @@ by eye. `packField` and the hand-over in both directions are tested headless.
 or two. "Walked into a wall" reads 0 on the GPU path.
 
 **Reopen when.** The solve itself becomes the cost (a much larger map), or E23 needs neighbours on the GPU.
+
+---
+
+## D57. Per-pass GPU times: three's own timestamp pools, read by label
+
+**Decision.** Four choices in `core/pass-ledger.ts`, `gfx/pass-timer.ts`, `kit` and `shell`.
+
+1. No query of our own. three already writes a pair of timestamps around every render and compute pass it encodes,
+   into one pool per kind, under an id of its own (`r:<call>:<context>:f<frame>`), and reads them back only as one
+   total. `PassTimer` notes which ids the pools gained between `begin(label)` and `end()`, and once three has
+   resolved a pool, reads each id's milliseconds from the pool's map. Anything drawn outside a label is "other".
+2. The ledger (`core`) does the bookkeeping headless: a ring of eight frames of (id, label), settled oldest first
+   once every pass in a frame has an answer, a frame dropped once a newer one settles without it; latest and
+   smoothed milliseconds per label; percentiles per label while measuring. Tested on counts with a fake lookup.
+3. Where the device has no timestamp queries (WebGL 2 here, or a WebGPU device without the feature), each label is
+   timed on the main thread instead, and the ledger's `source` says `cpu`. Every place that shows a number says
+   which: the HUD's breakdown title, the probe (`passSource`), the device pass's Markdown.
+4. Kit labels its own renders (`view.passLabel`, "scene" by default, and "inset", "scaled", "present"); exhibits
+   label theirs (`ctx.gfx.passes`). E04, E05, E20 and E21 label their compute and their own renders. Tapping the
+   frame meter opens the breakdown (`ms=1` in the URL); the capture prints it for every shot; the device pass
+   reports p50 and p95 per pass per exhibit.
+
+**Found on the way.** three ends a pass's id with `info.frame`, which only its own animation loop advances. Kit runs
+its own `requestAnimationFrame`, so every frame's ids were the same and later frames overwrote earlier ones in the
+pool's map. The timer advances `info.frame` once per frame (the property is typed read-only; three assigns it
+itself). Passes drawn before an exhibit is mounted, such as the art kit's warm-up, are skipped.
+
+**Why.** Timestamp writes are attached to a pass descriptor, which three builds inside `render()` and `compute()`;
+there is no hook to add our own without the raw device. Reading the pools three fills costs nothing on the GPU and
+needs no change to three. The CPU fallback is the honest second best: it measures what the main thread spent, and is
+labelled so nobody reads it as GPU time.
+
+**What was run.** Headless Chromium's software WebGPU adapter offers `timestamp-query`, so every off-screen capture
+exercises the GPU path end to end: E04 reports its cull apart from its draw, E30 its four passes. WebGL 2 captures
+report CPU times. The ledger's tests cover settling, ordering, dropped frames, the label limit and percentiles.
+
+**Cost.** It reads two private fields of three's pool (`queryOffsets`, `timestamps`) through type guards: a three
+upgrade that renames them turns every number into "other" or nothing, which the capture's per-pass line would show
+at once. Answers are a frame or two late. One label's passes are summed; nested labels are not supported.
+
+**Alternatives.**
+
+- _Our own query set on the raw device._ WebGPU writes timestamps only at a pass's start and end, through its
+  descriptor, and three builds the descriptors inside `render()`; a second set would need three's encoders.
+- _Matching passes by their order in the frame_ (the n-th render call is the shadow pass). Breaks as soon as an
+  exhibit draws conditionally, which E30 exists to do.
+- _Patching three's backend_ to label at allocation time. Equivalent, and it replaces a method rather than reading
+  state.
+
+**Reopen when.** three exposes per-pass timings itself, or a three upgrade changes the pool's fields.
+
+---
+
+## D58. E30 draws its own passes, and the exploded view spaces them by time
+
+**Decision.** Three choices in E30.
+
+1. Its own shadow map and post-processing, not three's. Both of three's run inside one `renderer.render`, where
+   their passes cannot be labelled apart (D57). The shadow pass is a depth render from the sun into a 1,024-texel map
+   (512 to 4,096 on a choice), read back with four `textureLoad` comparisons; the bloom is a bright pass and a
+   two-pass blur at half resolution; the composite tone maps and vignettes.
+2. Kit's render is the frame's last pass, whatever that is: the composite on a full-screen quad, or, with Post off,
+   the town itself, moved into kit's scene, so "the scene draws straight to the screen" is literally true. The
+   shadow casters are second instanced meshes that share the town's matrices, so the shadow pass does not care
+   which scene the town is in.
+3. Exploded, each pass is a card standing where its pass ended, on a line from the frame's first instant to its last;
+   the gap behind a card is its duration, and the stack is scaled to a fixed length with a ruler in milliseconds.
+   The break-it switch labels every pass "frame": the total survives, the breakdown does not.
+
+**Why.** (2) keeps the lesson honest: turning post-processing off removes passes rather than replacing them with a
+copy. (3) makes the milliseconds a distance in the world rather than a number beside it; scaling to a fixed length
+keeps a phone's 2 ms and a software renderer's 300 ms equally readable, and the ruler says which it was.
+
+**Cost.** A half-float colour target and two half-resolution bloom targets at the drawing buffer's size, and the
+map. With the stack open, kit's render of the cards ("layers") is a pass of its own and counts in the frame. `full`
+as catalogued; a WebGPU device without timestamps shows CPU numbers, labelled.
+
+**Reopen when.** The phone's layer widths say the blur is a bigger cost than the scene, which would make the bloom a
+lesson of its own.
