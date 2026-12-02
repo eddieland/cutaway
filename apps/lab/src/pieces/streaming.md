@@ -1,7 +1,5 @@
 # What arrives, and when
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 A world bigger than a phone's memory arrives in pieces. This wing is about what to ask for, in what order, how much to
 hold, and how to take delivery without dropping a frame.
 
@@ -39,8 +37,8 @@ take a fraction of a second, so six at a time deliver at most six chunks every t
 are the wait, and each extra request slows the rest: 2,172 hole-ticks with the cap, 23,822 without. Both are simulated
 journeys in Node on nominal presets.
 
-> **For you: D21's choice.** Reword E12's third switch to "on a thin link, everything arrives late", or raise the
-> default cap (twelve would roughly halve the wait on 3G)?
+D21 leaves one choice open: reword E12's third switch to "on a thin link, everything arrives late", or raise the default
+cap (twelve would roughly halve the wait on 3G).
 
 ## The single slow frame
 
@@ -53,9 +51,6 @@ device pass the calm shot, standing still, recorded 0 hitches.
 With a protection off, only headless Chromium on a software renderer has counted flags, on a pretend upload and compile
 clock so the counts repeat: 6 with worker decode off, 12 with sliced upload off, 3 with warm-up off. The device pass
 switched none off.
-
-> **For you: did you see it.** On the phone at 16 m/s, switch each protection off in turn: is the hitch visible to the
-> eye, or only on the strip? Warm-up off matters most, since WebGPU compiles differently from the WebGL 2 tested.
 
 ## Further than you can load
 

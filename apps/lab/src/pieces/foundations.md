@@ -1,7 +1,5 @@
 # Learning to Read the Scene
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## The problem
 
 Every technique in this gallery is, when it works, invisible. Culling leaves out what you would not have seen. Level of
@@ -77,6 +75,3 @@ URL. The phone has been measured untouched, not worked through by hand.
 One number from the phone is worth a second look: the frame's 17.0 ms is not E00's cost. The work is the CPU's 1.0 ms
 and the GPU's 0.9; the rest is waiting for the display, whose 16.7 ms interval this phone reports in whole milliseconds
 as 17.0. Every exhibit on the pass reads 17.0 at p50 and p95, so the frame time says only that the work fitted.
-
-> **For you: on the phone.** Drag the Lens and open the Observer with one thumb, in portrait. Note anything that fought
-> the thumb or did not read.

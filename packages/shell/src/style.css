@@ -1424,7 +1424,7 @@ button {
     font: 600 10.5px var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--flag);
+    color: var(--ink);
 }
 
 .cw-wing-film {
@@ -2281,7 +2281,7 @@ button {
     font: 600 11px var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--flag);
+    color: var(--ink);
 }
 
 .cw-article-body {
@@ -2323,16 +2323,4 @@ button {
     padding: 10px 16px;
     border-left: 3px solid var(--hair-strong);
     color: var(--muted);
-}
-
-/* A gap the human fills: dashed and yellow, like a flag in the X-ray views, so it cannot be mistaken for text. */
-.cw-article-body blockquote.cw-gap {
-    border: 1px dashed var(--flag);
-    border-radius: 10px;
-    background: rgba(255, 213, 74, 0.06);
-    color: var(--text);
-}
-
-.cw-article-body blockquote.cw-gap strong {
-    color: var(--flag);
 }
