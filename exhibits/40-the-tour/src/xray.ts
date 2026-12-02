@@ -47,8 +47,8 @@ export function drawFrameStack(debug: DebugDraw, camera: PerspectiveCamera, ledg
     camera.updateMatrixWorld()
     right.setFromMatrixColumn(camera.matrixWorld, 0)
     up.setFromMatrixColumn(camera.matrixWorld, 1)
-    along.setFromMatrixColumn(camera.matrixWorld, 2).negate().addScaledVector(right, 0.55).normalize()
-    corner.copy(camera.position).addScaledVector(along, 6).addScaledVector(up, -0.4).addScaledVector(right, -1.8)
+    along.setFromMatrixColumn(camera.matrixWorld, 2).negate().addScaledVector(right, 0.3).normalize()
+    corner.copy(camera.position).addScaledVector(along, 4.5).addScaledVector(up, -0.6).addScaledVector(right, -3.4)
     const unit = ledger.source === 'gpu' ? 'ms' : 'ms cpu'
     let backM = 0
     for (let i = 0; i < count; i++) {

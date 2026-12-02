@@ -622,17 +622,58 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { passes: [4, 4], timed: [1, 1], shadowMs: [0, 0], sceneMs: [0, 0], headline: [1, 1e9] },
     },
     { exhibit: '30-where-the-milliseconds-go', shot: 'lens', expect: { passes: [4, 4], timed: [4, 4] } },
-    { exhibit: '40-the-tour', shot: 'hook', thumb: true, expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'horizon', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'no-stand-ins', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'crowd', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'no-frustum', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'no-flow', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'observer', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'hidden', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'no-occlusion', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'far', expect: { headlineOf: [8000, 8000] } },
-    { exhibit: '40-the-tour', shot: 'no-detail', expect: { headlineOf: [8000, 8000] } },
+    {
+        exhibit: '40-the-tour',
+        shot: 'hook',
+        thumb: true,
+        // Street level, chapter 1: a crowd in view, some of it behind the city, the far ones as boxes.
+        expect: { headlineOf: [8000, 8000], headline: [1000, 7000], outside: [500, 7000], occluded: [1, 3000] },
+        phone: { headlineOf: [8000, 8000], headline: [300, 7000], outside: [500, 7800] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'horizon',
+        // High above, looking out: the tile tree's stand-ins, and no chunk at full detail.
+        expect: { cityTriangles: [100_000, 1_200_000], chunks: [0, 20] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-stand-ins',
+        // Break it: chunks only, out to the view distance. Far more triangles than the tree needs.
+        expect: { cityTriangles: [1_200_000, 6_000_000], chunks: [100, 2000] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'crowd',
+        expect: { headline: [500, 7000], outside: [500, 7500], blocked: [0, 200] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-frustum',
+        // Break it: nothing is outside the view any more, so nearly all 8,000 are drawn.
+        expect: { outside: [0, 0], headline: [7500, 8000] },
+    },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-flow',
+        // Break it: two seconds of heading straight for the square, and the crowd piles up against the buildings.
+        expect: { blocked: [500, 8000] },
+    },
+    { exhibit: '40-the-tour', shot: 'observer', expect: { headline: [500, 7500], frameDraws: [100, 400] } },
+    { exhibit: '40-the-tour', shot: 'hidden', expect: { occluded: [50, 4000], headline: [500, 7500] } },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-occlusion',
+        // Break it: the same view; nothing counted behind the city, and those walkers drawn.
+        expect: { occluded: [0, 0], headline: [550, 8000] },
+    },
+    { exhibit: '40-the-tour', shot: 'far', expect: { tooSmall: [500, 8000], boxes: [500, 8000] } },
+    {
+        exhibit: '40-the-tour',
+        shot: 'no-detail',
+        // Break it: every walker at full detail, however far: no boxes, nobody too small.
+        expect: { tooSmall: [0, 0], boxes: [0, 0], headline: [7000, 8000] },
+    },
     { exhibit: '40-the-tour', shot: 'exploded', expect: { headlineOf: [8000, 8000] } },
     {
         exhibit: '32-fewer-pixels',
