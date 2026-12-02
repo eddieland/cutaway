@@ -50,8 +50,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device                                                | Headline number                 | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                           |
+| ----------------------------------------------------- | ------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software WebGPU off screen (agent) | GPU microseconds: about 230,000 | n/a    | 229.8  | Capture `hook`, 960 x 540. Per pass, software ms: scene 88.1, composite 84.2 (the last pass, to the screen), bloom 32.2, shadow 25.4. Shadows off: no shadow pass; Post off: no bloom or composite. A software renderer's shares, not a phone's |
 
 ## What surprised me
 

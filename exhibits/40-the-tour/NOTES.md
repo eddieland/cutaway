@@ -92,8 +92,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device                                                | Headline number              | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------- | ---------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software WebGPU off screen (agent) | walkers drawn 5,300 of 8,000 | n/a    | 342.2  | Capture `hook`, 960 x 540: 2,061 outside the view, 639 behind the city, 4,640 drawn as boxes; 824,222 city triangles, 73 draws in the frame. Per pass, software ms: crowd 173.8, city 92.7, present 68.3, pyramid 6.4, cull 1.0. In `pass-check`'s off-screen measurement the city did not settle within its 60 s (21 frames on the software adapter) |
 
 ## What surprised me
 
