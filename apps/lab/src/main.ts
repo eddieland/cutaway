@@ -9,6 +9,7 @@ import {
     createArticle,
     createCapabilityCard,
     createGallery,
+    createPageMeta,
     createRepoLink,
     el,
     installDeviceBridge,
@@ -77,6 +78,7 @@ const gallery = createGallery(app, {
 app.append(exhibitFrame)
 // Last in the document, so it paints over the gallery's hero and the exhibit's frame alike.
 const repoLink = createRepoLink(app, REPO_URL)
+const pageMeta = createPageMeta()
 
 let gfx: Gfx | null = null
 let artKit: ArtKit | null = null
@@ -194,6 +196,11 @@ async function route(): Promise<void> {
     } else {
         repoLink.point(REPO_URL, 'Source on GitHub')
     }
+    pageMeta.set(
+        inExhibit
+            ? { title: `${meta.number} ${meta.title}`, description: meta.teaches, search: `?x=${meta.id}` }
+            : null,
+    )
     gallery.setVisible(!inExhibit)
     ;(inExhibit ? exhibitCanvasSlot : gallery.heroSlot).append(canvas)
     if (!inExhibit) {
@@ -253,9 +260,16 @@ async function showPiece(token: number, wing: string, load: () => Promise<string
     if (token !== routeToken) {
         return
     }
+    const entry = WINGS.find((item) => item.id === wing)
+    pageMeta.set({
+        // The piece's own heading, which is its first line.
+        title: /^# (.+)$/mu.exec(markdown)?.[1] ?? `${entry?.name ?? wing}, in writing`,
+        description: `${entry?.name ?? wing}, in writing. ${entry?.blurb ?? ''}`.trim(),
+        search: `?read=${wing}`,
+    })
     closeArticle = createArticle(app, {
         markdown,
-        wing: WINGS.find((item) => item.id === wing)?.name ?? wing,
+        wing: entry?.name ?? wing,
         onBack: () => navigate(null),
         onOpen: (id) => navigate(id),
     }).dispose

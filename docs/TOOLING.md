@@ -418,6 +418,7 @@ export function installDeviceBridge(): void {
 | `npm run capture`    | Bake, then headless screenshots and checks into `.lab/captures/`                                              |
 | `npm run pass-check` | Bake, then the device pass driven headless: probes on WebGPU, the page on WebGL 2, `full` exhibits off screen |
 | `npm run clips`      | Bake, then film every exhibit's clip into `apps/lab/public/clips/` (committed); `-- --only 07` for one        |
+| `npm run og`         | Draw the link-preview card and the iOS icon into `apps/lab/public/` (committed)                               |
 | `npm run check`      | Format check, lint with type check, unit tests. The pre-commit gate                                           |
 | `npm run verify`     | `check` plus a production build. The CI gate                                                                  |
 | `npm run fmt`        | Remove unused imports, then format everything in place                                                        |
