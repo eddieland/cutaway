@@ -1948,6 +1948,10 @@ once. Answers are a frame or two late. One label's passes are summed; nested lab
 - _Patching three's backend_ to label at allocation time. Equivalent, and it replaces a method rather than reading
   state.
 
+**On the phone.** The iPhone 18 Pro Max's device pass (2026-12-02) filled the Passes table from timestamp queries for
+every exhibit: per-pass medians from 0.03 ms (E40's cull) to 6.4 ms (E32's scene). The headless check had only ever seen
+GPU answers in captures, where the page waits for the GPU; the phone answers in time without waiting.
+
 **Reopen when.** three exposes per-pass timings itself, or a three upgrade changes the pool's fields.
 
 ---
@@ -1975,6 +1979,12 @@ phone's 2 ms and a software renderer's 300 ms equally readable, and the ruler sa
 **Cost.** A half-float colour target and two half-resolution bloom targets at the drawing buffer's size, and the map.
 With the stack open, kit's render of the cards ("layers") is a pass of its own and counts in the frame. `full` as
 catalogued; a WebGPU device without timestamps shows CPU numbers, labelled.
+
+**On the phone, and reopened.** The iPhone 18 Pro Max (2026-12-02): bloom 1.91 ms, composite 1.17, scene 0.66, shadow
+0.21, about 4 ms in all at pixel ratio 2. The blur costs three times the scene: the condition below is met. Three
+full-screen passes at half resolution cost more than drawing a low-poly town. Left as it is for now, since it is what
+the exhibit shows; whether to make the bloom cheaper (a smaller target, fewer taps), or to make its cost the lesson's
+next step, is the human's call.
 
 **Reopen when.** The phone's layer widths say the blur is a bigger cost than the scene, which would make the bloom a
 lesson of its own.
@@ -2024,6 +2034,11 @@ into the capstone's own target, so the X-ray's debug lines are drawn over it wit
   E40 to five exhibits' internals; AGENTS.md's rule is to move reusable code down a layer.
 - _E05's two-phase test against last frame's pyramid._ More code and a frame of latency, for occluders that are never
   hidden.
+
+**On the phone.** The iPhone 18 Pro Max (2026-12-02), paused in chapter 1: 60 fps, 0 long frames, script p50 4.0 and p95
+5.0 ms (at the budget's line), GPU about 3.7 ms (city 2.07, crowd 0.75, present 0.67, pyramid 0.21, cull 0.03), 81
+draws. 2,660 of 8,000 walkers drawn: 5,200 outside the view, 140 behind the city, 1,977 as boxes. The cull of 8,000
+walkers is 0.03 ms of GPU: the GPU-driven path's lesson, once more.
 
 **Reopen when.** A phone's device pass shows the crowd's step or the city's refine over the script budget, or the
 crowd's flicker at the switch distance is visible on a phone.

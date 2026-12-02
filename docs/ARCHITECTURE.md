@@ -431,7 +431,9 @@ run the pass.
 | E21 `gpu` | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 5          | 2.00        |
 | E22       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 5          | 2.00        |
 | E24       | 17.0      | 17.0      | 32.0 | 1 of 601    | 2.0     | 3.0     | 4          | 2.00        |
+| E30       | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 3.0     | 2          | 2.00        |
 | E32       | 17.0      | 17.0      | 30.0 | 1 of 601    | 2.0     | 2.0     | 23         | 1.00        |
+| E40       | 17.0      | 17.0      | 21.0 | 0 of 602    | 4.0     | 5.0     | 81         | 2.00        |
 | E41       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 61         | 2.00        |
 | E50       | 17.0      | 17.0      | 19.0 | 0 of 600    | 1.0     | 2.0     | 12         | 2.00        |
 | E51       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 3.0     | 8          | 2.00        |
@@ -451,6 +453,12 @@ What it says, so far:
   for 50,000 objects; E02, E21 and E52 are at 3. On a slower phone E06 is the first to check.
 - Draw calls peak at 114 (E52, E53), under the 150.
 - E32's ratio of 1.00 is its shot, which sets the ratio from the URL, not the governor stepping down.
+- A second pass the same day measured E30 and E40 (rows above; E40's draw calls are its own count, `frameDraws`, since
+  kit's counter sees only the quad that shows its target). Both hold 60 fps. E40's script is at the budget's line (p50
+  4.0, p95 5.0): the tile tree's refine plus 8,000 walkers stepped in script. Its GPU frame is about 3.7 ms: city 2.07,
+  crowd 0.75, present 0.67, pyramid 0.21, cull 0.03, by timestamp queries (D57).
+- The same pass's Passes table is the first per-pass data from a phone: the largest single pass anywhere is E32's scene
+  (6.4 ms, the fog), then E21's and E20's scenes at about 5.4. E30's bloom (1.9 ms) costs three times its scene.
 - Frame and script times arrive in whole milliseconds on this phone (Chrome on iOS is WebKit, whose clock is coarse), so
   the 16.7 ms frame reads as 17.0 and a script time of 1.0 means "under about 1.5". GPU times, from timestamp queries,
   are finer.

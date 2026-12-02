@@ -27,8 +27,9 @@ explains.
 Phases 0 to 8 are built as far as they can be without a phone: the frame (Phase 7) and the capstone (Phase 8) landed
 last, and the Worlds track has all but its stretch goals. The first device pass ran on an iPhone 18 Pro Max on
 2026-12-02: every exhibit held 60 fps in its first shot, the five-minute soak did not drift, and the GPU spikes (S1, S4,
-S5) passed. Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see
-"The device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
+S5) passed. A second pass the same day added E30 and E40, both at 60 fps, and the first per-pass GPU times from a phone.
+Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device
+pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
