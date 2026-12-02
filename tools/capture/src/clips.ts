@@ -203,7 +203,7 @@ function count(n: number | undefined): string {
 
 async function film(id: string): Promise<{ bytes: number; frames: number }> {
     const warnings: string[] = []
-    const page = await browser.newPage({ viewport: { width: WIDTH_PX, height: HEIGHT_PX } })
+    const page = await browser.newPage({ viewport: { width: WIDTH_PX, height: HEIGHT_PX }, reducedMotion: 'reduce' })
     page.on('console', (message) => {
         // The software GL driver reports its own stalls as warnings; they are not the page's.
         if ((message.type() === 'warning' || message.type() === 'error') && !message.text().includes('GL Driver')) {

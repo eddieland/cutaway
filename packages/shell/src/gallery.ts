@@ -250,11 +250,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             }
             const art = el('div', 'cw-card-art')
             if (card.thumb !== undefined) {
-                const img = el('img')
-                img.src = card.thumb
-                img.alt = ''
-                img.loading = 'lazy'
-                art.append(img)
+                art.append(still(card.thumb))
             }
             if (card.clip !== undefined && card.live) {
                 clips.add(art, card.clip, node)
@@ -321,11 +317,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             })
             const art = el('div', 'cw-wing-art')
             if (card.thumb !== undefined) {
-                const img = el('img')
-                img.src = card.thumb
-                img.alt = ''
-                img.loading = 'lazy'
-                art.append(img)
+                art.append(still(card.thumb))
             }
             if (card.clip !== undefined) {
                 clips.add(art, card.clip, film)
@@ -491,6 +483,17 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             page.remove()
         },
     }
+}
+
+/** A card's screenshot. It fades in once decoded, so a slow connection fills the grid in and does not pop it in. */
+function still(src: string): HTMLImageElement {
+    const img = el('img')
+    img.alt = ''
+    img.loading = 'lazy'
+    img.decoding = 'async'
+    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true })
+    img.src = src
+    return img
 }
 
 /** How this was made: who does what, and what the phone said. */

@@ -102,7 +102,8 @@ if (wantThumbs) {
 }
 
 async function newPage(warnings: string[], view: View = DESKTOP): Promise<Page> {
-    const page = await browser.newPage(view.context)
+    // A capture holds a frame: nothing on the page is caught halfway through a fade.
+    const page = await browser.newPage({ ...view.context, reducedMotion: 'reduce' })
     page.on('console', (message) => {
         if (message.type() === 'warning' || message.type() === 'error') {
             warnings.push(message.text())
@@ -322,7 +323,7 @@ for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await page.locator('.cw-topbar .cw-icon-button').click({ timeout: 120_000 })
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.locator('.cw-hero-stat:not([hidden])').waitFor({ timeout: 120_000 })
+        await page.locator('.cw-hero-stat:not(.is-pending)').waitFor({ timeout: 120_000 })
         const leaks = warnings.filter((text) => text.includes('left GPU resources'))
         console.log(`${leaks.length === 0 ? 'ok  ' : 'FAIL'} ${exhibit} dispose leaves nothing behind`)
         failures.push(...leaks)
@@ -358,7 +359,7 @@ async function gallerySearch(page: Page, name: string, warnings: readonly string
     const input = page.locator('.cw-search input')
     const cards = page.locator('.cw-card')
     const total = await cards.count()
-    await page.locator('.cw-hero-stat:not([hidden])').waitFor({ timeout: 120_000 })
+    await page.locator('.cw-hero-stat:not(.is-pending)').waitFor({ timeout: 120_000 })
     await page.keyboard.press('/')
     if (!(await input.evaluate((node) => node === document.activeElement))) {
         throw new Error('"/" did not focus the search')
