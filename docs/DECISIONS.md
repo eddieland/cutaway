@@ -2336,3 +2336,47 @@ each exhibit's `NOTES.md` and the device pass.
 
 **Reopen when.** A piece is rewritten enough that its provenance (drafted by agents from the notes) should be stated on
 the page.
+
+---
+
+## D66. The first load: the art kit is preloaded, and the hero's text holds its place
+
+**Decision.** A first visit with an empty cache was janky in three ways, and each has its own fix.
+
+1. **The hero's text does not move.** The button and the live line are in the layout from the first paint, unseen
+   (`visibility: hidden`), with room for the live line at its longest. They used to be `hidden` until the renderer had a
+   tier and the scene had a number, and the text is anchored to the bottom of the hero, so each arrival pushed the
+   headline up.
+2. **Downloads overlap.** `index.html` preloads `kit.json`, `kit.bin` and `kit.png`, so the art kit downloads beside the
+   script instead of after three has arrived and run. `kit.bin` is marked low priority, so that it does not take
+   bandwidth from the script that paints the page. `boot` starts the hero's (or the opened exhibit's) import before it
+   waits for the kit, and the crowd's table and palette are fetched together.
+3. **The hero's canvas fades in** when the scene reports its first numbers, instead of cutting from the stage colour to
+   a frame.
+
+**Why.** With a warm cache all of this happens inside a few hundred milliseconds and nobody sees it. Cold, every step
+was a round trip, so the headline jumped three times over three seconds.
+
+**What was run.** The production build under `vite preview`, headless Chromium with the cache off, 9 Mbit/s and 60 ms of
+latency, CPU slowed four times, a 390 by 844 viewport, the tour as the hero (`?offscreen=1`). Layout shift went from
+0.064 (three shifts of the hero's text) to 0.001. `kit.bin` finished at 1.06 s instead of 1.34 s, the hero's code at
+1.33 s instead of 1.91 s, and the tile workers started at 2.5 s instead of 3.2 s. Software rendering: the order of
+events is real, the frame times are not. A phone on a real network has not been measured.
+
+**Cost.** The preloads name three baked files by hand; a renamed file would be downloaded twice and Chrome would warn of
+an unused preload. A page that never loads the kit (`?tier=none`, `?pass=probes`) downloads 600 kB it does not use. On
+the preview server, which has no request priorities, first text came 0.15 to 0.25 s later because the kit shares the
+line with the script; a server that honours `fetchpriority` should not show that. Where the live line wraps to fewer
+rows than it has room for, there is a gap above the button.
+
+**Alternatives.**
+
+- _A still image in the hero until the scene draws._ The right still depends on the tier, which is not known until the
+  renderer has started. The fade is enough for now.
+- _Paint the gallery before three arrives_, by importing `gfx` and `kit` lazily from `main.ts`. It would bring first
+  text forward by the time three takes to download (224 kB compressed), and is the largest remaining gain. Not done
+  here: it moves the app's boot around, and deserves its own change.
+- _Load the tour's crowd and tile tree together._ `buildHorizonWorld` needs the scene the crowd kit builds, so it means
+  changing its interface for one caller.
+
+**Reopen when.** A phone on a cellular connection still shows a slow or jumpy first load, or a baked file is renamed.

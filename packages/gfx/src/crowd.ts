@@ -45,9 +45,12 @@ export async function loadCrowdKit(baseUrl: string, signal: AbortSignal): Promis
     if (!isCrowdManifest(manifest)) {
         throw new Error('Crowd manifest is malformed.')
     }
-    const binResponse = await fetch(`${baseUrl}${manifest.file}`, { signal })
+    // The manifest names both files, so neither waits for the other.
+    const [binResponse, palette] = await Promise.all([
+        fetch(`${baseUrl}${manifest.file}`, { signal }),
+        new TextureLoader().loadAsync(`${baseUrl}${manifest.texture}`),
+    ])
     const asset = parseCrowd(manifest, await binResponse.arrayBuffer())
-    const palette = await new TextureLoader().loadAsync(`${baseUrl}${manifest.texture}`)
     palette.flipY = false
     palette.colorSpace = SRGBColorSpace
     palette.generateMipmaps = false
