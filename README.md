@@ -1,5 +1,28 @@
 # Cutaway
 
+[![CI][ci-badge]][ci] [![Live site][live-badge]][live] [![Licence: MIT][licence-badge]](./LICENSE)
+[![three.js r187][three-badge]][three] [![WebGPU][webgpu-badge]][webgpu] [![TypeScript][ts-badge]][ts]
+[![Node 22.18+][node-badge]][node] [![Runtime deps: 1][deps-badge]](./package.json)
+[![Assets: CC0][cc0-badge]](./docs/DECISIONS.md) [![Last commit][commit-badge]][commits]
+
+[ci]: https://github.com/eddieland/cutaway/actions/workflows/ci.yml
+[ci-badge]: https://github.com/eddieland/cutaway/actions/workflows/ci.yml/badge.svg?branch=main
+[live]: https://cutaway.eddie.land
+[live-badge]: https://img.shields.io/website?url=https%3A%2F%2Fcutaway.eddie.land&label=cutaway.eddie.land
+[licence-badge]: https://img.shields.io/github/license/eddieland/cutaway
+[three]: https://threejs.org
+[three-badge]: https://img.shields.io/badge/three.js-r187-049ef4?logo=threedotjs
+[webgpu]: https://www.w3.org/TR/webgpu/
+[webgpu-badge]: https://img.shields.io/badge/WebGPU-WebGL_2_fallback-005a9c
+[ts]: https://www.typescriptlang.org
+[ts-badge]: https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white
+[node]: https://nodejs.org
+[node-badge]: https://img.shields.io/badge/node-%E2%89%A522.18-5fa04e?logo=nodedotjs&logoColor=white
+[deps-badge]: https://img.shields.io/badge/runtime_deps-1-brightgreen
+[cc0-badge]: https://img.shields.io/badge/assets-CC0-lightgrey
+[commit-badge]: https://img.shields.io/github/last-commit/eddieland/cutaway
+[commits]: https://github.com/eddieland/cutaway/commits/main
+
 > Working title. The npm scope `@cutaway/*` is the only place the name is baked in; rename freely.
 
 WebGPU demos that teach real-time rendering, and how games build their worlds, by showing their own insides. Built for
