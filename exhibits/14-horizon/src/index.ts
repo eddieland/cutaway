@@ -290,5 +290,13 @@ export const exhibit = defineExhibit({
         broken: { query: 'lat=0&tree=0&vd=500&alt=20', frames: 12 },
         brokenfar: { query: 'lat=0&tree=0&obs=1&alt=20&vd=1000', frames: 12 },
     },
+    clip: {
+        query: 'lat=0&lens=off',
+        beats: [
+            { atS: 2.5, query: 'lens=wipe&lx=0.5', label: 'Lens: tile levels' },
+            { atS: 5, query: 'obs=1&lens=off', label: 'Observer' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

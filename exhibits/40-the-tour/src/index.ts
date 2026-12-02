@@ -443,5 +443,10 @@ export const exhibit = defineExhibit({
         'no-detail': { query: 'at=82&tour=0&lens=off&detail=0', frames: 16 },
         exploded: { query: 'at=94&tour=0&lens=off&explode=1', frames: 16 },
     },
+    clip: {
+        query: 'at=40&lens=off',
+        beats: [{ atS: 3.5, query: 'observer=1', label: 'Observer' }],
+        seconds: 7,
+    },
     mount,
 })

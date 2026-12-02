@@ -234,5 +234,10 @@ export const exhibit = defineExhibit({
         // Break it: the same rule in script, the same picture, and the buffers uploaded every frame.
         script: { query: 'gpu=0', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 2.5, query: 'lens=full', label: 'Lens: speed' }],
+        seconds: 6,
+    },
     mount,
 })

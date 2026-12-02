@@ -159,8 +159,13 @@ export {
     type KitLodModel,
     type MeshSource,
     type MeshTable,
+    type MeshletManifest,
+    type MeshletSet,
+    type MeshletSizeEntry,
     type TileMesh,
     type TileQuads,
+    isMeshletManifest,
+    parseMeshletSet,
 } from './baked.ts'
 export {
     HLOD_LEVELS,

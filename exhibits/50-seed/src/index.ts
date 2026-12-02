@@ -210,5 +210,10 @@ export const exhibit = defineExhibit({
         broken: { query: 'hash=0', frames: 12 },
         sparse: { query: 'density=0.3', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=circle&lensr=150&lx=0.5&ly=0.55', label: 'Lens: cell numbers' }],
+        seconds: 6,
+    },
     mount,
 })

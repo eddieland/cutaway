@@ -229,5 +229,10 @@ export const exhibit = defineExhibit({
         // And choosing cells at random: many more holes.
         random: { query: 'at=100000&bt=0&pick=random', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3.5, query: 'lens=full', label: 'Lens: what each cell may be' }],
+        seconds: 7,
+    },
     mount,
 })

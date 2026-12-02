@@ -169,7 +169,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 }
                 observerPlaced = false
                 observer.glideFrom(gfx.cameras.cull)
-                if (ctx.mode !== 'exhibit') {
+                if (ctx.mode === 'shot') {
                     observer.settle()
                 }
                 yawAtFreeze = walk.yawRad
@@ -294,6 +294,14 @@ export const exhibit = defineExhibit({
         broken: { query: 'cull=0', frames: 6 },
         lens: { query: 'lens=circle&lensr=200&lx=0.5&ly=0.55', frames: 12 },
         box: { query: 'bounds=box', frames: 12 },
+    },
+    clip: {
+        query: 'freeze=0&lens=off',
+        beats: [
+            { atS: 2.5, query: 'freeze=1', label: 'Freeze, fly out' },
+            { atS: 5, query: 'cull=0', label: 'Culling off' },
+        ],
+        seconds: 7,
     },
     mount,
 })

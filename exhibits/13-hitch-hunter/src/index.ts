@@ -382,5 +382,10 @@ export const exhibit = defineExhibit({
         upload: { query: 'lat=0&slice=0', frames: 12 },
         compile: { query: 'lat=0&warm=0', frames: 12 },
     },
+    clip: {
+        query: 'lat=0&lens=off',
+        beats: [{ atS: 3, query: 'work=0', label: 'Decode on the main thread' }],
+        seconds: 6,
+    },
     mount,
 })

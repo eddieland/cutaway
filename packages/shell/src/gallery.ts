@@ -1,6 +1,7 @@
 import { PALETTE, cssHex } from '@cutaway/core'
 import type { CapabilityTier } from '@cutaway/core'
 
+import { createClipPlayer } from './clip-player.ts'
 import { el, formatCount, setText } from './dom.ts'
 import { matchesSearch, prepareSearchText, queryWords } from './search.ts'
 import type { SearchText } from './search.ts'
@@ -17,19 +18,52 @@ export interface GalleryCard {
     readonly note: string
     /** Optional screenshot, relative URL. */
     readonly thumb?: string
+    /** Optional short film of the hook and the reveal, relative URL. Plays over the screenshot. */
+    readonly clip?: string
+}
+
+/** The film that opens a wing: its best exhibit's clip, large, with a line on what the wing is about. */
+export interface WingIntro {
+    readonly card: GalleryCard
+    /** One or two sentences under the wing's name. */
+    readonly lede: string
+}
+
+/** A written piece about a wing (`?read=<wing>`). */
+export interface WingPiece {
+    readonly title: string
+    /** "Draft", until the human has edited it. */
+    readonly status: string
+}
+
+/** "How this was made": a heading, a few short paragraphs, and figures that back them up. */
+export interface MadeSection {
+    readonly items: readonly { readonly heading: string; readonly body: string }[]
+    /** Measured numbers, shown large: "60 fps" over "every exhibit, iPhone 18 Pro Max". */
+    readonly figures: readonly { readonly value: string; readonly label: string }[]
+    /** Where the figures come from, in one line. */
+    readonly source: string
 }
 
 export interface GalleryWing {
+    readonly id: string
     readonly name: string
     readonly blurb: string
     readonly cards: readonly GalleryCard[]
+    readonly intro?: WingIntro
+    readonly piece?: WingPiece
 }
 
 export interface GalleryOptions {
     readonly pitch: string
     readonly sub: string
+    /** What Cutaway is, in two sentences, under the hero. */
+    readonly about: string
     readonly wings: readonly GalleryWing[]
+    readonly made: MadeSection
     onOpen: (id: string) => void
+    /** Open a wing's written piece. */
+    onRead: (wing: string) => void
 }
 
 export interface Gallery {
@@ -181,6 +215,10 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     const legendWrap = el('section', 'cw-legend-wrap')
     legendWrap.append(el('p', 'cw-legend-title', 'One visual language, in every exhibit'), legend)
 
+    const clips = createClipPlayer()
+    const about = el('section', 'cw-about')
+    about.append(el('p', '', options.about))
+
     const wings = el('div', 'cw-wings')
     const cardNodes: CardNode[] = []
     const wingNodes: { section: HTMLElement; cards: CardNode[] }[] = []
@@ -189,6 +227,10 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         const wingCards: CardNode[] = []
         const head = el('div', 'cw-wing-head')
         head.append(el('h2', '', wing.name), el('p', '', wing.blurb))
+        section.append(head)
+        if (wing.intro !== undefined || wing.piece !== undefined) {
+            section.append(wingIntro(wing))
+        }
         const grid = el('div', 'cw-cards')
         for (const card of wing.cards) {
             const node = el('a', `cw-card ${card.live ? 'is-live' : 'is-soon'}`)
@@ -211,6 +253,9 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
                 img.alt = ''
                 img.loading = 'lazy'
                 art.append(img)
+            }
+            if (card.clip !== undefined && card.live) {
+                clips.add(art, card.clip, node)
             }
             art.append(el('span', 'cw-card-number', card.number))
             const status = el('span', 'cw-card-status', card.live ? 'Live' : 'Coming soon')
@@ -235,9 +280,64 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             cardNodes.push(item)
             wingCards.push(item)
         }
-        section.append(head, grid)
+        section.append(grid)
         wings.append(section)
         wingNodes.push({ section, cards: wingCards })
+    }
+
+    /** The wing's film and its piece: what the wing is about before its cards. */
+    function wingIntro(wing: GalleryWing): HTMLElement {
+        const intro = el('div', 'cw-wing-intro')
+        const text = el('div', 'cw-wing-text')
+        if (wing.intro !== undefined) {
+            text.append(el('p', 'cw-wing-lede', wing.intro.lede))
+        }
+        if (wing.piece !== undefined) {
+            const read = el('a', 'cw-wing-read')
+            read.href = `?read=${wing.id}`
+            read.append(
+                el('span', 'cw-wing-read-kind', `Read · ${wing.piece.status}`),
+                el('span', '', wing.piece.title),
+            )
+            read.addEventListener('click', (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey) {
+                    return
+                }
+                event.preventDefault()
+                options.onRead(wing.id)
+            })
+            text.append(read)
+        }
+        intro.append(text)
+        const card = wing.intro?.card
+        if (card !== undefined) {
+            const film = el('a', 'cw-wing-film')
+            film.href = `?x=${card.id}`
+            film.addEventListener('click', (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey) {
+                    return
+                }
+                event.preventDefault()
+                options.onOpen(card.id)
+            })
+            const art = el('div', 'cw-wing-art')
+            if (card.thumb !== undefined) {
+                const img = el('img')
+                img.src = card.thumb
+                img.alt = ''
+                img.loading = 'lazy'
+                art.append(img)
+            }
+            if (card.clip !== undefined) {
+                clips.add(art, card.clip, film)
+            }
+            const caption = el('span', 'cw-wing-caption')
+            caption.append(el('strong', '', card.number), ` ${card.title}`)
+            art.append(caption)
+            film.append(art)
+            intro.append(film)
+        }
+        return intro
     }
 
     const empty = el('div', 'cw-search-empty')
@@ -263,6 +363,8 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             shown += shownInWing
         }
         search.setShown(shown, words.length > 0 || liveOnly)
+        // While searching, the cards are what matters: the wings' films step aside.
+        wings.classList.toggle('is-filtered', words.length > 0 || liveOnly)
         empty.hidden = shown > 0
         const query = search.input.value.trim()
         setText(emptyText, `No ${liveOnly ? 'live ' : ''}exhibit matches “${query}”.`)
@@ -299,14 +401,8 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             liveCount += card.live ? 1 : 0
         }
     }
+    // What the project is and how it was made are said above, in the page's own sections.
     footer.append(
-        el(
-            'p',
-            'cw-footer-about',
-            'Built in the open as a learning project: agents write most of the code, a human predicts, measures ' +
-                'on real phones, and explains. Every exhibit implements its technique by hand, so that it can be ' +
-                'shown, and then broken with a switch.',
-        ),
         columns,
         el(
             'p',
@@ -333,7 +429,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         { signal: keys.signal },
     )
 
-    page.append(hero, legendWrap, search.root, wings, footer)
+    page.append(hero, about, legendWrap, search.root, wings, madeSection(options.made), footer)
     root.append(page)
 
     return {
@@ -371,12 +467,36 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         },
         setVisible(visible) {
             page.hidden = !visible
+            if (!visible) {
+                clips.pauseAll()
+            }
         },
         dispose() {
+            clips.dispose()
             keys.abort()
             page.remove()
         },
     }
+}
+
+/** How this was made: who does what, and what the phone said. */
+function madeSection(made: MadeSection): HTMLElement {
+    const section = el('section', 'cw-made')
+    section.append(el('h2', '', 'How this was made'))
+    const items = el('div', 'cw-made-items')
+    for (const item of made.items) {
+        const block = el('div', 'cw-made-item')
+        block.append(el('h3', '', item.heading), el('p', '', item.body))
+        items.append(block)
+    }
+    const figures = el('dl', 'cw-made-figures')
+    for (const figure of made.figures) {
+        const cell = el('div')
+        cell.append(el('dt', '', figure.label), el('dd', '', figure.value))
+        figures.append(cell)
+    }
+    section.append(items, figures, el('p', 'cw-made-source', made.source))
+    return section
 }
 
 interface Search {

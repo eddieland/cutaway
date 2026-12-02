@@ -184,5 +184,10 @@ export const exhibit = defineExhibit({
         // Break it: the governor off and the fog at its thickest. Native resolution, whatever it costs.
         locked: { query: 'gov=0&fog=96', frames: 12 },
     },
+    clip: {
+        query: 'fog=24&lens=off',
+        beats: [{ atS: 3, query: 'lens=wipe&lx=0.5', label: 'Lens: native and scaled' }],
+        seconds: 6,
+    },
     mount,
 })

@@ -32,6 +32,7 @@ import type {
     ExhibitGfx,
     ExhibitInstance,
     ExhibitModule,
+    ExhibitShot,
     ResolutionControl,
     ViewSettings,
 } from './types.ts'
@@ -82,6 +83,24 @@ export interface MountedExhibit {
     dispose: () => { geometries: number; textures: number }
 }
 
+/**
+ * What the capture harness reads while it records a clip (`?clip=1`): the frame just drawn, held until `next()`.
+ * Counters are what the film's caption is drawn from.
+ */
+export interface CutawayClipFrame {
+    readonly exhibit: string
+    /** This frame's index from 0, and how many the clip has. */
+    readonly frame: number
+    readonly frames: number
+    readonly fps: number
+    readonly counters: Record<string, number>
+    readonly headlineLabel: string
+    /** The latest beat's label, or ''. */
+    readonly label: string
+    /** Draw the next frame. */
+    next: () => void
+}
+
 /** What a capture test reads from the page. */
 export interface CutawayProbe {
     ready: boolean
@@ -98,9 +117,15 @@ export interface CutawayProbe {
 declare global {
     // oxlint-disable-next-line eslint/no-var, vars-on-top -- only `var` declares a property of globalThis
     var cutawayProbe: CutawayProbe | undefined
+    // oxlint-disable-next-line eslint/no-var, vars-on-top -- only `var` declares a property of globalThis
+    var cutawayClip: CutawayClipFrame | undefined
 }
 
 const PIXEL_RATIO_CAP = 2
+/** Clips are filmed at this many frames a second, one fixed step of time per frame (tools/capture/src/clips.ts). */
+const CLIP_FPS = 24
+/** Frames drawn before filming starts, so the first frame is not the one that compiled every pipeline. */
+const CLIP_WARMUP_FRAMES = 4
 
 /**
  * Mount an exhibit: build its context, run the frame loop, and tear it all down again.
@@ -117,11 +142,25 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     const pageQuery = new URLSearchParams(options.query)
     const { measure } = options
     const shotName = measure?.shot ?? (options.mode === 'exhibit' ? (pageQuery.get('shot') ?? '') : '')
-    const shot = shotName === '' ? undefined : module.shots?.[shotName]
-    const mode = shot === undefined ? options.mode : 'shot'
+    const shot: ExhibitShot | undefined = shotName === '' ? undefined : module.shots?.[shotName]
+    // A clip is filmed in hero mode, which plays itself with no chrome, on the capture's perfect clock.
+    const clip =
+        shot === undefined && measure === undefined && options.mode === 'exhibit' && pageQuery.has('clip')
+            ? module.clip
+            : undefined
+    if (pageQuery.has('clip') && module.clip === undefined) {
+        console.warn(`[kit] ${module.meta.id} has no clip`)
+    }
+    const mode = clip === undefined ? (shot === undefined ? options.mode : 'shot') : 'hero'
     /** A capture holds a frame on a perfect clock. A measurement of the same state runs on. */
     const capturing = shot !== undefined && measure === undefined
-    const query = shot === undefined ? options.query : `${options.query}&${shot.query}`
+    const fixedStep = capturing || clip !== undefined
+    let query = options.query
+    if (shot !== undefined) {
+        query = `${options.query}&${shot.query}`
+    } else if (clip !== undefined) {
+        query = `${options.query}&${clip.query}`
+    }
     const chrome = mode !== 'hero'
 
     const memoryBefore = {
@@ -146,8 +185,10 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     // The per-pass breakdown under the frame meter is open (D57).
     params.register({ kind: 'bool', id: 'ms', value: false })
     const seed = params.number('seed')
-    const lensX = mode === 'hero' ? 0.7 : params.number('lx')
-    const lensY = mode === 'hero' ? 0.4 : params.number('ly')
+    // The gallery's hero rests its Lens off centre; a clip says where in its own query.
+    const heroLens = mode === 'hero' && clip === undefined
+    const lensX = heroLens ? 0.7 : params.number('lx')
+    const lensY = heroLens ? 0.4 : params.number('ly')
 
     const input = createInput(gfx.canvas, ui, { passive: mode === 'hero' })
     const hud = createHud(ui)
@@ -188,8 +229,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     let heightCss = 1
     const lastFrame = { frameMs: 0, cpuMs: 0, renderMs: 0 }
     const governor = new ResolutionGovernor(Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1))
-    governor.enabled = !capturing
-    if (capturing) {
+    governor.enabled = !fixedStep
+    if (fixedStep) {
         governor.ratio = 1
     }
     const resolution: ResolutionControl = { governor, compareInLens: false }
@@ -394,6 +435,12 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     let raf = 0
     let running = true
     let shotDone = false
+    /** Clip filming: the frame being filmed (-1 before the first), and whether the harness has it yet. */
+    let clipFrame = -1
+    let clipHolding = false
+    let clipBeat = 0
+    let clipLabel = ''
+    const clipFrames = clip === undefined ? 0 : Math.round(clip.seconds * CLIP_FPS)
     let stickLiftPx = 0
 
     const setAspect = (aspect: number): void => {
@@ -422,7 +469,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
 
     const frame = (nowMs: number): void => {
         raf = requestAnimationFrame(frame)
-        if (shotDone || (measure === undefined && gfx.gpuBusy())) {
+        if (shotDone || clipHolding || (measure === undefined && gfx.gpuBusy())) {
             // Off screen, wait for the GPU to finish the last frame first (Gfx.gpuBusy), so neither a capture's
             // read-backs nor the next page wait behind a growing pile of frames. Only the device pass's measurement
             // runs on, as a phone does.
@@ -433,7 +480,20 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         const frameMs = lastMs < 0 ? 1000 / 60 : nowMs - lastMs
         lastMs = nowMs
         // A capture runs on a perfect clock: the same frames on any machine.
-        const dtS = capturing ? 1 / 60 : Math.min(frameMs / 1000, 0.1)
+        let dtS = capturing ? 1 / 60 : Math.min(frameMs / 1000, 0.1)
+        if (clip !== undefined) {
+            dtS = 1 / CLIP_FPS
+            if (clipFrame < 0 && frameCount >= CLIP_WARMUP_FRAMES && (instance.shotReady?.() ?? true)) {
+                clipFrame = 0
+            }
+            // Beats land before anything reads the controls this frame.
+            const nowS = clipFrame < 0 ? -1 : clipFrame / CLIP_FPS + 1e-6
+            for (let beat = clip.beats[clipBeat]; beat !== undefined && beat.atS <= nowS; beat = clip.beats[clipBeat]) {
+                params.apply(beat.query)
+                clipLabel = beat.label
+                clipBeat += 1
+            }
+        }
 
         const lensModeNow = lensMode.value
         comparing = resolution.compareInLens && lensModeNow !== 'off' && !cameras.frozen
@@ -613,6 +673,11 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             replaceQuery(params.toQuery(options.keepParams))
         }
 
+        if (clip !== undefined && clipFrame >= 0) {
+            clipHolding = true
+            void holdClipFrame(clipFrame)
+        }
+
         if (capturing && frameCount >= shot.frames && (instance.shotReady?.() ?? true)) {
             // Hold this frame. The harness screenshots it and reads the counters.
             shotDone = true
@@ -628,11 +693,34 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
                     passes.ledger.rows().map((row) => [row.label, Number(row.ms.toFixed(3))] as const),
                 ),
             }
-            if (gfx.offscreen) {
-                void showReadback(probe)
-            } else {
-                globalThis.cutawayProbe = probe
-            }
+            void publishProbe(probe)
+        }
+    }
+
+    const publishProbe = async (probe: CutawayProbe): Promise<void> => {
+        if (!gfx.offscreen || (await showReadback())) {
+            globalThis.cutawayProbe = probe
+        }
+    }
+
+    /** Hand the frame just drawn to the clip harness, and wait for it to ask for the next. */
+    const holdClipFrame = async (index: number): Promise<void> => {
+        if (gfx.offscreen && !(await showReadback())) {
+            return
+        }
+        globalThis.cutawayClip = {
+            exhibit: module.meta.id,
+            frame: index,
+            frames: clipFrames,
+            fps: CLIP_FPS,
+            counters: hud.snapshot(),
+            headlineLabel: hud.headlineLabel(),
+            label: clipLabel,
+            next() {
+                clipFrame = index + 1
+                shotDone = clipFrame >= clipFrames
+                clipHolding = false
+            },
         }
     }
     /**
@@ -640,12 +728,13 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
      * laid over the real one, so a screenshot of the page shows the scene under the interface as usual.
      */
     let readbackCanvas: HTMLCanvasElement | null = null
-    const showReadback = async (probe: CutawayProbe): Promise<void> => {
+    const showReadback = async (): Promise<boolean> => {
         const picture = await gfx.readPixels()
         if (picture === null || abort.signal.aborted) {
-            return
+            return false
         }
-        const canvas = el('canvas', 'cw-canvas-readback')
+        // A clip paints every frame into the same canvas.
+        const canvas = readbackCanvas ?? el('canvas', 'cw-canvas-readback')
         canvas.width = picture.widthPx
         canvas.height = picture.heightPx
         canvas.style.cssText = `position:absolute;left:0;top:0;width:${widthCss}px;height:${heightCss}px`
@@ -657,10 +746,12 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             pixels[i] = 255
         }
         context?.putImageData(new ImageData(pixels, picture.widthPx, picture.heightPx), 0, 0)
-        host.prepend(canvas)
-        gfx.canvas.style.visibility = 'hidden'
-        readbackCanvas = canvas
-        globalThis.cutawayProbe = probe
+        if (readbackCanvas === null) {
+            host.prepend(canvas)
+            gfx.canvas.style.visibility = 'hidden'
+            readbackCanvas = canvas
+        }
+        return true
     }
 
     raf = requestAnimationFrame(frame)
@@ -718,6 +809,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             lesson.changed.clear()
             params.changed.clear()
             globalThis.cutawayProbe = undefined
+            globalThis.cutawayClip = undefined
             // Lifecycle rule: after dispose, the renderer holds what it held before mount.
             const leak = {
                 geometries: renderer.info.memory.geometries - memoryBefore.geometries,

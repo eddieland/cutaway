@@ -365,5 +365,13 @@ export const exhibit = defineExhibit({
         // The plot: the count swept on both paths.
         plot: { query: `sweep=1`, frames: SWEEP_COUNTS.length * SWEEP_FRAMES * 2 + 4 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2.5, query: 'freeze=1', label: 'Freeze, fly out' },
+            { atS: 5, query: 'gpu=0', label: 'Cull in script' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

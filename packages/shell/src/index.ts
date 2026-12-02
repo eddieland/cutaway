@@ -1,4 +1,6 @@
 export { el, formatCount, setText } from './dom.ts'
+export { createArticle, type Article, type ArticleOptions } from './article.ts'
+export { parseMarkdown, type Block, type Inline } from './markdown.ts'
 export { createInput, type Input, type InputOptions } from './input.ts'
 export { createHud, type Counter, type Headline, type Hud, type HudList } from './hud.ts'
 export {
@@ -22,7 +24,16 @@ export {
     type TopBar,
     type TopBarOptions,
 } from './chrome.ts'
-export { createGallery, type Gallery, type GalleryCard, type GalleryOptions, type GalleryWing } from './gallery.ts'
+export {
+    createGallery,
+    type Gallery,
+    type GalleryCard,
+    type GalleryOptions,
+    type GalleryWing,
+    type MadeSection,
+    type WingIntro,
+    type WingPiece,
+} from './gallery.ts'
 export { installDeviceBridge, report } from './device-bridge.ts'
 export {
     createBarCard,

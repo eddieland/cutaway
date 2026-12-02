@@ -57,7 +57,12 @@ pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
 - The gallery is the front page: a live hero (E40's tour on a device with WebGPU compute, E02 playing its own reveal
-  elsewhere) and a card for every exhibit in the catalogue.
+  elsewhere), each wing opened by its best exhibit's clip, a card for every exhibit (its clip plays on hover, or when it
+  is the card in the middle of a phone's screen), and a short "how this was made" with the device pass's numbers. Each
+  wing has a written piece (`?read=culling`), drafts for the human to edit.
+- Two stretch exhibits: **E07 Meshlets** culls a 327,680-triangle moon cluster by cluster on the GPU, by the frustum and
+  by which way each cluster faces; **E31 Many Lights** explains three's own clustered lighting addon by reading its cell
+  lists back and showing them as a heat map.
 - **E40 The Tour** is the capstone: one city that streams to the horizon as a tile tree, with ten thousand walkers on a
   flow field, culled on the GPU by view, size and the city's own depth, and a guided flight through it in eight
   chapters, each linking to the exhibit that taught its system. Every system has its own switch.

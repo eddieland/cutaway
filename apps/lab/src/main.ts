@@ -6,6 +6,7 @@ import { CATALOGUE, WINGS, mountExhibit } from '@cutaway/kit'
 import type { MountedExhibit } from '@cutaway/kit'
 import {
     copyText,
+    createArticle,
     createCapabilityCard,
     createGallery,
     createRepoLink,
@@ -13,13 +14,15 @@ import {
     installDeviceBridge,
     report,
 } from '@cutaway/shell'
-import type { GalleryCard } from '@cutaway/shell'
+import type { GalleryCard, GalleryWing } from '@cutaway/shell'
 
+import { ABOUT, MADE, WING_INTROS } from './landing.ts'
 import type { PassEnv } from './pass.ts'
+import { PIECE_STATUS, pieceLoader } from './pieces.ts'
 import { HERO_WORDS, REGISTRY, heroFor } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
-const ROUTE_PARAMS = ['x', 'gl', 'tier', 'offscreen', 'hero']
+const ROUTE_PARAMS = ['x', 'gl', 'tier', 'offscreen', 'hero', 'clip', 'read']
 const REPO_URL = 'https://github.com/eddieland/cutaway'
 
 if (import.meta.env.DEV) {
@@ -41,7 +44,7 @@ const cards: GalleryCard[] = CATALOGUE.map((meta) => ({
     needs: meta.needs,
     note: meta.note,
     live: meta.id in REGISTRY,
-    ...(meta.id in REGISTRY ? { thumb: `./thumbs/${meta.id}.jpg` } : {}),
+    ...(meta.id in REGISTRY ? { thumb: `./thumbs/${meta.id}.jpg`, clip: `./clips/${meta.id}.mp4` } : {}),
 }))
 
 const gallery = createGallery(app, {
@@ -49,12 +52,27 @@ const gallery = createGallery(app, {
     sub:
         'A gallery of small WebGPU exhibits. Each one takes a single real-time technique, makes it visible ' +
         'inside the scene, and hands you the switch that turns it off.',
-    wings: WINGS.map((wing) => ({
-        name: wing.name,
-        blurb: wing.blurb,
-        cards: cards.filter((card) => CATALOGUE.find((m) => m.id === card.id)?.wing === wing.id),
-    })),
+    about: ABOUT,
+    wings: WINGS.map((wing) => {
+        const intro = WING_INTROS[wing.id]
+        const card = cards.find((item) => item.id === intro.exhibit && item.live)
+        const entry: GalleryWing = {
+            id: wing.id,
+            name: wing.name,
+            blurb: wing.blurb,
+            cards: cards.filter((item) => CATALOGUE.find((m) => m.id === item.id)?.wing === wing.id),
+        }
+        if (card !== undefined) {
+            Object.assign(entry, { intro: { card, lede: intro.lede } })
+        }
+        if (pieceLoader(wing.id) !== undefined) {
+            Object.assign(entry, { piece: { title: `${wing.name}, in writing`, status: PIECE_STATUS } })
+        }
+        return entry
+    }),
+    made: MADE,
     onOpen: (id) => navigate(id),
+    onRead: (wing) => navigate(null, wing),
 })
 app.append(exhibitFrame)
 // Last in the document, so it paints over the gallery's hero and the exhibit's frame alike.
@@ -65,11 +83,12 @@ let artKit: ArtKit | null = null
 let tier: CapabilityTier = 'none'
 let mounted: MountedExhibit | null = null
 let removeCard: (() => void) | null = null
+let closeArticle: (() => void) | null = null
 let routeToken = 0
 let passProbes: ProbeResult[] = []
 const lifetime = new AbortController()
 
-function navigate(id: string | null): void {
+function navigate(id: string | null, read: string | null = null): void {
     const query = new URLSearchParams(location.search)
     const next = new URLSearchParams()
     // Renderer overrides ride along; an exhibit's own parameters do not.
@@ -81,6 +100,9 @@ function navigate(id: string | null): void {
     }
     if (id !== null) {
         next.set('x', id)
+    }
+    if (read !== null) {
+        next.set('read', read)
     }
     const text = next.toString()
     history.pushState(null, '', text === '' ? location.pathname : `${location.pathname}?${text}`)
@@ -130,9 +152,17 @@ async function route(): Promise<void> {
     mounted = null
     removeCard?.()
     removeCard = null
+    closeArticle?.()
+    closeArticle = null
 
     const query = new URLSearchParams(location.search)
     const id = query.get('x')
+    const read = id === null ? query.get('read') : null
+    const loadPiece = read === null ? undefined : pieceLoader(read)
+    if (read !== null && loadPiece !== undefined) {
+        await showPiece(token, read, loadPiece)
+        return
+    }
     const meta = CATALOGUE.find((item) => item.id === id)
     const loader = id === null ? undefined : REGISTRY[id]
     const inExhibit = meta !== undefined && loader !== undefined
@@ -191,6 +221,25 @@ async function route(): Promise<void> {
     } finally {
         loading.remove()
     }
+}
+
+/** A wing's written piece, as a page of its own. The gallery and its hero are put away while it is open. */
+async function showPiece(token: number, wing: string, load: () => Promise<string>): Promise<void> {
+    document.body.classList.remove('is-exhibit')
+    exhibitFrame.hidden = true
+    gallery.setVisible(false)
+    canvas.remove()
+    const markdown = await load()
+    if (token !== routeToken) {
+        return
+    }
+    closeArticle = createArticle(app, {
+        markdown,
+        status: PIECE_STATUS,
+        wing: WINGS.find((item) => item.id === wing)?.name ?? wing,
+        onBack: () => navigate(null),
+        onOpen: (id) => navigate(id),
+    }).dispose
 }
 
 function passEnv(device: Gfx): Omit<PassEnv, 'artKit'> {

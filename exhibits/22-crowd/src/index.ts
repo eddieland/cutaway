@@ -200,5 +200,10 @@ export const exhibit = defineExhibit({
         // Break it: three hundred ordinary skinned meshes.
         broken: { query: 'baked=0', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=full', label: 'Lens: bones' }],
+        seconds: 6,
+    },
     mount,
 })

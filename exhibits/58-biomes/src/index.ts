@@ -135,5 +135,13 @@ export const exhibit = defineExhibit({
         // The widest blend: the worst seam falls further.
         wide: { query: 'width=5', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2.5, query: 'lens=full', label: 'Lens: biome weights' },
+            { atS: 5, query: 'blend=0', label: 'Blending off' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

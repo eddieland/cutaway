@@ -2042,3 +2042,279 @@ walkers is 0.03 ms of GPU: the GPU-driven path's lesson, once more.
 
 **Reopen when.** A phone's device pass shows the crowd's step or the city's refine over the script budget, or the
 crowd's flicker at the switch distance is visible on a phone.
+
+---
+
+## D60. Clips: filmed by the capture harness, encoded by the browser, boxed by us
+
+**Decision.** Four choices, for the gallery's short films (the polish item of Phase 8).
+
+1. **A clip is declared by its exhibit**, beside its shots (`ExhibitClip` in kit): the query it opens in (the hook),
+   beats that change parameters at set seconds (the reveal, sometimes the break-it switch after it), each with a few
+   words drawn on the film, and its length, five to eight seconds.
+2. **Kit films it in hero mode on the capture's perfect clock.** With `?clip=1` the exhibit mounts as the gallery's hero
+   (no chrome, it plays itself), every frame is one fixed step of 1/24 s, and each frame is held until the harness has
+   it (`globalThis.cutawayClip`, then `next()`). A software renderer that takes a second a frame makes the same film as
+   a phone would at 24 fps.
+3. **The browser encodes; we box.** `npm run clips` screenshots each held frame (with the Lens's ring and labels,
+   without the chrome), and a second page encodes it to H.264 Constrained Baseline with WebCodecs, drawing the headline
+   number in a corner and the beat's words in another. `tools/capture/src/mp4.ts` writes the samples into an MP4 with
+   its index first, so playback starts before the download ends. About two hundred lines, tested on the boxes it writes.
+   The films are committed under `apps/lab/public/clips/`, like the thumbnails.
+4. **Cards play one film at a time.** A card's still is its existing thumbnail; the film is fetched only when it is
+   about to play (`preload="none"`). With a mouse, a film plays while the pointer or focus is on its card. On a touch
+   screen, the one card nearest the middle of the screen plays, once most of it is in view. Nothing plays by itself with
+   reduced motion or Save-Data. (`packages/shell/src/clip-player.ts`.)
+
+**Why.** The human asked for reproducible films from fixed seeds and fixed time, made with only what is installed or
+ships with the browser. Chromium ships WebCodecs with an H.264 encoder; the MP4 box format is small enough to write.
+H.264 Baseline is the one codec every phone decodes in hardware, including older iPhones.
+
+**Found on the way.** The encoder in Playwright's Chromium holds its own quality: E02's film came out at 422 kB whether
+asked for 320, 200 or 180 kbit/s, it refused the `quantizer` bit-rate mode for AVC, and with no bit rate at all it made
+4.4 MB. So size comes from what is filmed, not from a setting: 24 frames a second instead of 30, one key frame, and
+clips no longer than they need to be. Dense views cost most: E40's city is about 640 kB, E00's single building about 130
+kB.
+
+**As built.** 32 clips, one per live exhibit, 6 to 8 seconds at 640 by 360: 7.5 MB in all (7,540,390 bytes), from 110 kB
+(E57) to 640 kB (E40), 236 kB on average. A visitor downloads only the films that play: on a phone, the one card in the
+middle of the screen at a time.
+
+**Cost.** The films are committed binaries, refilmed by hand when a hook changes (the harness took about forty minutes
+for all of them). Reproducible in what the simulation does; where content arrives from workers (the streaming wing), the
+frame it arrives on can differ from run to run, so two films of the same exhibit are not compared byte for byte.
+
+**Alternatives.**
+
+- _Playwright's video recording._ It ships an ffmpeg that writes VP8 WebM, but it records wall-clock time: a software
+  renderer's two frames a second would be the film.
+- _MediaRecorder on the canvas's stream._ The same problem (timestamps are real time), and WebM only in Chromium.
+- _ffmpeg on the agent's machine._ Present there, but not a project dependency and not on CI or the human's machine.
+- _VP9 or AV1._ Smaller files, but AV1 has no hardware decoder on older iPhones, and WebM in Safari has been uneven.
+- _Animated WebP or GIF._ Several times larger for the same seconds.
+
+**Reopen when.** The clips' total size matters (bandwidth costs, or a phone's data on a first visit), or the browser's
+encoder honours a bit rate, or a clip needs sound.
+
+---
+
+## D61. The landing page and the written pieces: content in the app, Markdown drawn by the shell
+
+**Decision.** The tour stays the hero. Under it, three additions in `createGallery`, with their words in
+`apps/lab/src/landing.ts`:
+
+1. What Cutaway is, in two sentences.
+2. Each wing opens with its best exhibit's film, large, a line on what the wing is about, and a link to its written
+   piece. The films chosen: E00, E02, E14, E21, E30, E15 for Worlds (its finale) and E41 for the Capstone (the tour is
+   already the hero on a device that can run it). While a search is typed the wings' films step aside.
+3. "How this was made": agents write the code under one rulebook, a human predicts and measures on phones, and the
+   capture harness checks every change headless; with four figures from the iPhone's device pass and their source.
+
+The written pieces, one per wing, are Markdown in `apps/lab/src/pieces/`, each its own small chunk, opened at
+`?read=<wing>`. `packages/shell/src/markdown.ts` reads a small subset (headings, paragraphs, lists, quotes, bold,
+italic, code, links), tested headless; a quote that begins "**For you" is drawn as a dashed yellow box: a gap the human
+fills with a prediction, a surprise or an explanation the notes do not yet have. A link to `?x=<id>` opens the exhibit
+in the app. They were drafted by agents from each wing's notes and decisions and are marked as drafts on the page.
+
+**Why.** The human edits the pieces; Markdown is what they already write the notes in, and rumdl and the formatter check
+it like every other document. A parser of about ninety lines for the subset the pieces use is cheaper than a dependency
+(AGENTS.md rule 1), and it never has to parse what someone else wrote.
+
+**Alternatives.**
+
+- _A Markdown library_ such as marked: complete, but a runtime dependency for a few pages.
+- _A static HTML page per piece_ (more Vite inputs): no shared chrome, styles copied, and editing HTML by hand.
+- _The pieces as strings in TypeScript_: easy to render, unpleasant to edit.
+
+**Reopen when.** A piece needs an image, a table or a figure drawn from data, or the pieces outgrow drafts and want a
+page design of their own.
+
+---
+
+## D62. E07 Meshlets: a baked moon, three cluster sizes, one cull pass into three lists, and vertex pulling
+
+**Decision.** Five choices in E07 and the bake.
+
+1. **The model is made, not loaded.** The kit has nothing large or detailed; the catalogue's "one enormous, detailed
+   model" is a moon: an icosphere subdivided seven times (327,680 triangles, 163,842 vertices), lifted by `core`'s 3D
+   noise and pocked with forty seeded craters, in `tools/bake/src/meshlets.ts`. Nothing new is committed, and the same
+   seed always makes the same moon.
+2. **Clusters at bake time, at three sizes.** The meshopt clusterizer in three's addons cuts the moon into clusters of
+   at most 32, 64 or 124 triangles (64 vertices each at most), with a cone weight of 0.25, and computes a sphere and a
+   normal cone for each. The default is 64. Each size is its own file, fetched when first chosen: the moon is 1.9 MB and
+   a size about 2 MB.
+3. **The cone test that needs only the sphere.** meshoptimizer documents two backface tests; the one used drops a
+   cluster when `dot(centre - eye, axis) >= cutoff * |centre - eye| + radius`, so the apex is never stored. A bake test
+   checks the cones against the triangles: from sixty cameras round a small moon, no culled cluster has a triangle that
+   faces the camera.
+4. **One cull pass, three lists, three indirect draws.** One thread per cluster sorts it into drawn, outside the
+   frustum, or facing away, each list counted straight into its own indirect draw's instance count (D53's pattern). The
+   two ghost lists are drawn through everything, under the Lens and for the observer, in the shared colours: red for the
+   frustum, blue for facing away, E52's colour for a face that cannot be seen. Hatched, not wire: the first capture drew
+   wire along every triangle's edges, and at a pixel or two a triangle that is solid blue.
+5. **Vertex pulling.** An instance per surviving cluster, `maxTriangles * 3` vertices each; the vertex stage reads its
+   triangle's three corners from the cluster's tables (the triangle bytes as u32 words), so each vertex also knows its
+   triangle's flat normal. Past the cluster's own triangles every corner lands on one point and the rasteriser drops it:
+   the padding, counted on the HUD.
+
+**Why.** (1) and (2): the catalogue asks for the clusterizer at bake time, and a model from a seed costs no download of
+source art. (4) is E04's pattern again, with nothing new to explain except what the test is. (5) keeps the moon's
+vertices and the clusters' tables as they were baked, with no index buffer rebuilt per frame.
+
+**Found on the way.** meshoptimizer's cutoff is the sine of the widest angle between a triangle's normal and the axis (0
+for flat ground, 1 for a cluster that can never be culled), not a cosine past 90 degrees; the first draft of the test
+had the sign backwards. meshoptimizer may pad each cluster's run of triangle bytes to four, so the bake keeps offsets in
+bytes, not triangles. On a closed, evenly tessellated sphere almost every cluster of 64 fills up, so padding shows only
+at 124, where the 64-vertex limit ends clusters at about 97 triangles.
+
+**What was run.** Headless Chromium's software WebGPU adapter, off screen (D52). From outside at 84 m: 2,856 of 5,120
+clusters face away, none are outside the view, 144,896 of 327,680 triangles are drawn, and the GPU's count agrees with
+`technique.ts` for the same camera. Culling off draws all 327,680.
+
+**Cost.** Three storage reads a vertex, and a vertex stage that runs for every padded corner. `full` only. three's
+`renderer.info` does not count indirect draws (D52's note), so the HUD counts triangles itself.
+
+**Alternatives.**
+
+- _three's own `MeshletDrawingPipeline`_ (r187 addons), which draws exactly this. It is the thing being taught (rule 4).
+- _An index buffer of surviving clusters_ written by compute and drawn with one indexed indirect draw: no padding, but a
+  write of every surviving triangle every frame instead of one number per cluster.
+- _A kit model scaled up._ Low-poly by design; a few hundred triangles make two or three clusters.
+
+**Reopen when.** A phone's device pass shows the vertex stage as the cost (then the index-buffer path), or the next
+roadmap gives the clusters a hierarchy (D64, direction C).
+
+---
+
+## D63. E31 Many Lights: three's clustered lighting addon, read back and checked, not rewritten
+
+**Decision.** E31 is the one exhibit that explains three's implementation instead of replacing it, as the catalogue
+allows. Four choices.
+
+1. **The lighting is r187's `ClusteredLighting` addon** (`examples/jsm/lighting/` and
+   `tsl/lighting/ClusteredLightsNode`), set as `renderer.lighting` while the exhibit is mounted and put back on unmount.
+   The town is lit by three's own point lights on standard materials: 256 of them by default, up to 512, each reaching 6
+   m.
+2. **Instruments read the addon's private fields through type guards**, in one file (`addon.ts`): the cell lists, the
+   grid's size and the list length. A few times a second the lists are read back and counted: cells, cells with a light,
+   lights per lit cell, the fullest cell, cells at the cap of 64.
+3. **`technique.ts` writes the rule out on the CPU** (exponential slices, each cell's view-space box, a sphere against a
+   box, the cap) and the exhibit checks the addon against it in a capture: the same total of listed lights, to the
+   light.
+4. **The Lens is the addon's own debug helper** (`getClusterLightCount`) on the lit materials' output, as a heat ramp
+   with the tiles outlined. Break it is the same addon configured as one cell (a tile larger than any screen, one slice,
+   a cap as large as the light count): the same picture, every light in view for every pixel.
+
+**Why.** The catalogue's note. Clustered shading is a renderer's job more than a scene manager's, and three's version is
+a good one; what the gallery adds is making it visible and countable. Swapping the addon for itself as one cell keeps
+the break-it switch honest: only the clustering changes.
+
+**What was run.** Headless Chromium's software WebGPU adapter, off screen. At 960 by 540: a grid of 30 by 17 tiles and
+24 slices, 12,240 cells, about 1,400 with a light, 6 lights in a lit cell on average and 20 in the fullest, of 256 in
+the scene; the addon and `technique.ts` agree. The GPU time that is the point of the break-it switch is a phone's to
+measure.
+
+**Cost.** It depends on private fields of r187's addon (`_lightIndexes`, `_gridDimensions`, `_chunksPerCluster`): an
+upgrade that renames them leaves the HUD at zero and the Lens dark, which the capture would catch. It changes a
+renderer-wide setting while mounted. The exhibit uses three's standard materials and lights, so it does not share the
+stage's light rig.
+
+**Alternatives.**
+
+- _Our own clustered lighting_, as every other exhibit's technique is ours. Weeks of work to arrive where three already
+  is, for an exhibit whose lesson is the grid, not the shading code.
+- _Three's default forward lighting as the break-it switch._ It writes every light into every material's shader, so the
+  switch would rebuild every material and change how the shading is generated as well as which lights a pixel considers.
+  Not measured here; the one-cell addon changes only the clustering.
+
+**Reopen when.** three changes the addon's internals, or a phone shows its compute pass as the cost rather than the
+per-pixel loop.
+
+---
+
+## D64. Proposed: three directions for the roadmap after the main line
+
+**Status.** Proposed, not accepted. Written by an agent at the human's request at the end of Phase 8; nothing here is
+started. The human chooses one, changes it, or refuses all three, and the choice becomes a phase in the roadmap.
+
+**Where things stand.** Every phase's main line is built, and the gallery has 32 live exhibits. The first device pass
+(an iPhone 18 Pro Max, 2026-12-02) says three things that shape what comes next:
+
+- **The GPU has room; the main thread does not.** Every exhibit holds 60 fps, and the GPU frames that were timed are a
+  few milliseconds (E40's whole city about 3.7 ms). Script is the budget at its line: E06 at p95 6.0 ms, E40 at 5.0.
+  Work that moves to the GPU is cheap on this phone; work added to script is not.
+- **Full-screen passes are the expensive GPU work.** E30's bloom costs three times its scene (D58), and E32's fog scene
+  is the largest single pass anywhere (6.4 ms). Fill rate, not triangles or draw calls, is what a phone pays for.
+- **Compute, indirect draws and timestamp queries all work on iOS** (S1, S4, S5, D57). The GPU-driven path the plan
+  feared for is open.
+
+The second reference phone has not run the pass. It sets the floor, and any of these directions should wait for its
+numbers before choosing budgets.
+
+The parking lot holds raw WebGPU, Gaussian splats, virtual texturing and clipmaps, global illumination probes, audio,
+physics beyond need, and WebXR. Three directions are drawn from it; the rest are said no to below, with a reason.
+
+### Direction A: Without the engine
+
+- **Headline exhibit.** _E60 No Engine_: E02's town drawn twice, once by three and once in about six hundred lines of
+  raw WebGPU on `renderer.backend.device` (D1's escape hatch), side by side, the same frame. The Lens labels every
+  pipeline, bind group and buffer the raw version creates, and a counter shows the commands encoded per frame by each.
+- **What it would teach.** What a renderer is: pipelines and their state, bind groups, buffers, a command encoder, a
+  submit. Why pipeline creation is the hitch E13 hunts, and why three caches what it caches. Two follow-ons fit: render
+  bundles (record the town's commands once, replay them every frame: the CPU cost of a frame falls to nearly nothing)
+  and a pipeline cache exhibit that shows E13's compile hitch at the API's level.
+- **What it costs.** M. One exhibit and a small raw-WebGPU helper inside it (no new package until a second exhibit needs
+  one, AGENTS.md rule 10). `full` only: there is no WebGL 2 version to fall back on.
+- **What it depends on.** D1's escape hatch staying open in three (it is r187's `backend.device`); the iOS WebGPU risks
+  in ARCHITECTURE's table, which the device pass has not yet hit; the capture harness's off-screen path (D52), which
+  reads back three's target and would need a read-back of the raw one.
+
+### Direction B: Light that bounces
+
+- **Headline exhibit.** _E33 Bounce_: the town at dusk, lit only by the sky and the sun, with colour bleeding from a red
+  wall onto the street beside it. The Lens shows the probes: a grid of small spheres, each painted with the light it
+  holds; break it and the bounce is gone, and every shadow is flat black.
+- **What it would teach.** Global illumination the cheap way: light gathered at a grid of points ahead of time (or a few
+  probes a frame on the GPU), stored as spherical harmonics, blended between the eight probes round a pixel. And its
+  failure modes, in the gallery's habit of showing them: light leaking through thin walls, and probes that go stale when
+  something moves. E31's clustered lights are the direct light that probes complement.
+- **What it costs.** L. Spherical harmonics and the blend in `core`, tested headless; a bake step that gathers light, on
+  the CPU in Node first (slow but simple) and on the GPU later; a lit material path beside the stage's own `lit()`.
+  three r187 ships a `LightProbeGrid` addon; by rule 4 the probes are ours, and the addon is a reference, as E31 was.
+- **What it depends on.** The art kit's palette as albedo (D15); the bake pipeline (D20); the phone's GPU headroom,
+  which the pass says is there; nothing new from three.
+
+### Direction C: Detail without limit
+
+- **Headline exhibit.** _E17 Clipmap_: sixteen kilometres of terrain to the horizon on a phone, its heights in nested
+  rings of texture around the viewer, each ring half the detail of the one inside it, and its colour from a virtual
+  texture whose page table the Lens shows: which pages are resident, which were asked for this frame, which are on the
+  way.
+- **What it would teach.** Streaming driven by what the screen asks for, not by distance: a feedback pass writes which
+  pages each pixel needed, the CPU reads it back and requests them, and a page table points the shader at what has
+  arrived. Clipmaps as the terrain's version of E14's tile tree. A follow-on: E07's clusters given a hierarchy, so the
+  moon is drawn at the detail each part of the screen needs, which is the rest of what virtual geometry means.
+- **What it costs.** L to XL. A feedback pass and its read-back; a page table and partial texture updates in three
+  (`copyTextureToTexture`, which E11 has not needed); new bake output for the terrain's pages; a second streamer kind in
+  `stream`. It is the direction with the most code in script, which is the budget the phone is tightest on.
+- **What it depends on.** Range requests (D46, answered yes); E11's level-at-a-time streaming (D47); E14's tile tree
+  (D38); E07's clusters (D62). It builds on the gallery's two strongest wings.
+
+### Said no to, for now
+
+- **Gaussian splats.** The most impressive thing in the parking lot, and the hardest to make ours: there is no CC0
+  capture to hand that fits the art kit, a sort of a million splats every frame is the whole cost, and it would be the
+  one exhibit that shares nothing with the rest. Reopen if a CC0 capture of a small scene turns up.
+- **Audio.** A good side quest (spatial sound that streams with the chunks), not a direction. It teaches little about
+  drawing, and the device pass cannot measure it.
+- **Physics beyond need.** E24 already teaches the idea physics engines turn on (sleeping), and the rest is a library's
+  job.
+- **WebXR.** iOS has no WebXR in Safari, so the primary audience cannot run it, and no one here can measure a headset.
+
+**Recommendation.** B, then A as a short track beside it. B is the most visible to a stranger and fits the phone the
+pass measured: the cost is a bake and a few texture reads a pixel, not script. A is small, teaches the most per line of
+code, and makes every other exhibit easier to explain. C is the most ambitious and the best fit for the gallery's
+strongest wings, but it spends the budget the phone is shortest of; it should follow the second phone's pass.
+
+**Reopen when.** The human has chosen; or the second phone's pass changes the picture (a phone with little GPU headroom
+would put C's and B's costs differently).

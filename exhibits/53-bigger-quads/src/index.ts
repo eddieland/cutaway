@@ -235,5 +235,13 @@ export const exhibit = defineExhibit({
         // Play: rough ground merges badly.
         rough: { query: 'rough=0.75', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2.5, query: 'lens=full', label: 'Lens: the quads' },
+            { atS: 5, query: 'greedy=0', label: 'Greedy meshing off' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

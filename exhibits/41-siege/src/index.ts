@@ -288,5 +288,13 @@ export const exhibit = defineExhibit({
         // Break it: the same towers, no longer walls. The path is straight again.
         broken: { query: 'at=7500&block=0', frames: 12 },
     },
+    clip: {
+        query: 'at=7500&lens=off',
+        beats: [
+            { atS: 2.5, query: 'lens=full', label: 'Lens: field and path' },
+            { atS: 5.5, query: 'block=0&lens=off', label: 'Towers stop blocking' },
+        ],
+        seconds: 8,
+    },
     mount,
 })

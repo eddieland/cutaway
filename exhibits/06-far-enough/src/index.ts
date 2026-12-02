@@ -280,5 +280,10 @@ export const exhibit = defineExhibit({
         fading: { query: 'fly=1&at=8', frames: 16 },
         nofade: { query: 'fly=1&at=8&fade=0', frames: 16 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=wipe&lx=0.55', label: 'Lens: level of detail' }],
+        seconds: 7,
+    },
     mount,
 })

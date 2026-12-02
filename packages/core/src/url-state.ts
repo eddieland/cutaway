@@ -166,6 +166,19 @@ export class ParamStore {
         this.changed.emit(id)
     }
 
+    /**
+     * Set every registered parameter a query string names, as if each were changed by hand: controls refresh and
+     * listeners run. Unknown names are ignored. A clip's beats change the scene this way (kit, `ExhibitClip`).
+     */
+    apply(query: string): void {
+        for (const [id, raw] of new URLSearchParams(query)) {
+            const def = this.#defs.get(id)
+            if (def !== undefined) {
+                this.set(id, decodeParam(def, raw))
+            }
+        }
+    }
+
     /** Set a value without notifying. For things like the camera pose that change every frame. */
     setQuiet(id: string, value: ParamValue): void {
         const def = this.#defs.get(id)

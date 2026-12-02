@@ -8,6 +8,7 @@
  *   world.json, world-<hash>/    the streamed world: a manifest and one recipe per chunk
  *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
  *   textures.json, textures-<hash>/  large CC0 photographs as KTX2 files with full mip chains (D40), for E11
+ *   meshlets.json, meshlets-<hash>/  E07's moon and its clusters at three sizes (tools/bake/src/meshlets.ts, D62)
  *
  *   node tools/bake/src/bake.ts
  *
@@ -41,6 +42,7 @@ import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
 import { readJpeg } from './jpeg.ts'
 import { writeKtx2 } from './ktx2.ts'
 import { bakeLodChain } from './lod.ts'
+import { bakeMeshlets } from './meshlets.ts'
 import { readPng } from './png.ts'
 import { simplifierReady } from './simplify.ts'
 
@@ -127,6 +129,20 @@ console.log(
         `${(crowd.bin.byteLength / 1024).toFixed(0)} kB`,
 )
 console.log(`       ${made.clips.map((clip) => `${clip.name} ${clip.frames}`).join(' | ')}`)
+
+// ----- E07's moon, cut into clusters (D62) -----
+const meshlets = await bakeMeshlets()
+const staleMeshlets = (await readdir(outDir)).filter((entry) => entry.startsWith('meshlets-'))
+await Promise.all(staleMeshlets.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
+await mkdir(`${outDir}${meshlets.manifest.dir}`)
+await Promise.all(
+    [...meshlets.files].map(([name, bytes]) => writeFile(`${outDir}${meshlets.manifest.dir}${name}`, bytes)),
+)
+await writeFile(`${outDir}meshlets.json`, JSON.stringify(meshlets.manifest))
+const clusterSizes = meshlets.manifest.sizes
+    .map((size) => `of ${size.maxTriangles}: ${size.clusterCount}, ${(size.bytes / 1024).toFixed(0)} kB`)
+    .join('; ')
+console.log(`meshlets: a moon of ${meshlets.manifest.triangleCount} triangles; clusters ${clusterSizes}`)
 
 // ----- The world -----
 const modelOfKind = WORLD_KINDS.map((kind) => {

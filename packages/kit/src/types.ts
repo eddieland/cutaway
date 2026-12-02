@@ -32,10 +32,34 @@ export interface ExhibitShot {
     readonly frames: number
 }
 
+/**
+ * A short film of the exhibit for its gallery card: the hook, then the reveal. Recorded by the capture harness
+ * (`npm run capture -- --clips`) at a fixed step of 1/24 s, in hero mode (no chrome, plays itself), so the same
+ * seed gives the same film.
+ */
+export interface ExhibitClip {
+    /** The state the clip opens in, as a query string: the hook. */
+    readonly query: string
+    /** Changes during the clip, in order: the reveal, and anything that leads to it. */
+    readonly beats: readonly ClipBeat[]
+    /** Length of the film. Five to eight seconds. */
+    readonly seconds: number
+}
+
+export interface ClipBeat {
+    /** Seconds from the clip's first frame. */
+    readonly atS: number
+    /** Parameters to set, as a query string. */
+    readonly query: string
+    /** A few words drawn on the film from this beat on, such as "Lens on". '' for none. */
+    readonly label: string
+}
+
 /** What an exhibit package exports. */
 export interface ExhibitModule {
     readonly meta: ExhibitMeta
     readonly shots?: Readonly<Record<string, ExhibitShot>>
+    readonly clip?: ExhibitClip
     /** The Lens shape this exhibit opens with. Most start with it off. */
     readonly lensDefault?: 'off' | 'circle' | 'wipe' | 'full'
     mount: (ctx: ExhibitContext) => ExhibitInstance | Promise<ExhibitInstance>

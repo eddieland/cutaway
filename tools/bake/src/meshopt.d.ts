@@ -42,3 +42,52 @@ declare module 'three/examples/jsm/libs/meshopt_simplifier.module.js' {
         getScale: (vertexPositions: Float32Array, vertexPositionsStride: number) => number
     }
 }
+
+/**
+ * Types for the meshoptimizer clusterizer that ships in three's addons, read from the installed file
+ * (`node_modules/three/examples/jsm/libs/meshopt_clusterizer.module.js`). Only what the bake calls (E07).
+ */
+declare module 'three/examples/jsm/libs/meshopt_clusterizer.module.js' {
+    export interface MeshletBuffers {
+        /** Four u32 per meshlet: vertex offset, triangle offset, vertex count, triangle count. */
+        readonly meshlets: Uint32Array
+        /** Each meshlet's vertices, as indices into the mesh's own. */
+        readonly vertices: Uint32Array
+        /** Three u8 per triangle, indices into the meshlet's own vertices. */
+        readonly triangles: Uint8Array
+        readonly meshletCount: number
+    }
+
+    /** meshopt_Bounds: a bounding sphere and a cone that holds every triangle's normal. */
+    export interface MeshletBounds {
+        readonly centerX: number
+        readonly centerY: number
+        readonly centerZ: number
+        readonly radius: number
+        readonly coneApexX: number
+        readonly coneApexY: number
+        readonly coneApexZ: number
+        readonly coneAxisX: number
+        readonly coneAxisY: number
+        readonly coneAxisZ: number
+        readonly coneCutoff: number
+    }
+
+    export const MeshoptClusterizer: {
+        readonly supported: boolean
+        readonly ready: Promise<void>
+        buildMeshlets: (
+            indices: Uint32Array,
+            vertexPositions: Float32Array,
+            vertexPositionsStride: number,
+            maxVertices: number,
+            maxTriangles: number,
+            coneWeight?: number,
+        ) => MeshletBuffers
+        computeMeshletBounds: (
+            buffers: MeshletBuffers,
+            vertexPositions: Float32Array,
+            vertexPositionsStride: number,
+        ) => MeshletBounds[]
+    }
+}

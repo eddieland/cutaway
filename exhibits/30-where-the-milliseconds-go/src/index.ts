@@ -356,5 +356,13 @@ export const exhibit = defineExhibit({
         untimed: { query: 'explode=1&timing=0&lens=off', frames: 14 },
         lens: { query: 'lens=circle&lensr=150&lx=0.45&ly=0.5', frames: 14 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [
+            { atS: 2, query: 'explode=1', label: 'Explode the frame' },
+            { atS: 5, query: 'post=0', label: 'Post-processing off' },
+        ],
+        seconds: 7,
+    },
     mount,
 })

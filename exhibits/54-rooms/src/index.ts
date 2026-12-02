@@ -171,5 +171,10 @@ export const exhibit = defineExhibit({
         loops: { query: 'loops=1&lens=full', frames: 12 },
         deep: { query: 'depth=5&room=0.4&seed=7', frames: 12 },
     },
+    clip: {
+        query: 'lens=off',
+        beats: [{ atS: 3, query: 'lens=wipe&lx=0.5', label: 'Lens: the plan' }],
+        seconds: 6,
+    },
     mount,
 })
