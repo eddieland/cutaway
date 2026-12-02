@@ -2324,15 +2324,3 @@ button {
     border-left: 3px solid var(--hair-strong);
     color: var(--muted);
 }
-
-/* A gap the human fills: dashed and yellow, like a flag in the X-ray views, so it cannot be mistaken for text. */
-.cw-article-body blockquote.cw-gap {
-    border: 1px dashed var(--flag);
-    border-radius: 10px;
-    background: rgba(255, 213, 74, 0.06);
-    color: var(--text);
-}
-
-.cw-article-body blockquote.cw-gap strong {
-    color: var(--flag);
-}

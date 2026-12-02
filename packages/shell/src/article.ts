@@ -40,7 +40,7 @@ export function createArticle(root: HTMLElement, options: ArticleOptions): Artic
             }
             body.append(list)
         } else if (block.kind === 'quote') {
-            const quote = el('blockquote', block.isGap ? 'cw-gap' : '')
+            const quote = el('blockquote')
             const p = el('p')
             p.append(...inlines(block.content, options))
             quote.append(p)

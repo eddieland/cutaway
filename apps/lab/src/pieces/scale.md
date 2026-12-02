@@ -18,9 +18,6 @@ The step grows in a straight line, 1.1 ms for 100,000 and 11.5 ms for a million,
 ms budget runs out near 420,000. How many a phone can step in script is not yet measured: its pass ran only the GPU
 path, with 0 particles stepped in script.
 
-> **For you: on the phone.** Turn "Update on GPU" off and drag the count down until script per frame is under 5 ms; that
-> count is E20's missing number.
-
 ## Solve it once: E21 Flow
 
 [E21 Flow](?x=21-flow) floods one distance field out from the gate, and every agent reads its next step from the cell it

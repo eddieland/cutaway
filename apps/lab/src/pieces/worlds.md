@@ -11,8 +11,6 @@ makes any exhibit here, one idea, a switch that breaks it, a number on screen, d
 switched off or shown is a tech demo, not an exhibit. A separate project would have thrown away the shell, the X-ray kit
 and the learning loop, the expensive parts.
 
-> **For you: why you wanted it.** If you want to add your own reason for the wing, a sentence or two goes here.
-
 ## Nothing stored
 
 [E50 Seed](?x=50-seed) places objects by hashing (seed, x, z). On the iPhone 18 Pro Max's device pass the island held

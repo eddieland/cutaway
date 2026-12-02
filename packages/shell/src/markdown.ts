@@ -13,8 +13,7 @@ export type Inline =
 export type Block =
     | { readonly kind: 'h1' | 'h2' | 'p'; readonly content: readonly Inline[] }
     | { readonly kind: 'list'; readonly items: readonly (readonly Inline[])[] }
-    /** A quote. The pieces use one that starts with "For you" for a gap the human fills (`isGap`). */
-    | { readonly kind: 'quote'; readonly content: readonly Inline[]; readonly isGap: boolean }
+    | { readonly kind: 'quote'; readonly content: readonly Inline[] }
 
 const INLINE = /\*\*(.+?)\*\*|_(.+?)_|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/gu
 
@@ -80,7 +79,7 @@ export function parseMarkdown(source: string): Block[] {
             blocks.push({ kind: 'list', items: items.map((item) => parseInline(item)) })
         } else if (first.startsWith('>')) {
             const text = lines.map((line) => line.replace(/^>\s?/u, '')).join(' ')
-            blocks.push({ kind: 'quote', content: parseInline(text), isGap: /^\*\*For you\b/u.test(text) })
+            blocks.push({ kind: 'quote', content: parseInline(text) })
         } else {
             blocks.push({ kind: 'p', content: parseInline(lines.map((line) => line.trim()).join(' ')) })
         }
