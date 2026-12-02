@@ -173,6 +173,18 @@ export {
     type HlodManifest,
 } from './hlod.ts'
 export {
+    DEFAULT_ALLOWED_PX,
+    HYSTERESIS,
+    TileSelector,
+    chunksWithinM,
+    distanceToTileM,
+    loadRadiusM,
+    shareBudget,
+    type HorizonSettings,
+    type LiveTiles,
+    type TileTree,
+} from './tile-select.ts'
+export {
     AIR,
     BLOCK_UV,
     CHUNK,

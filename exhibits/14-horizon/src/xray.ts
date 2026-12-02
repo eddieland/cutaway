@@ -1,7 +1,6 @@
 import { PALETTE, lodRampHex } from '@cutaway/core'
+import type { TileSelector, TileTree } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
-
-import type { TileSelector, TileTree } from './technique.ts'
 
 /** "0.0 px" to "9.9 px" and one for anything more, made once so labelling a tile allocates nothing. */
 const PX_TEXT = Array.from({ length: 100 }, (_, tenths) => `${(tenths / 10).toFixed(1)} px`)

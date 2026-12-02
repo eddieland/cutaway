@@ -12,8 +12,8 @@ import type { MeshTable } from '@cutaway/core'
 import { expandChunk, transferList } from '@cutaway/stream'
 import type { DecodedChunk } from '@cutaway/stream'
 
-import { isToTileWorker } from './protocol.ts'
-import type { TileDecodedMessage, TileFailedMessage, TileInitMessage } from './protocol.ts'
+import { isToTileWorker } from './tile-protocol.ts'
+import type { TileDecodedMessage, TileFailedMessage, TileInitMessage } from './tile-protocol.ts'
 
 let table: MeshTable | null = null
 let settings: TileInitMessage | null = null
