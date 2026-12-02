@@ -427,6 +427,33 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { points: [22, 22] },
     },
     {
+        exhibit: '05-hide-and-seek',
+        shot: 'hook',
+        thumb: true,
+        // Tens of thousands in the frustum, a few thousand not behind a building, and nothing a frame late.
+        expect: { inView: [30_000, 150_000], headline: [500, 10_000], occluded: [20_000, 150_000], late: [0, 0] },
+        phone: { inView: [10_000, 150_000], headline: [200, 10_000], late: [0, 0] },
+    },
+    { exhibit: '05-hide-and-seek', shot: 'lens', expect: { headline: [500, 10_000], occluded: [20_000, 150_000] } },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'broken',
+        // No occlusion test: everything in the frustum is drawn, and nothing is counted hidden.
+        expect: { inView: [30_000, 150_000], headline: [30_000, 150_000], occluded: [0, 0], late: [0, 0] },
+    },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'popin',
+        // One phase, mid head-turn: what the turn uncovers is missing for a frame.
+        expect: { late: [1, 100_000], secondPhase: [0, 0] },
+    },
+    {
+        exhibit: '05-hide-and-seek',
+        shot: 'fixed',
+        // Two phases at the same moment: the second phase draws what the first missed, and nothing is late.
+        expect: { late: [0, 0], secondPhase: [1, 100_000] },
+    },
+    {
         exhibit: '06-far-enough',
         shot: 'hook',
         // A few metres from a building's front: the near town in full, the far town already simpler, and nothing

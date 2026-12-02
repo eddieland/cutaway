@@ -1787,3 +1787,35 @@ catalogue "contrast" and are left out of the build (see E05's notes).
 dispatch per level, about eleven, every frame.
 
 **Reopen when.** A phone fails the `depth-pyramid` probe, or the dispatches cost more than the occlusion they save.
+
+---
+
+## D54. E05 draws its own frame twice, and the off-screen capture waits for the GPU
+
+**Decision.** Four choices in E05, `gfx` and `kit`.
+
+1. E05 renders the city itself, inside `frame()`, into a target of its own with a depth texture: the first phase's list,
+   the pyramid from that depth, the second phase's cull, the second phase's list over the first. kit's render then shows
+   the target with one quad and draws the X-ray over it.
+2. One-phase is the same machinery with the test moved before the first render and projected with last frame's camera
+   into last frame's pyramid. A last pass, in every mode, counts what is visible this frame but was not drawn: the
+   pop-in, as a number.
+3. The catalogue's contrast with three's per-object occlusion queries is left out.
+4. Off screen, `mount` starts no frame until the GPU has finished the last one (`gfx.gpuBusy`, from the queue's
+   `onSubmittedWorkDone`).
+
+**Why.** (1) kit renders the scene once, with three's own ordering; two-phase needs two renders with a compute pass
+between them, so the exhibit owns its frame. (2) A pop-in that lasts one frame cannot be seen in a still, and is hard to
+see at all; a counter of objects drawn a frame late shows it in a capture and on a phone. (3) Occlusion queries are a
+second technique, and S5 made them unnecessary as a fallback. (4) A presented canvas makes the page wait when the GPU
+falls behind. A target that is never presented does not, so on the software adapter, at 1.6 s of GPU work a frame, E05's
+page queued frames far faster than they were done, and a read-back waited behind all of them; its first capture never
+finished. With the wait, each E05 shot takes about 20 s.
+
+**Cost.** Two renders a frame, each of three indirect draws plus the ground. The depth target is the drawing buffer's
+size and the pyramid and kernels are rebuilt whenever it changes, which the resolution governor makes happen now and
+then. The off-screen wait changes nothing on screen, but means an off-screen frame's timings are not a presented
+frame's.
+
+**Reopen when.** A phone shows the two renders cost more than they save, or kit grows a way for an exhibit to add a pass
+between two renders of its scene.

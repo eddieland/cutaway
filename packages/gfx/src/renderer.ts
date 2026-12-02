@@ -53,6 +53,14 @@ export interface Gfx {
     setViewport: (xCss: number, yCss: number, widthCss: number, heightCss: number, scissor: boolean) => void
     /** The last finished picture, off-screen mode only; null otherwise. */
     readPixels: () => Promise<Readback | null>
+    /**
+     * Off screen only: true while the GPU is still working through the last frame's commands. A presented canvas
+     * holds the page back when the GPU falls behind; a target that is never presented does not, so without this a
+     * slow (software) GPU collects a queue of frames that only grows, and a read-back waits behind all of them.
+     */
+    readonly gpuBusy: () => boolean
+    /** Off screen only: note that a frame was submitted; `gpuBusy` is true until the GPU has done it. */
+    frameSubmitted: () => void
     /** Ask the device for the last frame's GPU time. Cheap; safe to call every frame. */
     pollGpuTime: () => void
     dispose: () => void
@@ -60,6 +68,10 @@ export interface Gfx {
 
 function hasLostPromise(value: unknown): value is { lost: Promise<{ message: string }> } {
     return typeof value === 'object' && value !== null && 'lost' in value
+}
+
+function hasQueue(value: unknown): value is { queue: { onSubmittedWorkDone: () => Promise<void> } } {
+    return typeof value === 'object' && value !== null && 'queue' in value
 }
 
 function isWebGPUBackend(backend: object): backend is { compatibilityMode: boolean | null } {
@@ -110,6 +122,8 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
         renderer.setOutputRenderTarget(output)
     }
     let ratio = 1
+    let busy = false
+    const queue: unknown = 'device' in renderer.backend ? renderer.backend.device : null
 
     const gfx: Gfx = {
         renderer,
@@ -141,6 +155,18 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
             output.viewport.set(xCss * ratio, yCss * ratio, widthCss * ratio, heightCss * ratio)
             output.scissor.set(xCss * ratio, yCss * ratio, widthCss * ratio, heightCss * ratio)
             output.scissorTest = scissor
+        },
+        gpuBusy: () => busy,
+        frameSubmitted() {
+            if (output === null || busy || !hasQueue(queue)) {
+                return
+            }
+            busy = true
+            const done = async (): Promise<void> => {
+                await queue.queue.onSubmittedWorkDone()
+                busy = false
+            }
+            void done()
         },
         async readPixels() {
             if (output === null) {

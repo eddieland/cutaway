@@ -222,7 +222,9 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       pipeline? If not, do it on the raw device, or fall back to occlusion queries, and note it under D1. _Yes, on the
       software adapter: compute reads a `DepthTexture` with `textureLoad` and writes the levels into a storage buffer
       (D53). A fourth device-pass probe checks it texel by texel; the phones are still to run it._
-- [ ] **E05 Hide and Seek.**
+- [x] **E05 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of
+      193,600 objects: 2,282 drawn of 73,840 in view on the desktop capture. Mid head-turn, one phase leaves 115 objects
+      a frame late and two phases none (D54). three's occlusion queries, the catalogue's contrast, are not built._
 
 **Done when.** E04 holds 60 fps on a phone with an instance count that E02's CPU path cannot survive, and switching
 between the two paths in one exhibit shows it. **Share point 3.**

@@ -398,7 +398,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
 
     const frame = (nowMs: number): void => {
         raf = requestAnimationFrame(frame)
-        if (shotDone) {
+        if (shotDone || gfx.gpuBusy()) {
+            // Off screen, wait for the GPU to finish the last frame first (Gfx.gpuBusy).
             return
         }
         // performance.now() only feeds the HUD and the governor, never the simulation.
@@ -494,6 +495,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         }
         const renderMs = performance.now() - renderStartMs
         gfx.pollGpuTime()
+        gfx.frameSubmitted()
 
         // Overlays that follow the scene.
         if (chrome) {
