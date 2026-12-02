@@ -32,6 +32,11 @@ export const PALETTE = {
     /** A room or region the flood fill reached, and one it could not. */
     regionReachable: { hex: 0x3ddc84, style: 'solid' },
     regionSealed: { hex: 0xff4d5e, style: 'hatched' },
+    /**
+     * A simulation cell that is awake: checked this tick (E24). Green like "drawn", the work done; hatched while
+     * only checked, solid where something moved. An asleep cell has no overlay.
+     */
+    cellAwake: { hex: 0x3ddc84, style: 'hatched' },
     /** Blueprint ink: the thin bright lines of every X-ray view. */
     ink: { hex: 0x8fd3ff, style: 'solid' },
     /** The culling camera and its frustum. */

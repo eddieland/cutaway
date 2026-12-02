@@ -287,6 +287,9 @@ between the two paths in one exhibit shows it. **Share point 3.**
 - [x] **E22 Crowd.** _Built on the `basic` tier, which holds up: it runs on WebGL 2. The device pass and the human's
       Prediction and Explanation are open. 3,000 characters by default, 10,000 on the slider (D44)._
 - [ ] Stretch: **E23 Neighbours.**
+- [x] **E24 Let It Settle.** _Added at the human's request: a kinetic sand table that teaches sleeping, the active set
+      physics engines keep. Built on the `basic` tier; the device pass and the human's Prediction and Explanation are
+      open. Grains are counted per cell, not tracked one by one (D51)._
 
 **Done when.** Tens of thousands of animated agents route around obstacles you place with a finger, at 60 fps. _Not yet:
 E21 routes 20,000 plain agents and E22 animates 3,000 standing ones; E41 does both for about 1,400 at once. No frame
