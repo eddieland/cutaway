@@ -39,6 +39,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 | 6     | Scale               | M–L  | E21 Flow, E22 Crowd                                                 |
 | 7     | The frame           | M    | E30 Where the Milliseconds Go, E32 Fewer Pixels                     |
 | 8     | Capstone            | L    | E40 The Tour                                                        |
+| 9     | The visitor's loop  | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
 | W     | Worlds (a track)    | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
 
 Why this order. Culling on the CPU comes first because it needs nothing but maths and has the best first reveal.
@@ -363,6 +364,91 @@ something after two minutes.
 
 ---
 
+## Phase 9. The visitor's loop (M, proposed)
+
+**Status.** Proposed, not accepted; nothing here is started. It comes from the research in
+[reports/Teaching tools for Cutaway exhibits.md](../reports/Teaching%20tools%20for%20Cutaway%20exhibits.md) and from
+where pull request 27 leaves the plan: every phase's main line built, and D64's three directions waiting on a choice.
+The human accepts it, changes it or refuses it, and writes the decision. The report's limits apply to all of it: its
+claims were checked against primary pages where those could be reached, some rest on abstracts or summaries, and none of
+it was measured on a visitor to this gallery.
+
+**Goal.** Give the visitor the loop the human already has (predict, measure, explain), and find out whether a stranger
+understands anything. Phase 8's "done when" has no instrument; this phase builds one.
+
+**Why before D64's directions.** The best-supported finding in the report is that a demonstration which is only watched
+adds little or no understanding, and that a committed guess, an early contrast and a goal each help. Those are small
+changes to every exhibit that exists, and they cost little script, which D64 records as the budget the phone is shortest
+of. An exhibit added first would be built to the same watch-only template and reworked afterwards.
+
+- [ ] **Spike S7, does a guess change what a stranger says?** Add the guess to E01, E05 and E04 only, the three whose
+      break-it contradicts a common belief. Watch two or three people use each, with and without it, and ask "what was
+      that showing you?". Write the answers in the exhibits' notes. If the guess changes nothing, stop here and say so.
+- [ ] **A lesson step that asks.** `LessonStep` gains a step that takes one number by a gesture and keeps it for the
+      session, shown beside the measured value in the HUD headline. No score, no gate, skippable. Headless and tested in
+      `core` first. The question takes one of the five captions.
+- [ ] **The break-it by the third step.** In 19 of the first 30 scripts the break-it is gated on the last step, and
+      nothing follows it. Reorder each so the switch comes early and the principle caption comes straight after. The
+      agent moves the gates; the words stay the human's, as in step 4 of the learning loop.
+- [ ] **A goal for Play, and an end.** A goal is one counter in a range ("under 50 draw calls, no visible tree lost"),
+      checked the way gates and capture counters already are. Reaching it, or the last caption, shows an end state where
+      `next()` now does nothing. First in E03, E06, E12 and E41, whose Play has more than one interesting setting.
+- [ ] **Steps that stage themselves.** Use the `enter` hook no exhibit uses, so a step sets the scene it talks about and
+      a `step=N` link restores a view, not a caption over whatever the URL held. The clips' fixed-step filming (D60)
+      already drives an exhibit through named states; an untouched exhibit performing its own reveal, and stopping on
+      touch, reuses the same states.
+- [ ] **"Builds on" and "next" in the catalogue.** Two fields on `ExhibitMeta`, one onward link in the chrome and at the
+      lesson's end, and a path of five or six `basic` exhibits offered on the landing page (D61) beside the wings. The
+      build-order reasoning in this file is the data; it appears nowhere in the app today.
+- [ ] **A legend on the Lens.** Only the rows of the shared visual language the open exhibit uses. A caption that names
+      a colour pulses the things of that colour while it is current.
+- [ ] **Reduced motion in the canvas, and the Lens without a drag.** Pull request 27's clips respect
+      `prefers-reduced-motion`; the hero, the autopilots and the tour's flight do not. Cut to the observer view where a
+      flight is not the lesson. Tap to place the Lens (WCAG 2.2, 2.5.7). A hidden live line of text fed by the HUD on a
+      change of state.
+- [ ] **The capture walks a lesson.** Drive each script from its first step to its end, tapping in the canvas where a
+      gate needs it, so that E21, E22, E41, E52 and E55 are exercised end to end. Render the existing shots through a
+      colour-deficiency transform, to replace reasoning about which status colours collide with a picture.
+- [ ] **A watched minute for every exhibit (human).** Hand someone a phone with one exhibit open, stay silent for a
+      minute, ask what it showed, and write one line in the exhibit's notes. This is the measurement the phase turns on.
+- [ ] **Decide: count behaviour, or keep page views (human).** D33 deferred custom events until "something is worth
+      counting". The candidates are seconds before the first touch, break-it toggled, the furthest step, and onward or
+      exit, per exhibit, with no identifier. Confirm first that page views arrive at all, which D33 leaves unverified.
+- [ ] **Decide: four questions about the visual language (human, on a phone outdoors).** They are set out in the
+      report's "Decisions for the owner" table: whether the red end of the detail ramp reads as an alarm; whether
+      hatching is an ordinary channel (E07's culled clusters are hatched as of D62) or reserved for exceptions; which
+      status colours survive colour deficiency; and whether the X-ray's thin bright lines survive daylight.
+
+Recommended against, with the evidence in the report: badges, points, streaks, leaderboards, accounts, spaced
+repetition, an introductory tutorial, a progress map, and a "seen" mark on cards (it would be the first visitor state in
+storage, against D9).
+
+**Done when.** A stranger handed any exhibit on the path, cold, can say its one idea after a minute; and every lesson
+has a guess, a break-it by its third step, and an end.
+
+### What the research says about D64's directions
+
+D64 asks the human to choose between raw WebGPU (A), light probes (B) and clipmaps with virtual texturing (C). The
+research does not choose for them. It bears on each:
+
+- **B, light that bounces.** Shadows are the largest topic the standard references treat as core and Cutaway does not
+  teach, and D23 names "a real shadow technique arrives" as a reason to reopen its baked occlusion. B would teach
+  indirect light before direct shadow. If B is chosen, open its wing with shadow-map bias, which reuses E30's shadow
+  pass and E02's frustum seen from outside and runs on `basic`, then E31 (built), then E33. The device pass's finding
+  that full-screen passes are the expensive GPU work argues for one cascade before four.
+- **A, without the engine.** The view the report found most reused in teaching is a frame scrubbed draw by draw, with
+  the image so far. Whether three can stop after N draws is unchecked; a raw command encoder can. The scrubber fits A as
+  its second exhibit, and with batching off it makes E01's 20,000 calls a slider.
+- **C, detail without limit.** Mip aliasing (sample a texture at the scale it appears) is the idea virtual texturing
+  rests on and the cheapest exhibit the report lists; it belongs before E17. Sixteen kilometres of terrain also meets
+  the float precision that D29 documented, which the floating-origin candidate would show.
+- **None of the three.** The same finding about fill rate makes overdraw the lesson the measured phone most wants: a
+  pixel shaded and then covered was paid for twice. It needs no direction chosen, and it runs on `basic`.
+
+The candidates the report lists that no direction covers are in the parking lot below.
+
+---
+
 ## Track W. Worlds (L)
 
 **Goal.** Places made from rules: a seeded island, noise terrain, a voxel world, a generated dungeon. See D17 for why
@@ -428,3 +514,19 @@ directions for the next roadmap, for the human to choose between.
 - Audio.
 - Physics beyond what an exhibit needs to make its point.
 - WebXR.
+
+Candidate exhibits from the research report, each with its one idea, break-it, number and prerequisites in the report's
+"Future exhibits" table. None was prototyped or checked against the installed three.
+
+- Shadow maps: bias, then cascades. Needs D23 reopened.
+- Mipmapping and aliasing, beside E11.
+- Overdraw and draw order, after E32.
+- Depth precision and z-fighting, after E02. Whether three exposes reversed depth on both backends is unchecked.
+- Transparency sorting, after E32.
+- A simulation wing: fixed timestep after E24, then client prediction, then lag compensation and rollback. A new wing is
+  a decision of the kind D17 records.
+- Hierarchical pathfinding, after E21 and E54.
+- Floating origin, beside E15. D29 chose not to rebase E15 itself.
+- Temporal anti-aliasing, after the second phone's pass: the highest phone risk of the list.
+- A frame scrubbed draw by draw (see D64's direction A above).
+- Marching cubes after E57, a save as a delta after E52, Poisson-disk scattering and L-systems after E50.
