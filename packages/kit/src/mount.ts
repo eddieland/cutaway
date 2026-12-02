@@ -10,8 +10,8 @@ import {
     createRng,
     endIntentFrame,
 } from '@cutaway/core'
-import type { FrameSample, ScreenLabel, ViewRect } from '@cutaway/core'
-import { Cameras, DebugDraw, ScaledFrame, createStageUniforms } from '@cutaway/gfx'
+import type { FrameSample, PassLedger, ScreenLabel, ViewRect } from '@cutaway/core'
+import { Cameras, DebugDraw, PassTimer, ScaledFrame, createStageUniforms } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
 import {
     createBarCard,
@@ -75,6 +75,8 @@ export interface MountedExhibit {
     shotName: () => string
     /** The label under the headline number, or '' when the exhibit has none. */
     headlineLabel: () => string
+    /** The frame's milliseconds by pass (D57). The device pass measures through it. */
+    passes: () => PassLedger
     /** Unmount. Resolves to the leak check: GPU objects left behind, which should be zero. */
     dispose: () => { geometries: number; textures: number }
 }
@@ -87,6 +89,9 @@ export interface CutawayProbe {
     frames: number
     backend: string
     counters: Record<string, number>
+    /** Smoothed milliseconds per pass when the frame was held, and whether the GPU or the CPU timed them. */
+    passSource: string
+    passes: Record<string, number>
 }
 
 declare global {
@@ -137,6 +142,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     // Where the Lens rests before the viewer points anywhere, as fractions of the canvas.
     params.register({ kind: 'number', id: 'lx', value: 0.5, min: 0, max: 1, step: 0.01 })
     params.register({ kind: 'number', id: 'ly', value: 0.5, min: 0, max: 1, step: 0.01 })
+    // The per-pass breakdown under the frame meter is open (D57).
+    params.register({ kind: 'bool', id: 'ms', value: false })
     const seed = params.number('seed')
     const lensX = mode === 'hero' ? 0.7 : params.number('lx')
     const lensY = mode === 'hero' ? 0.4 : params.number('ly')
@@ -149,6 +156,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     const clock = new FixedClock()
     const meter = new FrameMeter()
     const cpuMeter = new FrameMeter()
+    const passes = new PassTimer(renderer, gfx.gpuTiming)
+    gfx.gpuMs = -1
 
     // ----- Scene -----
     const stage = createStageUniforms()
@@ -196,6 +205,11 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         view,
         lastFrame,
         resolution,
+        passes: {
+            begin: (label) => passes.begin(label),
+            end: () => passes.end(),
+            ledger: passes.ledger,
+        },
         get aspect() {
             return widthCss / heightCss
         },
@@ -330,6 +344,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     }
     lesson.changed.on((index) => params.set('step', index))
 
+    hud.passes(passes.ledger, params.bool('ms'), (open) => params.set('ms', open))
     const drawCalls = hud.counter('drawCalls', 'draw calls')
     const triangles = hud.counter('triangles', 'triangles')
 
@@ -343,6 +358,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         frameMs: { average: meter.averageMs(), max: meter.maxMs(), overBudget: meter.overBudgetFrames },
         cpuMs: { average: cpuMeter.averageMs(), max: cpuMeter.maxMs() },
         gpuMs: gfx.gpuMs,
+        passSource: passes.ledger.source,
+        passes: passes.ledger.rows(),
         frames: meter.totalFrames,
         counters: hud.snapshot(),
     })
@@ -472,13 +489,20 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             const { x: circle, y: wipe, z: full } = stage.lensMode.value
             stage.lensMode.value.set(0, 0, 0)
             scaled ??= new ScaledFrame(stage)
+            passes.begin('scaled')
             scaled.capture(renderer, scene, cameras.view, widthCss * governor.ratio, heightCss * governor.ratio)
+            passes.end()
+            passes.begin('scene')
             renderer.render(scene, cameras.view)
+            passes.end()
             stage.lensMode.value.set(circle, wipe, full)
+            passes.begin('present')
             scaled.present(renderer)
         } else {
+            passes.begin('scene')
             renderer.render(scene, cameras.view)
         }
+        passes.end()
         if (withInset) {
             layoutInset()
             // Same frame, second viewpoint: what the culling camera itself would show.
@@ -492,11 +516,14 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             stage.xray.value = 0
             stage.fogNearM.value = view.fogNearM
             stage.fogFarM.value = view.fogFarM
+            passes.begin('inset')
             renderer.render(scene, cameras.cull)
+            passes.end()
             gfx.setViewport(0, 0, widthCss, heightCss, false)
         }
         const renderMs = performance.now() - renderStartMs
-        gfx.pollGpuTime()
+        passes.endFrame()
+        gfx.gpuMs = passes.ledger.source === 'gpu' ? passes.ledger.latestTotalMs : -1
         if (measure === undefined) {
             gfx.frameSubmitted()
         }
@@ -589,6 +616,10 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
                 frames: frameCount,
                 backend: gfx.offscreen ? `${gfx.backend}, off screen` : gfx.backend,
                 counters: hud.snapshot(),
+                passSource: passes.ledger.source,
+                passes: Object.fromEntries(
+                    passes.ledger.rows().map((row) => [row.label, Number(row.ms.toFixed(3))] as const),
+                ),
             }
             if (gfx.offscreen) {
                 void showReadback(probe)
@@ -643,6 +674,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         pixelRatio: () => appliedRatio,
         shotName: () => (shot === undefined ? '' : shotName),
         headlineLabel: () => hud.headlineLabel(),
+        passes: () => passes.ledger,
         setRunning(next) {
             if (next === running) {
                 return
@@ -658,6 +690,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             cancelAnimationFrame(raf)
             abort.abort()
             instance.dispose()
+            passes.dispose()
             debug.dispose()
             debugLens.dispose()
             debugObserver.dispose()

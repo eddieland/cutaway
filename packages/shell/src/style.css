@@ -321,7 +321,15 @@ button {
     background: var(--glass);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    pointer-events: none !important;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto !important;
+}
+
+.cw-meter.is-open {
+    border-color: var(--ink);
 }
 
 .cw-meter.is-over {
@@ -354,6 +362,71 @@ button {
 
 .cw-meter-cpu {
     color: var(--ink);
+}
+
+/* The per-pass breakdown, under the meter (D57). */
+.cw-passes {
+    position: absolute;
+    top: calc(var(--safe-t) + 136px);
+    right: calc(var(--safe-r) + 10px);
+    width: 190px;
+    padding: 7px 9px;
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font: 500 10.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    pointer-events: none !important;
+}
+
+.cw-passes-title {
+    margin-bottom: 4px;
+    color: var(--text);
+}
+
+.cw-passes-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 38px;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.6;
+}
+
+.cw-passes-row[hidden] {
+    display: none;
+}
+
+.cw-passes-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+}
+
+.cw-passes-bar {
+    height: 6px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.cw-passes-fill {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--ink);
+}
+
+.cw-passes-ms {
+    text-align: right;
+}
+
+.cw-passes-total {
+    margin-top: 4px;
+    border-top: 1px solid var(--hair);
+    padding-top: 3px;
 }
 
 /* ---------- Dock: captions, actions, sheet ---------- */

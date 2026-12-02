@@ -259,7 +259,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             let cpuKept = -1
             if (useGpu) {
                 culler.setPlanes(planes)
+                gfx.passes.begin('cull')
                 culler.cull(renderer)
+                gfx.passes.end()
             } else {
                 cpuKept = cullOnCpu(planes, sphereData, n, lists, counts, survivedData)
                 culler.writeFromCpu(lists, counts)

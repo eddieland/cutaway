@@ -204,6 +204,7 @@ export {
 } from './greedy.ts'
 export {
     FrameSeries,
+    passCells,
     passMarkdown,
     type FrameSummary,
     type PassExhibit,
@@ -213,6 +214,14 @@ export {
     type ProbeResult,
     type ProbeStatus,
 } from './device-pass.ts'
+export {
+    MAX_PASS_LABELS,
+    OTHER_PASS,
+    PassLedger,
+    type PassRow,
+    type PassSource,
+    type PassSummaryRow,
+} from './pass-ledger.ts'
 export {
     CROWD_POSE_STRIDE,
     CROWD_TEXELS_PER_BONE,

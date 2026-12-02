@@ -40,7 +40,10 @@ export interface Gfx {
      * The app reloads on the WebGL 2 backend when it does.
      */
     readonly lost: Promise<string>
-    /** Latest GPU time for a whole frame in ms, or -1 when unknown. */
+    /**
+     * Latest GPU time for a whole frame in ms, or -1 when unknown. Written by the mounted exhibit's `PassTimer`, which
+     * reads three's timestamp queries pass by pass.
+     */
     gpuMs: number
     /** True when nothing is presented and the picture is only in the off-screen target (`GfxOptions.offscreen`). */
     readonly offscreen: boolean
@@ -61,8 +64,6 @@ export interface Gfx {
     readonly gpuBusy: () => boolean
     /** Off screen only: note that a frame was submitted; `gpuBusy` is true until the GPU has done it. */
     frameSubmitted: () => void
-    /** Ask the device for the last frame's GPU time. Cheap; safe to call every frame. */
-    pollGpuTime: () => void
     dispose: () => void
 }
 
@@ -102,18 +103,6 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
     const device: unknown = 'device' in renderer.backend ? renderer.backend.device : null
     const lost = hasLostPromise(device) ? device.lost.then((info) => info.message) : new Promise<string>(() => {})
 
-    let pending = false
-    const readGpuTime = async (): Promise<void> => {
-        try {
-            const ms: unknown = await renderer.resolveTimestampsAsync('render')
-            if (typeof ms === 'number' && ms > 0) {
-                gfx.gpuMs = ms
-            }
-        } catch {
-            // A lost device or an unsupported query simply leaves the last value in place.
-        }
-        pending = false
-    }
     // three treats an output render target as the screen: tone mapping and colour space conversion still apply,
     // so the bytes read back are the bytes a canvas would have shown.
     const output = options.offscreen === true ? new RenderTarget(1, 1) : null
@@ -176,13 +165,6 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
             const pixels = await renderer.readRenderTargetPixelsAsync(output, 0, 0, width, height)
             const rgba = pixels instanceof Uint8Array ? pixels : new Uint8Array(pixels.buffer)
             return { widthPx: width, heightPx: height, rgba }
-        },
-        pollGpuTime() {
-            if (!gpuTiming || pending) {
-                return
-            }
-            pending = true
-            void readGpuTime()
         },
         dispose() {
             output?.dispose()

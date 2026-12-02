@@ -8,6 +8,7 @@ export type {
     ExhibitInstance,
     ExhibitModule,
     ExhibitShot,
+    FramePasses,
     FrameTimes,
     LensState,
     ResolutionControl,

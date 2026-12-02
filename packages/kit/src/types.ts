@@ -1,7 +1,16 @@
 import type { Scene } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import type { CapabilityTier, FixedClock, Intents, Lesson, ParamStore, ResolutionGovernor, Rng } from '@cutaway/core'
+import type {
+    CapabilityTier,
+    FixedClock,
+    Intents,
+    Lesson,
+    ParamStore,
+    PassLedger,
+    ResolutionGovernor,
+    Rng,
+} from '@cutaway/core'
 import type { ArtKit, Cameras, DebugDraw, StageUniforms } from '@cutaway/gfx'
 import type { BarCard, BarCardOptions, Control, Hud, Panel, Seismograph, SeismographOptions } from '@cutaway/shell'
 
@@ -65,6 +74,20 @@ export interface ResolutionControl {
     compareInLens: boolean
 }
 
+/**
+ * The frame, pass by pass (D57). kit labels its own renders ("scene", "inset"); an exhibit that draws or computes in
+ * `frame()` wraps each stretch in `begin(label)` and `end()`, and anything left unlabelled is counted as "other".
+ */
+export interface FramePasses {
+    begin: (label: string) => void
+    end: () => void
+    /**
+     * Milliseconds per label: GPU time from timestamp queries where the device has them (`ledger.source` 'gpu'),
+     * otherwise the main thread's time to submit each pass ('cpu'). A frame or two late on the GPU.
+     */
+    readonly ledger: PassLedger
+}
+
 export interface ExhibitGfx {
     readonly renderer: WebGPURenderer
     readonly scene: Scene
@@ -89,6 +112,7 @@ export interface ExhibitGfx {
     /** What the previous frame cost. Measurements for X-ray views; never schedule from them. */
     readonly lastFrame: FrameTimes
     readonly resolution: ResolutionControl
+    readonly passes: FramePasses
 }
 
 /** One frame's wall-clock costs, in milliseconds. */

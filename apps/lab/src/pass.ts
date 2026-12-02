@@ -297,10 +297,13 @@ async function measureExhibit(
             await sleep(100)
         }
         const late = mounted.ready() ? '' : 'content had not all arrived after 60 s'
+        const passes = mounted.passes()
+        passes.measure(Math.ceil(measureS * 250) + 64)
         status('warming up', 0)
         await sleep(warmS * 1000)
         frame.clear()
         cpu.clear()
+        passes.clearMeasurement()
         // The last exhibit's GPU time must not be reported as this one's.
         env.gfx.gpuMs = -1
         let hidden = document.hidden
@@ -323,6 +326,8 @@ async function measureExhibit(
             frame: frame.summary(),
             cpu: cpu.summary(),
             gpuMs: env.gfx.gpuMs,
+            passSource: passes.source,
+            passes: passes.summary(),
             pixelRatio: mounted.pixelRatio(),
             headlineLabel: mounted.headlineLabel(),
             counters: mounted.counters(),
