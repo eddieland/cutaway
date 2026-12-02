@@ -56,6 +56,8 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | Generator field (noise, density) | Contour lines on darkened geometry                                 |
 | Room or region, reachable        | Green outline                                                      |
 | Room or region, unreachable      | Red hatched outline                                                |
+| Simulation cell awake            | Green hatched; solid green where something moved this tick         |
+| Simulation cell asleep           | No overlay                                                         |
 
 Colour is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for
 colour-blind viewers and on a phone in sunlight.
@@ -326,6 +328,24 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 #### E23 Neighbours · `full` · stretch
 
 - **Teaches.** A spatial hash built on the GPU, so each agent can find and avoid the ones near it.
+
+#### E24 Let It Settle · `basic`
+
+- **Teaches.** Sleeping: simulate only what can still move. A cell of sand is checked only when its height, or a
+  neighbour's, changed in the last tick; the rest of the table costs nothing.
+- **Hook.** A kinetic sand table: a steel ball draws a star through a bed of over 110,000 cells of sand, cutting a
+  groove and heaping ridges that slide to their angle of repose. The HUD reads "cells checked: 500 of 113,000".
+- **Reveal.** The Lens turns the bed into a blueprint of contour lines. The only green is a thin band that follows the
+  ball: the awake cells. Lower the angle of repose and every cell wakes at once, the ridges slump, and the green drains
+  away as the table settles.
+- **Break it.** Sleeping off: every cell is checked every tick. The picture does not change by a grain; the counter goes
+  to the whole table and the simulation's time goes up about a hundredfold.
+- **Play.** Angle of repose and ball speed sliders; three tracks for the ball (star, rose, a spiral that rakes the table
+  smooth).
+- **Build.** Grains as whole numbers per cell, so none is ever made or lost. Moves are decided from the heights at the
+  start of a tick and applied together, so the order cells are visited in cannot change the answer, and sleeping can be
+  proved to change nothing: a test runs both and compares every cell.
+- **Done when.** Both phones hold 60 fps with sleeping on, and the break-it switch shows on the frame-time strip.
 
 ### The frame
 

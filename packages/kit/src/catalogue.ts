@@ -218,6 +218,15 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
+        'E24',
+        'let-it-settle',
+        'Let It Settle',
+        'scale',
+        'basic',
+        'Sleeping: simulate only what can still move. A cell of sand is checked only when its height, or a ' +
+            "neighbour's, changed in the last tick; the rest of the table costs nothing.",
+    ),
+    entry(
         'E30',
         'where-the-milliseconds-go',
         'Where the Milliseconds Go',
