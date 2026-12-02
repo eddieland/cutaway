@@ -1031,6 +1031,15 @@ button {
 .cw-hero-canvas {
     position: absolute;
     inset: 0;
+    /* Unseen until the scene reports its first numbers, then faded in: the first frames are the ones still
+       compiling and still empty. */
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+}
+
+.cw-hero.is-live .cw-hero-canvas,
+.cw-hero.is-static .cw-hero-canvas {
+    opacity: 1;
 }
 
 .cw-hero.is-static .cw-hero-canvas {
@@ -1087,8 +1096,15 @@ button {
 
 .cw-hero-stat {
     margin: 0 0 16px;
+    /* Room for the line at its longest, wrapped: a number growing from 0 to thousands must not add a row. */
+    min-height: 4.5em;
     font: 500 13px/1.5 var(--mono);
     color: var(--muted);
+}
+
+.cw-hero-stat.is-pending,
+.cw-cta.is-pending {
+    visibility: hidden;
 }
 
 .cw-hero-stat strong {
@@ -2070,6 +2086,11 @@ button {
     .cw-hero-text {
         padding-left: max(20px, calc((100vw - 1180px) / 2 + 20px));
         padding-bottom: 44px;
+    }
+
+    /* Wide enough that the live line never needs a third row. */
+    .cw-hero-stat {
+        min-height: 3em;
     }
 }
 

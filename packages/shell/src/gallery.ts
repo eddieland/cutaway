@@ -184,7 +184,9 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
     const statMiddle = el('span')
     const statAfter = el('span')
     stat.append(el('span', 'cw-live-dot'), statBefore, statTotal, statMiddle, statDrawn, statAfter)
-    stat.hidden = true
+    // Both hold their place from the first paint, unseen, until the renderer says what to put in them: the
+    // text above is anchored to the bottom of the hero, so anything that appeared late would push it up.
+    stat.classList.add('is-pending')
     heroText.append(
         el('div', 'cw-eyebrow', 'Cutaway'),
         el('h1', 'cw-pitch', options.pitch),
@@ -192,7 +194,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         stat,
     )
     const cta = el('a', 'cw-cta')
-    cta.hidden = true
+    cta.classList.add('is-pending')
     let ctaId = ''
     cta.addEventListener('click', (event) => {
         event.preventDefault()
@@ -443,9 +445,12 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
                         : 'Needs WebGPU compute: not on this device'
             }
             hero.classList.toggle('is-static', tier === 'none')
+            // With no renderer there is no scene to fade in and no live number to wait for.
+            stat.hidden = tier === 'none'
         },
         setHero(card, words) {
             cta.hidden = card === undefined
+            cta.classList.remove('is-pending')
             if (card !== undefined) {
                 ctaId = card.id
                 cta.href = `?x=${card.id}`
@@ -456,7 +461,9 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             setText(statAfter, ` ${words[2]}`)
         },
         setHeroStat(drawn, total) {
-            stat.hidden = false
+            stat.classList.remove('is-pending')
+            // The first numbers mean the scene is drawing: it fades in instead of popping.
+            hero.classList.add('is-live')
             setText(statDrawn, formatCount(drawn))
             setText(statTotal, formatCount(total))
         },
