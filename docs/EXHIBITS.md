@@ -58,6 +58,8 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | Room or region, unreachable      | Red hatched outline                                                |
 | Simulation cell awake            | Green hatched; solid green where something moved this tick         |
 | Simulation cell asleep           | No overlay                                                         |
+| Cluster facing away (E07)        | Blue hatched ghost: a voxel face's colour, hatched as it is dense  |
+| Lights in a cell (E31)           | The heat ramp run the other way: deep red is one light, white many |
 
 Colour is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for
 colour-blind viewers and on a phone in sunlight.
@@ -198,6 +200,10 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Hook.** One enormous, detailed model with every cluster a different colour. Clusters facing away vanish as it turns.
 - **Build.** Clusters made at bake time with the meshopt clusterizer that ships in three's addons; bounds and a normal
   cone per cluster; compute cull; indirect draws.
+- _Build note._ The model is a seeded moon of 327,680 triangles made at bake time, cut into clusters of 32, 64 or 124
+  triangles. One compute pass sorts every cluster into drawn, outside the frustum or facing away, each list counted
+  straight into its own indirect draw; the vertex stage pulls each triangle from the cluster's tables. Culled clusters
+  are drawn as hatched ghosts under the Lens and for the observer. See D62 in [DECISIONS.md](./DECISIONS.md).
 
 ### Streaming
 
@@ -367,6 +373,10 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   shows the grid as a heat map of lights per cell.
 - **Note.** three ships a clustered-lighting addon. This is the one exhibit where studying and instrumenting the
   existing implementation is acceptable instead of rewriting it. Say so in the notes.
+- _Build note._ A town at night with 256 drifting point lights, lit by r187's `ClusteredLighting` addon. The exhibit
+  reads the addon's cell lists back and counts them, checks the count against `technique.ts`'s own version of the rule,
+  and puts the addon's per-cell count under the Lens as a heat map. Break it is the same addon as one cell. See D63 in
+  [DECISIONS.md](./DECISIONS.md).
 
 #### E32 Fewer Pixels · `basic`
 

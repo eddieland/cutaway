@@ -58,8 +58,9 @@ in place.
 - [x] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/00-hello-xray`, each with the minimum that
       compiles.
 - [x] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
-- [x] CI workflow green on pull requests. _Both jobs passed on pull request 2. Still to do by hand: pin each action to a
-      commit SHA._
+- [x] CI workflow green on pull requests. _Both jobs passed on pull request 2. Every action is pinned to a commit SHA
+      with its version in a comment (since pull request 6); the four SHAs were checked against their tags on
+      2026-12-02._
 - [x] Vercel connected (human): `main` live at `cutaway.eddie.land`, a preview deployment on each pull request. _Pull
       request 3 got a preview deployment and a comment with its URL. The human opened the site on a phone on
       2026-11-30._
@@ -277,7 +278,10 @@ between the two paths in one exhibit shows it. **Share point 3.**
       wired by `kit/horizon-world.ts`._
 - [x] **E14 Horizon.** _Built; the device pass and the human's Prediction and Explanation are open. The world is flat:
       the "peak" is a height slider (D38)._
-- [ ] Stretch: **E07 Meshlets.**
+- [x] Stretch: **E07 Meshlets.** _Built; the device pass and the human's Prediction and Explanation are open. A seeded
+      moon of 327,680 triangles, cut at bake time into clusters of 32, 64 or 124 with meshopt's clusterizer; one compute
+      pass culls them by frustum and normal cone into three indirect draws. From outside, 2,856 of 5,120 clusters face
+      away and 144,896 triangles are drawn; the GPU agrees with the CPU (D62)._
 
 **Done when.** E14 shows the whole world to the horizon on a phone, inside the frame and memory budgets.
 
@@ -328,7 +332,9 @@ rate has been measured on a phone._
 - [x] **E32 Fewer Pixels**, which explains the resolution governor that has been running since Phase 1. _Built ahead of
       its phase, with Phase 5; the device pass and the human's Prediction and Explanation are open. Nothing about real
       frame times could be checked without a GPU (D39)._
-- [ ] Stretch: **E31 Many Lights.**
+- [x] Stretch: **E31 Many Lights.** _Built; explains three's own clustered lighting addon rather than replacing it, as
+      its catalogue entry allows. The device pass and the human's Prediction and Explanation are open. 256 lights, 6 in
+      a lit cell on average in the capture, the addon's lists read back and matched by `technique.ts` (D63)._
 
 ---
 
@@ -347,7 +353,10 @@ rate has been measured on a phone._
 - [x] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor. _Built
       ahead of its phase, with Phase 6, on the `basic` tier; the device pass and the human's Prediction and Explanation
       are open. Its rules are `packages/sim/src/siege.ts`; its lesson is that the path is the weapon (D45)._
-- [ ] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files.
+- [x] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files. _A clip of
+      every exhibit, filmed by the capture harness at a fixed step and encoded by the browser (D60), playing on its
+      card; under the hero, what Cutaway is, each wing opened by its best clip, and "how this was made" with the device
+      pass's numbers; seven written pieces at `?read=<wing>`, drafts with marked gaps for the human (D61)._
 
 **Done when.** A stranger can open one link on a phone or a laptop, be impressed in ten seconds, and understand
 something after two minutes.
@@ -409,7 +418,8 @@ Small and independent. Good for a short session, any time after Phase 3.
 
 ## Parking lot
 
-Ideas deliberately not scheduled. Move one into a phase only by writing a decision.
+Ideas deliberately not scheduled. Move one into a phase only by writing a decision. D64 proposes three of them as
+directions for the next roadmap, for the human to choose between.
 
 - A "no engine" exhibit drawn with raw WebGPU, to show what three has been doing all along.
 - Gaussian splats.
