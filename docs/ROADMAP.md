@@ -360,14 +360,15 @@ something after two minutes.
 **Status.** Proposed, not accepted; nothing here is started. It comes from the research in
 [reports/Teaching tools for Cutaway exhibits.md](../reports/Teaching%20tools%20for%20Cutaway%20exhibits.md) and from
 where pull request 27 leaves the plan: every phase's main line built, and D64's three directions waiting on a choice.
-The human accepts it, changes it or refuses it, and writes the decision. The report's limits apply to all of it: most of
-its evidence was read as summaries, and none of it was measured on a visitor to this gallery.
+The human accepts it, changes it or refuses it, and writes the decision. The report's limits apply to all of it: its
+claims were checked against primary pages where those could be reached, some rest on abstracts or summaries, and none of
+it was measured on a visitor to this gallery.
 
 **Goal.** Give the visitor the loop the human already has (predict, measure, explain), and find out whether a stranger
 understands anything. Phase 8's "done when" has no instrument; this phase builds one.
 
 **Why before D64's directions.** The best-supported finding in the report is that a demonstration which is only watched
-teaches about as much as none, and that a committed guess, an early contrast and a goal each help. Those are small
+adds little or no understanding, and that a committed guess, an early contrast and a goal each help. Those are small
 changes to every exhibit that exists, and they cost little script, which D64 records as the budget the phone is shortest
 of. An exhibit added first would be built to the same watch-only template and reworked afterwards.
 
