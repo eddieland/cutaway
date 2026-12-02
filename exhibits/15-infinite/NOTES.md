@@ -115,10 +115,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number                                    | CPU ms                                    | GPU ms | Notes                                                               |
-| ------------------------------------ | -------------------------------------------------- | ----------------------------------------- | ------ | ------------------------------------------------------------------- |
-| Agent's cloud machine, Node 26       | 2,388 chunks in 12 km, 0 holes, 0 bytes downloaded | 2.3 to generate a chunk                   | n/a    | Simulated time; real generation                                     |
-| Headless Chromium, WebGL 2, software | 29 chunks generated at the start, 0 bytes, 0 holes | 2 to 3 per chunk in a worker; 8 seen once | n/a    | 23 draw calls walking; 84 in the observer's view. Software-rendered |
+| Device                               | Headline number                                    | CPU ms                                    | GPU ms | Notes                                                                                                                                                                                                                                                           |
+| ------------------------------------ | -------------------------------------------------- | ----------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent's cloud machine, Node 26       | 2,388 chunks in 12 km, 0 holes, 0 bytes downloaded | 2.3 to generate a chunk                   | n/a    | Simulated time; real generation                                                                                                                                                                                                                                 |
+| Headless Chromium, WebGL 2, software | 29 chunks generated at the start, 0 bytes, 0 holes | 2 to 3 per chunk in a worker; 8 seen once | n/a    | 23 draw calls walking; 84 in the observer's view. Software-rendered                                                                                                                                                                                             |
+| iPhone 18 Pro Max                    | 29 chunks generated                                | 1.0                                       | 0.7    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 602. Pixel ratio 2.00. downloaded 0, live 29, holes 0, inFlight 0, queued 0, memoryMb 2.72, travelledM 0, generateMs 4, hitches 0, drawCalls 23, triangles 14,871 |
 
 ## What surprised me
 
@@ -126,4 +127,5 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.

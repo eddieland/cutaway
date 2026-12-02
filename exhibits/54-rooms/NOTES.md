@@ -76,10 +76,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number                    | CPU ms                                            | GPU ms | Notes                                                          |
-| ------------------------------------ | ---------------------------------- | ------------------------------------------------- | ------ | -------------------------------------------------------------- |
-| Agent's cloud machine, Node 26       | 16 of 16 on 1,000 seeds            | 0.11 to generate, 0.71 to mesh (48 x 48, depth 4) | n/a    | 80 x 80 at depth 6: 0.28 and 2.6 ms, 64 rooms, 9,200 triangles |
-| Headless Chromium, WebGL 2, software | 16 of 16; 2 of 16 with Connect off | not meaningful                                    | n/a    | 9 draw calls, 3,619 triangles                                  |
+| Device                               | Headline number                    | CPU ms                                            | GPU ms | Notes                                                                                                                                                                                |
+| ------------------------------------ | ---------------------------------- | ------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Agent's cloud machine, Node 26       | 16 of 16 on 1,000 seeds            | 0.11 to generate, 0.71 to mesh (48 x 48, depth 4) | n/a    | 80 x 80 at depth 6: 0.28 and 2.6 ms, 64 rooms, 9,200 triangles                                                                                                                       |
+| Headless Chromium, WebGL 2, software | 16 of 16; 2 of 16 with Connect off | not meaningful                                    | n/a    | 9 draw calls, 3,619 triangles                                                                                                                                                        |
+| iPhone 18 Pro Max                    | 16 of 16 rooms reachable           | 1.0                                               | 0.6    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 35.0 ms; 1 long of 600. Pixel ratio 2.00. corridors 17, loops 2, deadEnds 1, drawCalls 9, triangles 3,619 |
 
 ## What surprised me
 
@@ -87,4 +88,5 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.

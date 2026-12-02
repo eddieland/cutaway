@@ -52,11 +52,11 @@ _For the human._
 
 ## Measurements
 
-| Device                                          | Headline number                             | CPU ms                     | GPU ms | Notes                                                                                           |
-| ----------------------------------------------- | ------------------------------------------- | -------------------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| Headless Chromium, SwiftShader, WebGL 2 (agent) | triangles drawn 27,880 of 5,266,771 at 1 km | choosing levels 1.9 to 3.9 | n/a    | Software rendering on a cloud VM. The selection time is real CPU work; frame time means nothing |
-| Reference phone 1                               |                                             |                            |        |                                                                                                 |
-| Reference phone 2                               |                                             |                            |        |                                                                                                 |
+| Device                                          | Headline number                             | CPU ms                     | GPU ms | Notes                                                                                                                                                                                                                 |
+| ----------------------------------------------- | ------------------------------------------- | -------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, SwiftShader, WebGL 2 (agent) | triangles drawn 27,880 of 5,266,771 at 1 km | choosing levels 1.9 to 3.9 | n/a    | Software rendering on a cloud VM. The selection time is real CPU work; frame time means nothing                                                                                                                       |
+| iPhone 18 Pro Max                               | 1,813,431 of 5,266,771 triangles drawn      | 5.0                        | 4.5    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. distanceM 4, switches 0, fading 0, dropped 145, selectMs 2.95, drawCalls 59, triangles 1,813,434 |
+| Reference phone 2                               |                                             |                            |        |                                                                                                                                                                                                                       |
 
 Counts from the capture shots (960 x 540, seed 1, 50,000 objects, one pixel allowed):
 
@@ -142,7 +142,8 @@ Three defects in the bake, none of which any error figure showed. Each is fixed,
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone or on the WebGPU backend.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.
 
 ## For the device pass
 

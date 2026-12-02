@@ -382,6 +382,56 @@ Starting values. They are guesses until Phase 0 calibrates them on the reference
 | Allocations inside per-frame loops | Zero                                  |                                                                                               |
 | Soak                               | 5 minutes                             | No frame-time drift, no memory growth                                                         |
 
+### Measured: iPhone 18 Pro Max
+
+The first device pass, 2026-12-02, on WebGPU: each exhibit's first shot, 3 s of warm-up and 10 s measured, untouched.
+Times are in ms; a long frame is over 25 ms. The budgets above stand until the second phone, which sets the floor, has
+run the pass.
+
+| Exhibit   | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | Draw calls | Pixel ratio |
+| --------- | --------- | --------- | ---- | ----------- | ------- | ------- | ---------- | ----------- |
+| E00       | 17.0      | 17.0      | 18.0 | 0 of 601    | 1.0     | 2.0     | 29         | 2.00        |
+| E01       | 17.0      | 17.0      | 18.0 | 0 of 602    | 1.0     | 2.0     | 6          | 2.00        |
+| E02       | 17.0      | 17.0      | 25.0 | 0 of 602    | 3.0     | 3.0     | 20         | 2.00        |
+| E03       | 17.0      | 17.0      | 29.0 | 1 of 601    | 2.0     | 3.0     | 20         | 2.00        |
+| E04       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 4          | 2.00        |
+| E05       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 2.0     | 3          | 2.00        |
+| E06       | 17.0      | 17.0      | 20.0 | 0 of 601    | 5.0     | 6.0     | 59         | 2.00        |
+| E10       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 9          | 2.00        |
+| E11       | 17.0      | 17.0      | 24.0 | 0 of 602    | 1.0     | 1.0     | 12         | 2.00        |
+| E12       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 33         | 2.00        |
+| E13       | 17.0      | 17.0      | 20.0 | 0 of 603    | 1.0     | 2.0     | 56         | 2.00        |
+| E14       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 74         | 2.00        |
+| E15       | 17.0      | 17.0      | 18.0 | 0 of 602    | 1.0     | 1.0     | 23         | 2.00        |
+| E20       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 5          | 2.00        |
+| E21       | 17.0      | 17.0      | 22.0 | 0 of 601    | 3.0     | 3.0     | 5          | 2.00        |
+| E21 `gpu` | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 5          | 2.00        |
+| E22       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 5          | 2.00        |
+| E24       | 17.0      | 17.0      | 32.0 | 1 of 601    | 2.0     | 3.0     | 4          | 2.00        |
+| E32       | 17.0      | 17.0      | 30.0 | 1 of 601    | 2.0     | 2.0     | 23         | 1.00        |
+| E41       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 61         | 2.00        |
+| E50       | 17.0      | 17.0      | 19.0 | 0 of 600    | 1.0     | 2.0     | 12         | 2.00        |
+| E51       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 3.0     | 8          | 2.00        |
+| E52       | 17.0      | 17.0      | 18.0 | 0 of 602    | 3.0     | 3.0     | 114        | 2.00        |
+| E53       | 17.0      | 17.0      | 20.0 | 0 of 603    | 2.0     | 3.0     | 114        | 2.00        |
+| E54       | 17.0      | 17.0      | 35.0 | 1 of 600    | 1.0     | 1.0     | 9          | 2.00        |
+| E55       | 17.0      | 17.0      | 21.0 | 0 of 600    | 1.0     | 1.0     | 7          | 2.00        |
+| E56       | 17.0      | 17.0      | 27.0 | 1 of 601    | 1.0     | 2.0     | 15         | 2.00        |
+| E57       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 10         | 2.00        |
+| E58       | 17.0      | 17.0      | 35.0 | 1 of 601    | 1.0     | 1.0     | 3          | 2.00        |
+
+What it says, so far:
+
+- Every exhibit holds 60 fps on this phone: frame p95 is 17.0 everywhere, and no exhibit has more than one long frame in
+  ten seconds. The five-minute soak of E12 did not drift (S0, in the roadmap).
+- Script per frame is the budget closest to its line. E06 sits at it (p50 5.0, p95 6.0 against 5 ms), choosing a level
+  for 50,000 objects; E02, E21 and E52 are at 3. On a slower phone E06 is the first to check.
+- Draw calls peak at 114 (E52, E53), under the 150.
+- E32's ratio of 1.00 is its shot, which sets the ratio from the URL, not the governor stepping down.
+- Frame and script times arrive in whole milliseconds on this phone (Chrome on iOS is WebKit, whose clock is coarse), so
+  the 16.7 ms frame reads as 17.0 and a script time of 1.0 means "under about 1.5". GPU times, from timestamp queries,
+  are finer.
+
 ## Risks
 
 | Risk                                              | Why it matters                                                                                                                                                                                                                                                                                                     | Response                                                                                                                                                       |

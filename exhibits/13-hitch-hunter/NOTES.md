@@ -48,11 +48,11 @@ _For the human. Not written before this build._
 
 ## Measurements
 
-| Device                                          | Headline number | CPU ms | GPU ms | Notes                                                                                          |
-| ----------------------------------------------- | --------------- | ------ | ------ | ---------------------------------------------------------------------------------------------- |
-| Headless Chromium, SwiftShader, WebGL 2 (agent) | see below       | n/a    | n/a    | A software renderer. Decode times are real CPU work; upload and compile times are not a GPU's. |
-| Reference phone 1                               |                 |        |        |                                                                                                |
-| Reference phone 2                               |                 |        |        |                                                                                                |
+| Device                                          | Headline number | CPU ms | GPU ms | Notes                                                                                                                                                                                                              |
+| ----------------------------------------------- | --------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headless Chromium, SwiftShader, WebGL 2 (agent) | see below       | n/a    | n/a    | A software renderer. Decode times are real CPU work; upload and compile times are not a GPU's.                                                                                                                     |
+| iPhone 18 Pro Max                               | 0 hitches       | 1.0    | 1.6    | Device pass 2026-12-02, webgpu, shot `calm`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 603. Pixel ratio 2.00. worstMs 0, budgetMs 4, workerDecodeMs 2, uploadMs 0, live 32, drawCalls 56, triangles 211,489 |
+| Reference phone 2                               |                 |        |        |                                                                                                                                                                                                                    |
 
 Capture shots (960 x 540, standing still while the first 32 chunks load, on a pretend upload clock of 200 kB per
 millisecond and a pretend 20 ms per cold pipeline, so the counts repeat): all protections on, 0 flags; worker decode
@@ -76,7 +76,8 @@ itself.
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone or on the WebGPU backend.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.
 
 ## For the device pass
 

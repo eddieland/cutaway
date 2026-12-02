@@ -31,8 +31,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device            | Headline number | CPU ms | GPU ms | Notes                                                                                                                                                                         |
+| ----------------- | --------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone 18 Pro Max | 29 draw calls   | 1.0    | 0.9    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 601. Pixel ratio 2.00. objects 56, underLens 38, drawCalls 29, triangles 33,097 |
 
 ## What surprised me
 
@@ -40,4 +41,5 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open.

@@ -80,12 +80,13 @@ None.
 
 ## Measurements
 
-| Device                       | Headline number      | CPU ms | GPU ms | Notes                                                                                                                                           |
-| ---------------------------- | -------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 519 of 113,424       | 0.03   | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540. Simulation 0.03 ms a tick, 113 cells sliding, 4 draw calls, 228,211 triangles. Not a frame time |
-| Headless Chromium (software) | 113,424 of 113,424   | 2.0    | n/a    | `broken` shot. Same 113 cells sliding; 0 pixels differ from `hook`                                                                              |
-| Headless Chromium (software) | 39,544 of 113,424    | 2.4    | n/a    | `slump` shot, 34° to 18°, twelve ticks on: 13,747 cells sliding                                                                                 |
-| Node 26, agent's machine     | 486 of 113,424 (avg) | 0.029  | n/a    | `tick` alone on the star track, 600 ticks after 600 of warm-up: at most 642 cells; every cell 2.8 ms. A slump to 20° settles in 48 ticks        |
+| Device                       | Headline number                        | CPU ms | GPU ms | Notes                                                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium (software) | 519 of 113,424                         | 0.03   | n/a    | `hook` shot, WebGL 2 on SwiftShader, 960 x 540. Simulation 0.03 ms a tick, 113 cells sliding, 4 draw calls, 228,211 triangles. Not a frame time                                                          |
+| Headless Chromium (software) | 113,424 of 113,424                     | 2.0    | n/a    | `broken` shot. Same 113 cells sliding; 0 pixels differ from `hook`                                                                                                                                       |
+| Headless Chromium (software) | 39,544 of 113,424                      | 2.4    | n/a    | `slump` shot, 34° to 18°, twelve ticks on: 13,747 cells sliding                                                                                                                                          |
+| Node 26, agent's machine     | 486 of 113,424 (avg)                   | 0.029  | n/a    | `tick` alone on the star track, 600 ticks after 600 of warm-up: at most 642 cells; every cell 2.8 ms. A slump to 20° settles in 48 ticks                                                                 |
+| iPhone 18 Pro Max            | 427 of 113,424 cells checked this tick | 2.0    | 1.8    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 32.0 ms; 1 long of 601. Pixel ratio 2.00. sliding 77, pushed 50, simMs 0.11, grains 2,778,980, drawCalls 4, triangles 228,211 |
 
 ## What surprised me
 

@@ -93,10 +93,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number               | CPU ms                                        | GPU ms | Notes                                                  |
-| ------------------------------------ | ----------------------------- | --------------------------------------------- | ------ | ------------------------------------------------------ |
-| Agent's cloud machine, Node 26       | 4,102 tests of 500,000        | 0.09 to cull; 6.4 brute force                 | n/a    | Cull only, no grouping or upload                       |
-| Headless Chromium, WebGL 2, software | 3,569 of 500,000; drawn 7,349 | 0.8 for cull, grouping and marking the upload | n/a    | 20 draw calls, 808 k triangles; built in 530 to 760 ms |
+| Device                               | Headline number                   | CPU ms                                        | GPU ms | Notes                                                                                                                                                                                                                                                            |
+| ------------------------------------ | --------------------------------- | --------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent's cloud machine, Node 26       | 4,102 tests of 500,000            | 0.09 to cull; 6.4 brute force                 | n/a    | Cull only, no grouping or upload                                                                                                                                                                                                                                 |
+| Headless Chromium, WebGL 2, software | 3,569 of 500,000; drawn 7,349     | 0.8 for cull, grouping and marking the upload | n/a    | 20 draw calls, 808 k triangles; built in 530 to 760 ms                                                                                                                                                                                                           |
+| iPhone 18 Pro Max                    | 2,138 of 500,000 tests this frame | 2.0                                           | 2.1    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 29.0 ms; 1 long of 601. Pixel ratio 2.00. drawn 2,479, untested 1,586, groupsIn 22, groupsOut 72, groupsSplit 213, cullMs 0.59, buildMs 201, boxes 0, drawCalls 20, triangles 271,084 |
 
 ## What surprised me
 
@@ -104,5 +105,6 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone. The numbers to bring back: "cull" from the HUD with the hierarchy on
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open. The numbers to bring back: "cull" from the HUD with the hierarchy on
 and off, and how long the town takes to appear.

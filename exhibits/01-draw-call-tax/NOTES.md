@@ -65,9 +65,10 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number                | CPU ms                                       | GPU ms | Notes                                    |
-| ------------------------------------ | ------------------------------ | -------------------------------------------- | ------ | ---------------------------------------- |
-| Headless Chromium, WebGL 2, software | 3 draw calls; 2,000 at the cap | 0.6 in the renderer at 3 calls; 110 at 2,000 | n/a    | About 320 µs per call. Software-rendered |
+| Device                               | Headline number                | CPU ms                                       | GPU ms | Notes                                                                                                                                                                                                                   |
+| ------------------------------------ | ------------------------------ | -------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, WebGL 2, software | 3 draw calls; 2,000 at the cap | 0.6 in the renderer at 3 calls; 110 at 2,000 | n/a    | About 320 µs per call. Software-rendered                                                                                                                                                                                |
+| iPhone 18 Pro Max                    | 3 draw calls                   | 1.0                                          | 4.3    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 602. Pixel ratio 2.00. objects 20,000, perDraw 20,000, renderMs 0.82, taxUs 0, points 1, drawCalls 6, triangles 1,488,065 |
 
 ## What surprised me
 
@@ -75,5 +76,6 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone. The numbers to bring back: "per draw call, µs" after a Sweep, on
-each phone, and whether 1.49 million triangles leave room to see it.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open. The numbers to bring back: "per draw call, µs" after a Sweep, on each
+phone, and whether 1.49 million triangles leave room to see it.

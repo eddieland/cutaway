@@ -60,10 +60,11 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms                                            | GPU ms | Notes                                                                                                                             |
-| ------------------------------------ | --------------- | ------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Agent's cloud machine, Node 26       | 99,846 samples  | 3.4 once warm (six layers, their sum, mean slope) | n/a    | The mesh rewrite and the town are extra and were not timed apart                                                                  |
-| Headless Chromium, WebGL 2, software | 99,846 samples  | not meaningful                                    | n/a    | 8 draw calls, 108 k triangles; exploded 15 draws, 304 k. Mean slope 35%, one octave 18%, unsmoothed 547%; town pieces 331, 252, 4 |
+| Device                               | Headline number      | CPU ms                                            | GPU ms | Notes                                                                                                                                                                                               |
+| ------------------------------------ | -------------------- | ------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent's cloud machine, Node 26       | 99,846 samples       | 3.4 once warm (six layers, their sum, mean slope) | n/a    | The mesh rewrite and the town are extra and were not timed apart                                                                                                                                    |
+| Headless Chromium, WebGL 2, software | 99,846 samples       | not meaningful                                    | n/a    | 8 draw calls, 108 k triangles; exploded 15 draws, 304 k. Mean slope 35%, one octave 18%, unsmoothed 547%; town pieces 331, 252, 4                                                                   |
+| iPhone 18 Pro Max                    | 99,846 noise samples | 2.0                                               | 1.5    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. octaves 6, slope 34.82, land 46.22, placed 331, drawCalls 8, triangles 107,691 |
 
 ## What surprised me
 
@@ -71,5 +72,6 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Nothing here has run on a phone. The number to bring back: how long a rebuild takes while dragging
-the seed.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone 18 Pro Max,
+2026-12-02); the device checklist is still open. The number to bring back: how long a rebuild takes while dragging the
+seed.

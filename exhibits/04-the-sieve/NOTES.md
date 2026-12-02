@@ -46,7 +46,8 @@ count of the same frame in the capture (`agree`).
 ## Spikes
 
 S4, indirect on device: the probe has passed on headless Chromium's software adapter, and a third probe now checks the
-whole culler against the CPU. Both phones are still to run it in the device pass.
+whole culler against the CPU. Both passed on the iPhone 18 Pro Max on 2026-12-02 (the GPU kept 34,325 of 200,000, the
+CPU the same, 0 disagree). The second reference phone is still to run them.
 
 ## Build notes
 
@@ -76,11 +77,12 @@ whole culler against the CPU. Both phones are still to run it in the device pass
 
 ## Measurements
 
-| Device                       | Headline number           | CPU ms | GPU ms | Notes                                                                                                                                                       |
-| ---------------------------- | ------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium (software) | 10,563 of 1,000,000 drawn | 0.9    | n/a    | `hook`, WebGPU off screen on SwiftShader, 960 x 540. CPU ms is the main thread's cull: six planes and two dispatches. 437,304 triangles in 3 indirect draws |
-| Headless Chromium (software) | 10,562 of 1,000,000 drawn | 12.8   | n/a    | `broken`: E02's loop over the million in script, and a 41 kB list uploaded                                                                                  |
-| Headless Chromium (software) | plot, 22 points           |        |        | `plot`: the GPU line stays near 1 ms from 10,000 to 1,000,000; the CPU line climbs to about 11 ms                                                           |
+| Device                       | Headline number           | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                  |
+| ---------------------------- | ------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium (software) | 10,563 of 1,000,000 drawn | 0.9    | n/a    | `hook`, WebGPU off screen on SwiftShader, 960 x 540. CPU ms is the main thread's cull: six planes and two dispatches. 437,304 triangles in 3 indirect draws                                                                            |
+| Headless Chromium (software) | 10,562 of 1,000,000 drawn | 12.8   | n/a    | `broken`: E02's loop over the million in script, and a 41 kB list uploaded                                                                                                                                                             |
+| Headless Chromium (software) | plot, 22 points           |        |        | `plot`: the GPU line stays near 1 ms from 10,000 to 1,000,000; the CPU line climbs to about 11 ms                                                                                                                                      |
+| iPhone 18 Pro Max            | 3,471 of 1,000,000 drawn  | 1.0    | 1.3    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 601. Pixel ratio 2.00. tested 1,000,000, cullMs 0.24, uploadKb 0, drawnTriangles 143,544, points 1, disagree 0, drawCalls 4, triangles 5 |
 
 ## What surprised me
 

@@ -25,9 +25,10 @@ explains.
 ## Status
 
 Phases 0 to 5 are built as far as they can be without a phone, Phase 6 (scale) has its compute step, and the Worlds
-track has all but its stretch goals. Phase 4 (onto the GPU) was built before its spikes ran on a phone; running them,
-and measuring every exhibit, is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device
-pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
+track has all but its stretch goals. The first device pass ran on an iPhone 18 Pro Max on 2026-12-02: every exhibit held
+60 fps in its first shot, the five-minute soak did not drift, and the GPU spikes (S1, S4, S5) passed. Running it on
+another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device pass" in
+[docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
@@ -48,11 +49,29 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
   a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
   portal culling through it.
 - Everything has been verified in headless Chromium on a software renderer (WebGL 2, and WebGPU drawn off screen for the
-  compute exhibits), and the deployed site has loaded on one phone. **No device checklist has been worked through on a
-  phone or a real GPU yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in
+  compute exhibits), and measured untouched by the device pass on one phone. **No device checklist has been worked
+  through by hand on a phone yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in
   [docs/ROADMAP.md](./docs/ROADMAP.md).
 
-Reference phones: _to be chosen in Phase 0._
+Reference devices. The second phone, ideally a mid-range Android, and the desktop browser are still to be chosen.
+
+| Fact          | iPhone 18 Pro Max (device pass 2026-12-02)                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| OS, browser   | iOS 27.2.1, Chrome 158 (CriOS, so WebKit underneath)                                                                                                                                                                                                                                                                                                                                                                           |
+| Backend, tier | webgpu, full                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Adapter       | apple (vendor, architecture, device and description all read "apple")                                                                                                                                                                                                                                                                                                                                                          |
+| Screen        | 440 x 956 CSS px at 3x; canvas 440 x 766 CSS px, drawn at 2x                                                                                                                                                                                                                                                                                                                                                                   |
+| Refresh       | 59 Hz                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Cores, memory | 4, not reported                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GPU timing    | timestamp queries                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Features      | bgra8unorm-storage, clip-distances, core-features-and-limits, depth-clip-control, depth32float-stencil8, float32-blendable, float32-filterable, indirect-first-instance, rg11b10ufloat-renderable, shader-f16, texture-compression-astc, texture-compression-astc-sliced-3d, texture-compression-bc, texture-compression-bc-sliced-3d, texture-compression-etc2, texture-formats-tier1, texture-formats-tier2, timestamp-query |
+| Limits        | maxTextureDimension2D 8,192, maxBufferSize 268,435,456, maxStorageBufferBindingSize 134,217,728, maxStorageBuffersPerShaderStage 8, maxSampledTexturesPerShaderStage 16, maxComputeInvocationsPerWorkgroup 256, maxComputeWorkgroupsPerDimension 65,535, maxColorAttachments 8                                                                                                                                                 |
+
+Its user agent:
+
+```text
+Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1
+```
 
 ## Getting started
 

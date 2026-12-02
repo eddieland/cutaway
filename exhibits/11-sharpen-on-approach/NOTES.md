@@ -53,10 +53,10 @@ _For the human._
 
 ## Measurements
 
-| Device            | Headline number | CPU ms | GPU ms | Notes |
-| ----------------- | --------------- | ------ | ------ | ----- |
-| Reference phone 1 |                 |        |        |       |
-| Reference phone 2 |                 |        |        |       |
+| Device            | Headline number                | CPU ms | GPU ms | Notes                                                                                                                                                                                                                          |
+| ----------------- | ------------------------------ | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| iPhone 18 Pro Max | 35.35 of 40 texture memory, MB | 1.0    | 1.6    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 24.0 ms; 0 long of 602. Pixel ratio 2.00. requests 39, wireMb 21.69, softer 1, evicted 0, rangeIgnored 0, outOfMemory 0, drawCalls 12, triangles 31 |
+| Reference phone 2 |                                |        |        |                                                                                                                                                                                                                                |
 
 ## What surprised me
 
