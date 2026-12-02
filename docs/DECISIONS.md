@@ -2321,7 +2321,25 @@ would put C's and B's costs differently).
 
 ---
 
-## D65. The first load: the art kit is preloaded, and the hero's text holds its place
+## D65. The written pieces are published as they stand: no draft flags, no gaps for the human
+
+**Decision.** Supersedes two points of D61. The pieces at `?read=<wing>` are no longer marked as drafts: the line under
+each title, the "Draft" beside the wing's name on the page and on the gallery's link to it are gone, and the wing's name
+and the link's label are the ordinary ink colour instead of the flag yellow. The "For you" boxes are gone too:
+twenty-one were worked out from the notes before #27 merged, and of the last ten, three became a plain sentence a reader
+needs (that E40's walker flicker is unchecked on a phone, and the open choices in D21 and D58) and seven, which only
+told the owner what to try on a phone, were removed. The Markdown reader no longer has a gap kind of quote, and the page
+no longer has its dashed yellow style. The human asked for both after D61 was merged.
+
+**Cost.** What a phone still has to answer for the pieces is no longer listed in them; it is where it always was, in
+each exhibit's `NOTES.md` and the device pass.
+
+**Reopen when.** A piece is rewritten enough that its provenance (drafted by agents from the notes) should be stated on
+the page.
+
+---
+
+## D66. The first load: the art kit is preloaded, and the hero's text holds its place
 
 **Decision.** A first visit with an empty cache was janky in three ways, and each has its own fix.
 

@@ -18,7 +18,7 @@ import type { GalleryCard, GalleryWing } from '@cutaway/shell'
 
 import { ABOUT, MADE, WING_INTROS } from './landing.ts'
 import type { PassEnv } from './pass.ts'
-import { PIECE_STATUS, pieceLoader } from './pieces.ts'
+import { pieceLoader } from './pieces.ts'
 import { HERO_WORDS, REGISTRY, heroFor } from './registry.ts'
 
 /** Query parameters that belong to the app, not to an exhibit. */
@@ -66,7 +66,7 @@ const gallery = createGallery(app, {
             Object.assign(entry, { intro: { card, lede: intro.lede } })
         }
         if (pieceLoader(wing.id) !== undefined) {
-            Object.assign(entry, { piece: { title: `${wing.name}, in writing`, status: PIECE_STATUS } })
+            Object.assign(entry, { piece: { title: `${wing.name}, in writing` } })
         }
         return entry
     }),
@@ -106,7 +106,27 @@ function navigate(id: string | null, read: string | null = null): void {
     }
     const text = next.toString()
     history.pushState(null, '', text === '' ? location.pathname : `${location.pathname}?${text}`)
-    void route()
+    void routeOrReload()
+}
+
+const RELOADED_KEY = 'cw-reloaded-for'
+
+/**
+ * Route, and if a chunk will not load, load the page afresh once. A tab left open across a deploy still names the
+ * old build's hashed files, which are gone; a fresh index.html names the new ones. Without this the gallery is put
+ * away and nothing takes its place. Session storage keeps a second failure at the same address from looping.
+ */
+async function routeOrReload(): Promise<void> {
+    try {
+        await route()
+        sessionStorage.removeItem(RELOADED_KEY)
+    } catch (error) {
+        if (sessionStorage.getItem(RELOADED_KEY) === location.href) {
+            throw error
+        }
+        sessionStorage.setItem(RELOADED_KEY, location.href)
+        location.reload()
+    }
 }
 
 const sendReport = async (data: unknown): Promise<string> => {
@@ -235,7 +255,6 @@ async function showPiece(token: number, wing: string, load: () => Promise<string
     }
     closeArticle = createArticle(app, {
         markdown,
-        status: PIECE_STATUS,
         wing: WINGS.find((item) => item.id === wing)?.name ?? wing,
         onBack: () => navigate(null),
         onOpen: (id) => navigate(id),
@@ -316,8 +335,8 @@ async function boot(): Promise<void> {
         await runDevicePass({ ...passEnv(gfx), artKit })
         return
     }
-    addEventListener('popstate', () => void route())
-    await route()
+    addEventListener('popstate', () => void routeOrReload())
+    await routeOrReload()
 
     // The hero only spends battery while it is on screen.
     new IntersectionObserver((entries) => {

@@ -1,7 +1,5 @@
 # Paying Once, Not per Thing
 
-_Draft. Written by an agent from the exhibits' notes and decisions, for the human to edit._
-
 ## The problem
 
 The Scale wing is four exhibits about numbers too large to handle one at a time: half a million particles, twenty
@@ -19,9 +17,6 @@ before the 15.6 MB it then uploads every frame.
 The step grows in a straight line, 1.1 ms for 100,000 and 11.5 ms for a million, so in Node on the agent's machine the 5
 ms budget runs out near 420,000. How many a phone can step in script is not yet measured: its pass ran only the GPU
 path, with 0 particles stepped in script.
-
-> **For you: on the phone.** Turn "Update on GPU" off and drag the count down until script per frame is under 5 ms; that
-> count is E20's missing number.
 
 ## Solve it once: E21 Flow
 

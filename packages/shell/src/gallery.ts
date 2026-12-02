@@ -32,8 +32,6 @@ export interface WingIntro {
 /** A written piece about a wing (`?read=<wing>`). */
 export interface WingPiece {
     readonly title: string
-    /** "Draft", until the human has edited it. */
-    readonly status: string
 }
 
 /** "How this was made": a heading, a few short paragraphs, and figures that back them up. */
@@ -297,10 +295,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
         if (wing.piece !== undefined) {
             const read = el('a', 'cw-wing-read')
             read.href = `?read=${wing.id}`
-            read.append(
-                el('span', 'cw-wing-read-kind', `Read · ${wing.piece.status}`),
-                el('span', '', wing.piece.title),
-            )
+            read.append(el('span', 'cw-wing-read-kind', 'Read'), el('span', '', wing.piece.title))
             read.addEventListener('click', (event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey) {
                     return
