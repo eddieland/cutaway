@@ -31,6 +31,8 @@
  *
  * Kind 0 is a top: cells i to i + a by j to j + b, at height `high` steps. Kinds 1 to 4 are walls facing +x,
  * -x, +z and -z: along the edge of line i, from cell j to j + a, from `low` steps up to `high`.
+ *
+ * A baked grid of light probes (E33) has a layout of its own, in `probe-file.ts`.
  */
 
 export const FLOATS_PER_VERTEX = 8

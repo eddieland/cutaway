@@ -521,6 +521,10 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   by more than a tolerance. The log line gives both the count of pixels that are not exactly equal and the count over
   the tolerance, and a picture of where they are is written beside the screenshots (D30). E53 and E01 use it to show
   that a technique changed the counters and not the picture.
+- A check may list `pictures`: the exhibit's own off-screen targets, which it hands over through `shotPictures()` when
+  the frame is held (D73). Each is saved as `<exhibit>-<shot>.<name>.png` and must not be blank, and a listed picture
+  that does not arrive fails the shot. E60 hands over `three` and `raw`: the town as three drew it and as the raw WebGPU
+  pass did.
 - Every shot also fails on a blank canvas. The harness screenshots the canvas without the interface, shrinks it to 32×32
   in the page, and requires the brightest and darkest pixels to differ by at least 16 of 255. A lost device or a scene
   that drew nothing is one flat color.

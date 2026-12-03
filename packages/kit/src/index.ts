@@ -20,6 +20,7 @@ export type {
     FrameTimes,
     LensState,
     ResolutionControl,
+    ShotPicture,
     ViewSettings,
 } from './types.ts'
 

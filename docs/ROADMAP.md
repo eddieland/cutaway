@@ -28,19 +28,20 @@ exhibit goes through four steps, and the first and last belong to the human.
 
 ## Phases at a glance
 
-| Phase | Name                | Size | Ships                                                               |
-| ----- | ------------------- | ---- | ------------------------------------------------------------------- |
-| 0     | Bootstrap           | S    | A deployed page on the phone, every gate working                    |
-| 1     | Shell and X-ray kit | L    | E00 Hello, X-ray                                                    |
-| 2     | Culling on the CPU  | M    | E01 The Draw Call Tax, E02 The Frozen Frustum, E03 Divide the World |
-| 3     | Streaming           | L    | E10 First Frame, E12 The Conveyor, E13 Hitch Hunter                 |
-| 4     | Onto the GPU        | L    | E20 Swarm, E04 The Sieve, E05 Hide and Seek                         |
-| 5     | Detail              | L    | E06 Far Enough, E11 Sharpen on Approach, E14 Horizon                |
-| 6     | Scale               | M–L  | E21 Flow, E22 Crowd                                                 |
-| 7     | The frame           | M    | E30 Where the Milliseconds Go, E32 Fewer Pixels                     |
-| 8     | Capstone            | L    | E40 The Tour                                                        |
-| 9     | The visitor's loop  | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
-| W     | Worlds (a track)    | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
+| Phase | Name                 | Size | Ships                                                               |
+| ----- | -------------------- | ---- | ------------------------------------------------------------------- |
+| 0     | Bootstrap            | S    | A deployed page on the phone, every gate working                    |
+| 1     | Shell and X-ray kit  | L    | E00 Hello, X-ray                                                    |
+| 2     | Culling on the CPU   | M    | E01 The Draw Call Tax, E02 The Frozen Frustum, E03 Divide the World |
+| 3     | Streaming            | L    | E10 First Frame, E12 The Conveyor, E13 Hitch Hunter                 |
+| 4     | Onto the GPU         | L    | E20 Swarm, E04 The Sieve, E05 Hide and Seek                         |
+| 5     | Detail               | L    | E06 Far Enough, E11 Sharpen on Approach, E14 Horizon                |
+| 6     | Scale                | M–L  | E21 Flow, E22 Crowd                                                 |
+| 7     | The frame            | M    | E30 Where the Milliseconds Go, E32 Fewer Pixels                     |
+| 8     | Capstone             | L    | E40 The Tour                                                        |
+| 9     | The visitor's loop   | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
+| 10    | Light, and no engine | L    | E33 Bounce, E60 No Engine                                           |
+| W     | Worlds (a track)     | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
 
 Why this order. Culling on the CPU comes first because it needs nothing but math and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
@@ -453,6 +454,70 @@ The candidates the report lists that no direction covers are in the parking lot 
 
 ---
 
+## Phase 10. Light that bounces, and no engine (L)
+
+**Goal.** D64's choice, decided on 2026-12-03: Direction B as the phase, Direction A as a short track beside it.
+Indirect light the cheap way, shown with its failure modes; and the renderer under every other exhibit, written out by
+hand.
+
+**Why now, and not after Phase 9.** Phase 9 stays proposed. These two exhibits are built to the lesson template as it
+stands, so they are two more for Phase 9 to rework if it is accepted: see "What Phase 10 leaves for Phase 9" below.
+
+### B. Light that bounces
+
+- [x] **Spherical harmonics and the probe blend, in `core`.** Two bands, projection and reconstruction; the grid, the
+      trilinear blend between eight probes, and the visibility test. Headless and tested: known lighting comes back
+      within a measured tolerance, a probe inside a building is detected, light leaks through a thin wall with the plain
+      blend and not with the test. _`sh.ts`, `probe-grid.ts`, `box-tracer.ts`, `probe-gather.ts`, `probe-file.ts` (D69,
+      D70)._
+- [x] **The bake, on the CPU in Node.** The art kit's palette as albedo; three probe spacings; bake time, probe count
+      and file size printed by `npm run bake`. _0.35 s, 0.76 s and 1.44 s for 504, 1,080 and 2,392 probes; 87, 187 and
+      413 kB (D70)._
+- [x] **A lit path beside the stage's `lit()`.** The grid as two textures and the per-pixel blend, in `gfx`
+      (`probe-field.ts`, `probe-light.tsl.ts`). three's `LightProbeGrid` addon was read and not used (rule 4).
+- [x] **E33 Bounce:** all five beats, both failure modes with their switches, probe spacing as Play. _Built on the
+      `basic` tier (D71); the device pass and the human's Prediction and Explanation are open._
+- [ ] **The device pass on E33 (human).** What only the phone can say: the cost of 32 texture reads a pixel and a 2048
+      shadow map; script time while the wall moves and four probes a frame are gathered; whether both whole-texture
+      uploads a frame are felt.
+- [ ] **Bake on the GPU.** D64's later step: every probe live. Not started; D70 says what it would need.
+- [ ] **Shadow-map bias, as its own exhibit.** The research report's suggestion for opening this wing, and now the third
+      shadow map written by hand (E30, E33). Not started.
+
+### A. Without the engine
+
+- [x] **E60 No Engine:** E02's town drawn by three and by raw WebGPU in the same frame, side by side; every pipeline,
+      bind group and buffer listed by its label with its commands a frame; three's commands counted beside. _Built,
+      `full` only; the raw renderer is inside the exhibit (D72). The device pass and the human's Prediction and
+      Explanation are open._
+- [x] **The capture reads the raw target back.** _`shotPictures` (D73). In the captures the two pictures differ on about
+      400 of 518,400 pixels._
+- [x] **Render bundles.** _A Play control of E60 and not a separate exhibit: the town's draws recorded once and
+      replayed, with the main thread's time for a frame beside the unbundled time (D72)._
+- [ ] **The device pass on E60 (human).** It has never run on a real GPU or on WebKit: whether the raw pass draws at all
+      on iOS; the script time of thousands of draws with and without the bundle; what Reuse off does to the frame.
+- [ ] **A pipeline cache exhibit.** D64's other follow-on: E13's compile hitch at the API's level. Not started.
+
+**Done when.** On the phone, the red on the street reads as bounced light with the captions hidden, both of E33's
+failure modes can be made and fixed with a thumb, and E60's line can be dragged across a town that does not change.
+
+### What Phase 10 leaves for Phase 9
+
+Phase 9 is not started. Three of its items now have two more exhibits to cover, and one is made a little harder:
+
+- **The break-it by the third step.** Both new scripts already put the break-it at step three (E33) or last (E60, where
+  the bundle is the better fourth step). E60's is one more script to reorder.
+- **Steps that stage themselves.** Neither script uses the `enter` hook. E33's last two steps want a camera behind the
+  wall and a wall that has moved; today the viewer has to do both.
+- **The capture walks a lesson.** E33's gates are switches, which a walk can tap. E60's third gate is a choice in the
+  sheet, not a primary control: the walk has to open the sheet, or the control has to move.
+- **A legend on the Lens.** Harder for E60: its Lens gives every draw call its own color, which is a meaning with no row
+  in the visual language's table, and a legend built from the table's rows will have nothing to say about it. E33 adds
+  two rows (stale and solid probes).
+- **Reduced motion.** E33's wall tours the square by itself until the slider is touched: one more autopilot to still.
+
+---
+
 ## Track W. Worlds (L)
 
 **Goal.** Places made from rules: a seeded island, noise terrain, a voxel world, a generated dungeon. See D17 for why
@@ -508,13 +573,11 @@ Small and independent. Good for a short session, any time after Phase 3.
 
 ## Parking lot
 
-Ideas deliberately not scheduled. Move one into a phase only by writing a decision. D64 proposes three of them as
-directions for the next roadmap, for the human to choose between.
+Ideas deliberately not scheduled. Move one into a phase only by writing a decision. D64 moved two of them into Phase 10
+(raw WebGPU, and global illumination probes); its third direction, clipmaps and virtual texturing, is still here.
 
-- A "no engine" exhibit drawn with raw WebGPU, to show what three has been doing all along.
 - Gaussian splats.
 - Virtual texturing and terrain clipmaps.
-- Global illumination probes.
 - Audio.
 - Physics beyond what an exhibit needs to make its point.
 - WebXR.

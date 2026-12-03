@@ -55,6 +55,18 @@ export interface ClipBeat {
     readonly label: string
 }
 
+/**
+ * A picture an exhibit drew somewhere other than the screen, read back for a capture to keep (D52, D73): RGBA,
+ * 8 bits a channel, top row first.
+ */
+export interface ShotPicture {
+    /** Names the file: `<exhibit>-<shot>.<name>.png`. */
+    readonly name: string
+    readonly widthPx: number
+    readonly heightPx: number
+    readonly rgba: Uint8Array
+}
+
 /** What an exhibit package exports. */
 export interface ExhibitModule {
     readonly meta: ExhibitMeta
@@ -78,6 +90,12 @@ export interface ExhibitInstance {
      * For exhibits whose content arrives asynchronously.
      */
     shotReady?: () => boolean
+    /**
+     * The exhibit's own off-screen targets, read back when a capture holds its frame: what the frame was made
+     * from, which the screenshot shows only part of. The harness saves each beside the screenshot and fails the
+     * shot if one is blank.
+     */
+    shotPictures?: () => Promise<readonly ShotPicture[]>
     dispose: () => void
 }
 

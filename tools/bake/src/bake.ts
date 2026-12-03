@@ -9,6 +9,7 @@
  *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
  *   textures.json, textures-<hash>/  large CC0 photographs as KTX2 files with full mip chains (D40), for E11
  *   meshlets.json, meshlets-<hash>/  E07's moon and its clusters at three sizes (tools/bake/src/meshlets.ts, D62)
+ *   probes.json, probes-<hash>/      E33's light probes at three spacings (tools/bake/src/probes.ts, D69)
  *
  *   node tools/bake/src/bake.ts
  *
@@ -44,6 +45,7 @@ import { writeKtx2 } from './ktx2.ts'
 import { bakeLodChain } from './lod.ts'
 import { bakeMeshlets } from './meshlets.ts'
 import { readPng } from './png.ts'
+import { bakeBounceProbes } from './probes.ts'
 import { simplifierReady } from './simplify.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -143,6 +145,24 @@ const clusterSizes = meshlets.manifest.sizes
     .map((size) => `of ${size.maxTriangles}: ${size.clusterCount}, ${(size.bytes / 1024).toFixed(0)} kB`)
     .join('; ')
 console.log(`meshlets: a moon of ${meshlets.manifest.triangleCount} triangles; clusters ${clusterSizes}`)
+
+// ----- E33's light probes: gathered on the CPU, a grid per spacing (D69) -----
+const probes = bakeBounceProbes(meshes, names, palette)
+const staleProbes = (await readdir(outDir)).filter((entry) => entry.startsWith('probes-'))
+await Promise.all(staleProbes.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
+await mkdir(`${outDir}${probes.manifest.dir}`)
+await Promise.all([...probes.files].map(([name, bytes]) => writeFile(`${outDir}${probes.manifest.dir}${name}`, bytes)))
+await writeFile(`${outDir}probes.json`, JSON.stringify(probes.manifest))
+console.log(
+    `probes: ${probes.manifest.raysPerProbe} rays a probe, ${probes.manifest.passes} passes. ` +
+        `Per spacing: probes (inside walls), rays cast, bake time, bytes`,
+)
+for (const grid of probes.manifest.grids) {
+    console.log(
+        `       ${grid.spacingM} m: ${grid.probes} (${grid.solid}), ${(grid.raysCast / 1e6).toFixed(2)} M rays, ` +
+            `${grid.bakeMs} ms, ${(grid.bytes / 1024).toFixed(0)} kB`,
+    )
+}
 
 // ----- The world -----
 const modelOfKind = WORLD_KINDS.map((kind) => {

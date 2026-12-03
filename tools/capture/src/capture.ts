@@ -278,6 +278,30 @@ for (const { check, view } of runs) {
         if (contrast < MIN_CONTRAST) {
             problems.push(`blank canvas: contrast ${contrast}, expected at least ${MIN_CONTRAST}`)
         }
+        // The exhibit's own off-screen targets (D73): saved beside the screenshot, and checked for blankness too.
+        for (const picture of check.pictures ?? []) {
+            // oxlint-disable-next-line no-await-in-loop -- sequential by design
+            const dataUrl = await page.evaluate((wanted) => {
+                for (const kept of document.querySelectorAll('canvas')) {
+                    if (kept.classList.contains('cw-shot-picture') && kept.dataset['name'] === wanted) {
+                        return kept.toDataURL('image/png')
+                    }
+                }
+                return ''
+            }, picture)
+            if (dataUrl === '') {
+                problems.push(`no picture "${picture}" was handed over`)
+                continue
+            }
+            const bytes = Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64')
+            // oxlint-disable-next-line no-await-in-loop -- sequential by design
+            await writeFile(`${outDir}${name}.${picture}.png`, bytes)
+            // oxlint-disable-next-line no-await-in-loop -- sequential by design
+            const pictureContrast = await contrastOf(page, bytes)
+            if (pictureContrast < MIN_CONTRAST) {
+                problems.push(`blank picture "${picture}": contrast ${pictureContrast}`)
+            }
+        }
         // Counts depend on the screen's shape, so a phone run only checks the ranges written for it.
         const expect = phone ? (check.phone ?? {}) : check.expect
         for (const [key, [min, max]] of Object.entries(expect)) {

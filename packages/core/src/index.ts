@@ -280,3 +280,62 @@ export {
     type WfcOptions,
     type WfcTile,
 } from './wfc.ts'
+export { SH_COEFFS, SH_FLOATS, SH_Y0, SH_Y1, shAddSample, shIrradiance, sphereDirections } from './sh.ts'
+export {
+    DEPTH_FLOATS,
+    DEPTH_REACH,
+    DEPTH_SIDE,
+    DEPTH_TEXELS,
+    NORMAL_BIAS,
+    chanceSeen,
+    createProbeBlend,
+    createProbeGrid,
+    octDecode,
+    octEncode,
+    octWrap,
+    probeDepth,
+    probeIndex,
+    probePosition,
+    sampleProbes,
+    type ProbeBlend,
+    type ProbeGrid,
+    type ProbeGridShape,
+} from './probe-grid.ts'
+export {
+    buildBoxWorld,
+    createRayHit,
+    traceRay,
+    type BoxWorld,
+    type BoxWorldOptions,
+    type RayHit,
+} from './box-tracer.ts'
+export {
+    SOLID_SHARE,
+    bakeProbes,
+    createGatherRays,
+    gatherProbe,
+    type GatherRays,
+    type ProbeBake,
+    type SunAndSky,
+} from './probe-gather.ts'
+export {
+    isProbeManifest,
+    parseProbeGrid,
+    writeProbeGrid,
+    type ProbeGridEntry,
+    type ProbeManifest,
+} from './probe-file.ts'
+export {
+    BOUNCE_GROUND_ALBEDO,
+    BOUNCE_LIGHT,
+    BOUNCE_OBJECTS,
+    BOUNCE_PASSES,
+    BOUNCE_RAYS,
+    BOUNCE_SEED,
+    BOUNCE_SPACINGS_M,
+    BOUNCE_WALL,
+    bounceGridShape,
+    buildBounceTown,
+    moveBounceWall,
+    type BounceTown,
+} from './bounce-town.ts'
