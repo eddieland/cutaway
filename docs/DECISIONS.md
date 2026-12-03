@@ -2594,3 +2594,120 @@ texture, and the screenshot shows only the half right of the line. D64 named thi
 - _Let the harness reach into the page for a target._ The exhibit knows what its targets are; the harness should not.
 
 **Reopen when.** A second exhibit needs it and the shape does not fit.
+
+---
+
+## D74. The Worlds wing gets a second set, E80 to E89
+
+**Status.** Growing the wing is the human's decision: on 2026-12-03 they said the Worlds exhibits were the ones they
+liked, and asked for more to be planned, novel ones. Which ten, and in what order, is an agent's proposal, and nothing
+is built. The human strikes, reorders or replaces entries; an entry is settled when its brief has a Prediction.
+
+**Decision.** Ten exhibits join the catalog in the Worlds wing, eight on the main line and two as stretch. Their entries
+are in EXHIBITS.md, and their order and spikes are in ROADMAP.md under Track W2. No brief is written yet. The first
+Worlds plan left one for E50, but an exhibit's folder is now how the build's sitemap knows an exhibit is built, so a
+brief arrives with its build.
+
+| Exhibit                         | Starts from       | The idea                                                       | The mistake its break-it shows                             |
+| ------------------------------- | ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| E80 Elbow Room                  | E50's scatter     | Spacing that is still a function of position                   | Clumps; a park that has moved when you come back           |
+| E81 Downhill                    | E51's island      | Rivers as counts down a drainage graph, once hollows are full  | Rivers that end in a dip                                   |
+| E82 Switchbacks                 | E81's island      | A road is the cheapest path over a priced field                | Roads straight over a cliff; a road for every pair         |
+| E83 Keys Before Locks           | E54's dungeon     | Locks where there is no way round, keys in what is open        | A key behind its own door; a lock that can be walked round |
+| E84 A Thousand Dungeons         | E54's generator   | Tune a generator on everything it makes, and test each result  | Levels nobody looked at                                    |
+| E85 Torchlight                  | E57's hill        | Light is a flood fill that redoes only what a change can reach | Relighting the world; light left behind by a removed torch |
+| E86 Bigger Than a Chunk         | E15's world       | What is larger than a chunk is decided on a coarser grid       | Buildings sliced at chunk edges                            |
+| E87 Only What Changed           | E15 and E52       | A save is the difference from the function                     | A megabyte save; a save broken by a generator update       |
+| E88 Round the Corners (stretch) | E57's density     | Surface nets: one vertex in every cell the surface crosses     | Stairs                                                     |
+| E89 Small Planet (stretch)      | `core`'s 3D noise | A sphere from a cube's six faces, with the noise asked in 3D   | A seam, and pinched poles                                  |
+
+**What "novel" was taken to mean.** The word was the brief, so it was given three tests.
+
+1. _Not a retelling._ No entry teaches what E50 to E58 teach with a new coat. Three of the parking lot's four Worlds
+   candidates are here, each changed by this test. Poisson-disk scattering is done one point after another, so it breaks
+   E50's promise that a place can be made again from any direction; E80 teaches the version that keeps the promise.
+   Marching cubes needs a table of 256 cases that no learner can read in a `technique.ts`; surface nets (E88) needs
+   none. "A save as a delta" (E87) gains the failure that makes it a lesson: a generator that changed under the save.
+2. _A mistake that has shipped._ Each break-it is one that real generators have made in public: a key behind its own
+   door, a building cut at a chunk edge, a glow left behind by a torch that is gone, a river that stops in a field, a
+   save spoiled by an update. That such things are seldom shown interactively is the agent's recollection. No survey of
+   what exists on the web was made for this plan, and the research report's survey covered teaching tools, not these
+   topics.
+3. _No new world._ Each starts from a generator that is built and tested, so the build is the idea and not its setting.
+
+**Why these, in three groups.** Land (E80 to E82) takes E51's island from noise to a place with rivers and roads. Levels
+(E83, E84) are the two content-design techniques, the direction D17 said was the intent: E54 proved every room can be
+reached, E83 asks in what order, and E84 asks about a thousand levels at once, which is how this repository already
+tests its generators. A voxel world to live in (E85 to E87) is what E15 lacks to be a place: light, landmarks, and a way
+to keep what you did there.
+
+**What was run first.** Throwaway scripts in Node against the committed generators (`core/hash.ts`, `core/dungeon.ts`,
+and E51's and E57's `technique.ts`), to find out whether each break-it has a number worth showing before the plan leaned
+on it. The scripts are not kept; each exhibit's tests replace them. Node 26 on the agent's machine: no browser, no
+phone.
+
+| For | Asked                                                | Answer                                                                                                                                                                                                                                            |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E80 | Does ranking candidates give spacing, and how dense? | 256 by 256 cells, one candidate each, radius 2 m, seeds 1 to 3. Kept after passes 1, 2 and 3: about 10,900, 15,800 and 16,700. Closest kept pair 2.000 m. A plain threshold at the same count: closest pair 3 to 8 cm, 77% with a neighbor inside |
+| E81 | Do hollows strand enough water to see?               | E51's defaults, seeds 1 to 6. By steepest descent 25% to 75% of land cells reach the sea or the grid's edge; all of them after a priority flood, which raised 99 to 1,540 cells and took 5 to 17 ms                                               |
+| E83 | How often do keys placed anywhere strand the player? | E54's defaults, 1,000 seeds, 3 locks: 660 stuck (824 at loop chance 0, 417 at 0.5), and none with the rule at any loop chance tried. Locks that found a bridge, of 3: 3.00, 2.40, 1.35 and 0.01 at loop chance 0, 0.25, 0.5 and 1                 |
+| E84 | Is a thousand dungeons cheap, and is there a spread? | 1,024 with their graphs in 34 ms, 28 ms of it generation. Dead ends 0 to 8 a dungeon, most often 3; the farthest room 4 to 12 corridors away, most often 6; loops 0 to 7                                                                          |
+| E85 | How much of the hill does one torch touch?           | E57's default hill, 200 torches on cave floors. At level 15 a median of 859 cells lit and at most 2,542, of 196,608; at level 8 a median of 201. One of twelve removed: 757 cells change                                                          |
+| E87 | How large is a save that holds only the edits?       | 120 edits: 362 bytes as a tunnel, 570 scattered over 400 m, and the same 570 when moved 300 km from the start                                                                                                                                     |
+
+One answer changed the plan. E83's first rule put its locks on corridors of the route from the entrance to the far room.
+At E54's default loop chance at least one of the three can be walked round in 806 dungeons of 1,000, so the rule became
+bridges, the corridors whose closing cuts the far room off, and what that costs is in the exhibit: with loops there are
+fewer places a lock can go. Locking every corridor of a cut with one key would place all three; it is a second idea, and
+is left out.
+
+Not run: E82, E86, E88, E89, and E80's dart method. Their numbers in EXHIBITS.md are targets.
+
+**Numbers.** The set takes the eighties, E80 to E89. The fifties have one number left, E60 is No Engine, and E70 to E78
+are held for the Rays track the roadmap proposes. Phase 10 and that track both reached `main` while this plan was being
+written, and the set was renumbered each time: it was drafted as the ten numbers after E58.
+
+**Cost.**
+
+- The gallery gains ten "Coming soon" cards where it has two, all in one wing, until they are built. The catalog test
+  makes a card of everything in EXHIBITS.md, as it did when the wing was first planned.
+- Every one is `basic`, and nearly all of the work is script, the budget the phone is shortest of (D64). Each entry says
+  where its work runs: once per change, sliced over frames, or in the worker pool. Only E85's lantern adds work to every
+  frame, which is why E85's "done when" is a script number.
+- Phase 9, also proposed, argues that a guess, an early break-it and a goal should reach the exhibits that exist before
+  any new one, and that an exhibit built first is built to the watch-only template and reworked. This plan does not
+  answer that. If Phase 9 is accepted first, these ten are built to its template; if not, they join the rework.
+- The shared visual language will need rows nobody has agreed: a light level, a key and its lock, a block the player
+  changed. They are proposed in each brief when the exhibit is built, and they wait on the four questions Phase 9 leaves
+  with the human.
+- E88 is a third look for the wing. D17 allows flat-shaded blocks; faceted rock needs a line in EXHIBITS' art direction
+  before it is built.
+- Ten more Predictions and Explanations for the human, on top of those open for the exhibits already built.
+
+**Alternatives.** Considered and left out; the roadmap's parking lot lists them.
+
+- _Hydraulic erosion by raindrops._ The best hook left out. E24 already shows the slumping half of erosion; this half is
+  a simulation over the whole island and not a function of position, it takes seconds of script to look right, and E81
+  teaches what a river is in one pass. The first to bring back, after E81.
+- _Streets grown by rule, or traced through a field of directions._ The second is the prettiest thing considered. E82
+  gets a network from one cost rule and a search `sim` already has the shape of; either street method is several times
+  the code, for a town the kit's own grid city already supplies.
+- _A shape grammar for buildings._ Buildings are what the kit is. Generated ones would stand beside it as a third look.
+- _Trees by L-system or space colonization._ The kit has no tree and E01 made do with bushes, so this fills a real gap.
+  It is also new geometry, and no break-it was found for it that is more than "fewer branches".
+- _Ambient occlusion for blocks._ Small and exact (three neighbors a corner), and it costs greedy meshing some of its
+  merges, which is a good trade to show. Left out because E85 is the stronger lighting lesson and D23 already bakes
+  occlusion.
+- _Chunks stored as a palette and runs._ A memory lesson for E15. E87 is the storage lesson with a break-it a visitor
+  can cause.
+- _Tectonic plates._ They explain mountain ranges, which noise cannot make. Few games use them, and it is a simulation
+  more than a technique.
+- _A second finale that combines the set,_ as E15 closed the first. E86 and E87 both extend E15's world, which is
+  combination enough, and Phase 8 built the gallery's capstone. Nothing is planned for the sake of a later exhibit (rule
+  10).
+- _The plan as a proposal in this file only,_ with no catalog entries, as D64 was until it was decided. D64 offered
+  directions to choose between. Here the direction was given, and the first Worlds plan (D17, pull request 4) put its
+  exhibits straight into the catalog.
+
+**Reopen when.** The human strikes or adds entries; a spike or a brief contradicts an entry (AGENTS.md: stop and ask);
+Phase 9 is accepted and changes what an exhibit's lesson holds; or the phone shows one of these over its script budget.
