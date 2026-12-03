@@ -9,7 +9,7 @@ import type { ExhibitGfx } from '@cutaway/kit'
 
 import { createGroundMaterial, createSideBySideMaterial } from './compose.tsl.ts'
 
-/** The ground's colour: asphalt. Both sides draw it from this. */
+/** The ground's color: asphalt. Both sides draw it from this. */
 export const GROUND_ALBEDO = [0.05, 0.055, 0.07] as const
 
 export interface TwoTowns {

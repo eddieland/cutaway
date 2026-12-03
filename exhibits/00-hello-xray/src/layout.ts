@@ -19,7 +19,7 @@ export const ISLAND_KINDS = [
 ] as const
 
 /** Kinds worth a text label under the Lens. Small clutter would only crowd it. */
-export const LABELLED_KINDS = 7
+export const LABELED_KINDS = 7
 export const ISLAND_RADIUS_M = 4.4
 
 const K = {

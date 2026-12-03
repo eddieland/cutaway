@@ -20,7 +20,7 @@ function spawnMeshWorker(): PoolWorker<MeshMessage> {
 
 /**
  * The worker pool Phase 3 built for decoding chunk files, given a second kind of job: mesh
- * this chunk. Jobs queue, each worker takes one at a time, and a job that is cancelled or
+ * this chunk. Jobs queue, each worker takes one at a time, and a job that is canceled or
  * superseded is thrown away.
  */
 export function createMeshPool(size: number): MeshPool {

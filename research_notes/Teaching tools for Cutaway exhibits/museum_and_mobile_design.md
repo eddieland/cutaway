@@ -6,7 +6,7 @@ the allowed network), so no paper was read in full text. Numbers are quoted as t
 number is second-hand it is marked. Evidence type is tagged on each finding: `[primary]` peer-reviewed study or original
 data, `[evaluation]` museum evaluation report, `[meta]` meta-analysis, `[standard]` normative spec or vendor platform
 doc, `[company]` self-reported company data, `[secondary]` a summary of someone else's work, `[opinion]` practitioner
-guidance without data. Things I recall but could not source in this session are in the Gaps sections, labelled as
+guidance without data. Things I recall but could not source in this session are in the Gaps sections, labeled as
 unverified recollection, never in Cited Findings.
 
 ## Exploratorium research: APE, immediate apprehendability, multiple interactives, inquiry games
@@ -35,7 +35,7 @@ salience.
   [Josh Gutwill interview, informalscience.org](https://archive.informalscience.org/engagement/Josh-Gutwill).
   Implication for Cutaway: [gallery] log dwell, but pair it with an action signal (break-it toggled, slider moved)
   before calling an exhibit engaging.
-- `[primary]` Allen (2004, Science Education 88, S17-S33) organises a decade of Exploratorium research around four
+- `[primary]` Allen (2004, Science Education 88, S17-S33) organizes a decade of Exploratorium research around four
   issues: immediate apprehendability, physical interactivity, conceptual coherence and diversity of learners; she notes
   a single exhibit typically engages a visitor for about a minute. The search did not return her definition of immediate
   apprehendability (see Gaps). —
@@ -52,13 +52,13 @@ salience.
   Implication for Cutaway: [presentation] the reveal, break-it and sliders must not look equally important: one primary
   control visible at a time, the rest revealed by the lesson step that needs them.
 - `[primary]` Sandifer (2003, J. Research in Science Teaching 40(2), 121-137) tracked 47 visitors across 61 interactive
-  exhibits; of four characteristics (technological novelty, user-centredness, sensory stimulation, open-endedness) only
+  exhibits; of four characteristics (technological novelty, user-centeredness, sensory stimulation, open-endedness) only
   technological novelty and open-endedness explained variance in mean holding time. —
   [Sandifer 2003 PDF](https://tigerweb.towson.edu/csandife/jrst2003.pdf). Implication for Cutaway: [exhibit] "looks too
   heavy for a phone" is a legitimate novelty hook, and the slider should have more than one interesting setting
   (open-endedness), not just an on and an off.
 - `[primary]` The Juicy Question / Inquiry Games work (Gutwill and Allen; NSF-funded 2004-2010; Routledge 2017) used a
-  randomised comparison of two game versions against two control conditions. The games train two skills, proposing
+  randomized comparison of two game versions against two control conditions. The games train two skills, proposing
   actions and interpreting results; Juicy Question came out best, with better inquiry that was learnable in about 20
   minutes, and the result was replicated with school field-trip groups. Effect sizes were not retrieved. —
   [Group Inquiry at Science Museum Exhibits](https://informalscience.org/research/group-inquiry-science-museum-exhibits-getting-visitors-ask-juicy-questions/);
@@ -68,8 +68,8 @@ salience.
 - `[secondary]` A 2013 SRCD talk (Evans and Phillips) cites Humphrey and Gutwill (2005) for the point that engagement
   times at exhibits are often short, with visitors moving quickly from one to the next. —
   [SRCD slides](https://lifeonearth.seas.harvard.edu/sites/projects.iq.harvard.edu/files/lifeonearth/files/srcd-informal-learn-evans-final.pdf).
-  Implication for Cutaway: [gallery] make "next exhibit" one tap from inside an exhibit; hopping is the normal
-  behaviour, not a failure.
+  Implication for Cutaway: [gallery] make "next exhibit" one tap from inside an exhibit; hopping is the normal behavior,
+  not a failure.
 
 ### Inferences
 
@@ -85,11 +85,11 @@ salience.
 
 - Allen's own definition of "immediate apprehendability" was not retrieved. Unverified recollection: she defines it as a
   quality of a stimulus such that people introduced to it for the first time understand its purpose, scope and
-  properties almost immediately and without conscious effort, and recommends user-centred design (Norman's natural
+  properties almost immediately and without conscious effort, and recommends user-centered design (Norman's natural
   mappings and affordances) and familiar activity schemas. Verify in Science Education 88(S1).
 - Humphrey and Gutwill's book-level findings (who drives activity, question asking, role of labels in APE) were not
   retrieved; only the Phase 1 holding-time contrast was.
-- No effect sizes or sample sizes for the Juicy Question randomised study were retrieved.
+- No effect sizes or sample sizes for the Juicy Question randomized study were retrieved.
 
 ## Visitor-studies fundamentals: dwell time, Serrell, Falk, Bitgood, fatigue
 
@@ -111,10 +111,10 @@ heavily. A web gallery of 30 tiles should be designed for a visitor who opens a 
   two each is under a third of 30 exhibits; the first screen must surface the best five.
 - `[primary, via secondary]` Serrell's two comparison metrics: sweep rate index = exhibition floor area divided by mean
   total time (lower means slower, more engaged visitors), and percentage of diligent visitors = share of visitors who
-  stop at more than half of the elements. Lower sweep rate went with more learning-related behaviour. —
+  stop at more than half of the elements. Lower sweep rate went with more learning-related behavior. —
   [Serrell and Adams 2016 update](https://informalscience.org/wp-content/uploads/2024/01/SA.PA2.FinalDforCAISE2016.pdf).
-  Implication for Cutaway: [gallery] the web analogues are exhibits opened per session and share of sessions opening
-  more than half; expect the second to be small and do not treat it as the success metric.
+  Implication for Cutaway: [gallery] the web analogs are exhibits opened per session and share of sessions opening more
+  than half; expect the second to be small and do not treat it as the success metric.
 - `[primary]` Bitgood's attention-value model: attention moves through capture, focus and engagement, and choice is
   driven by value, defined as a benefit-to-cost ratio; a high-quality long text can lose to a medium-quality short one,
   and panels that take too much time and effort to decode are rarely engaged with. —
@@ -148,7 +148,7 @@ heavily. A web gallery of 30 tiles should be designed for a visitor who opens a 
 
 ### Inferences
 
-- Museum dwell figures probably overstate web dwell: a museum visitor has paid, travelled and has nothing else in hand,
+- Museum dwell figures probably overstate web dwell: a museum visitor has paid, traveled and has nothing else in hand,
   while a phone visitor arriving from a link has a notification one swipe away. The 51 s non-APE baseline is better read
   as an upper-middle expectation for an unsupervised web exhibit.
 - Bitgood's cost term transfers directly to load time and download size on a phone: a tile that takes eight seconds to
@@ -181,7 +181,7 @@ five captions is.
 - `[evaluation, via AAM article]` An exhibition that capped labels at 50 words found visitors rated them easier to
   follow, more interesting and more informative than the longer labels of an earlier exhibition. —
   [The Hemingway Effect (AAM Exhibition)](https://aam-us.org/wp-content/uploads/2024/03/10_Exhibition_TheHemingwayEffect.pdf).
-  Implication for Cutaway: [presentation] five 12-word captions is a 60-word label delivered in instalments; keep the
+  Implication for Cutaway: [presentation] five 12-word captions is a 60-word label delivered in installments; keep the
   cap and never add a "learn more" paragraph inside the exhibit.
 - `[opinion, institutional guides]` Museum writing guides converge on a single "big idea" per exhibition as the basis
   for all content, and on body labels of about 50 words or fewer; visitor research is cited for higher reading of 50-75
@@ -210,7 +210,7 @@ five captions is.
   break-it switch ("What happens to draw calls?"); this is the best-evidenced single caption move.
 - `[evaluation]` Gutwill (2006, Visitor Studies Today 9(1)), on labels for open-ended exhibits: interviews with 60
   visitors led evaluators to prefer labels combining a question with a suggestion, with the caveat that the phrasing did
-  not always change behaviour. —
+  not always change behavior. —
   [Labels for Open-ended Exhibits](https://informalscience.org/research/labels-open-ended-exhibits-using-questions-and-suggestions-motivate-physical-activity/).
   Implication for Cutaway: [presentation] pair question and suggestion in one caption when there is room: "How few draw
   calls can you reach? Drag left."
@@ -222,7 +222,7 @@ five captions is.
 ### Inferences
 
 - A defensible allocation of five captions, combining the inquiry-games skills with the label findings: (1) what to do,
-  an imperative; (2) what to notice, pointing at one on-screen number or colour; (3) a prediction question before
+  an imperative; (2) what to notice, pointing at one on-screen number or color; (3) a prediction question before
   break-it; (4) what is going on, the one-sentence mechanism; (5) a "so what" or pointer to the next exhibit. Captions 1
   and 2 should fire only if the visitor has not already done the thing.
 - Twelve words is about three to five seconds of reading for an adult; a caption that auto-advances faster than that, or
@@ -293,7 +293,7 @@ if the scene itself signals that it can be touched.
   attract-loop guidance above is practice, not measurement.
 - Games-industry evidence on contextual hints against upfront tutorials (GDC talks, e.g. on Plants vs. Zombies) was not
   retrieved; the NN/g study is the only quantitative onboarding source here.
-- No research on Norman-style affordance signalling specifically for touch 3D scenes was retrieved.
+- No research on Norman-style affordance signaling specifically for touch 3D scenes was retrieved.
 
 ## Phone interaction for 3D and touch explorables
 
@@ -319,7 +319,7 @@ evidence on daylight legibility is thin but points away from light-on-light dist
   [presentation] break-it switch, slider and lesson "next" go in the bottom third; HUD numbers, which are read and not
   touched, go at the top.
 - `[standard]` WCAG 2.2 SC 2.5.8 Target Size (Minimum), level AA: pointer targets at least 24 by 24 CSS px, or spaced so
-  a 24 px circle on each does not overlap neighbours; the stricter 44 by 44 CSS px is the AAA criterion. —
+  a 24 px circle on each does not overlap neighbors; the stricter 44 by 44 CSS px is the AAA criterion. —
   [W3C, Understanding SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum). Implication for
   Cutaway: [presentation] make 44 px the floor for every control and for the slider thumb's hit area; 24 px is a legal
   minimum, not a thumb target.
@@ -350,8 +350,8 @@ evidence on daylight legibility is thin but points away from light-on-light dist
   [MDN, Using media queries for accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Media_Queries/Using_media_queries_for_accessibility).
   Implication for Cutaway: [exhibit] under `prefers-reduced-motion`, the reveal's camera fly-out becomes a cut or a
   cross-fade to the observer view; the reveal is essential, the flight is not.
-- `[primary]` A 2026 Graphics Interface paper measured colour discrimination on a mobile display at surround luminances
-  of 35, 550 and 2000 cd/m2: discrimination thresholds for very light colours rose about 60% from the dimmest to the
+- `[primary]` A 2026 Graphics Interface paper measured color discrimination on a mobile display at surround luminances
+  of 35, 550 and 2000 cd/m2: discrimination thresholds for very light colors rose about 60% from the dimmest to the
   brightest surround, and outdoors the screen is perceived as a relatively dark stimulus. —
   [Graphics Interface 2026 paper](https://cs.uwaterloo.ca/~dvogel/gi2026/papers/1075b.pdf). Implication for Cutaway:
   [presentation] the white-to-yellow end of the LOD heat ramp and the yellow-against- lime chunk states are the pairs
@@ -371,7 +371,7 @@ evidence on daylight legibility is thin but points away from light-on-light dist
 - Portrait with canvas on top and a bottom control strip follows from the grip data; the observer view as
   picture-in-picture in portrait and side-by-side in landscape or desktop (already in EXHIBITS.md) is consistent with
   it.
-- A bottom sheet for captions and controls keeps hands off the scene; an overlay in the centre of the canvas covers the
+- A bottom sheet for captions and controls keeps hands off the scene; an overlay in the center of the canvas covers the
   thing being taught. No comparative study was found; this follows from the thumb-zone data.
 - Gyroscope camera control needs a permission prompt on iOS and conflicts with one-handed use while walking; nothing
   found supports making it a default.
@@ -381,13 +381,13 @@ evidence on daylight legibility is thin but points away from light-on-light dist
 - Apple HIG and Material touch-target sizes were not returned by search. Unverified recollection: Apple recommends 44 by
   44 pt, Material 48 by 48 dp. Verify on developer.apple.com and m3.material.io.
 - Hoober's portrait/landscape split and his later touch-accuracy-by-screen-zone data were not retrieved. Unverified
-  recollection: roughly 90% portrait in the 2013 observations, and later work showing people touch the centre of the
+  recollection: roughly 90% portrait in the 2013 observations, and later work showing people touch the center of the
   screen most accurately and prefer it, which complicates the simple "thumb zone" picture.
 - No comparative usability study of one-finger 3D camera schemes on mobile web (orbit, sticks, tap-to-move, gyro) was
   found.
 - Nothing was found on haptics for web content. Unverified recollection: the Vibration API is unavailable in iOS Safari,
   which would make haptics an Android-only garnish.
-- Nothing was found on battery, thermal throttling or `Save-Data` / `prefers-reduced-data` behaviour as they affect
+- Nothing was found on battery, thermal throttling or `Save-Data` / `prefers-reduced-data` behavior as they affect
   engagement; and no study of dark against light UI polarity in bright ambient light.
 - Evidence comparing bottom sheets with overlays was not retrieved.
 
@@ -395,26 +395,25 @@ evidence on daylight legibility is thin but points away from light-on-light dist
 
 ### Takeaway
 
-Cutaway's nine status hues exceed what any published colour-blind-safe categorical palette offers (Okabe-Ito has eight
+Cutaway's nine status hues exceed what any published color-blind-safe categorical palette offers (Okabe-Ito has eight
 including black, Tol "bright" seven), and several of its pairs are classic confusions. The project's existing rule that
-colour is never the only signal is therefore load-bearing, and the hues themselves should be drawn from a tested
-palette.
+color is never the only signal is therefore load-bearing, and the hues themselves should be drawn from a tested palette.
 
 ### Cited Findings
 
-- `[primary, via secondary]` The Okabe-Ito colour-universal-design palette (Okabe and Ito 2008; popularised by Wong 2011
-  in Nature Methods) has eight colours: #E69F00 orange, #56B4E9 sky blue, #009E73 bluish green, #F0E442 yellow, #0072B2
+- `[primary, via secondary]` The Okabe-Ito color-universal-design palette (Okabe and Ito 2008; popularized by Wong 2011
+  in Nature Methods) has eight colors: #E69F00 orange, #56B4E9 sky blue, #009E73 bluish green, #F0E442 yellow, #0072B2
   blue, #D55E00 vermillion, #CC79A7 reddish purple, #000000 black. —
   [Okabe-Ito hex reference](https://conceptviz.app/blog/okabe-ito-palette-hex-codes-complete-reference);
   [ggokabeito documentation](https://anorien.csc.warwick.ac.uk/CRAN/web/packages/ggokabeito/ggokabeito.pdf). Implication
   for Cutaway: [presentation] map "drawn" to bluish green #009E73 and "rejected" to vermillion #D55E00 rather than pure
   green and pure red; that pair is designed to survive red-green deficiency.
 - `[primary, via package docs]` Paul Tol's technical note (SRON/EPS/TN/09-002, issue 3.2, 2021) defines bright, vibrant,
-  muted and high-contrast qualitative schemes stated to be colour-blind safe; bright is #4477AA, #EE6677, #228833,
-  #CCBB44, #66CCEE, #AA3377, #BBBBBB; his schemes go up to about 12 categorical colours at reduced distinctness. —
+  muted and high-contrast qualitative schemes stated to be color-blind safe; bright is #4477AA, #EE6677, #228833,
+  #CCBB44, #66CCEE, #AA3377, #BBBBBB; his schemes go up to about 12 categorical colors at reduced distinctness. —
   [khroma, Paul Tol's colour schemes](https://ftp.fau.de/cran/web/packages/khroma/vignettes/tol.html);
   [khroma README](https://cran.r-project.org/web/packages/khroma/readme/README.html). Implication for Cutaway:
-  [presentation] no exhibit should show more than about seven status colours at once; the nine-state chunk lifecycle
+  [presentation] no exhibit should show more than about seven status colors at once; the nine-state chunk lifecycle
   needs pattern and motion (pulse, sweep, flash, cross) to carry states beyond that, which EXHIBITS.md already specifies
   for some.
 - `[standard]` WCAG 2.5.7 (drag alternatives) and 2.5.8 (target size) apply to canvas-hosted controls as to any other;
@@ -432,11 +431,11 @@ palette.
 
 - Likely confusions in the current table under red-green deficiency: green (drawn) against red (frustum) against orange
   (occlusion) against yellow (split) against lime (generating). Under the table's own rules these are already split by
-  style (solid tint, wire ghost, box, sweeping bar), which is the right defence; the remaining risk is the
+  style (solid tint, wire ghost, box, sweeping bar), which is the right defense; the remaining risk is the
   hierarchy-node trio (green, red and yellow boxes share one shape) and "reachable green outline" against "unreachable
   red hatched outline", where hatching carries the difference.
 - The heat ramp (white through yellow and orange to deep red) is monotonic in lightness, which is the property that
-  makes viridis and cividis readable without hue; it should survive colour deficiency, but its light end is the part the
+  makes viridis and cividis readable without hue; it should survive color deficiency, but its light end is the part the
   daylight study says degrades first.
 - A live 3D scene cannot have static alt text. The practical equivalent is a visually hidden live region fed by the same
   HUD counters ("412 of 20,000 trees drawn; culling off"), updated on state change and not per frame.
@@ -445,7 +444,7 @@ palette.
 
 ### Gaps
 
-- WCAG criteria on colour alone (1.4.1), non-text contrast of 3:1 (1.4.11), keyboard operability (2.1.1) and pointer
+- WCAG criteria on color alone (1.4.1), non-text contrast of 3:1 (1.4.11), keyboard operability (2.1.1) and pointer
   gestures (2.5.1) were not retrieved in this session; they are standard and almost certainly apply, but are stated here
   from recollection. Verify at w3.org/WAI/WCAG22/Understanding/.
 - No simulation of Cutaway's actual palette under deuteranopia, protanopia or tritanopia was run; the confusion list
@@ -473,7 +472,7 @@ lowered intrinsic motivation and exam scores in a longitudinal classroom study.
   everything, so keep a flat, searchable full index.
 - `[meta]` Chernev, Böckenholt and Goodman (2015, J. Consumer Psychology): 99 observations, N = 7,202; four moderators
   reliably predict overload: choice-set complexity, decision-task difficulty, preference uncertainty and decision goal;
-  with moderators modelled, the overall effect is significant. McShane and Böckenholt (2018) found the moderator effects
+  with moderators modeled, the overall effect is significant. McShane and Böckenholt (2018) found the moderator effects
   depend on the outcome measure, and Simonsohn et al. (2014) questioned the evidential value of the overload literature,
   so this remains contested. —
   [Chernev et al. 2015 (Kellogg)](https://www.kellogg.northwestern.edu/faculty/research/detail/2015/when-product-assortment-leads-to-choice-overload-a-conceptual);
@@ -503,7 +502,7 @@ lowered intrinsic motivation and exam scores in a longitudinal classroom study.
 - `[primary, via secondary]` Museum-fatigue research attributes declining attention partly to object competition and
   recommends lower density and fewer distractions. —
   [Museum fatigue (citing Davey 2005, Bitgood)](https://en.wikipedia.org/wiki/Museum_fatigue). Implication for Cutaway:
-  [gallery] wings are the density control: four to six tiles per wing on screen, wing headers as the advance organiser
+  [gallery] wings are the density control: four to six tiles per wing on screen, wing headers as the advance organizer
   ("Culling: don't draw what can't be seen").
 
 ### Inferences
@@ -521,7 +520,7 @@ lowered intrinsic motivation and exam scores in a longitudinal classroom study.
 
 ### Gaps
 
-- No museum wayfinding or conceptual-orientation (advance organiser) studies were retrieved; the wing-header
+- No museum wayfinding or conceptual-orientation (advance organizer) studies were retrieved; the wing-header
   recommendation rests on fatigue and choice research, not on orientation research.
 - No evidence was retrieved comparing guided tours with free choice, or on "trails" and "threads" through collections.
 - No controlled study of progress bars or completion marks in online learning paths was found, nor any peer-reviewed
@@ -538,7 +537,7 @@ with a handful of watched sessions plus a few anonymous counters per exhibit.
 ### Cited Findings
 
 - `[evaluation]` The Outdoor Exploratorium used iterative formative evaluation with rapid prototyping; its team notes
-  such findings inform one prototype in one context and are often not generalisable. Evaluators combined interviews of
+  such findings inform one prototype in one context and are often not generalizable. Evaluators combined interviews of
   visitors who had used exhibits, visitors cued to use a cluster of three, and unobtrusive observation. —
   [Outdoor Exploratorium, Research and Evaluation](https://annex.exploratorium.edu/outdoor/research-evaluation.html);
   [Outdoor Exploratorium research report](https://annex.exploratorium.edu/outdoor/downloads/Outdoor_Exploratorium_Research.pdf).
@@ -557,9 +556,9 @@ with a handful of watched sessions plus a few anonymous counters per exhibit.
   [Yalowitz and Bronnenkant, Timing and Tracking](https://informahealthcare.com/doi/abs/10.1080/10645570902769134).
   Implication for Cutaway: [gallery] the web tracking sheet is per session: exhibits opened, seconds in each, order, and
   where the session ended.
-- `[primary]` Gutwill's caution that holding time is a proxy, and the APE evaluations' use of behaviour coding alongside
+- `[primary]` Gutwill's caution that holding time is a proxy, and the APE evaluations' use of behavior coding alongside
   time. — [Josh Gutwill interview](https://archive.informalscience.org/engagement/Josh-Gutwill);
-  [Observing APE chapter](https://informalscience.org/?p=64880). Implication for Cutaway: [exhibit] log behaviours, not
+  [Observing APE chapter](https://informalscience.org/?p=64880). Implication for Cutaway: [exhibit] log behaviors, not
   only time: first-touch latency, reveal triggered, break-it toggled (and toggled back), slider moved, last caption step
   reached.
 

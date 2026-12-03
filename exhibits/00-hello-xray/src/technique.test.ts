@@ -23,7 +23,7 @@ test('counting skips points behind the camera', () => {
     assert.equal(countInsideLens({ mode: 'full', x: 0, y: 0, radius: 0 }, points, 4), 3)
 })
 
-test('the island is the same for the same seed and stays on its disc', () => {
+test('the island is the same for the same seed and stays on its disk', () => {
     const a = layoutIsland(createRng(1))
     const b = layoutIsland(createRng(1))
     assert.deepEqual(a.x, b.x)

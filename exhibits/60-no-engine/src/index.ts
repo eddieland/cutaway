@@ -3,7 +3,7 @@ import type { RenderTarget } from 'three'
 
 import { TOWN_KINDS, extractPlanes, normalizePlanes } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance, ShotPicture } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -357,7 +357,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('60-no-engine'),
+    meta: catalogEntry('60-no-engine'),
     shots: {
         hook: { query: 'lens=off', frames: 12 },
         lens: { query: 'lens=full', frames: 12 },
@@ -369,7 +369,7 @@ export const exhibit = defineExhibit({
     clip: {
         query: 'lens=off',
         beats: [
-            { atS: 2.5, query: 'lens=full', label: 'One colour a draw call' },
+            { atS: 2.5, query: 'lens=full', label: 'One color a draw call' },
             { atS: 4.5, query: 'per=32', label: '32 objects a draw' },
         ],
         seconds: 7,

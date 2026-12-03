@@ -3,7 +3,7 @@ import type { LessonStep } from '@cutaway/core'
 export interface LessonProbe {
     lensOn: () => boolean
     greedy: () => boolean
-    mergeColours: () => boolean
+    mergeColors: () => boolean
 }
 
 /** First drafts; the human rewrites these (docs/ROADMAP.md, the learning loop). */
@@ -20,8 +20,8 @@ export function createLesson(probe: LessonProbe): LessonStep[] {
             gate: { hint: 'Tap Greedy meshing', done: () => !probe.greedy() },
         },
         {
-            caption: 'Merge across colours: fewer quads, and the wrong picture.',
-            gate: { hint: 'Controls, then Merge across colours', done: () => probe.mergeColours() },
+            caption: 'Merge across colors: fewer quads, and the wrong picture.',
+            gate: { hint: 'Controls, then Merge across colors', done: () => probe.mergeColors() },
         },
     ]
 }

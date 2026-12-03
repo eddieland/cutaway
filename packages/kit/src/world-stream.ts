@@ -49,7 +49,7 @@ export interface WorldStream {
      * direction, or all of them when `everything` is set (the observer's view).
      */
     cull: (x: number, z: number, faceX: number, faceZ: number, viewM: number, everything: boolean) => void
-    /** Where to start: the chunk corner with the most going on around it, in metres. */
+    /** Where to start: the chunk corner with the most going on around it, in meters. */
     busiestCorner: () => [number, number]
     dispose: () => void
 }
@@ -135,7 +135,7 @@ export async function createWorldStream(ctx: ExhibitContext, options: WorldStrea
                 ctx.mode === 'shot' ? () => meshes.uploadedBytes / SHOT_UPLOAD_BYTES_PER_MS : () => performance.now(),
         }),
         follow(x, z) {
-            // Whole metres: the ground's pattern comes from world position, so it does not slide.
+            // Whole meters: the ground's pattern comes from world position, so it does not slide.
             ground.position.set(Math.round(x), 0, Math.round(z))
         },
         cull(x, z, faceX, faceZ, viewM, everything) {

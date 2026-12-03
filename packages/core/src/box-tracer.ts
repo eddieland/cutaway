@@ -1,7 +1,7 @@
 /**
  * Rays against boxes: the stand-in world a light bake sees. Every object is its axis-aligned bounding box with one
- * colour, standing on an endless ground plane at y = 0. Coarse, and enough: bounced light is blurry, and a probe two
- * metres away cannot tell a building from its box.
+ * color, standing on an endless ground plane at y = 0. Coarse, and enough: bounced light is blurry, and a probe two
+ * meters away cannot tell a building from its box.
  *
  * The boxes are sorted into a flat grid of cells over x and z, and a ray visits only the cells it passes over, so the
  * cost of a ray follows its length and not the size of the town. A few boxes may be marked `loose`: they are tested

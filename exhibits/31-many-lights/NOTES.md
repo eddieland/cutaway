@@ -4,7 +4,7 @@ Teaches: clustered lighting. Sort the lights into a 3D grid of cells over the vi
 few lights in its own cell instead of every light in the scene. Needs: full
 
 **This exhibit explains an existing implementation; it does not replace it.** Everywhere else in Cutaway three is the
-canvas and the technique is ours (AGENTS.md, rule 4). Here, as the catalogue allows, the technique is three's own
+canvas and the technique is ours (AGENTS.md, rule 4). Here, as the catalog allows, the technique is three's own
 clustered lighting addon (`ClusteredLighting` and `ClusteredLightsNode` in r187's `examples/jsm`), studied and
 instrumented: the exhibit reads the addon's cell lists back to count them, draws its grid, and shows the count per cell
 as a heat map. `technique.ts` re-derives the addon's cell assignment headless, so the rule can be read and tested, and
@@ -12,13 +12,12 @@ the exhibit checks its counts against the addon's.
 
 ## Beats
 
-- Hook: a town at night with hundreds of small coloured lights drifting through its streets, every one of them lighting
+- Hook: a town at night with hundreds of small colored lights drifting through its streets, every one of them lighting
   the ground and walls around it. The headline: lights each pixel considered, a handful, against the hundreds in the
   scene.
-- Reveal: the Lens. Under it every pixel is coloured by how many lights its cell holds, the heat ramp from cold to
-  white, so the grid of screen tiles shows, and so do the depth slices where a light's sphere ends. Freeze, and the
-  observer sees the frozen camera's frustum cut into its exponential depth slices with each light's reach drawn as a
-  sphere.
+- Reveal: the Lens. Under it every pixel is colored by how many lights its cell holds, the heat ramp from cold to white,
+  so the grid of screen tiles shows, and so do the depth slices where a light's sphere ends. Freeze, and the observer
+  sees the frozen camera's frustum cut into its exponential depth slices with each light's reach drawn as a sphere.
 - Break it: "Clustering" off. The grid becomes one cell: every pixel loops over every light in view. Same picture, and
   the heat map turns uniformly hot; on a phone the GPU time is the lesson.
 - Play: tile size (16, 32 or 64 pixels) and depth slices (4 to 32). Fewer, bigger cells hold more lights each; the

@@ -53,7 +53,7 @@ export function createSunUniforms() {
 }
 export type SunUniforms = ReturnType<typeof createSunUniforms>
 
-/** The shadow pass draws depth only; its colour is never looked at. */
+/** The shadow pass draws depth only; its color is never looked at. */
 export function createCasterMaterial(): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
     material.colorNode = vec4(0, 0, 0, 1)
@@ -92,8 +92,8 @@ function sunlit(sun: SunUniforms, map: DepthTexture, normal: Node<'vec3'>, clipZ
 }
 
 /** A filmic curve (Narkowicz's fit of ACES): squeezes bright light into the screen's range without clipping it. */
-function toneMap(colour: Node<'vec3'>): Node<'vec3'> {
-    const c = colour.mul(EXPOSURE)
+function toneMap(color: Node<'vec3'>): Node<'vec3'> {
+    const c = color.mul(EXPOSURE)
     return clamp(c.mul(c.mul(2.51).add(0.03)).div(c.mul(c.mul(2.43).add(0.59)).add(0.14)), 0, 1)
 }
 
@@ -108,7 +108,7 @@ export function createWorldMaterial(
     sun: SunUniforms,
     map: DepthTexture,
     clipZeroToOne: boolean,
-    /** The kit's palette, or one flat colour for the paving and the wall. */
+    /** The kit's palette, or one flat color for the paving and the wall. */
     surface: Texture | readonly [number, number, number],
 ): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()

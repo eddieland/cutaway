@@ -2,7 +2,7 @@ import { Vector2 } from 'three'
 
 import { extractPlanes } from '@cutaway/core'
 import { WalkRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { KINDS, STAT_IN_VIEW, STAT_LATE, STAT_OCCLUDED } from './hide.tsl.ts'
@@ -210,7 +210,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 })
                 const background = scene.city.background
                 const autoClear = renderer.autoClear
-                // A colour background clears the target whatever autoClear says; phase 2 must keep phase 1.
+                // A color background clears the target whatever autoClear says; phase 2 must keep phase 1.
                 scene.city.background = null
                 renderer.autoClear = false
                 gfx.passes.begin('second draw')
@@ -271,7 +271,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('05-hide-and-seek'),
+    meta: catalogEntry('05-hide-and-seek'),
     shots: {
         // The hook: in view, and drawn, with both tests on.
         hook: { query: '', frames: 12 },

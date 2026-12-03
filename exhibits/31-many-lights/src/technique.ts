@@ -20,7 +20,7 @@ export interface ClusterGrid {
     readonly nz: number
     readonly nearM: number
     readonly farM: number
-    /** 1 / projection[0][0] and 1 / projection[1][1]: how wide the view is per metre of depth. */
+    /** 1 / projection[0][0] and 1 / projection[1][1]: how wide the view is per meter of depth. */
     readonly invFocalX: number
     readonly invFocalY: number
 }
@@ -31,7 +31,7 @@ export function tilesFor(sizePx: number, tileSizePx: number): number {
 }
 
 /**
- * The slice a view depth (metres in front of the camera) falls in. Exponential: slice z spans
+ * The slice a view depth (meters in front of the camera) falls in. Exponential: slice z spans
  * near * (far / near)^(z / slices) to near * (far / near)^((z + 1) / slices).
  */
 export function sliceOf(depthM: number, grid: ClusterGrid): number {
@@ -39,7 +39,7 @@ export function sliceOf(depthM: number, grid: ClusterGrid): number {
     return Math.min(grid.nz - 1, Math.max(0, Math.floor(t * grid.nz)))
 }
 
-/** Depth, in metres in front of the camera, where slice z begins. Slice nz begins at the far plane. */
+/** Depth, in meters in front of the camera, where slice z begins. Slice nz begins at the far plane. */
 export function sliceStartM(z: number, grid: ClusterGrid): number {
     return grid.nearM * (grid.farM / grid.nearM) ** (z / grid.nz)
 }
@@ -64,7 +64,7 @@ export function cellBox(cx: number, cy: number, cz: number, grid: ClusterGrid, o
     return out
 }
 
-/** Whether a sphere touches a box: the box's nearest point to the centre is within the radius. */
+/** Whether a sphere touches a box: the box's nearest point to the center is within the radius. */
 export function sphereTouchesBox(x: number, y: number, z: number, radius: number, box: Float32Array): boolean {
     const dx = x - Math.max(box[0] ?? 0, Math.min(x, box[3] ?? 0))
     const dy = y - Math.max(box[1] ?? 0, Math.min(y, box[4] ?? 0))
@@ -72,7 +72,7 @@ export function sphereTouchesBox(x: number, y: number, z: number, radius: number
     return dx * dx + dy * dy + dz * dz <= radius * radius
 }
 
-/** How many of the lights (four floats each: view-space centre, radius) touch the box. */
+/** How many of the lights (four floats each: view-space center, radius) touch the box. */
 export function lightsTouching(lights: Float32Array, lightCount: number, box: Float32Array): number {
     let n = 0
     for (let i = 0; i < lightCount; i++) {
@@ -98,7 +98,7 @@ export interface CellCounts {
 }
 
 /**
- * Assign lights to cells. `lights` is four floats a light: view-space centre and radius. `perCell` receives each
+ * Assign lights to cells. `lights` is four floats a light: view-space center and radius. `perCell` receives each
  * cell's count after the cap, indexed x + y * nx + z * nx * ny as the addon indexes it. Allocates nothing.
  */
 export function assignLights(

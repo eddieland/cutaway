@@ -1,6 +1,6 @@
 import { PALETTE, TILE_M, extractPlanes, generateDungeon } from '@cutaway/core'
 import { OrbitRig, WalkRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -293,7 +293,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('55-doorways'),
+    meta: catalogEntry('55-doorways'),
     shots: {
         // A spot found by search in the default dungeon: five rooms in view down a chain of eight doorways.
         hook: { query: 'cam=10.5_-37.5_1.82_0', frames: 12 },

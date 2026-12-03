@@ -2,10 +2,10 @@ import { CylinderGeometry, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'thr
 
 import { PALETTE, computeTownBounds } from '@cutaway/core'
 import { InstanceSet, OrbitRig, buildInstances } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
-import { ISLAND_KINDS, ISLAND_RADIUS_M, LABELLED_KINDS, layoutIsland } from './layout.ts'
+import { ISLAND_KINDS, ISLAND_RADIUS_M, LABELED_KINDS, layoutIsland } from './layout.ts'
 import { createLesson } from './lesson.ts'
 import { createIslandMaterial } from './scene.tsl.ts'
 import { countInsideLens } from './technique.ts'
@@ -168,7 +168,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                     continue
                 }
                 const kind = placement.kind[i] ?? 0
-                const notable = kind < LABELLED_KINDS
+                const notable = kind < LABELED_KINDS
                 debugLens.box(
                     x - hx,
                     y - hy,
@@ -231,7 +231,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('00-hello-xray'),
+    meta: catalogEntry('00-hello-xray'),
     lensDefault: 'circle',
     shots: {
         hook: { query: 'lensr=150&lx=0.5&ly=0.48', frames: 12 },

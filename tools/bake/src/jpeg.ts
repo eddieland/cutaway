@@ -9,7 +9,7 @@ import type { Picture } from './png.ts'
  * arithmetic-coded file is an error, so a new texture cannot be silently misread.
  *
  * The steps are the textbook ones: read the tables, decode each 8 x 8 block's coefficients from the bit stream,
- * multiply by the quantisation table, inverse DCT, then upsample chroma and convert YCbCr to RGB.
+ * multiply by the quantization table, inverse DCT, then upsample chroma and convert YCbCr to RGB.
  */
 
 /** Where the n-th coefficient in the stream sits in the 8 x 8 block. */

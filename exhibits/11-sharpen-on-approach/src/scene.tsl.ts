@@ -23,13 +23,13 @@ import { LOD_RAMP } from '@cutaway/core'
 import { fogged, hatch, lensMask, lit, swatch } from '@cutaway/gfx'
 import type { StageUniforms } from '@cutaway/gfx'
 
-/** The heat ramp of the shared visual language, one colour per level: white is finest, deep red the coarsest. */
+/** The heat ramp of the shared visual language, one color per level: white is finest, deep red the coarsest. */
 function heatRamp(level: Node<'float'>): Node<'vec3'> {
-    let colour: Node<'vec3'> = swatch(LOD_RAMP.at(-1) ?? 0)
+    let color: Node<'vec3'> = swatch(LOD_RAMP.at(-1) ?? 0)
     for (let i = LOD_RAMP.length - 2; i >= 0; i--) {
-        colour = select(level.lessThan(i + 1), swatch(LOD_RAMP[i] ?? 0), colour)
+        color = select(level.lessThan(i + 1), swatch(LOD_RAMP[i] ?? 0), color)
     }
-    return colour
+    return color
 }
 
 export interface PanelMaterial {
@@ -63,8 +63,8 @@ export function createPanelMaterial(stage: StageUniforms, placeholder: Texture, 
     const tint = mix(heat.mul(0.85), heat.mul(0.3), hatch().mul(starved))
     // Keep a ghost of the picture under the tint, so the Lens still shows what it is looking at.
     const diagnostic = mix(tint, tint.mul(map.rgb.mul(1.6)), 0.35)
-    const colour = mix(shaded, diagnostic, lensMask(stage))
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 1)
+    const color = mix(shaded, diagnostic, lensMask(stage))
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 1)
     material.fog = false
     return { material, map, finest }
 }

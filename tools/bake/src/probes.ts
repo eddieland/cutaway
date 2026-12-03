@@ -3,7 +3,7 @@
  *
  * Everything that decides the answer is in `packages/core`: the town (`bounce-town.ts`), the rays
  * (`box-tracer.ts`), what a probe sees along them (`probe-gather.ts`) and the file (`probe-file.ts`). This step
- * supplies the one thing only the bake has, the colour of each kit model averaged over its surface from the palette,
+ * supplies the one thing only the bake has, the color of each kit model averaged over its surface from the palette,
  * and runs the gather for every probe of every spacing.
  */
 import { createHash } from 'node:crypto'
@@ -23,8 +23,8 @@ import {
 } from '@cutaway/core'
 import type { KindBox, MeshSource, ProbeGridEntry, ProbeManifest } from '@cutaway/core'
 
-import { averageColour } from './colour.ts'
-import type { Palette } from './colour.ts'
+import { averageColor } from './color.ts'
+import type { Palette } from './color.ts'
 
 export interface BakedProbes {
     readonly manifest: ProbeManifest
@@ -45,7 +45,7 @@ export function bakeBounceProbes(
             throw new Error(`The kit has no model "${kind}"`)
         }
         albedo.set(
-            averageColour(mesh, palette, () => true),
+            averageColor(mesh, palette, () => true),
             k * 3,
         )
         const [minX = 0, minY = 0, minZ = 0] = mesh.min

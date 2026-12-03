@@ -13,7 +13,7 @@ export class Signal<T> {
     }
 
     emit(value: T): void {
-        // Index loop: a listener that unsubscribes mid-emit must not skip its neighbour.
+        // Index loop: a listener that unsubscribes mid-emit must not skip its neighbor.
         for (let i = this.#listeners.length - 1; i >= 0; i--) {
             this.#listeners[i]?.(value)
         }

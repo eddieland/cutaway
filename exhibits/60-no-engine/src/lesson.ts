@@ -16,7 +16,7 @@ export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
         { caption: 'One town, two renderers. Right of the line, no engine.' },
         {
-            caption: 'Each colour is one draw call. The list is everything it needs.',
+            caption: 'Each color is one draw call. The list is everything it needs.',
             gate: { hint: 'Open the Lens', done: () => probe.lensOn() },
         },
         {

@@ -7,11 +7,11 @@
  * 1. The ball. Where the steel ball sits, sand higher than the ball's underside is pushed out, to just
  *    beyond the ball's edge. That cuts a groove and heaps a ridge.
  * 2. Repose. Sand stands at a slope up to its angle of repose and no steeper. A cell that stands more than
- *    that above a neighbour sends grains down to it: an avalanche, one cell per tick.
+ *    that above a neighbor sends grains down to it: an avalanche, one cell per tick.
  *
  * The lesson is which cells we look at. Nearly all of the table is still: a cell that is stable now stays
- * stable until its own height or a neighbour's changes. So each tick we check only the cells that changed in
- * the last one, and their neighbours: the awake cells. Everything else is asleep and costs nothing. Physics
+ * stable until its own height or a neighbor's changes. So each tick we check only the cells that changed in
+ * the last one, and their neighbors: the awake cells. Everything else is asleep and costs nothing. Physics
  * engines do the same with resting bodies. Turn sleeping off and every cell is checked every tick; the sand
  * comes out the same, grain for grain, and the work is two hundred times larger.
  *
@@ -26,17 +26,17 @@ import { hashCell, hashToFloat } from '@cutaway/core'
 export const GRID = 384
 /** A cell is 2.5 mm across, so the table is about 0.95 m wide, the size of a real one. */
 export const CELL_M = 0.0025
-/** A grain of height is a quarter of a millimetre. Ten grains of height make one cell of width. */
+/** A grain of height is a quarter of a millimeter. Ten grains of height make one cell of width. */
 export const GRAIN_M = 0.00025
 export const GRAINS_PER_CELL = CELL_M / GRAIN_M
-/** The table's sand, in cells from the centre. */
+/** The table's sand, in cells from the center. */
 export const TABLE_RADIUS_CELLS = GRID / 2 - 2
 /** A 30 mm steel ball. */
 export const BALL_RADIUS_CELLS = 6
 /** The bed is 6 mm deep before the ball touches it. */
 export const BED_GRAINS = 24
 
-/** The eight neighbours: four sides, then four corners. */
+/** The eight neighbors: four sides, then four corners. */
 const OFFSETS = [-1, 1, -GRID, GRID, -GRID - 1, -GRID + 1, GRID - 1, GRID + 1] as const
 
 export interface SandTable {
@@ -45,11 +45,11 @@ export interface SandTable {
     readonly solid: Uint8Array
     /** Cells inside the table: the most a tick can check. */
     readonly tableCells: number
-    /** The steepest step to a side neighbour that sand will hold, in grains. A corner gets √2 times as much. */
+    /** The steepest step to a side neighbor that sand will hold, in grains. A corner gets √2 times as much. */
     reposeSide: number
     reposeCorner: number
 
-    /** The ball's centre in cells, and the way it last moved. */
+    /** The ball's center in cells, and the way it last moved. */
     ballX: number
     ballY: number
     headingX: number
@@ -98,18 +98,18 @@ export function createSandTable(seed: number, reposeAngleDeg: number): SandTable
     const cells = GRID * GRID
     const heights = new Uint16Array(cells)
     const solid = new Uint8Array(cells)
-    const centre = (GRID - 1) / 2
+    const center = (GRID - 1) / 2
     const ripple = BALL_RADIUS_CELLS * 2
     let tableCells = 0
     for (let y = 0; y < GRID; y++) {
         for (let x = 0; x < GRID; x++) {
             const c = y * GRID + x
-            const r = Math.hypot(x - centre, y - centre)
+            const r = Math.hypot(x - center, y - center)
             if (r > TABLE_RADIUS_CELLS) {
                 solid[c] = 1
                 continue
             }
-            const turn = Math.atan2(y - centre, x - centre)
+            const turn = Math.atan2(y - center, x - center)
             const raked = 4 * Math.cos((2 * Math.PI * r) / ripple - turn)
             const grain = Math.floor(hashToFloat(hashCell(seed, x, y)) * 2)
             heights[c] = BED_GRAINS + Math.round(raked) + grain
@@ -122,12 +122,12 @@ export function createSandTable(seed: number, reposeAngleDeg: number): SandTable
         tableCells,
         reposeSide: 1,
         reposeCorner: 1,
-        ballX: centre,
-        ballY: centre,
+        ballX: center,
+        ballY: center,
         headingX: 1,
         headingY: 0,
-        plowX: centre,
-        plowY: centre,
+        plowX: center,
+        plowY: center,
         awake: new Int32Array(cells),
         awakeCount: 0,
         nextAwake: new Int32Array(cells),
@@ -179,7 +179,7 @@ export function moveBall(table: SandTable, x: number, y: number): void {
     table.ballY = y
 }
 
-/** Wake a cell and its neighbours, on the list for tick `onTick`. */
+/** Wake a cell and its neighbors, on the list for tick `onTick`. */
 function wake(table: SandTable, c: number, onTick: number): void {
     const now = onTick === table.tick
     for (let k = -1; k < OFFSETS.length; k++) {
@@ -197,8 +197,8 @@ function wake(table: SandTable, c: number, onTick: number): void {
 }
 
 /**
- * Rule 1. The ball's underside, at a distance d from its centre, is r - √(r² - d²) above the table floor. Sand
- * above that is pushed out to a cell just past the ball's edge, straight away from its centre. A cell under
+ * Rule 1. The ball's underside, at a distance d from its center, is r - √(r² - d²) above the table floor. Sand
+ * above that is pushed out to a cell just past the ball's edge, straight away from its center. A cell under
  * the middle has no "away", so it goes the way the ball is heading.
  */
 function plow(table: SandTable): void {
@@ -242,8 +242,8 @@ function plow(table: SandTable): void {
     }
     table.plowed = pushed
 
-    // Cells the ball has just rolled off. A neighbour that was leaning on the ball may now slide into one,
-    // though no height changed, so they and their neighbours are checked this tick.
+    // Cells the ball has just rolled off. A neighbor that was leaning on the ball may now slide into one,
+    // though no height changed, so they and their neighbors are checked this tick.
     const was = table.tick - 1
     for (let y = Math.floor(table.plowY - r); y <= Math.ceil(table.plowY + r); y++) {
         for (let x = Math.floor(table.plowX - r); x <= Math.ceil(table.plowX + r); x++) {
@@ -258,9 +258,9 @@ function plow(table: SandTable): void {
 }
 
 /**
- * Rule 2, the decision for one cell: find the neighbour it stands furthest above, beyond the angle of repose,
+ * Rule 2, the decision for one cell: find the neighbor it stands furthest above, beyond the angle of repose,
  * and offer it half the excess. Half, so the pair ends at the angle of repose and does not swap places. A cell
- * under the ball is not a neighbour: the ball is in the way.
+ * under the ball is not a neighbor: the ball is in the way.
  *
  * A receiver accepts one offer a tick, the largest (the lowest cell number on a tie). With one move in and
  * one out per cell, the table's total of height squared falls with every tick that moves sand, so every

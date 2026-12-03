@@ -149,14 +149,14 @@ reads a headers file is a small move.
 
 ## D8. Only CC0 assets are committed
 
-**Decision.** The repository contains only assets under CC0 or an equally permissive licence. Start with a CC0 low-poly
+**Decision.** The repository contains only assets under CC0 or an equally permissive license. Start with a CC0 low-poly
 pack: Kenney, Quaternius and KayKit all publish them. Anything bought goes in `assets-src/`, which git ignores.
 
-**Why.** A public repository is redistribution. Paid packs commonly forbid sharing their source files; Synty's licence,
+**Why.** A public repository is redistribution. Paid packs commonly forbid sharing their source files; Synty's license,
 for one, says source files must not be shared outside your team, and asset authors on itch.io routinely say the same
 about public repositories. CC0 keeps the repo fully reproducible by anyone who clones it.
 
-**If a paid pack is bought later.** Keep its files out of git, bake locally, and read the licence for whether baked
+**If a paid pack is bought later.** Keep its files out of git, bake locally, and read the license for whether baked
 files may be served from a public site. This log is not legal advice.
 
 **Reopen when.** A specific paid pack is chosen; record its terms here.
@@ -323,7 +323,7 @@ E53) and portal culling (E55) are rendering techniques that need a generated wor
 tests on counts. A generator that cannot be switched off or shown is a tech demo, not an exhibit.
 
 **Voxels are a second look.** EXHIBITS says one art kit. Voxel terrain is allowed in this wing only: flat-shaded blocks
-coloured from the kit's palette, no per-block textures. That keeps it visually next to the kit and keeps it our own look
+colored from the kit's palette, no per-block textures. That keeps it visually next to the kit and keeps it our own look
 instead of a copy of an existing game's.
 
 **Alternatives.**
@@ -350,7 +350,7 @@ or apply is a rule in the tool, not a point for review.
 
 **What differs, and why.** Cutaway keeps `typescript/no-unsafe-type-assertion` on, which canopy turns off (D4: an
 assertion is where generated code hides a wrong guess). It allows a number in a condition, since `length || 1` is the
-maths' guard and canopy's reason for refusing it is JSX. `technique.ts` keeps its `!` and the notes beside its lines,
+math's guard and canopy's reason for refusing it is JSX. `technique.ts` keeps its `!` and the notes beside its lines,
 because it is written for a learner. Canopy's React, Tailwind and Vitest rules have nothing to check here.
 
 **The checks beyond oxlint are canopy's too.** rumdl lints Markdown with every default rule. editorconfig-checker holds
@@ -470,27 +470,27 @@ to the chunk layout.
 transferring requests, and a seeded chance of failing part-way. Presets: 4G is 165 ms and 1,125 kB/s; 3G is 560 ms and
 200 kB/s; slow 3G is 2,000 ms and 50 kB/s. E12 keeps the cap at six, the per-host limit of HTTP/1.1.
 
-**Where the presets come from.** They are modelled on Chrome DevTools' throttling presets as the agent remembers them.
+**Where the presets come from.** They are modeled on Chrome DevTools' throttling presets as the agent remembers them.
 They were not checked against DevTools, and they are nominal: use them to compare settings, not as claims about a
 network.
 
-**Finding.** The catalogue says of E12's third break-it switch: "No concurrency cap: everything arrives late." The
-journey simulations say that is true only when bandwidth is the limit. With chunk recipes (D20) it never is on the
-presets: each request is one round trip, so six at a time is the bottleneck, and removing the cap makes every preset
-_better_ (slow 3G at 8 m/s: 2,743 hole-ticks with the cap, 0 without). On a link thin enough to be bandwidth-bound (6
-kB/s) the catalogue's sentence holds: 2,172 hole-ticks with the cap, 23,822 without. Both are asserted in
+**Finding.** The catalog says of E12's third break-it switch: "No concurrency cap: everything arrives late." The journey
+simulations say that is true only when bandwidth is the limit. With chunk recipes (D20) it never is on the presets: each
+request is one round trip, so six at a time is the bottleneck, and removing the cap makes every preset _better_ (slow 3G
+at 8 m/s: 2,743 hole-ticks with the cap, 0 without). On a link thin enough to be bandwidth-bound (6 kB/s) the catalog's
+sentence holds: 2,172 hole-ticks with the cap, 23,822 without. Both are asserted in
 `packages/stream/src/journey.test.ts`.
 
 **What was done.** The switch does what its label says, the bandwidth slider goes down to 4 kB/s so the regime where the
 cap matters can be reached, and the result is written up in the exhibit's notes.
 
-**Proposal, for the human to decide.** Either reword the catalogue line to "No concurrency cap: on a thin link,
-everything arrives late", or raise the default cap (twelve would roughly halve the wait on 3G). The first is the honest
-lesson: a cap trades round trips against dilution, and which one hurts depends on what is scarce. Nothing in EXHIBITS.md
-was reworded.
+**Proposal, for the human to decide.** Either reword the catalog line to "No concurrency cap: on a thin link, everything
+arrives late", or raise the default cap (twelve would roughly halve the wait on 3G). The first is the honest lesson: a
+cap trades round trips against dilution, and which one hurts depends on what is scarce. Nothing in EXHIBITS.md was
+reworded.
 
-**Not modelled.** Per-request overhead (headers are a real fraction of a 600-byte file), connection setup, HTTP/2
-prioritisation, and the browser's own six-connection limit over HTTP/1.1, which would cap the real requests behind the
+**Not modeled.** Per-request overhead (headers are a real fraction of a 600-byte file), connection setup, HTTP/2
+prioritization, and the browser's own six-connection limit over HTTP/1.1, which would cap the real requests behind the
 simulated ones.
 
 **Reopen when.** Chunks get heavy enough to be bandwidth-bound on a real preset, or a phone on a real mobile network
@@ -501,7 +501,7 @@ disagrees with the model.
 ## D22. The streamed world is 32 by 32 chunks and wraps
 
 **Decision.** The world E12 and E13 share is 32 x 32 chunks of 24 m (768 m across), generated per chunk from a seed, and
-it wraps at its edges. Chunk coordinates are unbounded integers; the catalogue maps them onto the baked world modulo 32.
+it wraps at its edges. Chunk coordinates are unbounded integers; the catalog maps them onto the baked world modulo 32.
 
 **Why wrap.** "Five minutes without reaching an edge" at the top speed of 40 m/s is 12 km. A world that size is 250,000
 chunks. Wrapping gives travel without end from 1,024 chunk files (443 kB) and a 19 kB manifest, and it needs nothing
@@ -509,7 +509,7 @@ special at the seam: every chunk has half a street along each edge, so any chunk
 noise is built to tile.
 
 **Cost.** The world repeats every 768 m: after 96 seconds in a straight line at the default 8 m/s, and after 19 seconds
-at 40 m/s. A viewer flying straight will recognise a block. The districts make the repeat less obvious, not invisible.
+at 40 m/s. A viewer flying straight will recognize a block. The districts make the repeat less obvious, not invisible.
 
 **Alternatives.** A bigger finite world (4,096 chunks would be 1.8 MB and repeat half as often). Hashing coordinates
 onto a library of chunk files, which never repeats as a whole but loses the districts and stops being "a world that was
@@ -523,7 +523,7 @@ same generator.
 ## D23. The decode worker bakes ambient occlusion
 
 **Decision.** After expanding a recipe, the worker bakes per-vertex ambient occlusion: for each vertex, twelve fixed
-directions are tested against the ground and against the bounding boxes of up to ten neighbouring objects within 2.2 m.
+directions are tested against the ground and against the bounding boxes of up to ten neighboring objects within 2.2 m.
 The result is stored as the length of the vertex normal, so the vertex layout does not change.
 
 **Why.** Two reasons, and the second is the honest one.
@@ -535,7 +535,7 @@ The result is stored as the length of the vertex normal, so the vertex layout do
    desktop Chromium, which is a real stage of work with a real reason to be off the main thread.
 
 **Cost.** Chunks arrive later by the decode time (a typical chunk, 6 ms here; unknown on a phone, probably several times
-that). Self-occlusion is ignored: an object is shaded by the ground and its neighbours, not by its own overhangs.
+that). Self-occlusion is ignored: an object is shaded by the ground and its neighbors, not by its own overhangs.
 
 **Alternative.** Leave decode cheap and accept that E13 has two demonstrable causes, not three. That is the choice if
 the phones show the bake making chunks arrive late.
@@ -585,14 +585,14 @@ count in the observer view hurts.
 
 ---
 
-## D25. Geometry we generate is coloured from the kit's palette, not built from kit pieces
+## D25. Geometry we generate is colored from the kit's palette, not built from kit pieces
 
 **Decision.** Noise terrain (E51), voxel blocks (E52) and dungeon walls and floors (E54, E55) are meshes we build, with
 their UVs pointed at swatches of the kit's one palette texture. `KIT_SWATCH` in `core` names the swatches. Kit pieces
 furnish them: a town on the terrain, boxes and benches in the rooms.
 
-**Why.** The catalogue says of E54 "walls and floors are kit pieces". The kit is a city kit (D15): it has no wall, floor
-or terrain piece. D17 already allows voxel terrain "coloured from the kit's palette"; this applies the same rule to
+**Why.** The catalog says of E54 "walls and floors are kit pieces". The kit is a city kit (D15): it has no wall, floor
+or terrain piece. D17 already allows voxel terrain "colored from the kit's palette"; this applies the same rule to
 everything else the Worlds wing has to generate, so it sits beside the kit's own models under the same light.
 
 **Alternatives.**
@@ -602,8 +602,8 @@ everything else the Worlds wing has to generate, so it sits beside the kit's own
   tiles does not give for free.
 - _Scaled kit boxes as walls._ Instances take one uniform scale, so a wall would be thousands of small boxes.
 
-**Cost.** Dungeons look plain. Colours are picked by eye from a picture of the texture; if the kit's texture is
-replaced, the table has to be redone.
+**Cost.** Dungeons look plain. Colors are picked by eye from a picture of the texture; if the kit's texture is replaced,
+the table has to be redone.
 
 **Reopen when.** A dungeon exhibit needs to look like a place, not a diagram.
 
@@ -651,7 +651,7 @@ fallback is ever needed, and its phone measurement is still open.
 
 **Why.** A chunk takes 2 to 6 ms to fill and mesh on the agent's machine, and phones are several times slower: on the
 main thread that is a missed frame per chunk, 128 times over at load and once per edit. A worker makes the question of
-how long it takes one of latency, not of hitches. And a chunk needs nothing from its neighbours (its border is computed
+how long it takes one of latency, not of hitches. And a chunk needs nothing from its neighbors (its border is computed
 from the terrain function), so the job is a few numbers in and four buffers out.
 
 **Alternatives.**
@@ -671,7 +671,7 @@ nothing. The mesher runs from an exhibit's own worker file, so E15 will have to 
 Answers the "reopen when" of D27.
 
 **Decision.** `packages/core/src/voxel.ts` holds the block world: the terrain function, the block kinds and their
-colours, and `fillChunk`. It moved out of E52's `technique.ts` when E53 needed the same chunks. The greedy mesher,
+colors, and `fillChunk`. It moved out of E52's `technique.ts` when E53 needed the same chunks. The greedy mesher,
 `packages/core/src/greedy.ts`, was written there from the start, not in E53's `technique.ts`, because E15 was built in
 the same change and meshes every chunk with it. Each exhibit still has its own worker file: E52's builds faces, E53's
 builds quads with the data its Lens outline needs, E15's builds whole columns in upload slices.
@@ -691,7 +691,7 @@ rest.
 `core` code may not use `!` on typed-array reads, so the shared half reads a little heavier than the exhibit half.
 
 **Also decided here.** The terrain gained patches of moss, so that flat ground is not one block kind and E53's "merge
-across colours" has something to show. E52's face counts did not change.
+across colors" has something to show. E52's face counts did not change.
 
 **Reopen when.** A voxel exhibit needs something the shared chunk cannot hold: caves (E57) want a density field, not a
 height.
@@ -707,7 +707,7 @@ height.
    as generated, not downloaded. Nothing else in the streamer changed.
 2. The concurrency cap is the number of workers.
 3. The scene lives in a small frame around an origin measured in chunks. Only the generator adds the origin to a chunk's
-   coordinates. The origin is in the link (`at`), and a link far from it is re-centred when it opens.
+   coordinates. The origin is in the link (`at`), and a link far from it is re-centered when it opens.
 
 **Why.** (1) is the lesson: the same scheduler, another source. Putting the generator at the transport stage, and not at
 the decode stage behind a transport that returns nothing, means the cap, the priority order and cancellation all act on
@@ -722,7 +722,7 @@ origin, which tore: three r187 multiplies the view and model matrices on the GPU
 - _`renderer.highPrecision = true`._ three's own answer: it multiplies the two matrices on the CPU. It is a setting of
   the shared renderer, it changes every exhibit's shaders, and world positions in the fragment stage (fog, the island
   fade) would still be 32-bit.
-- _Rebase the origin while travelling._ Truly unbounded in one sitting. Every record in the streamer would need new
+- _Rebase the origin while traveling._ Truly unbounded in one sitting. Every record in the streamer would need new
   coordinates at once, or the world dropped and remade.
 
 **Cost.** The memory budget charges every generated chunk the same estimate, because a chunk's size is not known before
@@ -742,18 +742,18 @@ the journeys show the edge (one worker at 200 ms a chunk fails at 40 m/s).
 shot's, with at most so many pixels differing by more than a tolerance. The harness logs both the count of pixels that
 are not exactly equal and the count over the tolerance, and writes a picture of where they are.
 
-**Why.** E53's catalogue entry is done "when the two meshes are pixel-identical in a capture". The comparison showed
-they are not: 2,057 of 518,400 pixels differ visibly between the merged mesh and one quad per face, single pixels along
+**Why.** E53's catalog entry is done "when the two meshes are pixel-identical in a capture". The comparison showed they
+are not: 2,057 of 518,400 pixels differ visibly between the merged mesh and one quad per face, single pixels along
 edges, while the same mesh drawn twice differs by none. That is greedy meshing's T-junction cracks, counted. The check
 asserts the picture stays the same but for that many pixels.
 
 **Alternative.** Hold E53 to zero differing pixels, by adding vertices at T-junctions. It would give back a good part of
-what merging saves, to hide an artefact the exhibit is meant to show.
+what merging saves, to hide an artifact the exhibit is meant to show.
 
-**Cost.** The catalogue's sentence is not met as written. Nothing in EXHIBITS.md was reworded; the proposal is "the two
+**Cost.** The catalog's sentence is not met as written. Nothing in EXHIBITS.md was reworded; the proposal is "the two
 meshes differ only by T-junction cracks, counted in a capture".
 
-**Reopen when.** A real GPU gives a different count, which it will: rasterisers differ in how they round.
+**Reopen when.** A real GPU gives a different count, which it will: rasterizers differ in how they round.
 
 ---
 
@@ -766,12 +766,12 @@ meshes differ only by T-junction cracks, counted in a capture".
 2. The manifest's sizes are the real files' sizes where a page can know them (layout, models, palette), and constants
    measured from the production build where it cannot (the page's own script, the decode worker).
 3. "First frame" is the first pixels: the stage and its streets, which need the page's code and nothing else.
-4. The catalogue's fifth stage, light, is the decode worker's script.
+4. The catalog's fifth stage, light, is the decode worker's script.
 
 **Why.** (1) The site has already loaded by the time anyone opens an exhibit, so a staged load can only be shown again,
 not shown. A record makes it repeatable for a seed, lets pause and single step work, and keeps the loader itself honest:
 it is ordinary code against a `Transport`, tested headless. (2) The lesson is about this site's own startup, so the
-numbers should be its own. (3) is the catalogue's question read literally: "what has to arrive before the first pixel?".
+numbers should be its own. (3) is the catalog's question read literally: "what has to arrive before the first pixel?".
 (4) Nothing the site downloads is light; the worker that bakes occlusion (D23) is the nearest true thing, and it makes
 "the exhibit's own code split into stages" real.
 
@@ -892,34 +892,34 @@ chart cannot be read in portrait.
    (`examples/jsm/libs/meshopt_simplifier.module.js`, meshoptimizer 1.1 in r187): a half, a quarter, an eighth of its
    triangles and so on, each made from the original, each with the error the simplifier reports as a distance.
 2. Before simplifying, vertices are welded by position and UV and their normals set aside. Afterwards each corner is
-   given back the original vertex at its position that faces most nearly the way its new triangle does, normal and
-   colour together; a triangle whose corners still sit in different palette swatches takes one UV for all three.
-3. The last level of every chain is the model's bounding box, ten triangles, each face in the palette colour nearest the
-   average colour of the side it replaces. Its error is measured by sampling, since no simplifier made it.
+   given back the original vertex at its position that faces most nearly the way its new triangle does, normal and color
+   together; a triangle whose corners still sit in different palette swatches takes one UV for all three.
+3. The last level of every chain is the model's bounding box, ten triangles, each face in the palette color nearest the
+   average color of the side it replaces. Its error is measured by sampling, since no simplifier made it.
 4. A level that has lost a whole side of the model is thrown out, whatever error it reports.
 5. Level 0 is the model in `kit.bin`. Everything below goes in a second mesh table, `kit-lods.bin`, in the same layout;
    `kit.json` says which entries are whose, with each level's triangles, bytes and error.
 
 **Why.** (2) is forced by the kit. It is flat-shaded, so every corner of every face has a vertex of its own, and a
-simplifier sees a mesh made of nothing but seams: given the kit as it is, it removes almost nothing. And the kit's
-colour is a UV into one small palette texture, so a triangle that straddles two swatches interpolates through every
-colour between them. (3) is the catalogue's "flat impostor" in the one form a bake without a GPU can make: the
-simplifier leaves a boxy building at 70 to 160 triangles, and a box says the same thing in ten.
+simplifier sees a mesh made of nothing but seams: given the kit as it is, it removes almost nothing. And the kit's color
+is a UV into one small palette texture, so a triangle that straddles two swatches interpolates through every color
+between them. (3) is the catalog's "flat impostor" in the one form a bake without a GPU can make: the simplifier leaves
+a boxy building at 70 to 160 triangles, and a box says the same thing in ten.
 
 **Found on the way.**
 
 - Without the `Prune` flag a building stops at about a third of its triangles however low the target (366 of 1,333): its
   windows and awnings are separate parts, and edge collapse cannot remove a part. Without `Permissive` it cannot
-  collapse across a colour boundary, and the kit is mostly colour boundaries.
+  collapse across a color boundary, and the kit is mostly color boundaries.
 - (4) came from a capture. Pushed to 80 triangles, the tallest building lost its roof: the simplifier reported an error
-  of 0.49, which is true as a distance (every point of the missing roof is within half a metre of a wall) and a hole as
-  a picture. The first version of (2) had the same blind spot in colour: a roof triangle left with two wall corners was
-  painted as wall. Comparing a shot with LOD against the same shot without showed both, as a town of coloured roofs. An
-  error in metres does not see a missing face. The rule now is that a side the original closes off (surface facing it of
+  of 0.49, which is true as a distance (every point of the missing roof is within half a meter of a wall) and a hole as
+  a picture. The first version of (2) had the same blind spot in color: a roof triangle left with two wall corners was
+  painted as wall. Comparing a shot with LOD against the same shot without showed both, as a town of colored roofs. An
+  error in meters does not see a missing face. The rule now is that a side the original closes off (surface facing it of
   at least half the box's face) must stay at least a quarter closed, and a test holds every level of two buildings to
-  the original's roof and wall colours.
-- The same comparison showed far buildings, drawn as boxes, more colourful than the buildings they stood for. A box face
-  had taken the _commonest_ colour of its side, and a wall of solid brick is redder than a wall of brick and windows. A
+  the original's roof and wall colors.
+- The same comparison showed far buildings, drawn as boxes, more colorful than the buildings they stood for. A box face
+  had taken the _commonest_ color of its side, and a wall of solid brick is redder than a wall of brick and windows. A
   face now takes the average, in linear light, and the palette is searched for the nearest point to it. That needs the
   palette's pixels, so the bake has a PNG reader of its own (`png.ts`: Node inflates, sixty lines undo the scanline
   filters).
@@ -936,7 +936,7 @@ and kept in E06's notes.
   blob. Kept in mind for D38 and rejected there for a different reason.
 - _Each level made from the one before._ Errors would add up along the chain, and the figure recorded would no longer be
   a distance from the original.
-- _A rendered impostor: a camera-facing quad with a picture of the model._ The catalogue's stretch goal as written. It
+- _A rendered impostor: a camera-facing quad with a picture of the model._ The catalog's stretch goal as written. It
   needs a renderer at bake time, and the bake runs in Node on the build machine.
 
 **Cost.** The errors of the simplified levels are the simplifier's own estimates. A test measures three chains against
@@ -968,12 +968,12 @@ switching visibly at one pixel of error.
 of the governor would re-choose every level. It also keeps the counts the same on every screen of one shape, which the
 capture tests need. (2) The promise is "never more than the allowed error", so the direction that would break it cannot
 wait; only the direction that merely wastes triangles can. (3) Blending two levels needs them sorted and both
-transparent; a dither needs neither, and each pixel is shaded once. (5) is what makes the catalogue's "millions to
-thousands" true: a town a kilometre away is 50,000 things that are each already a box, and a box cannot be simpler, only
+transparent; a dither needs neither, and each pixel is shaded once. (5) is what makes the catalog's "millions to
+thousands" true: a town a kilometer away is 50,000 things that are each already a box, and a box cannot be simpler, only
 absent. (6) The kit has no statue, and the bake has no way to make one worth looking at.
 
 **What the captures show (960 x 540, seed 1, one pixel allowed).** At 4 m, 1.37 million of 5.27 million triangles in 62
-draw calls. At a kilometre, 27,880 triangles in 11 draw calls, with 47,212 objects too small to draw. Choosing levels
+draw calls. At a kilometer, 27,880 triangles in 11 draw calls, with 47,212 objects too small to draw. Choosing levels
 for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
 
 **Cost.**
@@ -981,7 +981,7 @@ for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
 - The selection visits every object every frame. 2 to 4 ms here is most of the script budget (5 ms) before a phone has
   been asked. E03's hierarchy is the fix if it is needed: objects in a far cell share a level.
 - Leaving small objects out is the one place the picture is knowingly changed by more than a level's error: a thing half
-  a pixel across still tints its pixel. At a kilometre the town with and without the technique is the same speckle to
+  a pixel across still tints its pixel. At a kilometer the town with and without the technique is the same speckle to
   the eye and not the same pixels: see E06's notes for the count.
 - On a phone, one CSS pixel is two or three device pixels, so "one pixel" is a looser promise there than on a desktop.
 - While an object fades it is drawn twice. A fast flight has a few hundred objects fading at once.
@@ -990,8 +990,8 @@ for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
 
 - _Distance bands per model._ What three's `LOD` object does, and what the exhibit is there to replace: it has to be
   tuned per model, per field of view and per screen.
-- _Symmetric hysteresis, a band centred on the boundary._ Fewer triangles in the band, and the allowance is exceeded for
-  half of it.
+- _Symmetric hysteresis, a band centered on the boundary._ Fewer triangles in the band, and the allowance is exceeded
+  for half of it.
 - _Alpha cross-fade._ Smoother on a still image. Sorting 50,000 instances per frame, or order-independent blending.
 - _A generated statue of a few hundred thousand triangles._ It would make the hook literal and give the simplifier
   something to do. It is a second art style and megabytes of geometry for one exhibit.
@@ -1006,7 +1006,7 @@ for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
 
 **Decision.** No. E14 draws the same 1,024 chunks, and reaches the horizon the same way E12 travels for ever: the world
 wraps (D22). Past its own edge the walk down the tree starts again from another copy of the top tile, and at the default
-view distance of three kilometres about sixty copies of the whole world are in view at once, each one mesh.
+view distance of three kilometers about sixty copies of the whole world are in view at once, each one mesh.
 
 **Why.**
 
@@ -1021,7 +1021,7 @@ view distance of three kilometres about sixty copies of the whole world are in v
   place with and without stand-ins, which is the comparison the break-it switch makes.
 
 **Cost.** From 90 m up the repeat is there to be seen: the same pattern of districts every 768 m. A world that was
-really three kilometres across would look like a place; this looks like a wallpaper of one. And "stand on a peak" is not
+really three kilometers across would look like a place; this looks like a wallpaper of one. And "stand on a peak" is not
 met: the world is flat (D38).
 
 **Alternatives.**
@@ -1058,7 +1058,7 @@ exhibit's too.
 
 **Why.**
 
-- (2) is the catalogue's "loading goes through E12's scheduler", taken literally. The alternative was to teach the
+- (2) is the catalog's "loading goes through E12's scheduler", taken literally. The alternative was to teach the
   streamer about trees.
 - (3) and (4) follow from what was measured. At an error of 0.2 to 0.4 m a building is still itself, simplified: D35's
   chains do that, and a recipe costs 8 bytes an object where a mesh costs kilobytes. From about 0.8 m a building is a
@@ -1094,7 +1094,7 @@ The whole bake, kit and world and tree, takes under two seconds and writes 7.6 M
 - A tile swaps for its children in one frame. E06's cross-fade is not applied to tiles: both would have to be drawn and
   dithered, and the tiles of two levels do not share a material instance. The swap is within the allowed error and is
   still a pop, most of all where recipes give way to blocks at about 190 m.
-- The mesh levels are flat-topped blocks in two colours a building. From above, a far district is a field of coloured
+- The mesh levels are flat-topped blocks in two colors a building. From above, a far district is a field of colored
   squares. Their recorded error is the cell size, which is a bound on where an edge can be, not a measurement.
 - Stand-ins have no baked occlusion; they are shaded as if 86% open, to match the chunks on average.
 - Six streamers tick every frame, and each has its own concurrency cap of four.
@@ -1135,8 +1135,8 @@ copy of every vertex buffer (D24), so real use is about twice the "memory" count
    and thins it in a 36-second cycle and doubles the peak after any cycle in which the governor did nothing.
 
 **Why.** (1) The governor never touched three; it is arithmetic on frame times. In `core` its tests run with the
-exhibit's, and the exhibit's own test can put it on a modelled phone. (2) On a screen whose pixel ratio is 1 the
-governor has nowhere to go between its cap and its floor, and the exhibit would show a flat line. (3) A canvas has one
+exhibit's, and the exhibit's own test can put it on a modeled phone. (2) On a screen whose pixel ratio is 1 the governor
+has nowhere to go between its cap and its floor, and the exhibit would show a flat line. (3) A canvas has one
 resolution. The rule that the Lens is "a mix at the end of each material, never a second render" cannot hold when what
 is being compared is the render itself. (4) Dynamic resolution only helps a frame whose cost is its pixels, so the load
 has to be pixels and nothing else: the fog adds no draw calls and almost no triangles. And a fixed load would leave a
@@ -1149,7 +1149,7 @@ what one costs.
 
 **Not verified.** Anything that depends on a real frame time. A capture runs at seconds a frame on a software renderer
 with the governor switched off, so no capture shows the resolution move: the shots name a pixel ratio and photograph it.
-What is tested is the logic, headless: the governor and the fog's autopilot on a modelled fill-bound phone hold 90% of
+What is tested is the logic, headless: the governor and the fog's autopilot on a modeled fill-bound phone hold 90% of
 frames on budget where the same phone locked at native does not. Whether a real phone behaves like the model, how long a
 resize takes there, and whether the fog is in fact the frame's cost on a tile-based GPU are for the device pass.
 
@@ -1158,7 +1158,7 @@ resize takes there, and whether the fog is in fact the frame's cost on a tile-ba
 - _A render-target scale instead of a canvas resize, always._ What most engines do: the interface stays sharp and no
   buffer is reallocated. It is a change to every exhibit's frame, and E32 is there to explain the governor as it is.
 - _The plot as a widget beside the canvas,_ like E13's seismograph. Easier to read on a phone; not in the world (D34).
-- _A "simulated slow device" switch_ feeding the governor a modelled frame time, so that every screen breathes. The plot
+- _A "simulated slow device" switch_ feeding the governor a modeled frame time, so that every screen breathes. The plot
   would then show a number that is not the frame's.
 
 **Reopen when.** A phone shows resizes hitching (then scale a render target), or the fog is not what slows the frame.
@@ -1167,8 +1167,8 @@ resize takes there, and whether the fog is in fact the frame's cost on a tile-ba
 
 ## D40. KTX2 textures from what three and Node already ship
 
-Decided on 2026-12-01: the human accepted the proposal below for E11, with the memory bar labelled "uncompressed". It
-was first written as a proposal because the bake's KTX2 half was left out of Phase 5: encoding "needs the Khronos `ktx`
+Decided on 2026-12-01: the human accepted the proposal below for E11, with the memory bar labeled "uncompressed". It was
+first written as a proposal because the bake's KTX2 half was left out of Phase 5: encoding "needs the Khronos `ktx`
 command-line tool" (ARCHITECTURE), and nothing may be installed without asking. The proposal is kept as it was written;
 "As built" at the end says what changed on the way.
 
@@ -1195,7 +1195,7 @@ screen coverage, an LRU over levels, a memory bar and its budget. Spike S6 is un
 
 **What it gives up.** The textures are RGBA8 on the GPU: four bytes a texel where a Basis file transcodes to one (ETC2,
 ASTC or BC7). So the memory bar counts four times what a shipped game's would, and downloads are about PNG-sized. The
-catalogue's "transcode with Basis" becomes "decompress with Zstandard". As a lesson in _streaming_ texture levels this
+catalog's "transcode with Basis" becomes "decompress with Zstandard". As a lesson in _streaming_ texture levels this
 loses nothing; as a lesson in _compressed_ textures it is not one.
 
 **Alternatives.**
@@ -1208,9 +1208,9 @@ loses nothing; as a lesson in _compressed_ textures it is not one.
   two of E11's four ideas.
 
 **Not checked.** That `ktx-parse`'s `write` and `KTX2Loader`'s raw path agree on a file with Zstandard levels: no file
-was written. That the host honours Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
+was written. That the host honors Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
 
-**To decide.** Accept this for E11, with the memory bar labelled "uncompressed"; or approve one of the encoders.
+**To decide.** Accept this for E11, with the memory bar labeled "uncompressed"; or approve one of the encoders.
 _Accepted._
 
 **As built** (`tools/bake/src/ktx2.ts`, `packages/core/src/ktx2.ts`).
@@ -1226,7 +1226,7 @@ _Accepted._
   GitHub that lists each file's SHA-256 and Poly Haven URL; each matched. `assets/polyhaven-textures/README.md` has the
   table, so anyone can check a file against Poly Haven.
 - _Mips are averaged as light,_ not as sRGB numbers, or each level comes out darker than the one before.
-- _Each level is compressed on its own,_ at Zstandard level 9 (19 saves a few per cent and takes ten times as long).
+- _Each level is compressed on its own,_ at Zstandard level 9 (19 saves a few percent and takes ten times as long).
   three's writer puts the smallest level first, so the tail of tiny levels is one contiguous range.
 - _What was checked._ A test writes a file, finds every level through our own index reader, and decompresses each with
   Node's Zstandard and with the `zstddec` three ships for the browser: both give the pixels that went in, and three's
@@ -1258,7 +1258,7 @@ _Accepted._
    and both the buffer and the pixels read back and compared with what the CPU knows the answer to be. Each reports
    pass, fail (ran, wrong answer) or error (threw), and skipped on a backend with no compute.
 6. The probes run at boot, before anything is drawn.
-7. The soak (spike S0) is E12 opened as a visitor finds it, travelling by itself, for five minutes; the first and last
+7. The soak (spike S0) is E12 opened as a visitor finds it, traveling by itself, for five minutes; the first and last
    half minute are compared, with a median per minute between.
 8. The run so far is kept in `localStorage` after every exhibit. If the tab dies in the soak, the next visit to `/?pass`
    offers the interrupted run, and "did not finish" is the soak's answer.
@@ -1302,12 +1302,12 @@ measured cold and the last hot, so rows are not comparable across the list witho
 
 **Decision.** Six choices in the `sim` package and E21 Flow.
 
-1. Agents are stepped in script, on the main thread, and E21 is a `basic` exhibit. The compute pass the catalogue
+1. Agents are stepped in script, on the main thread, and E21 is a `basic` exhibit. The compute pass the catalog
    describes is built in Phase 4, after S4 has run on phones, and becomes this exhibit's GPU comparison: the same field,
    the same crowd, the step moved to the GPU and the count raised.
-2. The default is 20,000 agents; the slider goes to the catalogue's 50,000.
+2. The default is 20,000 agents; the slider goes to the catalog's 50,000.
 3. No worker pool.
-4. The distance field is a breadth-first flood over four neighbours, and a cell points at the nearest of its eight.
+4. The distance field is a breadth-first flood over four neighbors, and a cell points at the nearest of its eight.
 5. A solve is sliced over ticks at a budget on a slider; agents read the last finished field meanwhile.
 6. Agents do not see each other. A count of agents per cell leans each one away from fuller cells.
 
@@ -1327,15 +1327,15 @@ single file; with it, it pours.
 - Counting distance in straight steps makes agents walk diagonally until level with the gate, then straight: the crowd
   arrives with a denser rail along each edge of the gate, and a block inside the band casts a long wake. A Euclidean
   field (fast marching, or a few sweeps) would fan in smoothly and would not be a flood a learner can follow.
-- The density lean is not avoidance. Agents overlap. Finding real neighbours is E23.
+- The density lean is not avoidance. Agents overlap. Finding real neighbors is E23.
 - 20,000 is a guess about phones until the device pass says otherwise.
 
 **Alternatives.**
 
-- _Wait for Phase 4 and build it on compute, as the catalogue says._ No exhibit until two phones have run a spike.
+- _Wait for Phase 4 and build it on compute, as the catalog says._ No exhibit until two phones have run a spike.
 - _Step in the worker pool._ Above.
 - _Dijkstra with diagonal costs._ Truer distances, a priority queue in the page a learner reads, and the same rails,
-  since the nearest of eight neighbours is still one of eight directions.
+  since the nearest of eight neighbors is still one of eight directions.
 
 **Reopen when.** S4 passes on both phones (build the compute step), or a phone cannot hold 20,000 (lower the default, or
 move the step to a worker and accept the late frame).
@@ -1345,14 +1345,14 @@ move the step to a worker and accept the late frame).
 ## D43. The animated character is KayKit's Skeleton Minion
 
 **Decision.** The Scale wing's character is `Skeleton_Minion.glb` from KayKit Character Pack: Skeletons 1.0 by Kay
-Lousberg, committed unmodified under `assets/kaykit-skeletons/` with the pack's licence file.
+Lousberg, committed unmodified under `assets/kaykit-skeletons/` with the pack's license file.
 
-**Licence, checked 2026-12-01.** The pack's `LICENSE.txt`, fetched from its public repository
+**License, checked 2026-12-01.** The pack's `LICENSE.txt`, fetched from its public repository
 (`KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0`), reads "License: (Creative Commons Zero, CC0)" and "free to
 use in personal, educational and commercial projects"; crediting the author is asked for and not required. D8 holds.
 
 **Why this one.** D15 noted the city kit has no characters. This is the same author's work, so it sits beside the kit:
-flat colours from one small palette texture, the same proportions. One file holds a rigged mesh of 5,288 triangles, 41
+flat colors from one small palette texture, the same proportions. One file holds a rigged mesh of 5,288 triangles, 41
 joints and 95 clips, including a walk, a run, a hit, a death and a spawn, which is what E41 needs. Every part of it is
 skinned, which the same author's Adventurers pack is not: a knight's helmet, cape and sword there are rigid meshes
 parented to bones, and a bake would have to treat them as a second case. And a skeleton is what a siege wants.
@@ -1381,18 +1381,18 @@ same skeleton. Its texture is inside the file; the bake copies the PNG's bytes o
 2. The table is half floats, and goes to the GPU as an RGBA16F texture exactly as it is on the wire.
 3. A vertex keeps its two strongest bones, with weights that sum to one.
 4. The mesh is simplified from 5,288 triangles to 416 with the meshopt simplifier (D35), after welding by position; each
-   triangle takes one colour.
+   triangle takes one color.
 5. Twelve clips are baked, at the 30 keys a second they were authored with, and a character is on exactly one frame of
    one clip: no blending in time or between clips.
 6. E22 is `basic`, and so is the crowd draw. 3,000 characters by default, 10,000 on the slider.
 7. The break-it switch draws three's `SkinnedMesh`, with bone matrices copied from the same bake.
 
-**Why.** (1) is the catalogue's "bake the skeleton's poses into a texture": 20 bones are 60 texels a frame whatever the
-mesh, where vertex positions would be 834 texels a frame and tied to one mesh. (2) A pose is rotations and a few metres
-of offset, which half floats hold to a millimetre (tested); the table is 186 kB, half what floats would be, on the wire
+**Why.** (1) is the catalog's "bake the skeleton's poses into a texture": 20 bones are 60 texels a frame whatever the
+mesh, where vertex positions would be 834 texels a frame and tied to one mesh. (2) A pose is rotations and a few meters
+of offset, which half floats hold to a millimeter (tested); the table is 186 kB, half what floats would be, on the wire
 and on the GPU. (3) halves the texel reads of four bones, and the file has at most three. (6) Nothing in the technique
 needs compute. The vertex stage reads three textures with `textureLoad`, which WebGL 2 has and which every exhibit since
-D12 already depends on; the captures run it on WebGL 2, at 3,000 and at 10,000. So the catalogue's `full` was changed to
+D12 already depends on; the captures run it on WebGL 2, at 3,000 and at 10,000. So the catalog's `full` was changed to
 `basic`, as the brief for this work asked if it held up. (7) is rule 4 turned round: the exhibit does not use three's
 skinning, and its switch shows what three's skinning costs.
 
@@ -1438,7 +1438,7 @@ character to change clip smoothly.
 left the lesson open. The candidates were this, "aim by cell, not by crowd" and "a game is a headless simulation".
 Aiming by cell changes a counter and not the frame time at this size; the headless simulation cannot be seen. A path
 that doubles under your finger can, and its absence loses the game. D17 allows a design technique as a lesson. (3) is
-the catalogue's one sentence about it. (5) Cells a finger can hit: 32 CSS pixels on a portrait phone, where the first
+the catalog's one sentence about it. (5) Cells a finger can hit: 32 CSS pixels on a portrait phone, where the first
 board of 1 m cells gave 16. And a board that is exactly two chunks replaces them cleanly. (6) An exhibit must play
 itself in a hook, and the balance needed a player that could be run a thousand times.
 
@@ -1465,9 +1465,9 @@ the cells are still too small.
 
 ---
 
-## D46. Vercel honours HTTP Range, so a KTX2 file is fetched one level at a time (spike S6)
+## D46. Vercel honors HTTP Range, so a KTX2 file is fetched one level at a time (spike S6)
 
-**Question.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, the roadmap's fallback was to
+**Question.** Does the host honor HTTP Range for one mip level of a KTX2 file? If not, the roadmap's fallback was to
 bake one file per resolution tier.
 
 **Answer: yes.** Asked on 2026-12-01 with `curl` from the agent's machine, against `cutaway.eddie.land`, which is the
@@ -1520,7 +1520,7 @@ fallback, not needed.
 5. Levels are decompressed with three's `zstddec` in two workers, through the same `WorkerPool` as chunks.
 6. Break it is a loader that does not stream: each file whole, every level held, no budget. A simulated device limit of
    96 MB stands in for the tab being killed: the request that would pass it is not made, and the exhibit says so.
-7. The memory bar is a gauge under each photograph, as long as the share of its 21.3 MB it holds and coloured by its
+7. The memory bar is a gauge under each photograph, as long as the share of its 21.3 MB it holds and colored by its
    finest level; the total against the budget is the headline.
 
 **Why.** (1) The writer stores the smallest levels first and together, so the tail is one cheap request that puts
@@ -1567,8 +1567,8 @@ becomes available (D40), which quarters the memory.
    decision, forbids that decision's tile, and propagates; failing that, it goes back one more.
 2. Ties between cells with the fewest options go to a cell at random (seeded), not the first in reading order.
 3. After 500 undone decisions in one attempt the solver starts the town again, the generator carrying on.
-4. Tile edges carry sockets, and a table says which sockets fit, not only equal ones: a house front fits a kerb.
-5. The break-it switch removes backtracking, not propagation, as the catalogue first had it. A hole is left as a hole,
+4. Tile edges carry sockets, and a table says which sockets fit, not only equal ones: a house front fits a curb.
+5. The break-it switch removes backtracking, not propagation, as the catalog first had it. A hole is left as a hole,
    constrains nothing, and the solve goes on around it.
 6. The second choice offered is "next cell: at random", against "fewest options".
 
@@ -1619,7 +1619,7 @@ none of E15's streaming. (2) A change is a deliberate act, a slider let go, not 
 pool would add a protocol and a second copy of the world to an exhibit whose idea is one formula. It costs 70 to 120 ms
 a change in headless Chromium. (3) Contours on darkened geometry is the shared language's look for a generator field; a
 cut shows the field where a caption could only describe it, and leaving air open lets the cave behind the cut be seen.
-(4) The rule in AGENTS: shared maths goes to `core` when it is the same kind of thing as what is there.
+(4) The rule in AGENTS: shared math goes to `core` when it is the same kind of thing as what is there.
 
 **Cost.** A phone may take several hundred milliseconds per change, a visible pause on a slider. The diorama's cut sides
 are flat walls of rock, which read as a cake more than a hill.
@@ -1637,11 +1637,11 @@ beside E52 and E53.
 **Decision.** Three choices in E58.
 
 1. A biome is a point in (temperature, moisture). Every point of land weighs every biome by
-   `exp(-(d² - d²nearest) / blend²)`, normalised: the nearest always weighs most, and `blend` is how far into the
-   neighbours a biome reaches.
-2. Everything a biome decides is mixed by the same weights: height, colour, bushes a square metre. There is no separate
+   `exp(-(d² - d²nearest) / blend²)`, normalized: the nearest always weighs most, and `blend` is how far into the
+   neighbors a biome reaches.
+2. Everything a biome decides is mixed by the same weights: height, color, bushes a square meter. There is no separate
    border rule.
-3. The headline is the worst seam: across neighbouring points with different nearest biomes, the step less the smaller
+3. The headline is the worst seam: across neighboring points with different nearest biomes, the step less the smaller
    step either biome's own recipe would make there.
 
 **Why.** (1) It needs no table of which biome borders which, it gives weights that sum to one at every point, and its
@@ -1654,8 +1654,8 @@ themselves ask for leaves the seam alone: 8.7 m to 1.0 m.
 **Cost.** Each point evaluates every biome's noise with a real weight: up to five at a three-way border. Fine for one
 small square; a streamed world would want the weights cut off below a share.
 
-**Alternatives.** _Voronoi regions with a blend band of fixed width in metres._ The more common game answer, and two
-ideas (cells, then bands). _Blending in the shader only._ Smooths colour and nothing else: the cliffs would stay.
+**Alternatives.** _Voronoi regions with a blend band of fixed width in meters._ The more common game answer, and two
+ideas (cells, then bands). _Blending in the shader only._ Smooths color and nothing else: the cliffs would stay.
 
 **Reopen when.** The biomes move into a streamed world (E15), where blending must be the same in every chunk.
 
@@ -1669,11 +1669,11 @@ ideas (cells, then bands). _Blending in the shader only._ Smooths colour and not
    no grain is tracked as a body of its own.
 2. A tick decides every move from the heights at its start, then applies them. A receiver takes one offer a tick, the
    largest.
-3. The lesson is sleeping: only cells that changed, their neighbours, and cells the ball has just left are checked. The
+3. The lesson is sleeping: only cells that changed, their neighbors, and cells the ball has just left are checked. The
    break-it checks every cell, and must give the same table to the grain.
 4. The CPU, on the `basic` tier, with the bed's heights in an RG8 texture that the vertex stage reads.
 
-**Why.** (1) A groove is 25 mm wide on a table a metre across. Loose particles that resolve it and stack into ridges
+**Why.** (1) A groove is 25 mm wide on a table a meter across. Loose particles that resolve it and stack into ridges
 would be millions of bodies; whole numbers per cell give the same piles, the angle of repose as the one material
 property, and a total that is exact, which the HUD shows. (2) Deciding before applying makes the result independent of
 the order cells are visited in, which is what lets a test prove that sleeping changes nothing, and lets the capture
@@ -1684,7 +1684,7 @@ break-it in the gallery. (4) Grids on the CPU are where E21 started too, and the
 script; WebGL 2 reads textures in the vertex stage (E22).
 
 **Cost.** Every frame copies all 147,456 cells into the texture and uploads 295 kB, whatever is awake. Sand moves one
-cell per tick in an avalanche, so a slump takes most of a second to cross the table. Sliding is to one neighbour per
+cell per tick in an avalanche, so a slump takes most of a second to cross the table. Sliding is to one neighbor per
 tick, which leaves faint eight-way facets on steep slopes.
 
 **Alternatives.** _Particles with a spatial hash._ Looser and splashier, and twenty thousand grains at most on a phone:
@@ -1705,14 +1705,14 @@ Answers D13's "Reopen when Phase 4 starts".
 **Decision.** Four choices in `gfx/renderer.ts`, `kit/mount.ts` and the capture harness.
 
 1. `?offscreen=1` creates the renderer as usual and then points three's output at a render target of the drawing
-   buffer's size (`renderer.setOutputRenderTarget`). three treats that target as the screen, colour space conversion
+   buffer's size (`renderer.setOutputRenderTarget`). three treats that target as the screen, color space conversion
    included, so the canvas's context is configured and never presented.
 2. Viewports go through `gfx.setViewport(x, y, w, h, scissor)`, which sets the canvas's viewport normally and the
    target's (in its own pixels) off screen; the renderer's own `setViewport` is not read for an output target.
 3. When a capture holds its frame, `mount` reads the target back (`readRenderTargetPixelsAsync`), paints it into a 2D
    canvas laid over the real one, and only then says the shot is ready. The harness screenshots the page as for any
    other shot and finds the scene in that canvas for the blank check, the pixel comparison and the thumbnail.
-4. The harness picks the backend per exhibit from the catalogue: `basic` exhibits stay on WebGL 2 (D13), `full` ones run
+4. The harness picks the backend per exhibit from the catalog: `basic` exhibits stay on WebGL 2 (D13), `full` ones run
    off screen on WebGPU. `--offscreen` runs everything that way. The device pass check gains a third run that measures
    the `full` exhibits off screen.
 
@@ -1724,7 +1724,7 @@ minute a shot at half a million particles.
 
 **One difference found.** With an output target, three's manual `clear()` clears the whole intermediate target and
 re-runs the output pass, which wiped the main view when the frozen inset was drawn: E00's observer shot came out black
-but for the inset. Off screen, `mount` skips that clear; the scene's colour background clears the inset's pass anyway.
+but for the inset. Off screen, `mount` skips that clear; the scene's color background clears the inset's pass anyway.
 Whether the same clear misbehaves on a presented WebGPU canvas could not be checked here.
 
 **Why.** D41 had already found that the software adapter renders into a target and reads it back without losing the
@@ -1821,7 +1821,7 @@ of the six levels with a CPU build of the same picture: no difference. It runs i
 
 **Why not the alternatives.** The raw device was not needed. Occlusion queries answer one object at a time, a frame or
 more late, through the CPU: the opposite of the GPU-driven path, and three's API for them is per object. They are E05's
-catalogue "contrast" and are left out of the build (see E05's notes).
+catalog "contrast" and are left out of the build (see E05's notes).
 
 **Cost.** Level 0 is half the drawing buffer: on a phone at pixel ratio 2, 390 x 844 texels, 1.3 MB with the rest. One
 dispatch per level, about eleven, every frame.
@@ -1840,7 +1840,7 @@ dispatch per level, about eleven, every frame.
 2. One-phase is the same machinery with the test moved before the first render and projected with last frame's camera
    into last frame's pyramid. A last pass, in every mode, counts what is visible this frame but was not drawn: the
    pop-in, as a number.
-3. The catalogue's contrast with three's per-object occlusion queries is left out.
+3. The catalog's contrast with three's per-object occlusion queries is left out.
 4. Off screen, a frame does not start until the GPU has finished the last one (`gfx.gpuBusy`, from the queue's
    `onSubmittedWorkDone`): in a capture, in the leak check's visit, in the gallery. Only a measurement off screen
    (pass-check's third run) does not wait.
@@ -1885,8 +1885,8 @@ Phase 4; the device pass now runs S4's probes and measures this path, so the pho
    pass measures it as a second E21 row on a `full` device.
 
 **Why.** (1) The solve is the lesson's other half and is cheap (a whole map is 1.5 ms in Node); moving it would make the
-ripple a different thing. A breadth-first flood is also a poor fit for a GPU. (2) is the catalogue's "agents advance in
-a compute pass", with the crowd-spreading rule kept, since without it the crowd walks in single file. (3) The script's
+ripple a different thing. A breadth-first flood is also a poor fit for a GPU. (2) is the catalog's "agents advance in a
+compute pass", with the crowd-spreading rule kept, since without it the crowd walks in single file. (3) The script's
 respawn hashes (seed, agent, lives) on the CPU; doing the same on the GPU would need the CPU hash in WGSL, for agents
 nobody follows by eye. (4) A phone without compute should still get the exhibit, and the comparison is only honest if
 both paths face the same map.
@@ -1898,7 +1898,7 @@ by eye. `packField` and the hand-over in both directions are tested headless.
 **Cost.** The two paths agree on the rule, not to the bit. Switching from GPU to script reads two buffers back, a frame
 or two. "Walked into a wall" reads 0 on the GPU path.
 
-**Reopen when.** The solve itself becomes the cost (a much larger map), or E23 needs neighbours on the GPU.
+**Reopen when.** The solve itself becomes the cost (a much larger map), or E23 needs neighbors on the GPU.
 
 ---
 
@@ -1928,7 +1928,7 @@ drawn before an exhibit is mounted, such as the art kit's warm-up, are skipped.
 
 **Why.** Timestamp writes are attached to a pass descriptor, which three builds inside `render()` and `compute()`; there
 is no hook to add our own without the raw device. Reading the pools three fills costs nothing on the GPU and needs no
-change to three. The CPU fallback is the honest second best: it measures what the main thread spent, and is labelled so
+change to three. The CPU fallback is the honest second best: it measures what the main thread spent, and is labeled so
 nobody reads it as GPU time.
 
 **What was run.** Headless Chromium's software WebGPU adapter offers `timestamp-query`, so every off-screen capture
@@ -1961,7 +1961,7 @@ GPU answers in captures, where the page waits for the GPU; the phone answers in 
 **Decision.** Three choices in E30.
 
 1. Its own shadow map and post-processing, not three's. Both of three's run inside one `renderer.render`, where their
-   passes cannot be labelled apart (D57). The shadow pass is a depth render from the sun into a 1,024-texel map (512 to
+   passes cannot be labeled apart (D57). The shadow pass is a depth render from the sun into a 1,024-texel map (512 to
    4,096 on a choice), read back with four `textureLoad` comparisons; the bloom is a bright pass and a two-pass blur at
    half resolution; the composite tone maps and vignettes.
 2. Kit's render is the frame's last pass, whatever that is: the composite on a full-screen quad, or, with Post off, the
@@ -1976,9 +1976,9 @@ GPU answers in captures, where the page waits for the GPU; the phone answers in 
 (3) makes the milliseconds a distance in the world rather than a number beside it; scaling to a fixed length keeps a
 phone's 2 ms and a software renderer's 300 ms equally readable, and the ruler says which it was.
 
-**Cost.** A half-float colour target and two half-resolution bloom targets at the drawing buffer's size, and the map.
+**Cost.** A half-float color target and two half-resolution bloom targets at the drawing buffer's size, and the map.
 With the stack open, kit's render of the cards ("layers") is a pass of its own and counts in the frame. `full` as
-catalogued; a WebGPU device without timestamps shows CPU numbers, labelled.
+cataloged; a WebGPU device without timestamps shows CPU numbers, labeled.
 
 **On the phone, and reopened.** The iPhone 18 Pro Max (2026-12-02): bloom 1.91 ms, composite 1.17, scene 0.66, shadow
 0.21, about 4 ms in all at pixel ratio 2. The blur costs three times the scene: the condition below is met. Three
@@ -2096,7 +2096,7 @@ frame it arrives on can differ from run to run, so two films of the same exhibit
 - _Animated WebP or GIF._ Several times larger for the same seconds.
 
 **Reopen when.** The clips' total size matters (bandwidth costs, or a phone's data on a first visit), or the browser's
-encoder honours a bit rate, or a clip needs sound.
+encoder honors a bit rate, or a clip needs sound.
 
 ---
 
@@ -2137,7 +2137,7 @@ page design of their own.
 
 **Decision.** Five choices in E07 and the bake.
 
-1. **The model is made, not loaded.** The kit has nothing large or detailed; the catalogue's "one enormous, detailed
+1. **The model is made, not loaded.** The kit has nothing large or detailed; the catalog's "one enormous, detailed
    model" is a moon: an icosphere subdivided seven times (327,680 triangles, 163,842 vertices), lifted by `core`'s 3D
    noise and pocked with forty seeded craters, in `tools/bake/src/meshlets.ts`. Nothing new is committed, and the same
    seed always makes the same moon.
@@ -2146,20 +2146,20 @@ page design of their own.
    normal cone for each. The default is 64. Each size is its own file, fetched when first chosen: the moon is 1.9 MB and
    a size about 2 MB.
 3. **The cone test that needs only the sphere.** meshoptimizer documents two backface tests; the one used drops a
-   cluster when `dot(centre - eye, axis) >= cutoff * |centre - eye| + radius`, so the apex is never stored. A bake test
+   cluster when `dot(center - eye, axis) >= cutoff * |center - eye| + radius`, so the apex is never stored. A bake test
    checks the cones against the triangles: from sixty cameras round a small moon, no culled cluster has a triangle that
    faces the camera.
 4. **One cull pass, three lists, three indirect draws.** One thread per cluster sorts it into drawn, outside the
    frustum, or facing away, each list counted straight into its own indirect draw's instance count (D53's pattern). The
-   two ghost lists are drawn through everything, under the Lens and for the observer, in the shared colours: red for the
-   frustum, blue for facing away, E52's colour for a face that cannot be seen. Hatched, not wire: the first capture drew
+   two ghost lists are drawn through everything, under the Lens and for the observer, in the shared colors: red for the
+   frustum, blue for facing away, E52's color for a face that cannot be seen. Hatched, not wire: the first capture drew
    wire along every triangle's edges, and at a pixel or two a triangle that is solid blue.
 5. **Vertex pulling.** An instance per surviving cluster, `maxTriangles * 3` vertices each; the vertex stage reads its
    triangle's three corners from the cluster's tables (the triangle bytes as u32 words), so each vertex also knows its
-   triangle's flat normal. Past the cluster's own triangles every corner lands on one point and the rasteriser drops it:
+   triangle's flat normal. Past the cluster's own triangles every corner lands on one point and the rasterizer drops it:
    the padding, counted on the HUD.
 
-**Why.** (1) and (2): the catalogue asks for the clusterizer at bake time, and a model from a seed costs no download of
+**Why.** (1) and (2): the catalog asks for the clusterizer at bake time, and a model from a seed costs no download of
 source art. (4) is E04's pattern again, with nothing new to explain except what the test is. (5) keeps the moon's
 vertices and the clusters' tables as they were baked, with no index buffer rebuilt per frame.
 
@@ -2190,7 +2190,7 @@ roadmap gives the clusters a hierarchy (D64, direction C).
 
 ## D63. E31 Many Lights: three's clustered lighting addon, read back and checked, not rewritten
 
-**Decision.** E31 is the one exhibit that explains three's implementation instead of replacing it, as the catalogue
+**Decision.** E31 is the one exhibit that explains three's implementation instead of replacing it, as the catalog
 allows. Four choices.
 
 1. **The lighting is r187's `ClusteredLighting` addon** (`examples/jsm/lighting/` and
@@ -2207,9 +2207,9 @@ allows. Four choices.
    with the tiles outlined. Break it is the same addon configured as one cell (a tile larger than any screen, one slice,
    a cap as large as the light count): the same picture, every light in view for every pixel.
 
-**Why.** The catalogue's note. Clustered shading is a renderer's job more than a scene manager's, and three's version is
-a good one; what the gallery adds is making it visible and countable. Swapping the addon for itself as one cell keeps
-the break-it switch honest: only the clustering changes.
+**Why.** The catalog's note. Clustered shading is a renderer's job more than a scene manager's, and three's version is a
+good one; what the gallery adds is making it visible and countable. Swapping the addon for itself as one cell keeps the
+break-it switch honest: only the clustering changes.
 
 **What was run.** Headless Chromium's software WebGPU adapter, off screen. At 960 by 540: a grid of 30 by 17 tiles and
 24 slices, 12,240 cells, about 1,400 with a light, 6 lights in a lit cell on average and 20 in the fullest, of 256 in
@@ -2275,7 +2275,7 @@ physics beyond need, and WebXR. Three directions are drawn from it; the rest are
 
 ### Direction B: Light that bounces
 
-- **Headline exhibit.** _E33 Bounce_: the town at dusk, lit only by the sky and the sun, with colour bleeding from a red
+- **Headline exhibit.** _E33 Bounce_: the town at dusk, lit only by the sky and the sun, with color bleeding from a red
   wall onto the street beside it. The Lens shows the probes: a grid of small spheres, each painted with the light it
   holds; break it and the bounce is gone, and every shadow is flat black.
 - **What it would teach.** Global illumination the cheap way: light gathered at a grid of points ahead of time (or a few
@@ -2290,8 +2290,8 @@ physics beyond need, and WebXR. Three directions are drawn from it; the rest are
 
 ### Direction C: Detail without limit
 
-- **Headline exhibit.** _E17 Clipmap_: sixteen kilometres of terrain to the horizon on a phone, its heights in nested
-  rings of texture around the viewer, each ring half the detail of the one inside it, and its colour from a virtual
+- **Headline exhibit.** _E17 Clipmap_: sixteen kilometers of terrain to the horizon on a phone, its heights in nested
+  rings of texture around the viewer, each ring half the detail of the one inside it, and its color from a virtual
   texture whose page table the Lens shows: which pages are resident, which were asked for this frame, which are on the
   way.
 - **What it would teach.** Streaming driven by what the screen asks for, not by distance: a feedback pass writes which
@@ -2328,11 +2328,11 @@ strongest wings, but it spends the budget the phone is shortest of; it should fo
 
 **Decision.** Supersedes two points of D61. The pieces at `?read=<wing>` are no longer marked as drafts: the line under
 each title, the "Draft" beside the wing's name on the page and on the gallery's link to it are gone, and the wing's name
-and the link's label are the ordinary ink colour instead of the flag yellow. The "For you" boxes are gone too:
-twenty-one were worked out from the notes before #27 merged, and of the last ten, three became a plain sentence a reader
-needs (that E40's walker flicker is unchecked on a phone, and the open choices in D21 and D58) and seven, which only
-told the owner what to try on a phone, were removed. The Markdown reader no longer has a gap kind of quote, and the page
-no longer has its dashed yellow style. The human asked for both after D61 was merged.
+and the link's label are the ordinary ink color instead of the flag yellow. The "For you" boxes are gone too: twenty-one
+were worked out from the notes before #27 merged, and of the last ten, three became a plain sentence a reader needs
+(that E40's walker flicker is unchecked on a phone, and the open choices in D21 and D58) and seven, which only told the
+owner what to try on a phone, were removed. The Markdown reader no longer has a gap kind of quote, and the page no
+longer has its dashed yellow style. The human asked for both after D61 was merged.
 
 **Cost.** What a phone still has to answer for the pieces is no longer listed in them; it is where it always was, in
 each exhibit's `NOTES.md` and the device pass.
@@ -2354,8 +2354,8 @@ the page.
    script instead of after three has arrived and run. `kit.bin` is marked low priority, so that it does not take
    bandwidth from the script that paints the page. `boot` starts the hero's (or the opened exhibit's) import before it
    waits for the kit, and the crowd's table and palette are fetched together.
-3. **The hero's canvas fades in** when the scene reports its first numbers, instead of cutting from the stage colour to
-   a frame.
+3. **The hero's canvas fades in** when the scene reports its first numbers, instead of cutting from the stage color to a
+   frame.
 
 **Why.** With a warm cache all of this happens inside a few hundred milliseconds and nobody sees it. Cold, every step
 was a round trip, so the headline jumped three times over three seconds.
@@ -2369,8 +2369,8 @@ events is real, the frame times are not. A phone on a real network has not been 
 **Cost.** The preloads name three baked files by hand; a renamed file would be downloaded twice and Chrome would warn of
 an unused preload. A page that never loads the kit (`?tier=none`, `?pass=probes`) downloads 600 kB it does not use. On
 the preview server, which has no request priorities, first text came 0.15 to 0.25 s later because the kit shares the
-line with the script; a server that honours `fetchpriority` should not show that. Where the live line wraps to fewer
-rows than it has room for, there is a gap above the button.
+line with the script; a server that honors `fetchpriority` should not show that. Where the live line wraps to fewer rows
+than it has room for, there is a gap above the button.
 
 **Alternatives.**
 
@@ -2392,10 +2392,10 @@ rows than it has room for, there is a gap above the button.
 tags (type, site name, address, title, description, and a 1200 by 630 card with its size and alt text), and
 `twitter:card`, with every address absolute and naming <https://cutaway.eddie.land>. The title and description are the
 same words as the page's own. As the route changes, `createPageMeta` in shell rewrites the title, the description, the
-canonical link and the matching Open Graph tags: an exhibit is "E02 The Frozen Frustum · Cutaway" with the catalogue's
+canonical link and the matching Open Graph tags: an exhibit is "E02 The Frozen Frustum · Cutaway" with the catalog's
 `teaches` line, a written piece takes its own heading, and the gallery goes back to what the file said. The canonical
 address keeps only `?x=` or `?read=`, so a link with a Lens, a tier or a seed in it is the same page. The build writes
-`sitemap.xml` from the catalogue, and `robots.txt` names it. `npm run og` draws the card and the iOS home-screen icon.
+`sitemap.xml` from the catalog, and `robots.txt` names it. `npm run og` draws the card and the iOS home-screen icon.
 
 **Why.** A shared link showed a bare address: there were no Open Graph tags and no image. Every route had the gallery's
 title, so tabs, history and bookmarks could not be told apart. The file stays the single source: the script reads the
@@ -2425,7 +2425,7 @@ and whether a search engine indexes the `?x=` pages separately.
 
 **Decision.** The gallery is measured on one phone, the iPhone 18 Pro Max that ran the device pass on 2026-12-02. There
 is no second reference phone and none is planned. Every "both phones", "each phone" and "second phone" in the roadmap,
-the exhibit catalogue, the exhibits' notes and the site now reads as that one phone, and the empty "Reference phone 2"
+the exhibit catalog, the exhibits' notes and the site now reads as that one phone, and the empty "Reference phone 2"
 rows are gone from the Measurements tables.
 
 **Why.** The human's call: a second phone is not going to be bought to benchmark on, and a plan that waits for a device
@@ -2455,7 +2455,7 @@ and send back the Markdown.
 
 ## D69. A light probe holds two bands of spherical harmonics: twelve floats
 
-**Decision.** E33's probes store bands 0 and 1 (four coefficients a colour channel, twelve floats a probe), in
+**Decision.** E33's probes store bands 0 and 1 (four coefficients a color channel, twelve floats a probe), in
 `core/sh.ts`. On the GPU that is three RGBA texels a probe, so a pixel's eight probes are 24 exact texture reads.
 
 **Why.** A matt surface blurs away nearly everything above band 1, and the lesson is the bounce, not the basis. Twelve
@@ -2467,9 +2467,9 @@ and never quite black from behind, and a sky that stops dead at the horizon come
 
 - _Three bands (27 floats)._ The usual choice, and sharper. Seven texels a probe, 56 reads a pixel, for a difference the
   town's flat walls do not show.
-- _An ambient cube (six colours)._ Simpler to explain, 18 floats, and cannot be rotated or evaluated for an arbitrary
+- _An ambient cube (six colors)._ Simpler to explain, 18 floats, and cannot be rotated or evaluated for an arbitrary
   normal without a second idea.
-- _One colour a probe._ No direction: the red would land on the back of a house as brightly as on its front.
+- _One color a probe._ No direction: the red would land on the back of a house as brightly as on its front.
 
 **Reopen when.** An exhibit needs glossy or sharply directional indirect light; or a phone shows the 24 reads are too
 many, in which case packing the twelve floats into two texels at lower precision is the first thing to try.
@@ -2479,7 +2479,7 @@ many, in which case packing the twelve floats into two texels at lower precision
 ## D70. The light bake traces boxes on the CPU, in Node, on every build; probes see only what they can see
 
 **Decision.** `tools/bake/src/probes.ts` gathers E33's probes with `core/probe-gather.ts`: 192 rays a probe against
-every object's bounding box in one colour (the kit's palette averaged over the model, D15), a shadow ray to the sun from
+every object's bounding box in one color (the kit's palette averaged over the model, D15), a shadow ray to the sun from
 each surface hit, two passes so that the sun's light bounces twice. It runs on every bake, for three spacings:
 
 | Spacing | Probes (inside a building) | Rays cast | Bake time | File   |
@@ -2500,15 +2500,15 @@ light is blurry; they are also all the art kit's buildings are. Two seconds on e
 get wrong.
 
 **The grid is placed so that the wall stands half way between two rows of probes.** That is the worst case for a thin
-wall and the honest one to show: centred on a row instead, the leak nearly vanished at 2 m and showed as a dark band at
+wall and the honest one to show: centered on a row instead, the leak nearly vanished at 2 m and showed as a dark band at
 1.5 m, and the Visibility switch would have taught nothing.
 
 **Alternatives.**
 
 - _Trace the real triangles._ A bounding-volume hierarchy over the kit's meshes; E03 has one. More code, a slower bake,
-  and no visible difference at two metres a probe.
+  and no visible difference at two meters a probe.
 - _Bake on the GPU._ D64 names it as the later step. It would make every probe live every frame, and would need a scene
-  the GPU can trace or rasterise six ways a probe; nothing here needs it yet.
+  the GPU can trace or rasterize six ways a probe; nothing here needs it yet.
 - _No visibility data; mark solid probes only._ A third of the file's size. It fixes the dark bands round buildings and
   not the leak through the wall, which is the failure the exhibit promises to show and fix.
 - _Relight in a worker._ Four probes a frame on the main thread is about 2 ms on the capture machine. A worker would
@@ -2569,7 +2569,7 @@ captures they differ on about 400 of 518,400 pixels (by more than 3 levels of 25
 - _Share three's depth and draw both into one target._ The halves would occlude each other; side by side wants two
   pictures.
 
-**What it costs.** Three full-screen colour targets where E02 has one, two of them multisampled: fill rate, which the
+**What it costs.** Three full-screen color targets where E02 has one, two of them multisampled: fill rate, which the
 device pass says is what this phone pays for. And the type library this repository checks against declares WebGPU's
 interfaces but not its constant tables (`GPUBufferUsage` and the rest), so `raw.ts` spells out the handful of flag
 values it uses, from the specification.
@@ -2599,7 +2599,7 @@ texture, and the screenshot shows only the half right of the line. D64 named thi
 
 ---
 
-## D74. The wings' films: filmed again at 960 by 540, with the encoder held to finer quantisers
+## D74. The wings' films: filmed again at 960 by 540, with the encoder held to finer quantizers
 
 **Decision.** Three choices, after the human found the films that open the wings slightly too low in quality.
 
@@ -2609,7 +2609,7 @@ texture, and the screenshot shows only the half right of the line. D64 named thi
 2. **It is drawn at twice the page's size and scaled down.** The page is filmed at a device pixel ratio of 2, so each
    frame arrives at 1280 by 720, and the encoder's canvas scales it to 960 by 540. Kit now draws a clip at the page's
    own pixel ratio for this; a shot is still drawn at 1.
-3. **Its encoder is given the content hint `detail`,** which holds the quantiser between 26 and 35. Without the hint the
+3. **Its encoder is given the content hint `detail`,** which holds the quantizer between 26 and 35. Without the hint the
    range is 12 to 42. The cards' films are encoded as before.
 
 **Why.** Two faults, both measured.
@@ -2617,11 +2617,11 @@ texture, and the screenshot shows only the half right of the line. D64 named thi
 - _Stretched._ A wing's film plays up to 616 CSS pixels wide: 1,232 device pixels on a 2x laptop, 1,044 on a phone at
   3x. It was playing the card's film, 640 pixels wide, at up to 1.9 times its size. The still under it is 960 by 540, so
   the picture lost sharpness at the moment it began to move.
-- _Coarse._ `ffmpeg -debug qp` on the committed films: in E02's and E14's, 95% of macroblocks are at quantiser 42, of
+- _Coarse._ `ffmpeg -debug qp` on the committed films: in E02's and E14's, 95% of macroblocks are at quantizer 42, of
   H.264's 51. In E00's a third are: every frame from the one where the Lens opens, at 2.5 s, to the next beat at 5 s.
 
 **What D60 got wrong.** D60 says the encoder "holds its own quality" and that size cannot be set. It does follow a bit
-rate, inside a band of quantisers, and the band is what was missed. Asked for 30 Mbit/s, E00 comes out at 12.5 on
+rate, inside a band of quantizers, and the band is what was missed. Asked for 30 Mbit/s, E00 comes out at 12.5 on
 average; asked for 150 kbit/s, E02 comes out at 42. So:
 
 - A dense film needs more than 150 kbit/s even at 42 (E02 at 640 by 360: 398 kbit/s). It sits at the ceiling and is as
@@ -2638,7 +2638,7 @@ picture. That is what the wings' films ask for, with the same 150 kbit/s.
 **Measured.** E02, the densest of the seven. The first row is the committed card film; the others are encoded from one
 set of 168 frames, without the caption:
 
-| Picture                        | Hint     | Quantiser | Size     |
+| Picture                        | Hint     | Quantizer | Size     |
 | ------------------------------ | -------- | --------- | -------- |
 | 640 by 360, the card's film    | none     | 42 in 95% | 342 kB   |
 | 1280 by 720                    | none     | 42 in 97% | 1,137 kB |
@@ -2650,7 +2650,7 @@ Side by side at the size the wing shows them, the last row is cleaner than 1280 
 larger picture smears them. Scaling down is worth 44% of the bytes for E02 and E41 and 31% for E00, because an averaged
 edge is cheaper to encode than a hard one, and it looks better.
 
-**As built.** Seven films, every frame of each at quantiser 35: 7,074,111 bytes in all, where the same seven as cards
+**As built.** Seven films, every frame of each at quantizer 35: 7,074,111 bytes in all, where the same seven as cards
 are 1,789,229. Filming them took six minutes.
 
 | Wing        | Exhibit | Card's film | Wing's film |
@@ -2672,7 +2672,7 @@ MB for E02's or E14's. A wing's exhibit is filmed twice, and a wing given a diff
 is a time, so its two films disagree: the software renderer takes 75,113 GPU microseconds to draw the card's frame and
 280,452 to draw the wing's, four times the pixels. Neither is a phone's number.
 
-The cards' films are not refilmed. They have the same coarse quantiser, which reads less at a card's size, and the same
+The cards' films are not refilmed. They have the same coarse quantizer, which reads less at a card's size, and the same
 hint would cure it at a cost in bytes that has not been measured.
 
 **Alternatives.**
@@ -2680,11 +2680,11 @@ hint would cure it at a cost in bytes that has not been measured.
 - _1280 by 720 with the hint._ The best picture, at 2.6 times the bytes: 4.1 MB for E02.
 - _1280 by 720 as the cards are encoded._ A quarter smaller than what was built (1,137 kB for E02), and at 42: the
   larger picture smears the lines that the smaller one keeps.
-- _A higher bit rate and no hint._ The quantiser swings between the twenties and 42 around every beat, as above.
+- _A higher bit rate and no hint._ The quantizer swings between the twenties and 42 around every beat, as above.
 - _The `quantizer` bit-rate mode,_ a constant chosen by us. Chromium's software H.264 encoder still refuses it.
 - _No bit rate._ A constant 26: 2.3 MB for E00 at 1280 by 720.
 - _Main or High profile._ Accepted, and written into the stream, but E02 came out within 1% of Baseline's size.
 - _ffmpeg's x264._ Better at every size, and not a dependency, for D60's reasons.
 
 **Reopen when.** The cards' films look coarse too, or the wings' films cost too much of a phone's data, or Chromium's
-encoder takes a quantiser for H.264.
+encoder takes a quantizer for H.264.

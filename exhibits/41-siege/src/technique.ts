@@ -1,7 +1,7 @@
 /**
  * E41 Siege: the technique.
  *
- * A tower defence is E21's flow field with a player in it. The crowd asks the field where to go, exactly as
+ * A tower defense is E21's flow field with a player in it. The crowd asks the field where to go, exactly as
  * it does there. What is new is who draws the walls, and why.
  *
  *   A tower is a wall.     Building one changes the map, so the field is solved again and the crowd's path

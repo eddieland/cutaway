@@ -46,7 +46,7 @@ export function createCompactionProbe(count: number) {
 /**
  * The draw half: a compute pass copies the survivor count into indirect draw arguments, and one indirect draw
  * puts a quad in column `visible[n]` of a strip `count` columns wide. A column whose object was rejected stays
- * the clear colour, so the picture read back says whether the GPU drew exactly the survivors.
+ * the clear color, so the picture read back says whether the GPU drew exactly the survivors.
  */
 export function createIndirectProbe(count: number, verticesPerInstance: number) {
     const compaction = createCompactionProbe(count)

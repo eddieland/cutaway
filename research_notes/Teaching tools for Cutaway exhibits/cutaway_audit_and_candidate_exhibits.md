@@ -17,22 +17,22 @@ How to read the citations:
 
 ### Takeaway
 
-The catalogue has 34 exhibits in seven wings; 30 are live (registered and mountable) and 4 are "Coming soon" cards with
-no code (E07, E16, E23, E31). Every live exhibit has exactly five captions, a headline number, at least one switch
-flagged `breakIt`, and every caption script is marked as an agent's first draft awaiting the human's rewrite.
+The catalog has 34 exhibits in seven wings; 30 are live (registered and mountable) and 4 are "Coming soon" cards with no
+code (E07, E16, E23, E31). Every live exhibit has exactly five captions, a headline number, at least one switch flagged
+`breakIt`, and every caption script is marked as an agent's first draft awaiting the human's rewrite.
 
 ### Cited Findings
 
 Status and structure:
 
-- The catalogue is 34 entries in seven wings: foundations, culling, streaming, scale, frame, worlds, capstone —
-  `packages/kit/src/catalogue.ts:5`, `:21-33`, `:47-357`. A test keeps it in step with `docs/EXHIBITS.md` —
-  `packages/kit/src/catalogue.ts:1-4`, `packages/kit/src/catalogue.test.ts`.
+- The catalog is 34 entries in seven wings: foundations, culling, streaming, scale, frame, worlds, capstone —
+  `packages/kit/src/catalog.ts:5`, `:21-33`, `:47-357`. A test keeps it in step with `docs/EXHIBITS.md` —
+  `packages/kit/src/catalog.ts:1-4`, `packages/kit/src/catalog.test.ts`.
 - "Live" means "has a lazy import in the registry": 30 ids — `apps/lab/src/registry.ts:8-39`; the gallery sets
   `live: meta.id in REGISTRY` — `apps/lab/src/main.ts:43`. Everything else is drawn as a "Coming soon" card —
   `packages/shell/src/gallery.ts:216`.
 - Not in the registry, so planned only: **E07 Meshlets** (stretch, `full`), **E16 Second Visit** (side quest), **E23
-  Neighbours** (stretch, `full`), **E31 Many Lights** (stretch, `full`) — `packages/kit/src/catalogue.ts:109-118`,
+  Neighbors** (stretch, `full`), **E31 Many Lights** (stretch, `full`) — `packages/kit/src/catalog.ts:109-118`,
   `:175-184`, `:211-219`, `:237-246`; roadmap boxes unticked at `docs/ROADMAP.md:280`, `:303`, `:331`, `:408`.
 - There are no stubs: no exhibit folder exists for the four planned ones (`ls exhibits/` shows 30 folders).
 - All 30 live exhibits are "built; the device pass and the human's Prediction and Explanation are open" —
@@ -51,7 +51,7 @@ Per exhibit. "Break-it" lists toggles created with `breakIt: true`; "Play" lists
 captions are quoted verbatim with the gate hint in brackets where the step has a gate. Control line numbers are in each
 exhibit's `src/index.ts`; caption line numbers are in its `src/lesson.ts`.
 
-| #   | Title (wing, tier)                      | Status           | Teaches (catalogue)                                                             |
+| #   | Title (wing, tier)                      | Status           | Teaches (catalog)                                                               |
 | --- | --------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
 | E00 | Hello, X-ray (foundations, basic)       | live             | How to read every other exhibit: Lens, observer, HUD, break-it switch           |
 | E01 | The Draw Call Tax (culling, basic)      | live             | Every draw call costs CPU time; instancing draws many copies in one call        |
@@ -71,13 +71,13 @@ exhibit's `src/index.ts`; caption line numbers are in its `src/lesson.ts`.
 | E20 | Swarm (scale, full)                     | live             | Compute shader basics: data in GPU buffers, updated in parallel                 |
 | E21 | Flow (scale, basic)                     | live             | Flow-field pathfinding: solve once for the map, not once per agent              |
 | E22 | Crowd (scale, basic)                    | live             | Bake skeleton poses into a texture; each instance reads its own frame           |
-| E23 | Neighbours (scale, full)                | planned, stretch | A spatial hash built on the GPU so agents avoid those near them                 |
+| E23 | Neighbors (scale, full)                 | planned, stretch | A spatial hash built on the GPU so agents avoid those near them                 |
 | E24 | Let It Settle (scale, basic)            | live             | Sleeping: simulate only what can still move                                     |
 | E30 | Where the Milliseconds Go (frame, full) | live             | A frame is a sequence of passes, each with a cost the GPU can time              |
 | E31 | Many Lights (frame, full)               | planned, stretch | Clustered lighting: lights sorted into a 3D grid                                |
 | E32 | Fewer Pixels (frame, basic)             | live             | Dynamic resolution: draw fewer pixels when the frame is slow                    |
 | E40 | The Tour (capstone, full)               | live             | One world with streaming, GPU culling, LOD and crowds, and a guided flight      |
-| E41 | Siege (capstone, basic)                 | live, optional   | A playable tower defence: the path is the weapon                                |
+| E41 | Siege (capstone, basic)                 | live, optional   | A playable tower defense: the path is the weapon                                |
 | E50 | Seed (worlds, basic)                    | live             | A world as a function of seed and position; nothing stored                      |
 | E51 | Octaves (worlds, basic)                 | live             | Noise is smoothed randomness; terrain is layers of it                           |
 | E52 | Blocks (worlds, basic)                  | live             | A voxel world is drawn as its surface; hidden faces are never built             |
@@ -88,8 +88,7 @@ exhibit's `src/index.ts`; caption line numbers are in its `src/lesson.ts`.
 | E57 | Caves (worlds, basic)                   | live (stretch)   | 3D noise as density: overhangs and caves                                        |
 | E58 | Biomes (worlds, basic)                  | live (stretch)   | Two slow fields choose a region's rules; blending borders is the hard part      |
 
-Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:99-521`,
-`apps/lab/src/registry.ts:8-39`.
+Source for the table: `packages/kit/src/catalog.ts:47-357`, `docs/EXHIBITS.md:99-521`, `apps/lab/src/registry.ts:8-39`.
 
 **E00 Hello, X-ray** — `exhibits/00-hello-xray/src/`
 
@@ -158,7 +157,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   walls: orange is hidden, and never drawn." [Turn the Lens on] / "The panel is the depth image, shrunk: one read tests
   a whole box." / "Now test against last frame, and watch it whip round." [Tap Two-phase] / "Turn occlusion off:
   everything in view is drawn again." [Tap Occlusion]
-- three's occlusion queries, the catalogue's contrast case, are not built (`docs/ROADMAP.md:240-242`).
+- three's occlusion queries, the catalog's contrast case, are not built (`docs/ROADMAP.md:240-242`).
 
 **E06 Far Enough** — `exhibits/06-far-enough/src/`
 
@@ -179,7 +178,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
 - Headline `ms to first frame`; counters `staged: first frame, ms`, `one bundle: first frame, ms`,
   `staged: complete, ms`, `one bundle: complete, ms`, `replay clock, ms`, `improvements on screen`, `kB arrived`; list
   `arrivals` (`index.ts:138-146`).
-- Captions (`lesson.ts:12-22`): "A town arriving over 3G. Blocks, shapes, colour, then light." / "Every file is a crate.
+- Captions (`lesson.ts:12-22`): "A town arriving over 3G. Blocks, shapes, color, then light." / "Every file is a crate.
   Go and look at the dock." [Tap Dock] / "The first crate is code. Nothing is drawn before it lands." / "Now ship the
   same bytes as one big bundle." [Tap Staged] / "One crate, one wait, and a blank screen until it lands."
 - The load is a recorded replay on the simulated network, not a real first frame (`docs/ROADMAP.md:192-194`).
@@ -207,7 +206,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   happen from above." [Tap Observer] / "Blue fetches, cyan decodes, yellow uploads. The inner ring must be full." / "Fog
   was hiding the edge. Switch it off." [Tap Fog] / "Each rule earns its place. Open Controls and break one." [Controls,
   then a Break it switch]
-- The third break-it switch behaves as catalogued only on a bandwidth-bound link (`docs/EXHIBITS.md:247-248`).
+- The third break-it switch behaves as cataloged only on a bandwidth-bound link (`docs/EXHIBITS.md:247-248`).
 
 **E13 Hitch Hunter** — `exhibits/13-hitch-hunter/src/`
 
@@ -216,10 +215,10 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   (`index.ts:176`). Extra instruments: a seismograph and a bar card (`index.ts:143-171`).
 - Headline `hitches`; counters `worst` (ms), `allowed` (ms), `worker decode` (ms), `upload` (ms), `chunks in memory`
   (`index.ts:182-187`).
-- Captions (`lesson.ts:18-34`): "The strip is frame time. The coloured part is streaming work." / "Move decoding from
-  the worker onto the main thread." [Tap Worker decode] / "Every flag is a frame that went over. Open one." [Tap a flag,
-  or the arrows on the card] / "Two more causes: whole-chunk uploads, and a cold pipeline." [Tap Sliced upload or
-  Warm-up] / "A worker, a budget, a warm-up. Switch them back on."
+- Captions (`lesson.ts:18-34`): "The strip is frame time. The colored part is streaming work." / "Move decoding from the
+  worker onto the main thread." [Tap Worker decode] / "Every flag is a frame that went over. Open one." [Tap a flag, or
+  the arrows on the card] / "Two more causes: whole-chunk uploads, and a cold pipeline." [Tap Sliced upload or Warm-up]
+  / "A worker, a budget, a warm-up. Switch them back on."
 
 **E14 Horizon** — `exhibits/14-horizon/src/`
 
@@ -227,7 +226,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   3-200 m, `Travel speed` 0-60 m/s, `Allowed error`, `Latency` 0-2000 ms, `Memory budget` 32-192 (`index.ts:29-57`).
 - Headline `triangles to the horizon`; counters `tiles drawn`, `worst error` (px), `waiting for children`,
   `missing from view`, `memory, MB`; list `tiles at each level` (`index.ts:91-97`).
-- Captions (`lesson.ts:17-30`): "Three kilometres of city, every way you look. Count the triangles." / "Now look down on
+- Captions (`lesson.ts:17-30`): "Three kilometers of city, every way you look. Count the triangles." / "Now look down on
   how it is drawn." [Tap Observer] / "Each square is one mesh. Far squares replace thousands of buildings." / "Fly.
   Squares split ahead of you and merge behind." [Fly 400 m: the stick, or W] / "Switch the stand-ins off, then try to
   see far." [Tap Stand-ins]
@@ -238,7 +237,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   m/s, `Memory budget` 2-24 MB (`index.ts:64-66`); button `Clear flags` (`index.ts:135`); a seismograph
   (`index.ts:128-132`).
 - Headline `chunks generated`; counters `bytes downloaded`, `chunks in memory`, `holes ahead`, `being generated`,
-  `queued`, `memory, MB`, `metres travelled`, `last chunk took` (ms), `hitches flagged`; list `next up`
+  `queued`, `memory, MB`, `meters traveled`, `last chunk took` (ms), `hitches flagged`; list `next up`
   (`index.ts:114-124`).
 - Captions (`lesson.ts:15-25`): "Walk anywhere. There is no edge, and nothing is downloaded." / "Now watch from above.
   You have seen this before." [Tap Observer] / "E12’s conveyor. Where it fetched, this one generates, in workers." /
@@ -251,7 +250,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
 - Headline `particles`; counters `updated on the GPU / frame`, `updated in script / frame`, `script per frame` (ms),
   `uploaded per frame` (kB) (`index.ts:131-135`).
 - Captions (`lesson.ts:17-30`): "Half a million particles. The CPU moves none of them." / "Lead them with a finger or
-  the mouse." [Drag across the scene] / "Colour is speed. Every particle is updated every frame." [Turn the Lens on] /
+  the mouse." [Drag across the scene] / "Color is speed. Every particle is updated every frame." [Turn the Lens on] /
   "The corner panel is the buffer itself: one pixel per particle." / "Now step them in script, and upload the buffer
   each frame." [Tap Update on GPU]
 
@@ -283,10 +282,10 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   `Angle of repose` 15-50, `Ball speed` 3-30 cm/s (`index.ts:33-42`).
 - Headline `cells checked this tick`; counters `cells sliding`, `grains pushed by the ball`, `simulation` (ms),
   `grains on the table` (`index.ts:107-111`).
-- Captions (`lesson.ts:17-30`): "A steel ball ploughs the sand. Most of the table never moves." / "Green cells are
-  awake: the only ones checked this tick." [Turn the Lens on] / "A cell wakes when its height, or a neighbour’s,
-  changes." / "Lower the angle of repose and watch the table slump." [Drag Angle of repose left] / "Now check every
-  cell, every tick. Same sand, far more work." [Tap Sleeping sand]
+- Captions (`lesson.ts:17-30`): "A steel ball plows the sand. Most of the table never moves." / "Green cells are awake:
+  the only ones checked this tick." [Turn the Lens on] / "A cell wakes when its height, or a neighbor’s, changes." /
+  "Lower the angle of repose and watch the table slump." [Drag Angle of repose left] / "Now check every cell, every
+  tick. Same sand, far more work." [Tap Sleeping sand]
 
 **E30 Where the Milliseconds Go** — `exhibits/30-where-the-milliseconds-go/src/`
 
@@ -376,14 +375,14 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
 
 **E53 Bigger Quads** — `exhibits/53-bigger-quads/src/`
 
-- Break-it: `Greedy meshing` (`index.ts:39`). Play: toggle `Merge across colours` (`index.ts:40`); slider
+- Break-it: `Greedy meshing` (`index.ts:39`). Play: toggle `Merge across colors` (`index.ts:40`); slider
   `Terrain roughness` 0.3-0.75 (`index.ts:41-47`).
 - Headline `triangles`; counters `vertices`, `vertices, one quad per face`, `quads`, `faces they cover`, `T-junctions`,
   `chunks meshed`, `last chunk, in a worker` (ms) (`index.ts:141-148`).
 - Captions (`lesson.ts:12-25`): "The same hills as E52, in a third of the triangles." / "Every outline under the Lens is
   one quad." [Turn the Lens on] / "Flat ground merges into big rectangles. Slopes cannot." / "Now one quad per face
-  again. Watch the picture, then the counters." [Tap Greedy meshing] / "Merge across colours: fewer quads, and the wrong
-  picture." [Controls, then Merge across colours]
+  again. Watch the picture, then the counters." [Tap Greedy meshing] / "Merge across colors: fewer quads, and the wrong
+  picture." [Controls, then Merge across colors]
 
 **E54 Rooms** — `exhibits/54-rooms/src/`
 
@@ -412,7 +411,7 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   slider `Decisions a second` (`index.ts:42-48`); one primary button (`index.ts:24-30`).
 - Headline `cells decided`; counters `contradictions met`, `decisions undone`, `holes left`, `fresh starts`,
   `decisions`, `options left, all cells`, `kit pieces` (`index.ts:129-136`).
-- Captions (`lesson.ts:18-34`): "Each tile must fit its neighbours. Open the Lens to see options." [Tap Lens] / "Red
+- Captions (`lesson.ts:18-34`): "Each tile must fit its neighbors. Open the Lens to see options." [Tap Lens] / "Red
   cells could be anything; blue are nearly decided. Fewest goes first." / "Sometimes a cell runs out of options. Watch
   for a red cross." [Wait, or tap New town] / "The solver undid its last choices. Switch backtracking off."
   [Backtracking, in the action bar] / "Now holes stay. Try choosing cells at random instead." [Controls, Next cell, at
@@ -440,12 +439,12 @@ Source for the table: `packages/kit/src/catalogue.ts:47-357`, `docs/EXHIBITS.md:
   mixed." / "Switch blending off. Borders become cliffs nobody asked for." [Blending, in the action bar] / "Now widen
   the blend, and watch the worst seam fall." [Controls, Blend width]
 
-Planned exhibits as the catalogue describes them (no code):
+Planned exhibits as the catalog describes them (no code):
 
-- **E07 Meshlets**: hook is one enormous model with every cluster a different colour; clusters made at bake time with
-  the meshopt clusterizer in three's addons; no break-it or play is written in the brief — `docs/EXHIBITS.md:194-200`.
+- **E07 Meshlets**: hook is one enormous model with every cluster a different color; clusters made at bake time with the
+  meshopt clusterizer in three's addons; no break-it or play is written in the brief — `docs/EXHIBITS.md:194-200`.
 - **E16 Second Visit**: cache hits "arrive as a green flash"; one sentence only — `docs/EXHIBITS.md:288-291`.
-- **E23 Neighbours**: one sentence only — `docs/EXHIBITS.md:329-331`.
+- **E23 Neighbors**: one sentence only — `docs/EXHIBITS.md:329-331`.
 - **E31 Many Lights**: the Lens shows the grid as a heat map of lights per cell; the one exhibit where instrumenting
   three's own implementation is declared acceptable — `docs/EXHIBITS.md:364-369`.
 
@@ -463,7 +462,7 @@ Planned exhibits as the catalogue describes them (no code):
 - Capture ranges per shot (`tools/capture/src/shots.ts`) were not transcribed; they would give the numeric range each
   headline is expected to take.
 - `xray.ts` files were not read exhibit by exhibit, so the per-exhibit Lens and observer drawings are described here
-  only as the catalogue and briefs describe them, not as coded.
+  only as the catalog and briefs describe them, not as coded.
 
 ## A2. How does the teaching machinery work today?
 
@@ -483,7 +482,7 @@ The five beats and the rules:
   of twelve words or fewer) — `docs/EXHIBITS.md:10-18`. One idea per exhibit; show failure modes; an absurd number
   always on screen; phones first-class; same world, new lens — `docs/EXHIBITS.md:22-31`.
 - "The lesson is in the world... Text beside the canvas is not the lesson" — `AGENTS.md` hard rule 11. D34 applied it to
-  reject a plot widget in the shell in favour of a plot drawn in the scene — `docs/DECISIONS.md:859-879`.
+  reject a plot widget in the shell in favor of a plot drawn in the scene — `docs/DECISIONS.md:859-879`.
 
 Lesson engine:
 
@@ -535,7 +534,7 @@ HUD:
   bars over 1.2× budget are red; CPU time is overlaid in blue — `packages/shell/src/hud.ts:44-49`, `:159-184`.
 - Text updates at 6 Hz — `packages/shell/src/hud.ts:277-279`.
 - Tapping the meter opens a per-pass breakdown (up to 12 rows), from GPU timestamp queries where available and CPU
-  submit time otherwise, labelled as such; the open state is in the URL (`ms`) — `packages/shell/src/hud.ts:104-143`,
+  submit time otherwise, labeled as such; the open state is in the URL (`ms`) — `packages/shell/src/hud.ts:104-143`,
   `:251-265`; `packages/kit/src/mount.ts:146-147`, `:354`; `docs/DECISIONS.md:1905`.
 - Extra instruments an exhibit may add above the captions: seismograph, bar card, chapter card —
   `packages/kit/src/types.ts:172-177`.
@@ -550,10 +549,10 @@ Control panel:
 
 Gallery:
 
-- Page order: hero, a four-item colour legend ("One visual language, in every exhibit"), search, wings, footer —
+- Page order: hero, a four-item color legend ("One visual language, in every exhibit"), search, wings, footer —
   `packages/shell/src/gallery.ts:51-56`, `:181-182`, `:336`.
 - Wings appear in the fixed order of `WINGS` (Foundations, Culling, Streaming, Scale, The frame, Worlds, Capstone), each
-  with a one-line blurb; cards within a wing are in catalogue order — `packages/kit/src/catalogue.ts:21-33`,
+  with a one-line blurb; cards within a wing are in catalog order — `packages/kit/src/catalog.ts:21-33`,
   `apps/lab/src/main.ts:52-56`.
 - A card shows a thumbnail, number, "Live" or "Coming soon", title, an optional note ("signature exhibit", "stretch"),
   the Teaches line, and a tier badge ("Needs WebGPU compute" / "Runs almost anywhere") —
@@ -570,7 +569,7 @@ Gallery:
   `apps/lab/src/registry.ts:41-56`, `apps/lab/src/main.ts:246-250`, `:275-285`; `docs/DECISIONS.md:2013-2014`. It pauses
   when scrolled out of view — `apps/lab/src/main.ts:268-274`.
 - The footer links to the source, roadmap, briefs, architecture, decisions, tooling, agent instructions, three.js, the
-  art kit, the licence and WebGPU Fundamentals, and states "N of M exhibits live" —
+  art kit, the license and WebGPU Fundamentals, and states "N of M exhibits live" —
   `packages/shell/src/gallery.ts:60-131`, `:302-316`.
 - Inside an exhibit the chrome is a back button, the number and title, and a "Source" link pointed at that exhibit's
   folder on GitHub — `packages/shell/src/chrome.ts:13-29`, `:46-65`; `apps/lab/src/main.ts:141-146`.
@@ -635,16 +634,16 @@ Deep links and URL state:
 
 Accessibility provisions found:
 
-- Colour is never to be the only signal; each palette swatch carries a line style (solid, wire, hatched) —
+- Color is never to be the only signal; each palette swatch carries a line style (solid, wire, hatched) —
   `docs/EXHIBITS.md:62-63`, `packages/shell/src/gallery.ts:172-180`.
 - A global `:focus-visible` outline — `packages/shell/src/style.css:65-68`.
 - `prefers-reduced-motion: reduce` removes CSS animations and transitions — `packages/shell/src/style.css:1732-1737`.
   There is no `matchMedia` call anywhere in `packages`, `apps` or `exhibits`, so the canvas (autopilots, the hero, the
   tour's flight) does not respond to the setting.
-- ARIA: the caption text is a polite live region and its buttons are labelled (`packages/shell/src/captions.ts:16`,
+- ARIA: the caption text is a polite live region and its buttons are labeled (`packages/shell/src/captions.ts:16`,
   `:21`, `:25`); the Controls pill and the frame meter carry `aria-expanded` (`packages/shell/src/panel.ts:75`,
   `packages/shell/src/hud.ts:71`); search has `role="search"`, a label and a live count
-  (`packages/shell/src/gallery.ts:395`, `:402`, `:414`); the back button and chapter buttons are labelled
+  (`packages/shell/src/gallery.ts:395`, `:402`, `:414`); the back button and chapter buttons are labeled
   (`packages/shell/src/chrome.ts:18`, `packages/shell/src/widgets.ts:202-203`).
 - Keyboard: WASD and arrow keys share the virtual stick's axes; mouse drag and wheel map to the same intents as touch;
   `/` focuses the gallery search — `packages/shell/src/input.ts:181-197`, `docs/ROADMAP.md:120-122`,
@@ -686,7 +685,7 @@ NOTES.md, Prediction and Explanation:
 
 - Whether the analytics script is enabled in the Vercel dashboard, and what it has recorded, cannot be told from the
   repository (D33 says it is unverified).
-- Screen-reader behaviour of the canvas itself (whether it has a text alternative) was not checked in
+- Screen-reader behavior of the canvas itself (whether it has a text alternative) was not checked in
   `apps/lab/index.html` or the canvas element's attributes.
 - Input feel on a real touchscreen is unconfirmed by the project's own account — `docs/ROADMAP.md:120-122`.
 
@@ -704,7 +703,7 @@ dependency needs a decision.
 
 Planned:
 
-- Unticked exhibits: E07 Meshlets (`docs/ROADMAP.md:280`), E23 Neighbours (`:303`), E31 Many Lights (`:331`), E16 Second
+- Unticked exhibits: E07 Meshlets (`docs/ROADMAP.md:280`), E23 Neighbors (`:303`), E31 Many Lights (`:331`), E16 Second
   Visit as a side quest (`:404-408`).
 - "Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files" is unticked —
   `docs/ROADMAP.md:350`.
@@ -739,13 +738,13 @@ Decisions that bear on teaching and presentation:
 - **D17**: scope widened on 2026-11-30 to "real-time graphics and game techniques, not only rendering"; drifting toward
   game design is the stated intent; exhibits may teach a content or design technique if they keep the five beats.
   Rejected: a separate project for generation — `docs/DECISIONS.md:312-336`.
-- **D19**: a scene-inspection MCP server was weighed and rejected in favour of the capture harness —
+- **D19**: a scene-inspection MCP server was weighed and rejected in favor of the capture harness —
   `docs/DECISIONS.md:372-404`.
 - **D23**: the stage has no shadow maps; ambient occlusion is baked per vertex in the decode worker. Reopen when "a real
   shadow technique arrives" — `docs/DECISIONS.md:523-545`.
-- **D29**: `renderer.highPrecision` and rebasing the origin while travelling were both rejected for E15; a capture 300
-  km from the origin tore because three r187 multiplies view and model matrices on the GPU in 32-bit floats; about 50 km
-  of travel in one sitting is where shimmer would begin — `docs/DECISIONS.md:701-733`.
+- **D29**: `renderer.highPrecision` and rebasing the origin while traveling were both rejected for E15; a capture 300 km
+  from the origin tore because three r187 multiplies view and model matrices on the GPU in 32-bit floats; about 50 km of
+  travel in one sitting is where shimmer would begin — `docs/DECISIONS.md:701-733`.
 - **D33**: analytics is page views only; the `@vercel/analytics` package was rejected as a dependency; custom events are
   deferred until "something is worth counting" — `docs/DECISIONS.md:832-857`.
 - **D34**: a plot widget in the shell was rejected for E01 because it would be "text beside the canvas"; reopen if the
@@ -772,8 +771,8 @@ Decisions that bear on teaching and presentation:
 
 ### Inferences
 
-- Among the candidate topics in Part B, these are already in the catalogue and so are not new: meshlets and cluster
-  culling (E07), GPU spatial hash for neighbours (E23), clustered lighting with a light-count heat map (E31), baked
+- Among the candidate topics in Part B, these are already in the catalog and so are not new: meshlets and cluster
+  culling (E07), GPU spatial hash for neighbors (E23), clustered lighting with a light-count heat map (E31), baked
   vertex-animation textures (E22), GPU particles (E20), flow fields (E21), wave function collapse (E56), and caching
   (E16).
 - These are in the parking lot and would need a decision to schedule: terrain clipmaps, virtual texturing, audio,
@@ -823,7 +822,7 @@ Lesson engine:
 Between exhibits:
 
 - No prerequisite or "next exhibit" data exists: `ExhibitMeta` has id, number, title, wing, needs, teaches, note —
-  `packages/kit/src/catalogue.ts:7-19`.
+  `packages/kit/src/catalog.ts:7-19`.
 - The only in-app links from one exhibit to another are the tour's chapter-card links; a search for `?x=` finds only the
   gallery cards, the hero call to action and `exhibits/40-the-tour/src/index.ts:242`.
 - Captions refer to other exhibits in words only ("as E02 did", "The next exhibit shows the cost", "E12’s conveyor"),
@@ -833,9 +832,9 @@ Between exhibits:
   `packages/shell/src/chrome.ts:13-29`, `:46-65`.
 - The roadmap states a build-order rationale ("the 'break it' switch of every GPU exhibit is the CPU exhibit that came
   before it") that is not expressed anywhere in the gallery — `docs/ROADMAP.md:44-47`.
-- The gallery has no suggested path, difficulty level or estimated time; ordering is wing order then catalogue order —
-  `packages/shell/src/gallery.ts:187-241`. E15 is filed under Streaming in the catalogue but described as the "finale of
-  the Worlds wing" — `packages/kit/src/catalogue.ts:165-174`.
+- The gallery has no suggested path, difficulty level or estimated time; ordering is wing order then catalog order —
+  `packages/shell/src/gallery.ts:187-241`. E15 is filed under Streaming in the catalog but described as the "finale of
+  the Worlds wing" — `packages/kit/src/catalog.ts:165-174`.
 
 Persistence and feedback:
 
@@ -850,7 +849,7 @@ Content the visitor cannot reach in the app:
 
 - `technique.ts` ("the page you would print"), the brief, the measurements and the device quirks are in the repository;
   the app's only route to them is the Source link to GitHub — `apps/lab/src/main.ts:141-146`.
-- The shared colour language has 21 rows in the docs; the gallery's legend shows four of them, and there is no legend
+- The shared color language has 21 rows in the docs; the gallery's legend shows four of them, and there is no legend
   inside an exhibit — `docs/EXHIBITS.md:37-60`, `packages/shell/src/gallery.ts:51-56`.
 - The per-exhibit predictions and explanations that the learning loop calls "where the learning is" are empty in all 30
   exhibits — A2; `docs/ROADMAP.md:24-25`.
@@ -864,9 +863,9 @@ Verification limits that bear on teaching quality:
 - The capture harness cannot tap in the canvas, so lessons whose gates need a tap in the world (E21, E22, E41, E52, E55)
   are not exercised end to end in a browser — `docs/ROADMAP.md:380-382`.
 - Reduced-motion preference does not reach the canvas (A2).
-- Seven exhibits need the `full` tier (E04, E05, E07, E20, E23, E30, E31, E40 are catalogued `full`; six of them are
+- Seven exhibits need the `full` tier (E04, E05, E07, E20, E23, E30, E31, E40 are cataloged `full`; six of them are
   live); on a `basic` device these show a capability card and the gallery hero falls back to E02 —
-  `packages/kit/src/catalogue.ts:83-118`, `:186-193`, `:230-246`, `:339-346`; `apps/lab/src/registry.ts:45-51`.
+  `packages/kit/src/catalog.ts:83-118`, `:186-193`, `:230-246`, `:339-346`; `apps/lab/src/registry.ts:45-51`.
 
 ### Inferences
 
@@ -879,7 +878,7 @@ Verification limits that bear on teaching quality:
 ### Gaps
 
 - Whether real visitors complete lessons, on which devices, and where they stop is unknown: no data exists to read.
-- Whether the hook and reveal of each exhibit work without captions is a human judgement the repository does not record.
+- Whether the hook and reveal of each exhibit work without captions is a human judgment the repository does not record.
 
 ## B1. What mechanics do games and tools that teach through play use, and what is the evidence?
 
@@ -913,7 +912,7 @@ Research on visualization and engagement:
 - Sorva, Karavirta and Malmi (ACM TOCE 13(4), 2013) reviewed generic program visualization systems: evaluation results
   largely support their use in introductory programming, but research "is insufficient for drawing more nuanced
   conclusions with respect to learner engagement"; most tools were short-lived prototypes supporting user-controlled
-  viewing, with a trend towards more engaging interaction. The paper criticises the earlier engagement taxonomies and
+  viewing, with a trend towards more engaging interaction. The paper criticizes the earlier engagement taxonomies and
   proposes a two-dimensional one (2DET) — **[v]** [doi:10.1145/2490822](https://www.doi.org/10.1145/2490822).
 - Sinha and Kapur's 2021 meta-analysis in Review of Educational Research ("When Problem Solving Followed by Instruction
   Works: Evidence for Productive Failure") covered 53 studies with 166 comparisons of problem-solving-first against
@@ -954,7 +953,7 @@ Turing Complete, NandGame, Nand2Tetris:
 - Turing Complete's store page claims that completing it gives "a deep understanding of how assembly, CPU instruction
   sets and basic components are related", starting from NAND gates — **[v]**
   [Steam store](https://store.steampowered.com/app/1444480/).
-- Players report the score is gates + delay + ticks combined, which favours low gate counts over speed, and ask for
+- Players report the score is gates + delay + ticks combined, which favors low gate counts over speed, and ask for
   separate boards per metric; one suspects unverified leaderboard entries. Some achievements are gate-count limits on a
   level — **[v]** [Steam discussion](https://steamcommunity.com/app/1444480/discussions/0/4038104984934591499);
   [StrategyWiki achievements](https://strategywiki.org/wiki/Turing_Complete/Achievements).
@@ -964,7 +963,7 @@ Turing Complete, NandGame, Nand2Tetris:
 
 Human Resource Machine:
 
-- A programming game in which several levels carry optional optimisation challenges for size and for speed — **[v]**
+- A programming game in which several levels carry optional optimization challenges for size and for speed — **[v]**
   [Wikipedia](https://en.wikipedia.org/wiki/Human_Resource_Machine);
   [Pocket Gamer walkthrough](https://www.pocketgamer.com/human-resource-machine/human-resource-machine-walkthrough-code-solutions-for-year-1-to-year-6).
 
@@ -1055,7 +1054,7 @@ this" steps — A2, A4):
   and bottleneck displays as a teaching device, for Nicky Case's LOOPY, or for while True: learn(), CodinGame, VisuAlgo,
   Algorithm Visualizer, Compiler Explorer or Shadertoy. From memory only: VisuAlgo pairs each animation with an
   e-Lecture mode and an online quiz ([visualgo.net](https://visualgo.net/en) **[m]**); Compiler Explorer shows source
-  and generated assembly side by side with colour-matched lines, live as you type ([godbolt.org](https://godbolt.org/)
+  and generated assembly side by side with color-matched lines, live as you type ([godbolt.org](https://godbolt.org/)
   **[m]**); Shadertoy is a pure sandbox with public source for every shader ([shadertoy.com](https://www.shadertoy.com/)
   **[m]**); LOOPY lets the reader draw and run a causal-loop diagram ([ncase.me/loopy](https://ncase.me/loopy/)
   **[m]**).
@@ -1063,15 +1062,14 @@ this" steps — A2, A4):
   designer testimony and player reports.
 - "GPU puzzle sites" beyond Shader Academy and Shader Learning: none found.
 
-## B2. Which techniques not already in the catalogue fit "visible in the scene, a switch that breaks it, a number that moves"?
+## B2. Which techniques not already in the catalog fit "visible in the scene, a switch that breaks it, a number that moves"?
 
 ### Takeaway
 
-About twenty of the techniques considered are new to the catalogue; the strongest fits are those whose failure is
-visible as a picture and countable (shadows, depth precision, overdraw, mip aliasing, transparency order, temporal
-accumulation) or whose logic is headless and deterministic (fixed timestep, netcode, hierarchical pathfinding, floating
-origin, surface extraction, save-as-delta). Nine of the topics asked about are already in the catalogue or the parking
-lot.
+About twenty of the techniques considered are new to the catalog; the strongest fits are those whose failure is visible
+as a picture and countable (shadows, depth precision, overdraw, mip aliasing, transparency order, temporal accumulation)
+or whose logic is headless and deterministic (fixed timestep, netcode, hierarchical pathfinding, floating origin,
+surface extraction, save-as-delta). Nine of the topics asked about are already in the catalog or the parking lot.
 
 ### Cited Findings
 
@@ -1096,7 +1094,7 @@ Project constraints used to judge feasibility:
   `:339-342`.
 - An A\* search exists in `sim` as E21's comparison — `packages/sim/src/path-search.ts`, `docs/ROADMAP.md:290-293`.
 - The capture harness can count pixels that differ between two shots — `docs/TOOLING.md:509-512`.
-- The art kit has no tree and no statue; generated geometry is coloured from the kit's palette —
+- The art kit has no tree and no statue; generated geometry is colored from the kit's palette —
   `docs/ROADMAP.md:162-163`, `docs/EXHIBITS.md:190`, `docs/DECISIONS.md:588`.
 
 Reference explanations confirmed to exist this session:
@@ -1117,9 +1115,9 @@ Reference explanations confirmed to exist this session:
   "Cascaded Shadow Maps" presents cascades as the main fix for perspective aliasing — **[v]**
   [Common techniques](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps),
   [NVIDIA CSM whitepaper](https://developer.download.nvidia.com/SDK/10/opengl/src/cascaded_shadow_maps/doc/cascaded_shadow_maps.pdf).
-- Temporal anti-aliasing: Yang, Liu and Salvi's "A Survey of Temporal Antialiasing Techniques" (2020); neighbourhood
+- Temporal anti-aliasing: Yang, Liu and Salvi's "A Survey of Temporal Antialiasing Techniques" (2020); neighborhood
   clipping (Malan 2012, Karis 2014) is "the main ingredient behind the success" of temporal supersampling; without it
-  the artefacts are blur and ghosting — **[v]**
+  the artifacts are blur and ghosting — **[v]**
   [survey](https://research.nvidia.com/labs/rtr/publication/yang2020survey),
   [Salvi GDC 2016 slides](https://developer.download.nvidia.com/gameworks/events/GDC2016/msalvi_temporal_supersampling.pdf).
 - CDLOD (Strugar, 2010): a quadtree of regular grids whose vertices morph continuously between levels by precise 3D
@@ -1136,28 +1134,28 @@ Topics asked about that are **already covered or reserved** (so not new):
 | Skinned animation, vertex-animation textures       | E22 Crowd, live                                                                      |
 | GPU particles                                      | E20 Swarm, live                                                                      |
 | Flow fields                                        | E21 Flow, live; A\* is its break-it                                                  |
-| GPU spatial hash                                   | E23 Neighbours, planned                                                              |
+| GPU spatial hash                                   | E23 Neighbors, planned                                                               |
 | Impostors / billboards                             | E06's stretch goal; the baked form was rejected in D35 (`docs/DECISIONS.md:939-940`) |
 | Terrain clipmaps, virtual texturing                | Parking lot (`docs/ROADMAP.md:416`)                                                  |
 | Audio                                              | Parking lot (`docs/ROADMAP.md:418`)                                                  |
 | Object sleeping in simulation                      | E24 Let It Settle, live                                                              |
 
-New candidates. "Tier" is the capability tier the idea could run on under the project's rules; "phone" is a judgement
+New candidates. "Tier" is the capability tier the idea could run on under the project's rules; "phone" is a judgment
 against the budgets above. Every row is a proposal inferred from the constraints, not a tested design.
 
 | Candidate                                   | The one idea                                                                  | Reveal / X-ray                                                                              | Break it                                                              | Absurd number                                       | Tier, phone                                                                                   | Best explanation                                                                                                                                                                                                                                    |
 | ------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shadow maps: bias                           | A shadow is a depth test against a picture taken from the light               | Observer sees the light's frustum and its depth image on a wall; Lens tints texel footprint | Bias to 0: acne. Bias high: shadows detach (peter-panning)            | "1 shadow texel covers 38 screen pixels"            | basic (E30 already draws one). Phone: fine at 1024-2048                                       | [Microsoft, common techniques](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps) [v]; [LearnOpenGL](https://learnopengl.com/Advanced-Lighting/Shadows/Shadow-Mapping) [m]                  |
-| Shadow cascades                             | Spend shadow texels where the camera is, in slices                            | Freeze: nested frustum slices, each with its own light box, coloured per cascade            | One cascade: blocky near shadows, or no far shadows                   | "texels per metre: 400 near, 6 far"                 | basic. 3-4 extra depth passes; watch the 150 draws                                            | [NVIDIA CSM](https://developer.download.nvidia.com/SDK/10/opengl/src/cascaded_shadow_maps/doc/cascaded_shadow_maps.pdf) [v]; [LearnOpenGL CSM](https://learnopengl.com/Guest-Articles/2021/CSM) [m]                                                 |
+| Shadow cascades                             | Spend shadow texels where the camera is, in slices                            | Freeze: nested frustum slices, each with its own light box, colored per cascade             | One cascade: blocky near shadows, or no far shadows                   | "texels per meter: 400 near, 6 far"                 | basic. 3-4 extra depth passes; watch the 150 draws                                            | [NVIDIA CSM](https://developer.download.nvidia.com/SDK/10/opengl/src/cascaded_shadow_maps/doc/cascaded_shadow_maps.pdf) [v]; [LearnOpenGL CSM](https://learnopengl.com/Guest-Articles/2021/CSM) [m]                                                 |
 | Depth precision, z-fighting, reversed-Z     | The depth buffer's steps are tiny near you and huge far away                  | Lens tints by depth step size; a ruler of representable depths beside the frustum           | Near plane to 1 cm: far walls flicker                                 | "depth step at 1 km: 14 m"                          | basic for the failure; reversed-Z needs checking in three r187 on both backends               | [Depth Precision Visualized](https://developer.nvidia.com/content/depth-precision-visualized) [v]                                                                                                                                                   |
 | Overdraw, draw order, early-Z               | A pixel shaded and then covered was paid for twice                            | Lens as a heat map of how many times each pixel was shaded                                  | Draw back-to-front: the heat map goes white                           | "pixels shaded: 4.2 screens"                        | basic. The count pass is additive blending; cheap                                             | [Giesen, graphics pipeline pt 7](https://fgiesen.wordpress.com/2011/07/08/a-trip-through-the-graphics-pipeline-2011-part-7/) [m]                                                                                                                    |
 | Mipmapping, aliasing, moire, anisotropy     | Sample a texture at the scale it appears on screen                            | Lens tints by chosen mip (E11's ramp); a checkerboard road to the horizon                   | Mips off: the road shimmers and crawls                                | "texels under one pixel: 256"                       | basic. Trivial cost                                                                           | [WebGPU Fundamentals, textures](https://webgpufundamentals.org/webgpu/lessons/webgpu-textures.html) [m]                                                                                                                                             |
-| Transparency sorting                        | Blending depends on order; depth testing does not save you                    | Exploded stack of panes with their draw order numbered                                      | Sort off: wrong colours where panes overlap                           | "pixels wrong: 31,000" (the harness can count them) | basic. Sorting by hand each frame; small N                                                    | [LearnOpenGL, Blending](https://learnopengl.com/Advanced-OpenGL/Blending) [m]; [McGuire & Bavoil WBOIT](https://jcgt.org/published/0002/02/09/) [m]                                                                                                 |
+| Transparency sorting                        | Blending depends on order; depth testing does not save you                    | Exploded stack of panes with their draw order numbered                                      | Sort off: wrong colors where panes overlap                            | "pixels wrong: 31,000" (the harness can count them) | basic. Sorting by hand each frame; small N                                                    | [LearnOpenGL, Blending](https://learnopengl.com/Advanced-OpenGL/Blending) [m]; [McGuire & Bavoil WBOIT](https://jcgt.org/published/0002/02/09/) [m]                                                                                                 |
 | Temporal AA and temporal upscaling          | Jitter the camera and add up frames: many samples per pixel for one           | Lens shows one raw jittered frame; a panel shows the sub-pixel jitter pattern               | History clamp off: ghost trails. Jitter off: jaggies                  | "samples per pixel: 8, drawn: 1"                    | basic in principle (history target + velocity); phone cost of two full-screen passes to check | [Yang et al. survey](https://research.nvidia.com/labs/rtr/publication/yang2020survey) [v]                                                                                                                                                           |
 | SSAO                                        | Darken creases by asking the depth buffer what is nearby                      | Lens shows the AO buffer alone; sample kernel drawn at the pointer                          | Blur off: noise. Radius huge: halos                                   | "depth reads per pixel: 16"                         | basic possible; full-screen cost on a phone is the risk (compare E30's bloom at 1.9 ms)       | [LearnOpenGL, SSAO](https://learnopengl.com/Advanced-Lighting/SSAO) [m]                                                                                                                                                                             |
 | Tone mapping and exposure                   | The scene's light range is far wider than the screen's                        | A live luminance histogram standing in the world with the screen's range marked             | Clamp instead of tone map: sky and lamps burn out                     | "scene range 20,000:1 into 255 steps"               | basic if half-float targets are available on the fallback (E30 uses one, and is `full`)       | [Hable, filmic operators](http://filmicworlds.com/blog/filmic-tonemapping-operators/) [m]                                                                                                                                                           |
 | PBR BRDF lobes                              | A surface scatters light in a shape; roughness widens it                      | A 3D lobe drawn at the tapped point, moving with light and view                             | Drop energy conservation: rough surfaces glow                         | Weak: "energy out / in: 1.4"                        | basic. Cheap, but the low-poly palette kit has no materials to show it on                     | [LearnOpenGL, PBR theory](https://learnopengl.com/PBR/Theory) [m]; [Filament](https://google.github.io/filament/Filament.html) [m]                                                                                                                  |
-| Texture compression blocks                  | The GPU stores 4×4 blocks as two colours and a few bits per texel             | Lens magnifies to the block grid and shows each block's endpoints                           | Compress a gradient or text: banding and block edges                  | "96 MB as RGBA8, 12 MB as blocks"                   | Format support varies by device; needs a hand-written encoder in the bake (D40) or a decision | [Reed, Understanding BCn](https://www.reedbeta.com/blog/understanding-bcn-texture-compression-formats/) [m]                                                                                                                                         |
+| Texture compression blocks                  | The GPU stores 4×4 blocks as two colors and a few bits per texel              | Lens magnifies to the block grid and shows each block's endpoints                           | Compress a gradient or text: banding and block edges                  | "96 MB as RGBA8, 12 MB as blocks"                   | Format support varies by device; needs a hand-written encoder in the bake (D40) or a decision | [Reed, Understanding BCn](https://www.reedbeta.com/blog/understanding-bcn-texture-compression-formats/) [m]                                                                                                                                         |
 | Runtime impostors                           | Far away, a picture of the object is the object                               | Observer sees cards turning to face the camera; atlas shown on a wall (as E22's)            | Impostors off: triangle count returns                                 | "triangles per tree: 2 of 1,300"                    | basic. Atlas rendered at load, which sidesteps D35's bake objection                           | [Brucks, octahedral impostors](https://shaderbits.com/blog/octahedral-impostors) [m]                                                                                                                                                                |
 | Fixed timestep and interpolation            | Simulate in fixed ticks; draw in between                                      | Ghosts at the last two ticks with the drawn pose between them; tick marks on the strip      | Step by frame time: a stack of boxes explodes, replays diverge        | "matches replay: 100%" falling, as in E50           | basic. Headless logic; the clock already exists                                               | [Fiedler, Fix Your Timestep](https://gafferongames.com/post/fix_your_timestep/) [m]                                                                                                                                                                 |
 | Physics broadphase                          | Most pairs of objects are nowhere near each other                             | Lens draws only the candidate pairs as lines; sweep axis or hash cells in the observer      | Test every pair: N² on the counter                                    | "pairs tested: 3,100 of 12,497,500"                 | basic. Adjacent to E03 (grid, BVH) and planned E23; parking lot limits physics scope          | [Rada, sweep and prune](https://leanrada.com/notes/sweep-and-prune/) [m]                                                                                                                                                                            |
@@ -1166,14 +1164,14 @@ against the budgets above. Every row is a proposal inferred from the constraints
 | Rollback                                    | Guess the other player's input, and re-simulate when you were wrong           | A timeline of frames; mispredicted frames flash and are replayed                            | Rollback off (delay-based): input lag equals ping                     | "frames re-simulated this second: 14"               | basic. Needs a deterministic sim, which D9 already requires                                   | [Fiedler, deterministic lockstep](https://gafferongames.com/post/deterministic_lockstep/) [m]                                                                                                                                                       |
 | A\* and hierarchical pathfinding            | Search a small graph of regions first, then only inside the regions you cross | Lens tints every node A\* opened; the room graph (E54) drawn above the grid                 | Flat A\* across the whole map: the tint floods                        | "nodes opened: 140 of 90,000"                       | basic. `sim` already has A\*; E54 already has a room graph                                    | [Red Blob Games, A\*](https://www.redblobgames.com/pathfinding/a-star/introduction.html) [m]                                                                                                                                                        |
 | Navmesh vs grid                             | Walkable space as a few polygons instead of many cells                        | Polygons outlined under the Lens; the funnel (string-pulling) drawn along a path            | Grid path: staircase routes and many more nodes                       | "nodes: 40 polygons for 90,000 cells"               | basic. Generating a navmesh by hand is the hard part                                          | [Amit Patel, map representations](http://theory.stanford.edu/~amitp/GameProgramming/MapRepresentations.html) [m]                                                                                                                                    |
-| Behaviour trees, utility AI                 | A character's choice is a tree walked every tick                              | Tap a character: its tree floats above it, the live branch lit                              | Remove priorities or cooldowns: characters dither between tasks       | Weak: "decisions changed per second"                | basic. DOM labels are for tens, not thousands (D14)                                           | [Simpson, behavior trees](https://www.gamedeveloper.com/programming/behavior-trees-for-ai-how-they-work) [m]                                                                                                                                        |
+| Behavior trees, utility AI                  | A character's choice is a tree walked every tick                              | Tap a character: its tree floats above it, the live branch lit                              | Remove priorities or cooldowns: characters dither between tasks       | Weak: "decisions changed per second"                | basic. DOM labels are for tens, not thousands (D14)                                           | [Simpson, behavior trees](https://www.gamedeveloper.com/programming/behavior-trees-for-ai-how-they-work) [m]                                                                                                                                        |
 | Object pooling, GC hitches                  | Garbage made every frame is paid for in one long frame later                  | E13's flags and seismograph; a counter of objects created per frame                         | Allocate per frame: flags return                                      | "allocated per frame: 0 bytes" vs megabytes         | basic. GC timing is not deterministic, so captures can assert counts only                     | [Nystrom, Object Pool](https://gameprogrammingpatterns.com/object-pool.html) [m]                                                                                                                                                                    |
 | Frame pacing, input latency                 | Even frame times matter more than the average                                 | A scrolling object with a ruler; the strip shows the same average with uneven frames        | Jitter the pacing: visible judder at "60 fps"                         | "average 16.7 ms; worst gap 33 ms"                  | basic. True touch-to-photon latency cannot be measured in a browser; it can be simulated      | [Ladavac, The Elusive Frame Timing](https://medium.com/@alen.ladavac/the-elusive-frame-timing-168f899aec92) [m]                                                                                                                                     |
 | Floating origin                             | 32-bit floats run out of precision far from zero, so move zero                | Lens shows the float grid: the spacing of representable positions around you                | Origin fixed at 0: at 300 km the town shakes apart                    | "smallest step here: 3 cm"                          | basic. The project already hit this (D29) and has an origin frame                             | [Forsyth, A matter of precision](https://tomforsyth1000.github.io/blog.wiki.html) [m]                                                                                                                                                               |
 | Terrain CDLOD and geomorphing               | Morph vertices between detail levels so the terrain never pops                | Wireframe Lens: grid rings by level, morph zones hatched                                    | Morph off: pops and cracks at ring edges                              | "triangles: 40,000 for 64 km²"                      | basic (vertex shader). Parking-lot topic: needs a decision                                    | [CDLOD implementation](https://github.com/tschie/terrain-cdlod) [v]; [Hoppe, clipmaps, GPU Gems 2](https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-2-terrain-rendering-using-gpu-based-geometry) [m]              |
 | Hydraulic erosion                           | Rain carries soil downhill; run it a million times                            | Droplet paths drawn as lines; a sediment map under the Lens                                 | Erosion off: E51's raw noise hills                                    | "droplets: 400,000"                                 | basic if run in workers and sliced; compute on `full`                                         | [Beyer thesis](https://www.firespark.de/resources/downloads/implementation%20of%20a%20methode%20for%20hydraulic%20erosion.pdf) [m]                                                                                                                  |
 | Marching cubes, dual contouring             | Turn a density field into a smooth surface, cell by cell                      | Lens cuts the hill (as E57) and shows each cell's corner signs and its case                 | Vertex interpolation off: faceted terraces; or back to blocks         | "cases used: 61 of 256"                             | basic. Meshing in workers as E52 does                                                         | [Bourke, Polygonising a scalar field](https://paulbourke.net/geometry/polygonise/) [m]; [Boris the Brave, dual contouring](https://www.boristhebrave.com/2018/04/15/dual-contouring-tutorial/) [m]                                                  |
-| Poisson-disk scattering                     | Random, but never too close                                                   | Lens draws each object's exclusion disc and the background grid                             | Plain random: clumps and overlaps                                     | "overlapping pairs: 0 of 20,000"                    | basic. Cheap, headless, tested on counts                                                      | [Bridson 2007](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) [m]                                                                                                                                                         |
+| Poisson-disk scattering                     | Random, but never too close                                                   | Lens draws each object's exclusion disk and the background grid                             | Plain random: clumps and overlaps                                     | "overlapping pairs: 0 of 20,000"                    | basic. Cheap, headless, tested on counts                                                      | [Bridson 2007](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) [m]                                                                                                                                                         |
 | L-systems                                   | A plant is a short string rewritten a few times                               | The string scrolls on a wall; the segment being drawn is lit                                | One fewer iteration: a twig. No randomness: identical trees           | "segments: 80,000 from 40 characters"               | basic. Would give the kit the tree it lacks                                                   | [The Algorithmic Beauty of Plants](http://algorithmicbotany.org/papers/#abop) [m]                                                                                                                                                                   |
 | SDF raymarching                             | Step along the ray by the distance to the nearest surface                     | Lens as a heat map of steps per pixel; one ray's circles drawn in the world                 | Fixed small steps: step count explodes, or thin objects vanish        | "steps per pixel: 14"                               | basic. Full-screen fragment cost; the governor would act                                      | [Quilez, raymarching distance fields](https://iquilezles.org/articles/raymarchingdf/) [m]                                                                                                                                                           |
 | Audio voices and virtualization             | Only the loudest few sounds are really played                                 | Every emitter a ring, solid if playing, wire if virtual; a mixer strip                      | No voice limit: hundreds of sources, crackle and CPU                  | "voices playing: 16 of 400"                         | Web Audio is a browser API, no dependency; needs a user gesture; parking-lot topic            | [MDN PannerNode](https://developer.mozilla.org/en-US/docs/Web/API/PannerNode) [m]                                                                                                                                                                   |
@@ -1191,7 +1189,7 @@ Notes on the table:
 - Netcode, fixed timestep, pathfinding, Poisson disks, save-as-delta and L-systems are all headless-first, which is the
   project's cheapest and best-tested ring (`docs/TOOLING.md:489-493`).
 - Weak fits by the project's own test (a number that is a count, not a time, and a lesson that is in the world): PBR
-  lobes, ECS layout, behaviour trees, frame pacing, GC hitches.
+  lobes, ECS layout, behavior trees, frame pacing, GC hitches.
 
 ### Gaps
 
@@ -1217,8 +1215,8 @@ rollback folded into them) imply a new wing about simulation and multiplayer, wh
 
 - Existing wings and their blurbs: Foundations, Culling, Streaming, Scale ("Very large numbers of things, moving with
   purpose"), The frame ("Turn the tools on the frame itself"), Worlds ("Places made from rules instead of files"),
-  Capstone — `packages/kit/src/catalogue.ts:21-33`.
-- The frame wing has two live exhibits (E30, E32) and one planned (E31) — `packages/kit/src/catalogue.ts:229-256`.
+  Capstone — `packages/kit/src/catalog.ts:21-33`.
+- The frame wing has two live exhibits (E30, E32) and one planned (E31) — `packages/kit/src/catalog.ts:229-256`.
 - D17 allows exhibits on game techniques and design, provided they keep the five beats, a break-it switch, a number on
   screen, determinism and headless tests — `docs/DECISIONS.md:312-326`.
 - Reusable instruments already in packages: plane tests and frustum corners (`core/frustum.ts`), the freeze and observer
@@ -1255,15 +1253,15 @@ On wings:
 - Candidates 1-7 would take The frame from three exhibits to ten. A split into "The frame" (cost: E30, E32, overdraw,
   TAA) and a new "Light and pixels" wing (shadows, cascades, depth, mips, transparency, E31) keeps each wing near the
   size of Culling (eight).
-- Candidates 8-10 do not fit any existing blurb. They need a new wing; the catalogue's `Wing` type and `WINGS` list are
-  the only places a wing is defined (`packages/kit/src/catalogue.ts:5`, `:21-33`), and exhibit numbers 60-69 and 70-79
-  are unused.
-- Prerequisite chains among the twelve: #1 → #2; #8 → #9 → #10; E32 → #4, #6, #7. The catalogue has no field to express
+- Candidates 8-10 do not fit any existing blurb. They need a new wing; the catalog's `Wing` type and `WINGS` list are
+  the only places a wing is defined (`packages/kit/src/catalog.ts:5`, `:21-33`), and exhibit numbers 60-69 and 70-79 are
+  unused.
+- Prerequisite chains among the twelve: #1 → #2; #8 → #9 → #10; E32 → #4, #6, #7. The catalog has no field to express
   these today (A4).
 
 ### Gaps
 
-- Rankings are judgement, not measurement: no candidate was prototyped, and none was checked against three r187.
+- Rankings are judgment, not measurement: no candidate was prototyped, and none was checked against three r187.
 - Whether the human wants a multiplayer or simulation wing is a scope decision of the kind D17 records; nothing in the
   repository states a view.
 - The order assumes the `basic` tier is the target for new exhibits; if a candidate turns out to need compute or the raw

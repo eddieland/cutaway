@@ -5,7 +5,7 @@ import type { StageUniforms } from '@cutaway/gfx'
 
 import { createBackdropMaterial, createPanelMaterial } from './scene.tsl.ts'
 import type { PanelMaterial } from './scene.tsl.ts'
-import { GAP_M, PANEL_BOTTOM_M, PANEL_M, panelCentreX } from './technique.ts'
+import { GAP_M, PANEL_BOTTOM_M, PANEL_M, panelCenterX } from './technique.ts'
 
 export interface WallScene {
     readonly panels: readonly PanelMaterial[]
@@ -37,13 +37,13 @@ export function buildWall(
     for (let i = 0; i < count; i++) {
         const panel = createPanelMaterial(stage, placeholder, texels)
         const mesh = new Mesh(panelGeometry, panel.material)
-        mesh.position.set(panelCentreX(i), PANEL_BOTTOM_M + PANEL_M / 2, 0)
+        mesh.position.set(panelCenterX(i), PANEL_BOTTOM_M + PANEL_M / 2, 0)
         place(scene, mesh, `e11-panel-${i}`)
         panels.push(panel)
         objects.push(mesh)
     }
     const lengthM = count * (PANEL_M + GAP_M) + GAP_M
-    const middleX = panelCentreX(count - 1) / 2
+    const middleX = panelCenterX(count - 1) / 2
     const boardGeometry = new BoxGeometry(lengthM, PANEL_M + PANEL_BOTTOM_M * 2 + 0.4, 0.3)
     const boardMaterial = createBackdropMaterial(stage, 0x2a2f3a)
     const board = new Mesh(boardGeometry, boardMaterial)

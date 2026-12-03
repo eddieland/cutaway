@@ -31,8 +31,8 @@ every one can be reached. Needs: basic
 Every random choice is a hash of (seed, node or pair), so the same seed gives the same dungeon, and changing the loop
 chance does not move a single room.
 
-Walls and floors are built from the tile grid as one mesh, coloured from the kit's palette. The kit has no wall or floor
-pieces (it is a city kit), so "kit pieces" in the catalogue becomes "kit colours", plus kit props in the rooms.
+Walls and floors are built from the tile grid as one mesh, colored from the kit's palette. The kit has no wall or floor
+pieces (it is a city kit), so "kit pieces" in the catalog becomes "kit colors", plus kit props in the rooms.
 
 three has nothing that does this job. Its culling is off, as everywhere.
 
@@ -51,19 +51,19 @@ None.
 
 ## Build notes
 
-- **The reveal is the Lens, not the observer.** The catalogue asks for "the observer view from above". This exhibit's
-  own view is already from above and there is no second camera to step out of, so the plan (cuts, graph, reachability)
-  is drawn inside the Lens instead, over darkened geometry. While a dungeon assembles, the cuts are shown to everyone.
+- **The reveal is the Lens, not the observer.** The catalog asks for "the observer view from above". This exhibit's own
+  view is already from above and there is no second camera to step out of, so the plan (cuts, graph, reachability) is
+  drawn inside the Lens instead, over darkened geometry. While a dungeon assembles, the cuts are shown to everyone.
 - **Corridors are straight, by construction.** Step 2 fixes where each corridor crosses its cut before any room exists,
   and step 3 makes the two rooms cover that row or column. So a corridor never bends, never meets another, and never
   clips a third room: the tests check all three on a thousand seeds. The price is that a room can be stretched larger
   than the size slider asked, to reach a doorway.
-- **Loops are few.** A loop needs two rooms in neighbouring regions that happen to share a row or column. At the default
+- **Loops are few.** A loop needs two rooms in neighboring regions that happen to share a row or column. At the default
   settings a 16-room dungeon has 2 at a loop chance of 0.25 and 7 at a chance of 1.
 - **No kit walls.** The kit is a city kit. Walls and floors are one mesh built from the tile grid, with its UVs pointed
   at the kit's palette; kit boxes, benches and bins furnish the rooms.
 - Sealed rooms are hatched red on the floor and outlined red in every view, Lens or not. Two palette entries were added
-  for the catalogue's "room reachable" and "room unreachable".
+  for the catalog's "room reachable" and "room unreachable".
 - The geometry is built cell by cell, recording where each cell's triangles are, which E55 needs and this exhibit does
   not use.
 - **Moved when E55 arrived.** Steps 1 to 4 are now `packages/core/src/dungeon.ts`, the mesh builder is

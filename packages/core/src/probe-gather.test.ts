@@ -10,11 +10,11 @@ import { SH_FLOATS, shIrradiance } from './sh.ts'
 
 const rays = createGatherRays(256)
 
-function world(boxes: number[][], colours: number[][]): BoxWorld {
+function world(boxes: number[][], colors: number[][]): BoxWorld {
     return buildBoxWorld({
         min: new Float32Array(boxes.flatMap((box) => box.slice(0, 3))),
         max: new Float32Array(boxes.flatMap((box) => box.slice(3, 6))),
-        albedo: new Float32Array(colours.flat()),
+        albedo: new Float32Array(colors.flat()),
         groundAlbedo: [0.5, 0.5, 0.5],
     })
 }
@@ -44,7 +44,7 @@ test('over empty ground under a white sky, a probe holds the sky above and nothi
     assert.ok(Math.abs((out[0] ?? 0) - Math.PI) < 0.2, `up: ${out[0]}`)
     shIrradiance(grid.sh, 0, 0, -1, 0, out)
     assert.ok((out[0] ?? 0) < 0.1, `down: ${out[0]}`)
-    // It sees the ground a metre below it, and nothing above.
+    // It sees the ground a meter below it, and nothing above.
     const pair = new Float32Array(2)
     probeDepth(grid, 0, 0, -1, 0, pair)
     assert.ok(Math.abs((pair[0] ?? 0) - 1) < 0.1, `down: ${pair[0]}`)
@@ -60,7 +60,7 @@ test('a probe inside a building is found, and holds nothing', () => {
     }
     const buried = probeIndex(grid, 1, 0, 0)
     for (let index = 0; index < grid.count; index++) {
-        // Only the two probes at x = 0, z = 0 are inside the box. The pair at z = 2 stand a metre clear of it.
+        // Only the two probes at x = 0, z = 0 are inside the box. The pair at z = 2 stand a meter clear of it.
         const inside = index === buried || index === probeIndex(grid, 1, 1, 0)
         assert.equal(grid.solid[index], inside ? 1 : 0, `probe ${index}`)
     }
@@ -93,15 +93,15 @@ test('a sunlit red wall bleeds red onto the ground in front of it, and not behin
     // Every probe casts its rays, and a shadow ray for each surface that faces the sun.
     assert.ok(cast > grid.count * 256 && cast <= grid.count * 512)
 
-    // The ground a metre in front of the wall: light from the side, and it is red.
+    // The ground a meter in front of the wall: light from the side, and it is red.
     sampleProbes(grid, 1, 0, 0, 0, 1, 0, true, out)
     const [r, g, b] = out
     assert.ok((r ?? 0) > 0.05, `red in front: ${r}`)
-    assert.ok((r ?? 0) > (g ?? 0) * 3 && (g ?? 0) > (b ?? 0), `colour in front: ${r}, ${g}, ${b}`)
-    // Behind the wall the only light is what the sunlit ground beyond the wall's shadow sends back: grey, not red.
+    assert.ok((r ?? 0) > (g ?? 0) * 3 && (g ?? 0) > (b ?? 0), `color in front: ${r}, ${g}, ${b}`)
+    // Behind the wall the only light is what the sunlit ground beyond the wall's shadow sends back: gray, not red.
     sampleProbes(grid, -1, 0, 0, 0, 1, 0, true, out)
     assert.ok((out[0] ?? 0) < (r ?? 0) * 0.5, `red behind: ${out[0]} against ${r} in front`)
-    assert.ok((out[0] ?? 0) < (out[1] ?? 0) * 2.2, `colour behind: ${out[0]}, ${out[1]}`)
+    assert.ok((out[0] ?? 0) < (out[1] ?? 0) * 2.2, `color behind: ${out[0]}, ${out[1]}`)
     // Without the visibility test, the red comes through the wall.
     sampleProbes(grid, -0.4, 0, 0, 0, 1, 0, true, out)
     const kept = out[0] ?? 0

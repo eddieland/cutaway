@@ -112,7 +112,7 @@ test('a death ends lying down, and a looping clip ends near where it began', () 
     const walk = manifest.clips.find((clip) => clip.name === 'Walking_A')
     assert.ok(walk !== undefined)
     const stride = manifest.bones * CROWD_POSE_STRIDE
-    // The frame after the last is the first again: no pose in the loop is further from its neighbour than that seam.
+    // The frame after the last is the first again: no pose in the loop is further from its neighbor than that seam.
     const distance = (a: number, b: number): number => {
         let sum = 0
         for (let k = 0; k < stride; k++) {

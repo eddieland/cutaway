@@ -18,7 +18,7 @@ import { COLUMN_BUDGET_BYTES, COLUMN_M, parseColumn } from './technique.ts'
  *
  * A world with no edge has no largest coordinate, and the GPU works in 32-bit floats, which
  * hold about seven digits: 300 km from the origin a float cannot tell two points 3 cm apart,
- * and the terrain tears. So the scene never goes there. The traveller, the streamer and every
+ * and the terrain tears. So the scene never goes there. The traveler, the streamer and every
  * mesh live in a small frame around this origin, and the one thing that needs to know where
  * in the world that frame is, is the generator: it adds the origin to a chunk's coordinates
  * before asking the terrain function, which works in 64-bit numbers and is exact for far

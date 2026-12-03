@@ -2,7 +2,7 @@ import '@cutaway/shell/style.css'
 import type { CapabilityTier, ProbeResult } from '@cutaway/core'
 import { createGfx, loadArtKit, runGpuProbes, warmArtKit } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
-import { CATALOGUE, WINGS, mountExhibit } from '@cutaway/kit'
+import { CATALOG, WINGS, mountExhibit } from '@cutaway/kit'
 import type { MountedExhibit } from '@cutaway/kit'
 import {
     copyText,
@@ -42,7 +42,7 @@ canvas.classList.add('is-arriving')
 // Leaving the gallery collapses the page, so the browser cannot put the scroll back by itself. route() does.
 history.scrollRestoration = 'manual'
 
-const cards: GalleryCard[] = CATALOGUE.map((meta) => ({
+const cards: GalleryCard[] = CATALOG.map((meta) => ({
     id: meta.id,
     number: meta.number,
     title: meta.title,
@@ -66,7 +66,7 @@ const gallery = createGallery(app, {
             id: wing.id,
             name: wing.name,
             blurb: wing.blurb,
-            cards: cards.filter((item) => CATALOGUE.find((m) => m.id === item.id)?.wing === wing.id),
+            cards: cards.filter((item) => CATALOG.find((m) => m.id === item.id)?.wing === wing.id),
         }
         if (card !== undefined) {
             Object.assign(entry, { intro: { card, lede: intro.lede, clip: `./clips/wing/${card.id}.mp4` } })
@@ -198,7 +198,7 @@ async function route(): Promise<void> {
         await showPiece(token, read, loadPiece)
         return
     }
-    const meta = CATALOGUE.find((item) => item.id === id)
+    const meta = CATALOG.find((item) => item.id === id)
     const loader = id === null ? undefined : REGISTRY[id]
     const inExhibit = meta !== undefined && loader !== undefined
     document.body.classList.toggle('is-exhibit', inExhibit)

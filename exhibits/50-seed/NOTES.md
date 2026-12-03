@@ -39,21 +39,21 @@ None. The hash should be checked for visible patterns (rows, diagonals) at the d
 built; that is a test, not a spike.
 
 _Done before any scene code._ `technique.test.ts` fills a 256 x 256 grid at density 0.8 and measures every row, column
-and diagonal against chance, and every neighbour pair up to four cells apart; five seeds pass, and a plausible-looking
+and diagonal against chance, and every neighbor pair up to four cells apart; five seeds pass, and a plausible-looking
 hash with no scrambling (a weighted sum of x and z) fails the same checks. Drawn as a picture the hash is even noise and
 the weak one is diagonal stripes.
 
 ## Build notes
 
-- The world is a disc of cells, 90 cells in radius (25,445 cells of 1.1 m), around the point the camera orbits. A cell
-  is made when the disc reaches it and forgotten when the disc leaves: `src/live.ts`. That is what "bytes stored 0"
+- The world is a disk of cells, 90 cells in radius (25,445 cells of 1.1 m), around the point the camera orbits. A cell
+  is made when the disk reaches it and forgotten when the disk leaves: `src/live.ts`. That is what "bytes stored 0"
   counts. The one thing kept is the audit's ledger, a fingerprint of each cell's first making, which is an instrument
   and not part of the world; it covers 1,024 x 1,024 cells and the focus cannot leave it.
 - The hook walks the focus 28 cells out and back every 24 seconds, so cells at the rim are always being forgotten and
   made again, and "cells made again" has something to count. A capture plays that walk before its first frame.
 - Density does not remake anything. The cells keep their numbers and only the bar moves, so sliding it adds and removes
   objects in place.
-- Changed cells get a red cross (the chunk-failed swatch): there was no colour for "differs from its first making".
+- Changed cells get a red cross (the chunk-failed swatch): there was no color for "differs from its first making".
 - Two small changes below the exhibit: `InstanceSet` can have its instance data rewritten (`data`, `commitData`), and a
   panel slider can take over a parameter that already exists, which is how the seed gets a slider.
 
@@ -65,7 +65,7 @@ _For the human._
 
 | Device                               | Headline number            | CPU ms                   | GPU ms | Notes                                                                                                                                                                                                        |
 | ------------------------------------ | -------------------------- | ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Agent's cloud machine, Node 26       | 25,445 cells               | 2.1 (whole disc at once) | n/a    | 0.5 ms for a growth frame of 220 cells; a one-cell step of the focus is 0.4 ms mean, 2.6 ms worst                                                                                                            |
+| Agent's cloud machine, Node 26       | 25,445 cells               | 2.1 (whole disk at once) | n/a    | 0.5 ms for a growth frame of 220 cells; a one-cell step of the focus is 0.4 ms mean, 2.6 ms worst                                                                                                            |
 | Headless Chromium, WebGL 2, software | 20,360 objects, 100% match | not meaningful           | n/a    | 12 draw calls, 1.72 M triangles; with the shared stream 0% of 9,729 returning cells match                                                                                                                    |
 | iPhone 18 Pro Max                    | 20,360 objects             | 1.0                      | 5.0    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 600. Pixel ratio 2.00. stored 0, cells 25,445, seenAgain 9,729, matches 100, drawCalls 12, triangles 1,723,584 |
 

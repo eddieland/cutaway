@@ -107,7 +107,7 @@ test('a camera that sits still switches nothing, with or without hysteresis', ()
 })
 
 test('at a boundary, a camera that only breathes flickers without hysteresis and not with it', () => {
-    // The object sits exactly where level 2 becomes allowed; the camera sways a centimetre to and fro.
+    // The object sits exactly where level 2 becomes allowed; the camera sways a centimeter to and fro.
     const boundary = switchDistanceM(0.1, PX_PER_RADIAN, 1)
     const switchesWith = (hysteresis: number): number => {
         const selector = new LodSelector(1)

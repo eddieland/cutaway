@@ -153,7 +153,7 @@ const FOOTER: readonly {
                 about: 'The art kit, by Kay Lousberg. CC0.',
             },
             {
-                label: 'MIT licence',
+                label: 'MIT license',
                 href: `${REPO}/blob/main/LICENSE`,
                 about: 'The code is free to read, use and change.',
             },
@@ -173,7 +173,7 @@ interface CardNode {
     readonly search: SearchText
 }
 
-/** The front door: pitch, live hero, and a card for every exhibit in the catalogue. */
+/** The front door: pitch, live hero, and a card for every exhibit in the catalog. */
 export function createGallery(root: HTMLElement, options: GalleryOptions): Gallery {
     const page = el('main', 'cw-gallery')
 

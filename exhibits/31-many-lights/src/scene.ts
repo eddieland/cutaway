@@ -14,7 +14,7 @@ import { MeshBasicNodeMaterial, MeshLambertNodeMaterial } from 'three/webgpu'
 
 import type { Rng } from '@cutaway/core'
 
-/** The town: blocks of buildings between streets, on a square this many metres across. */
+/** The town: blocks of buildings between streets, on a square this many meters across. */
 export const TOWN_M = 96
 const BLOCKS = 8
 const STREET_M = 4
@@ -94,7 +94,7 @@ export function buildNightTown(rng: Rng): NightTown {
     const beadMaterial = new MeshBasicNodeMaterial({ color: 0xffffff })
     const beads = new InstancedMesh(beadGeometry, beadMaterial, MAX_LIGHTS)
     beads.name = 'e31-light-beads'
-    const colour = new Color()
+    const color = new Color()
     for (let i = 0; i < MAX_LIGHTS; i++) {
         const street = Math.floor(rng.next() * (BLOCKS + 1))
         paths.push({
@@ -104,11 +104,11 @@ export function buildNightTown(rng: Rng): NightTown {
             speedMPerS: 1.2 + rng.next() * 2.5,
             heightM: 0.8 + rng.next() * 3,
         })
-        colour.setHSL(rng.next(), 0.85, 0.6)
-        const light = new PointLight(colour.getHex(), 32, LIGHT_REACH_M, 2)
+        color.setHSL(rng.next(), 0.85, 0.6)
+        const light = new PointLight(color.getHex(), 32, LIGHT_REACH_M, 2)
         light.name = `e31-light-${i}`
         lights.push(light)
-        beads.setColorAt(i, colour)
+        beads.setColorAt(i, color)
     }
     group.add(ground, buildings, moon, beads, ...lights)
     for (const object of [ground, buildings, beads]) {

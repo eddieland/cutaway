@@ -1,6 +1,6 @@
 import { WFC_EVENT, WaveCollapse } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -216,7 +216,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('56-tiles-that-fit'),
+    meta: catalogEntry('56-tiles-that-fit'),
     shots: {
         // A finished town, every rule kept.
         hook: { query: 'at=100000', frames: 12 },

@@ -1,7 +1,7 @@
 import { generateDungeon } from '@cutaway/core'
 import type { Dungeon } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -160,7 +160,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('54-rooms'),
+    meta: catalogEntry('54-rooms'),
     shots: {
         hook: { query: '', frames: 12 },
         // The reveal: the plan under the geometry, on the left of the wipe.

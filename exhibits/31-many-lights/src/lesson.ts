@@ -15,7 +15,7 @@ export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
         { caption: 'Hundreds of lights, and each pixel asks only a few.' },
         {
-            caption: 'The Lens colours each pixel by the lights its cell holds.',
+            caption: 'The Lens colors each pixel by the lights its cell holds.',
             gate: { hint: 'Turn the Lens on', done: () => probe.lensOn() },
         },
         {

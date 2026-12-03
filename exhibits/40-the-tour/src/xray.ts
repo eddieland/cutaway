@@ -41,8 +41,8 @@ export function drawFrameStack(debug: DebugDraw, camera: PerspectiveCamera, ledg
         count += 1
     }
     const totalMs = layoutStack(ms, count, 1, positions)
-    const metresPerMs = stackScale(totalMs, STACK_M) * s
-    layoutStack(ms, count, metresPerMs, positions)
+    const metersPerMs = stackScale(totalMs, STACK_M) * s
+    layoutStack(ms, count, metersPerMs, positions)
     // Camera space: the stack runs away from the viewer and a little to the right, so every slab shows its depth.
     camera.updateMatrixWorld()
     right.setFromMatrixColumn(camera.matrixWorld, 0)
@@ -53,7 +53,7 @@ export function drawFrameStack(debug: DebugDraw, camera: PerspectiveCamera, ledg
     let backM = 0
     for (let i = 0; i < count; i++) {
         const frontM = (positions[i] ?? 0) + STACK_M * s
-        const depthM = (ms[i] ?? 0) * metresPerMs
+        const depthM = (ms[i] ?? 0) * metersPerMs
         backM = i === 0 ? frontM - depthM : backM
         slab(debug, frontM - depthM, frontM)
         a.copy(corner)
@@ -66,7 +66,7 @@ export function drawFrameStack(debug: DebugDraw, camera: PerspectiveCamera, ledg
     const stepMs = rulerStepMs(totalMs)
     for (let t = 0, tick = 0; t <= totalMs + 1e-9 && tick < 16; t += stepMs, tick++) {
         a.copy(corner)
-            .addScaledVector(along, backM + t * metresPerMs)
+            .addScaledVector(along, backM + t * metersPerMs)
             .addScaledVector(up, -0.12)
         b.copy(a).addScaledVector(up, -0.15)
         debug.line(a.x, a.y, a.z, b.x, b.y, b.z, PALETTE.ink.hex)

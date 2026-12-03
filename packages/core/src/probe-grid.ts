@@ -35,7 +35,7 @@ export interface ProbeGridShape {
     readonly originX: number
     readonly originY: number
     readonly originZ: number
-    /** The same distance between neighbours along every axis. */
+    /** The same distance between neighbors along every axis. */
     readonly spacingM: number
 }
 
@@ -77,7 +77,7 @@ export function probePosition(grid: ProbeGridShape, index: number, out: Float32A
 /**
  * A direction as a point in a square: the sphere is squashed onto an octahedron, and the octahedron's lower half is
  * folded outwards. Every texel of the square then covers about the same share of the sphere, with no poles.
- * `out[0..2)` runs 0 to 1 each way; +y is the square's centre.
+ * `out[0..2)` runs 0 to 1 each way; +y is the square's center.
  */
 export function octEncode(x: number, y: number, z: number, out: Float32Array): void {
     const sum = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1

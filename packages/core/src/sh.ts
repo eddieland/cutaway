@@ -1,8 +1,8 @@
 /**
  * Spherical harmonics, the first two bands: a way to store "how much light arrives from each direction" in four
- * numbers per colour channel. E33 Bounce is the exhibit that teaches them.
+ * numbers per color channel. E33 Bounce is the exhibit that teaches them.
  *
- * Light arriving at a point is a function on a sphere: a colour for every direction. Storing that function exactly
+ * Light arriving at a point is a function on a sphere: a color for every direction. Storing that function exactly
  * would take a picture per point. Spherical harmonics store its low frequencies instead, the way the first few terms
  * of a Fourier series store the broad shape of a wave:
  *
@@ -10,16 +10,16 @@
  *   coefficients 1-3  how much brighter one side is than the other, along y, z and x: which way the light leans
  *
  * That is all a matt surface can see anyway. A matt surface adds up the light from the whole hemisphere it faces, and
- * that sum blurs away everything sharper than a lean. So four numbers per channel, twelve floats for a colour, hold
+ * that sum blurs away everything sharper than a lean. So four numbers per channel, twelve floats for a color, hold
  * nearly everything diffuse lighting needs. The cost is contrast: a single hard lamp comes back about an eighth too
  * dim head on and never quite black from behind (the test file measures it).
  *
  * Twelve floats are laid out coefficient by coefficient: `sh[at + coefficient * 3 + channel]`.
  */
 
-/** Coefficients per colour channel: bands 0 and 1. */
+/** Coefficients per color channel: bands 0 and 1. */
 export const SH_COEFFS = 4
-/** Floats for one colour's worth of coefficients. */
+/** Floats for one color's worth of coefficients. */
 export const SH_FLOATS = SH_COEFFS * 3
 
 /** The basis functions' constants: band 0 is a constant, band 1 is this times y, z or x. */
@@ -50,7 +50,7 @@ export function sphereDirections(count: number): Float32Array {
 }
 
 /**
- * Projection, one sample at a time: light of colour (r, g, b) seen along the unit direction (x, y, z) is added to
+ * Projection, one sample at a time: light of color (r, g, b) seen along the unit direction (x, y, z) is added to
  * each coefficient in proportion to that coefficient's basis function in that direction.
  *
  * `weight` is the share of the sphere this sample stands for: `4 * pi / count` when `count` evenly spread directions
@@ -87,7 +87,7 @@ export function shAddSample(
 
 /**
  * Reconstruction, for a matt surface: the light arriving on a surface whose unit normal is (nx, ny, nz), summed over
- * the hemisphere it faces. Written to `out[outAt .. outAt + 3)`. Multiply by the surface's colour over pi for what it
+ * the hemisphere it faces. Written to `out[outAt .. outAt + 3)`. Multiply by the surface's color over pi for what it
  * sends back.
  *
  * Two bands can dip below zero behind a strong light, which no real light does, so the result stops at zero.

@@ -4,8 +4,8 @@
  *
  * A probe looks along a fixed set of directions. Along each, one ray:
  *
- *   the ray reaches the sky      the probe sees the sky's colour in that direction
- *   the ray hits a surface       the probe sees that surface, lit: its colour times the light arriving on it,
+ *   the ray reaches the sky      the probe sees the sky's color in that direction
+ *   the ray hits a surface       the probe sees that surface, lit: its color times the light arriving on it,
  *                                which is the sun (if a second ray from the surface reaches the sun) plus, from
  *                                the second pass on, whatever the probes already say arrives there
  *
@@ -31,7 +31,7 @@ import {
 import type { ProbeGrid, ProbeGridShape } from './probe-grid.ts'
 import { SH_FLOATS, shAddSample, sphereDirections } from './sh.ts'
 
-/** The lights of a scene lit only by the sun and the sky. Colours are linear RGB. */
+/** The lights of a scene lit only by the sun and the sky. Colors are linear RGB. */
 export interface SunAndSky {
     /** Unit vector towards the sun. */
     readonly sun: readonly [number, number, number]
@@ -83,7 +83,7 @@ export function createGatherRays(count: number): GatherRays {
     return { count, directions, depthWeights, distances: new Float32Array(count) }
 }
 
-/** The sky's colour along a direction that climbs `dy`: the horizon's at 0, the zenith's straight up. */
+/** The sky's color along a direction that climbs `dy`: the horizon's at 0, the zenith's straight up. */
 function skyChannel(light: SunAndSky, channel: 0 | 1 | 2, dy: number): number {
     const up = Math.sqrt(Math.max(0, dy))
     return light.horizon[channel] + (light.zenith[channel] - light.horizon[channel]) * up
@@ -177,7 +177,7 @@ export function gatherProbe(
             eg += arriving[1] ?? 0
             eb += arriving[2] ?? 0
         }
-        // A matt surface sends back its colour's share of what arrives, spread over the hemisphere: divide by pi.
+        // A matt surface sends back its color's share of what arrives, spread over the hemisphere: divide by pi.
         const ar = box < 0 ? world.groundAlbedo[0] : (world.albedo[box * 3] ?? 0)
         const ag = box < 0 ? world.groundAlbedo[1] : (world.albedo[box * 3 + 1] ?? 0)
         const ab = box < 0 ? world.groundAlbedo[2] : (world.albedo[box * 3 + 2] ?? 0)

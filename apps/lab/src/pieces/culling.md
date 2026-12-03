@@ -31,7 +31,7 @@ under it with one test, and so does inside: its objects are taken whole, one cop
 a box the surface cuts is opened, and only in a leaf it cuts is each object tested. So the tests gather in a band one
 leaf deep along the six planes, and the world either side costs a test per large box. On the phone's hook, 1,586 of the
 2,479 objects drawn were never tested themselves. The band is as long as the frustum's surface, so a long, low view
-tests more than the catalogue's 1,800.
+tests more than the catalog's 1,800.
 
 ## Hand it over
 
@@ -61,8 +61,8 @@ is not the capture's view, where 2,282 of 73,840 were drawn.
 
 [E06 Far Enough](?x=06-far-enough) draws less of what is left. A level is chosen by its error in screen pixels (D36).
 Hysteresis steps up at once and down only with room to spare; a dither hides the switch. In the 960 by 540 capture, 4 m
-from a building draws 1.37 million of 5.27 million triangles; a kilometre out, 27,880. A pixel comparison caught a roof
-the simplifier removed while reporting an error of 0.49 (D35). An error in metres does not see a missing face.
+from a building draws 1.37 million of 5.27 million triangles; a kilometer out, 27,880. A pixel comparison caught a roof
+the simplifier removed while reporting an error of 0.49 (D35). An error in meters does not see a missing face.
 
 ## Inside one object
 

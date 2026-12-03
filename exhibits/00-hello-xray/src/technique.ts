@@ -7,14 +7,14 @@
  *
  * In the shader (packages/gfx/src/stage.tsl.ts, `lensMask`) the question is one line:
  *
- *     inside = distance(thisPixel, lensCentre) < lensRadius        // circle
- *     inside = thisPixel.x < lensCentre.x                          // wipe
+ *     inside = distance(thisPixel, lensCenter) < lensRadius        // circle
+ *     inside = thisPixel.x < lensCenter.x                          // wipe
  *
  * and each material ends with
  *
- *     colour = mix(normalColour, diagnosticColour, inside)
+ *     color = mix(normalColor, diagnosticColor, inside)
  *
- * The centre and radius live in one shared uniform, so moving the Lens costs nothing: no
+ * The center and radius live in one shared uniform, so moving the Lens costs nothing: no
  * geometry changes, nothing is re-uploaded. The functions below are the same question asked
  * on the CPU, where the HUD needs the answer to count what is under the Lens.
  */

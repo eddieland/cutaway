@@ -1,5 +1,5 @@
 /**
- * Just enough 4x4 matrix maths to build a camera without a graphics library, so culling can
+ * Just enough 4x4 matrix math to build a camera without a graphics library, so culling can
  * be tested in plain Node. Column-major, the same layout as three's `Matrix4.elements`:
  * element (row r, column c) lives at index c * 4 + r.
  */

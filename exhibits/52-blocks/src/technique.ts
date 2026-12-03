@@ -25,7 +25,7 @@ import { AIR, BLOCK_UV, CHUNK, VOXEL_FACES, blockUvAt, paddedIndex } from '@cuta
  *                                        blocks: E51's terrain, asked about one point.
  *   fillChunk(seed, cx, cy, cz, out)     Step 1. One chunk's blocks, with a border one block
  *                                        deep all round. The border is not fetched from the
- *                                        neighbouring chunks: it is computed from the same
+ *                                        neighboring chunks: it is computed from the same
  *                                        function, so every chunk can be built alone.
  */
 export {
@@ -87,7 +87,7 @@ export interface ChunkMesh {
  *
  * The border filled in step 1 means the look-up never leaves the array, and a face on the
  * chunk's edge is judged against the real block beyond it. So no face is built twice by two
- * neighbouring chunks, and none is missed.
+ * neighboring chunks, and none is missed.
  *
  * `everyFace` is the break-it switch: all six faces of every solid block, which is what
  * drawing "a cube per block" means.
@@ -99,8 +99,8 @@ export function facesToBuild(blocks: Uint8Array, x: number, y: number, z: number
     let bits = 0
     for (let f = 0; f < 6; f++) {
         const n = VOXEL_FACES[f]!.n
-        const neighbour = blocks[paddedIndex(x + n[0], y + n[1], z + n[2])]!
-        if (neighbour === AIR || everyFace) {
+        const neighbor = blocks[paddedIndex(x + n[0], y + n[1], z + n[2])]!
+        if (neighbor === AIR || everyFace) {
             bits |= 1 << f
         }
     }

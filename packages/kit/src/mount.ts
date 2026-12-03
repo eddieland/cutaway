@@ -187,7 +187,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     // The per-pass breakdown under the frame meter is open (D57).
     params.register({ kind: 'bool', id: 'ms', value: false })
     const seed = params.number('seed')
-    // The gallery's hero rests its Lens off centre; a clip says where in its own query.
+    // The gallery's hero rests its Lens off center; a clip says where in its own query.
     const heroLens = mode === 'hero' && clip === undefined
     const lensX = heroLens ? 0.7 : params.number('lx')
     const lensY = heroLens ? 0.4 : params.number('ly')
@@ -504,7 +504,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
         resize()
         setAspect(widthCss / heightCss)
 
-        // Lens: follows the pointer; starts centred until the viewer points somewhere.
+        // Lens: follows the pointer; starts centered until the viewer points somewhere.
         const intents = input.intents
         if (lens.xCss < 0 || !intents.touched) {
             lens.xCss = widthCss * lensX
@@ -580,7 +580,7 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
             renderer.autoClear = false
             gfx.setViewport(insetRect.x, insetRect.y, insetRect.width, insetRect.height, true)
             // Off screen, three's manual clear wipes the whole output target and not the inset alone, which
-            // loses the main view (D52). The scene's colour background clears the inset's pass by itself.
+            // loses the main view (D52). The scene's color background clears the inset's pass by itself.
             if (!gfx.offscreen) {
                 renderer.clear(true, true, false)
             }

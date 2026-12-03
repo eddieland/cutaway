@@ -1,5 +1,5 @@
 /**
- * The observer's view of a streamer: chunk lifecycle colours, the load and keep rings, and
+ * The observer's view of a streamer: chunk lifecycle colors, the load and keep rings, and
  * chunk seams. E12 The Conveyor is the exhibit these were written for; they moved here when
  * E15 Infinite needed the same picture over a generated world.
  */
@@ -52,14 +52,14 @@ function cross(draw: DebugDraw, y: number, x0: number, z0: number, x1: number, z
 }
 
 /**
- * Every chunk the streamer is working on, drawn in the shared lifecycle colours
+ * Every chunk the streamer is working on, drawn in the shared lifecycle colors
  * (docs/EXHIBITS.md). Each state also has its own shape, so the picture reads without
- * colour: queued is a dashed outline, fetching a pulsing one, decoding a double outline,
+ * color: queued is a dashed outline, fetching a pulsing one, decoding a double outline,
  * uploading fills with bars as slices land, failed is a cross. Live chunks get no overlay.
  *
  * With `generating` set the transport is a generator (E15), and a chunk waiting on it is
  * drawn as being made, not fetched: a solid outline with a bar sweeping across it, like a
- * print head, in the generating colour.
+ * print head, in the generating color.
  */
 export function drawLifecycle(
     draw: DebugDraw,
@@ -133,8 +133,8 @@ export function drawLifecycle(
 }
 
 /**
- * The two rings around the traveller: the load region (solid; an ellipse that leans toward
- * the direction of travel) and the keep circle (dashed). Plus the traveller and heading.
+ * The two rings around the traveler: the load region (solid; an ellipse that leans toward
+ * the direction of travel) and the keep circle (dashed). Plus the traveler and heading.
  */
 export function drawRings(
     draw: DebugDraw,
@@ -170,7 +170,7 @@ export function drawRings(
     const ahead = reachM(loadRadiusM, lean, 0)
     draw.label('load', x + dirX * ahead, y, z + dirZ * ahead, PALETTE.ink.hex)
 
-    // The traveller: a marker and an arrow along the direction of travel.
+    // The traveler: a marker and an arrow along the direction of travel.
     draw.sphere(x, y + 1.3, z, 1.5, PALETTE.frustum.hex)
     const tipX = x + dirX * 14
     const tipZ = z + dirZ * 14

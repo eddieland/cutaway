@@ -20,7 +20,7 @@ function empty(): Uint8Array {
     return new Uint8Array(PADDED ** 3)
 }
 
-/** Faces a mesher must build, counted the slow way: solid blocks of the chunk with an air neighbour. */
+/** Faces a mesher must build, counted the slow way: solid blocks of the chunk with an air neighbor. */
 function exposedFaces(blocks: Uint8Array): number {
     let count = 0
     for (let y = 0; y < CHUNK; y++) {
@@ -79,8 +79,8 @@ test('every face is a unit square facing away from its block', () => {
         )
         assert.deepEqual(cross, n)
         // And the face sits on the side of the block its normal points to.
-        const centre = [0, 1, 2].map((axis) => (p(0, axis) + p(2, axis)) / 2)
-        assert.deepEqual(centre, [103.5 + n[0]! / 2, 204.5 + n[1]! / 2, 305.5 + n[2]! / 2])
+        const center = [0, 1, 2].map((axis) => (p(0, axis) + p(2, axis)) / 2)
+        assert.deepEqual(center, [103.5 + n[0]! / 2, 204.5 + n[1]! / 2, 305.5 + n[2]! / 2])
     }
 })
 
@@ -104,7 +104,7 @@ test('in generated terrain, the faces built are exactly the solid-to-air pairs',
     assert.ok(withSurface >= 3)
 })
 
-test('the border is the neighbour: a face on a chunk edge is built by one side or by neither, never both', () => {
+test('the border is the neighbor: a face on a chunk edge is built by one side or by neither, never both', () => {
     const here = empty()
     const there = empty()
     fillChunk(7, 0, 1, 0, here)
@@ -136,7 +136,7 @@ test('digging one block adds the faces of the hole; placing one on flat ground a
     const blocks = empty()
     const solid = fillChunk(7, 0, 0, 0, blocks)
     const before = meshChunk(blocks, 0, 0, 0, false).faces
-    // A block deep inside rock: all six of its neighbours are solid, so digging it opens six faces.
+    // A block deep inside rock: all six of its neighbors are solid, so digging it opens six faces.
     const dug = Int32Array.from([16, 4, 16, AIR])
     assert.equal(applyEdits(blocks, 0, 0, 0, dug), -1)
     assert.equal(meshChunk(blocks, 0, 0, 0, false).faces, before + 6)

@@ -90,8 +90,8 @@ test('the chosen level covers the rectangle in at most two texels each way', () 
 test('the city is the same for the same seed, and no prop stands in a building', () => {
     const { total, buildings, halfM } = cityLayout()
     const props = [
-        { centreY: 0.09, radius: 0.15, scale: 8 },
-        { centreY: 0.19, radius: 0.22, scale: 8 },
+        { centerY: 0.09, radius: 0.15, scale: 8 },
+        { centerY: 0.19, radius: 0.22, scale: 8 },
     ]
     const make = (seed: number) => {
         const spheres = new Float32Array(total * LANES)
@@ -109,7 +109,7 @@ test('the city is the same for the same seed, and no prop stands in a building',
         const v = (z % BLOCK_M) - BLOCK_M / 2
         const inside = Math.abs(u) < BUILDING_M / 2 && Math.abs(v) < BUILDING_M / 2
         assert.ok(!inside, `prop ${i} at ${u.toFixed(2)}, ${v.toFixed(2)} in its block is inside the building`)
-        // The middle two metres either side of every street's centre line stay clear.
+        // The middle two meters either side of every street's center line stay clear.
         const toStreet = Math.min(BLOCK_M / 2 - Math.abs(u), BLOCK_M / 2 - Math.abs(v))
         assert.ok(toStreet >= 2, `prop ${i} stands ${toStreet.toFixed(2)} m from the middle of the street`)
         assert.ok(x >= 0 && x <= BLOCKS_PER_SIDE * BLOCK_M && z >= 0 && z <= BLOCKS_PER_SIDE * BLOCK_M)

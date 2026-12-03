@@ -106,7 +106,7 @@ test('slope is rise over run', () => {
             ramp[j * side + i] = i * 3
         }
     }
-    // 3 m up for every 2 m along x, flat along z; the same at the edges, where only one neighbour exists.
+    // 3 m up for every 2 m along x, flat along z; the same at the edges, where only one neighbor exists.
     assert.equal(slopeAt(ramp, side, 2, 2, 2), 1.5)
     assert.equal(slopeAt(ramp, side, 2, 0, 0), 1.5)
     assert.equal(slopeAt(ramp, side, 2, 4, 4), 1.5)

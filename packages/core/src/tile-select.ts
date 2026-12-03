@@ -1,12 +1,12 @@
 /**
  * The tile tree's walk: hierarchical level of detail. This is the page to read for E14 Horizon.
  *
- * E06 chose a level for each object. That stops paying off with distance: a town a kilometre
+ * E06 chose a level for each object. That stops paying off with distance: a town a kilometer
  * away is tens of thousands of objects that are each already a box, and a box cannot be made
  * simpler. The only move left is to merge. So the world is cut into a tree of tiles
  * (packages/core/src/hlod.ts): a tile covers four tiles of the level below, and every tile has
  * one mesh baked for it that stands in for everything inside. Each stand-in has an error, in
- * metres, as E06's levels had.
+ * meters, as E06's levels had.
  *
  * Drawing is then one walk down the tree, from the tiles that are the whole world:
  *
@@ -16,7 +16,7 @@
  *     otherwise:                             look at its four children instead
  *
  * Near the camera the walk goes all the way down to real chunks. Far away it stops early, at
- * one mesh for a square kilometre. The number of tiles drawn grows with the *logarithm* of the
+ * one mesh for a square kilometer. The number of tiles drawn grows with the *logarithm* of the
  * view distance, because each level up covers four times the ground at the same cost.
  *
  * Two practical rules complete it. A tile is only split when all four children have arrived:
@@ -39,9 +39,9 @@ export interface TileTree {
     readonly chunkSizeM: number
     /** Per level: tiles along each side of the world. The world wraps, so tile x means x modulo this. */
     readonly tilesPerSide: Uint16Array
-    /** Per level: edge of a tile in metres. */
+    /** Per level: edge of a tile in meters. */
     readonly tileSizeM: Float32Array
-    /** Per level, per tile (row by row): the stand-in's error in metres. */
+    /** Per level, per tile (row by row): the stand-in's error in meters. */
     readonly errorM: readonly Float32Array[]
     /** Per level: the largest error of any tile. */
     readonly maxErrorM: Float32Array
@@ -83,7 +83,7 @@ function tileKey(level: number, tx: number, tz: number): number {
 }
 
 /**
- * Distance from the camera to the nearest point of a tile's box. Not to its centre: a tile
+ * Distance from the camera to the nearest point of a tile's box. Not to its center: a tile
  * you are standing on is at distance zero however large it is, and must split.
  */
 export function distanceToTileM(
@@ -268,11 +268,11 @@ export class TileSelector {
 
 /**
  * How far from the camera the tiles of `level` have to be loaded, measured on the ground to a
- * tile's centre, so that the walk above always finds what it asks for.
+ * tile's center, so that the walk above always finds what it asks for.
  *
  * A tile is asked for when its parent is too coarse, which is when the parent's box is nearer
  * than the distance at which the parent's error projects to the allowed pixels (less the
- * hysteresis, since a split parent stays split for longer). The tile's own centre can be a
+ * hysteresis, since a split parent stays split for longer). The tile's own center can be a
  * whole parent's diagonal further than the nearest point of that box. The top level has no
  * parent: it is needed out to the view distance.
  */
@@ -303,7 +303,7 @@ export function loadRadiusM(
 /**
  * Share a memory budget out between the rationed levels, in proportion to what each would hold if it had all
  * it asked for: the ground inside its load radius, times how many bytes that level's tiles weigh per square
- * metre. Writes each level's budget in bytes to `out`. A level whose radius is zero (chunks, seen from high
+ * meter. Writes each level's budget in bytes to `out`. A level whose radius is zero (chunks, seen from high
  * up) gets nothing, and the others get its share.
  */
 export function shareBudget(

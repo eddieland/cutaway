@@ -31,7 +31,7 @@ export const SLOT_INDEX_MASK = 0xffffff
  *                                             view-projection matrix: each clip-space rule
  *                                             (-w <= x <= w, ...) is a plane.
  *   sphereInFrustum(planes, x, y, z, radius)  Step 2a. One dot product per plane; rejected when
- *                                             the centre is more than a radius behind any.
+ *                                             the center is more than a radius behind any.
  *   boxInFrustum(planes, x, y, z, hx, hy, hz) Step 2b. The same, with the box's reach toward
  *                                             each plane in place of the radius.
  *

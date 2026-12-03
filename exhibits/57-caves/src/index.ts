@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -164,7 +164,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('57-caves'),
+    meta: catalogEntry('57-caves'),
     shots: {
         // The hill as it opens: ledges and arches, caves cut open at the diorama's sides.
         hook: { query: '', frames: 12 },

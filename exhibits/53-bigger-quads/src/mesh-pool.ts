@@ -20,7 +20,7 @@ function spawnMeshWorker(): PoolWorker<MeshMessage> {
 
 /**
  * The worker pool from Phase 3, as E52 uses it: jobs queue, each worker takes one at a time,
- * and a job that is cancelled or superseded is thrown away.
+ * and a job that is canceled or superseded is thrown away.
  */
 export function createMeshPool(size: number): MeshPool {
     const workers = Array.from({ length: size }, spawnMeshWorker)

@@ -80,7 +80,7 @@ export interface LodInstancesOptions {
     readonly kinds: readonly string[]
     /** Per instance, `INSTANCE_STRIDE` floats, as for `InstanceSet`. */
     readonly data: Float32Array
-    /** The same objects as the selector wants them: centres, scales and kinds. */
+    /** The same objects as the selector wants them: centers, scales and kinds. */
     readonly objects: LodObjects
     /**
      * Give every chain a last level that is nothing at all, with the model's size as its error: an object

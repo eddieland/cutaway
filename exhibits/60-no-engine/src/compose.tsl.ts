@@ -19,7 +19,7 @@ import { PALETTE } from '@cutaway/core'
 import { fogged, lensMask, lit, swatch } from '@cutaway/gfx'
 import type { StageUniforms } from '@cutaway/gfx'
 
-/** The ground under three's town: one flat colour, lit and fogged as the raw side's shader does it. */
+/** The ground under three's town: one flat color, lit and fogged as the raw side's shader does it. */
 export function createGroundMaterial(
     stage: StageUniforms,
     albedo: readonly [number, number, number],

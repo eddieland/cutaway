@@ -8,13 +8,13 @@ function empty(): Uint8Array {
     return new Uint8Array(PADDED ** 3)
 }
 
-function mesh(blocks: Uint8Array, greedy: boolean, mergeColours = false): { quads: QuadList; faces: number } {
+function mesh(blocks: Uint8Array, greedy: boolean, mergeColors = false): { quads: QuadList; faces: number } {
     const quads = new QuadList()
-    const faces = greedyQuads(blocks, greedy, mergeColours, quads)
+    const faces = greedyQuads(blocks, greedy, mergeColors, quads)
     return { quads, faces }
 }
 
-/** Faces a mesher must build, counted the slow way: solid blocks of the chunk with an air neighbour. */
+/** Faces a mesher must build, counted the slow way: solid blocks of the chunk with an air neighbor. */
 function exposedFaces(blocks: Uint8Array): number {
     let count = 0
     for (let y = 0; y < CHUNK; y++) {
@@ -138,12 +138,12 @@ function topOf(quads: QuadList): number[] {
     return kinds
 }
 
-test('faces of different blocks stay apart unless told to merge across colours', () => {
+test('faces of different blocks stay apart unless told to merge across colors', () => {
     const blocks = empty()
     for (let x = 0; x < 8; x++) {
         blocks[paddedIndex(x, 0, 0)] = x < 4 ? ROCK : GRASS
     }
-    assert.deepEqual(topOf(mesh(blocks, true).quads), [ROCK, GRASS], 'two quads on top, one per colour')
+    assert.deepEqual(topOf(mesh(blocks, true).quads), [ROCK, GRASS], 'two quads on top, one per color')
     assert.deepEqual(topOf(mesh(blocks, true, true).quads), [ROCK], 'one quad, and the grass is painted as rock')
 })
 

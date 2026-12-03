@@ -36,12 +36,12 @@ Wiring outside the folder, all of it required:
 
 1. `apps/lab/src/registry.ts`: one lazy import line.
 2. `apps/lab/package.json`: the exhibit as a dependency (`"*"`), then `npm install` to link the workspace.
-3. `packages/kit/src/catalogue.ts`: the entry already exists for every exhibit in EXHIBITS.md; a test keeps the two in
-   step. Use `catalogueEntry("NN-short-name")`.
+3. `packages/kit/src/catalog.ts`: the entry already exists for every exhibit in EXHIBITS.md; a test keeps the two in
+   step. Use `catalogEntry("NN-short-name")`.
 4. `tools/capture/src/shots.ts`: one check per shot, with counter ranges.
 5. `docs/ROADMAP.md`: tick the item when the exhibit is done.
 
-Reusable logic goes down a layer only when a second exhibit needs it (YAGNI): maths to `core`, GPU code to `gfx`. Until
+Reusable logic goes down a layer only when a second exhibit needs it (YAGNI): math to `core`, GPU code to `gfx`. Until
 then it stays in the exhibit.
 
 ## Order of work
@@ -66,15 +66,15 @@ thumb.
 | Frame time            | The HUD strip, CPU always and GPU where timestamp queries exist. Time your own loop with the meter from `core`                                         |
 | Break-it switch       | `ctx.panel.toggle({ id, label, value: true, primary: true, breakIt: true })`. Off must make a counter jump                                             |
 | Play                  | `ctx.panel.slider(...)`, `ctx.panel.choice(...)`. One or two, bound to the URL by their `id`                                                           |
-| The Lens              | `ctx.lens` plus `lensMask(stage)` in a material: a `mix` to the diagnostic colour, never a second render                                               |
+| The Lens              | `ctx.lens` plus `lensMask(stage)` in a material: a `mix` to the diagnostic color, never a second render                                                |
 | Observer view         | `gfx.cameras.frozen = true` detaches the culling camera; the observer becomes the main view with an inset                                              |
 | Debug overlays        | `gfx.debug` (all views), `gfx.debugLens` (inside the Lens), `gfx.debugObserver` (observer only): `line`, `box`, `sphere`, `circle`, `frustum`, `label` |
 | Captions              | `ctx.lesson.setSteps(createLesson(probe))`, with a `gate` where the viewer must do something                                                           |
 
 Rules that make it a lesson:
 
-- **Use the shared colour language** in `docs/EXHIBITS.md` through `PALETTE` from `@cutaway/core`: green is drawn, red
-  wire is rejected by the frustum, and so on. Never invent a colour for a meaning that has one, and never let colour be
+- **Use the shared color language** in `docs/EXHIBITS.md` through `PALETTE` from `@cutaway/core`: green is drawn, red
+  wire is rejected by the frustum, and so on. Never invent a color for a meaning that has one, and never let color be
   the only signal: pair it with solid, wire or hatched.
 - **Show the failure modes**: pop-in, false positives, latency. E02 hatches sphere-test false positives yellow and
   counts them.
@@ -133,7 +133,7 @@ human's measurements:
 Interaction: one thumb, portrait and landscape, nothing that needs hover, touch targets at least 44 CSS pixels, readable
 in daylight. Mouse and keyboard must work too, and nothing important is desktop-only.
 
-You cannot measure a phone. Report counts and CPU-side loop times from the capture run, labelled as software-rendered,
+You cannot measure a phone. Report counts and CPU-side loop times from the capture run, labeled as software-rendered,
 and list what the human must measure.
 
 ## Capture shots

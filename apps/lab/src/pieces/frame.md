@@ -37,12 +37,12 @@ quarter higher, waiting twice as long after a raise it had to undo. It drops fas
 once, and a few fewer pixels are not. The load is fog, up to 96 sheets of blended pixels in one draw call, so that the
 frame's cost is its pixel count (D39). The break-it switch locks the resolution at native.
 
-Most of what has been measured is a model. In Node, a modelled phone went over budget on 1.5% of frames with the
-governor on and 39.8% locked at native. In headless Chromium the governor was seen to act once, stepping from 1 to its
-floor of 0.5. On the iPhone's device pass the shot set the pixel ratio from the link, so the governor was never seen to
-step; the pass did record E32's scene as the gallery's largest single pass, at 6.4 ms.
+Most of what has been measured is a model. In Node, a modeled phone went over budget on 1.5% of frames with the governor
+on and 39.8% locked at native. In headless Chromium the governor was seen to act once, stepping from 1 to its floor of
+0.5. On the iPhone's device pass the shot set the pixel ratio from the link, so the governor was never seen to step; the
+pass did record E32's scene as the gallery's largest single pass, at 6.4 ms.
 
-The catalogue says phones need dynamic resolution more than desktops because of heat, and nothing tests it: the device
+The catalog says phones need dynamic resolution more than desktops because of heat, and nothing tests it: the device
 pass measures ten seconds after three of warm-up, and a phone throttles only after a few minutes.
 
 ## Hundreds of lights, a few at a time
@@ -64,7 +64,7 @@ own compute pass are known there.
 - E32's Lens compares resolutions by drawing the scene twice, so while it is out the frame costs more than either side,
   and the governor lowers the resolution further because of it (D39).
 - Each change of resolution reallocates the canvas's drawing buffer. Nobody has measured what one costs.
-- E30 needs timestamp queries for GPU times. Without them every number is the CPU's time to submit, labelled so.
+- E30 needs timestamp queries for GPU times. Without them every number is the CPU's time to submit, labeled so.
 
 A frame's total says it is over budget, not where. On the iPhone, cutting by E30's estimate would have gone after the
 scene, 0.66 ms of 4, and left the 1.91 ms bloom alone; a software renderer ranks the passes differently again. So the

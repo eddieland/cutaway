@@ -2,7 +2,7 @@ import { PALETTE, lodRampHex } from '@cutaway/core'
 import type { TileSelector, TileTree } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
 
-/** "0.0 px" to "9.9 px" and one for anything more, made once so labelling a tile allocates nothing. */
+/** "0.0 px" to "9.9 px" and one for anything more, made once so labeling a tile allocates nothing. */
 const PX_TEXT = Array.from({ length: 100 }, (_, tenths) => `${(tenths / 10).toFixed(1)} px`)
 const MANY_PX = '10+ px'
 const RING_SEGMENTS = 96
@@ -24,10 +24,10 @@ function square(
 }
 
 /**
- * The tree, as the walk left it. Every tile that is drawn is outlined in the heat-ramp colour of its level and
- * labelled with its error in pixels from the camera; every tile that was split instead is a dashed yellow
+ * The tree, as the walk left it. Every tile that is drawn is outlined in the heat-ramp color of its level and
+ * labeled with its error in pixels from the camera; every tile that was split instead is a dashed yellow
  * outline. Each level floats `stackM` above the one below, so a split tile hovers over the four that replaced
- * it and the whole thing reads as a tree. Tiles nearer than `labelWithinM` are labelled, at most `maxLabels`.
+ * it and the whole thing reads as a tree. Tiles nearer than `labelWithinM` are labeled, at most `maxLabels`.
  */
 export function drawTileTree(
     draw: DebugDraw,
@@ -46,15 +46,15 @@ export function drawTileTree(
         const x0 = (selector.tx[i] ?? 0) * size
         const z0 = (selector.tz[i] ?? 0) * size
         const y = 1 + level * stackM
-        // A hair inside its own edge, so neighbours of different levels do not draw over each other.
+        // A hair inside its own edge, so neighbors of different levels do not draw over each other.
         const inset = size * 0.012
         const hex = lodRampHex(level)
         square(draw, y, x0 + inset, z0 + inset, x0 + size - inset, z0 + size - inset, hex, false)
-        const centreX = x0 + size / 2
-        const centreZ = z0 + size / 2
-        if (level > 0 && labels < maxLabels && Math.hypot(centreX - focusX, centreZ - focusZ) < labelWithinM) {
+        const centerX = x0 + size / 2
+        const centerZ = z0 + size / 2
+        if (level > 0 && labels < maxLabels && Math.hypot(centerX - focusX, centerZ - focusZ) < labelWithinM) {
             const tenths = Math.round((selector.px[i] ?? 0) * 10)
-            draw.label(PX_TEXT[tenths] ?? MANY_PX, centreX, y, centreZ, hex)
+            draw.label(PX_TEXT[tenths] ?? MANY_PX, centerX, y, centerZ, hex)
             labels += 1
         }
     }
@@ -67,8 +67,8 @@ export function drawTileTree(
     }
 }
 
-/** The traveller, the way it faces, and the circle beyond which nothing is drawn. */
-export function drawTraveller(
+/** The traveler, the way it faces, and the circle beyond which nothing is drawn. */
+export function drawTraveler(
     draw: DebugDraw,
     x: number,
     y: number,

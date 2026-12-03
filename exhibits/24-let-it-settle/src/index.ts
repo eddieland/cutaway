@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -168,9 +168,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('24-let-it-settle'),
+    meta: catalogEntry('24-let-it-settle'),
     shots: {
-        // The hook: a star half drawn, the ball ploughing on, a few hundred cells checked of over a hundred thousand.
+        // The hook: a star half drawn, the ball plowing on, a few hundred cells checked of over a hundred thousand.
         hook: { query: '', frames: 12 },
         // The reveal: the Lens over the whole table, a green band round the ball and nothing anywhere else.
         lens: { query: 'lens=full', frames: 12 },

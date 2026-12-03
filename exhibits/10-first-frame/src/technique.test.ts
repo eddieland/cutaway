@@ -6,13 +6,13 @@ import { UNLOCKS, boxMesh, bundledManifest, pictureFor, stageOf, stagedManifest 
 import type { Picture } from './technique.ts'
 
 /** The site's own sizes, as measured when the exhibit was built. */
-const SIZES = { pageBytes: 246_000, layoutBytes: 21_000, shapesBytes: 620_000, colourBytes: 20_000, lightBytes: 2200 }
+const SIZES = { pageBytes: 246_000, layoutBytes: 21_000, shapesBytes: 620_000, colorBytes: 20_000, lightBytes: 2200 }
 const staged = stagedManifest(SIZES)
 const bundle = bundledManifest(SIZES)
 const signal = new AbortController().signal
 
 function blank(): Picture {
-    return { ground: false, blocks: false, shapes: false, colour: false, light: false }
+    return { ground: false, blocks: false, shapes: false, color: false, light: false }
 }
 
 test('the two manifests carry the same bytes and unlock the same five things', () => {
@@ -38,7 +38,7 @@ test('one request at a time, the files arrive in manifest order and the picture 
             stages.push(stage)
         }
     }
-    assert.deepEqual(stages, [0, 1, 2, 3, 4, 5], 'blank, stage, blocks, shapes, colour, light')
+    assert.deepEqual(stages, [0, 1, 2, 3, 4, 5], 'blank, stage, blocks, shapes, color, light')
     const arrived = [...replay.load.arrivedAtS]
     assert.deepEqual(
         arrived,
@@ -81,19 +81,19 @@ test('requests side by side buy most of that back, and change the order things a
 test('a palette that arrives before its models waits for them', async () => {
     const replay = startReplay(staged, 3, '3g', 1, signal)
     const picture = blank()
-    let sawEarlyColour = false
+    let sawEarlyColor = false
     while (!replay.load.done) {
         // oxlint-disable-next-line no-await-in-loop -- the simulation is sequential by nature
         await runReplay(replay, replay.load.timeS + 0.05)
         pictureFor((unlock) => replay.load.has(unlock), picture)
-        if (replay.load.has('colour') && !replay.load.has('shapes')) {
-            sawEarlyColour = true
-            assert.equal(picture.colour, false)
+        if (replay.load.has('color') && !replay.load.has('shapes')) {
+            sawEarlyColor = true
+            assert.equal(picture.color, false)
             assert.equal(picture.shapes, false)
-            assert.equal(picture.blocks, replay.load.has('layout'), 'boxes, if the layout is here, and still grey')
+            assert.equal(picture.blocks, replay.load.has('layout'), 'boxes, if the layout is here, and still gray')
         }
     }
-    assert.ok(sawEarlyColour)
+    assert.ok(sawEarlyColor)
     assert.equal(stageOf(picture), 5)
 })
 

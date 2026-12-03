@@ -25,7 +25,7 @@ geometry.setIndex(new BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1))
 geometry.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2))
 ```
 
-- Byte colours need the normalized flag: `new BufferAttribute(new Uint8Array(n * 3), 3, true)`.
+- Byte colors need the normalized flag: `new BufferAttribute(new Uint8Array(n * 3), 3, true)`.
 - Materials read `position`, `normal` and `uv` by default. Any other attribute is read in TSL with
   `attribute("name", "vec3")`.
 - We set `frustumCulled = false` on everything, so three never needs `boundingSphere`. If you do compute bounds, they

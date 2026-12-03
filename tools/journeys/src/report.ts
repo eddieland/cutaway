@@ -62,7 +62,7 @@ row(
     'Duplicate requests',
     'Reloads',
     'Requests',
-    'Cancelled',
+    'Canceled',
     'Over budget',
     'Peak memory',
 )
@@ -82,7 +82,7 @@ for (const [path, speedMPerS] of [
         result.duplicateRequests,
         result.stats.reloads,
         result.stats.requests,
-        result.stats.cancelled,
+        result.stats.canceled,
         result.stats.maxOverBudgetBytes,
         megabytes(result.peakReservedBytes),
     )

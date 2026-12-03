@@ -6,8 +6,8 @@ import { CHUNK, PADDED, QuadList, ROCK, fillChunk, paddedIndex } from '@cutaway/
 import { meshChunkQuads } from './technique.ts'
 import type { QuadMesh } from './technique.ts'
 
-const GREEDY = { greedy: true, mergeColours: false }
-const PLAIN = { greedy: false, mergeColours: false }
+const GREEDY = { greedy: true, mergeColors: false }
+const PLAIN = { greedy: false, mergeColors: false }
 
 function terrain(cx: number, cy: number, cz: number, gain = 0.5): Uint8Array {
     const blocks = new Uint8Array(PADDED ** 3)
@@ -60,7 +60,7 @@ test('greedy on and off cover the same surface: equal area, equal faces, fewer t
         const greedy = meshChunkQuads(blocks, 0, 0, 0, GREEDY, scratch)
         assert.equal(plain.quads, plain.faces, 'greedy off is one quad per face')
         assert.equal(greedy.faces, plain.faces)
-        assert.equal(area(plain), plain.faces, 'every plain quad is one square metre')
+        assert.equal(area(plain), plain.faces, 'every plain quad is one square meter')
         assert.equal(area(greedy), area(plain))
         assert.ok(greedy.quads <= plain.quads)
     }
@@ -109,20 +109,20 @@ test('the Lens data: each corner knows where it is in its quad and how big the q
     }
 })
 
-test('rough ground merges badly, and merging across colours merges more', () => {
+test('rough ground merges badly, and merging across colors merges more', () => {
     const scratch = new QuadList()
-    const quadsAt = (gain: number, mergeColours: boolean): number => {
+    const quadsAt = (gain: number, mergeColors: boolean): number => {
         let quads = 0
         for (let cz = -1; cz <= 1; cz++) {
             for (let cx = -1; cx <= 1; cx++) {
-                const mesh = meshChunkQuads(terrain(cx, 0, cz, gain), 0, 0, 0, { greedy: true, mergeColours }, scratch)
+                const mesh = meshChunkQuads(terrain(cx, 0, cz, gain), 0, 0, 0, { greedy: true, mergeColors }, scratch)
                 quads += mesh.quads
             }
         }
         return quads
     }
     assert.ok(quadsAt(0.75, false) > quadsAt(0.5, false) * 1.5, 'rougher ground, more quads')
-    assert.ok(quadsAt(0.5, true) < quadsAt(0.5, false), 'ignoring colour, fewer quads')
+    assert.ok(quadsAt(0.5, true) < quadsAt(0.5, false), 'ignoring color, fewer quads')
 })
 
 test('only the merged mesh has T-junctions', () => {

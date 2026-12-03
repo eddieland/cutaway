@@ -12,7 +12,7 @@ export interface BlockHit {
 
 /**
  * Walk a ray through the grid of blocks, one block at a time, until it enters a solid one.
- * At each step it crosses into whichever neighbour's wall is nearest along the ray, so no
+ * At each step it crosses into whichever neighbor's wall is nearest along the ray, so no
  * block the ray touches is skipped. Writes the answer into `out` and returns true, or returns
  * false if nothing solid lies within `reachM`.
  *
@@ -48,18 +48,18 @@ export function pickBlock(
         const wall = (block[axis] ?? 0) + (d > 0 ? 1 : 0)
         next[axis] = (wall - (origin[axis] ?? 0)) / d
     }
-    let travelled = 0
-    while (travelled <= reachM) {
+    let traveled = 0
+    while (traveled <= reachM) {
         // The axis whose wall comes first.
         const [nx = Infinity, ny = Infinity, nz = Infinity] = next
         const axis = nx <= ny && nx <= nz ? 0 : ny <= nz ? 1 : 2
         out.beforeX = block[0] ?? 0
         out.beforeY = block[1] ?? 0
         out.beforeZ = block[2] ?? 0
-        travelled = next[axis] ?? Infinity
+        traveled = next[axis] ?? Infinity
         block[axis] = (block[axis] ?? 0) + (step[axis] ?? 0)
-        next[axis] = travelled + (between[axis] ?? Infinity)
-        if (travelled <= reachM && solid(block[0] ?? 0, block[1] ?? 0, block[2] ?? 0)) {
+        next[axis] = traveled + (between[axis] ?? Infinity)
+        if (traveled <= reachM && solid(block[0] ?? 0, block[1] ?? 0, block[2] ?? 0)) {
             out.x = block[0] ?? 0
             out.y = block[1] ?? 0
             out.z = block[2] ?? 0

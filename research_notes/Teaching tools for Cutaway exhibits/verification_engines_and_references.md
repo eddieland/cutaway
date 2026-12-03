@@ -12,12 +12,12 @@ Pages were downloaded and read as text; quotes below are copied from that text.
 - **Opened in part:** `docs.unity3d.com`. The 2022.3 and 2023.2 manuals and the package API pages load. Every current
   manual URL (unversioned or 6000.x) redirects to `docs.unity.com`, which is blocked.
 - **Blocked, one attempt each:** `docs.unity.com`, `img.edc-cdn.net` and `d1iv7db44yhgxn.cloudfront.net` (where Epic's
-  screenshots and colour swatches live), `issues.unrealengine.com`, `webgpufundamentals.org`, `fgiesen.wordpress.com`,
+  screenshots and color swatches live), `issues.unrealengine.com`, `webgpufundamentals.org`, `fgiesen.wordpress.com`,
   `learnopengl.com`, `gafferongames.com`, `tomforsyth1000.github.io`.
 - **Not attempted, search only:** `blog.unity.com`, `0fps.net`, `oskarstalberg.com`, `renderdoc.org`,
   `forums.unrealengine.com`.
 
-Because Epic's images are blocked, any colour that Epic's docs show only as a swatch image, and not in words or in a
+Because Epic's images are blocked, any color that Epic's docs show only as a swatch image, and not in words or in a
 config listing, could not be confirmed. That affects Lightmap Density and the on-screen Shader Complexity bar.
 
 Three references whose sites are blocked were read from the authors' own GitHub repositories instead: WebGPU
@@ -45,8 +45,8 @@ opposite polarity.
 - Unreal's Lightmap Density is a lightmap view, not a mip view. Its three tiers are confirmed in words: "Less than ideal
   texel density", "Ideal texel density", "Max or greater than ideal texel density"
   ([Epic, viewport modes](https://dev.epicgames.com/documentation/en-us/unreal-engine/viewport-modes-in-unreal-engine)).
-  The colours are swatch images that could not be opened. Search summaries of Epic forum threads give blue for low,
-  green for ideal and red for high, so "neutral for right" is wrong for this view on the only evidence available.
+  The colors are swatch images that could not be opened. Search summaries of Epic forum threads give blue for low, green
+  for ideal and red for high, so "neutral for right" is wrong for this view on the only evidence available.
 
 So red means "too much" in Unity and "too little" in Unreal's streaming views. There is no shared habit to inherit. The
 notes' line that a blue, neutral, red mismatch view "is the one mip view both Unity and Unreal ship" is wrong.
@@ -55,22 +55,22 @@ Replacement for the "What the notes found" cell:
 
 > Unity's Mipmaps view: red where the texture is larger than needed, blue where it could be larger [S]. Unreal's texture
 > streaming accuracy views run the other way: red for two or more mips missing, yellow for one, white for good, cyan for
-> one extra, green for two or more extra [S]. Unreal's Lightmap Density has three tiers whose colours could not be
+> one extra, green for two or more extra [S]. Unreal's Lightmap Density has three tiers whose colors could not be
 > opened; forum summaries give blue, green, red [M, anecdotal]
 
 Replacement for the "Evidence quality" cell:
 
-> Unity 2022.3 and Epic docs read; Lightmap Density colours unverified
+> Unity 2022.3 and Epic docs read; Lightmap Density colors unverified
 
 Replacement for "The trade" cell:
 
-> The two engines disagree on which colour means too little, so there is no habit to copy. Unreal's white for good and
+> The two engines disagree on which color means too little, so there is no habit to copy. Unreal's white for good and
 > red for missing mips agrees with Cutaway's existing ramp; choose on legibility and put the key on the Lens
 
 ### 2. Line 427, decisions row "Does red at the coarse end read as an alarm?": needs correction
 
 Report wording: "Engine cost ramps run green (cheap) to red, then white (expensive) [S, via Intel's guide]; Unreal's LOD
-0 is white, agreeing with the white end [S]; Epic's own LOD colour comments are unreliable [S]".
+0 is white, agreeing with the white end [S]; Epic's own LOD color comments are unreliable [S]".
 
 - Cost ramp, confirmed from primary and now citable to Epic: "Green through red represent a linear relationship of 'very
   inexpensive' to 'expensive', while pink and white indicate a large jump to 'very expensive' pixels."
@@ -88,9 +88,9 @@ Report wording: "Engine cost ramps run green (cheap) to red, then white (expensi
 Replacement for the "What the notes found" cell:
 
 > Unreal's Shader Complexity ramp runs green to red in a straight line, then jumps to pink and white for "very
-> expensive" [S]. Unreal's LOD colours are a list and not a ramp: LOD 0 white, then red, green, blue, yellow, magenta,
+> expensive" [S]. Unreal's LOD colors are a list and not a ramp: LOD 0 white, then red, green, blue, yellow, magenta,
 > cyan, purple [S]. Unreal's texture streaming views use white for good data and red for missing mips [S]. An Epic bug
-> report said the engine's LOD colour comments were wrong in 4.13 and 4.14 [S, summary]
+> report said the engine's LOD color comments were wrong in 4.13 and 4.14 [S, summary]
 
 Replacement for the "Evidence quality" cell:
 
@@ -103,7 +103,7 @@ answers both.
 ### 3. Lines 342 to 344 and line 48: the Shader Complexity legend bar and UE-40196: needs correction
 
 Report wording, line 342: "Unreal draws a legend bar under its Shader Complexity view [R], and an Epic bug report
-records that even the engine's own comments describing its LOD colours are wrong [S]". Line 48: "Unreal's legend bar
+records that even the engine's own comments describing its LOD colors are wrong [S]". Line 48: "Unreal's legend bar
 [R]".
 
 - Epic's page documents a nine-swatch "Shader Complexity Coloration" key with the labels "Ideal", "Moderate",
@@ -111,19 +111,19 @@ records that even the engine's own comments describing its LOD colours are wrong
   That is a documented key, confirmed from primary.
 - That the bar is drawn in the viewport could not be verified from primary: the page's text does not say so and its
   screenshot is on a blocked host. A search summary of another Epic issue, UE-70589, describes the expected result as
-  colours "matching the scale on the bottom of the viewport"
+  colors "matching the scale on the bottom of the viewport"
   ([UE-70589 issue page](https://issues.unrealengine.com/issue/UE-70589)).
-- The notes' labels "Good", "Bad", "Extremely bad" were not found in any source opened or summarised.
+- The notes' labels "Good", "Bad", "Extremely bad" were not found in any source opened or summarized.
 
 Replacement for lines 342 to 344:
 
-> Unreal documents a nine-step colour key for its Shader Complexity view, labelled from "Ideal" to "Very Expensive" [S],
+> Unreal documents a nine-step color key for its Shader Complexity view, labeled from "Ideal" to "Very Expensive" [S],
 > and by the wording of an Epic bug report draws that scale at the bottom of the viewport [S, summary]; another Epic bug
-> report records that the engine's own comments describing its LOD colours were wrong in 4.13 and 4.14 [S, summary]
+> report records that the engine's own comments describing its LOD colors were wrong in 4.13 and 4.14 [S, summary]
 
 Replacement for the phrase on line 48:
 
-> Unreal's documented colour key and on-screen scale [S]
+> Unreal's documented color key and on-screen scale [S]
 
 ### 4. Line 429, decisions row "Hatching as an ordinary second channel": confirmed, with a nuance that softens it
 
@@ -169,7 +169,7 @@ Report wording: "Additive brightness in Godot [S] and, by recall, Unity and Nani
 - Nanite, confirmed from primary; no longer recall: "Brighter areas indicate more overdraw is happening in those areas
   than others."
   ([Epic, working with Nanite-enabled content](https://dev.epicgames.com/documentation/en-us/unreal-engine/working-with-naniteenabled-content)).
-- RenderDoc, could not verify "heat map". The docs source says only that Quad Overdraw "will show a visualisation of the
+- RenderDoc, could not verify "heat map". The docs source says only that Quad Overdraw "will show a visualization of the
   level of 2x2 quad overdraw"
   ([RenderDoc texture viewer docs source](https://github.com/baldurk/renderdoc/blob/v1.x/docs/window/texture_viewer.rst)).
 - Unreal's Quad Overdraw view and its legend: could not verify. Epic's viewport modes page has no Quad Overdraw section,
@@ -178,16 +178,16 @@ Report wording: "Additive brightness in Godot [S] and, by recall, Unity and Nani
 Replacement for the "What the notes found" cell:
 
 > Additive brightness in Godot [S]; accumulating transparent silhouettes in Unity [S]; brighter for more overdraw in
-> Nanite [S]; RenderDoc has a quad overdraw overlay whose colours its docs do not describe
+> Nanite [S]; RenderDoc has a quad overdraw overlay whose colors its docs do not describe
 
-### 6. Line 430, decisions row "Colours for pieces and for ordered slices": confirmed; drop "random" for Nanite
+### 6. Line 430, decisions row "Colors for pieces and for ordered slices": confirmed; drop "random" for Nanite
 
-Report wording: "Random flat colour per partition (Cesium Colorize [S]; Nanite views [R]); red, green, blue, yellow for
+Report wording: "Random flat color per partition (Cesium Colorize [S]; Nanite views [R]); red, green, blue, yellow for
 shadow splits near to far (Godot [S])".
 
 - Cesium, confirmed from primary: `debugColorizeTiles`, "When true, assigns a random color to each tile."
   ([Cesium3DTileset reference](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html)).
-- Nanite, confirmed from primary that the views colour by element; Epic's text does not say "random". Clusters: "Display
+- Nanite, confirmed from primary that the views color by element; Epic's text does not say "random". Clusters: "Display
   colored representations of all grouping of triangles rendered in the current scene view." Instances: "Visualization
   that applies a different color for each instance in the scene."
   ([Epic, Nanite technical details](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-technical-details)).
@@ -197,8 +197,8 @@ shadow splits near to far (Godot [S])".
 
 Replacement for the "What the notes found" cell:
 
-> A random colour per tile (Cesium Colorize [S]); a colour per cluster and per instance in Nanite's views [S]; red,
-> green, blue, yellow for shadow splits closest to furthest (Godot [S])
+> A random color per tile (Cesium Colorize [S]); a color per cluster and per instance in Nanite's views [S]; red, green,
+> blue, yellow for shadow splits closest to furthest (Godot [S])
 
 Replacement for the "Evidence quality" cell:
 
@@ -238,7 +238,7 @@ Replacement for the "Best reference" cell, using the wiki's permalink form (not 
 ### 9. Lines 422 to 423, 537 and 546 to 548: the limits text is now out of date
 
 Report wording, line 422: "most of the engine conventions rest on recall because the engine documentation hosts were
-blocked". Line 537 lists the engine hosts as blocked with the consequence "Engine legends and colours are summaries or
+blocked". Line 537 lists the engine hosts as blocked with the consequence "Engine legends and colors are summaries or
 recall". Lines 546 to 548: "Every engine convention tagged [R] ... are recall. Most canonical references in the
 candidate table are recalled URLs."
 
@@ -254,7 +254,7 @@ Replacement for the consequence cell on line 537:
 
 Replacement for the two sentences on lines 546 to 548:
 
-> The engine conventions were later checked against the engines' docs; the colours of Unreal's Lightmap Density and the
+> The engine conventions were later checked against the engines' docs; the colors of Unreal's Lightmap Density and the
 > look of its on-screen Shader Complexity scale were not seen. In the candidate table the Giesen and LearnOpenGL links
 > were not opened.
 
@@ -298,11 +298,11 @@ has an "Event scrubber: A slider you can use to move through the rendering event
 ([Unity 2022.3 Frame Debugger window](https://docs.unity3d.com/2022.3/Documentation/Manual/frame-debugger-window.html)).
 The RenderDoc half was not rechecked.
 
-### Lines 506 to 507, "the convention Nanite's views taught, one colour per cluster"
+### Lines 506 to 507, "the convention Nanite's views taught, one color per cluster"
 
 Confirmed by the Clusters quote under correction 6.
 
-### Line 324, Patel colours a word like the thing it names
+### Line 324, Patel colors a word like the thing it names
 
 Confirmed: "I sometimes use colors in the text to match the color in the diagrams."
 ([Red Blob Games, Little Design Things](https://www.redblobgames.com/making-of/little-things/)). The same page adds a
@@ -356,10 +356,10 @@ buffer used for occlusion culling." There is no LOD coloration mode.
 Not quoted in the report, but the notes' list is confirmed. The URP enum has `MipStreamingPerformance`,
 `MipStreamingStatus`, `MipStreamingActivity`, `MipStreamingPriority`, `MipCount` and `MipRatio`
 ([Unity URP 17.0 DebugMipInfoMode](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/api/UnityEngine.Rendering.Universal.DebugMipInfoMode.html)).
-The reference page describes each only as "Use color to indicate ..." and names no colours beyond yellow and the
-stripes, and has a Debug Opacity setting. The separate Scene view mode in 2022.3 tints "Green for Textures that have
-reduced mipmaps due to the Mipmap Streaming system", "Red for Textures that have fewer mipmaps because the Mipmap
-Streaming system does not have enough resources to load them all" and "Blue for Textures that are not set to stream"
+The reference page describes each only as "Use color to indicate ..." and names no colors beyond yellow and the stripes,
+and has a Debug Opacity setting. The separate Scene view mode in 2022.3 tints "Green for Textures that have reduced
+mipmaps due to the Mipmap Streaming system", "Red for Textures that have fewer mipmaps because the Mipmap Streaming
+system does not have enough resources to load them all" and "Blue for Textures that are not set to stream"
 ([Unity 2022.3 mipmap streaming](https://docs.unity3d.com/2022.3/Documentation/Manual/TextureStreaming.html)). Unity
 therefore uses red for "starved" here and for "larger than necessary" in the Mipmaps view, which is one more reason not
 to treat either as a convention.
@@ -376,7 +376,7 @@ to treat either as a convention.
   ([Epic, virtual shadow maps](https://dev.epicgames.com/documentation/en-us/unreal-engine/virtual-shadow-maps-in-unreal-engine)).
 - Streaming virtual textures: "Use the console command r.VT.Borders 1 to draw a mip visualization grid"
   ([Epic, streaming virtual texturing](https://dev.epicgames.com/documentation/en-us/unreal-engine/streaming-virtual-texturing-in-unreal-engine)).
-  No colour legend is given for it.
+  No color legend is given for it.
 - HLOD Coloration: white "not part of HLOD", green "part of HLOD but being drawn outside of it", blue "HLOD level 0",
   yellow "HLOD level 1" (Epic's viewport modes page). Green here means "not yet merged", a third meaning for green
   inside one engine.
@@ -417,16 +417,16 @@ to treat either as a convention.
 
 ## Decisions for the owner: does each row still stand?
 
-| Row (line)                          | Stands?       | What changed                                                                                                                                     |
-| ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Red at the coarse end (427)         | Yes, reworded | Cost ramp now cited to Epic; LOD colours are a list with red as LOD 1; Unreal's mip legend has white good, red missing; the bug is old and fixed |
-| Green drawn, orange occluded (428)  | Yes           | Green box round occluded actors confirmed in Epic's words; tag becomes [S]                                                                       |
-| Hatching as second channel (429)    | Yes, softened | Both exception uses confirmed; Unreal also uses pattern for ordinary information, so the precedent against Cutaway is weaker                     |
-| Pieces and ordered slices (430)     | Yes           | All three confirmed; Nanite [R] becomes [S]; Epic does not say "random"                                                                          |
-| Overdraw brightness or heat (431)   | Yes           | Godot, Unity and Nanite confirmed as brightness; RenderDoc "heat map" and Unreal's Quad Overdraw legend not confirmed                            |
-| Wanted against loaded for E11 (432) | No, rewrite   | Unity confirmed; Unreal's mip views use the opposite polarity; Lightmap Density is not a mip view and its colours are unverified                 |
-| Colour-deficient viewers (433)      | Not checked   | Rests on palette sources outside this task                                                                                                       |
-| Daylight (434)                      | Not checked   | Rests on a paper outside this task                                                                                                               |
+| Row (line)                          | Stands?       | What changed                                                                                                                                    |
+| ----------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Red at the coarse end (427)         | Yes, reworded | Cost ramp now cited to Epic; LOD colors are a list with red as LOD 1; Unreal's mip legend has white good, red missing; the bug is old and fixed |
+| Green drawn, orange occluded (428)  | Yes           | Green box round occluded actors confirmed in Epic's words; tag becomes [S]                                                                      |
+| Hatching as second channel (429)    | Yes, softened | Both exception uses confirmed; Unreal also uses pattern for ordinary information, so the precedent against Cutaway is weaker                    |
+| Pieces and ordered slices (430)     | Yes           | All three confirmed; Nanite [R] becomes [S]; Epic does not say "random"                                                                         |
+| Overdraw brightness or heat (431)   | Yes           | Godot, Unity and Nanite confirmed as brightness; RenderDoc "heat map" and Unreal's Quad Overdraw legend not confirmed                           |
+| Wanted against loaded for E11 (432) | No, rewrite   | Unity confirmed; Unreal's mip views use the opposite polarity; Lightmap Density is not a mip view and its colors are unverified                 |
+| Color-deficient viewers (433)       | Not checked   | Rests on palette sources outside this task                                                                                                      |
+| Daylight (434)                      | Not checked   | Rests on a paper outside this task                                                                                                              |
 
 The sentence under the table (lines 436 to 438) still holds, and is stronger: Unreal's streaming legend puts white at
 "good" and red at "missing mips", so the red end has an engine precedent as well as an engine misreading.
@@ -437,7 +437,7 @@ The sentence under the table (lines 436 to 438) still holds, and is stronger: Un
 - Line 428, green box: [S, summary] to [S].
 - Line 430, Nanite views: [R] to [S].
 - Line 431, Unity and Nanite overdraw: "by recall" to [S].
-- Line 432, Unity's Mipmaps view: [R] to [S]. Unreal's Lightmap Density colours stay unverified.
+- Line 432, Unity's Mipmaps view: [R] to [S]. Unreal's Lightmap Density colors stay unverified.
 - Lines 185 and 479, Red Blob Games: [R] removed.
 - Line 471, WebGPU Fundamentals; line 476, Fix Your Timestep; line 480, Forsyth: [R] removed, each read from the
   author's source repository and not from the blocked site.

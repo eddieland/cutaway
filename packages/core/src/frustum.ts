@@ -65,7 +65,7 @@ export function normalizePlanes(planes: Float32Array): Float32Array {
 /**
  * Sphere against the frustum.
  *
- * The signed distance from the centre to a plane is one dot product. If the centre is more
+ * The signed distance from the center to a plane is one dot product. If the center is more
  * than one radius behind any plane, the whole sphere is behind it: rejected.
  *
  * This test is *conservative*: it never rejects something visible, but it sometimes keeps
@@ -126,7 +126,7 @@ export const BOX_INSIDE = 2
  * more: is *all* of it visible? If a region's box is entirely in front of all six planes,
  * then so is everything in the region, and none of it needs a test of its own.
  *
- * Per plane: the box's centre is `distance` in front of it, and the box reaches `reach`
+ * Per plane: the box's center is `distance` in front of it, and the box reaches `reach`
  * toward it. Further behind than its reach, the whole box is behind: outside. Less far in
  * front than its reach, some of it pokes through: not wholly inside.
  *

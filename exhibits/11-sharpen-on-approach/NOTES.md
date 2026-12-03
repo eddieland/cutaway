@@ -23,7 +23,7 @@ and stay inside a memory budget. Needs: basic
 ## Technique
 
 Two halves. `src/technique.ts` is the page to read first: how sharp each surface needs to be, from its size on screen.
-One screen pixel at distance `d` covers `d / pixels per radian` metres; one texel of a 6 m panel at 2,048 texels covers
+One screen pixel at distance `d` covers `d / pixels per radian` meters; one texel of a 6 m panel at 2,048 texels covers
 2.9 mm; the level wanted is `floor(log2(pixel / texel))`, the level at which a texel is about a pixel.
 
 The machinery is reusable, so it is in a package: `packages/stream/src/textures.ts`. Read a KTX2 file's header and level
@@ -45,7 +45,7 @@ three's own texture loading is not used: no `KTX2Loader`, no `TextureLoader`, no
 
 ## Spikes
 
-S6: does the host honour HTTP Range? Yes (D46). The KTX2 files themselves come from the bake (D40).
+S6: does the host honor HTTP Range? Yes (D46). The KTX2 files themselves come from the bake (D40).
 
 ## Prediction (before building)
 

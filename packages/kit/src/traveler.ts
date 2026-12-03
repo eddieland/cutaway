@@ -3,13 +3,13 @@ import { WalkRig } from '@cutaway/gfx'
 import type { ExhibitContext } from './types.ts'
 
 /**
- * The traveller the streaming exhibits share: a low-flying camera that the stick or the
+ * The traveler the streaming exhibits share: a low-flying camera that the stick or the
  * keyboard steers, and that flies itself in a slow weave until the viewer takes over.
  *
  * It also answers the streamer's question each frame: where are you, which way are you
  * going, and how fast?
  */
-export class Traveller {
+export class Traveler {
     readonly walk = new WalkRig()
     /** True until the viewer steers. Captures never fly themselves. */
     autopilot: boolean

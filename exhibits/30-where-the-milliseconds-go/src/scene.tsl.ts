@@ -99,7 +99,7 @@ export function createWorldMaterial(
     palette: Texture,
     shadow: ShadowUniforms,
     map: DepthTexture,
-    /** A flat colour instead of the palette, for the ground. */
+    /** A flat color instead of the palette, for the ground. */
     flat?: readonly [number, number, number],
 ): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
@@ -109,10 +109,10 @@ export function createWorldMaterial(
     const key = max(dot(n, stage.keyDirection), 0).mul(lit)
     const fill = mix(stage.groundColor, stage.skyColor, n.y.mul(0.5).add(0.5))
     const shaded = albedo.mul(stage.keyColor.mul(key).mul(1.4).add(fill))
-    const coloured = fogged(stage, shaded, positionWorld)
+    const colored = fogged(stage, shaded, positionWorld)
     const blueprint = mix(swatch(PALETTE.stage.hex), swatch(PALETTE.ink.hex), lit.mul(0.8).add(0.1))
     const diagnostic = mix(blueprint, blueprint.mul(0.35), float(1).sub(lit).mul(hatch(7)))
-    material.colorNode = vec4(mix(coloured, diagnostic, lensMask(stage)), 1)
+    material.colorNode = vec4(mix(colored, diagnostic, lensMask(stage)), 1)
     material.fog = false
     return material
 }
@@ -138,8 +138,8 @@ function fullScreen(material: MeshBasicNodeMaterial): MeshBasicNodeMaterial {
 /** Bloom, first pass: keep only what is brighter than white, at half resolution. */
 export function createBrightMaterial(scene: Texture): MeshBasicNodeMaterial {
     const material = fullScreen(new MeshBasicNodeMaterial())
-    const colour = texture(scene, screenUV).rgb
-    material.colorNode = vec4(max(colour.sub(1), 0), 1)
+    const color = texture(scene, screenUV).rgb
+    material.colorNode = vec4(max(color.sub(1), 0), 1)
     return material
 }
 
@@ -166,8 +166,8 @@ export function createBlurMaterial(source: Texture, direction: Vector2) {
 }
 
 /** A filmic curve (Narkowicz's fit of ACES): squeezes what is brighter than white back into the screen's range. */
-function toneMap(colour: Node<'vec3'>): Node<'vec3'> {
-    const c = colour.mul(1.25)
+function toneMap(color: Node<'vec3'>): Node<'vec3'> {
+    const c = color.mul(1.25)
     return clamp(c.mul(c.mul(2.51).add(0.03)).div(c.mul(c.mul(2.43).add(0.59)).add(0.14)), 0, 1)
 }
 
@@ -192,8 +192,8 @@ export function createCompositeMaterial(stage: StageUniforms, scene: Texture, bl
 /** One layer of the exploded frame: a pass's picture on a card. `gain` lifts a dim buffer into view. */
 export function createLayerMaterial(picture: Texture, gain = 1, curve = false): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
-    const colour = texture(picture, uv()).rgb.mul(gain)
-    material.colorNode = vec4(curve ? toneMap(colour) : colour, 1)
+    const color = texture(picture, uv()).rgb.mul(gain)
+    material.colorNode = vec4(curve ? toneMap(color) : color, 1)
     material.fog = false
     material.transparent = false
     return material

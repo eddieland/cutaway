@@ -102,7 +102,7 @@ export class DebugDraw {
         p[at + 5] = bz
         if (hex !== this.#lastHex) {
             // sRGB hex to the linear values the renderer works in (gamma 2.2 is close enough
-            // here). Cached, because shapes are drawn in long runs of one colour.
+            // here). Cached, because shapes are drawn in long runs of one color.
             this.#lastHex = hex
             this.#r = (((hex >> 16) & 255) / 255) ** 2.2
             this.#g = (((hex >> 8) & 255) / 255) ** 2.2

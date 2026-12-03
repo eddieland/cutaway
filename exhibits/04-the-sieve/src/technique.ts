@@ -15,7 +15,7 @@
  */
 import { hashCell, hashToFloat, nextHash, sphereInFrustum } from '@cutaway/core'
 
-/** Metres between neighbouring objects. */
+/** Meters between neighboring objects. */
 export const SPACING_M = 0.6
 export const MIN_OBJECTS = 10_000
 export const MAX_OBJECTS = 1_000_000
@@ -24,8 +24,8 @@ export const LANES = 4
 
 /** What the field needs to know about each kind of model: its bounding sphere and how much to enlarge it. */
 export interface KindShape {
-    /** Height of the sphere's centre above the model's origin, before scaling. */
-    readonly centreY: number
+    /** Height of the sphere's center above the model's origin, before scaling. */
+    readonly centerY: number
     /** Radius before scaling. */
     readonly radius: number
     /** How much bigger than the kit model it is drawn. */
@@ -33,15 +33,15 @@ export interface KindShape {
 }
 
 /**
- * The sphere round a model that may be turned any way about its vertical axis: centred on that axis halfway up,
+ * The sphere round a model that may be turned any way about its vertical axis: centered on that axis halfway up,
  * and reaching the furthest corner of its box.
  */
 export function kindShape(min: readonly number[], max: readonly number[], scale: number): KindShape {
-    const centreY = ((min[1] ?? 0) + (max[1] ?? 0)) / 2
+    const centerY = ((min[1] ?? 0) + (max[1] ?? 0)) / 2
     const reachX = Math.max(Math.abs(min[0] ?? 0), Math.abs(max[0] ?? 0))
     const reachZ = Math.max(Math.abs(min[2] ?? 0), Math.abs(max[2] ?? 0))
     const reachY = ((max[1] ?? 0) - (min[1] ?? 0)) / 2
-    return { centreY, radius: Math.hypot(reachX, reachY, reachZ), scale }
+    return { centerY, radius: Math.hypot(reachX, reachY, reachZ), scale }
 }
 
 /** The field is square: this many objects along each side. */
@@ -50,7 +50,7 @@ export function fieldSide(count: number): number {
 }
 
 /**
- * Lay `count` objects out on a jittered grid, one every `SPACING_M`, centred on the origin. Object i is in row
+ * Lay `count` objects out on a jittered grid, one every `SPACING_M`, centered on the origin. Object i is in row
  * `i / side`, column `i % side`, so buffer order is the field's own order, and object i is of kind `i % kinds`.
  * Writes, per object, `spheres` (x, y, z, radius) and `transforms` (x, y, z, scale).
  */
@@ -79,7 +79,7 @@ export function scatterField(
         transforms[at + 2] = z
         transforms[at + 3] = scale
         spheres[at] = x
-        spheres[at + 1] = shape.centreY * scale
+        spheres[at + 1] = shape.centerY * scale
         spheres[at + 2] = z
         spheres[at + 3] = shape.radius * scale
     }

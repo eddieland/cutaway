@@ -104,7 +104,7 @@ export class WorkerPool<Request, Message, Result> {
                 continue
             }
             let job = this.#waiting.shift()
-            // Skip anything cancelled while it waited: no point starting it.
+            // Skip anything canceled while it waited: no point starting it.
             while (job?.signal.aborted === true) {
                 this.#protocol.settled?.('discarded', undefined)
                 job.reject(job.signal.reason)

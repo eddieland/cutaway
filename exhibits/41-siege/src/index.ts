@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 
 import { PALETTE } from '@cutaway/core'
 import { OrbitRig, loadCrowdKit } from '@cutaway/gfx'
-import { catalogueEntry, createWorldStream, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, createWorldStream, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 import {
     FlowSolver,
@@ -75,10 +75,10 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     // ----- Camera: the board fills the screen; on a portrait screen it is seen end on -----
     const portrait = gfx.aspect < 1
     const orbit = new OrbitRig()
-    const centreX = scene.cornerX + scene.widthM / 2
-    const centreZ = scene.cornerZ + scene.depthM / 2
+    const centerX = scene.cornerX + scene.widthM / 2
+    const centerZ = scene.cornerZ + scene.depthM / 2
     // The HUD covers the top of a portrait screen and the panel the right of a wide one: look past the middle.
-    orbit.target.set(centreX + (portrait ? 10 : 11), 0, centreZ + (portrait ? 0 : 2))
+    orbit.target.set(centerX + (portrait ? 10 : 11), 0, centerZ + (portrait ? 0 : 2))
     orbit.yawRad = portrait ? -Math.PI / 2 : 0
     orbit.pitchRad = portrait ? 0.98 : 0.92
     orbit.distanceM = portrait ? 74 / gfx.aspect ** 0.55 : Math.max(62, 138 / gfx.aspect)
@@ -277,7 +277,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('41-siege'),
+    meta: catalogEntry('41-siege'),
     shots: {
         // The hook: the last wave, two minutes in, weaving through thirty towers.
         hook: { query: 'at=7500', frames: 12 },

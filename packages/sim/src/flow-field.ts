@@ -8,9 +8,9 @@
  * It is two passes over the map.
  *
  *   1. The distance field. Start at the goal with distance 0 and spread outwards like water: every open
- *      neighbour of a cell at distance d is at distance d + 1, unless it was reached sooner. Each cell is
+ *      neighbor of a cell at distance d is at distance d + 1, unless it was reached sooner. Each cell is
  *      visited once. (A breadth-first flood fill; the wavefront is the ripple the exhibit draws.)
- *   2. The directions. Each cell points at whichever of its eight neighbours is nearest the goal. A
+ *   2. The directions. Each cell points at whichever of its eight neighbors is nearest the goal. A
  *      diagonal is allowed only when both cells beside it are open, so nobody cuts a corner through a wall.
  *
  * The flood can be done a slice at a time (`step`), spread over several ticks. Until it finishes, agents go
@@ -21,9 +21,9 @@ import type { SimGrid } from './grid.ts'
 /** The distance of a cell the flood never reached: a wall, or a pocket sealed off from the goal. */
 export const UNREACHED = 0xffff
 
-/** The eight neighbours, the four straight ones first. */
-const NEIGHBOUR_X = [1, -1, 0, 0, 1, 1, -1, -1] as const
-const NEIGHBOUR_Y = [0, 0, 1, -1, 1, -1, 1, -1] as const
+/** The eight neighbors, the four straight ones first. */
+const NEIGHBOR_X = [1, -1, 0, 0, 1, 1, -1, -1] as const
+const NEIGHBOR_Y = [0, 0, 1, -1, 1, -1, 1, -1] as const
 
 export interface FlowField {
     /** Steps to the goal from each cell, or `UNREACHED`. */
@@ -83,7 +83,7 @@ export class FlowSolver {
     }
 
     /**
-     * Pass 1, a slice of it: take up to `maxCells` cells off the wavefront and reach their neighbours. When
+     * Pass 1, a slice of it: take up to `maxCells` cells off the wavefront and reach their neighbors. When
      * the wavefront runs dry the directions are worked out and the new field replaces the old. Returns the
      * number of cells visited.
      */
@@ -102,10 +102,10 @@ export class FlowSolver {
             const cy = (cell - cx) / width
             this.frontDist = d
             visited += 1
-            // The four straight neighbours: one step further from the goal than this cell.
+            // The four straight neighbors: one step further from the goal than this cell.
             for (let n = 0; n < 4; n++) {
-                const nx = cx + (NEIGHBOUR_X[n] ?? 0)
-                const ny = cy + (NEIGHBOUR_Y[n] ?? 0)
+                const nx = cx + (NEIGHBOR_X[n] ?? 0)
+                const ny = cy + (NEIGHBOR_Y[n] ?? 0)
                 if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
                     continue
                 }
@@ -129,7 +129,7 @@ export class FlowSolver {
         return this.step(Infinity)
     }
 
-    /** Pass 2 for one cell: point it at whichever neighbour is nearest the goal. */
+    /** Pass 2 for one cell: point it at whichever neighbor is nearest the goal. */
     #point(cx: number, cy: number): void {
         const { width, height } = this.grid
         const { dist, dirX, dirY } = this.pending
@@ -138,10 +138,10 @@ export class FlowSolver {
         let bestX = 0
         let bestY = 0
         // A goal and an unreached cell point nowhere.
-        const neighbours = best === UNREACHED || best === 0 ? 0 : 8
-        for (let n = 0; n < neighbours; n++) {
-            const dx = NEIGHBOUR_X[n] ?? 0
-            const dy = NEIGHBOUR_Y[n] ?? 0
+        const neighbors = best === UNREACHED || best === 0 ? 0 : 8
+        for (let n = 0; n < neighbors; n++) {
+            const dx = NEIGHBOR_X[n] ?? 0
+            const dy = NEIGHBOR_Y[n] ?? 0
             const nx = cx + dx
             const ny = cy + dy
             if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
@@ -181,7 +181,7 @@ export class FlowSolver {
 }
 
 /**
- * Would a wall at this cell cut any open cell off from the goals? Tower defence asks this before it lets a
+ * Would a wall at this cell cut any open cell off from the goals? Tower defense asks this before it lets a
  * tower be built. It is a whole flood on a scratch solver, which is the honest price of the question.
  */
 export function wouldSeal(scratch: FlowSolver, goals: Iterable<number>, cell: number): boolean {

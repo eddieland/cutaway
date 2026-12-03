@@ -24,12 +24,12 @@ export function cellUnderScreenPoint(camera: PerspectiveCamera, ndcX: number, nd
     return true
 }
 
-/** How many cells either side of the Lens centre get their number printed. */
+/** How many cells either side of the Lens center get their number printed. */
 const LABEL_REACH = 3
 
 /**
  * Under the Lens: the number each cell was decided by, printed over it. Green and boxed
- * when it fell under the density bar and the cell holds an object, grey when it did not.
+ * when it fell under the density bar and the cell holds an object, gray when it did not.
  */
 export function labelCells(debugLens: DebugDraw, live: LiveCells, cellX: number, cellZ: number, density: number): void {
     for (let dz = -LABEL_REACH; dz <= LABEL_REACH; dz++) {
@@ -64,7 +64,7 @@ export function crossChangedCells(debug: DebugDraw, live: LiveCells, focusX: num
     }
     let drawn = 0
     const hex = PALETTE.chunkFailed.hex
-    for (let i = 0; i < live.discCells && drawn < CROSS_BUDGET; i++) {
+    for (let i = 0; i < live.diskCells && drawn < CROSS_BUDGET; i++) {
         const cx = focusX + (live.offsets[i * 2] ?? 0)
         const cz = focusZ + (live.offsets[i * 2 + 1] ?? 0)
         const slot = live.slotOf(cx, cz)

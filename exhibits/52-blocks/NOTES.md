@@ -8,7 +8,7 @@ Needs: basic
 - Hook: a voxel landscape, E51's terrain as blocks, turning on the dark stage. It is meshed chunk by chunk in the worker
   pool while you watch. The HUD reads "faces drawn 100,000 of 12,000,000".
 - Reveal: the Lens cuts the terrain open along a plane facing the camera. The inside is hollow: there is only the back
-  of the surface. Under the Lens centre the blocks that exist but have no faces appear as blue wire ghosts.
+  of the surface. Under the Lens center the blocks that exist but have no faces appear as blue wire ghosts.
 - Break it: Hidden faces off. The four chunks at the middle are meshed again with all six faces of every solid block, on
   that small region only so that a phone survives. The triangle counter shows the ratio.
 - Play: tap to dig a block, or to place one. The chunk it is in is meshed again and its face count follows the finger.
@@ -19,9 +19,9 @@ Needs: basic
 `technique.ts`, headless:
 
 1. `fillChunk`: the blocks of one 32-cubed chunk from E51's height field, with a border one block deep all round. The
-   border is not fetched from the neighbouring chunks; it is computed, because the world is a function (E50).
-2. `meshChunk`: for every solid block, look at its six neighbours and emit a face only where the neighbour is air.
-   Because the border is there, this is right across chunk edges with no special case.
+   border is not fetched from the neighboring chunks; it is computed, because the world is a function (E50).
+2. `meshChunk`: for every solid block, look at its six neighbors and emit a face only where the neighbor is air. Because
+   the border is there, this is right across chunk edges with no special case.
 3. `applyEdits`: dug and placed blocks, laid over the function's answer before meshing.
 
 Chunks are meshed in workers, through the worker pool that Phase 3 built for decoding. `stream`'s pool becomes a general
@@ -31,13 +31,13 @@ first user and this exhibit's mesh worker as its second. There is no main-thread
 three has nothing that does this job, so there is no built-in to avoid. Its culling is off, as everywhere.
 
 Headless tests, on counts: a lone block has six faces and two touching blocks ten; a solid chunk in a solid world has
-none; a chunk's faces equal the solid-to-air neighbour pairs counted by brute force; the two sides of a chunk border
+none; a chunk's faces equal the solid-to-air neighbor pairs counted by brute force; the two sides of a chunk border
 never both draw, or both skip, the face between them; an edit changes only the faces around it; the same seed gives the
 same mesh.
 
 ## Targets
 
-- Headline: faces drawn against six per solid block. The catalogue's "410,000 of 96,000,000" is for a 16-million-block
+- Headline: faces drawn against six per solid block. The catalog's "410,000 of 96,000,000" is for a 16-million-block
   world; this build's world is 256 x 64 x 256 blocks, about a quarter of that, to stay near a hundred draw calls.
 - Budgets at risk: draw calls (one per chunk with any surface), and the main thread on an edit: the mesh itself is built
   in a worker, so what is left is one message each way and one buffer upload.
@@ -50,29 +50,29 @@ a main-thread fallback ever needed? See the roadmap.
 
 ## Build notes
 
-- **The world.** 8 x 2 x 8 chunks of 32 cubed: 256 x 64 x 256 blocks of one metre, 4.2 million positions of which 2.08
+- **The world.** 8 x 2 x 8 chunks of 32 cubed: 256 x 64 x 256 blocks of one meter, 4.2 million positions of which 2.08
   million are solid. The surface is 93,391 faces; as cubes it would be 12,487,824. 113 of the 128 chunks have any
   surface, so 113 draw calls plus the debug lines.
 - **It is E51's terrain.** `surfaceHeight` is `fractalNoise2` in `core`, six octaves at a gain of 0.5 over a 64 m base,
   times 9. E51's tests assert that its summed layers equal that function, point for point.
 - **Borders are computed, not fetched.** A chunk is filled with a border one block deep from the same function, so a
-  worker can mesh any chunk alone and still judge its edge faces against the real neighbour. Edits travel with every job
+  worker can mesh any chunk alone and still judge its edge faces against the real neighbor. Edits travel with every job
   as a list and are laid over the function's answer, including in the border.
 - **The worker pool.** `stream`'s `DecodePool` was a pool that only decoded. Its queue, one-job-per-worker rule and
   cancellation are now `WorkerPool`, general over the job; `DecodePool` is built on it and its tests pass unchanged.
   This exhibit's `mesh-pool.ts` is the second user, with its own worker file and protocol. See D27.
 - **The reveal is a cut, not a wipe to a second look.** Under the Lens, fragments on the camera's side of a vertical
-  plane through the orbit's centre are discarded and the material is double-sided, so the view goes inside and sees the
-  back of the shell and nothing else. Blue wire boxes mark fully buried blocks near the point the Lens centre looks at:
+  plane through the orbit's center are discarded and the material is double-sided, so the view goes inside and sees the
+  back of the shell and nothing else. Blue wire boxes mark fully buried blocks near the point the Lens center looks at:
   at most 99, not the two million there are.
-- **Break it is local, as the catalogue asks.** Hidden faces off re-meshes only the four middle columns (8 chunks) as
+- **Break it is local, as the catalog asks.** Hidden faces off re-meshes only the four middle columns (8 chunks) as
   whole cubes: 954,047 faces against 93,391, so 1.9 million triangles against 187 thousand.
 - **Edits are not in the link.** Dug and placed blocks are an unbounded list. Everything else is in the URL.
 - **Not exercised in a capture:** digging and placing. The capture harness cannot tap. The edit path is covered
   headlessly (`applyEdits`, `pickBlock`) and was not driven in a browser.
 - No water. The low ground is sand.
 - **Since E53.** Steps 0 and 1 (`surfaceHeight`, `fillChunk`) moved to `packages/core/src/voxel.ts` when E53 needed the
-  same chunks, and the grass gained patches of moss so that E53's "merge across colours" has colours to merge. The face
+  same chunks, and the grass gained patches of moss so that E53's "merge across colors" has colors to merge. The face
   counts above are unchanged.
 
 ## Prediction (before building)

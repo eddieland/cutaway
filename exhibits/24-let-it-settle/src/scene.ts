@@ -24,7 +24,7 @@ import {
 import { BALL_RADIUS_CELLS, CELL_M, GRAIN_M, GRID, TABLE_RADIUS_CELLS } from './technique.ts'
 import type { SandTable } from './technique.ts'
 
-const CENTRE = (GRID - 1) / 2
+const CENTER = (GRID - 1) / 2
 export const BALL_RADIUS_M = BALL_RADIUS_CELLS * CELL_M
 /** The frame's inner wall stands a little inside the sand's edge, so the grid's stepped rim is never seen. */
 const RIM_INNER_M = (TABLE_RADIUS_CELLS - 1.5) * CELL_M
@@ -133,7 +133,7 @@ export function buildSandScene(gfx: ExhibitGfx, table: SandTable): SandScene {
                 texels[at + 1] = state
             }
             bed.needsUpdate = true
-            ball.position.set((t.ballX - CENTRE) * CELL_M, BALL_RADIUS_M, (t.ballY - CENTRE) * CELL_M)
+            ball.position.set((t.ballX - CENTER) * CELL_M, BALL_RADIUS_M, (t.ballY - CENTER) * CELL_M)
             ball.updateMatrix()
         },
 

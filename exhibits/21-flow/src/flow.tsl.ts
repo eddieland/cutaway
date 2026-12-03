@@ -53,14 +53,14 @@ function agentMaterial(
 
     const worldVarying = world.toVarying()
     const normal = turned(normalGeometry).toVarying()
-    // Two coats, chosen by a hash of the agent's number, so the crowd is not one flat colour.
+    // Two coats, chosen by a hash of the agent's number, so the crowd is not one flat color.
     const pick = fract(instanceIndex.toFloat().mul(0.618_034)).toVarying()
     const coat = mix(vec3(0.93, 0.62, 0.3), vec3(0.42, 0.72, 0.9), step(0.5, pick))
     const waiting = step(active, instanceIndex.toFloat()).toVarying()
     const shaded = lit(stage, mix(coat, vec3(0.2, 0.22, 0.27), waiting), normal)
     // Under the Lens the crowd steps back so the map beneath it reads.
-    const colour = mix(shaded, swatch(PALETTE.ink.hex).mul(0.85), lensMask(stage).mul(0.55))
-    material.colorNode = vec4(fogged(stage, colour, worldVarying), 1)
+    const color = mix(shaded, swatch(PALETTE.ink.hex).mul(0.85), lensMask(stage).mul(0.55))
+    material.colorNode = vec4(fogged(stage, color, worldVarying), 1)
     // And thins out: inside the Lens one agent in six is drawn, enough to see them follow the arrows.
     const kept = step(fract(instanceIndex.toFloat().mul(1 / 6)), 0.1).toVarying()
     material.maskNode = max(kept, float(1).sub(lensMask(stage))).greaterThan(0.5)
@@ -80,7 +80,7 @@ export function createAgentMaterial(
 }
 
 /**
- * The GPU path: agent N of the step's buffers, in map metres, moved to world coordinates here. An agent that is
+ * The GPU path: agent N of the step's buffers, in map meters, moved to world coordinates here. An agent that is
  * not walking is drawn far below the map.
  */
 export function createGpuAgentMaterial(

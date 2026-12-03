@@ -1,10 +1,10 @@
 /**
- * Colour for the faces the bake invents: a box's sides, a stand-in's blocks.
+ * Color for the faces the bake invents: a box's sides, a stand-in's blocks.
  *
- * A kit model is coloured by UVs into one palette texture, so a made-up face needs a UV too. Which? The
- * colour the face replaces is a mix: a wall is brick and windows and an awning. Taking the commonest of those
+ * A kit model is colored by UVs into one palette texture, so a made-up face needs a UV too. Which? The
+ * color the face replaces is a mix: a wall is brick and windows and an awning. Taking the commonest of those
  * gives a wall of solid brick, which from far away is visibly redder than the wall it stands in for. So the
- * face takes the *average* colour of the surface it replaces, and then the palette is searched for the point
+ * face takes the *average* color of the surface it replaces, and then the palette is searched for the point
  * that comes nearest to it.
  */
 import { FLOATS_PER_VERTEX } from '@cutaway/core'
@@ -19,7 +19,7 @@ const GAMMA = 2.2
 
 export class Palette {
     readonly #picture: Picture
-    /** The search grid's colours, three floats a point, in linear light. */
+    /** The search grid's colors, three floats a point, in linear light. */
     readonly #grid = new Float32Array(SEARCH * SEARCH * 3)
 
     constructor(picture: Picture) {
@@ -31,7 +31,7 @@ export class Palette {
         }
     }
 
-    /** The palette's colour at a UV, in linear light, written to `out` at `at`. V runs down, as in glTF. */
+    /** The palette's color at a UV, in linear light, written to `out` at `at`. V runs down, as in glTF. */
     linearAt(u: number, v: number, out: Float32Array, at: number): void {
         const { width, height, rgba } = this.#picture
         const x = Math.min(width - 1, Math.max(0, Math.floor(u * width)))
@@ -41,7 +41,7 @@ export class Palette {
         }
     }
 
-    /** The UV whose colour is nearest to a colour given in linear light. Nearness is judged as the eye would. */
+    /** The UV whose color is nearest to a color given in linear light. Nearness is judged as the eye would. */
     nearestUv(r: number, g: number, b: number): [number, number] {
         const grid = this.#grid
         const wantR = r ** (1 / GAMMA)
@@ -64,16 +64,16 @@ export class Palette {
 }
 
 /**
- * The average colour, in linear light and by area, of the part of `mesh` that `faces` picks out. `faces` is given
+ * The average color, in linear light and by area, of the part of `mesh` that `faces` picks out. `faces` is given
  * each triangle's unit normal. If it picks nothing, the whole mesh is averaged; a mesh with no area is black.
  */
-export function averageColour(
+export function averageColor(
     mesh: MeshSource,
     palette: Palette,
     faces: (nx: number, ny: number, nz: number) => boolean,
 ): [number, number, number] {
     const at = (index: number, offset: number): number => mesh.vertices[index * FLOATS_PER_VERTEX + offset] ?? 0
-    const colour = new Float32Array(3)
+    const color = new Float32Array(3)
     for (const choosy of [true, false]) {
         let r = 0
         let g = 0
@@ -96,16 +96,11 @@ export function averageColour(
             if (area === 0 || (choosy && !faces(fx / area, fy / area, fz / area))) {
                 continue
             }
-            // A swatch is smooth, so its colour at the triangle's middle stands for the whole triangle.
-            palette.linearAt(
-                (at(i0, 6) + at(i1, 6) + at(i2, 6)) / 3,
-                (at(i0, 7) + at(i1, 7) + at(i2, 7)) / 3,
-                colour,
-                0,
-            )
-            r += (colour[0] ?? 0) * area
-            g += (colour[1] ?? 0) * area
-            b += (colour[2] ?? 0) * area
+            // A swatch is smooth, so its color at the triangle's middle stands for the whole triangle.
+            palette.linearAt((at(i0, 6) + at(i1, 6) + at(i2, 6)) / 3, (at(i0, 7) + at(i1, 7) + at(i2, 7)) / 3, color, 0)
+            r += (color[0] ?? 0) * area
+            g += (color[1] ?? 0) * area
+            b += (color[2] ?? 0) * area
             total += area
         }
         if (total > 0) {
@@ -115,11 +110,11 @@ export function averageColour(
     return [0, 0, 0]
 }
 
-/** The UV of the palette colour nearest to `averageColour` of the same faces. */
+/** The UV of the palette color nearest to `averageColor` of the same faces. */
 export function averageUv(
     mesh: MeshSource,
     palette: Palette,
     faces: (nx: number, ny: number, nz: number) => boolean,
 ): [number, number] {
-    return palette.nearestUv(...averageColour(mesh, palette, faces))
+    return palette.nearestUv(...averageColor(mesh, palette, faces))
 }

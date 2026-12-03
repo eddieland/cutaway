@@ -3,14 +3,14 @@ import type { MeshBasicNodeMaterial } from 'three/webgpu'
 
 import { PALETTE, cssHex } from '@cutaway/core'
 import { createChunkMaterial } from '@cutaway/gfx'
-import { Traveller, catalogueEntry, createWorldStream, defineExhibit } from '@cutaway/kit'
+import { Traveler, catalogEntry, createWorldStream, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
 import { HitchLog, STREAM_BUDGET_MS, compileShareMs, otherMs, streamMs } from './technique.ts'
 import type { FrameCost } from './technique.ts'
 
-/** A colour grade per district: park, residential, downtown, industrial. */
+/** A color grade per district: park, residential, downtown, industrial. */
 const GRADES: readonly (readonly [number, number, number])[] = [
     [0.93, 1.06, 0.93],
     [1.06, 1, 0.94],
@@ -99,8 +99,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     ctx.params.register({ kind: 'bool', id: 'settle', value: true })
 
     const [startX, startZ] = world.busiestCorner()
-    const traveller = new Traveller(ctx, startX, startZ, -0.6)
-    const walk = traveller.walk
+    const traveler = new Traveler(ctx, startX, startZ, -0.6)
+    const walk = traveler.walk
     gfx.cameras.cull.far = 140
     gfx.cameras.cull.updateProjectionMatrix()
     gfx.view.fogNearM = FOG_NEAR_M
@@ -229,7 +229,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     return {
         update(dtS) {
-            traveller.step(dtS, speed.value)
+            traveler.step(dtS, speed.value)
             network.advance(dtS)
             pendingS += dtS
         },
@@ -245,17 +245,17 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             policy.uploadBudgetMs = sliced.value ? budget.value : Infinity
             network.latencyMs = latency.value
 
-            traveller.frame(true)
+            traveler.frame(true)
             gfx.cameras.update()
             world.follow(walk.x, walk.z)
 
             // ----- Stream, and note what it cost this frame -----
             world.mainThread.frameMs = 0
-            streamer.tick(pendingS, walk.x, walk.z, traveller.dirX, traveller.dirZ, traveller.speedMPerS)
+            streamer.tick(pendingS, walk.x, walk.z, traveler.dirX, traveler.dirZ, traveler.speedMPerS)
             pendingS = 0
             cost.decodeMs = world.mainThread.frameMs
             cost.uploadMs = streamer.lastUploadMs
-            world.cull(walk.x, walk.z, traveller.faceX, traveller.faceZ, FOG_FAR_M, false)
+            world.cull(walk.x, walk.z, traveler.faceX, traveler.faceZ, FOG_FAR_M, false)
             // Counted after culling: a material is only compiled once something drawn uses it.
             firstUses = meshes.takeFirstUses()
             // Where it happened: the chunk whose arrival cost this frame, which is usually ahead
@@ -373,7 +373,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('13-hitch-hunter'),
+    meta: catalogEntry('13-hitch-hunter'),
     shots: {
         // All three protections on: the world loads and no frame is flagged.
         calm: { query: 'lat=0', frames: 12 },

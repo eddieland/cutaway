@@ -1,7 +1,7 @@
 import { AIR, CHUNK, PADDED } from './voxel.ts'
 
 /**
- * Greedy meshing: neighbouring faces that look the same merge into one large rectangle.
+ * Greedy meshing: neighboring faces that look the same merge into one large rectangle.
  * E53 Bigger Quads is the exhibit that teaches it; E15 Infinite builds every chunk with it.
  *
  * E52 builds one square per visible face. On flat ground that is a grid of identical squares,
@@ -54,7 +54,7 @@ export class QuadList {
     }
 }
 
-/** How far apart neighbours along x, y and z sit in a padded chunk array (see `paddedIndex`). */
+/** How far apart neighbors along x, y and z sit in a padded chunk array (see `paddedIndex`). */
 const STRIDE = [1, PADDED * PADDED, PADDED] as const
 /** The array index of block (0, 0, 0). */
 const ORIGIN = PADDED * PADDED + PADDED + 1
@@ -88,9 +88,9 @@ export function buildFaceMask(blocks: Uint8Array, face: number, layer: number, m
 /**
  * Step 2. Cover a mask with rectangles, and add each to `out` as a quad.
  *
- * `mergeColours` is the question of what "looks the same" means. Off, two faces merge only
+ * `mergeColors` is the question of what "looks the same" means. Off, two faces merge only
  * if their blocks are the same kind. On, any two faces merge, and the rectangle takes the
- * colour of its first cell: fewer quads, and the wrong picture.
+ * color of its first cell: fewer quads, and the wrong picture.
  *
  * With `greedy` off nothing grows: every face is its own 1 x 1 quad, which is E52's mesh.
  * The mask is used up: every cell is AIR afterwards.
@@ -100,7 +100,7 @@ export function mergeMask(
     face: number,
     layer: number,
     greedy: boolean,
-    mergeColours: boolean,
+    mergeColors: boolean,
     out: QuadList,
 ): void {
     for (let v = 0; v < CHUNK; v++) {
@@ -113,11 +113,11 @@ export function mergeMask(
             let h = 1
             if (greedy) {
                 // Grow right while the next cell looks the same.
-                while (u + w < CHUNK && matches(mask[v * CHUNK + u + w] ?? AIR, block, mergeColours)) {
+                while (u + w < CHUNK && matches(mask[v * CHUNK + u + w] ?? AIR, block, mergeColors)) {
                     w += 1
                 }
                 // Grow down while every cell of the next row does.
-                while (v + h < CHUNK && rowMatches(mask, u, v + h, w, block, mergeColours)) {
+                while (v + h < CHUNK && rowMatches(mask, u, v + h, w, block, mergeColors)) {
                     h += 1
                 }
             }
@@ -130,13 +130,13 @@ export function mergeMask(
     }
 }
 
-function matches(cell: number, block: number, mergeColours: boolean): boolean {
-    return mergeColours ? cell !== AIR : cell === block
+function matches(cell: number, block: number, mergeColors: boolean): boolean {
+    return mergeColors ? cell !== AIR : cell === block
 }
 
-function rowMatches(mask: Uint8Array, u: number, v: number, w: number, block: number, mergeColours: boolean): boolean {
+function rowMatches(mask: Uint8Array, u: number, v: number, w: number, block: number, mergeColors: boolean): boolean {
     for (let i = 0; i < w; i++) {
-        if (!matches(mask[v * CHUNK + u + i] ?? AIR, block, mergeColours)) {
+        if (!matches(mask[v * CHUNK + u + i] ?? AIR, block, mergeColors)) {
             return false
         }
     }
@@ -150,13 +150,13 @@ const scratchMask = new Uint8Array(CHUNK * CHUNK)
  * it. The quads are added to `out`. Returns how many faces they cover between them: what E52
  * would have built.
  */
-export function greedyQuads(blocks: Uint8Array, greedy: boolean, mergeColours: boolean, out: QuadList): number {
+export function greedyQuads(blocks: Uint8Array, greedy: boolean, mergeColors: boolean, out: QuadList): number {
     let faces = 0
     for (let face = 0; face < 6; face++) {
         for (let layer = 0; layer < CHUNK; layer++) {
             const inLayer = buildFaceMask(blocks, face, layer, scratchMask)
             if (inLayer > 0) {
-                mergeMask(scratchMask, face, layer, greedy, mergeColours, out)
+                mergeMask(scratchMask, face, layer, greedy, mergeColors, out)
                 faces += inLayer
             }
         }
@@ -165,7 +165,7 @@ export function greedyQuads(blocks: Uint8Array, greedy: boolean, mergeColours: b
 }
 
 /**
- * The four corners of quad `q`, anticlockwise seen from outside, as twelve numbers written to
+ * The four corners of quad `q`, counterclockwise seen from outside, as twelve numbers written to
  * `out` at `at`. (ox, oy, oz) is added to each: the chunk's corner in whatever space the
  * caller wants.
  */
@@ -219,7 +219,7 @@ const cornerScratch = new Float32Array(12)
  * without a gap, because the GPU rounds both the same way. Where one long edge runs beside two
  * short ones, the long edge has no vertex at the join, and rounding may leave a pixel of
  * background showing through: a crack. E52's mesh has none, since every face's corners are
- * its neighbours' corners.
+ * its neighbors' corners.
  */
 export function countTJunctions(quads: Uint8Array, count: number): number {
     cornerMarks.fill(0)

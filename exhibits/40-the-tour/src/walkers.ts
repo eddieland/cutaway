@@ -9,8 +9,8 @@ const SPREAD_M_PER_S = 0.35
 
 /**
  * The crowd's walking: E21's flow field over the city's streets and `sim`'s agent step, unchanged. Everyone heads
- * for the square at the map's centre; whoever arrives starts again on the map's edge. Positions are in the map's
- * metres; `originXM` and `originZM` put them in the world.
+ * for the square at the map's center; whoever arrives starts again on the map's edge. Positions are in the map's
+ * meters; `originXM` and `originZM` put them in the world.
  */
 export class Walkers {
     readonly agents: Agents
@@ -88,12 +88,12 @@ function straightField(map: StreetMap): FlowField {
     const dist = new Uint16Array(solved.field.dist)
     const dirX = new Int8Array(dist.length)
     const dirY = new Int8Array(dist.length)
-    const centre = grid.width / 2
+    const center = grid.width / 2
     for (let cy = 0; cy < grid.height; cy++) {
         for (let cx = 0; cx < grid.width; cx++) {
             const cell = cy * grid.width + cx
-            const dx = centre - (cx + 0.5)
-            const dy = centre - (cy + 0.5)
+            const dx = center - (cx + 0.5)
+            const dy = center - (cy + 0.5)
             // Eight directions, as the solver's own arrows are.
             dirX[cell] = Math.abs(dx) > Math.abs(dy) * 0.41 ? Math.sign(dx) : 0
             dirY[cell] = Math.abs(dy) > Math.abs(dx) * 0.41 ? Math.sign(dy) : 0

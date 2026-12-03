@@ -6,8 +6,8 @@
  * than that is never seen, so it need not be downloaded or held. This file works out, for each surface, which level
  * that is. The rules for fetching and dropping levels are in a package: packages/stream/src/textures.ts.
  *
- *   one screen pixel, at distance d, covers   d / (pixels per radian)       metres
- *   one texel of level 0 covers               panel width / texels across  metres
+ *   one screen pixel, at distance d, covers   d / (pixels per radian)       meters
+ *   one texel of level 0 covers               panel width / texels across  meters
  *   texels under one pixel                    pixel size / texel size
  *   level wanted                              floor(log2(texels under one pixel))
  *
@@ -27,21 +27,21 @@ export const DEVICE_LIMIT_MB = 96
 export const DEFAULT_BUDGET_MB = 40
 export const BUDGET_STEPS_MB = [4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96] as const
 
-/** Where panel `i`'s centre is. */
-export function panelCentreX(i: number): number {
+/** Where panel `i`'s center is. */
+export function panelCenterX(i: number): number {
     return i * (PANEL_M + GAP_M)
 }
 
 /** Distance from (x, y, z) to the nearest point of panel `i`, a square in the plane z = 0. */
 export function distanceToPanelM(i: number, x: number, y: number, z: number): number {
     const half = PANEL_M / 2
-    const cx = panelCentreX(i)
+    const cx = panelCenterX(i)
     const nearX = Math.min(cx + half, Math.max(cx - half, x))
     const nearY = Math.min(PANEL_BOTTOM_M + PANEL_M, Math.max(PANEL_BOTTOM_M, y))
     return Math.hypot(x - nearX, y - nearY, z)
 }
 
-/** Texels under one screen pixel, for a level-0 texel of `texelM` metres seen at `distanceM`. */
+/** Texels under one screen pixel, for a level-0 texel of `texelM` meters seen at `distanceM`. */
 export function texelsPerPixel(distanceM: number, texelM: number, pxPerRadian: number): number {
     return distanceM / pxPerRadian / texelM
 }
@@ -79,7 +79,7 @@ export function assess(
     const texelM = PANEL_M / texels
     const radius = PANEL_M * Math.SQRT1_2
     for (let i = 0; i < wanted.length; i++) {
-        const visible = sphereInFrustum(viewer.planes, panelCentreX(i), PANEL_BOTTOM_M + PANEL_M / 2, 0, radius)
+        const visible = sphereInFrustum(viewer.planes, panelCenterX(i), PANEL_BOTTOM_M + PANEL_M / 2, 0, radius)
         if (!visible) {
             wanted[i] = levelCount - 1
             priority[i] = 0

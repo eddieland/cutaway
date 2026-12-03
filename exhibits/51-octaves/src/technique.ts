@@ -42,7 +42,7 @@ export function octaveAmplitudeM(octave: number, roughness: number): number {
 /**
  * Step 1. One octave, by itself, over the whole grid.
  *
- * `out` gets `side * side` heights in metres, between minus and plus the octave's amplitude.
+ * `out` gets `side * side` heights in meters, between minus and plus the octave's amplitude.
  * Grid point (i, j) stands at (i * spacingM, j * spacingM) in the world. Dividing that by the
  * octave's wavelength is the whole trick: it decides how many noise squares the terrain
  * spans, and so how big the hills are.
@@ -95,7 +95,7 @@ export function sumOctaves(layers: readonly Float32Array[], count: number, out: 
 
 /**
  * How steep the ground is at grid point (i, j): rise over run, so 1 is a 45 degree slope.
- * Measured from the neighbours on either side, which is all a grid of heights can offer.
+ * Measured from the neighbors on either side, which is all a grid of heights can offer.
  */
 export function slopeAt(heights: Float32Array, side: number, spacingM: number, i: number, j: number): number {
     const i0 = Math.max(0, i - 1)

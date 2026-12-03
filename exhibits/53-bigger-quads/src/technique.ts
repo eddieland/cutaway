@@ -4,7 +4,7 @@
  * E52 draws a voxel world as its surface: one square, two triangles, for every face that
  * touches air. On a hillside that is the right answer. On flat ground it is a grid of
  * identical squares, and nothing about the picture needs the grid: a hundred squares side by
- * side, all the same colour and facing the same way, are one rectangle.
+ * side, all the same color and facing the same way, are one rectangle.
  *
  * Greedy meshing finds those rectangles. The rule is reusable (E15 Infinite builds every chunk
  * with it), so it lives in a package, and that is the page to read first:
@@ -33,8 +33,8 @@ import type { QuadList } from '@cutaway/core'
 export interface MeshSettings {
     /** The break-it switch. Off: every face is its own quad, which is E52's mesh. */
     readonly greedy: boolean
-    /** Play. On: faces of different blocks merge too, and the rectangle takes one colour. */
-    readonly mergeColours: boolean
+    /** Play. On: faces of different blocks merge too, and the rectangle takes one color. */
+    readonly mergeColors: boolean
 }
 
 /** A chunk's surface as triangles: four corners and two triangles per quad. */
@@ -76,7 +76,7 @@ export function meshChunkQuads(
 ): QuadMesh {
     // The technique: every layer in every direction, masked and merged.
     scratch.clear()
-    const faces = greedyQuads(blocks, settings.greedy, settings.mergeColours, scratch)
+    const faces = greedyQuads(blocks, settings.greedy, settings.mergeColors, scratch)
     const quads = scratch.count
     const data = scratch.data
 
@@ -98,7 +98,7 @@ export function meshChunkQuads(
         // Four corners, however large the rectangle: this is the saving.
         writeQuadCorners(data, q, originX, originY, originZ, mesh.positions, q * 12)
         const n = VOXEL_FACES[face]!.n
-        // One colour for the whole quad. That is why only faces of the same block may merge.
+        // One color for the whole quad. That is why only faces of the same block may merge.
         const uv = blockUvAt(block, face)
         const corners = (face & 1) === 0 ? OUTWARD_CORNERS : INWARD_CORNERS
         for (let c = 0; c < 4; c++) {

@@ -23,7 +23,7 @@ import type { Page } from 'playwright'
 import { createServer } from 'vite'
 
 import { WING_INTROS } from '../../../apps/lab/src/landing.ts'
-import { CATALOGUE } from '../../../packages/kit/src/catalogue.ts'
+import { CATALOG } from '../../../packages/kit/src/catalog.ts'
 import type { CutawayClipFrame } from '../../../packages/kit/src/mount.ts'
 import { writeMp4 } from './mp4.ts'
 import { SHOTS } from './shots.ts'
@@ -33,7 +33,7 @@ const outDir = `${root}apps/lab/public/clips/`
 const onlyAt = process.argv.indexOf('--only')
 const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
 const wingsOnly = process.argv.includes('--wings')
-const FULL = new Set(CATALOGUE.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
+const FULL = new Set(CATALOG.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
 const exhibits = [...new Set(SHOTS.map((check) => check.exhibit))].filter((id) => id.includes(only))
 if (exhibits.length === 0) {
     console.error(`No exhibit id contains "${only}".`)
@@ -46,7 +46,7 @@ const HEIGHT_CSS = 360
 /** Frames a second, as kit films them (`CLIP_FPS`). 24 rather than 30: a dense film's size follows its frame count. */
 const FPS = 24
 /**
- * The bit rate asked of the encoder. A dense film does not get it: the encoder will not quantise more coarsely than
+ * The bit rate asked of the encoder. A dense film does not get it: the encoder will not quantize more coarsely than
  * its ceiling, so frames that need more than this at the ceiling make a larger file. The ceiling is the quality that
  * such a film has, and `Film.detail` chooses it (D74).
  */
@@ -63,7 +63,7 @@ interface Film {
     /** The lowest H.264 level that holds a picture of that size. */
     readonly codec: string
     /**
-     * Give the encoder the content hint "detail", which narrows its quantisers from 12 to 42 (of H.264's 51) to 26 to
+     * Give the encoder the content hint "detail", which narrows its quantizers from 12 to 42 (of H.264's 51) to 26 to
      * 35. Without it a dense film sits at 42, and a sparse one drops there for seconds after each beat.
      */
     readonly detail: boolean
@@ -356,7 +356,7 @@ await browser.close()
 await server.close()
 let onDisk = 0
 for (const film of [CARD, WING]) {
-    for (const id of CATALOGUE.map((meta) => meta.id)) {
+    for (const id of CATALOG.map((meta) => meta.id)) {
         // oxlint-disable-next-line no-await-in-loop -- a few dozen small files
         onDisk += await stat(`${outDir}${film.dir}${id}.mp4`).then(
             (file) => file.size,

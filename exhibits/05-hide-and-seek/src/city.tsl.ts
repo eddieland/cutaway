@@ -118,7 +118,7 @@ export const PANEL_LEVELS = 6
 
 /**
  * The floating panel: the first six levels of the pyramid, each in a cell, lighter where the scene is nearer.
- * Depth is turned back into distance first, or the whole picture would be one pale grey.
+ * Depth is turned back into distance first, or the whole picture would be one pale gray.
  */
 export function createPyramidPanelMaterial(shape: PyramidShape, nearM: number, farM: number) {
     const rect = uniform(new Vector4(0.4, 0.4, 0.9, 0.9))
@@ -143,12 +143,12 @@ export function createPyramidPanelMaterial(shape: PyramidShape, nearM: number, f
     const tx = floor(local.x.mul(width.toFloat())).toInt()
     const ty = floor(local.y.mul(height.toFloat())).toInt()
     const depth = pyramid.element(ty.mul(width).add(tx).add(offset).toUint())
-    // WebGPU depth back to metres from the camera.
-    const metres = float(nearM * farM).div(float(farM).sub(depth.mul(farM - nearM)))
-    const near = float(1).sub(clamp(metres.div(farM * 0.5), 0, 1))
+    // WebGPU depth back to meters from the camera.
+    const meters = float(nearM * farM).div(float(farM).sub(depth.mul(farM - nearM)))
+    const near = float(1).sub(clamp(meters.div(farM * 0.5), 0, 1))
     const frame = local.x.lessThan(0.03).or(local.y.lessThan(0.03))
-    const colour = mix(swatch(PALETTE.stage.hex), swatch(PALETTE.ink.hex), near.mul(near))
-    material.colorNode = vec4(select(frame, swatch(PALETTE.frustum.hex).mul(0.5), colour), 1)
+    const color = mix(swatch(PALETTE.stage.hex), swatch(PALETTE.ink.hex), near.mul(near))
+    material.colorNode = vec4(select(frame, swatch(PALETTE.frustum.hex).mul(0.5), color), 1)
     material.depthTest = false
     material.depthWrite = false
     material.fog = false

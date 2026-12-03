@@ -40,7 +40,7 @@ Whether the walkers' flicker at the switch distance shows on a phone has not bee
 
 ## The path is the weapon
 
-[E41 Siege](?x=41-siege) is the playable end of the wing: a tower defence built from Flow, Crowd and the Conveyor's
+[E41 Siege](?x=41-siege) is the playable end of the wing: a tower defense built from Flow, Crowd and the Conveyor's
 city. A tower is a wall. Building one re-solves the flow field, the crowd's path bends round it, and a longer walk past
 the same towers is more time under fire. The headline is the steps from entrance to gate: 23 on an empty board, 54 at
 the end of the hands-free game. The break-it switch lets the crowd walk through the towers; the path falls back to 23

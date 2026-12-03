@@ -1,12 +1,12 @@
 import { cssHex, lodRampHex, pixelsPerRadian } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { Traveller, buildHorizonWorld, catalogueEntry, defineExhibit, drawLifecycle } from '@cutaway/kit'
+import { Traveler, buildHorizonWorld, catalogEntry, defineExhibit, drawLifecycle } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance, HorizonRefineOptions } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
 import { DEFAULT_ALLOWED_PX, HYSTERESIS, chunksWithinM } from './technique.ts'
 import type { HorizonSettings } from './technique.ts'
-import { drawTileTree, drawTraveller } from './xray.ts'
+import { drawTileTree, drawTraveler } from './xray.ts'
 
 const FOV_DEG = 60
 const ALLOWED_PX_STEPS = [1, 2, 4, 8] as const
@@ -62,8 +62,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     // ----- Cameras -----
     const [startX, startZ] = busiestCorner(world.manifest.levels[0]?.triangles ?? [], tree.tilesPerSide[0] ?? 1)
-    const traveller = new Traveller(ctx, startX * tree.chunkSizeM, startZ * tree.chunkSizeM, -0.6)
-    const walk = traveller.walk
+    const traveler = new Traveler(ctx, startX * tree.chunkSizeM, startZ * tree.chunkSizeM, -0.6)
+    const walk = traveler.walk
     walk.pitchRad = -0.16
     const observer = new OrbitRig()
     observer.panEnabled = false
@@ -83,7 +83,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const cull = gfx.cameras.cull
     cull.fov = FOV_DEG
     cull.near = 0.5
-    // The observer has to see the whole view disc from above it.
+    // The observer has to see the whole view disk from above it.
     gfx.cameras.observer.far = 40_000
     gfx.cameras.observer.updateProjectionMatrix()
 
@@ -100,11 +100,11 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     const originX = walk.x
     const originZ = walk.z
-    let travelledM = 0
+    let traveledM = 0
     ctx.lesson.setSteps(
         createLesson({
             observing: () => observing.value,
-            travelledM: () => travelledM,
+            traveledM: () => traveledM,
             standIns: () => standIns.value,
         }),
     )
@@ -119,7 +119,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     return {
         update(dtS) {
-            traveller.step(dtS, speed.value)
+            traveler.step(dtS, speed.value)
             // The simulated network runs on the simulation clock, as in E12.
             network.advance(dtS)
             pendingS += dtS
@@ -154,14 +154,14 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             gfx.view.fogFarM = viewM
             gfx.view.observerFogNearM = Math.max(observer.distanceM * 3, viewM * 2)
             gfx.view.observerFogFarM = Math.max(observer.distanceM * 8, viewM * 5)
-            traveller.frame(!watching)
+            traveler.frame(!watching)
             observer.target.set(walk.x, 0, walk.z)
             if (watching) {
                 observer.apply(gfx.cameras.observer)
             }
             gfx.cameras.update()
             world.follow(walk.x, walk.z)
-            travelledM = Math.max(travelledM, Math.hypot(walk.x - originX, walk.z - originZ))
+            traveledM = Math.max(traveledM, Math.hypot(walk.x - originX, walk.z - originZ))
 
             // ----- The technique: each level is loaded as far as the walk needs, then the tree is walked -----
             settings.allowedPx = ALLOWED_PX_STEPS[allowed.value] ?? DEFAULT_ALLOWED_PX
@@ -170,7 +170,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             const camY = walk.eyeHeightM
             network.latencyMs = latency.value
             network.bandwidthBytesPerS = BANDWIDTH_BYTES_PER_S
-            const { dirX, dirZ, faceX, faceZ, speedMPerS } = traveller
+            const { dirX, dirZ, faceX, faceZ, speedMPerS } = traveler
             // The wiring is kit's horizon-world.ts; the walk is core's tile-select.ts, through ./technique.ts.
             switches.standIns = withTree
             switches.everything = watching
@@ -203,7 +203,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                     const near = observer.distanceM * 0.7
                     drawTileTree(gfx.debugObserver, tree, selector, stackM, walk.x, walk.z, near, 32)
                 }
-                drawTraveller(gfx.debugObserver, walk.x, camY, walk.z, faceX, faceZ, viewM)
+                drawTraveler(gfx.debugObserver, walk.x, camY, walk.z, faceX, faceZ, viewM)
             } else if (ctx.lens.mode.value !== 'off' && withTree) {
                 drawTileTree(gfx.debugLens, tree, selector, 0, walk.x, walk.z, 700, 16)
             }
@@ -273,13 +273,13 @@ function busiestCorner(triangles: readonly number[], n: number): [number, number
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('14-horizon'),
+    meta: catalogEntry('14-horizon'),
     shots: {
         // The view from the high point, on an instant network: the whole world to the horizon.
         hook: { query: 'lat=0', frames: 12 },
-        // The same view with the Lens wiped half across: each tile in the colour of its level.
+        // The same view with the Lens wiped half across: each tile in the color of its level.
         lens: { query: 'lat=0&lens=wipe&lx=0.5', frames: 12 },
-        // From above: the tree of tiles, each labelled with its error.
+        // From above: the tree of tiles, each labeled with its error.
         observer: { query: 'lat=0&obs=1&vd=1500', frames: 12 },
         // Down in the street: real chunks underfoot, stand-ins beyond.
         street: { query: 'lat=0&alt=3', frames: 12 },

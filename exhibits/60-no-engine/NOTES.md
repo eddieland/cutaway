@@ -8,7 +8,7 @@ hand beside the engine that normally hides them. Needs: full
 - Hook: E02's town, with a line down the middle of the screen. Left of the line three draws it. Right of the line the
   same town, the same frame, is drawn by a few hundred lines of raw WebGPU on the device three itself uses. The two
   halves meet without a seam, and the camera circles.
-- Reveal: the Lens. On the raw side every draw call gets its own colour, so a draw is a thing you can see; on three's
+- Reveal: the Lens. On the raw side every draw call gets its own color, so a draw is a thing you can see; on three's
   side the Lens is the green it is everywhere. The HUD lists every pipeline, bind group and buffer the raw side made, by
   the label it was given, with how many commands used each this frame, and the commands three encoded for the same town
   beside the raw side's own count.

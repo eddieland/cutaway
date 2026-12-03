@@ -11,7 +11,7 @@ import type { StageUniforms } from '@cutaway/gfx'
  * The material for one level of the tile tree. Every level is shaded the same way, so a tile and its stand-in
  * differ only in geometry. The normal's length carries baked occlusion, as in E12's chunks.
  *
- * Under the Lens, and in the observer's view, a tile wears the heat-ramp colour of its level: white is a real
+ * Under the Lens, and in the observer's view, a tile wears the heat-ramp color of its level: white is a real
  * chunk, deep red the stand-in for the whole world.
  */
 export function createTileMaterial(stage: StageUniforms, palette: Texture, level: number): MeshBasicNodeMaterial {

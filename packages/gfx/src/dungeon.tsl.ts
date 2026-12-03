@@ -22,7 +22,7 @@ import { fogged, hatch, lensMask, lit, swatch } from './stage.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
 /**
- * Floors and walls of a generated dungeon, coloured from the kit's palette.
+ * Floors and walls of a generated dungeon, colored from the kit's palette.
  *
  * `progress` runs 0..1 as the dungeon assembles. Each vertex carries the moment it appears
  * (`aux.x`): before that it is not drawn, and for a short while after it the walls grow up
@@ -46,8 +46,8 @@ export function createDungeonMaterial(stage: StageUniforms, palette: Texture) {
     const sealed = aux.y.toVarying()
     const flagged = mix(shaded, swatch(PALETTE.regionSealed.hex), hatch(11).mul(0.75).mul(sealed))
     // Under the Lens the geometry steps back and the plan is drawn over it.
-    const colour = mix(flagged, flagged.mul(0.32), lensMask(stage))
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 1)
+    const color = mix(flagged, flagged.mul(0.32), lensMask(stage))
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 1)
     material.fog = false
     return { material, progress }
 }
@@ -56,8 +56,8 @@ export function createDungeonMaterial(stage: StageUniforms, palette: Texture) {
 export function createSlabMaterial(stage: StageUniforms): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
     const shaded = lit(stage, vec3(0.022, 0.025, 0.033), vec3(0, 1, 0))
-    const colour = mix(shaded, shaded.mul(0.4), lensMask(stage))
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 1)
+    const color = mix(shaded, shaded.mul(0.4), lensMask(stage))
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 1)
     material.fog = false
     return material
 }

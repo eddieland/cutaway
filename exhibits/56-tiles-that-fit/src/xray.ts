@@ -21,7 +21,7 @@ function cross(draw: DebugDraw, cells: number, cell: number, hex: number): void 
 
 /**
  * Under the Lens: the number of options left on the cells the solve is about to reach, the frontier. Few options
- * first, since those are the cells the solver will pick next. The colour under them says the same.
+ * first, since those are the cells the solver will pick next. The color under them says the same.
  */
 export function drawOptionLabels(draw: DebugDraw, wave: WaveCollapse, cells: number): void {
     let shown = 0

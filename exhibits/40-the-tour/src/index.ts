@@ -3,7 +3,7 @@ import { Vector2, Vector3 } from 'three'
 import { PALETTE, extractPlanes, pixelsPerRadian } from '@cutaway/core'
 import type { HorizonSettings } from '@cutaway/core'
 import { OrbitRig, ROUTE_DRAWN, ROUTE_OCCLUDED, ROUTE_OUTSIDE, ROUTE_TOO_SMALL, loadCrowdKit } from '@cutaway/gfx'
-import { CATALOGUE, buildHorizonWorld, catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { CATALOG, buildHorizonWorld, catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance, HorizonRefineOptions } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -234,7 +234,7 @@ async function build(ctx: ExhibitContext): Promise<ExhibitInstance> {
             if (pose.chapter !== shownChapter) {
                 const chapter = CHAPTERS[pose.chapter]
                 if (chapter !== undefined) {
-                    const meta = CATALOGUE.find((m) => m.id === chapter.exhibit)
+                    const meta = CATALOG.find((m) => m.id === chapter.exhibit)
                     card.show(
                         chapter.title,
                         `${pose.chapter + 1} of ${CHAPTERS.length}`,
@@ -427,7 +427,7 @@ async function build(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('40-the-tour'),
+    meta: catalogEntry('40-the-tour'),
     shots: {
         // Chapters start at 0, 13, 25, 37, 48, 60, 72 and 84 s; each shot is paused late in one.
         hook: { query: 'at=8&tour=0&lens=off', frames: 16 },

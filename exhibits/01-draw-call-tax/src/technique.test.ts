@@ -46,7 +46,7 @@ test('the worst case is capped: ten per call is 2,000 calls, and one per call wo
     assert.equal(drawsFor(0, 10, MAX_DRAWS_PER_KIND), 0)
 })
 
-test('the park is the same for the same seed, inside its disc, and sorted by kind', () => {
+test('the park is the same for the same seed, inside its disk, and sorted by kind', () => {
     const park = scatterPark(4)
     const again = scatterPark(4)
     assert.equal(park.count, PARK_TOTAL)
