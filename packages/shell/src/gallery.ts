@@ -27,6 +27,8 @@ export interface GalleryCard {
 /** The film that opens a wing: its best exhibit's clip, large, with a line on what the wing is about. */
 export interface WingIntro {
     readonly card: GalleryCard
+    /** That exhibit's clip again, filmed for this larger box: the card's own would be stretched to twice its size. */
+    readonly clip: string
     /** One or two sentences under the wing's name. */
     readonly lede: string
 }
@@ -304,8 +306,8 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             text.append(read)
         }
         intro.append(text)
-        const card = wing.intro?.card
-        if (card !== undefined) {
+        if (wing.intro !== undefined) {
+            const { card, clip } = wing.intro
             const film = el('a', 'cw-wing-film')
             film.href = `?x=${card.id}`
             film.addEventListener('click', (event) => {
@@ -319,9 +321,7 @@ export function createGallery(root: HTMLElement, options: GalleryOptions): Galle
             if (card.thumb !== undefined) {
                 art.append(still(card.thumb))
             }
-            if (card.clip !== undefined) {
-                clips.add(art, card.clip, film)
-            }
+            clips.add(art, clip, film)
             const caption = el('span', 'cw-wing-caption')
             caption.append(el('strong', '', card.number), ` ${card.title}`)
             art.append(caption)

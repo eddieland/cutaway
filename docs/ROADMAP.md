@@ -366,7 +366,8 @@ rate has been measured on a phone._
 - [x] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files. _A clip of
       every exhibit, filmed by the capture harness at a fixed step and encoded by the browser (D60), playing on its
       card; under the hero, what Cutaway is, each wing opened by its best clip, and "how this was made" with the device
-      pass's numbers; seven written pieces at `?read=<wing>` (D61, D65)._
+      pass's numbers; seven written pieces at `?read=<wing>` (D61, D65). The wings' clips were filmed again, larger and
+      less compressed (D75)._
 
 **Done when.** A stranger can open one link on a phone or a laptop, be impressed in ten seconds, and understand
 something after two minutes.

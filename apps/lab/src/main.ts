@@ -69,7 +69,7 @@ const gallery = createGallery(app, {
             cards: cards.filter((item) => CATALOG.find((m) => m.id === item.id)?.wing === wing.id),
         }
         if (card !== undefined) {
-            Object.assign(entry, { intro: { card, lede: intro.lede } })
+            Object.assign(entry, { intro: { card, lede: intro.lede, clip: `./clips/wing/${card.id}.mp4` } })
         }
         if (pieceLoader(wing.id) !== undefined) {
             Object.assign(entry, { piece: { title: `${wing.name}, in writing` } })

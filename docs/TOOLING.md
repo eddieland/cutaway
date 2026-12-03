@@ -557,9 +557,13 @@ seconds), declared beside its shots. The page runs in hero mode with `?clip=1`, 
 holds each frame until the harness has screenshotted it, so the film is the same however slowly the software renderer
 draws. A second page encodes the frames to H.264 with the browser's own WebCodecs encoder, drawing the headline number
 in a corner, and `tools/capture/src/mp4.ts` boxes them into an MP4 (tested in `mp4.test.ts`). Nothing is installed for
-this; why, and what the encoder would not do, is D60. The files are committed, like the thumbnails: refilm an exhibit
-after changing what its hook or reveal shows. The whole set took about forty minutes on the agents' cloud machine; the
-`full` exhibits are the slow ones.
+this; why is D60. The files are committed, like the thumbnails: refilm an exhibit after changing what its hook or reveal
+shows. The whole set took about forty minutes on the agents' cloud machine; the `full` exhibits are the slow ones.
+
+An exhibit that opens a wing of the gallery (`WING_INTROS` in `apps/lab/src/landing.ts`) is filmed twice: for its card
+at 640 by 360, and for the wing at 960 by 540 into `clips/wing/`, drawn at twice the page's size and scaled down, with
+the encoder held to finer quantizers. `npm run clips -- --wings` films only those; give a wing a different exhibit and
+its film has to be made. What the encoder does with a bit rate, and why the two films are encoded differently, is D75.
 
 This is how an agent checks its own work: it cannot see the canvas, so it runs the capture and then opens the PNGs. Why
 this and not a scene-inspection MCP server is D19.

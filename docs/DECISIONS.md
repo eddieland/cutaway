@@ -2047,6 +2047,8 @@ crowd's flicker at the switch distance is visible on a phone.
 
 ## D60. Clips: filmed by the capture harness, encoded by the browser, boxed by us
 
+_Its account of the encoder, under "Found on the way", is corrected by D75._
+
 **Decision.** Four choices, for the gallery's short films (the polish item of Phase 8).
 
 1. **A clip is declared by its exhibit**, beside its shots (`ExhibitClip` in kit): the query it opens in (the hook),
@@ -2711,3 +2713,95 @@ written, and the set was renumbered each time: it was drafted as the ten numbers
 
 **Reopen when.** The human strikes or adds entries; a spike or a brief contradicts an entry (AGENTS.md: stop and ask);
 Phase 9 is accepted and changes what an exhibit's lesson holds; or the phone shows one of these over its script budget.
+
+---
+
+## D75. The wings' films: filmed again at 960 by 540, with the encoder held to finer quantizers
+
+**Decision.** Three choices, after the human found the films that open the wings slightly too low in quality.
+
+1. **A wing's film is its own file.** The exhibit that opens a wing is filmed twice: for its card at 640 by 360, as
+   before, and for the wing at 960 by 540, into `apps/lab/public/clips/wing/`. `WingIntro.clip` names the second.
+   `npm run clips` makes both, and `npm run clips -- --wings` only the wings'.
+2. **It is drawn at twice the page's size and scaled down.** The page is filmed at a device pixel ratio of 2, so each
+   frame arrives at 1280 by 720, and the encoder's canvas scales it to 960 by 540. Kit now draws a clip at the page's
+   own pixel ratio for this; a shot is still drawn at 1.
+3. **Its encoder is given the content hint `detail`,** which holds the quantizer between 26 and 35. Without the hint the
+   range is 12 to 42. The cards' films are encoded as before.
+
+**Why.** Two faults, both measured.
+
+- _Stretched._ A wing's film plays up to 616 CSS pixels wide: 1,232 device pixels on a 2x laptop, 1,044 on a phone at
+  3x. It was playing the card's film, 640 pixels wide, at up to 1.9 times its size. The still under it is 960 by 540, so
+  the picture lost sharpness at the moment it began to move.
+- _Coarse._ `ffmpeg -debug qp` on the committed films: in E02's and E14's, 95% of macroblocks are at quantizer 42, of
+  H.264's 51. In E00's a third are: every frame from the one where the Lens opens, at 2.5 s, to the next beat at 5 s.
+
+**What D60 got wrong.** D60 says the encoder "holds its own quality" and that size cannot be set. It does follow a bit
+rate, inside a band of quantizers, and the band is what was missed. Asked for 30 Mbit/s, E00 comes out at 12.5 on
+average; asked for 150 kbit/s, E02 comes out at 42. So:
+
+- A dense film needs more than 150 kbit/s even at 42 (E02 at 640 by 360: 398 kbit/s). It sits at the ceiling and is as
+  large as that makes it, whatever is asked below it: the "422 kB whether asked for 320, 200 or 180 kbit/s" of D60.
+- A sparse film is held to the rate. E00's card film is 131,927 bytes, which is 150 kbit/s for 7 s to the kilobyte. It
+  pays for each beat: the frame where the Lens opens is large, and the rate control spends the seconds after it at 42 to
+  pay it back, so the reveal is the worst-looking part of the film. Asking for more softens this and does not cure it:
+  E00 at 1280 by 720 and 800 kbit/s averaged 31, and still had 35 frames at 41 or 42 after that beat.
+
+With `contentHint: 'detail'` the band is 26 to 35 (asked for 30 Mbit/s, E00 averages 26.0). A bit rate below what a film
+needs at 35 therefore gives 35 in every frame: one quality from the first frame to the last, and a size that follows the
+picture. That is what the wings' films ask for, with the same 150 kbit/s.
+
+**Measured.** E02, the densest of the seven. The first row is the committed card film; the others are encoded from one
+set of 168 frames, without the caption:
+
+| Picture                        | Hint     | Quantizer | Size     |
+| ------------------------------ | -------- | --------- | -------- |
+| 640 by 360, the card's film    | none     | 42 in 95% | 342 kB   |
+| 1280 by 720                    | none     | 42 in 97% | 1,137 kB |
+| 1280 by 720                    | `detail` | 35        | 4,091 kB |
+| 960 by 540, drawn at that size | `detail` | 35        | 2,764 kB |
+| 960 by 540, scaled from 1280   | `detail` | 35        | 1,555 kB |
+
+Side by side at the size the wing shows them, the last row is cleaner than 1280 by 720 at 42: lines hold where the
+larger picture smears them. Scaling down is worth 44% of the bytes for E02 and E41 and 31% for E00, because an averaged
+edge is cheaper to encode than a hard one, and it looks better.
+
+**As built.** Seven films, every frame of each at quantizer 35: 7,074,111 bytes in all, where the same seven as cards
+are 1,789,229. Filming them took six minutes.
+
+| Wing        | Exhibit | Card's film | Wing's film |
+| ----------- | ------- | ----------- | ----------- |
+| Foundations | E00     | 129 kB      | 303 kB      |
+| Culling     | E02     | 342 kB      | 1,624 kB    |
+| Streaming   | E14     | 396 kB      | 1,633 kB    |
+| Scale       | E21     | 259 kB      | 1,189 kB    |
+| Frame       | E30     | 238 kB      | 654 kB      |
+| Worlds      | E15     | 132 kB      | 406 kB      |
+| Capstone    | E41     | 251 kB      | 1,100 kB    |
+
+A visitor downloads a wing's film only when it plays: under the pointer with a mouse, or in the middle of a touch
+screen, where reduced motion or Save-Data stops it (D60).
+
+**Cost.** 7.1 MB more of committed films, and two to five times the bytes for a visitor who watches a wing's film: 1.6
+MB for E02's or E14's. A wing's exhibit is filmed twice, and a wing given a different exhibit needs its film made
+(`-- --wings`). Lines in a wing's film are thinner than in the card's, as they are on any 2x screen. And E30's headline
+is a time, so its two films disagree: the software renderer takes 75,113 GPU microseconds to draw the card's frame and
+280,452 to draw the wing's, four times the pixels. Neither is a phone's number.
+
+The cards' films are not refilmed. They have the same coarse quantizer, which reads less at a card's size, and the same
+hint would cure it at a cost in bytes that has not been measured.
+
+**Alternatives.**
+
+- _1280 by 720 with the hint._ The best picture, at 2.6 times the bytes: 4.1 MB for E02.
+- _1280 by 720 as the cards are encoded._ A quarter smaller than what was built (1,137 kB for E02), and at 42: the
+  larger picture smears the lines that the smaller one keeps.
+- _A higher bit rate and no hint._ The quantizer swings between the twenties and 42 around every beat, as above.
+- _The `quantizer` bit-rate mode,_ a constant chosen by us. Chromium's software H.264 encoder still refuses it.
+- _No bit rate._ A constant 26: 2.3 MB for E00 at 1280 by 720.
+- _Main or High profile._ Accepted, and written into the stream, but E02 came out within 1% of Baseline's size.
+- _ffmpeg's x264._ Better at every size, and not a dependency, for D60's reasons.
+
+**Reopen when.** The cards' films look coarse too, or the wings' films cost too much of a phone's data, or Chromium's
+encoder takes a quantizer for H.264.
