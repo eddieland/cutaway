@@ -334,8 +334,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             frames += 1
         },
 
-        // A capture waits for the two pictures to have been compared, and for the count to be of this state.
-        shotReady: () => checks >= 2,
+        // A capture waits for the two pictures to have been compared. A clip compares nothing, and must not wait.
+        shotReady: () => !checking || checks >= 2,
 
         async shotPictures(): Promise<readonly ShotPicture[]> {
             const [byThree, byRaw] = await Promise.all([read(towns.byThree), read(towns.byRaw)])
