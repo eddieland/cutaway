@@ -405,6 +405,23 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Done when.** The red reads as bounced light with captions hidden, and both failure modes can be made and fixed on
   the phone.
 
+#### E60 No Engine · `full`
+
+- **Teaches.** What a renderer is underneath: pipelines, bind groups, buffers, a command encoder and a submit, written
+  out by hand beside the engine that normally hides them.
+- **Hook.** E02's town with a line down the screen: three draws the left of it, a few hundred lines of raw WebGPU on
+  three's own device draw the right, in the same frame, without a seam.
+- **Reveal.** Under the Lens every draw call on the raw side has its own colour, and the HUD lists every pipeline, bind
+  group and buffer the raw side made, by its label, with the commands that used each this frame, beside three's command
+  count for the same town.
+- **Break it.** Reuse off: pipelines and bind groups are built again every frame.
+- **Play.** Objects per draw (the same picture from 17 draws or from thousands), where the line is, and Bundle: the
+  draws recorded once into a render bundle and replayed.
+- **Build.** The raw-WebGPU renderer stays inside the exhibit (rule 10). It draws into a texture three made, and the
+  capture reads that texture back (D72, D73). `full` only: there is no WebGL 2 version of this.
+- **Done when.** The two halves agree to the pixel in a capture, and on the phone the line can be dragged across a town
+  that does not change.
+
 ### Worlds
 
 How games build places out of rules instead of files. Some of these teach a rendering technique and some teach a content

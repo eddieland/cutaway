@@ -263,6 +263,15 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'harmonics, and blended between the eight probes round each pixel.',
     ),
     entry(
+        'E60',
+        'no-engine',
+        'No Engine',
+        'frame',
+        'full',
+        'What a renderer is underneath: pipelines, bind groups, buffers, a command encoder and a submit, written ' +
+            'out by hand beside the engine that normally hides them.',
+    ),
+    entry(
         'E50',
         'seed',
         'Seed',

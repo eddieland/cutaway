@@ -20,6 +20,11 @@ export interface ShotCheck {
      * the picture. The log line also gives the count of pixels that are not exactly equal.
      */
     readonly samePixelsAs?: { readonly shot: string; readonly atMost: number; readonly tolerance: number }
+    /**
+     * Pictures of the exhibit's own off-screen targets that the shot must hand over (D73), by name. Each is saved
+     * as `<exhibit>-<shot>.<name>.png` and must not be blank.
+     */
+    readonly pictures?: readonly string[]
     /** Save this one as the gallery thumbnail. */
     readonly thumb?: boolean
     /**
@@ -789,6 +794,28 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '33-bounce', shot: 'relit', expect: { stale: [0, 0] } },
     { exhibit: '33-bounce', shot: 'webgpu', webgpu: true, expect: { headline: [1080, 1080], leak: [20, 40] } },
     { exhibit: '33-bounce', shot: 'sparse', expect: { headlineOf: [504, 504] } },
+    {
+        exhibit: '60-no-engine',
+        shot: 'hook',
+        thumb: true,
+        pictures: ['three', 'raw'],
+        // The raw side's whole frame is about fifty commands, three's a few hundred, for the same draws; and
+        // the two pictures agree on all but a few hundred of half a million pixels.
+        expect: { headline: [40, 56], threeCommands: [150, 400], differ: [0, 2000], created: [0, 0] },
+        phone: { headline: [40, 56], created: [0, 0] },
+    },
+    { exhibit: '60-no-engine', shot: 'lens', expect: { headline: [40, 56], rawDraws: [15, 22] } },
+    // 32 objects a draw: the same picture from hundreds of draws, two commands each.
+    { exhibit: '60-no-engine', shot: 'pieces', expect: { headline: [300, 1500], rawDraws: [150, 700] } },
+    {
+        exhibit: '60-no-engine',
+        shot: 'bundle',
+        // Recorded once: the frame is six commands, and the picture still agrees with three's.
+        expect: { headline: [6, 6], bundled: [1000, 1400], differ: [0, 2000], created: [0, 0] },
+    },
+    // Break it: two pipelines and two bind groups made again every frame.
+    { exhibit: '60-no-engine', shot: 'broken', expect: { created: [4, 4], differ: [0, 2000] } },
+    { exhibit: '60-no-engine', shot: 'all-raw', pictures: ['raw'], expect: { created: [0, 0] } },
     {
         exhibit: '20-swarm',
         shot: 'hook',
