@@ -60,6 +60,10 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | Simulation cell asleep           | No overlay                                                         |
 | Cluster facing away (E07)        | Blue hatched ghost: a voxel face's colour, hatched as it is dense  |
 | Lights in a cell (E31)           | The heat ramp run the other way: deep red is one light, white many |
+| Light probe, up to date (E33)    | A ball painted with the light it holds                             |
+| Light probe, stale (E33)         | The same ball with a yellow rim                                    |
+| Light probe inside geometry      | A smaller ball, red and hatched                                    |
+| One draw call (E60)              | A colour of its own for each draw, tinting what it drew            |
 
 Colour is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for
 colour-blind viewers and on a phone in sunlight.
@@ -386,6 +390,41 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Break it.** Lock the resolution at native and raise the load slider.
 - _Build note._ The load is fog: sheets of blended pixels, so that the frame's cost is its pixel count. The Lens's
   comparison draws the scene twice. See D39 in [DECISIONS.md](./DECISIONS.md).
+
+#### E33 Bounce · `basic`
+
+- **Teaches.** Global illumination the cheap way: light gathered ahead of time at a grid of points, stored as spherical
+  harmonics, and blended between the eight probes round each pixel.
+- **Hook.** A town at dusk, lit only by a low sun and the sky. A red wall stands in a square, and the paving and the
+  house fronts facing it glow red.
+- **Reveal.** The Lens shows the probes: a grid of small balls in the air, each painted with the light it holds, over a
+  town lit by the probes alone.
+- **Break it.** Bounce off: every shadow is flat black.
+- **Play.** Probe spacing, and the wall's position. Two failure modes, each with its switch: light leaking through the
+  thin wall until a probe is only believed about what it can see, and probes gone stale behind a wall that moved until
+  they are gathered again, a few a frame.
+- **Build.** Spherical harmonics, the probe grid and its blend, the rays and the gather are in `core`, tested headless
+  and shared by the bake (Node) and the exhibit. three's `LightProbeGrid` addon is a reference only (rule 4). See D69
+  and D70 in [DECISIONS.md](./DECISIONS.md).
+- **Done when.** The red reads as bounced light with captions hidden, and both failure modes can be made and fixed on
+  the phone.
+
+#### E60 No Engine · `full`
+
+- **Teaches.** What a renderer is underneath: pipelines, bind groups, buffers, a command encoder and a submit, written
+  out by hand beside the engine that normally hides them.
+- **Hook.** E02's town with a line down the screen: three draws the left of it, a few hundred lines of raw WebGPU on
+  three's own device draw the right, in the same frame, without a seam.
+- **Reveal.** Under the Lens every draw call on the raw side has its own colour, and the HUD lists every pipeline, bind
+  group and buffer the raw side made, by its label, with the commands that used each this frame, beside three's command
+  count for the same town.
+- **Break it.** Reuse off: pipelines and bind groups are built again every frame.
+- **Play.** Objects per draw (the same picture from 17 draws or from thousands), where the line is, and Bundle: the
+  draws recorded once into a render bundle and replayed.
+- **Build.** The raw-WebGPU renderer stays inside the exhibit (rule 10). It draws into a texture three made, and the
+  capture reads that texture back (D72, D73). `full` only: there is no WebGL 2 version of this.
+- **Done when.** The two halves agree to the pixel in a capture, and on the phone the line can be dragged across a town
+  that does not change.
 
 ### Worlds
 
