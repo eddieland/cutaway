@@ -2,7 +2,7 @@
  * Clip harness. Films every exhibit's clip (`ExhibitClip` in kit): the hook, then the reveal, five to eight seconds,
  * for its gallery card. Each frame is one fixed step of 1/24 s in the page, so the film is the same on any machine
  * however slowly the software renderer draws it. An exhibit that opens a wing of the gallery is filmed a second time,
- * larger and less compressed, for the larger box it plays in there (D74).
+ * larger and less compressed, for the larger box it plays in there (D75).
  *
  *   npm run clips               every exhibit, into apps/lab/public/clips/, and the wings' films into clips/wing/
  *   npm run clips -- --only 02  only exhibits whose id contains "02"
@@ -48,7 +48,7 @@ const FPS = 24
 /**
  * The bit rate asked of the encoder. A dense film does not get it: the encoder will not quantize more coarsely than
  * its ceiling, so frames that need more than this at the ceiling make a larger file. The ceiling is the quality that
- * such a film has, and `Film.detail` chooses it (D74).
+ * such a film has, and `Film.detail` chooses it (D75).
  */
 const BITS_PER_SECOND = 150_000
 

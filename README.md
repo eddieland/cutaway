@@ -89,6 +89,10 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
   its fix; **E60 No Engine** draws E02's town twice in one frame, by three and by a few hundred lines of raw WebGPU, and
   lists every pipeline, bind group and buffer the raw side made. Neither has run on a phone, and E60 has never run on a
   real GPU.
+- Planned, not built: a second set for the Worlds wing, **E80 Elbow Room** to **E89 Small Planet**: spacing, rivers,
+  roads, keys and locks, a thousand dungeons at once, torchlight in the caves, structures larger than a chunk, and a
+  save that holds only what changed. See Track W2 in [docs/ROADMAP.md](./docs/ROADMAP.md) and D74 in
+  [docs/DECISIONS.md](./docs/DECISIONS.md).
 - Everything has been verified in headless Chromium on a software renderer (WebGL 2, and WebGPU drawn off screen for the
   compute exhibits), and measured untouched by the device pass on one phone. **No device checklist has been worked
   through by hand on a phone yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in

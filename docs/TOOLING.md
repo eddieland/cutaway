@@ -563,7 +563,7 @@ shows. The whole set took about forty minutes on the agents' cloud machine; the 
 An exhibit that opens a wing of the gallery (`WING_INTROS` in `apps/lab/src/landing.ts`) is filmed twice: for its card
 at 640 by 360, and for the wing at 960 by 540 into `clips/wing/`, drawn at twice the page's size and scaled down, with
 the encoder held to finer quantizers. `npm run clips -- --wings` films only those; give a wing a different exhibit and
-its film has to be made. What the encoder does with a bit rate, and why the two films are encoded differently, is D74.
+its film has to be made. What the encoder does with a bit rate, and why the two films are encoded differently, is D75.
 
 This is how an agent checks its own work: it cannot see the canvas, so it runs the capture and then opens the PNGs. Why
 this and not a scene-inspection MCP server is D19.
