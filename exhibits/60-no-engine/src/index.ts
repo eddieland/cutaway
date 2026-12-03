@@ -328,14 +328,17 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 }
                 list.setCount(shown, ctx.lens.mode.value === 'off' ? 0 : raw.resources.length - shown)
             }
-            if (checking && !reading && frames % 4 === 2 && busy > 0) {
+            // A shot compares once, when both towns have been drawn: the device pass measures the frames after it,
+            // and a read-back in every fourth of them would be measured too. `?check=1` keeps comparing.
+            const due = still ? checks === 0 && frames >= 2 : frames % 4 === 2
+            if (checking && !reading && due && busy > 0) {
                 void compare()
             }
             frames += 1
         },
 
         // A capture waits for the two pictures to have been compared. A clip compares nothing, and must not wait.
-        shotReady: () => !checking || checks >= 2,
+        shotReady: () => !checking || checks >= 1,
 
         async shotPictures(): Promise<readonly ShotPicture[]> {
             const [byThree, byRaw] = await Promise.all([read(towns.byThree), read(towns.byRaw)])
