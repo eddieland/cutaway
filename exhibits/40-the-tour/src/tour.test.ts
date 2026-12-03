@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { CATALOGUE } from '@cutaway/kit'
+import { CATALOG } from '@cutaway/kit'
 
 import { CHAPTERS, TOUR_S, chapterAt, chapterStartS, createTourPose, tourAt } from './tour.ts'
 
-test('every chapter links to an exhibit in the catalogue', () => {
+test('every chapter links to an exhibit in the catalog', () => {
     for (const chapter of CHAPTERS) {
         assert.ok(
-            CATALOGUE.some((meta) => meta.id === chapter.exhibit),
+            CATALOG.some((meta) => meta.id === chapter.exhibit),
             chapter.exhibit,
         )
     }

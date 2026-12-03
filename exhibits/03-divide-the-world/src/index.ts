@@ -1,7 +1,7 @@
 import { TOWN_KINDS, createCullStats, createCullTrail, cullBvh, cullGrid, extractPlanes } from '@cutaway/core'
 import type { KindBox } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { Traveller, catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { Traveler, catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createBuilder } from './builder.ts'
@@ -11,7 +11,7 @@ import { DRAW_CAPACITY, KIND_COUNT, buildDividedScene } from './scene.ts'
 import { cullEvery, groupByKind } from './technique.ts'
 import { drawCullingCamera, drawTrail } from './xray.ts'
 
-/** How high the traveller flies over the roofs, and how fast. */
+/** How high the traveler flies over the roofs, and how fast. */
 const FLIGHT_HEIGHT_M = 6
 const CRUISE_M_PER_S = 5
 
@@ -84,8 +84,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     leaf.onChange(() => void rebuild())
 
     // ----- Cameras: a low flight over the town, and the observer above it -----
-    const traveller = new Traveller(ctx, 0, 0, 0.9)
-    const walk = traveller.walk
+    const traveler = new Traveler(ctx, 0, 0, 0.9)
+    const walk = traveler.walk
     walk.eyeHeightM = FLIGHT_HEIGHT_M
     walk.limitX = scene.halfW
     walk.limitZ = scene.halfD
@@ -141,7 +141,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     return {
         update(dtS) {
-            traveller.step(dtS, CRUISE_M_PER_S)
+            traveler.step(dtS, CRUISE_M_PER_S)
         },
 
         frame(dtS) {
@@ -170,10 +170,10 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             gfx.view.fogFarM = far.value * 0.97
             gfx.view.observerFogNearM = observer.distanceM * 1.8
             gfx.view.observerFogFarM = observer.distanceM * 5
-            traveller.frame(!watching)
-            // The observer looks at the middle of what the traveller sees.
+            traveler.frame(!watching)
+            // The observer looks at the middle of what the traveler sees.
             const reach = far.value * 0.45
-            observer.target.set(walk.x + traveller.faceX * reach, 0, walk.z + traveller.faceZ * reach)
+            observer.target.set(walk.x + traveler.faceX * reach, 0, walk.z + traveler.faceZ * reach)
             if (watching) {
                 observer.apply(gfx.cameras.observer)
             }
@@ -237,7 +237,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('03-divide-the-world'),
+    meta: catalogEntry('03-divide-the-world'),
     shots: {
         hook: { query: '', frames: 12 },
         // The reveal: from above, with the Lens over everything.

@@ -7,13 +7,13 @@ timestamp queries still runs it, with every number marked as the CPU's time to s
 
 - Hook: a small town at dusk, its street lamps glowing through bloom, the sun swinging slowly so the shadows sweep. Tap
   Explode: the picture lifts off the screen and separates into floating layers, one per pass, back to front in the order
-  they ran: the shadow map, the lit scene, the bloom, the composite. Each is labelled with its milliseconds.
+  they ran: the shadow map, the lit scene, the bloom, the composite. Each is labeled with its milliseconds.
 - Reveal: the gaps between the layers are the milliseconds. The stack runs from the frame's first instant at the back to
   its last at the front, along a ruler marked in milliseconds, so the space each pass takes up is its time on the GPU.
   Toggle Shadows and the shadow map's layer drops out and the stack shortens by its width; toggle Post and the bloom and
   composite layers go, and the scene draws straight to the screen.
 - Break it: Per-pass timing off. The same frame, timed only as a whole, as a frame-time strip does: the layers fuse into
-  one slab labelled with the total, and there is no longer any way to say which pass to cut.
+  one slab labeled with the total, and there is no longer any way to say which pass to cut.
 - Play: the shadow map's size (512 to 4,096 texels a side). The shadow layer's width follows the choice; the others do
   not move.
 - Captions (max five): first drafts are in `src/lesson.ts`, written by the agent. They are yours to rewrite.
@@ -27,7 +27,7 @@ encodes, under an id of its own; the exhibit says which label each stretch of dr
 the answers by label once they come back, a frame or two later.
 
 Switched off: three's own shadow maps and its post-processing stack. Both would hide their passes inside one
-`renderer.render`, where they cannot be labelled apart. The shadow map here is a depth render from the sun and four taps
+`renderer.render`, where they cannot be labeled apart. The shadow map here is a depth render from the sun and four taps
 of a comparison in the scene's material; the bloom is a bright pass and a two-pass blur at half resolution; the
 composite adds them, tone maps and vignettes.
 
@@ -35,7 +35,7 @@ composite adds them, tone maps and vignettes.
 
 - Headline: GPU time for the frame in microseconds, from timestamp queries. On the reference iPhone at pixel ratio 2, an
   estimate before measuring: about 2,000 to 4,000 µs, the scene the largest layer and the bloom second.
-- Budgets at risk: the frame (bloom is three full-screen passes at half resolution) and GPU memory: a half-float colour
+- Budgets at risk: the frame (bloom is three full-screen passes at half resolution) and GPU memory: a half-float color
   target at the drawing buffer's size, two half-resolution bloom targets, and the shadow map (64 MB at 4,096 a side with
   its depth, which is why that size is a choice and not the default).
 

@@ -98,7 +98,7 @@ test('a smaller window is a narrower frustum: it keeps the middle and drops the 
     const m = cameraMatrix(0, 0, 0, 0, true)
     const narrow = windowPlanes(m, -0.2, -0.2, 0.2, 0.2, true, new Float32Array(24))
     const whole = extractPlanes(m, true, new Float32Array(24))
-    // Ten metres ahead, at eye height: dead centre, then four metres to the side.
+    // Ten meters ahead, at eye height: dead center, then four meters to the side.
     assert.ok(inFront(narrow, 0, EYE_M, -10) && inFront(whole, 0, EYE_M, -10))
     assert.ok(!inFront(narrow, 4, EYE_M, -10) && inFront(whole, 4, EYE_M, -10))
 })

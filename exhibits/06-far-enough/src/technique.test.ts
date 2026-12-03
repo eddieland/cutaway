@@ -128,7 +128,7 @@ test('the rings are where the rule changes its answer', () => {
     assert.ok(Math.abs(out[0]! - (0.06 * 2 * K) / 4) < 1e-3, 'twice the size, four times the allowance')
 })
 
-test('flying out, the triangle count only falls, to under 1% of level 0 at a kilometre', () => {
+test('flying out, the triangle count only falls, to under 1% of level 0 at a kilometer', () => {
     const { objects, chains, full } = world(20_000)
     const settings = settingsFor({ crossFade: false })
     const selector = new LodSelector(objects.count)

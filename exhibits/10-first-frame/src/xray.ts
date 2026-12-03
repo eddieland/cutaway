@@ -7,7 +7,7 @@ import type { DebugDraw, StageUniforms } from '@cutaway/gfx'
 import { createCrateMaterial } from './scene.tsl.ts'
 import type { LoadRecord } from './simulate.ts'
 
-/** How long the dock's time axis is, in metres, and how far apart its lanes are. */
+/** How long the dock's time axis is, in meters, and how far apart its lanes are. */
 const DOCK_LENGTH_M = 60
 const LANE_M = 5
 /** The most lanes a load has: the staged manifest's five files. */
@@ -116,7 +116,7 @@ export class LoadingDock {
             scratchColor.setHex(landed ? PALETTE.drawn.hex : PALETTE.chunkFetching.hex)
             this.#tints[i]?.set(scratchColor.r, scratchColor.g, scratchColor.b)
             if (landed) {
-                // The stamp, and an outline: colour is not the only sign that it has arrived.
+                // The stamp, and an outline: color is not the only sign that it has arrived.
                 draw.box(from, 0, z - side / 2, to, side, z + side / 2, PALETTE.drawn.hex)
                 draw.label(`${arrived.toFixed(2)} s`, to, side + 0.8, z, PALETTE.drawn.hex)
             }

@@ -77,7 +77,7 @@ export class JourneyWalker {
     readonly #shuttleM: number
     #yawRad = 0.7
     #sign = 1
-    #travelledM = 0
+    #traveledM = 0
     #wanderRate = 0
 
     constructor(path: JourneyPath, speedMPerS: number, turn: Rng, shuttleM = 12) {
@@ -101,9 +101,9 @@ export class JourneyWalker {
         }
         const step = this.#speedMPerS * STEP_S
         if (this.#path === 'shuttle') {
-            this.#travelledM += step
-            if (this.#travelledM >= this.#shuttleM) {
-                this.#travelledM = 0
+            this.#traveledM += step
+            if (this.#traveledM >= this.#shuttleM) {
+                this.#traveledM = 0
                 this.#sign = -this.#sign
             }
         }

@@ -1,6 +1,6 @@
 import { PALETTE, extractPlanes } from '@cutaway/core'
 import { OrbitRig, WalkRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { StreetWalker } from './autopilot.ts'
@@ -287,7 +287,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('02-frozen-frustum'),
+    meta: catalogEntry('02-frozen-frustum'),
     shots: {
         hook: { query: '', frames: 12 },
         frozen: { query: 'freeze=1', frames: 12 },

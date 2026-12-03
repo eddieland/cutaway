@@ -16,7 +16,7 @@ export interface LessonProbe {
 export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
         {
-            caption: 'Each tile must fit its neighbours. Open the Lens to see options.',
+            caption: 'Each tile must fit its neighbors. Open the Lens to see options.',
             gate: { hint: 'Tap Lens', done: () => probe.lensOn() },
         },
         { caption: 'Red cells could be anything; blue are nearly decided. Fewest goes first.' },

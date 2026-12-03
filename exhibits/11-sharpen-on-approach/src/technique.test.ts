@@ -11,7 +11,7 @@ import {
     applySettings,
     assess,
     distanceToPanelM,
-    panelCentreX,
+    panelCenterX,
     wantedLevel,
 } from './technique.ts'
 
@@ -33,8 +33,8 @@ test('level 0 only when a texel is a pixel or bigger on screen', () => {
     assert.equal(wantedLevel(1e9, TEXEL_M, PX_PER_RADIAN, LEVELS), LEVELS - 1)
 })
 
-test('distance is to the nearest point of the panel, not its centre', () => {
-    const cx = panelCentreX(2)
+test('distance is to the nearest point of the panel, not its center', () => {
+    const cx = panelCenterX(2)
     // In front of the panel: straight distance to the plane.
     assert.equal(distanceToPanelM(2, cx, PANEL_BOTTOM_M + 1, 4), 4)
     // Off its right edge by 3 m, 4 m out: a 3-4-5 triangle.
@@ -51,7 +51,7 @@ test('panels on screen are assessed by distance, panels off screen want their co
     const wanted = new Int8Array(8)
     const priority = new Float32Array(8)
     assess({ x: 0, y: 2, z: 3, planes, heightPx: 1700, fovRad: (50 * Math.PI) / 180 }, TEXELS, LEVELS, wanted, priority)
-    // Panel 0 is 3 m away: level 0, the most important. Panel 1 (centre 7.5 m) is next. From panel 2 on, the
+    // Panel 0 is 3 m away: level 0, the most important. Panel 1 (center 7.5 m) is next. From panel 2 on, the
     // panel's bounding sphere is right of x = 10 + its radius, so off screen.
     assert.equal(wanted[0], 0)
     assert.ok((priority[0] ?? 0) > (priority[1] ?? 0))

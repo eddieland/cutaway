@@ -29,7 +29,7 @@ import type { StageUniforms } from './stage.tsl.ts'
  * there is no instancing here: one mesh per upload slice. The normal's length carries the
  * ambient occlusion the decode worker baked.
  *
- * `grade` multiplies the colour. It is how a district gets its own look, and (the reason it
+ * `grade` multiplies the color. It is how a district gets its own look, and (the reason it
  * exists) its own shader, and therefore its own pipeline to compile.
  */
 export function createChunkMaterial(
@@ -58,7 +58,7 @@ export function createChunkMaterial(
     return material
 }
 
-/** Colour nothing, cull nothing: the cheapest material that still makes a draw happen. */
+/** Color nothing, cull nothing: the cheapest material that still makes a draw happen. */
 export function createUploadMaterial(): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
     material.colorNode = vec4(0, 0, 0, 1)
@@ -95,7 +95,7 @@ export function createWorldGroundMaterial(
     const lots1 = band(cell.y, chunkSizeM - edge - blockD + walk, chunkSizeM - edge - walk)
     const inLots = lotsX.mul(lots0.add(lots1))
 
-    // Centre-line dashes down the middle of the edge streets, which is the chunk boundary.
+    // Center-line dashes down the middle of the edge streets, which is the chunk boundary.
     const line = 0.03
     const onEdgeX = float(1).sub(band(cell.x, line, chunkSizeM - line))
     const onEdgeZ = float(1).sub(band(cell.y, line, chunkSizeM - line))
@@ -108,7 +108,7 @@ export function createWorldGroundMaterial(
     const paint = vec3(0.75, 0.7, 0.5)
     const painted = mix(mix(asphalt, paint, dash), mix(sidewalk, lots, inLots), inBlock)
     // Seen from far off, streets a fraction of a pixel wide shimmer. With a fade distance given, the pattern
-    // gives way to its own average colour between the two distances, which is what a mipmap would do.
+    // gives way to its own average color between the two distances, which is what a mipmap would do.
     const average = vec3(0.077, 0.098, 0.097)
     const far =
         patternFadeM === undefined

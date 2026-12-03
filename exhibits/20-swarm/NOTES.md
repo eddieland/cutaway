@@ -7,7 +7,7 @@ reads it without the CPU touching it. Needs: full
 
 - Hook: half a million particles swarm round a point that follows your finger (or the mouse). Until you touch, the point
   flies a slow figure of eight by itself.
-- Reveal: the Lens colours every particle by its speed, slow blue to fast white. A panel at the screen's edge shows the
+- Reveal: the Lens colors every particle by its speed, slow blue to fast white. A panel at the screen's edge shows the
   position buffer itself, one pixel per particle, changing as the compute pass rewrites it. Single-step time (Time,
   Single step) and watch the whole buffer move by one update.
 - Break it: "Update on GPU" off. The same particles are stepped in script and the buffer is uploaded whole every frame.
@@ -54,8 +54,8 @@ headless Chromium's software adapter and, on 2026-12-02, on the iPhone 18 Pro Ma
   waits for them, a frame or two, so the script starts where the GPU stopped. From script to GPU nothing is needed: the
   script path has just uploaded both buffers.
 - **What the break-it uploads.** Both buffers, whole, every frame: 32 bytes a particle, 15.6 MB at the default. The
-  velocity goes up too because the Lens colours by speed.
-- **Speed colours** (slow blue, cyan, fast white) are not in the shared visual language: nothing else means speed.
+  velocity goes up too because the Lens colors by speed.
+- **Speed colors** (slow blue, cyan, fast white) are not in the shared visual language: nothing else means speed.
 - **Sprites, not points.** three's `Points` are one pixel under WebGPU. Each particle is a quad turned to the camera by
   `SpriteNodeMaterial`, 5 cm wide; at 16 cm the swarm was one solid shape overdrawn about forty-five times.
 - **The panel is in clip space,** a quad whose vertex stage ignores the camera, laid where the frozen inset would be. It

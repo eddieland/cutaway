@@ -49,15 +49,15 @@ export function planFrame(switches: FrameSwitches): PlannedPass[] {
         name: 'scene',
         reads: switches.shadows ? ['world', 'shadow map'] : ['world'],
         // With post-processing on, the scene is not the end of the frame: it lands in a target for later passes.
-        writes: switches.post ? 'scene colour' : 'screen',
+        writes: switches.post ? 'scene color' : 'screen',
         gpuPasses: 1,
     })
     if (switches.post) {
         plan.push(
             // Keep what is brighter than white, shrink it, blur it across and then down.
-            { name: 'bloom', reads: ['scene colour'], writes: 'bloom', gpuPasses: 3 },
+            { name: 'bloom', reads: ['scene color'], writes: 'bloom', gpuPasses: 3 },
             // Add the glow back, squeeze the range into what a screen can show, darken the corners.
-            { name: 'composite', reads: ['scene colour', 'bloom'], writes: 'screen', gpuPasses: 1 },
+            { name: 'composite', reads: ['scene color', 'bloom'], writes: 'screen', gpuPasses: 1 },
         )
     }
     return plan

@@ -25,7 +25,7 @@
 import { CROWD_POSE_STRIDE, crowdFrame, fromHalf, hashCell, hashToFloat, nextHash } from '@cutaway/core'
 import type { CrowdAsset, CrowdClip } from '@cutaway/core'
 
-/** Metres between characters, and how tall one stands. */
+/** Meters between characters, and how tall one stands. */
 export const SPACING_M = 1.15
 export const HEIGHT_M = 1.1
 
@@ -99,7 +99,7 @@ export function layOutCrowd(seed: number, count: number, clips: readonly CrowdCl
     return layout
 }
 
-/** How far back the first `count` characters reach from the middle, in metres: the oval's short radius. */
+/** How far back the first `count` characters reach from the middle, in meters: the oval's short radius. */
 export function crowdReachM(count: number): number {
     // An oval of half-axes 2b and b holds 2 pi b^2 / spacing^2 places.
     return Math.sqrt(count / (2 * Math.PI)) * SPACING_M

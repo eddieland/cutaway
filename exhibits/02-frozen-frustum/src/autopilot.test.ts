@@ -21,20 +21,20 @@ function onAStreet(x: number, z: number): boolean {
     return false
 }
 
-test('the walker stays on street centre lines, inside the town, for ten minutes', () => {
+test('the walker stays on street center lines, inside the town, for ten minutes', () => {
     const walker = new StreetWalker(layout, createRng(1))
     const halfW = (layout.blocksX * layout.pitchX) / 2
     const halfD = (layout.blocksZ * layout.pitchZ) / 2
-    let travelled = 0
+    let traveled = 0
     for (let i = 0; i < 36_000; i++) {
         const beforeX = walker.x
         const beforeZ = walker.z
         walker.step(1 / 60)
-        travelled += Math.abs(walker.x - beforeX) + Math.abs(walker.z - beforeZ)
+        traveled += Math.abs(walker.x - beforeX) + Math.abs(walker.z - beforeZ)
         assert.ok(onAStreet(walker.x, walker.z), `step ${i}: ${walker.x}, ${walker.z}`)
         assert.ok(Math.abs(walker.x) < halfW && Math.abs(walker.z) < halfD)
     }
-    assert.ok(travelled > 500, 'and it keeps moving')
+    assert.ok(traveled > 500, 'and it keeps moving')
 })
 
 test('the same seed walks the same route', () => {

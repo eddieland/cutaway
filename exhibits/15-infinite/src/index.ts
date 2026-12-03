@@ -1,6 +1,6 @@
 import { GROUND_LEVEL, PALETTE, cssHex, surfaceHeight } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { Traveller, catalogueEntry, defineExhibit, drawLifecycle, drawRings, drawSeams } from '@cutaway/kit'
+import { Traveler, catalogEntry, defineExhibit, drawLifecycle, drawRings, drawSeams } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 import { CHUNK_STATE, HitchLog, leanFor } from '@cutaway/stream'
 import type { FrameCost } from '@cutaway/stream'
@@ -12,13 +12,13 @@ import { COLUMN_M, applySettings } from './technique.ts'
 
 const FOG_NEAR_M = 34
 const FOG_FAR_M = 72
-/** How far above the ground the traveller's eye is, and how far ahead it looks for rising ground. */
+/** How far above the ground the traveler's eye is, and how far ahead it looks for rising ground. */
 const EYE_ABOVE_GROUND_M = 8
 const LOOK_AHEAD_M = [0, 5, 10] as const
 /** The observer's overlay is drawn level with the hilltops, so it lines up with the terrain. */
 const OVERLAY_Y = GROUND_LEVEL + 14
 const FLAG_HEIGHT_M = 12
-/** A link whose traveller is further than this from the scene's origin is re-centred when it opens. */
+/** A link whose traveler is further than this from the scene's origin is re-centered when it opens. */
 const REBASE_M = 2048
 const QUEUE_ROWS = 6
 const STATE_NAME = ['', 'queued', 'generating', 'reading', 'uploading', 'live', 'failed']
@@ -68,8 +68,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     ctx.params.register({ kind: 'bool', id: 'settle', value: true })
 
     // ----- Cameras -----
-    const traveller = new Traveller(ctx, 16, 16, -0.6)
-    const walk = traveller.walk
+    const traveler = new Traveler(ctx, 16, 16, -0.6)
+    const walk = traveler.walk
     // A link from someone who walked a long way: fold the distance into the origin, before any chunk is asked
     // for, so the scene starts near its own (0, 0) again. The place is the same; only the bookkeeping moves.
     if (Math.abs(walk.x) > REBASE_M || Math.abs(walk.z) > REBASE_M) {
@@ -83,11 +83,11 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     /** The ground at a point of the scene: the terrain function, asked about the real place. */
     const groundAt = (x: number, z: number): number =>
         surfaceHeight(seed, Math.floor(x) + origin.cx * COLUMN_M, Math.floor(z) + origin.cz * COLUMN_M)
-    /** The ground under the traveller and a little ahead, so the eye rises before a hill arrives. */
+    /** The ground under the traveler and a little ahead, so the eye rises before a hill arrives. */
     const groundAhead = (): number => {
         let highest = 0
         for (const aheadM of LOOK_AHEAD_M) {
-            highest = Math.max(highest, groundAt(walk.x + traveller.dirX * aheadM, walk.z + traveller.dirZ * aheadM))
+            highest = Math.max(highest, groundAt(walk.x + traveler.dirX * aheadM, walk.z + traveler.dirZ * aheadM))
         }
         return highest
     }
@@ -118,7 +118,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const flightHud = hud.counter('inFlight', 'being generated')
     const queuedHud = hud.counter('queued', 'queued')
     const memoryHud = hud.counter('memoryMb', 'memory, MB')
-    const travelledHud = hud.counter('travelledM', 'metres travelled')
+    const traveledHud = hud.counter('traveledM', 'meters traveled')
     const generateMsHud = hud.counter('generateMs', 'last chunk took', 'ms')
     const hitchesHud = hud.counter('hitches', 'hitches flagged')
     const queueHud = hud.list('next up', QUEUE_ROWS)
@@ -149,7 +149,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     let measuredZ = walk.z
     // Simulated seconds that passed in fixed steps since the last display frame.
     let pendingS = 0
-    let travelledM = 0
+    let traveledM = 0
     let wasObserving = false
     let frames = 0
     let settledFrames = 0
@@ -191,18 +191,18 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         const state = streamer.state[slot] ?? 0
         // The chunk's place in the world, not in the scene.
         const where = `${(streamer.cx[slot] ?? 0) + origin.cx},${(streamer.cz[slot] ?? 0) + origin.cz}`
-        const metres = Math.round(streamer.score[slot] ?? 0)
+        const meters = Math.round(streamer.score[slot] ?? 0)
         queueHud.set(
             row,
-            `${where.padEnd(12)}${String(metres).padStart(4)} m  ${STATE_NAME[state] ?? ''}`,
+            `${where.padEnd(12)}${String(meters).padStart(4)} m  ${STATE_NAME[state] ?? ''}`,
             STATE_COLOR[state] ?? '',
         )
     }
 
     return {
         update(dtS) {
-            traveller.step(dtS, speed.value)
-            travelledM += traveller.speedMPerS * dtS
+            traveler.step(dtS, speed.value)
+            traveledM += traveler.speedMPerS * dtS
             pendingS += dtS
         },
 
@@ -247,7 +247,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             const wantedY = groundAhead() + EYE_ABOVE_GROUND_M
             eyeY = ctx.mode === 'shot' ? wantedY : eyeY + (wantedY - eyeY) * Math.min(1, dtS * 4)
             walk.eyeHeightM = eyeY
-            traveller.frame(!watching)
+            traveler.frame(!watching)
             observer.target.set(walk.x, GROUND_LEVEL, walk.z)
             if (watching) {
                 observer.apply(gfx.cameras.observer)
@@ -255,7 +255,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             gfx.cameras.update()
 
             // ----- The technique: one tick of E12's streamer, with a generator behind it -----
-            const { faceX, faceZ, dirX, dirZ, speedMPerS } = traveller
+            const { faceX, faceZ, dirX, dirZ, speedMPerS } = traveler
             mainThread.frameMs = 0
             streamer.tick(pendingS, walk.x, walk.z, dirX, dirZ, speedMPerS)
             pendingS = 0
@@ -273,7 +273,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             // ----- Draw only the chunks in view (the observer sees them all) -----
             world.cull(walk.x, walk.z, faceX, faceZ, fog.value ? FOG_FAR_M : farM, watching)
 
-            // ----- X-ray: E12's observer view, with one colour changed -----
+            // ----- X-ray: E12's observer view, with one color changed -----
             if (watching) {
                 drawLifecycle(gfx.debugObserver, streamer, COLUMN_M, ctx.clock.timeS, true, OVERLAY_Y)
                 const lean = leanFor(policy, speedMPerS)
@@ -314,7 +314,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             flightHud.set(streamer.fetchingCount)
             queuedHud.set(streamer.queueLength)
             memoryHud.set(streamer.reservedBytes / 2 ** 20)
-            travelledHud.set(travelledM)
+            traveledHud.set(traveledM)
             generateMsHud.set(inWorkers.value ? workers.stats.lastGenerateMs : mainThread.stats.lastGenerateMs)
             hitchesHud.set(log.total)
             if (frames % 10 === 0) {
@@ -338,7 +338,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('15-infinite'),
+    meta: catalogEntry('15-infinite'),
     shots: {
         // The world around the start, all generated: the counts are exact.
         hook: { query: '', frames: 12 },
@@ -348,7 +348,7 @@ export const exhibit = defineExhibit({
         settled: { query: 'obs=1', frames: 12 },
         // Break it: generate on the main thread. The world still arrives; the flags say what it cost.
         broken: { query: 'work=0&obs=1', frames: 12 },
-        // No edge: three hundred kilometres from the start, the same code makes the same kind of world.
+        // No edge: three hundred kilometers from the start, the same code makes the same kind of world.
         far: { query: 'at=9375_-7813&cam=16_16_2.2_-0.2', frames: 12 },
     },
     clip: {

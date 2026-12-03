@@ -14,7 +14,7 @@
  */
 import { sphereInFrustum } from '@cutaway/core'
 
-/** Eight floats per cluster, as the bake writes them: sphere centre and radius, cone axis and cutoff. */
+/** Eight floats per cluster, as the bake writes them: sphere center and radius, cone axis and cutoff. */
 export const BOUNDS_STRIDE = 8
 /** Four u32 per cluster: vertex offset, triangle byte offset, vertex count, triangle count. */
 export const CLUSTER_STRIDE = 4
@@ -31,9 +31,9 @@ export interface CullSwitches {
 
 /**
  * The cone test, from meshoptimizer's documentation, in the form that needs only the bounding sphere: the cluster
- * faces away when the direction from the camera to its centre is inside the cone by more than the sphere's radius.
+ * faces away when the direction from the camera to its center is inside the cone by more than the sphere's radius.
  *
- *   dot(centre - eye, axis) >= cutoff * |centre - eye| + radius
+ *   dot(center - eye, axis) >= cutoff * |center - eye| + radius
  *
  * The axis is the triangles' average normal, and the cutoff is the sine of the widest angle between a triangle's
  * normal and it: a cone of normals turned inside out. So a cluster of flat ground (cutoff 0) faces away from any

@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -138,7 +138,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('01-draw-call-tax'),
+    meta: catalogEntry('01-draw-call-tax'),
     shots: {
         // The hook: 20,000 objects in three draw calls.
         hook: { query: '', frames: 12 },

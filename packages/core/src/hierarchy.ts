@@ -161,7 +161,7 @@ function classifyAt(planes: Float32Array, bounds: Float32Array, at: number): num
 // -------------------------------------------------------------------------------------------
 
 /**
- * A grid of square cells on the ground plane. An object belongs to the cell its centre is
+ * A grid of square cells on the ground plane. An object belongs to the cell its center is
  * in. Building one is a counting sort: cheap, and no decisions to make beyond the cell size.
  */
 export interface UniformGrid {
@@ -256,7 +256,7 @@ export function cullGrid(
         minZ = Math.min(minZ, corners[c + 2] ?? 0)
         maxZ = Math.max(maxZ, corners[c + 2] ?? 0)
     }
-    // An object's centre is in its cell, but its box may reach into the next: look one cell further out.
+    // An object's center is in its cell, but its box may reach into the next: look one cell further out.
     const size = grid.cellSizeM
     const x0 = Math.max(0, Math.floor((minX - grid.minX) / size) - 1)
     const x1 = Math.min(grid.cellsX - 1, Math.floor((maxX - grid.minX) / size) + 1)

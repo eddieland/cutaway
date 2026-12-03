@@ -9,7 +9,7 @@
  *                        is agents x cells, every time the answer is wanted.
  *
  *   A flow field.        Solve the map once: flood outwards from the gate, writing in every cell how far it
- *                        is from the gate and which neighbour is nearer (`packages/sim/src/flow-field.ts`,
+ *                        is from the gate and which neighbor is nearer (`packages/sim/src/flow-field.ts`,
  *                        the page to read next). The cost is one visit per cell, when a wall changes. An
  *                        agent then finds its way with two array reads (`stepAgents` in `agents.ts`).
  *
@@ -38,13 +38,13 @@ import {
 } from '@cutaway/sim'
 import type { Agents, FlowField, SimGrid } from '@cutaway/sim'
 
-/** The map: 96 m by 60 m in cells of one metre. Agents appear on the left edge; the gate is on the right. */
+/** The map: 96 m by 60 m in cells of one meter. Agents appear on the left edge; the gate is on the right. */
 export const MAP_WIDTH = 96
 export const MAP_HEIGHT = 60
 export const CELL_M = 1
 /** The left-hand columns are kept clear, so there is always somewhere to appear. */
 export const SPAWN_COLUMNS = 3
-/** The gate: this many cells of the right-hand edge, centred. */
+/** The gate: this many cells of the right-hand edge, centered. */
 export const GATE_CELLS = 14
 
 export interface FlowWorld {
@@ -155,7 +155,7 @@ export function setAgentCount(world: FlowWorld, count: number): void {
 }
 
 /**
- * Build (or clear) a square block of wall, `size` cells on a side, centred on a cell. The spawn columns and
+ * Build (or clear) a square block of wall, `size` cells on a side, centered on a cell. The spawn columns and
  * the gate's column cannot be built on. A change starts a new solve; agents standing where a wall lands are
  * moved aside. Returns how many cells changed.
  */

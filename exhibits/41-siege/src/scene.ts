@@ -8,7 +8,7 @@ import { CHUNK_STATE } from '@cutaway/stream'
 /** Characters drawn at once: the walkers, and the ones still falling over. */
 const CROWD_CAPACITY = 2400
 const CORPSES = 400
-/** How tall a skeleton stands on the board, in metres. */
+/** How tall a skeleton stands on the board, in meters. */
 const HEIGHT_M = 1.05
 /** How far the board is lifted over the world's own ground, so the two do not fight for the same pixels. */
 const BOARD_LIFT_M = 0.03
@@ -48,8 +48,8 @@ export function buildSiegeScene(gfx: ExhibitGfx, world: WorldStream, crowdKit: C
     const firstChunkX = Math.round(cornerX / chunkM)
     const chunkZ = Math.round(cornerZ / chunkM)
     const chunksWide = Math.round(widthM / chunkM)
-    const centreX = cornerX + widthM / 2
-    const centreZ = cornerZ + depthM / 2
+    const centerX = cornerX + widthM / 2
+    const centerZ = cornerZ + depthM / 2
 
     // ----- E12: the city, streamed. Here it is scenery, so the network is made instant. -----
     world.policy.loadRadiusM = 62
@@ -163,9 +163,9 @@ export function buildSiegeScene(gfx: ExhibitGfx, world: WorldStream, crowdKit: C
 
         streamWorld(dtS) {
             const { streamer, meshes } = world
-            streamer.tick(dtS, centreX, centreZ, 1, 0, 0)
-            world.follow(centreX, centreZ)
-            world.cull(centreX, centreZ, 1, 0, 1e6, true)
+            streamer.tick(dtS, centerX, centerZ, 1, 0, 0)
+            world.follow(centerX, centerZ)
+            world.cull(centerX, centerZ, 1, 0, 1e6, true)
             for (let slot = 0; slot < streamer.highWater; slot++) {
                 const under =
                     streamer.cz[slot] === chunkZ &&

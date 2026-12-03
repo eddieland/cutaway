@@ -102,7 +102,7 @@ export class RawTown {
 
     // The pass's own textures, remade when the target changes size.
     #target: GPUTexture | null = null
-    #colour: GPUTexture | null = null
+    #color: GPUTexture | null = null
     #depth: GPUTexture | null = null
     readonly #clear = { r: 0, g: 0, b: 0, a: 1 }
     #passDescriptor: GPURenderPassDescriptor | null = null
@@ -369,18 +369,18 @@ export class RawTown {
         return encoder.finish()
     }
 
-    /** The pass's own textures: multisampled colour, resolved into the target at the end of the pass, and depth. */
+    /** The pass's own textures: multisampled color, resolved into the target at the end of the pass, and depth. */
     #fit(target: GPUTexture): void {
         if (target === this.#target) {
             return
         }
         this.#target = target
-        this.#colour?.destroy()
+        this.#color?.destroy()
         this.#depth?.destroy()
         const size = { width: target.width, height: target.height }
         const usage = TEXTURE_RENDER_ATTACHMENT
-        this.#colour = this.#device.createTexture({
-            label: 'e60 multisampled colour',
+        this.#color = this.#device.createTexture({
+            label: 'e60 multisampled color',
             size,
             format: this.#format,
             sampleCount: SAMPLES,
@@ -393,13 +393,13 @@ export class RawTown {
             sampleCount: SAMPLES,
             usage,
         })
-        // Where the pass draws. Colour is cleared, drawn multisampled, and resolved into the target; neither the
+        // Where the pass draws. Color is cleared, drawn multisampled, and resolved into the target; neither the
         // samples nor the depth are needed afterwards, so neither is stored.
         this.#passDescriptor = {
             label: 'e60 raw pass',
             colorAttachments: [
                 {
-                    view: this.#colour.createView(),
+                    view: this.#color.createView(),
                     resolveTarget: target.createView(),
                     clearValue: this.#clear,
                     loadOp: 'clear',
@@ -535,7 +535,7 @@ export class RawTown {
         ]) {
             buffer?.destroy()
         }
-        this.#colour?.destroy()
+        this.#color?.destroy()
         this.#depth?.destroy()
         this.#timer?.querySet.destroy()
     }

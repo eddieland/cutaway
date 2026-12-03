@@ -23,8 +23,8 @@ const UP_DOWN = 4
 
 /**
  * Under the Lens, on the plane where the terrain is cut open: every block that exists and
- * has no face at all, because all six of its neighbours are solid, as a blue wire box. They
- * are drawn around the point the Lens centre looks at. Returns how many were drawn.
+ * has no face at all, because all six of its neighbors are solid, as a blue wire box. They
+ * are drawn around the point the Lens center looks at. Returns how many were drawn.
  *
  * (px, pz) is a point on the cut and (nx, nz) its normal, pointing at the camera.
  */

@@ -7,7 +7,7 @@ harmonics, and blended between the eight probes round each pixel. Needs: basic
 
 - Hook: a small town at dusk, lit by nothing but a low sun and the sky. One block is an open square with a thin red wall
   standing in it. The sun catches the wall, and the paving in front of it, and the pale house fronts facing it, glow
-  red: colour that no light in the scene has. The wall slides slowly along the square and the glow follows it.
+  red: color that no light in the scene has. The wall slides slowly along the square and the glow follows it.
 - Reveal: the Lens. Inside it the town shows only the light the probes give it, and the probes themselves appear: a grid
   of small balls hanging in the air, each painted with the light it holds, redder towards the wall. A ball inside a
   building is hatched red (it holds nothing); a ball whose light is out of date has a yellow ring.
@@ -28,15 +28,15 @@ harmonics, and blended between the eight probes round each pixel. Needs: basic
 The idea is in three files in `packages/core`, each written to be read, because the bake (Node) and the exhibit
 (browser) run the same code:
 
-- `sh.ts`: spherical harmonics, two bands. Twelve floats hold "how bright, and leaning which way" per colour channel.
-- `probe-gather.ts`: what one probe sees. 192 rays; a ray that reaches the sky brings the sky's colour, a ray that hits
-  a surface brings that surface's colour times the light arriving on it (the sun, if a second ray reaches it, plus what
-  the probes already hold: the second bounce). The same rays record how far the probe sees, and find a probe that is
-  inside a building.
+- `sh.ts`: spherical harmonics, two bands. Twelve floats hold "how bright, and leaning which way" per color channel.
+- `probe-gather.ts`: what one probe sees. 192 rays; a ray that reaches the sky brings the sky's color, a ray that hits a
+  surface brings that surface's color times the light arriving on it (the sun, if a second ray reaches it, plus what the
+  probes already hold: the second bounce). The same rays record how far the probe sees, and find a probe that is inside
+  a building.
 - `probe-grid.ts`: the blend. Find the cell, weigh its eight probes by nearness, and (the visibility test) give no say
   to a probe that cannot see the point.
 
-The world the rays see is every object's bounding box in one colour, the average of the kit's palette over that model
+The world the rays see is every object's bounding box in one color, the average of the kit's palette over that model
 (`core/box-tracer.ts`, `tools/bake/src/probes.ts`). `technique.ts` in this folder is the part only the exhibit has:
 which probes a moved wall has made stale, and gathering them again a few a frame.
 

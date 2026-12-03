@@ -5,9 +5,9 @@ uploading too much at once, compiling a pipeline on first use) and the budget di
 
 ## Beats
 
-- Hook: the Conveyor's world at 16 m/s with a seismograph strip above the captions. Each column is a frame; the grey is
-  everything the frame did, and the coloured part at its foot is streaming work (decode cyan, upload yellow, compile
-  orange). With every protection on, the coloured part stays a sliver and "hitches" reads 0.
+- Hook: the Conveyor's world at 16 m/s with a seismograph strip above the captions. Each column is a frame; the gray is
+  everything the frame did, and the colored part at its foot is streaming work (decode cyan, upload yellow, compile
+  orange). With every protection on, the colored part stays a sliver and "hitches" reads 0.
 - Reveal: tap a flag. A card opens with that frame as a stacked bar and the milliseconds for decode, upload, compile and
   everything else. The arrows on the card step through the flags, for when a flag is too small to tap.
 - Break it: three switches in the action bar, one per cause. Worker decode off: chunks are decoded inside the frame.
@@ -81,7 +81,7 @@ None recorded yet. Measured once on a phone, untouched, by the device pass on th
 ## For the device pass
 
 - With all three switches on, travel for five minutes at 16 m/s. Are there any flags? If there are, open one: which
-  colour is the bar? "upload, this frame" in the HUD is the number to watch.
+  color is the bar? "upload, this frame" in the HUD is the number to watch.
 - If upload is the cause with slicing on, one slice is too big. Lower `maxPartVertices` in `createWorldStream` (8,192
   vertices, about 260 kB, per slice now) and say so here.
 - Switch each protection off in turn. Does each one bring flags back within a few seconds? Does switching it on again

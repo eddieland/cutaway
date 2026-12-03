@@ -13,7 +13,7 @@
  *   2. A loader that follows it: the page first and alone (nothing can ask for anything
  *      until the page's own code has arrived), then the rest in order, a few at a time.
  *   3. Placeholders. What is drawn depends only on what has arrived: boxes when only the
- *      layout is here, real shapes when the models are, colour and light when those are.
+ *      layout is here, real shapes when the models are, color and light when those are.
  *
  * Nothing here knows about the GPU. The loader talks to a `Transport`, so the same code runs
  * against the real network or the simulated one, and the tests run it in plain Node.
@@ -25,8 +25,8 @@ import type { MeshSource } from '@cutaway/core'
 import type { Transport } from '@cutaway/stream'
 
 /** What a file lets the page draw once it is here. */
-export type Unlock = 'page' | 'layout' | 'shapes' | 'colour' | 'light'
-export const UNLOCKS: readonly Unlock[] = ['page', 'layout', 'shapes', 'colour', 'light']
+export type Unlock = 'page' | 'layout' | 'shapes' | 'color' | 'light'
+export const UNLOCKS: readonly Unlock[] = ['page', 'layout', 'shapes', 'color', 'light']
 
 export interface LoadFile {
     /** Also its URL on the transport. */
@@ -46,7 +46,7 @@ export interface LoadSizes {
     /** The art kit's mesh table: what everything looks like. */
     readonly shapesBytes: number
     /** The kit's one palette texture. */
-    readonly colourBytes: number
+    readonly colorBytes: number
     /** The code that bakes and shades light: the decode worker. */
     readonly lightBytes: number
 }
@@ -56,7 +56,7 @@ export interface LoadSizes {
  *
  * The order answers "what would improve the picture soonest?". Code first, because without
  * it there is no page. Then the layout: it is tiny, and with it every building can be drawn
- * as a box in its place. Then the models, which are most of the bytes. Colour and light
+ * as a box in its place. Then the models, which are most of the bytes. Color and light
  * improve a picture that is already there, so they can wait.
  */
 export function stagedManifest(sizes: LoadSizes): LoadFile[] {
@@ -64,7 +64,7 @@ export function stagedManifest(sizes: LoadSizes): LoadFile[] {
         { id: 'page', label: 'page and code', bytes: sizes.pageBytes, unlocks: ['page'] },
         { id: 'layout', label: 'layout', bytes: sizes.layoutBytes, unlocks: ['layout'] },
         { id: 'shapes', label: 'models', bytes: sizes.shapesBytes, unlocks: ['shapes'] },
-        { id: 'colour', label: 'palette', bytes: sizes.colourBytes, unlocks: ['colour'] },
+        { id: 'color', label: 'palette', bytes: sizes.colorBytes, unlocks: ['color'] },
         { id: 'light', label: 'lighting code', bytes: sizes.lightBytes, unlocks: ['light'] },
     ]
 }
@@ -189,11 +189,11 @@ export class StagedLoad {
 export interface Picture {
     /** The stage and its streets: drawn by code alone, so they are the first pixels. */
     ground: boolean
-    /** A grey box where each building will stand. */
+    /** A gray box where each building will stand. */
     blocks: boolean
     /** The real models, replacing the boxes. */
     shapes: boolean
-    colour: boolean
+    color: boolean
     light: boolean
 }
 
@@ -202,7 +202,7 @@ export interface Picture {
  *
  * This is the placeholder rule, and the whole of "staged". The picture is a function of the
  * files that are here, never of the order they came in. `has` answers "is the file that
- * unlocks this here yet?". Colour and light need the shapes they belong to: a palette that
+ * unlocks this here yet?". Color and light need the shapes they belong to: a palette that
  * arrives before its models waits.
  */
 export function pictureFor(has: (unlock: Unlock) => boolean, out: Picture): Picture {
@@ -211,7 +211,7 @@ export function pictureFor(has: (unlock: Unlock) => boolean, out: Picture): Pict
     out.ground = page
     out.blocks = page && has('layout') && !shapes
     out.shapes = shapes
-    out.colour = shapes && has('colour')
+    out.color = shapes && has('color')
     out.light = shapes && has('light')
     return out
 }
@@ -224,7 +224,7 @@ export function stageOf(picture: Picture): number {
     if (!picture.blocks && !picture.shapes) {
         return 1
     }
-    return 2 + Number(picture.shapes) + Number(picture.colour) + Number(picture.light)
+    return 2 + Number(picture.shapes) + Number(picture.color) + Number(picture.light)
 }
 
 /**

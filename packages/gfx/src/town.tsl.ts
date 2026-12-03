@@ -13,7 +13,7 @@ function band(value: Node<'float'>, from: number, to: number): Node<'float'> {
 
 /**
  * The town's ground, painted procedurally from the same layout numbers the scatter used:
- * asphalt streets with centre dashes, a pale sidewalk ring, and darker lots. One quad, no
+ * asphalt streets with center dashes, a pale sidewalk ring, and darker lots. One quad, no
  * texture, so the streets cost nothing to "load".
  */
 export function createTownGroundMaterial(stage: StageUniforms, layout: TownLayout): MeshBasicNodeMaterial {
@@ -33,7 +33,7 @@ export function createTownGroundMaterial(stage: StageUniforms, layout: TownLayou
     const s = layout.sidewalkW
     const inLots = band(cell.x, s, layout.blockW - s).mul(band(cell.y, s, layout.blockD - s))
 
-    // Centre-line dashes: along X-running streets and along Z-running streets.
+    // Center-line dashes: along X-running streets and along Z-running streets.
     const midZ = layout.blockD + layout.streetW / 2
     const midX = layout.blockW + layout.streetW / 2
     const dashX = band(cell.y, midZ - 0.022, midZ + 0.022).mul(step(0.5, p.x.mul(1.4).fract()))

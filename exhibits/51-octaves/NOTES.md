@@ -6,7 +6,7 @@ Teaches: noise is smoothed randomness, and terrain is several layers of it added
 
 - Hook: an island of rolling hills, a coast and a small town turns slowly on the dark stage. Slide the seed and the
   hills, the coast and the town all re-form.
-- Reveal: Explode. The terrain lifts apart into a stack of sheets, one per octave, each labelled with how wide its hills
+- Reveal: Explode. The terrain lifts apart into a stack of sheets, one per octave, each labeled with how wide its hills
   are and how tall. Under them sits the terrain they add up to. Lower the octave count and sheets peel off the top of
   the stack one at a time, and the ground below loses that layer of detail.
 - Break it: Layering off keeps only the first octave: smooth, lifeless blobs. A second switch, Smoothing off, gives each
@@ -42,16 +42,16 @@ None.
 
 ## Build notes
 
-- The terrain is 128 m square with a grid point every metre, flat-shaded, coloured by height and slope from the kit's
+- The terrain is 128 m square with a grid point every meter, flat-shaded, colored by height and slope from the kit's
   palette texture (`KIT_SWATCH` in `core`): sand, grass, forest, rock, snow. It fades to the stage at a radius of 66 m.
 - Octave wavelengths are 64, 32, 16, 8, 4 and 2 m. The last is two grid points wide, the finest the grid can show.
 - Each octave has its own seed. With one seed the layers are the same shape at different sizes and the terrain repeats
   itself around the origin.
 - The sheets always wear the generator-field look (contours on dark) and choose their own contour interval, so a weak
-  octave still shows its pattern. Under the Lens the terrain wears the same look, with a contour every metre.
+  octave still shows its pattern. Under the Lens the terrain wears the same look, with a contour every meter.
 - The headline is a count of work done, not a saving: this exhibit has no number that would be absurd without the
   technique. The numbers that move when it breaks are mean slope and town pieces placed.
-- The catalogue says the hills re-form "as the seed slides". The seed is a whole number, so the terrain jumps from one
+- The catalog says the hills re-form "as the seed slides". The seed is a whole number, so the terrain jumps from one
   world to the next; it does not morph.
 
 ## Prediction (before building)

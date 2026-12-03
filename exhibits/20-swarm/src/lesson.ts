@@ -20,7 +20,7 @@ export function createLesson(probe: LessonProbe): LessonStep[] {
             gate: { hint: 'Drag across the scene', done: () => probe.steered() },
         },
         {
-            caption: 'Colour is speed. Every particle is updated every frame.',
+            caption: 'Color is speed. Every particle is updated every frame.',
             gate: { hint: 'Turn the Lens on', done: () => probe.lensOn() },
         },
         { caption: 'The corner panel is the buffer itself: one pixel per particle.' },

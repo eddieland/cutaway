@@ -27,7 +27,7 @@ const PIPES = buildTileSet([
     rotateTile({ name: 'bend', edges: [1, 1, 0, 0], weight: 1 }, 3),
 ])
 
-test('a tile only allows neighbours whose touching edge matches', () => {
+test('a tile only allows neighbors whose touching edge matches', () => {
     const n = PIPES.tiles.length
     // East (direction 1) of a horizontal line (tile 2: edges 0,1,0,1) must have a pipe on its west edge.
     const east = PIPES.allow[n + 2] ?? 0

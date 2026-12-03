@@ -45,7 +45,7 @@ test('nothing is placed on a street', () => {
     }
 })
 
-test('street centre lines sit between blocks', () => {
+test('street center lines sit between blocks', () => {
     const { layout } = scatterTown(1, 50_000)
     const x = streetCenterX(layout, 0)
     assert.ok(x > layout.originX + layout.blockW && x < layout.originX + layout.pitchX)

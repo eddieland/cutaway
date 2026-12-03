@@ -17,7 +17,7 @@ function camera(clipZeroToOne: boolean): { planes: Float32Array; viewProjection:
     }
 }
 
-/** A 21 x 21 grid of unit boxes on the plane y = 0, spaced 10 apart, centred on the origin. */
+/** A 21 x 21 grid of unit boxes on the plane y = 0, spaced 10 apart, centered on the origin. */
 function gridBounds(): CullBounds & { count: number } {
     const side = 21
     const count = side * side
@@ -50,7 +50,7 @@ test('looking down -Z over the grid keeps the expected wedge', () => {
     const { planes } = camera(true)
     const slots = new Uint32Array(bounds.count)
     // Rows z = -10k for k = 1..10 lie between near and far. A 90 degree frustum is as wide
-    // as it is deep, so row k holds the 2k + 1 centres with |x| <= 10k; the next box out is
+    // as it is deep, so row k holds the 2k + 1 centers with |x| <= 10k; the next box out is
     // 10 further and a unit box cannot reach back. That is 120. One more: the box at the
     // origin, whose front face reaches z = -1 and so just touches the near plane.
     const expected = 121

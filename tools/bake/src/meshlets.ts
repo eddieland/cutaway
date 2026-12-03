@@ -8,11 +8,11 @@
  *
  * Files, beside the other baked assets:
  *   meshlets.json             the manifest: counts, and one entry per cluster size
- *   meshlets-<hash>/moon.bin  the vertices: three f32 each, in metres
+ *   meshlets-<hash>/moon.bin  the vertices: three f32 each, in meters
  *   meshlets-<hash>/c<N>.bin  clusters of at most N triangles, in four runs:
  *                             clusters  four u32 each: vertex offset, triangle byte offset, vertex count,
  *                                       triangle count
- *                             bounds    eight f32 each: sphere centre and radius, cone axis and cutoff
+ *                             bounds    eight f32 each: sphere center and radius, cone axis and cutoff
  *                             vertices  u32 each: the clusters' vertices, as indices into moon.bin
  *                             triangles three u8 each: a cluster's triangles, as indices into its vertices; padded
  *                                       to a multiple of four bytes so the GPU can read it as u32 words
@@ -32,7 +32,7 @@ export const CLUSTER_SIZES = [32, 64, 124] as const
 /** meshoptimizer's recommendation for a cluster's vertices, at most 256 (the u8 indices). */
 const MAX_CLUSTER_VERTICES = 64
 /**
- * How much the clusterizer favours clusters whose normals agree (0 to 1). Tighter cones cull more clusters as
+ * How much the clusterizer favors clusters whose normals agree (0 to 1). Tighter cones cull more clusters as
  * facing away, at the price of rounder clusters; meshoptimizer suggests 0.25 when cone culling is used.
  */
 const CONE_WEIGHT = 0.25
@@ -105,7 +105,7 @@ export function icosphere(subdivisions: number): MoonMesh {
     return { positions: new Float32Array(positions), indices: new Uint32Array(faces) }
 }
 
-/** The moon: an icosphere lifted by noise, with craters. Positions in metres; the same seed, the same moon. */
+/** The moon: an icosphere lifted by noise, with craters. Positions in meters; the same seed, the same moon. */
 export function moonMesh(seed = MOON_SEED, subdivisions = MOON_SUBDIVISIONS, radiusM = MOON_RADIUS_M): MoonMesh {
     const sphere = icosphere(subdivisions)
     const rng = createRng(seed)
@@ -133,7 +133,7 @@ export function moonMesh(seed = MOON_SEED, subdivisions = MOON_SUBDIVISIONS, rad
         for (const crater of craters) {
             const cos = x * crater.x + y * crater.y + z * crater.z
             if (cos > crater.cosRadius - 0.02) {
-                // 0 at the crater's centre, 1 at its rim: a smooth bowl, then a low lip that fades just outside.
+                // 0 at the crater's center, 1 at its rim: a smooth bowl, then a low lip that fades just outside.
                 const u = Math.acos(Math.min(1, cos)) / Math.acos(crater.cosRadius)
                 const bowl = (1 - u * u) ** 2
                 lift +=
@@ -155,7 +155,7 @@ export interface BakedMeshletSet {
     readonly clusterCount: number
     /** Four u32 per cluster: vertex offset, offset into `triangles` in bytes, vertex count, triangle count. */
     readonly clusters: Uint32Array
-    /** Eight f32 per cluster: centre x, y, z, radius, cone axis x, y, z, cone cutoff. */
+    /** Eight f32 per cluster: center x, y, z, radius, cone axis x, y, z, cone cutoff. */
     readonly bounds: Float32Array
     readonly vertices: Uint32Array
     /** Three u8 per triangle, padded with zeros to a multiple of four bytes. */

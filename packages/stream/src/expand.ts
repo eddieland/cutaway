@@ -8,7 +8,7 @@ import type { ChunkRecipe, MeshTable } from '@cutaway/core'
  *   1. Expand. Copy each instance's model out of the mesh table, scaled, turned and moved
  *      into place. Cheap: a fraction of a millisecond.
  *   2. Bake ambient occlusion. For every vertex, look outward and measure how much of the
- *      view is blocked by the ground and by neighbouring objects. Costly (tens of
+ *      view is blocked by the ground and by neighboring objects. Costly (tens of
  *      milliseconds), paid once, and free at draw time: this is what grounds the buildings
  *      on a stage that has no shadow maps.
  *
@@ -52,7 +52,7 @@ const AO_STRENGTH = 0.8
 const AO_FLOOR = 0.3
 /** Things lower than this cast no occlusion: litter does not shade a wall. */
 const AO_MIN_OCCLUDER_M = 0.3
-const AO_MAX_NEIGHBOURS = 10
+const AO_MAX_NEIGHBORS = 10
 
 /** The twelve corners of an icosahedron: evenly spread directions to look along. */
 const DIRECTIONS = ((): Float32Array => {
@@ -85,8 +85,8 @@ const DIRECTIONS = ((): Float32Array => {
 interface Occluders {
     readonly boxMin: Float32Array
     readonly boxMax: Float32Array
-    /** Per instance, up to `AO_MAX_NEIGHBOURS` instance ids, then -1. */
-    readonly neighbours: Int16Array
+    /** Per instance, up to `AO_MAX_NEIGHBORS` instance ids, then -1. */
+    readonly neighbors: Int16Array
 }
 
 function findOccluders(recipe: ChunkRecipe, kit: MeshTable): Occluders {
@@ -98,7 +98,7 @@ function findOccluders(recipe: ChunkRecipe, kit: MeshTable): Occluders {
         const s = recipe.scale[i] ?? 1
         const cos = Math.abs(Math.cos(recipe.yawRad[i] ?? 0))
         const sin = Math.abs(Math.sin(recipe.yawRad[i] ?? 0))
-        // The kit's models are centred on their own axis, so half extents are enough.
+        // The kit's models are centered on their own axis, so half extents are enough.
         const hx = Math.max(Math.abs(kit.min[m * 3] ?? 0), Math.abs(kit.max[m * 3] ?? 0)) * s
         const hz = Math.max(Math.abs(kit.min[m * 3 + 2] ?? 0), Math.abs(kit.max[m * 3 + 2] ?? 0)) * s
         const halfX = hx * cos + hz * sin
@@ -111,10 +111,10 @@ function findOccluders(recipe: ChunkRecipe, kit: MeshTable): Occluders {
         boxMax[i * 3 + 1] = height
         boxMax[i * 3 + 2] = (recipe.z[i] ?? 0) + halfZ
     }
-    const neighbours = new Int16Array(n * AO_MAX_NEIGHBOURS).fill(-1)
+    const neighbors = new Int16Array(n * AO_MAX_NEIGHBORS).fill(-1)
     for (let i = 0; i < n; i++) {
         let found = 0
-        for (let j = 0; j < n && found < AO_MAX_NEIGHBOURS; j++) {
+        for (let j = 0; j < n && found < AO_MAX_NEIGHBORS; j++) {
             if (j === i || (boxMax[j * 3 + 1] ?? 0) < AO_MIN_OCCLUDER_M) {
                 continue
             }
@@ -124,17 +124,17 @@ function findOccluders(recipe: ChunkRecipe, kit: MeshTable): Occluders {
                 Math.max(boxMin[i * 3 + 2] ?? 0, boxMin[j * 3 + 2] ?? 0) -
                 Math.min(boxMax[i * 3 + 2] ?? 0, boxMax[j * 3 + 2] ?? 0)
             if (apartX < AO_REACH_M && apartZ < AO_REACH_M) {
-                neighbours[i * AO_MAX_NEIGHBOURS + found++] = j
+                neighbors[i * AO_MAX_NEIGHBORS + found++] = j
             }
         }
     }
-    return { boxMin, boxMax, neighbours }
+    return { boxMin, boxMax, neighbors }
 }
 
 /**
  * How open the sky is above one vertex: 1 is unobstructed, `AO_FLOOR` is buried. Looks
  * along every direction on the vertex's side of its surface. A direction is blocked by the
- * ground if it points down, or by the first neighbouring box it enters; nearer blockers
+ * ground if it points down, or by the first neighboring box it enters; nearer blockers
  * count for more.
  */
 function openness(
@@ -147,7 +147,7 @@ function openness(
     instance: number,
     occluders: Occluders,
 ): number {
-    const { boxMin, boxMax, neighbours } = occluders
+    const { boxMin, boxMax, neighbors } = occluders
     const ox = px + nx * 0.02
     const oy = py + ny * 0.02
     const oz = pz + nz * 0.02
@@ -166,8 +166,8 @@ function openness(
         if (dy < 0) {
             hitM = Math.min(hitM, oy / -dy)
         }
-        for (let k = 0; k < AO_MAX_NEIGHBOURS; k++) {
-            const j = neighbours[instance * AO_MAX_NEIGHBOURS + k] ?? -1
+        for (let k = 0; k < AO_MAX_NEIGHBORS; k++) {
+            const j = neighbors[instance * AO_MAX_NEIGHBORS + k] ?? -1
             if (j < 0) {
                 break
             }

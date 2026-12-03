@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -124,7 +124,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('58-biomes'),
+    meta: catalogEntry('58-biomes'),
     shots: {
         // Seed 1: four biomes, their borders blended.
         hook: { query: '', frames: 12 },

@@ -30,7 +30,7 @@ import type { StageUniforms } from './stage.tsl.ts'
 const RAMP_COLORS = LOD_RAMP.map((hex) => new Color(hex))
 const LAST_RAMP = RAMP_COLORS.length - 1
 
-/** Per-object uniform: the heat-ramp colour of the level a mesh draws, from `userData.level`. */
+/** Per-object uniform: the heat-ramp color of the level a mesh draws, from `userData.level`. */
 export function lodRampUniform(): Node<'color'> {
     return uniform(new Color(LOD_RAMP[0])).onObjectUpdate(({ object }) => {
         const level: unknown = object?.userData['level']
@@ -40,7 +40,7 @@ export function lodRampUniform(): Node<'color'> {
 
 /**
  * A different value in [0, 1) at every pixel, the same every frame: the dither pattern a cross-fade is cut
- * from. This is "interleaved gradient noise" (Jimenez, 2014), chosen because neighbouring pixels get
+ * from. This is "interleaved gradient noise" (Jimenez, 2014), chosen because neighboring pixels get
  * well-spread values from two multiplies, with no texture to fetch.
  */
 export function ditherNoise(): Node<'float'> {
@@ -77,7 +77,7 @@ export function createLodMaterial(stage: StageUniforms, tex: InstanceTextures): 
 
     const albedo = texture(tex.palette, uv()).rgb
     const shaded = lit(stage, albedo, normalVarying)
-    // Under the Lens the level's colour replaces the model's own, and the shading stays so shapes still read.
+    // Under the Lens the level's color replaces the model's own, and the shading stays so shapes still read.
     const brightness = dot(shaded, vec3(0.3, 0.5, 0.2)).add(0.22)
     const tinted = lodRampUniform().mul(brightness)
     material.colorNode = vec4(fogged(stage, mix(shaded, tinted, lensMask(stage)), worldVarying), 1)

@@ -37,7 +37,7 @@ const K = pixelsPerRadian(540, Math.PI / 3)
 const SETTINGS: HorizonSettings = { allowedPx: DEFAULT_ALLOWED_PX, hysteresis: HYSTERESIS, viewDistanceM: 3000 }
 const EVERYTHING: LiveTiles = { slotOf: () => 1 }
 
-/** Tiles are live when their centre is within their level's load radius: what the streamers would hold. */
+/** Tiles are live when their center is within their level's load radius: what the streamers would hold. */
 function loadedAround(camX: number, camY: number, camZ: number, settings: HorizonSettings): LiveTiles {
     return {
         slotOf(level, tx, tz) {
@@ -79,7 +79,7 @@ test('the drawn tiles cover the ground exactly once: no gaps and no overlaps', (
         selector.select(TREE, EVERYTHING, camX, camY, camZ, K, SETTINGS)
         assert.equal(selector.holes, 0)
         for (let i = 0; i < 4000; i++) {
-            // Points spread over the view disc by a fixed spiral.
+            // Points spread over the view disk by a fixed spiral.
             const r = Math.sqrt(i / 4000) * (SETTINGS.viewDistanceM - 1)
             const a = i * 2.399_963
             assert.equal(coverAt(selector, camX + Math.cos(a) * r, camZ + Math.sin(a) * r), 1)
@@ -161,7 +161,7 @@ test('a tile whose children have not all arrived is drawn itself: late, never a 
     // And with nothing at all, every top tile in view is a hole.
     selector.select(TREE, { slotOf: () => -1 }, 400, 3, 300, K, SETTINGS)
     assert.equal(selector.count, 0)
-    assert.equal(selector.holes, 68, 'every copy of the world within three kilometres')
+    assert.equal(selector.holes, 68, 'every copy of the world within three kilometers')
 })
 
 test('what the walk asks for is inside the load radius of its level', () => {
@@ -220,7 +220,7 @@ test('a camera that breathes on a split boundary flips nothing with hysteresis, 
     assert.ok(flips(0) > 50, `${flips(0)} flips without hysteresis`)
 })
 
-test('the error labelled on a tile is its own error seen from here', () => {
+test('the error labeled on a tile is its own error seen from here', () => {
     const selector = new TileSelector()
     selector.select(TREE, EVERYTHING, 400, 3, 300, K, SETTINGS)
     for (let i = 0; i < selector.count; i++) {

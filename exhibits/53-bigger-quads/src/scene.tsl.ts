@@ -12,7 +12,7 @@ const OUTLINE_PX = 1.1
 const OUTLINE_BLOCKS = 0.2
 
 /**
- * The voxel surface, coloured from the kit's palette, exactly as E52 draws it.
+ * The voxel surface, colored from the kit's palette, exactly as E52 draws it.
  *
  * Under the Lens every quad is outlined. The `rect` attribute says where a fragment is inside
  * its own quad and how big that quad is (technique.ts), so the distance to the nearest edge

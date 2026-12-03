@@ -24,7 +24,7 @@ import { hashCell, hashToFloat, nextHash, scramble } from '@cutaway/core'
  *   hashToFloat(hash)      that number as a fraction in [0, 1)
  *   nextHash(hash)         a further number from the same cell, for its next question
  *
- * `packages/core/src/hash.test.ts` checks the hash for rows, columns, diagonals and neighbour
+ * `packages/core/src/hash.test.ts` checks the hash for rows, columns, diagonals and neighbor
  * pairs you could see in the world, and shows a weaker hash failing the same checks.
  */
 

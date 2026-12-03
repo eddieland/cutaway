@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -11,7 +11,7 @@ import { buildBlocksScene } from './scene.ts'
 import { AIR, CHUNK, GRASS, GROUND_LEVEL, blockAt } from './technique.ts'
 import { drawHiddenBlocks, screenRay } from './xray.ts'
 
-/** The world: 8 x 2 x 8 chunks, 256 x 64 x 256 blocks, centred on the origin. */
+/** The world: 8 x 2 x 8 chunks, 256 x 64 x 256 blocks, centered on the origin. */
 const CHUNKS_ACROSS = 8
 const CHUNKS_UP = 2
 const HALF = CHUNKS_ACROSS / 2
@@ -186,7 +186,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             return
         }
         edits.push(x, y, z, placing ? GRASS : AIR)
-        // The block's own chunk, and any neighbour whose border the block sits in.
+        // The block's own chunk, and any neighbor whose border the block sits in.
         const touched = new Set<Chunk>()
         for (let corner = 0; corner < 27; corner++) {
             const cx = Math.floor((x + (corner % 3) - 1) / CHUNK)
@@ -275,7 +275,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('52-blocks'),
+    meta: catalogEntry('52-blocks'),
     shots: {
         hook: { query: '', frames: 12 },
         // The reveal: the left half of the screen cut open.

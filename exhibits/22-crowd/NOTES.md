@@ -9,8 +9,8 @@ frame. Needs: basic
   jumping on its own clip and its own beat. One draw call. The slider goes to 10,000.
 - Reveal: the wall behind them is the animation texture itself, 397 frames wide and 20 bones tall. Tap a skeleton: its
   clip's stretch of the wall lights up, a bright column marks the frame it is reading now and moves as it moves, and a
-  line joins the two. Under the Lens each vertex takes the colour of the bone it reads, and the wall's bands take the
-  same colours.
+  line joins the two. Under the Lens each vertex takes the color of the bone it reads, and the wall's bands take the
+  same colors.
 - Break it: Baked poses off. The first 300 are drawn as ordinary skinned meshes: a skeleton each, twenty matrices
   uploaded each, a draw call each. "Bone matrices uploaded / frame" goes from 0 to 6,000 and draw calls from 5 to 304;
   the other 2,700 are gone.
@@ -37,7 +37,7 @@ to show what it costs.
 
 Headless tests, on counts: the bake on the real file (triangles near the target, every bone a rotation and a move, the
 posed character standing on the ground at its own height in every frame of the walking clips, a death ending lying down,
-a loop's seam no wider than its widest step); the file format round trip and half floats to a millimetre; the layout the
+a loop's seam no wider than its widest step); the file format round trip and half floats to a millimeter; the layout the
 same for the same seed, with a smaller crowd the middle of a larger; every character on a looping clip and reading only
 its own rows, in order; picking; the unpacked matrices agreeing with the table.
 
@@ -55,7 +55,7 @@ None.
 
 ## Build notes
 
-- **`basic`, and it holds up.** The catalogue says `full`. Nothing here needs compute: the vertex stage reads two float
+- **`basic`, and it holds up.** The catalog says `full`. Nothing here needs compute: the vertex stage reads two float
   textures and a half-float one with `textureLoad`, which WebGL 2 has. The captures run it on WebGL 2 (D44).
 - **3,000 by default, not 10,000.** At 416 triangles a character, 10,000 is 4.2 million triangles with every vertex
   doing seven texel reads, and no phone has been asked. The slider reaches 10,000 and there is a capture of it.
@@ -68,8 +68,8 @@ None.
 - **The break-it path is cheaper than a real one.** Its bone matrices are copied from the same bake; a real skinned
   character would also run an animation mixer and walk its bone hierarchy every frame. So the comparison flatters the
   ordinary way, and it still loses: one skeleton upload and one draw call per character.
-- **Colours are one per triangle.** The pack colours by UV into a palette, so a simplified triangle with corners in two
-  swatches would blend through every colour between. Each triangle takes one corner's colour (D35 found the same).
+- **Colors are one per triangle.** The pack colors by UV into a palette, so a simplified triangle with corners in two
+  swatches would blend through every color between. Each triangle takes one corner's color (D35 found the same).
 - **`Spawn_Ground` scales from nothing.** Its author's choice; the bake's "every matrix is a rotation and a move" test
   leaves that clip out. It and `Death_A` are baked for E41 and unused here.
 

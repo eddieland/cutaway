@@ -49,7 +49,7 @@ test('the stack ends at zero and each gap behind a layer is its own milliseconds
     const total = layoutStack([0.5, 2, 1, 0.5], 4, 2, out)
     assert.equal(total, 4)
     assert.deepEqual([...out], [-7, -3, -1, 0])
-    // The gap behind layer i is ms[i] in metres: scene (2 ms at 2 m/ms) sits 4 m in front of the shadow map.
+    // The gap behind layer i is ms[i] in meters: scene (2 ms at 2 m/ms) sits 4 m in front of the shadow map.
     assert.equal((out[1] ?? 0) - (out[0] ?? 0), 4)
 })
 

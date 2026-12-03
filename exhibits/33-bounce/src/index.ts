@@ -19,7 +19,7 @@ import {
 } from '@cutaway/core'
 import type { ProbeGrid, ProbeGridEntry, ProbeManifest } from '@cutaway/core'
 import { OrbitRig, ProbeField } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -325,7 +325,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('33-bounce'),
+    meta: catalogEntry('33-bounce'),
     shots: {
         hook: { query: 'lens=off', frames: 12 },
         lens: { query: 'lens=circle&lensr=210&lx=0.5&ly=0.55', frames: 12 },

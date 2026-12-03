@@ -17,7 +17,7 @@ const TIME_RANGE = 3
  * and ends at now. The staircase is the pixel ratio the governor chose, from its floor at the bottom to the
  * device's own at the top. The thin line is the frame time, against its budget (dashed).
  *
- * `(x, y, z)` is the chart's centre and `scale` the size of one unit of it in metres.
+ * `(x, y, z)` is the chart's center and `scale` the size of one unit of it in meters.
  */
 export function drawResolutionPlot(
     draw: DebugDraw,

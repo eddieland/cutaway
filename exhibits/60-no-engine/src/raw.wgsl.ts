@@ -19,10 +19,10 @@ struct Frame {
     skyColor: vec4f,
     groundColor: vec4f,
     stageColor: vec4f,
-    // The Lens: centre x, centre y and radius in pixels, then which shape is on (circle, wipe, full).
+    // The Lens: center x, center y and radius in pixels, then which shape is on (circle, wipe, full).
     lensCircle: vec4f,
     lensMode: vec4f,
-    // The ground quad: its colour, and half its side in w.
+    // The ground quad: its color, and half its side in w.
     ground: vec4f,
 }
 
@@ -59,7 +59,7 @@ fn rotateY(v: vec3f, yaw: f32) -> vec3f {
     return vec3f(v.x * c + v.z * s, v.y, v.z * c - v.x * s);
 }
 
-// The stage's light rig: a warm key light and a fill that runs from ground colour to sky colour.
+// The stage's light rig: a warm key light and a fill that runs from ground color to sky color.
 fn lit(albedo: vec3f, normal: vec3f) -> vec3f {
     let n = normalize(normal);
     let key = max(dot(n, frame.keyDirection.xyz), 0.0);
@@ -79,7 +79,7 @@ fn lensMask(pixel: vec2f) -> f32 {
     return max(max(circle * frame.lensMode.x, wipe * frame.lensMode.y), frame.lensMode.z);
 }
 
-// A colour for a whole number, so that neighbouring draws do not look alike.
+// A color for a whole number, so that neighboring draws do not look alike.
 fn hue(id: u32) -> vec3f {
     let h = fract(f32(id) * 0.61803398875);
     return clamp(abs(fract(vec3f(h, h + 0.6666667, h + 0.3333333)) * 6.0 - 3.0) - 1.0, vec3f(0.0), vec3f(1.0));
@@ -114,7 +114,7 @@ fn townVertex(
 fn townFragment(in: Varyings) -> @location(0) vec4f {
     let albedo = textureSample(palette, paletteSampler, in.uv).rgb;
     let shaded = lit(albedo, in.normal);
-    // Under the Lens every draw call has its own colour.
+    // Under the Lens every draw call has its own color.
     let tinted = mix(shaded, hue(in.drawId) * (shaded + 0.25), 0.75);
     return vec4f(fogged(mix(shaded, tinted, lensMask(in.clip.xy)), in.world), 1.0);
 }

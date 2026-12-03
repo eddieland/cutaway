@@ -54,7 +54,7 @@ seeing clear feedback that confirms or violates the prediction.
   [Pan and Sana 2021 PDF](https://sc-pan.github.io/pdf/PS_2021.pdf);
   [PubMed record](https://pubmed.ncbi.nlm.nih.gov/33793291/). Implication for exhibits: if there is room for only one
   question, a question before the Reveal is at least as defensible as a quiz after it.
-- Pretesting benefits persist when the learner's guess is wrong, and many pretesting studies analyse only wrong guesses.
+- Pretesting benefits persist when the learner's guess is wrong, and many pretesting studies analyze only wrong guesses.
   — [Psychological Research 2024](https://link.springer.com/article/10.1007/s00426-024-02042-8). Implication for
   exhibits: do not gate or score the prediction; a wrong guess is the useful case, so never punish it.
 - Brod (2021, PB&R) reviews predicting as a learning strategy distinct from guessing and testing: its benefit depends on
@@ -90,8 +90,8 @@ seeing clear feedback that confirms or violates the prediction.
 
 - No study was found of prediction prompts inside unsupervised mobile interactives or museum-style digital exhibits.
 - Miller, Lasry, Chu and Mazur (2013, "Role of physics lecture demonstrations in conceptual learning") was searched for
-  and not retrieved. From background knowledge, unverified: it reports that a sizeable minority of students misremember
-  a demonstration's outcome in line with their wrong prediction, which would argue for making the outcome unmissable.
+  and not retrieved. From background knowledge, unverified: it reports that a sizable minority of students misremember a
+  demonstration's outcome in line with their wrong prediction, which would argue for making the outcome unmissable.
 - The classic POE sources (White and Gunstone 1992) and conceptual-change work on prediction (Brod's own exclusions)
   were not retrieved; evidence that prediction changes deep misconceptions, as opposed to recall, is weaker than the
   recall evidence.
@@ -108,12 +108,12 @@ is half of the design.
 ### Cited Findings
 
 - Sinha and Kapur (2021, Review of Educational Research 91(5)) pooled 53 studies and 166 comparisons of problem solving
-  followed by instruction (PS-I) against instruction first. Overall g = 0.36 (95% CI [0.20, 0.51]) in favour of PS-I; g
+  followed by instruction (PS-I) against instruction first. Overall g = 0.36 (95% CI [0.20, 0.51]) in favor of PS-I; g
   between 0.37 and 0.58 when the design followed Productive Failure principles with high fidelity. Instruction-first was
   better for second to fifth graders and for domain-general skills. The publication-bias-corrected estimate was larger
   (g = 0.87), which is unusual and should be treated with caution. —
   [Record and abstract](https://ouci.dntb.gov.ua/works/4KnMgZq7). Implication for exhibits: the order Hook, Reveal,
-  Break it, Play, then Explain (explanation last) is the order the evidence favours for adults; do not move the captions
+  Break it, Play, then Explain (explanation last) is the order the evidence favors for adults; do not move the captions
   to the front.
 - A companion comparative meta-analysis from the same group found no significant difference between unscaffolded PS-I
   and scaffolded problem solving followed by instruction (g = -0.08, 95% CI [-0.20, 0.04]). —
@@ -128,7 +128,7 @@ is half of the design.
   [summary](https://www.cadrek12.org/resources/practicing-versus-inventing-contrasting-cases-effects-telling-first-learning-and-transfer).
   Implication for exhibits: telling first makes people attend to the procedure and miss the structure; let the learner
   find the on/off difference before any caption names it.
-- Alfieri, Nokes-Malach and Schunn (2013, Educational Psychologist 48(2)) meta-analysed 57 experiments and 336 tests:
+- Alfieri, Nokes-Malach and Schunn (2013, Educational Psychologist 48(2)) meta-analyzed 57 experiments and 336 tests:
   comparing cases beat sequential, single-case and traditional instruction (d = 0.50, 95% CI [0.44, 0.56]). Reliable
   moderators were the objective of the comparison, whether a principle was presented, the content, and the lag before
   testing. — [Paper PDF](https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf). Implication
@@ -174,7 +174,7 @@ text-only captions the main risk is split attention between caption and moving s
 
 ### Cited Findings
 
-- Mayer's 2021 summary of his own programme, as reported in a university teaching handout: coherence (drop extraneous
+- Mayer's 2021 summary of his own program, as reported in a university teaching handout: coherence (drop extraneous
   material) 18 of 19 tests positive, median d = 0.86; signaling (highlight the essential) 26 of 28, median d = 0.70;
   spatial contiguity (words next to the thing they describe) 9 of 9, median d = 0.82; temporal contiguity (words at the
   same moment as the event) 8 of 8, median d = 1.31; redundancy (do not add on-screen text to narrated graphics) 8 of
@@ -190,7 +190,7 @@ text-only captions the main risk is split attention between caption and moving s
   query; confirm it resolves to the right paper). Implication for exhibits: the shared visual language (green drawn, red
   ghost, hatched patterns) is signaling and is well supported; expect a modest gain, and keep the cue vocabulary small
   and identical across exhibits.
-- Rey and colleagues (2019, Educational Psychology Review 31, 389-419) meta-analysed segmenting: 56 investigations, 88
+- Rey and colleagues (2019, Educational Psychology Review 31, 389-419) meta-analyzed segmenting: 56 investigations, 88
   comparisons, small to medium positive effects on both retention and transfer. Mayer and Pilegard's earlier lab median
   was d = 0.79. — [Rey et al. record](https://is.mpg.de/publications/rey2018segmenting);
   [Mayer-group summary with the 0.79](https://par.nsf.gov/servlets/purl/10061485). Implication for exhibits: the lesson
@@ -210,7 +210,7 @@ text-only captions the main risk is split attention between caption and moving s
 
 ### Inferences
 
-- Which principles apply to captions over a live scene: signaling (yes, the Lens and colour code), spatial contiguity
+- Which principles apply to captions over a live scene: signaling (yes, the Lens and color code), spatial contiguity
   (yes, world-anchored labels), temporal contiguity (yes, caption fires on the event), coherence (yes), segmenting (yes,
   stepped captions), pre-training (yes, E00 teaching the visual language before it is needed). Modality and redundancy
   (no, unless audio narration is added; phones are often muted, so text is the right default).
@@ -219,7 +219,7 @@ text-only captions the main risk is split attention between caption and moving s
 - A live scene is transient information: what the caption refers to may have moved or gone by the time it is read.
   Pausing or slowing the simulation while a caption is up, or keeping the referent highlighted until the next step,
   follows from temporal contiguity and segmenting.
-- Colour paired with pattern (already a rule for accessibility) also strengthens signaling under glare.
+- Color paired with pattern (already a rule for accessibility) also strengthens signaling under glare.
 
 ### Gaps
 
@@ -243,19 +243,19 @@ guidance, but it does not need to look like instructions.
 
 ### Cited Findings
 
-- Alfieri, Brooks, Aldrich and Tenenbaum (2011, J. Educ. Psychol.) meta-analysed discovery learning: explicit
+- Alfieri, Brooks, Aldrich and Tenenbaum (2011, J. Educ. Psychol.) meta-analyzed discovery learning: explicit
   instruction beat unassisted discovery (d = -0.38) and enhanced discovery (feedback, worked examples, scaffolding,
   elicited explanations) beat other forms of instruction (d = 0.30), both p < .001. —
   [Paper PDF](https://www.fisme.science.uu.nl/publicaties/literatuur/2011_alfieri_discovery_learning.pdf);
   [summary with the figures](https://texasldcenter.org/?p=364). Implication for exhibits: a sandbox with sliders and no
   goal is the losing condition; every Play beat needs a built-in target, feedback number or constraint.
-- Lazonder and Harmsen (2016, Review of Educational Research 86(3)) synthesised 72 studies of guidance in inquiry
+- Lazonder and Harmsen (2016, Review of Educational Research 86(3)) synthesized 72 studies of guidance in inquiry
   learning and found guidance beneficial for learning activities, performance and outcomes; age did not moderate the
   effect of guidance on learning activities or outcomes. —
   [Twente record](https://research.utwente.nl/en/publications/supporting-inquiry-learning-a-meta-analysis/);
   [later paper reporting the age result](https://pmc.ncbi.nlm.nih.gov/articles/PMC6583889). Implication for exhibits:
   adults do not outgrow the need for guidance; "they are developers, they will explore" is not supported.
-- Earlier simulation-specific work summarised inside that review: adding some form of learner guidance to a simulation
+- Earlier simulation-specific work summarized inside that review: adding some form of learner guidance to a simulation
   had a modest positive effect on learning outcomes (d = 0.49) and inquiry skills (d = 0.41). The search summary
   attributed this to de Jong and van Joolingen (1998); the attribution is doubtful and should be checked. —
   [Lazonder and Harmsen full text copy](https://typeset.io/pdf/meta-analysis-of-inquiry-based-learning-effects-of-guidance-3qc3oxe7im.pdf).
@@ -289,7 +289,7 @@ guidance, but it does not need to look like instructions.
   zero-instruction use is achievable when the scaffolding is in the design; "no text in the first ten seconds" is
   compatible with learning.
 - Learner control over sequence and pace in computer-based instruction has almost no average effect on achievement (g =
-  0.05 across 18 studies, Karich, Burns and Maki 2014), with more influence on behavioural outcomes such as engagement
+  0.05 across 18 studies, Karich, Burns and Maki 2014), with more influence on behavioral outcomes such as engagement
   than on learning; the 1996 Niemiec review found a similar near-zero, slightly negative average. —
   [Education Week report](https://edweek.org/leadership/review-casts-doubt-on-importance-of-learner-control-in-computerized-instruction/2014/05).
   Implication for exhibits: more controls will not teach more; add a control only when changing it shows the idea.
@@ -355,7 +355,7 @@ manipulation without generating something is the weak "active" tier of the ICAP 
   [Chi and Wylie 2014 PDF](https://chilab.asu.edu/sites/default/files/lcl/chiwylie2014icap_2.pdf). Implication for
   exhibits: dragging a slider is "active", one step above watching; a prediction, an explanation in the learner's words,
   or a self-set goal is what lifts a beat to "constructive".
-- ICAP is contested: commentaries note it classifies by overt behaviour and not by cognition, and at least one study
+- ICAP is contested: commentaries note it classifies by overt behavior and not by cognition, and at least one study
   surfaced in the search found passive learners outperforming the other three modes, contrary to the predicted order. —
   [npj Science of Learning 2023](https://www.nature.com/articles/s41539-023-00197-4.pdf);
   [related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10652002/) (which of these two reports the reversed order was
@@ -404,7 +404,7 @@ its evidence was not retrieved here.
 - The testing effect is robust: Rowland's (2014) meta-analysis gives g = 0.50 (95% CI [0.42, 0.58]) for retrieval
   practice over restudy. — [cited in Pan and Sana 2021](https://sc-pan.github.io/pdf/PS_2021.pdf). Implication for
   exhibits: one retrieval question at the end ("what changed when you broke it?") is worth more than a sixth caption.
-- Bisra, Liu, Nesbit, Salimi and Winne (2018, Educational Psychology Review) meta-analysed prompted self-explanation:
+- Bisra, Liu, Nesbit, Salimi and Winne (2018, Educational Psychology Review) meta-analyzed prompted self-explanation:
   g = 0.55 across 69 effect sizes from 64 reports, stable across contexts and prompt formats; most participants were
   undergraduates. — [Bisra et al. 2018](https://doi.org/10.1007/s10648-018-9434-x);
   [BPS summary](https://www.bps.org.uk/research-digest/self-explanation-powerful-learning-technique-according-meta-analysis-64-studies).
@@ -437,7 +437,7 @@ its evidence was not retrieved here.
   or "make it do X" challenge (end). Not feasible inside one exhibit: spacing, which needs days.
 - Spacing and interleaving can be had across the gallery at no content cost: each exhibit's Hook can require recalling
   the previous exhibit's idea (E02 opens with the draw-call counter from E01 and asks what it will read), and the shared
-  visual language is itself repeated retrieval of the colour code.
+  visual language is itself repeated retrieval of the color code.
 - "Make it do X" goals serve three functions at once: guidance (section 4), generation (ICAP constructive) and
   retrieval. Examples in this domain: "get draw calls under 50 without losing a visible tree", "find a camera angle
   where culling saves nothing", "make the pop-in visible".
@@ -480,7 +480,7 @@ the best available source.
   [Eurographics Education Papers 2018](https://diglib7.eg.org/bitstream/handle/10.2312/eged20181007/047-050.pdf).
   Implication for exhibits: "three is the canvas, not the lesson" (implementing the technique visibly instead of calling
   the library's version) matches the one piece of graphics-teaching evidence found.
-- The nearest formal instrument is in a neighbouring field: a 2026 arXiv paper introduces a concept inventory for
+- The nearest formal instrument is in a neighboring field: a 2026 arXiv paper introduces a concept inventory for
   visualization design, built from what instructors want students to learn, in multiple-choice form. —
   [What Do Visualization Instructors Want Students to Learn?](https://arxiv.org/pdf/2608.20090). Implication for
   exhibits: no off-the-shelf graphics question bank exists; if exhibits get embedded questions, they must be written and
@@ -499,7 +499,7 @@ the best available source.
   expectations about performance. Collecting learners' prediction taps (section 1) would extend it and is the nearest
   this project can get to a misconception inventory.
 - Misconception-targeted design is where prediction prompts pay most (section 1, expectancy violation), so the exhibits
-  to prioritise for a prediction prompt are those where the common expectation is wrong.
+  to prioritize for a prediction prompt are those where the common expectation is wrong.
 
 ### Gaps
 
@@ -529,7 +529,7 @@ maps themselves.
   and let people ignore it.
 - A systematic review of learning analytics dashboards (38 studies) found limited evidence of impact on learning
   outcomes, with the larger reported effects on engagement and participation; a separate review found too few comparable
-  studies to meta-analyse dashboards at all, and notes that dashboards showing only activity or comparison data may not
+  studies to meta-analyze dashboards at all, and notes that dashboards showing only activity or comparison data may not
   help self-regulation. — [Kaliisa et al., arXiv 2312.15042](https://arxiv.org/abs/2312.15042);
   [Int. J. Educ. Technol. High. Educ. 2021](https://link.springer.com/article/10.1186/s41239-021-00313-7). Implication
   for exhibits: a progress map may bring people back, but do not build it expecting it to improve understanding; keep it
@@ -571,6 +571,6 @@ maps themselves.
 - No evidence was found on optimal ordering of many micro-lessons for self-directed adults, or on dropout between
   micro-lessons in web explorables.
 - Learning styles: no retrieved source this session, but the brief asked for it to be flagged. From background
-  knowledge, unverified: matching instruction to a preferred "style" (visual, auditory, kinaesthetic) has not been
+  knowledge, unverified: matching instruction to a preferred "style" (visual, auditory, kinesthetic) has not been
   supported in controlled tests (Pashler et al. 2008), so "visual learners" is not a justification for exhibits; the
   multimedia principle (words plus pictures for everyone) is.

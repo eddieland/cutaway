@@ -46,7 +46,7 @@ function loadSh(field: ProbeField, probe: Node<'int'>): ShTexels {
 
 /**
  * Spherical harmonics to the light on a normal: `shIrradiance` in `core/sh.ts`, on the GPU. The twelve floats run
- * coefficient by coefficient, so the four colours straddle the texels.
+ * coefficient by coefficient, so the four colors straddle the texels.
  */
 function shToIrradiance(sh: ShTexels, normal: Node<'vec3'>): Node<'vec3'> {
     const average = sh.a.xyz
@@ -131,7 +131,7 @@ export function probeIrradiance(field: ProbeField, position: Node<'vec3'>, norma
 /**
  * The lit path beside the stage's own `lit()`: a surface lit by the sun and by the probe grid. `sunlight` is the
  * sun's light arriving on the surface, already cut by its angle and by shadow; `probeLight` is `probeIrradiance`.
- * A matt surface sends back its colour's share of what arrives, spread over a hemisphere, hence the pi.
+ * A matt surface sends back its color's share of what arrives, spread over a hemisphere, hence the pi.
  */
 export function litByProbes(
     field: ProbeField,

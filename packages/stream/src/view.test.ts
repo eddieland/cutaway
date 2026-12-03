@@ -13,6 +13,6 @@ test('chunk culling keeps what is ahead and near, and drops what is behind and f
     assert.ok(!view(0, -90), 'beyond the view distance')
     assert.ok(view(30, -40), 'inside the cone')
     assert.ok(!view(60, -10), 'well outside the cone')
-    // A chunk whose centre is just outside the cone still overlaps it.
+    // A chunk whose center is just outside the cone still overlaps it.
     assert.ok(view(40, -40))
 })

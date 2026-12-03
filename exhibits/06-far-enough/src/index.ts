@@ -1,7 +1,7 @@
 import { PALETTE, cssHex, lodRampHex, pixelsPerRadian } from '@cutaway/core'
 import type { LodSettings } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -261,14 +261,14 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('06-far-enough'),
+    meta: catalogEntry('06-far-enough'),
     shots: {
         // The near end of the flight: a building's front, and most of the town behind it in full.
         hook: { query: '', frames: 12 },
         // Mid-flight with the Lens wiped half across: the heat ramp, the rings and the labels.
         lens: { query: 'd=62&lens=wipe&lx=0.55', frames: 12 },
         // The same view twice, with the technique and with everything drawn in full, at 70 m and at a
-        // kilometre: the capture counts the pixels that differ.
+        // kilometer: the capture counts the pixels that differ.
         mid: { query: 'd=62', frames: 12 },
         midfull: { query: 'd=62&lod=0', frames: 12 },
         far: { query: 'd=120', frames: 12 },

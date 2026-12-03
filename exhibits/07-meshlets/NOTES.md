@@ -5,11 +5,11 @@ idea underneath modern virtual-geometry systems. Needs: full
 
 ## Beats
 
-- Hook: one enormous, detailed model, a moon of 327,680 triangles, every cluster a different colour, turning slowly in
+- Hook: one enormous, detailed model, a moon of 327,680 triangles, every cluster a different color, turning slowly in
   front of the camera. The headline is the triangles drawn, about half of them, and it stays near half however the moon
   turns: the clusters facing away are never drawn.
 - Reveal: Freeze. The culling camera stays where it was and the observer swings round to the far side: the moon is a
-  shell open at the back, with the missing clusters as blue hatched ghosts (a face that cannot be seen, in E52's colour)
+  shell open at the back, with the missing clusters as blue hatched ghosts (a face that cannot be seen, in E52's color)
   and the ones outside the view as red hatched ghosts. In the normal view the Lens shows the same ghosts through the
   surface. Hatched, not wire: the moon's triangles are a pixel or two across, so wire would fill them solid.
 - Break it: "Cluster culling" off. Every cluster is drawn; triangles drawn jumps to all 327,680. A second switch, "Cone
@@ -70,7 +70,7 @@ None new: compute writing an indirect draw's count is S4, which passed on the iP
   64: 144,896 drawn, 5,120 tested. Smaller clusters fit the silhouette more tightly, by about 5% here, and cost twice
   the tests.
 - **Ghosts are hatched, not wire.** The first capture drew a line along every edge of every culled triangle; at a pixel
-  or two a triangle, that was a solid blue disc. A hatch in the shared colour reads as culled.
+  or two a triangle, that was a solid blue disk. A hatch in the shared color reads as culled.
 - **Counting.** three does not count indirect draws, so the kit's "draw calls" and "triangles" read 1; the HUD counts
   its own triangles from the cull's atomic counter, read back a frame or two late.
 

@@ -14,7 +14,7 @@ export interface LessonProbe {
  */
 export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
-        { caption: 'One mesh, cut into clusters. Each colour is one cluster.' },
+        { caption: 'One mesh, cut into clusters. Each color is one cluster.' },
         {
             caption: 'Freeze, then look behind it: the far side was never drawn.',
             gate: { hint: 'Tap Freeze and drag round', done: () => probe.frozen() },

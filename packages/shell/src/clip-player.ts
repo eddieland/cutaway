@@ -23,7 +23,7 @@ interface Clip {
     video: HTMLVideoElement | null
     /** How much of it is on screen, 0 to 1, and how far its middle is from the screen's, in pixels. */
     ratio: number
-    offCentrePx: number
+    offCenterPx: number
 }
 
 /** How much of a clip must be on screen before it plays by itself. */
@@ -94,7 +94,7 @@ export function createClipPlayer(): ClipPlayer {
     function pickInView(): void {
         let best: Clip | null = null
         for (const clip of clips.values()) {
-            if (clip.ratio >= IN_VIEW && (best === null || clip.offCentrePx < best.offCentrePx)) {
+            if (clip.ratio >= IN_VIEW && (best === null || clip.offCenterPx < best.offCenterPx)) {
                 best = clip
             }
         }
@@ -115,7 +115,7 @@ export function createClipPlayer(): ClipPlayer {
                       }
                       clip.ratio = entry.isIntersecting ? entry.intersectionRatio : 0
                       const box = entry.boundingClientRect
-                      clip.offCentrePx = Math.abs(box.top + box.height / 2 - innerHeight / 2)
+                      clip.offCenterPx = Math.abs(box.top + box.height / 2 - innerHeight / 2)
                   }
                   pickInView()
               },
@@ -139,7 +139,7 @@ export function createClipPlayer(): ClipPlayer {
                     for (const clip of clips.values()) {
                         if (clip.ratio >= IN_VIEW) {
                             const box = clip.holder.getBoundingClientRect()
-                            clip.offCentrePx = Math.abs(box.top + box.height / 2 - innerHeight / 2)
+                            clip.offCenterPx = Math.abs(box.top + box.height / 2 - innerHeight / 2)
                         }
                     }
                     pickInView()
@@ -151,7 +151,7 @@ export function createClipPlayer(): ClipPlayer {
 
     return {
         add(holder, src, hoverTarget) {
-            const clip: Clip = { holder, src, video: null, ratio: 0, offCentrePx: Infinity }
+            const clip: Clip = { holder, src, video: null, ratio: 0, offCenterPx: Infinity }
             clips.set(holder, clip)
             if (hover) {
                 const { signal } = lifetime

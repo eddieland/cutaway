@@ -5,7 +5,7 @@ import { BALL_RADIUS_M } from './scene.ts'
 import { CELL_M, GRID } from './technique.ts'
 import type { SandTable } from './technique.ts'
 
-const CENTRE = (GRID - 1) / 2
+const CENTER = (GRID - 1) / 2
 
 /**
  * What the simulation is doing, said where it is doing it. Inside the Lens, a label rides above the ball with
@@ -13,8 +13,8 @@ const CENTRE = (GRID - 1) / 2
  * every view: it is the broken state, and it must not hide behind the Lens.
  */
 export function drawWork(gfx: ExhibitGfx, table: SandTable, sleeping: boolean): void {
-    const x = (table.ballX - CENTRE) * CELL_M
-    const z = (table.ballY - CENTRE) * CELL_M
+    const x = (table.ballX - CENTER) * CELL_M
+    const z = (table.ballY - CENTER) * CELL_M
     if (sleeping) {
         const awake = table.awakeCount.toLocaleString('en-US')
         gfx.debugLens.label(`${awake} cells awake`, x, BALL_RADIUS_M * 4, z, PALETTE.cellAwake.hex)

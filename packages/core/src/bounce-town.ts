@@ -31,7 +31,7 @@ export const BOUNCE_WALL = {
     albedo: [0.78, 0.07, 0.05],
 } as const
 
-/** Paving: pale, so the colour that lands on it shows. */
+/** Paving: pale, so the color that lands on it shows. */
 export const BOUNCE_GROUND_ALBEDO = [0.42, 0.41, 0.4] as const
 
 const SUN_AZIMUTH_RAD = 0.42
@@ -64,7 +64,7 @@ export interface BounceTown {
 }
 
 /**
- * Build the town. `boxes[k]` is kind k's local bounding box and `albedo` its colour, three floats a kind, both in
+ * Build the town. `boxes[k]` is kind k's local bounding box and `albedo` its color, three floats a kind, both in
  * `TOWN_KINDS` order.
  */
 export function buildBounceTown(seed: number, boxes: readonly KindBox[], albedo: Float32Array): BounceTown {
@@ -94,24 +94,24 @@ export function buildBounceTown(seed: number, boxes: readonly KindBox[], albedo:
     const count = placement.count + 1
     const min = new Float32Array(count * 3)
     const max = new Float32Array(count * 3)
-    const colour = new Float32Array(count * 3)
+    const color = new Float32Array(count * 3)
     for (let i = 0; i < placement.count; i++) {
         const kind = placement.kind[i] ?? 0
         for (let axis = 0; axis < 3; axis++) {
             min[i * 3 + axis] = (bounds.center[i * 3 + axis] ?? 0) - (bounds.half[i * 3 + axis] ?? 0)
             max[i * 3 + axis] = (bounds.center[i * 3 + axis] ?? 0) + (bounds.half[i * 3 + axis] ?? 0)
-            colour[i * 3 + axis] = albedo[kind * 3 + axis] ?? 0.5
+            color[i * 3 + axis] = albedo[kind * 3 + axis] ?? 0.5
         }
     }
     const wallBox = placement.count
-    colour.set(BOUNCE_WALL.albedo, wallBox * 3)
+    color.set(BOUNCE_WALL.albedo, wallBox * 3)
     const town: BounceTown = {
         layout,
         placement,
         bounds,
         squareX: (x0 + x1) / 2,
         squareZ: (z0 + z1) / 2,
-        world: buildBoxWorld({ min, max, albedo: colour, groundAlbedo: BOUNCE_GROUND_ALBEDO, loose: [wallBox] }),
+        world: buildBoxWorld({ min, max, albedo: color, groundAlbedo: BOUNCE_GROUND_ALBEDO, loose: [wallBox] }),
         wallBox,
     }
     moveBounceWall(town, 0)
@@ -152,7 +152,7 @@ export function bounceGridShape(layout: TownLayout, spacingM: number): ProbeGrid
         nx,
         ny,
         nz,
-        // Centred along x: the town is centred on the origin.
+        // Centered along x: the town is centered on the origin.
         originX: (-(nx - 1) * spacingM) / 2,
         originY: GRID_FLOOR_M,
         originZ,

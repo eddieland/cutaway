@@ -15,7 +15,7 @@ function onBoundary(coordinate: Node<'float'>): Node<'float'> {
 }
 
 /**
- * The voxel surface, coloured from the kit's palette.
+ * The voxel surface, colored from the kit's palette.
  *
  * Under the Lens the terrain is cut open: everything on the camera's side of a vertical
  * plane is not drawn, so the view goes inside. What shows there is the back of the surface,

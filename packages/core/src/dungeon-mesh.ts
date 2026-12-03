@@ -43,7 +43,7 @@ export interface DungeonMeshOptions {
     readonly doors?: boolean
 }
 
-/** World position of a tile coordinate. The dungeon is centred on the origin. */
+/** World position of a tile coordinate. The dungeon is centered on the origin. */
 export function tileToWorldX(dungeon: { readonly width: number }, tileX: number): number {
     return (tileX - dungeon.width / 2) * TILE_M
 }

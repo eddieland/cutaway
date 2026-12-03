@@ -53,7 +53,7 @@ test('anything else is rejected as a mesh table or a recipe', () => {
     assert.throws(() => parseChunkRecipe(new ArrayBuffer(3), 24))
 })
 
-test('a chunk recipe round-trips within its quantisation', () => {
+test('a chunk recipe round-trips within its quantization', () => {
     const source = {
         cx: 31,
         cz: 2,
@@ -73,7 +73,7 @@ test('a chunk recipe round-trips within its quantisation', () => {
     assert.equal(recipe.district, 3)
     assert.equal(recipe.count, 3)
     for (let i = 0; i < 3; i++) {
-        assert.ok(Math.abs((recipe.x[i] ?? 0) - (source.x[i] ?? 0)) < 0.001, 'x within a millimetre')
+        assert.ok(Math.abs((recipe.x[i] ?? 0) - (source.x[i] ?? 0)) < 0.001, 'x within a millimeter')
         assert.ok(Math.abs((recipe.z[i] ?? 0) - (source.z[i] ?? 0)) < 0.001)
         assert.ok(Math.abs((recipe.scale[i] ?? 0) - (source.scale[i] ?? 0)) <= 1 / 128)
         assert.equal(recipe.model[i], source.model[i])
@@ -108,7 +108,7 @@ test('two mesh tables join into one that numbers the second after the first', ()
     }
 })
 
-/** A top over cells i..i + w by j..j + d, `high` steps up, in the first colour. */
+/** A top over cells i..i + w by j..j + d, `high` steps up, in the first color. */
 function topOver(i: number, j: number, w: number, d: number, high: number): number[] {
     return [TILE_QUAD_TOP, 0, i, j, w, d, high, 0]
 }
@@ -120,7 +120,7 @@ test('a tile mesh expands each rectangle into a quad that faces the way its kind
         // One wall of each kind along line 4, cells 1..3, from one step up to three.
         ...TILE_QUAD_WALLS.flatMap((kind) => [kind, 1, 4, 1, 2, 0, 3, 1]),
     ]
-    const bytes = writeTileMesh({ span: 8, cellM: 2, stepM: 0.5, colours: [0.1, 0.2, 0.3, 0.4], quads })
+    const bytes = writeTileMesh({ span: 8, cellM: 2, stepM: 0.5, colors: [0.1, 0.2, 0.3, 0.4], quads })
     assert.equal(bytes.byteLength, 24 + 16 + 5 * 8)
     const mesh = parseTileMesh(bytes.buffer)
     assert.equal(mesh.triangleCount, 10)
@@ -132,7 +132,7 @@ test('a tile mesh expands each rectangle into a quad that faces the way its kind
         throw new Error('the mesh has no part')
     }
     const at = (v: number, k: number): number => part.vertices[v * FLOATS_PER_VERTEX + k] ?? 0
-    // The top: x 4..10, z 2..6, at y 1.5, in the first colour.
+    // The top: x 4..10, z 2..6, at y 1.5, in the first color.
     assert.deepEqual([at(0, 0), at(0, 1), at(0, 2), at(2, 0), at(2, 2)], [4, 1.5, 2, 10, 6])
     assert.ok(Math.abs(at(0, 6) - 0.1) < 1e-6 && Math.abs(at(0, 7) - 0.2) < 1e-6)
     const expectNormal = [
@@ -165,6 +165,6 @@ test('a tile mesh expands each rectangle into a quad that faces the way its kind
 })
 
 test('a tile mesh that will not fit in bytes is refused', () => {
-    assert.throws(() => writeTileMesh({ span: 300, cellM: 1, stepM: 1, colours: [], quads: [] }))
-    assert.throws(() => writeTileMesh({ span: 8, cellM: 1, stepM: 1, colours: [], quads: [0, 0, 0, 0, 0, 0, 256, 0] }))
+    assert.throws(() => writeTileMesh({ span: 300, cellM: 1, stepM: 1, colors: [], quads: [] }))
+    assert.throws(() => writeTileMesh({ span: 8, cellM: 1, stepM: 1, colors: [], quads: [0, 0, 0, 0, 0, 0, 256, 0] }))
 })

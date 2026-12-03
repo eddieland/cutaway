@@ -2,7 +2,7 @@ import { FrameSeries, passMarkdown } from '@cutaway/core'
 import type { PassExhibit, PassFacts, PassReport, PassSoak, ProbeResult } from '@cutaway/core'
 import { readAdapterFacts } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
-import { CATALOGUE, mountExhibit } from '@cutaway/kit'
+import { CATALOG, mountExhibit } from '@cutaway/kit'
 import type { ExhibitMeta, MountedExhibit } from '@cutaway/kit'
 import { createPassScreen, report as sendToBridge } from '@cutaway/shell'
 import type { PassSummary } from '@cutaway/shell'
@@ -416,11 +416,11 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const measureS = numberParam(query, 'measure', 10)
     const soakS = probesOnly ? 0 : numberParam(query, 'soak', 300)
     const only = query.get('only') ?? ''
-    const soakId = CATALOGUE.find((meta) => meta.id.includes(query.get('soakx') ?? '12-the-conveyor'))
+    const soakId = CATALOG.find((meta) => meta.id.includes(query.get('soakx') ?? '12-the-conveyor'))
     const needs = query.get('needs')
     const exhibits = probesOnly
         ? []
-        : CATALOGUE.filter(
+        : CATALOG.filter(
               (meta) => meta.id in REGISTRY && meta.id.includes(only) && (needs === null || meta.needs === needs),
           )
     const computeStates = probesOnly || env.gfx.tier !== 'full' ? [] : COMPUTE_STATES.filter((s) => s.id.includes(only))
@@ -479,7 +479,7 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
         store(current())
     }
     for (const [index, state] of computeStates.entries()) {
-        const meta = CATALOGUE.find((m) => m.id === state.id)
+        const meta = CATALOG.find((m) => m.id === state.id)
         if (meta === undefined) {
             continue
         }

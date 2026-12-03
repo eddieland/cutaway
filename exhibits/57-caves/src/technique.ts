@@ -40,7 +40,7 @@ export function worldIndex(x: number, y: number, z: number): number {
     return (y * WORLD_Z + z) * WORLD_X + x
 }
 
-/** The density at the centre of every block of the world, into `out`. */
+/** The density at the center of every block of the world, into `out`. */
 export function fillDensity(settings: CaveSettings, out: Float32Array): void {
     const { seed, volumetric, scale } = settings
     for (let y = 0; y < WORLD_Y; y++) {

@@ -19,7 +19,7 @@ export interface Agents {
     readonly y: Float32Array
     readonly vx: Float32Array
     readonly vy: Float32Array
-    /** Each agent's own walking speed, in metres per second. */
+    /** Each agent's own walking speed, in meters per second. */
     readonly speedMPerS: Float32Array
     readonly state: Uint8Array
     /** The agents that reached a goal cell in the last step, `arrivedCount` of them. The caller decides their fate. */
@@ -57,7 +57,7 @@ export function placeAgent(agents: Agents, i: number, xM: number, yM: number, sp
 /**
  * How many agents stand in each cell. `stepAgents` can lean each agent away from fuller cells with this, which
  * is what makes a crowd of points spread like water instead of walking in single file. It is a count per
- * cell, not a search for neighbours: nobody knows who is beside them.
+ * cell, not a search for neighbors: nobody knows who is beside them.
  */
 export function countDensity(agents: Agents, grid: SimGrid, density: Uint16Array): void {
     const { x, y, state } = agents
@@ -78,7 +78,7 @@ const TURN_PER_S = 9
  * One fixed step for agents `from` up to `to`. Each reads the direction of the cell it stands in, leans its
  * velocity that way, and moves, one axis at a time so that a wall stops it along that axis only. An agent
  * never ends a step inside a wall, whatever the field says. Given a `density` from `countDensity`, it also
- * leans towards whichever neighbouring cells hold fewer agents, by `spreadMPerS` per agent of difference.
+ * leans towards whichever neighboring cells hold fewer agents, by `spreadMPerS` per agent of difference.
  *
  * This loop is the whole per-agent cost of flow-field pathfinding: two array reads for the path, and
  * arithmetic. No allocation, no search.
@@ -197,7 +197,7 @@ export function evictFromCell(agents: Agents, grid: SimGrid, cx: number, cy: num
             if (nx < 0 || ny < 0 || nx >= width || ny >= height || walls[ny * width + nx] === 1) {
                 continue
             }
-            // Just inside the neighbour, level with where the agent stood.
+            // Just inside the neighbor, level with where the agent stood.
             x[i] = horizontal ? (nx + (sx * sign > 0 ? 0.02 : 0.98)) * cellM : px
             y[i] = horizontal ? py : (ny + (sy * sign > 0 ? 0.02 : 0.98)) * cellM
             out = true

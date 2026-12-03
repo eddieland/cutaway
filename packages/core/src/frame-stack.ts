@@ -5,11 +5,11 @@
 
 /**
  * Where each layer of the exploded frame stands. `ms[i]` is the time of the plan's pass i; the stack runs from the
- * frame's first instant at the back to its last at the front (position 0), `metresPerMs` to the millisecond. A
+ * frame's first instant at the back to its last at the front (position 0), `metersPerMs` to the millisecond. A
  * layer stands where its pass finished, since that is when its picture exists; the gap behind it is its duration.
- * Writes positions (metres, zero or negative) into `out` and returns the frame's total in milliseconds.
+ * Writes positions (meters, zero or negative) into `out` and returns the frame's total in milliseconds.
  */
-export function layoutStack(ms: ArrayLike<number>, count: number, metresPerMs: number, out: Float64Array): number {
+export function layoutStack(ms: ArrayLike<number>, count: number, metersPerMs: number, out: Float64Array): number {
     let totalMs = 0
     for (let i = 0; i < count; i++) {
         totalMs += Math.max(0, ms[i] ?? 0)
@@ -17,13 +17,13 @@ export function layoutStack(ms: ArrayLike<number>, count: number, metresPerMs: n
     let endMs = 0
     for (let i = 0; i < count; i++) {
         endMs += Math.max(0, ms[i] ?? 0)
-        out[i] = (endMs - totalMs) * metresPerMs
+        out[i] = (endMs - totalMs) * metersPerMs
     }
     return totalMs
 }
 
 /**
- * Metres per millisecond, so the whole stack is `lengthM` long whatever the device: a phone's 2 ms and a software
+ * Meters per millisecond, so the whole stack is `lengthM` long whatever the device: a phone's 2 ms and a software
  * renderer's 2,000 ms both fill the view, and the ruler's numbers say which it was. Below `floorMs` the scale stops
  * growing, so a frame that is nearly free looks nearly free.
  */

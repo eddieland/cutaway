@@ -1,5 +1,5 @@
 /**
- * Siege: the rules of a small tower defence, with no picture attached. A crowd pours from the left edge of a
+ * Siege: the rules of a small tower defense, with no picture attached. A crowd pours from the left edge of a
  * grid to a gate on the right; towers stand in its way and shoot it.
  *
  * The design idea is that a tower is two things at once. It is a weapon, and it is a wall: building one

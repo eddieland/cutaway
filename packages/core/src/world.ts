@@ -220,14 +220,14 @@ export function generateChunk(spec: WorldSpec, cx: number, cz: number): ChunkCon
         placeYard(out, rng, district, edge, frontZ + LOT / 2 + 0.3, blockW)
 
         // Street furniture on the sidewalk that faces the street (not the alley).
-        const kerbZ = block === 0 ? z0 + walk * 0.4 : z0 + blockD - walk * 0.4
+        const curbZ = block === 0 ? z0 + walk * 0.4 : z0 + blockD - walk * 0.4
         const lampYaw = block === 0 ? HALF_PI : -HALF_PI
         for (let i = 0; i < 3; i++) {
-            out.add(K.streetlight, edge + ((i + 0.5) / 3) * blockW, kerbZ, lampYaw, 1.15)
+            out.add(K.streetlight, edge + ((i + 0.5) / 3) * blockW, curbZ, lampYaw, 1.15)
         }
-        out.add(K.firehydrant, edge + rng.range(1, blockW - 1), kerbZ, rng.range(0, TAU), 1)
+        out.add(K.firehydrant, edge + rng.range(1, blockW - 1), curbZ, rng.range(0, TAU), 1)
         if (district !== 3 && rng.chance(0.7)) {
-            out.add(K.bench, edge + rng.range(2, blockW - 2), kerbZ, block === 0 ? 0 : Math.PI, 1.1)
+            out.add(K.bench, edge + rng.range(2, blockW - 2), curbZ, block === 0 ? 0 : Math.PI, 1.1)
         }
     }
     // The alley gets the bins.

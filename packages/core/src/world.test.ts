@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import { DISTRICTS, WORLD, WORLD_KINDS, districtAt, generateChunk } from './world.ts'
 
-test('a chunk is the same every time, and differs from its neighbours', () => {
+test('a chunk is the same every time, and differs from its neighbors', () => {
     const a = generateChunk(WORLD, 3, 7)
     const b = generateChunk(WORLD, 3, 7)
     const c = generateChunk(WORLD, 4, 7)
@@ -37,18 +37,18 @@ test('everything stands inside its chunk, clear of the middle of the street', ()
 test('every district appears, in patches rather than as noise', () => {
     const n = WORLD.sizeChunks
     const counts = DISTRICTS.map(() => 0)
-    let sameAsNeighbour = 0
+    let sameAsNeighbor = 0
     for (let cz = 0; cz < n; cz++) {
         for (let cx = 0; cx < n; cx++) {
             const d = districtAt(WORLD, cx, cz)
             counts[d] = (counts[d] ?? 0) + 1
             if (d === districtAt(WORLD, cx + 1, cz)) {
-                sameAsNeighbour += 1
+                sameAsNeighbor += 1
             }
         }
     }
     for (const [d, count] of counts.entries()) {
         assert.ok(count > n * n * 0.08, `${DISTRICTS[d]}: ${count} chunks`)
     }
-    assert.ok(sameAsNeighbour > n * n * 0.6, `${sameAsNeighbour} of ${n * n} match their neighbour`)
+    assert.ok(sameAsNeighbor > n * n * 0.6, `${sameAsNeighbor} of ${n * n} match their neighbor`)
 })

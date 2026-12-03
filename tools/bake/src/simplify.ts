@@ -5,9 +5,9 @@
  * 1. Weld before, split after. The kit is flat-shaded, so every corner of every face has its own vertex with its
  *    own normal, and a simplifier sees a mesh made entirely of seams it may not collapse. So vertices are welded
  *    by position and UV first (normals set aside), simplified, and given normals again afterwards.
- * 2. Keep palette colours whole. The kit's UVs point at swatches of one small palette texture. A collapse across
- *    a colour boundary leaves a triangle whose corners sit in different swatches, and interpolating between two
- *    swatches passes through every colour in between. So after simplifying, each corner is given back the
+ * 2. Keep palette colors whole. The kit's UVs point at swatches of one small palette texture. A collapse across
+ *    a color boundary leaves a triangle whose corners sit in different swatches, and interpolating between two
+ *    swatches passes through every color in between. So after simplifying, each corner is given back the
  *    original vertex at its position that faces most nearly the way the new triangle does (a roof triangle takes
  *    the roof's vertex there, not the wall's), and a triangle whose corners still disagree takes one UV for all.
  */
@@ -21,7 +21,7 @@ const SWATCH_COLUMNS = 8
 const SWATCH_ROWS = 4
 /** A corner keeps one of the original normals when it is within this of the new face's normal (cosine). */
 const SMOOTH_COS = 0.5
-/** A triangle trusts its corners for its colour when at least one of them faced within this of its own way. */
+/** A triangle trusts its corners for its color when at least one of them faced within this of its own way. */
 const MATCH_COS = 0.7
 
 /** A mesh with its vertices welded by position and UV. */
@@ -34,12 +34,12 @@ export interface WeldedMesh {
     readonly normals: Float32Array
     /**
      * The welded vertices that share v's position, v among them: `siblings[siblingStart[v] ..
-     * siblingStart[v + 1])`. They differ in UV: one for each colour that meets at that point.
+     * siblingStart[v + 1])`. They differ in UV: one for each color that meets at that point.
      */
     readonly siblingStart: Uint32Array
     readonly siblings: Uint32Array
     /**
-     * The colour most of the original's surface has on each of its six sides (+x, -x, +y, -y, +z, -z), two
+     * The color most of the original's surface has on each of its six sides (+x, -x, +y, -y, +z, -z), two
      * floats each. For a new triangle that faces a way nothing at its corners ever did.
      */
     readonly sideUvs: Float32Array
@@ -55,8 +55,8 @@ export function meshBytes(mesh: MeshSource): number {
 }
 
 /**
- * The colour most of the surface facing along `(nx, ny, nz)` has, as a UV: what the box's face on that side
- * should be. Surface is counted per palette swatch, since one colour is a whole swatch of shades, and the answer
+ * The color most of the surface facing along `(nx, ny, nz)` has, as a UV: what the box's face on that side
+ * should be. Surface is counted per palette swatch, since one color is a whole swatch of shades, and the answer
  * is the area-weighted middle of the winning swatch's UVs. Falls back to the whole model if nothing faces that way.
  */
 export function dominantUv(mesh: MeshSource, nx: number, ny: number, nz: number): [number, number] {
@@ -207,7 +207,7 @@ const facing = { from: 0, dot: 0, nx: 0, ny: 0, nz: 0 }
 
 /**
  * Of every original vertex that stood where welded vertex `v` stands, the one whose normal is nearest
- * `(fx, fy, fz)`: which welded vertex it belongs to (and so which colour), its normal, and how near that is.
+ * `(fx, fy, fz)`: which welded vertex it belongs to (and so which color), its normal, and how near that is.
  */
 function bestFacing(welded: WeldedMesh, v: number, fx: number, fy: number, fz: number): typeof facing {
     const { normalStart, normals, siblingStart, siblings } = welded
@@ -231,7 +231,7 @@ function bestFacing(welded: WeldedMesh, v: number, fx: number, fy: number, fz: n
 
 /**
  * Turn an index list over a welded mesh back into a mesh the renderer can draw: every corner gets a normal and
- * a colour that suit the triangle it is now part of, and a triangle that straddles two palette swatches gets
+ * a color that suit the triangle it is now part of, and a triangle that straddles two palette swatches gets
  * one UV.
  */
 export function unweld(welded: WeldedMesh, indices: Uint32Array, bounds: MeshSource): MeshSource {
@@ -243,7 +243,7 @@ export function unweld(welded: WeldedMesh, indices: Uint32Array, bounds: MeshSou
     const uvFrom = [0, 0, 0]
     const normal = [0, 0, 0, 0, 0, 0, 0, 0, 0]
     const fit = [0, 0, 0]
-    /** The side of the original whose colour this triangle borrows, or -1 if its own corners supplied one. */
+    /** The side of the original whose color this triangle borrows, or -1 if its own corners supplied one. */
     let sideUv: number
     for (let t = 0; t < indices.length; t += 3) {
         const a = indices[t] ?? 0
@@ -268,7 +268,7 @@ export function unweld(welded: WeldedMesh, indices: Uint32Array, bounds: MeshSou
             const fitted = bestFacing(welded, indices[t + corner] ?? 0, fx, fy, fz)
             uvFrom[corner] = fitted.from
             fit[corner] = fitted.dot
-            // Its colour is kept either way; its normal only if it is near enough to the face's own.
+            // Its color is kept either way; its normal only if it is near enough to the face's own.
             const smooth = fitted.dot > SMOOTH_COS
             normal[corner * 3] = smooth ? fitted.nx : fx
             normal[corner * 3 + 1] = smooth ? fitted.ny : fy
@@ -276,7 +276,7 @@ export function unweld(welded: WeldedMesh, indices: Uint32Array, bounds: MeshSou
         }
 
         // A triangle none of whose corners ever faced this way (a roof collapsed onto a ledge, say) takes the
-        // colour the original has most of on that side.
+        // color the original has most of on that side.
         sideUv = -1
         if (Math.max(fit[0] ?? 0, fit[1] ?? 0, fit[2] ?? 0) < MATCH_COS) {
             let most = -Infinity
@@ -289,7 +289,7 @@ export function unweld(welded: WeldedMesh, indices: Uint32Array, bounds: MeshSou
             }
         }
 
-        // One colour per triangle: where the corners still disagree, the one that fits its face best wins.
+        // One color per triangle: where the corners still disagree, the one that fits its face best wins.
         const swatch0 = swatchOf(uvs[(uvFrom[0] ?? 0) * 2] ?? 0, uvs[(uvFrom[0] ?? 0) * 2 + 1] ?? 0)
         const swatch1 = swatchOf(uvs[(uvFrom[1] ?? 0) * 2] ?? 0, uvs[(uvFrom[1] ?? 0) * 2 + 1] ?? 0)
         const swatch2 = swatchOf(uvs[(uvFrom[2] ?? 0) * 2] ?? 0, uvs[(uvFrom[2] ?? 0) * 2 + 1] ?? 0)
@@ -340,7 +340,7 @@ export interface Simplified {
 
 /**
  * Simplify towards `targetTriangles` by edge collapse. `Prune` lets it delete small separate parts (a window
- * frame, a door handle) once they are below the error; `Permissive` lets it collapse across a colour boundary,
+ * frame, a door handle) once they are below the error; `Permissive` lets it collapse across a color boundary,
  * which `unweld` then tidies up.
  */
 export function simplifyTo(welded: WeldedMesh, targetTriangles: number, bounds: MeshSource): Simplified {

@@ -1,6 +1,6 @@
 import { CHUNK, GROUND_LEVEL } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -8,7 +8,7 @@ import { createMeshPool } from './mesh-pool.ts'
 import type { MeshedMessage } from './protocol.ts'
 import { buildQuadsScene } from './scene.ts'
 
-/** The world is E52's: 8 x 2 x 8 chunks, 256 x 64 x 256 blocks, centred on the origin. */
+/** The world is E52's: 8 x 2 x 8 chunks, 256 x 64 x 256 blocks, centered on the origin. */
 const CHUNKS_ACROSS = 8
 const CHUNKS_UP = 2
 const HALF = CHUNKS_ACROSS / 2
@@ -37,7 +37,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
     // ----- Controls: the break-it switch, and the two ways to play -----
     const greedy = panel.toggle({ id: 'greedy', label: 'Greedy meshing', value: true, primary: true, breakIt: true })
-    const mergeColours = panel.toggle({ id: 'merge', label: 'Merge across colours', value: false })
+    const mergeColors = panel.toggle({ id: 'merge', label: 'Merge across colors', value: false })
     const roughness = panel.slider({
         id: 'rough',
         label: 'Terrain roughness',
@@ -85,7 +85,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                         cy: chunk.cy,
                         cz: chunk.cz,
                         greedy: greedy.value,
-                        mergeColours: mergeColours.value,
+                        mergeColors: mergeColors.value,
                         gain: roughness.value,
                     },
                     signal,
@@ -107,7 +107,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     }
     remesh()
     greedy.onChange(remesh)
-    mergeColours.onChange(remesh)
+    mergeColors.onChange(remesh)
     roughness.onChange(remesh)
 
     // ----- Camera -----
@@ -151,7 +151,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         createLesson({
             lensOn: () => ctx.lens.mode.value !== 'off',
             greedy: () => greedy.value,
-            mergeColours: () => mergeColours.value,
+            mergeColors: () => mergeColors.value,
         }),
     )
 
@@ -220,7 +220,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('53-bigger-quads'),
+    meta: catalogEntry('53-bigger-quads'),
     shots: {
         hook: { query: '', frames: 12 },
         // The hook once more, as a control: the same mesh drawn twice must give the same pixels.
@@ -230,8 +230,8 @@ export const exhibit = defineExhibit({
         // Break it: one quad per face. The picture must not change; the counters must.
         broken: { query: 'greedy=0', frames: 12 },
         brokenLens: { query: 'greedy=0&lens=full&cam=0_34_0_0.9_0.7_150', frames: 12 },
-        // Play: ignore colour when merging. Fewer quads, and moss painted as grass.
-        colours: { query: 'merge=1&cam=0_34_0_0.9_0.7_150', frames: 12 },
+        // Play: ignore color when merging. Fewer quads, and moss painted as grass.
+        colors: { query: 'merge=1&cam=0_34_0_0.9_0.7_150', frames: 12 },
         // Play: rough ground merges badly.
         rough: { query: 'rough=0.75', frames: 12 },
     },

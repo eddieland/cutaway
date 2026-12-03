@@ -1,6 +1,6 @@
 # E53 Bigger Quads
 
-Teaches: greedy meshing: neighbouring faces that look the same merge into one large rectangle. Needs: basic
+Teaches: greedy meshing: neighboring faces that look the same merge into one large rectangle. Needs: basic
 
 ## Beats
 
@@ -10,8 +10,8 @@ Teaches: greedy meshing: neighbouring faces that look the same merge into one la
   slopes stay small.
 - Break it: Greedy meshing off. Every face is its own quad again, which is E52's mesh. The picture does not change;
   triangles and vertices, each shown beside its one-quad-per-face figure, triple.
-- Play: Merge across colours, which merges faces of different blocks and paints the rectangle one colour, so it shows
-  what "looks the same" has to mean. Terrain roughness, since rough ground merges badly.
+- Play: Merge across colors, which merges faces of different blocks and paints the rectangle one color, so it shows what
+  "looks the same" has to mean. Terrain roughness, since rough ground merges badly.
 - Captions (max five): first drafts in `src/lesson.ts`, yours to rewrite.
 
 ## Technique
@@ -49,22 +49,22 @@ None.
 
 - **The numbers.** The world is E52's 256 x 64 x 256 blocks. Its 93,391 visible faces become 30,846 quads: 61,692
   triangles for 186,782, and 123,384 vertices for 373,564. A factor of 3.03.
-- **The terrain gained a second grass.** On E52's terrain every flat stretch was one block kind, so Merge across colours
+- **The terrain gained a second grass.** On E52's terrain every flat stretch was one block kind, so Merge across colors
   changed two quads in thirty thousand and showed nothing. `core/voxel.ts` now puts patches of moss in the grass, from a
   second noise. E52 shows them too; its face counts are unchanged. With the patches the switch takes 30,846 quads to
   28,969 and paints moss as grass, or grass as moss, in rectangles.
 - **Roughness.** The slider is E51's gain. At 0.3 the saving is a factor of 4.8; at 0.75 the ground has nearly twice the
   faces and the saving is 1.46.
 - **The failure mode, measured and not drawn.** A corner of one quad part-way along another's edge is a T-junction: the
-  long edge has no vertex there, and the rasteriser may round the two sides differently. The HUD counts them (21,829
+  long edge has no vertex there, and the rasterizer may round the two sides differently. The HUD counts them (21,829
   merged, 0 with greedy off). The capture harness compares the hook with the break-it shot pixel by pixel: 5,565 of
   518,400 pixels are not exactly equal, 2,057 of them by more than 2 levels of 255, all single pixels along edges. A
-  control shot (the same mesh in a second page) differs by 0. So "pixel-identical", as the catalogue has it, is not what
+  control shot (the same mesh in a second page) differs by 0. So "pixel-identical", as the catalog has it, is not what
   greedy meshing gives: it gives the same picture but for the cracks, and the count of cracks is the lesson. The exhibit
   does not mark T-junctions in the scene; the Lens shows the quads, and the cracks have to be looked for.
-- **Why flat shading hides them.** A crack shows whatever is behind the gap. On flat-shaded terrain of one colour that
-  is nearly always the same colour, from the quad beside it. They show against a different colour: a side face behind a
-  top face, or the stage.
+- **Why flat shading hides them.** A crack shows whatever is behind the gap. On flat-shaded terrain of one color that is
+  nearly always the same color, from the quad beside it. They show against a different color: a side face behind a top
+  face, or the stage.
 - **The outline costs four floats a vertex.** Each corner carries where it is in its quad and the quad's size, so the
   fragment shader can find the nearest edge. E15 will not carry it.
 

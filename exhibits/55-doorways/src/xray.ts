@@ -64,13 +64,13 @@ export function drawChain(
             const sy = walk.stepWindow[s * 4 + (CORNER[c * 2 + 1] ?? 0)] ?? 0
             // A point on this corner's line of sight, then the points on it at the two depths.
             ray.set(sx, sy, 0.5).applyMatrix4(inverseViewProjection).sub(eye)
-            const perMetre = 1 / ray.dot(forward)
-            near[c * 3] = eye.x + ray.x * perMetre * startM
-            near[c * 3 + 1] = eye.y + ray.y * perMetre * startM
-            near[c * 3 + 2] = eye.z + ray.z * perMetre * startM
-            far[c * 3] = eye.x + ray.x * perMetre * endM
-            far[c * 3 + 1] = eye.y + ray.y * perMetre * endM
-            far[c * 3 + 2] = eye.z + ray.z * perMetre * endM
+            const perMeter = 1 / ray.dot(forward)
+            near[c * 3] = eye.x + ray.x * perMeter * startM
+            near[c * 3 + 1] = eye.y + ray.y * perMeter * startM
+            near[c * 3 + 2] = eye.z + ray.z * perMeter * startM
+            far[c * 3] = eye.x + ray.x * perMeter * endM
+            far[c * 3 + 1] = eye.y + ray.y * perMeter * endM
+            far[c * 3 + 2] = eye.z + ray.z * perMeter * endM
         }
         for (let c = 0; c < 4; c++) {
             const d = ((c + 1) % 4) * 3
@@ -138,7 +138,7 @@ export function drawCulledRooms(
 
 /**
  * The doorway nearest a line of sight: the one whose middle the ray passes within half a
- * metre of, closest first. Only doorways of drawn cells count, so a door cannot be worked
+ * meter of, closest first. Only doorways of drawn cells count, so a door cannot be worked
  * through a wall. `ndcX` and `ndcY` run -1..1. Returns -1 when the ray meets none.
  */
 export function pickPortal(

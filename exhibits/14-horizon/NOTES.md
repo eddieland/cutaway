@@ -5,16 +5,16 @@ approach. The idea behind planet-scale map and city viewers. Needs: basic
 
 ## Beats
 
-- Hook: a view from 40 m up over a city that reaches three kilometres in every direction. The headline reads "triangles
+- Hook: a view from 40 m up over a city that reaches three kilometers in every direction. The headline reads "triangles
   to the horizon N of 445,000,000": N is under a million, all the way round, and the second number is what the same view
   would take in full chunks. The camera flies itself in a slow weave until you take the stick (or W, A, S, D).
 - Reveal: Observer. The view lifts to look down on you and on the tree: every tile that is drawn is outlined in the
-  heat-ramp colour of its level and labelled with its error in pixels; every tile that was split is a dashed yellow
+  heat-ramp color of its level and labeled with its error in pixels; every tile that was split is a dashed yellow
   outline hovering over the four that replaced it. Fly, and squares split ahead of you and merge behind. Tiles on their
-  way wear E12's lifecycle colours. The Lens does the same job from where you stand: each tile in its level's colour.
+  way wear E12's lifecycle colors. The Lens does the same job from where you stand: each tile in its level's color.
 - Break it: Stand-ins off. Only real chunks are drawn, out to the view distance or until the memory budget is spent,
-  whichever comes first. At the default three kilometres the budget is gone a couple of hundred metres out, the rest of
-  the disc is bare ground, and "chunks missing" reads tens of thousands. Pull the view distance in and the frame is fine
+  whichever comes first. At the default three kilometers the budget is gone a couple of hundred meters out, the rest of
+  the disk is bare ground, and "chunks missing" reads tens of thousands. Pull the view distance in and the frame is fine
   and the world is small. That is the choice.
 - Play: view distance (250 m to 4 km), height (3 to 200 m: come down to the street and real chunks appear underfoot),
   travel speed, allowed error (1 to 8 px, opening at 4), latency and the memory budget.
@@ -39,7 +39,7 @@ cone test E12 uses.
 
 ## Targets
 
-- Headline: the whole view to three kilometres in under a million triangles all round, against 445 million in chunks.
+- Headline: the whole view to three kilometers in under a million triangles all round, against 445 million in chunks.
 - Budgets at risk: GPU memory (the memory budget covers levels 0 to 2 and defaults to 64 MB; levels 3 to 5 add 12 MB at
   most), draw calls (one or two per tile in view; every tile, twice over, in the observer's two views), and main-thread
   script (six streamers tick every frame).
@@ -72,9 +72,9 @@ all the way round; "in front" is what is left after the view cone, which is what
 | no stand-ins, 500 m            | 152   | 1,227,957                | 643,730   | 95         | n/a         | 64 MB  |
 | no stand-ins, 1 km, observer   | 152   | 1,227,957                | 2,455,921 | 392        | n/a         | 64 MB  |
 
-The two rows without stand-ins are the choice the catalogue names. In both the memory budget is spent on the chunks
-nearest the camera and the rest of the disc is bare: "missing from view" reads 1,212 chunks at 500 m and 5,302 at a
-kilometre. The observer's rows draw every tile twice, once for each view, which is why their draw calls are over the
+The two rows without stand-ins are the choice the catalog names. In both the memory budget is spent on the chunks
+nearest the camera and the rest of the disk is bare: "missing from view" reads 1,212 chunks at 500 m and 5,302 at a
+kilometer. The observer's rows draw every tile twice, once for each view, which is why their draw calls are over the
 budget of 150.
 
 The tree itself, from `npm run bake`:
@@ -115,7 +115,7 @@ Only a phone (or at least a real GPU) can answer these:
 - The observer draws everything twice and reaches about 190 draw calls. Does the phone hold frame rate there? If not,
   the first thing to try is switching the second view off (`gfx.view.showInset`).
 - Stand-ins off at the default view distance: the budget fills with chunks and "missing from view" reads tens of
-  thousands. Does the frame rate die, as the catalogue says, or does the budget save it? Raise the budget and see.
+  thousands. Does the frame rate die, as the catalog says, or does the budget save it? Raise the budget and see.
 - Do the tile workers start on iOS Safari (module workers from a hashed URL)?
 - One thumb, portrait and landscape: stick to fly, drag to look, sliders for height and view distance.
 - Everything on the WebGPU backend: every check so far ran on WebGL 2 (D13).

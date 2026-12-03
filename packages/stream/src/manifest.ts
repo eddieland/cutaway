@@ -54,7 +54,7 @@ export interface WorldCatalog extends ChunkCatalog {
     readonly manifest: WorldManifest
     /** Index of chunk (cx, cz) in the manifest's per-chunk lists, after wrapping. */
     indexOf: (cx: number, cz: number) => number
-    /** Bytes on the wire for a URL this catalogue produced. 0 for anything else. */
+    /** Bytes on the wire for a URL this catalog produced. 0 for anything else. */
     sizeOfUrl: (url: string) => number
     totalWireBytes: number
 }
