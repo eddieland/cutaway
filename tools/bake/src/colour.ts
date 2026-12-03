@@ -64,14 +64,14 @@ export class Palette {
 }
 
 /**
- * The UV of the palette colour nearest the average colour of the part of `mesh` that `faces` picks out, by
- * area. `faces` is given each triangle's unit normal. If it picks nothing, the whole mesh is averaged.
+ * The average colour, in linear light and by area, of the part of `mesh` that `faces` picks out. `faces` is given
+ * each triangle's unit normal. If it picks nothing, the whole mesh is averaged; a mesh with no area is black.
  */
-export function averageUv(
+export function averageColour(
     mesh: MeshSource,
     palette: Palette,
     faces: (nx: number, ny: number, nz: number) => boolean,
-): [number, number] {
+): [number, number, number] {
     const at = (index: number, offset: number): number => mesh.vertices[index * FLOATS_PER_VERTEX + offset] ?? 0
     const colour = new Float32Array(3)
     for (const choosy of [true, false]) {
@@ -109,8 +109,17 @@ export function averageUv(
             total += area
         }
         if (total > 0) {
-            return palette.nearestUv(r / total, g / total, b / total)
+            return [r / total, g / total, b / total]
         }
     }
-    return [0, 0]
+    return [0, 0, 0]
+}
+
+/** The UV of the palette colour nearest to `averageColour` of the same faces. */
+export function averageUv(
+    mesh: MeshSource,
+    palette: Palette,
+    faces: (nx: number, ny: number, nz: number) => boolean,
+): [number, number] {
+    return palette.nearestUv(...averageColour(mesh, palette, faces))
 }
