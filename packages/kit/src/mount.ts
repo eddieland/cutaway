@@ -232,7 +232,9 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
     const lastFrame = { frameMs: 0, cpuMs: 0, renderMs: 0 }
     const governor = new ResolutionGovernor(Math.min(PIXEL_RATIO_CAP, globalThis.devicePixelRatio || 1))
     governor.enabled = !fixedStep
-    if (fixedStep) {
+    // A shot is drawn at one pixel per CSS pixel, whatever the page's ratio. A clip keeps the page's own ratio:
+    // the harness films a wing's film from a page at twice the ratio of a card's (D74).
+    if (capturing) {
         governor.ratio = 1
     }
     const resolution: ResolutionControl = { governor, compareInLens: false }
