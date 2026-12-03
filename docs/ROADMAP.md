@@ -41,6 +41,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 | 8     | Capstone            | L    | E40 The Tour                                                        |
 | 9     | The visitor's loop  | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
 | W     | Worlds (a track)    | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
+| W2    | Worlds, second set  | L    | Planned: E59 Elbow Room to E66 Only What Changed                    |
 
 Why this order. Culling on the CPU comes first because it needs nothing but maths and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
@@ -500,6 +501,46 @@ dungeon is a graph.
 
 ---
 
+## Track W2. Worlds, second set (L)
+
+**Status.** Planned, and nothing is started. The human asked for more Worlds exhibits on 2026-12-03; which ten and in
+what order is an agent's proposal (D69). Strike, reorder or replace before a brief gets its Prediction. Phase 9, also
+proposed, argues that the visitor's loop should come before any new exhibit; D69 says what that means for this track.
+
+**Goal.** What a game needs next from the places the first set makes: light in the caves, room between the trees, water
+that reaches the sea, a dungeon that can be finished, things larger than a chunk, and a save.
+
+A track like the first: each step lists what it waits for, and steps are in build order. Every exhibit is on the `basic`
+tier. Sizes are S to M each, the two voxel-world ones (E65, E66) M.
+
+- [ ] **Spike SW2, light to the pixel.** For E64. Two ways for a level per cell to reach a fragment: a 3D texture of the
+      hill's 196,608 levels, read at the fragment's own cell (r187 exports `texture3D` and `texture3DLoad` from TSL and
+      its WebGL 2 fallback has 3D textures; neither has been run here), or the level baked into vertex colours, with
+      every chunk a change touches meshed again. Record what one changed torch costs each way in headless Chromium, and
+      whether the capture's software renderer draws the first. The phone's number is the human's.
+- [ ] **E64 Torchlight.** After SW2, and waits for nothing else: E57's hill and E53's mesher are built. First because
+      its hook is the strongest of the ten and it stands alone. Its brief is drafted when the build starts, as every
+      brief in this track is: an exhibit's folder is how the build's sitemap knows an exhibit is built, so none is made
+      before then.
+- [ ] **E59 Elbow Room.** Waits for nothing but E50's hash.
+- [ ] **E60 Downhill.** Waits for nothing but E51's terrain.
+- [ ] **E62 Keys Before Locks.** Waits for nothing but `core`'s dungeon.
+- [ ] **E63 A Thousand Dungeons.** After E62, whose solver is one of its measures.
+- [ ] **E65 Bigger Than a Chunk.** After E15, which is built. E15's `generateColumn` moves to `core` here, when a second
+      exhibit needs it.
+- [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
+      Find out whether a tap can dig while the same thumb steers, before E66 is designed round it.
+- [ ] **E66 Only What Changed.** After E65 and SW3.
+- [ ] **E61 Switchbacks.** After E60, whose rivers are part of a road's price.
+- [ ] Stretch: **E67 Round the Corners.** After E57. Needs a line in EXHIBITS' art direction first: the wing's second
+      look is flat-shaded blocks (D17), and this is faceted rock.
+- [ ] Stretch: **E68 Small Planet.** Waits for nothing but `core`'s 3D noise.
+
+**Done when.** On a phone you can light a cave, watch an explorer finish a dungeon nobody authored, and send someone a
+link to a world with no edge that has your tower in it.
+
+---
+
 ## Side quests
 
 Small and independent. Good for a short session, any time after Phase 3.
@@ -533,4 +574,15 @@ Candidate exhibits from the research report, each with its one idea, break-it, n
 - Floating origin, beside E15. D29 chose not to rebase E15 itself.
 - Temporal anti-aliasing: the highest phone risk of the list, and only one phone to measure it on (D68).
 - A frame scrubbed draw by draw (see D64's direction A above).
-- Marching cubes after E57, a save as a delta after E52, Poisson-disk scattering and L-systems after E50.
+- Three that stood on this line are planned in Track W2: Poisson-disk scattering as E59, a save as a delta as E66, and
+  marching cubes, done as surface nets, as E67. The fourth, L-systems, is in the list below.
+
+Considered for the Worlds wing's second set and left out, each with its reason in D69.
+
+- Hydraulic erosion by raindrops, after E60. The first to bring back.
+- Streets grown by rule, or traced through a field.
+- A shape grammar for buildings.
+- Trees by L-system or space colonisation, after E50: the kit has none (E01 made do with bushes).
+- Ambient occlusion for blocks, beside E53.
+- Chunks stored as a palette and runs, beside E15.
+- Tectonic plates under E51's noise.

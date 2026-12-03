@@ -393,6 +393,13 @@ How games build places out of rules instead of files. Some of these teach a rend
 or design technique; D17 says why both belong. Every generator is a pure function of a seed and a position, runs
 headless, and is tested on counts.
 
+E50 to E58, with E15 as their finale, are the first set, and they are built. E59 to E68 are a second set, planned in D69
+and not built. Each starts from a place the first set already makes (E50's scatter, E51's island, E54's dungeon, E57's
+hill, E15's world with no edge) and asks what a game needs from it next: room between the trees, water that reaches the
+sea, a level that can be finished, light, things larger than a chunk, a save. A line that begins _Checked first_ gives
+numbers from a throwaway script run against the generators already in the repository, in Node; every other number in the
+second set is a target.
+
 #### E50 Seed · `basic`
 
 - **Teaches.** A world can be a function of seed and position. Nothing is stored, and any place can be made again,
@@ -500,6 +507,235 @@ headless, and is tested on counts.
 - **Reveal.** The Lens: each biome flat, the two fields as contours, the blended border bands hatched.
 - **Break it.** No blending: every border becomes a cliff. "Worst seam" goes from about 1 m to about 9 m.
 - **Play.** Blend width.
+
+#### E59 Elbow Room · `basic`
+
+- **Teaches.** Natural scatter keeps its distance: no two things stand closer than a radius. It can still be a function
+  of seed and position, if every cell proposes one point and a point stays only where it outranks every rival within
+  reach.
+- **Hook.** A park the size of a town: 16,000 bushes, benches and lamps, evenly crowded like a planted wood, no two
+  touching. Walk through it and it arrives around you, as E50's island did. The HUD reads "closest pair 2.0 m · matches
+  first visit 100%".
+- **Reveal.** The Lens draws every candidate's disc. The kept ones are solid and no two overlap. The ones that lost are
+  violet ghosts, each with a line to the rival that outranked it.
+- **Break it.** Spacing off: E50's plain threshold on the same hashes. Clumps and bare patches; three in four have a
+  neighbour inside the radius, and the closest pair falls from 2 m to a few centimetres. A second switch swaps in the
+  textbook cure, darts thrown one at a time in the order you arrive: the spacing holds, but walk away and come back and
+  the park has moved, which is E50's failure again.
+- **Play.** The radius. Passes, 1 to 3: each pass lets the candidates that lost to a loser try again, which fills the
+  gaps, and each makes a cell depend on cells further away.
+- **Build.** `technique.ts`: a jittered candidate and a rank per cell from E50's hash; `survives` looks only at the
+  cells within the radius; a later pass repeats it among the candidates no kept point excludes. Headless tests on
+  counts: no kept pair under the radius in a thousand seeds; any cell is the same in any visiting order; the count kept
+  after each pass; the dart method fails the order test.
+- **Done when.** The park is the same from every direction of approach, and the closest pair on the HUD never drops
+  under the radius.
+- _Checked first._ With one candidate a cell, one pass keeps about 11,000 of 65,536, two about 15,800 and three about
+  16,700, and no pair is closer than the radius. The plain threshold at the same count leaves 77% with a neighbour
+  inside it and a closest pair of 3 to 8 cm (D69). The dart method was not run.
+
+#### E60 Downhill · `basic`
+
+- **Teaches.** A river is counted, not drawn. Every cell hands its rain to its lowest neighbour, and where enough has
+  gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.
+- **Hook.** E51's island with rivers on it: threads start under the peaks, join like veins and reach the coast, and
+  lakes sit in the dips. Slide the seed and the rivers find new beds. The HUD reads "land draining to the sea 7,692 of
+  7,692".
+- **Reveal.** The Lens turns the land into a blueprint of arrows, one a cell, each pointing at the neighbour its water
+  goes to, with lines that thicken with the count they carry. Tap anywhere: the drop's path to the sea is drawn, and
+  everything upstream of your finger lights up, which is its catchment.
+- **Break it.** Fill hollows off. Rivers stop dead in every dip, the basins that never reach the sea are hatched red,
+  and the headline falls to somewhere between a quarter and three quarters of the land.
+- **Play.** How much rain makes a river (the count a cell must carry); E51's sea level.
+- **Build.** `technique.ts`, over E51's heights: a priority flood from the coast inward that raises each hollow to the
+  level it spills at; one downhill neighbour per cell; then the cells visited once from high to low, each adding its
+  count to its receiver. The failure mode on show: water has eight directions on a grid, so long reaches run dead
+  straight or at 45 degrees. Tests on counts: after the flood every land cell's path ends at the sea; the counts
+  arriving at the coast add up to the land; no path loops; with the flood skipped some cells are stranded.
+- **Done when.** Every seed on the slider drains completely, and the tap's path can be followed by eye from the finger
+  to the coast.
+- _Checked first._ Six seeds of E51's default island: without the flood 25% to 75% of the land reaches the sea, and with
+  it all of it does. The flood takes 5 to 17 ms and raises 99 to 1,540 cells into lakes. River cells, those with a
+  hundred or more cells upstream, number 45 to 108 an island before the flood and 170 to 555 after (D69).
+
+#### E61 Switchbacks · `basic`
+
+- **Teaches.** A road is the cheapest path, not the shortest. Put a price on slope and roads wind up valleys and zigzag
+  up hillsides; make road that exists cheap to travel and separate roads merge into a network.
+- **Hook.** Villages on E60's island, joined one road at a time. Each road feels its way along a valley, crosses the
+  river once and climbs in zigzags. Tap level ground to found another village and watch its road find the network. The
+  HUD reads "steepest stretch 9% · road built 3.1 km".
+- **Reveal.** The Lens shows the search: the cost so far spreads from the new village as a ripple of contours, E21's
+  ripple with hills in it, and the cheapest path is drawn bold when the ripple meets a road.
+- **Break it.** Slope is free. Every road is a straight line over whatever is in the way, and "steepest stretch" goes
+  from under 10% to a cliff. A second switch, no discount for road already built, gives every pair of villages a road of
+  its own and several times the length.
+- **Play.** The price of slope; the discount on road already built.
+- **Build.** `technique.ts`: a cheapest-path search over the terrain grid, with a heap as `sim`'s A\* has and step costs
+  that vary: distance times a price that grows with the grade, a toll on E60's river cells, a discount on road cells.
+  Sliced over ticks so the ripple can be seen. A road is a ribbon laid on the ground (D25). Tests on counts: the path's
+  cost equals a brute-force search's on small grids; with slope priced high no step is over the limit where a way under
+  it exists; the same seed and villages give the same roads.
+- **Done when.** The steepest stretch of any road at the default price is one a cart could climb, and a new village
+  joins the network within a second.
+
+#### E62 Keys Before Locks · `basic`
+
+- **Teaches.** A level's order is designed on its graph. A lock goes on a corridor with no way round it, and its key
+  goes somewhere the player can already reach, so the level can always be finished.
+- **Hook.** E54's dungeon with three locked doors and three keys, each pair marked with its own shape. An explorer walks
+  in, fetches each key in turn, opens each door and reaches the far room. Tap for another dungeon. The HUD reads "can be
+  finished: 1,000 of 1,000 dungeons".
+- **Reveal.** The Lens flattens the dungeon to its graph: rooms as points, banded by how many keys it takes to stand in
+  them, each lock on its corridor, a dashed line from each key to its lock. The bands nest, and that nesting is the
+  order of play.
+- **Break it.** Keys anywhere: each key goes to a room by plain hash. Sooner or later one lies behind its own door. The
+  explorer stops at a door with nothing left to fetch, the rooms beyond are hatched red, and the headline falls to about
+  a third. A second switch puts locks on any corridor of the route: where the dungeon has loops most can be walked
+  round, and the explorer does.
+- **Play.** Locks, 1 to 3. E54's loop chance, which is a design choice here too: more loops, fewer corridors that can
+  hold a lock.
+- **Build.** `technique.ts`, over `core`'s dungeon: find the corridors whose closing cuts the far room off (bridges),
+  lock some of them in order, and put key k among the rooms that key k−1 opened. A solver walks every (room, keys held)
+  to prove it. The explorer follows `sim`'s flow field. Tests on counts: a thousand seeds can all be finished at every
+  loop chance; each key can be reached before its lock; with keys anywhere a known share cannot.
+- **Done when.** The explorer finishes every dungeon the sliders can make, and the break-it switch strands it within a
+  few taps of New.
+- _Checked first._ A thousand of E54's dungeons at its defaults: none stuck with the rule, and 660 stuck with keys
+  anywhere (824 with no loops). With locks on any corridors of the route, at least one can be walked round in 806.
+  Bridges run short as loops rise: 2.4 of 3 locks find a place on average at the default loop chance, and 1.35 at 0.5
+  (D69).
+
+#### E63 A Thousand Dungeons · `basic`
+
+- **Teaches.** A generator is tuned by looking at everything it makes, not at one result. Measure every level, look at
+  the spread, and test each one: what fails is made again.
+- **Hook.** A floor of 1,024 dungeon plans, seeds 1 to 1,024, all drawn at once. Drag E54's loop slider and every one of
+  them changes together.
+- **Reveal.** Sort. The plans slide into a chart that stands in the world: dead ends across, the walk to the farthest
+  room up, each plan a tile in its bin. The odd ones are at the edges; tap one and it opens full size, with its seed.
+- **Break it.** Test off. The plans that fail the test (the far room too near) stay on the floor, hatched red: "unfit 70
+  of 1,024". With the test on, each is made again from the next seed until it passes, and "made again" counts what that
+  cost.
+- **Play.** E54's sliders, which move the whole cloud; how far the far room must be, which moves the line the cloud is
+  cut by.
+- **Build.** `core`'s generator run 1,024 times, sliced over frames; each plan a square of texels in one data texture,
+  drawn as 1,024 instanced quads in one call; the measures read off each plan's graph, with E62's solver as one of them.
+  Tests on counts: the measures on hand-made layouts; every unfit plan is replaced within a bounded number of tries at
+  the default settings; the same settings give the same floor.
+- **Done when.** A slider's effect on a thousand levels can be read at a glance, and the floor redraws within a few
+  frames of the slider moving.
+- _Checked first._ 1,024 of E54's dungeons, with their graphs, take 34 ms. At the defaults a dungeon has 0 to 8 dead
+  ends (most often 3) and its farthest room is 4 to 12 corridors away (most often 6); 70 have it under 6 away and 20
+  have no dead end (D69).
+
+#### E64 Torchlight · `basic`
+
+- **Teaches.** Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbours
+  through the air. Placing or removing a light redoes only the cells it can reach.
+- **Hook.** E57's hill at night. Tap a cave wall to place a torch: light pours along the tunnel, round the corner, and
+  fades over fifteen blocks. A lantern rides a loop through the caves with its pool of light moving round it. The HUD
+  reads "cells relit 859 of 196,608".
+- **Reveal.** The Lens writes each lit floor block's level on it and tints the air by level. Single-step the clock and a
+  new torch's light spreads one ring a tick: the flood, seen from inside.
+- **Break it.** Relight everything: every change floods the whole hill again. The picture is the same, the counter goes
+  to 196,608 and the script strip climbs. A second switch is the bug everyone writes first: take a torch away by
+  clearing its own cell, and its glow stays, every lit cell kept alight by its neighbours. "Cells lit by nothing" counts
+  them.
+- **Play.** Torch brightness, 8 to 15; tap a torch to take it away; the lantern on or off.
+- **Build.** A level per cell beside the blocks, and two queues made once. Adding a light floods outward while a
+  neighbour is darker than one less. Removing one floods the dark outward through every cell that light had lit, and
+  collects the brighter cells at its edge to flood back in from. How the levels reach the pixel is spike SW2. three's
+  lights are not the lesson and are not used: the stage's key light is turned down to moonlight and the rest is ours.
+  Tests on counts: every lit cell is a source or has a neighbour exactly one brighter; after any sequence of placing and
+  removing, the levels equal a flood from nothing, cell for cell; the cleared-cell removal fails that.
+- **Done when.** A torch placed or taken costs under a millisecond of script on the reference phone, and the lantern's
+  loop never shows on the frame-time strip.
+- _Checked first._ In E57's default hill a torch at 15 lights a median of 859 cells and at most 2,542 of 196,608; in
+  open air it would be 4,089. Taking one of twelve torches away changes 757 cells, and clearing only its own cell leaves
+  756 of them lit (D69).
+
+#### E65 Bigger Than a Chunk · `basic`
+
+- **Teaches.** Chunks are made alone and in any order, so anything larger than one (a tower, a wall, a viaduct) is
+  decided on a coarser grid that every chunk it touches can ask.
+- **Hook.** E15's world with things built in it: towers, walled keeps, and viaducts that stride across five chunks and
+  are whole from whichever side you arrive. The HUD reads "structures cut at a chunk edge 0 of 212".
+- **Reveal.** The Observer, E12's view from above: the coarse grid of regions, each structure's anchor and the box it
+  fills. As a chunk generates, lime, lines flash to the nine regions it asks, and the structures that answer "I reach
+  you" light up.
+- **Break it.** Build on arrival: a structure is built by the chunk that holds its anchor and by no other. Everything
+  stops at a chunk edge, sliced flat: half a tower, a viaduct one chunk long. "Cut 139 of 212."
+- **Play.** The largest structure: a longer viaduct needs a wider ring of regions asked, 9 and then 25, and the
+  generator slows to match. Travel speed.
+- **Build.** `technique.ts`: `anchorOf(seed, region)` hashes a region to a structure, its place, heading, size and a
+  seed of its own; `reaching(cx, cz)` lists the structures whose boxes overlap a chunk; each structure is itself a
+  function of position, written into whichever chunk asks, and stands on `surfaceHeight` at its anchor, so every chunk
+  agrees how high it is. It runs inside E15's generator in the worker pool. Tests on counts: for every structure, the
+  blocks its chunks wrote add up to the structure made whole, none missing and none twice; no box is larger than the
+  ring asked; a chunk is the same bytes whatever was generated before it; build on arrival fails the first.
+- **Done when.** No structure is cut at any travel speed, and a chunk costs no more than a tenth over E15's to generate.
+
+#### E66 Only What Changed · `basic`
+
+- **Teaches.** A generated world needs no save file, only the list of what the player changed; the function supplies the
+  rest. The price is that the function can never change again.
+- **Hook.** E15's world with E52's dig and place. Tunnel into a hill, build a tower, walk a kilometre and do it again.
+  The HUD reads "save 362 bytes". Copy the link and open it somewhere else: all of it is there.
+- **Reveal.** The Lens darkens everything the function made and leaves only your blocks lit: placed ones solid, dug ones
+  as wire ghosts. A strip along the screen's edge shows the save byte by byte, a few more with every tap.
+- **Break it.** Save whole chunks: every chunk you touched is stored entire, 65,536 bytes each. The counter jumps by
+  four orders of magnitude and "fits in a link" turns to no. A second switch ships a terrain update, a small change to
+  one constant of the generator: your tower hangs in the air and your tunnel is buried. "Edits still where they were
+  made" falls from 100%.
+- **Play.** Dig and place. Put a block back as it was and the save shrinks, since an edit that equals the function's
+  answer is not an edit.
+- **Build.** Edits sorted by position and stored as differences in variable-length integers, the block's kind in the low
+  bits, carried in the URL beside the seed. E52's `applyEdits` lays them over the generator's chunk in the worker. Tests
+  on counts: decoding what was encoded gives the same world, block for block; an edit equal to the generated block
+  stores nothing; the size follows the number of edits and not how far apart they are.
+- **Done when.** A link reproduces, on another device, a world someone built in, and a hundred edits fit in a link short
+  enough to send.
+- _Checked first._ 120 edits cost 362 bytes as a tunnel and 570 scattered over 400 m, and the same 300 km from the
+  start: 3 to 5 bytes an edit, 480 to 760 characters of link (D69).
+
+#### E67 Round the Corners · `basic` · stretch
+
+- **Teaches.** A density field holds a surface between its samples. Surface nets put one vertex in every cell the
+  surface crosses and slide it to the middle of the crossings, and blocks become slopes.
+- **Hook.** E57's hill once more, as faceted rock instead of cubes: the same ledges, arch and caves. Drag a thumb across
+  it and a tunnel follows. The HUD reads "vertices 41,000, one per crossed cell".
+- **Reveal.** A wipe Lens. On its side are the grid's cells that straddle the surface, each with its eight corners
+  marked solid or empty (filled and hollow dots) and its one vertex inside.
+- **Break it.** Vertices at cell centres: the surface snaps back to stairs, and "worst gap to the true surface" goes
+  from about a tenth of a block to half a block.
+- **Play.** Dig and fill with a brush that takes or adds density; the threshold.
+- **Build.** For each cell with corners on both sides, find the crossing on every edge that has one, by interpolating
+  between its two corners, and average them; then a quad for each grid edge that crosses, joining the four cells round
+  it. Flat-shaded and coloured from the palette. There is no table of 256 cases, which is why this and not marching
+  cubes: `technique.ts` fits on its page. The failure mode on show is that sharp corners are rounded off, so a test cube
+  comes out a pebble. Tests on counts: a sphere's vertices lie within a tolerance of its radius; every edge of the mesh
+  is shared by two triangles; one vertex per crossed cell; centred vertices fail the tolerance.
+- **Done when.** A stroke of the thumb is meshed again inside the script budget on the reference phone.
+
+#### E68 Small Planet · `basic` · stretch
+
+- **Teaches.** A flat map will not wrap a ball. Build the ball from the six faces of a cube and ask three-dimensional
+  noise at each point of its surface: no seam, no pinched pole.
+- **Hook.** A small planet turning on the dark stage: continents, seas, ice at the poles, a few towns standing upright
+  all the way round. Slide the seed for another.
+- **Reveal.** Unfold. The planet opens into a cube and the cube into a cross of six squares; fold it back and the grid
+  lines show how each square bulges to fit. The Lens colours each cell by its area.
+- **Break it.** Wrap a flat map: one sheet of E51's noise rolled up by latitude and longitude. A seam runs from pole to
+  pole where the sheet's edges do not match, the poles pinch into stars, and "largest cell to smallest" goes from about
+  1.4 to 1 to hundreds to 1.
+- **Play.** Seed. Even cells on or off (the cube's grid lines spaced by angle instead of by distance), which shows what
+  the first fix leaves behind: about 5 to 1.
+- **Build.** A point on a cube face, normalised onto the sphere; `core`'s `fractalNoise3` asked there; six face meshes
+  that share their edge vertices; E51's colours by height. Tests on counts: vertices along a shared edge are the same
+  from both faces, so there are no cracks; each mapping's area ratio is inside its bound; no height differs across the
+  seam.
+- **Done when.** No seam can be found by eye or with the Lens at any seed.
 
 ### Capstone
 

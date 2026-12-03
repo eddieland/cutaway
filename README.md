@@ -84,6 +84,10 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 - The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
   a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
   portal culling through it.
+- Planned, not built: a second set for the Worlds wing, **E59 Elbow Room** to **E68 Small Planet**: spacing, rivers,
+  roads, keys and locks, a thousand dungeons at once, torchlight in the caves, structures larger than a chunk, and a
+  save that holds only what changed. See Track W2 in [docs/ROADMAP.md](./docs/ROADMAP.md) and D69 in
+  [docs/DECISIONS.md](./docs/DECISIONS.md).
 - Everything has been verified in headless Chromium on a software renderer (WebGL 2, and WebGPU drawn off screen for the
   compute exhibits), and measured untouched by the device pass on one phone. **No device checklist has been worked
   through by hand on a phone yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in

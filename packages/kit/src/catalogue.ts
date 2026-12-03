@@ -336,6 +336,99 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
+        'E59',
+        'elbow-room',
+        'Elbow Room',
+        'worlds',
+        'basic',
+        'Natural scatter keeps its distance: no two things stand closer than a radius. It can still be a ' +
+            'function of seed and position, if every cell proposes one point and a point stays only where it ' +
+            'outranks every rival within reach.',
+    ),
+    entry(
+        'E60',
+        'downhill',
+        'Downhill',
+        'worlds',
+        'basic',
+        'A river is counted, not drawn. Every cell hands its rain to its lowest neighbour, and where enough has ' +
+            'gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.',
+    ),
+    entry(
+        'E61',
+        'switchbacks',
+        'Switchbacks',
+        'worlds',
+        'basic',
+        'A road is the cheapest path, not the shortest. Put a price on slope and roads wind up valleys and ' +
+            'zigzag up hillsides; make road that exists cheap to travel and separate roads merge into a network.',
+    ),
+    entry(
+        'E62',
+        'keys-before-locks',
+        'Keys Before Locks',
+        'worlds',
+        'basic',
+        "A level's order is designed on its graph. A lock goes on a corridor with no way round it, and its key " +
+            'goes somewhere the player can already reach, so the level can always be finished.',
+    ),
+    entry(
+        'E63',
+        'a-thousand-dungeons',
+        'A Thousand Dungeons',
+        'worlds',
+        'basic',
+        'A generator is tuned by looking at everything it makes, not at one result. Measure every level, look ' +
+            'at the spread, and test each one: what fails is made again.',
+    ),
+    entry(
+        'E64',
+        'torchlight',
+        'Torchlight',
+        'worlds',
+        'basic',
+        "Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbours " +
+            'through the air. Placing or removing a light redoes only the cells it can reach.',
+    ),
+    entry(
+        'E65',
+        'bigger-than-a-chunk',
+        'Bigger Than a Chunk',
+        'worlds',
+        'basic',
+        'Chunks are made alone and in any order, so anything larger than one (a tower, a wall, a viaduct) is ' +
+            'decided on a coarser grid that every chunk it touches can ask.',
+    ),
+    entry(
+        'E66',
+        'only-what-changed',
+        'Only What Changed',
+        'worlds',
+        'basic',
+        'A generated world needs no save file, only the list of what the player changed; the function supplies ' +
+            'the rest. The price is that the function can never change again.',
+    ),
+    entry(
+        'E67',
+        'round-the-corners',
+        'Round the Corners',
+        'worlds',
+        'basic',
+        'A density field holds a surface between its samples. Surface nets put one vertex in every cell the ' +
+            'surface crosses and slide it to the middle of the crossings, and blocks become slopes.',
+        'stretch',
+    ),
+    entry(
+        'E68',
+        'small-planet',
+        'Small Planet',
+        'worlds',
+        'basic',
+        'A flat map will not wrap a ball. Build the ball from the six faces of a cube and ask ' +
+            'three-dimensional noise at each point of its surface: no seam, no pinched pole.',
+        'stretch',
+    ),
+    entry(
         'E40',
         'the-tour',
         'The Tour',
