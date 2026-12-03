@@ -131,7 +131,7 @@ export function probeIrradiance(field: ProbeField, position: Node<'vec3'>, norma
 /**
  * The lit path beside the stage's own `lit()`: a surface lit by the sun and by the probe grid. `sunlight` is the
  * sun's light arriving on the surface, already cut by its angle and by shadow; `probeLight` is `probeIrradiance`.
- * A matt surface sends back its color's share of what arrives, spread over a hemisphere, hence the pi.
+ * A matte surface sends back its color's share of what arrives, spread over a hemisphere, hence the pi.
  */
 export function litByProbes(
     field: ProbeField,

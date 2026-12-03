@@ -9,7 +9,7 @@
  *   coefficient 0     the average over every direction: how bright it is here
  *   coefficients 1-3  how much brighter one side is than the other, along y, z and x: which way the light leans
  *
- * That is all a matt surface can see anyway. A matt surface adds up the light from the whole hemisphere it faces, and
+ * That is all a matte surface can see anyway. A matte surface adds up the light from the whole hemisphere it faces, and
  * that sum blurs away everything sharper than a lean. So four numbers per channel, twelve floats for a color, hold
  * nearly everything diffuse lighting needs. The cost is contrast: a single hard lamp comes back about an eighth too
  * dim head on and never quite black from behind (the test file measures it).
@@ -26,7 +26,7 @@ export const SH_FLOATS = SH_COEFFS * 3
 export const SH_Y0 = 0.282_094_79
 export const SH_Y1 = 0.488_602_51
 /**
- * What a matt surface does to each band when it adds up its hemisphere, weighted by the cosine of the angle to its
+ * What a matte surface does to each band when it adds up its hemisphere, weighted by the cosine of the angle to its
  * normal: band 0 is scaled by pi, band 1 by two thirds of pi (Ramamoorthi and Hanrahan, 2001).
  */
 const COSINE_BAND_0 = Math.PI
@@ -86,7 +86,7 @@ export function shAddSample(
 }
 
 /**
- * Reconstruction, for a matt surface: the light arriving on a surface whose unit normal is (nx, ny, nz), summed over
+ * Reconstruction, for a matte surface: the light arriving on a surface whose unit normal is (nx, ny, nz), summed over
  * the hemisphere it faces. Written to `out[outAt .. outAt + 3)`. Multiply by the surface's color over pi for what it
  * sends back.
  *

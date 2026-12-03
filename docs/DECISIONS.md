@@ -2456,7 +2456,7 @@ and send back the Markdown.
 **Decision.** E33's probes store bands 0 and 1 (four coefficients a color channel, twelve floats a probe), in
 `core/sh.ts`. On the GPU that is three RGBA texels a probe, so a pixel's eight probes are 24 exact texture reads.
 
-**Why.** A matt surface blurs away nearly everything above band 1, and the lesson is the bounce, not the basis. Twelve
+**Why.** A matte surface blurs away nearly everything above band 1, and the lesson is the bounce, not the basis. Twelve
 floats fit three texels with nothing left over, and the device pass says texture reads per pixel are what this phone
 pays for. The cost is contrast, and the tests measure it: a single hard light comes back about an eighth too dim head on
 and never quite black from behind, and a sky that stops dead at the horizon comes back 4% over.
