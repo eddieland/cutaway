@@ -2232,10 +2232,12 @@ per-pixel loop.
 
 ---
 
-## D64. Proposed: three directions for the roadmap after the main line
+## D64. Decided: after the main line, light that bounces, with no engine beside it
 
-**Status.** Proposed, not accepted. Written by an agent at the human's request at the end of Phase 8; nothing here is
-started. The human chooses one, changes it, or refuses all three, and the choice becomes a phase in the roadmap.
+**Status.** Decided by the human on 2026-12-03: the recommendation is accepted. Direction B is the next phase and
+Direction A a short track beside it; both are Phase 10 in the roadmap, where E33 Bounce and E60 No Engine are built.
+Direction C is not chosen and stays in the parking lot. The text below is the proposal as it was written, at the human's
+request, at the end of Phase 8.
 
 **Where things stand.** Every phase's main line is built, and the gallery has 32 live exhibits. The first device pass
 (an iPhone 18 Pro Max, 2026-12-02) says three things that shape what comes next:
@@ -2316,8 +2318,7 @@ pass measured: the cost is a bake and a few texture reads a pixel, not script. A
 code, and makes every other exhibit easier to explain. C is the most ambitious and the best fit for the gallery's
 strongest wings, but it spends the budget the phone is shortest of; it should follow the second phone's pass.
 
-**Reopen when.** The human has chosen; or the second phone's pass changes the picture (a phone with little GPU headroom
-would put C's and B's costs differently).
+**Reopen when.** Phase 10 is done and a next direction is wanted: C is the one left, and its costs are as written.
 
 ---
 
@@ -2447,6 +2448,152 @@ met, or not, by the one phone.
 
 **Reopen when.** A second device turns up anyway. The device pass is one link (`/?pass`), and anyone's phone can run it
 and send back the Markdown.
+
+---
+
+## D69. A light probe holds two bands of spherical harmonics: twelve floats
+
+**Decision.** E33's probes store bands 0 and 1 (four coefficients a colour channel, twelve floats a probe), in
+`core/sh.ts`. On the GPU that is three RGBA texels a probe, so a pixel's eight probes are 24 exact texture reads.
+
+**Why.** A matt surface blurs away nearly everything above band 1, and the lesson is the bounce, not the basis. Twelve
+floats fit three texels with nothing left over, and the device pass says texture reads per pixel are what this phone
+pays for. The cost is contrast, and the tests measure it: a single hard light comes back about an eighth too dim head on
+and never quite black from behind, and a sky that stops dead at the horizon comes back 4% over.
+
+**Alternatives.**
+
+- _Three bands (27 floats)._ The usual choice, and sharper. Seven texels a probe, 56 reads a pixel, for a difference the
+  town's flat walls do not show.
+- _An ambient cube (six colours)._ Simpler to explain, 18 floats, and cannot be rotated or evaluated for an arbitrary
+  normal without a second idea.
+- _One colour a probe._ No direction: the red would land on the back of a house as brightly as on its front.
+
+**Reopen when.** An exhibit needs glossy or sharply directional indirect light; or a phone shows the 24 reads are too
+many, in which case packing the twelve floats into two texels at lower precision is the first thing to try.
+
+---
+
+## D70. The light bake traces boxes on the CPU, in Node, on every build; probes see only what they can see
+
+**Decision.** `tools/bake/src/probes.ts` gathers E33's probes with `core/probe-gather.ts`: 192 rays a probe against
+every object's bounding box in one colour (the kit's palette averaged over the model, D15), a shadow ray to the sun from
+each surface hit, two passes so that the sun's light bounces twice. It runs on every bake, for three spacings:
+
+| Spacing | Probes (inside a building) | Rays cast | Bake time | File   |
+| ------- | -------------------------- | --------- | --------- | ------ |
+| 3 m     | 504 (26)                   | 0.28 M    | 0.35 s    | 87 kB  |
+| 2 m     | 1,080 (67)                 | 0.60 M    | 0.76 s    | 187 kB |
+| 1.5 m   | 2,392 (158)                | 1.33 M    | 1.44 s    | 413 kB |
+
+Times are Node on the machine that built this, one thread. Each probe also stores how far it sees in 64 directions (an 8
+x 8 octahedral picture: mean distance and mean square, a byte each in the file, four fifths of its size), and the blend
+gives a probe a say over a point only as far as it can see it (Chebyshev's inequality, as variance shadow maps use it,
+with a weight for which side of the surface the probe is on). A probe more than a quarter of whose rays start inside a
+box is marked solid and holds nothing.
+
+**Why.** The same function gathers a probe in the bake and in the browser, which is what makes the stale-probe fix
+something the exhibit can do live: move the wall, gather the probes near it again. Boxes are enough because bounced
+light is blurry; they are also all the art kit's buildings are. Two seconds on every build is cheaper than a cache to
+get wrong.
+
+**The grid is placed so that the wall stands half way between two rows of probes.** That is the worst case for a thin
+wall and the honest one to show: centred on a row instead, the leak nearly vanished at 2 m and showed as a dark band at
+1.5 m, and the Visibility switch would have taught nothing.
+
+**Alternatives.**
+
+- _Trace the real triangles._ A bounding-volume hierarchy over the kit's meshes; E03 has one. More code, a slower bake,
+  and no visible difference at two metres a probe.
+- _Bake on the GPU._ D64 names it as the later step. It would make every probe live every frame, and would need a scene
+  the GPU can trace or rasterise six ways a probe; nothing here needs it yet.
+- _No visibility data; mark solid probes only._ A third of the file's size. It fixes the dark bands round buildings and
+  not the leak through the wall, which is the failure the exhibit promises to show and fix.
+- _Relight in a worker._ Four probes a frame on the main thread is about 2 ms on the capture machine. A worker would
+  hide that cost; the HUD showing it is part of the lesson. Reopen if a phone cannot afford it.
+
+**Reopen when.** A phone's script time while the wall moves is over budget (move relighting to a worker, or to the GPU);
+or an exhibit needs probes in a scene that boxes do not describe.
+
+---
+
+## D71. E33 runs on the `basic` tier, with its own shadow map drawn only when the wall moves
+
+**Decision.** E33 needs nothing a WebGL 2 device lacks: two data textures, texture reads, and a depth target. It is
+`basic`, and its captures run on WebGL 2 with one shot repeated on WebGPU. The sun's shadows are a shadow map of the
+exhibit's own (2048 texels square, four taps blended), as E30's are; three's lights and shadows are not used. The sun
+does not move, so the shadow pass is drawn only on a frame where the wall has.
+
+**Why.** Phones without WebGPU are still most phones. The two backends differ in clip depth (0 to 1, or -1 to 1) and in
+which way up a target's rows are; the shader takes the first as a flag and three turns the read over for the second, and
+the WebGPU shot and the WebGL shot come out the same picture.
+
+**Alternatives.**
+
+- _`full` only._ Less to check; a smaller audience for the exhibit most likely to be shown to a stranger.
+- _No shadow map: ask the box tracer per pixel._ Not on a GPU without the scene in a texture.
+- _Bake the sun's shadow into the probes._ Then the wall's own shadow would be as blurry as the bounce, and "every
+  shadow goes flat black" would have no edge to it.
+
+**Reopen when.** The device pass shows the shadow pass or the 32 reads a pixel over budget on the phone.
+
+---
+
+## D72. E60's raw WebGPU pass draws into a texture three made, and three puts the two pictures side by side
+
+**Decision.** E60 No Engine draws E02's town twice a frame. three draws it into a render target; the exhibit's own
+renderer (`exhibits/60-no-engine/src/raw.ts`, WGSL in `raw.wgsl.ts`) draws it with `renderer.backend.device` into the
+GPU texture behind a second render target, which it gets from three's backend (`backend.get(texture).texture`: D1's
+escape hatch, and the one place the exhibit reaches past three's API). Kit's own render is then one full-screen quad:
+three's picture left of a line, the raw picture right of it. The raw side borrows three things from three: the device,
+that texture, and the art kit's palette texture.
+
+Every town draw is an indexed indirect draw whose own numbers come from a uniform buffer at a dynamic offset. So the
+commands of a frame never change, only two buffers do, and the same commands can be recorded once into a render bundle
+and replayed: Bundle is a Play control, and roadmap step "render bundles" is this exhibit's, not a separate one.
+
+E60 joins "The frame" wing as the next free number after the Worlds track's fifties.
+
+**Why.** It is the same path on a screen and in a capture, so what the headless run checks is what a phone runs. And it
+makes the exhibit's own check possible: both pictures are textures, so they can be read back and compared. In the
+captures they differ on about 400 of 518,400 pixels (by more than 3 levels of 255), all on edges.
+
+**Alternatives.**
+
+- _Draw straight into the canvas's texture after three has._ No composite pass. It cannot run off screen, where there is
+  no canvas texture (D52), so no capture could see it; and the canvas's context belongs to three.
+- _A second canvas beside the first._ Honest about "no engine", but two swap chains on a phone, and nothing to prove the
+  two pictures agree.
+- _Share three's depth and draw both into one target._ The halves would occlude each other; side by side wants two
+  pictures.
+
+**What it costs.** Three full-screen colour targets where E02 has one, two of them multisampled: fill rate, which the
+device pass says is what this phone pays for. And the type library this repository checks against declares WebGPU's
+interfaces but not its constant tables (`GPUBufferUsage` and the rest), so `raw.ts` spells out the handful of flag
+values it uses, from the specification.
+
+**Reopen when.** three changes or closes `backend.get` (the exhibit fails loudly at mount: it throws if it cannot find
+the textures); or a second exhibit wants raw WebGPU, when the helper moves to `gfx` (rule 10).
+
+---
+
+## D73. A capture can keep an exhibit's own off-screen pictures
+
+**Decision.** `ExhibitInstance` gains `shotPictures()`: when a capture holds its frame, kit asks the exhibit for named
+pictures (RGBA bytes read back from its own targets) and paints each into a hidden canvas; the harness saves each as
+`<exhibit>-<shot>.<name>.png`, fails the shot if one is blank, and fails it if a picture that `shots.ts` lists under
+`pictures` was not handed over. E60 hands over `three` and `raw`.
+
+**Why.** D52's read-back sees kit's output target and nothing else. E60's raw pass never draws there: it draws into a
+texture, and the screenshot shows only the half right of the line. D64 named this gap.
+
+**Alternatives.**
+
+- _Compare in the harness only._ E60 also counts the differing pixels itself, in the HUD, because that number is part of
+  what it shows; the saved pictures are for whoever has to look.
+- _Let the harness reach into the page for a target._ The exhibit knows what its targets are; the harness should not.
+
+**Reopen when.** A second exhibit needs it and the shape does not fit.
 
 ---
 

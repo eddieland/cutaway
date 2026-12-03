@@ -84,6 +84,11 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 - The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
   a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
   portal culling through it.
+- Phase 10 (D64, decided) has its two exhibits: **E33 Bounce** lights a town at dusk with the sun, the sky and a grid of
+  baked light probes, and shows light leaking through a thin wall and probes going stale when the wall moves, each with
+  its fix; **E60 No Engine** draws E02's town twice in one frame, by three and by a few hundred lines of raw WebGPU, and
+  lists every pipeline, bind group and buffer the raw side made. Neither has run on a phone, and E60 has never run on a
+  real GPU.
 - Planned, not built: a second set for the Worlds wing, **E59 Elbow Room** to **E68 Small Planet**: spacing, rivers,
   roads, keys and locks, a thousand dungeons at once, torchlight in the caves, structures larger than a chunk, and a
   save that holds only what changed. See Track W2 in [docs/ROADMAP.md](./docs/ROADMAP.md) and D69 in

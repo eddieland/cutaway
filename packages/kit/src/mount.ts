@@ -112,6 +112,8 @@ export interface CutawayProbe {
     /** Smoothed milliseconds per pass when the frame was held, and whether the GPU or the CPU timed them. */
     passSource: string
     passes: Record<string, number>
+    /** Names of the exhibit's own pictures, each painted into a `canvas.cw-shot-picture[data-name]` (D73). */
+    pictures: string[]
 }
 
 declare global {
@@ -692,12 +694,33 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
                 passes: Object.fromEntries(
                     passes.ledger.rows().map((row) => [row.label, Number(row.ms.toFixed(3))] as const),
                 ),
+                pictures: [],
             }
             void publishProbe(probe)
         }
     }
 
     const publishProbe = async (probe: CutawayProbe): Promise<void> => {
+        // The exhibit's own targets first: reading the frame back comes last, as it always has.
+        for (const picture of (await instance.shotPictures?.()) ?? []) {
+            const canvas = el('canvas', 'cw-shot-picture')
+            canvas.dataset['name'] = picture.name
+            canvas.width = picture.widthPx
+            canvas.height = picture.heightPx
+            // Kept out of the page's picture; the harness reads its pixels directly.
+            canvas.style.display = 'none'
+            const pixels = new Uint8ClampedArray(picture.widthPx * picture.heightPx * 4)
+            pixels.set(picture.rgba.subarray(0, pixels.length))
+            for (let i = 3; i < pixels.length; i += 4) {
+                pixels[i] = 255
+            }
+            canvas.getContext('2d')?.putImageData(new ImageData(pixels, picture.widthPx, picture.heightPx), 0, 0)
+            host.append(canvas)
+            probe.pictures.push(picture.name)
+        }
+        if (abort.signal.aborted) {
+            return
+        }
         if (!gfx.offscreen || (await showReadback())) {
             globalThis.cutawayProbe = probe
         }
