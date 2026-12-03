@@ -39,3 +39,5 @@ export {
 export { FlowGround } from './flow-ground.ts'
 export { MipTextures, createLevelDecoder } from './texture-levels.ts'
 export { PassTimer } from './pass-timer.ts'
+export { PROBE_DEPTH_PER_ROW, PROBE_SH_PER_ROW, PROBE_TILE, ProbeField } from './probe-field.ts'
+export { litByProbes, probeIrradiance, probeIrradianceAt } from './probe-light.tsl.ts'

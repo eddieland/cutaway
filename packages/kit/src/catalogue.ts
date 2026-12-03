@@ -254,6 +254,15 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'than desktops: heat.',
     ),
     entry(
+        'E33',
+        'bounce',
+        'Bounce',
+        'frame',
+        'basic',
+        'Global illumination the cheap way: light gathered ahead of time at a grid of points, stored as spherical ' +
+            'harmonics, and blended between the eight probes round each pixel.',
+    ),
+    entry(
         'E50',
         'seed',
         'Seed',

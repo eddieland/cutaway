@@ -173,7 +173,7 @@ export function chanceSeen(mean: number, meanSquare: number, distance: number, s
     return chance * chance * chance
 }
 
-const irradiance = new Float32Array(3)
+const mixed = new Float32Array(SH_FLOATS)
 const depthPair = new Float32Array(2)
 const at = new Float32Array(3)
 
@@ -198,7 +198,7 @@ export function createProbeBlend(): ProbeBlend {
  * Step 3. Each corner starts with its trilinear share: near corners count for more.
  * Step 4, with `visibility`. A probe on the wrong side of the surface counts for less, and a probe that cannot see
  *         as far as the point counts for almost nothing.
- * Step 5. Ask each probe for its light on this normal, and add them up by share.
+ * Step 5. Mix the eight probes' spherical harmonics by share, and ask the mixture for its light on this normal.
  */
 export function sampleProbes(
     grid: ProbeGrid,
@@ -228,9 +228,7 @@ export function sampleProbes(
     const fy = Math.min(1, Math.max(0, gy - j0))
     const fz = Math.min(1, Math.max(0, gz - k0))
 
-    let r = 0
-    let g = 0
-    let b = 0
+    mixed.fill(0)
     let total = 0
     for (let corner = 0; corner < 8; corner++) {
         const di = corner & 1
@@ -252,20 +250,21 @@ export function sampleProbes(
             const seen = chanceSeen(depthPair[0] ?? 0, depthPair[1] ?? 0, distance, s)
             weight = trilinear * (facing * facing + 0.2) * seen + trilinear * 1e-4
         }
-        // Step 5.
-        shIrradiance(grid.sh, index * SH_FLOATS, nx, ny, nz, irradiance)
-        r += (irradiance[0] ?? 0) * weight
-        g += (irradiance[1] ?? 0) * weight
-        b += (irradiance[2] ?? 0) * weight
+        // Step 5, first half.
+        const from = index * SH_FLOATS
+        for (let c = 0; c < SH_FLOATS; c++) {
+            mixed[c] = (mixed[c] ?? 0) + (grid.sh[from + c] ?? 0) * weight
+        }
         total += weight
         if (blend !== undefined) {
             blend.weights[corner] = weight
         }
     }
     const scale = total > 0 ? 1 / total : 0
-    out[0] = r * scale
-    out[1] = g * scale
-    out[2] = b * scale
+    for (let c = 0; c < SH_FLOATS; c++) {
+        mixed[c] = (mixed[c] ?? 0) * scale
+    }
+    shIrradiance(mixed, 0, nx, ny, nz, out)
     if (blend !== undefined) {
         blend.base = probeIndex(grid, i0, j0, k0)
         for (let corner = 0; corner < 8; corner++) {
