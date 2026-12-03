@@ -354,7 +354,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E59',
+        'E70',
         'elbow-room',
         'Elbow Room',
         'worlds',
@@ -364,7 +364,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'outranks every rival within reach.',
     ),
     entry(
-        'E60',
+        'E71',
         'downhill',
         'Downhill',
         'worlds',
@@ -373,7 +373,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.',
     ),
     entry(
-        'E61',
+        'E72',
         'switchbacks',
         'Switchbacks',
         'worlds',
@@ -382,7 +382,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'zigzag up hillsides; make road that exists cheap to travel and separate roads merge into a network.',
     ),
     entry(
-        'E62',
+        'E73',
         'keys-before-locks',
         'Keys Before Locks',
         'worlds',
@@ -391,7 +391,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'goes somewhere the player can already reach, so the level can always be finished.',
     ),
     entry(
-        'E63',
+        'E74',
         'a-thousand-dungeons',
         'A Thousand Dungeons',
         'worlds',
@@ -400,7 +400,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'at the spread, and test each one: what fails is made again.',
     ),
     entry(
-        'E64',
+        'E75',
         'torchlight',
         'Torchlight',
         'worlds',
@@ -409,7 +409,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'through the air. Placing or removing a light redoes only the cells it can reach.',
     ),
     entry(
-        'E65',
+        'E76',
         'bigger-than-a-chunk',
         'Bigger Than a Chunk',
         'worlds',
@@ -418,7 +418,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'decided on a coarser grid that every chunk it touches can ask.',
     ),
     entry(
-        'E66',
+        'E77',
         'only-what-changed',
         'Only What Changed',
         'worlds',
@@ -427,7 +427,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
             'the rest. The price is that the function can never change again.',
     ),
     entry(
-        'E67',
+        'E78',
         'round-the-corners',
         'Round the Corners',
         'worlds',
@@ -437,7 +437,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E68',
+        'E79',
         'small-planet',
         'Small Planet',
         'worlds',
