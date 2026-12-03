@@ -583,7 +583,7 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 
 - [ ] **Spike SW2, light to the pixel.** For E85. Two ways for a level per cell to reach a fragment: a 3D texture of the
       hill's 196,608 levels, read at the fragment's own cell (r187 exports `texture3D` and `texture3DLoad` from TSL and
-      its WebGL 2 fallback has 3D textures; neither has been run here), or the level baked into vertex colours, with
+      its WebGL 2 fallback has 3D textures; neither has been run here), or the level baked into vertex colors, with
       every chunk a change touches meshed again. Record what one changed torch costs each way in headless Chromium, and
       whether the capture's software renderer draws the first. The phone's number is the human's.
 - [ ] **E85 Torchlight.** After SW2, and waits for nothing else: E57's hill and E53's mesher are built. First because
@@ -902,7 +902,7 @@ Considered for the Worlds wing's second set and left out, each with its reason i
 - Hydraulic erosion by raindrops, after E81. The first to bring back.
 - Streets grown by rule, or traced through a field.
 - A shape grammar for buildings.
-- Trees by L-system or space colonisation, after E50: the kit has none (E01 made do with bushes).
+- Trees by L-system or space colonization, after E50: the kit has none (E01 made do with bushes).
 - Ambient occlusion for blocks, beside E53.
 - Chunks stored as a palette and runs, beside E15.
 - Tectonic plates under E51's noise.

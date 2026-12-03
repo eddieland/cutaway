@@ -2603,10 +2603,10 @@ texture, and the screenshot shows only the half right of the line. D64 named thi
 liked, and asked for more to be planned, novel ones. Which ten, and in what order, is an agent's proposal, and nothing
 is built. The human strikes, reorders or replaces entries; an entry is settled when its brief has a Prediction.
 
-**Decision.** Ten exhibits join the catalogue in the Worlds wing, eight on the main line and two as stretch. Their
-entries are in EXHIBITS.md, and their order and spikes are in ROADMAP.md under Track W2. No brief is written yet. The
-first Worlds plan left one for E50, but an exhibit's folder is now how the build's sitemap knows an exhibit is built, so
-a brief arrives with its build.
+**Decision.** Ten exhibits join the catalog in the Worlds wing, eight on the main line and two as stretch. Their entries
+are in EXHIBITS.md, and their order and spikes are in ROADMAP.md under Track W2. No brief is written yet. The first
+Worlds plan left one for E50, but an exhibit's folder is now how the build's sitemap knows an exhibit is built, so a
+brief arrives with its build.
 
 | Exhibit                         | Starts from       | The idea                                                       | The mistake its break-it shows                             |
 | ------------------------------- | ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -2646,14 +2646,14 @@ and E51's and E57's `technique.ts`), to find out whether each break-it has a num
 on it. The scripts are not kept; each exhibit's tests replace them. Node 26 on the agent's machine: no browser, no
 phone.
 
-| For | Asked                                                | Answer                                                                                                                                                                                                                                             |
-| --- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E80 | Does ranking candidates give spacing, and how dense? | 256 by 256 cells, one candidate each, radius 2 m, seeds 1 to 3. Kept after passes 1, 2 and 3: about 10,900, 15,800 and 16,700. Closest kept pair 2.000 m. A plain threshold at the same count: closest pair 3 to 8 cm, 77% with a neighbour inside |
-| E81 | Do hollows strand enough water to see?               | E51's defaults, seeds 1 to 6. By steepest descent 25% to 75% of land cells reach the sea or the grid's edge; all of them after a priority flood, which raised 99 to 1,540 cells and took 5 to 17 ms                                                |
-| E83 | How often do keys placed anywhere strand the player? | E54's defaults, 1,000 seeds, 3 locks: 660 stuck (824 at loop chance 0, 417 at 0.5), and none with the rule at any loop chance tried. Locks that found a bridge, of 3: 3.00, 2.40, 1.35 and 0.01 at loop chance 0, 0.25, 0.5 and 1                  |
-| E84 | Is a thousand dungeons cheap, and is there a spread? | 1,024 with their graphs in 34 ms, 28 ms of it generation. Dead ends 0 to 8 a dungeon, most often 3; the farthest room 4 to 12 corridors away, most often 6; loops 0 to 7                                                                           |
-| E85 | How much of the hill does one torch touch?           | E57's default hill, 200 torches on cave floors. At level 15 a median of 859 cells lit and at most 2,542, of 196,608; at level 8 a median of 201. One of twelve removed: 757 cells change                                                           |
-| E87 | How large is a save that holds only the edits?       | 120 edits: 362 bytes as a tunnel, 570 scattered over 400 m, and the same 570 when moved 300 km from the start                                                                                                                                      |
+| For | Asked                                                | Answer                                                                                                                                                                                                                                            |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E80 | Does ranking candidates give spacing, and how dense? | 256 by 256 cells, one candidate each, radius 2 m, seeds 1 to 3. Kept after passes 1, 2 and 3: about 10,900, 15,800 and 16,700. Closest kept pair 2.000 m. A plain threshold at the same count: closest pair 3 to 8 cm, 77% with a neighbor inside |
+| E81 | Do hollows strand enough water to see?               | E51's defaults, seeds 1 to 6. By steepest descent 25% to 75% of land cells reach the sea or the grid's edge; all of them after a priority flood, which raised 99 to 1,540 cells and took 5 to 17 ms                                               |
+| E83 | How often do keys placed anywhere strand the player? | E54's defaults, 1,000 seeds, 3 locks: 660 stuck (824 at loop chance 0, 417 at 0.5), and none with the rule at any loop chance tried. Locks that found a bridge, of 3: 3.00, 2.40, 1.35 and 0.01 at loop chance 0, 0.25, 0.5 and 1                 |
+| E84 | Is a thousand dungeons cheap, and is there a spread? | 1,024 with their graphs in 34 ms, 28 ms of it generation. Dead ends 0 to 8 a dungeon, most often 3; the farthest room 4 to 12 corridors away, most often 6; loops 0 to 7                                                                          |
+| E85 | How much of the hill does one torch touch?           | E57's default hill, 200 torches on cave floors. At level 15 a median of 859 cells lit and at most 2,542, of 196,608; at level 8 a median of 201. One of twelve removed: 757 cells change                                                          |
+| E87 | How large is a save that holds only the edits?       | 120 edits: 362 bytes as a tunnel, 570 scattered over 400 m, and the same 570 when moved 300 km from the start                                                                                                                                     |
 
 One answer changed the plan. E83's first rule put its locks on corridors of the route from the entrance to the far room.
 At E54's default loop chance at least one of the three can be walked round in 806 dungeons of 1,000, so the rule became
@@ -2669,7 +2669,7 @@ written, and the set was renumbered each time: it was drafted as the ten numbers
 
 **Cost.**
 
-- The gallery gains ten "Coming soon" cards where it has two, all in one wing, until they are built. The catalogue test
+- The gallery gains ten "Coming soon" cards where it has two, all in one wing, until they are built. The catalog test
   makes a card of everything in EXHIBITS.md, as it did when the wing was first planned.
 - Every one is `basic`, and nearly all of the work is script, the budget the phone is shortest of (D64). Each entry says
   where its work runs: once per change, sliced over frames, or in the worker pool. Only E85's lantern adds work to every
@@ -2693,9 +2693,9 @@ written, and the set was renumbered each time: it was drafted as the ten numbers
   gets a network from one cost rule and a search `sim` already has the shape of; either street method is several times
   the code, for a town the kit's own grid city already supplies.
 - _A shape grammar for buildings._ Buildings are what the kit is. Generated ones would stand beside it as a third look.
-- _Trees by L-system or space colonisation._ The kit has no tree and E01 made do with bushes, so this fills a real gap.
+- _Trees by L-system or space colonization._ The kit has no tree and E01 made do with bushes, so this fills a real gap.
   It is also new geometry, and no break-it was found for it that is more than "fewer branches".
-- _Ambient occlusion for blocks._ Small and exact (three neighbours a corner), and it costs greedy meshing some of its
+- _Ambient occlusion for blocks._ Small and exact (three neighbors a corner), and it costs greedy meshing some of its
   merges, which is a good trade to show. Left out because E85 is the stronger lighting lesson and D23 already bakes
   occlusion.
 - _Chunks stored as a palette and runs._ A memory lesson for E15. E87 is the storage lesson with a break-it a visitor
@@ -2705,9 +2705,9 @@ written, and the set was renumbered each time: it was drafted as the ten numbers
 - _A second finale that combines the set,_ as E15 closed the first. E86 and E87 both extend E15's world, which is
   combination enough, and Phase 8 built the gallery's capstone. Nothing is planned for the sake of a later exhibit (rule
   10).
-- _The plan as a proposal in this file only,_ with no catalogue entries, as D64 was until it was decided. D64 offered
+- _The plan as a proposal in this file only,_ with no catalog entries, as D64 was until it was decided. D64 offered
   directions to choose between. Here the direction was given, and the first Worlds plan (D17, pull request 4) put its
-  exhibits straight into the catalogue.
+  exhibits straight into the catalog.
 
 **Reopen when.** The human strikes or adds entries; a spike or a brief contradicts an entry (AGENTS.md: stop and ask);
 Phase 9 is accepted and changes what an exhibit's lesson holds; or the phone shows one of these over its script budget.

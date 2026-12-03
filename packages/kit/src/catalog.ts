@@ -369,7 +369,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Downhill',
         'worlds',
         'basic',
-        'A river is counted, not drawn. Every cell hands its rain to its lowest neighbour, and where enough has ' +
+        'A river is counted, not drawn. Every cell hands its rain to its lowest neighbor, and where enough has ' +
             'gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.',
     ),
     entry(
@@ -405,7 +405,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Torchlight',
         'worlds',
         'basic',
-        "Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbours " +
+        "Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbors " +
             'through the air. Placing or removing a light redoes only the cells it can reach.',
     ),
     entry(

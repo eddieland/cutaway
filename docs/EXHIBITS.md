@@ -555,10 +555,10 @@ second set is a target.
 - **Hook.** A park the size of a town: 16,000 bushes, benches and lamps, evenly crowded like a planted wood, no two
   touching. Walk through it and it arrives around you, as E50's island did. The HUD reads "closest pair 2.0 m · matches
   first visit 100%".
-- **Reveal.** The Lens draws every candidate's disc. The kept ones are solid and no two overlap. The ones that lost are
+- **Reveal.** The Lens draws every candidate's disk. The kept ones are solid and no two overlap. The ones that lost are
   violet ghosts, each with a line to the rival that outranked it.
 - **Break it.** Spacing off: E50's plain threshold on the same hashes. Clumps and bare patches; three in four have a
-  neighbour inside the radius, and the closest pair falls from 2 m to a few centimetres. A second switch swaps in the
+  neighbor inside the radius, and the closest pair falls from 2 m to a few centimeters. A second switch swaps in the
   textbook cure, darts thrown one at a time in the order you arrive: the spacing holds, but walk away and come back and
   the park has moved, which is E50's failure again.
 - **Play.** The radius. Passes, 1 to 3: each pass lets the candidates that lost to a loser try again, which fills the
@@ -570,24 +570,24 @@ second set is a target.
 - **Done when.** The park is the same from every direction of approach, and the closest pair on the HUD never drops
   under the radius.
 - _Checked first._ With one candidate a cell, one pass keeps about 11,000 of 65,536, two about 15,800 and three about
-  16,700, and no pair is closer than the radius. The plain threshold at the same count leaves 77% with a neighbour
-  inside it and a closest pair of 3 to 8 cm (D74). The dart method was not run.
+  16,700, and no pair is closer than the radius. The plain threshold at the same count leaves 77% with a neighbor inside
+  it and a closest pair of 3 to 8 cm (D74). The dart method was not run.
 
 #### E81 Downhill · `basic`
 
-- **Teaches.** A river is counted, not drawn. Every cell hands its rain to its lowest neighbour, and where enough has
+- **Teaches.** A river is counted, not drawn. Every cell hands its rain to its lowest neighbor, and where enough has
   gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.
 - **Hook.** E51's island with rivers on it: threads start under the peaks, join like veins and reach the coast, and
   lakes sit in the dips. Slide the seed and the rivers find new beds. The HUD reads "land draining to the sea 7,692 of
   7,692".
-- **Reveal.** The Lens turns the land into a blueprint of arrows, one a cell, each pointing at the neighbour its water
+- **Reveal.** The Lens turns the land into a blueprint of arrows, one a cell, each pointing at the neighbor its water
   goes to, with lines that thicken with the count they carry. Tap anywhere: the drop's path to the sea is drawn, and
   everything upstream of your finger lights up, which is its catchment.
 - **Break it.** Fill hollows off. Rivers stop dead in every dip, the basins that never reach the sea are hatched red,
   and the headline falls to somewhere between a quarter and three quarters of the land.
 - **Play.** How much rain makes a river (the count a cell must carry); E51's sea level.
 - **Build.** `technique.ts`, over E51's heights: a priority flood from the coast inward that raises each hollow to the
-  level it spills at; one downhill neighbour per cell; then the cells visited once from high to low, each adding its
+  level it spills at; one downhill neighbor per cell; then the cells visited once from high to low, each adding its
   count to its receiver. The failure mode on show: water has eight directions on a grid, so long reaches run dead
   straight or at 45 degrees. Tests on counts: after the flood every land cell's path ends at the sea; the counts
   arriving at the coast add up to the land; no path loops; with the flood skipped some cells are stranded.
@@ -670,7 +670,7 @@ second set is a target.
 
 #### E85 Torchlight · `basic`
 
-- **Teaches.** Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbours
+- **Teaches.** Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbors
   through the air. Placing or removing a light redoes only the cells it can reach.
 - **Hook.** E57's hill at night. Tap a cave wall to place a torch: light pours along the tunnel, round the corner, and
   fades over fifteen blocks. A lantern rides a loop through the caves with its pool of light moving round it. The HUD
@@ -679,14 +679,14 @@ second set is a target.
   new torch's light spreads one ring a tick: the flood, seen from inside.
 - **Break it.** Relight everything: every change floods the whole hill again. The picture is the same, the counter goes
   to 196,608 and the script strip climbs. A second switch is the bug everyone writes first: take a torch away by
-  clearing its own cell, and its glow stays, every lit cell kept alight by its neighbours. "Cells lit by nothing" counts
+  clearing its own cell, and its glow stays, every lit cell kept alight by its neighbors. "Cells lit by nothing" counts
   them.
 - **Play.** Torch brightness, 8 to 15; tap a torch to take it away; the lantern on or off.
 - **Build.** A level per cell beside the blocks, and two queues made once. Adding a light floods outward while a
-  neighbour is darker than one less. Removing one floods the dark outward through every cell that light had lit, and
+  neighbor is darker than one less. Removing one floods the dark outward through every cell that light had lit, and
   collects the brighter cells at its edge to flood back in from. How the levels reach the pixel is spike SW2. three's
   lights are not the lesson and are not used: the stage's key light is turned down to moonlight and the rest is ours.
-  Tests on counts: every lit cell is a source or has a neighbour exactly one brighter; after any sequence of placing and
+  Tests on counts: every lit cell is a source or has a neighbor exactly one brighter; after any sequence of placing and
   removing, the levels equal a flood from nothing, cell for cell; the cleared-cell removal fails that.
 - **Done when.** A torch placed or taken costs under a millisecond of script on the reference phone, and the lantern's
   loop never shows on the frame-time strip.
@@ -719,7 +719,7 @@ second set is a target.
 
 - **Teaches.** A generated world needs no save file, only the list of what the player changed; the function supplies the
   rest. The price is that the function can never change again.
-- **Hook.** E15's world with E52's dig and place. Tunnel into a hill, build a tower, walk a kilometre and do it again.
+- **Hook.** E15's world with E52's dig and place. Tunnel into a hill, build a tower, walk a kilometer and do it again.
   The HUD reads "save 362 bytes". Copy the link and open it somewhere else: all of it is there.
 - **Reveal.** The Lens darkens everything the function made and leaves only your blocks lit: placed ones solid, dug ones
   as wire ghosts. A strip along the screen's edge shows the save byte by byte, a few more with every tap.
@@ -746,15 +746,15 @@ second set is a target.
   it and a tunnel follows. The HUD reads "vertices 41,000, one per crossed cell".
 - **Reveal.** A wipe Lens. On its side are the grid's cells that straddle the surface, each with its eight corners
   marked solid or empty (filled and hollow dots) and its one vertex inside.
-- **Break it.** Vertices at cell centres: the surface snaps back to stairs, and "worst gap to the true surface" goes
+- **Break it.** Vertices at cell centers: the surface snaps back to stairs, and "worst gap to the true surface" goes
   from about a tenth of a block to half a block.
 - **Play.** Dig and fill with a brush that takes or adds density; the threshold.
 - **Build.** For each cell with corners on both sides, find the crossing on every edge that has one, by interpolating
   between its two corners, and average them; then a quad for each grid edge that crosses, joining the four cells round
-  it. Flat-shaded and coloured from the palette. There is no table of 256 cases, which is why this and not marching
+  it. Flat-shaded and colored from the palette. There is no table of 256 cases, which is why this and not marching
   cubes: `technique.ts` fits on its page. The failure mode on show is that sharp corners are rounded off, so a test cube
   comes out a pebble. Tests on counts: a sphere's vertices lie within a tolerance of its radius; every edge of the mesh
-  is shared by two triangles; one vertex per crossed cell; centred vertices fail the tolerance.
+  is shared by two triangles; one vertex per crossed cell; centered vertices fail the tolerance.
 - **Done when.** A stroke of the thumb is meshed again inside the script budget on the reference phone.
 
 #### E89 Small Planet · `basic` · stretch
@@ -764,14 +764,14 @@ second set is a target.
 - **Hook.** A small planet turning on the dark stage: continents, seas, ice at the poles, a few towns standing upright
   all the way round. Slide the seed for another.
 - **Reveal.** Unfold. The planet opens into a cube and the cube into a cross of six squares; fold it back and the grid
-  lines show how each square bulges to fit. The Lens colours each cell by its area.
+  lines show how each square bulges to fit. The Lens colors each cell by its area.
 - **Break it.** Wrap a flat map: one sheet of E51's noise rolled up by latitude and longitude. A seam runs from pole to
   pole where the sheet's edges do not match, the poles pinch into stars, and "largest cell to smallest" goes from about
   1.4 to 1 to hundreds to 1.
 - **Play.** Seed. Even cells on or off (the cube's grid lines spaced by angle instead of by distance), which shows what
   the first fix leaves behind: about 5 to 1.
-- **Build.** A point on a cube face, normalised onto the sphere; `core`'s `fractalNoise3` asked there; six face meshes
-  that share their edge vertices; E51's colours by height. Tests on counts: vertices along a shared edge are the same
+- **Build.** A point on a cube face, normalized onto the sphere; `core`'s `fractalNoise3` asked there; six face meshes
+  that share their edge vertices; E51's colors by height. Tests on counts: vertices along a shared edge are the same
   from both faces, so there are no cracks; each mapping's area ratio is inside its bound; no height differs across the
   seam.
 - **Done when.** No seam can be found by eye or with the Lens at any seed.
