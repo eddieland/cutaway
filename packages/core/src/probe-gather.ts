@@ -177,7 +177,7 @@ export function gatherProbe(
             eg += arriving[1] ?? 0
             eb += arriving[2] ?? 0
         }
-        // A matt surface sends back its color's share of what arrives, spread over the hemisphere: divide by pi.
+        // A matte surface sends back its color's share of what arrives, spread over the hemisphere: divide by pi.
         const ar = box < 0 ? world.groundAlbedo[0] : (world.albedo[box * 3] ?? 0)
         const ag = box < 0 ? world.groundAlbedo[1] : (world.albedo[box * 3 + 1] ?? 0)
         const ab = box < 0 ? world.groundAlbedo[2] : (world.albedo[box * 3 + 2] ?? 0)

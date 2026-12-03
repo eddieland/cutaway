@@ -728,7 +728,7 @@ After E72 it has ray traced shadows and E33's probes relit on the GPU. After E74
 ### The exhibits, as briefs
 
 Numbers E70 to E78 are held for the track: the next free ten after E60. All are `basic` if SR1 holds on the phone.
-Numbers in the hooks are targets, as in the catalogue.
+Numbers in the hooks are targets, as in the catalog.
 
 #### E70 One Ray
 
@@ -736,7 +736,7 @@ Numbers in the hooks are targets, as in the catalogue.
 - **Hook.** The square of E33's town, as the boxes its light bake sees, draws itself in squares the size of a thumb that
   halve until they are pixels. "Rays this frame 921,600."
 - **Reveal.** Freeze and fly out, as in E02. The camera stays behind with a small screen held in front of it. A ray
-  leaves the eye through each square of that screen and stops where it lands, in the colour it found. Drag on the inset
+  leaves the eye through each square of that screen and stops where it lands, in the color it found. Drag on the inset
   and one ray lights up, with every box it was tested against.
 - **Break it.** "Nearest wins" off: the last box tested wins, and the square draws inside out. It is the depth test,
   seen from the other side.
@@ -752,7 +752,7 @@ Numbers in the hooks are targets, as in the catalogue.
 - **Hook.** E02's town of 50,000 objects, as boxes, drawn by rays. The HUD reads "tests a ray ?? of 50,000", and the ??
   is the human's to predict.
 - **Reveal.** The Lens is a heat map of tests a pixel: cool sky, hot along the roof lines where a ray grazes box after
-  box. For the observer one ray's walk is drawn in E03's colours: a box it entered yellow, a box it missed red, the box
+  box. For the observer one ray's walk is drawn in E03's colors: a box it entered yellow, a box it missed red, the box
   it hit green.
 - **Break it.** Every box for every ray, on one strip of the screen so the phone survives.
 - **Play.** The town's size, from a thousand objects to a hundred thousand, beside a number that hardly moves; and leaf
@@ -771,7 +771,7 @@ Numbers in the hooks are targets, as in the catalogue.
 - **Break it.** No second ray: a town lit like a diagram. A second switch starts the ray exactly on the surface, and the
   surface shadows itself in speckles.
 - **Play.** The sun's size: a wider sun, softer shadows, more grain from the same rays. Shadow rays a pixel.
-- **Build.** The walk, stopping at the first thing hit, since any hit answers the question; a point on the sun's disc
+- **Build.** The walk, stopping at the first thing hit, since any hit answers the question; a point on the sun's disk
   from the hash. For contrast, E33's shadow map (D71) across a wipe.
 - **Done when.** The soft edge reads at four shadow rays a pixel on the phone, and both switches show their failure.
 
@@ -782,8 +782,8 @@ Numbers in the hooks are targets, as in the catalogue.
   quadruple.
 - **Hook.** E33's square at dusk comes out of grain, the wall's red spreading on the paving as "samples a pixel" climbs
   through 1, 4, 16, 64, 256.
-- **Reveal.** Tap a pixel in the observer's view and its last 64 paths stand in the world, each a bent line in the
-  colour of the light it brought back. Most end in the sky. A few touch the sunlit wall and come back red.
+- **Reveal.** Tap a pixel in the observer's view and its last 64 paths stand in the world, each a bent line in the color
+  of the light it brought back. Most end in the sky. A few touch the sunlit wall and come back red.
 - **Break it.** Keep only the last guess: the picture never settles. A second switch, no bounces, is E33's own: every
   shadow flat black.
 - **Play.** Bounces, none to four. Hold still and the noise number falls; move and it starts again, which is the failure
@@ -820,8 +820,8 @@ Numbers in the hooks are targets, as in the catalogue.
   rays give a far cleaner picture. The noise number at a fixed sample count is the headline.
 - **E77 Mirror.** A third kind of ray, the reflection, and a depth slider between two mirrors that face each other. For
   contrast, three's `SSRNode`, which cannot show what is off screen.
-- **E78 Smooth What Agrees.** Blur the grain, but only between neighbours with the same normal and depth: one sample
-  that looks like many. Its failure on show is the detail it rubs out.
+- **E78 Smooth What Agrees.** Blur the grain, but only between neighbors with the same normal and depth: one sample that
+  looks like many. Its failure on show is the detail it rubs out.
 
 **Done when.** On the phone the dusk square is path traced while you walk across it, inside the frame budget, and the
 red on the paving settles within a second of standing still. A stranger who freezes, flies out and taps a pixel can say
@@ -829,7 +829,7 @@ where that pixel's light came from.
 
 **Left out, on purpose.**
 
-- Glass, and surfaces with textures. The kit is matt and coloured from one palette.
+- Glass, and surfaces with textures. The kit is matte and colored from one palette.
 - Anything moving in the tree but E33's one wall, which every ray tests, as `box-tracer.ts` does its loose boxes. A
   crowd would need the tree rebuilt or refitted every frame.
 - A tracer in compute, with rays sorted into queues. Only if SR1 or SR2 says the fragment stage cannot do the work.
