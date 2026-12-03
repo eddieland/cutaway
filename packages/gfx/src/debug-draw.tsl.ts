@@ -5,7 +5,7 @@ import { lensMask } from './stage.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
 /**
- * Material for debug lines. Colour comes from a vertex attribute. `dash` is the distance
+ * Material for debug lines. Color comes from a vertex attribute. `dash` is the distance
  * along a dashed line, or -1 for a solid one; the fragment stage cuts the gaps.
  */
 export function createDebugLineMaterial(stage: StageUniforms, lensOnly: boolean): LineBasicNodeMaterial {

@@ -14,7 +14,7 @@ import {
 } from './crowd.ts'
 import type { CrowdManifest } from './crowd.ts'
 
-test('half floats round-trip what a pose needs: rotations and a few metres, to a millimetre', () => {
+test('half floats round-trip what a pose needs: rotations and a few meters, to a millimeter', () => {
     for (const value of [0, 1, -1, 0.5, 2, -0.25, 1024, 2 ** -14]) {
         assert.equal(fromHalf(toHalf(value)), value, String(value))
     }

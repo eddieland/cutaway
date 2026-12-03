@@ -23,13 +23,13 @@ against 331.
 
 A stream hands out its numbers in order, so a cell filled from it gets whatever the stream had reached when its turn
 came, and that depends on every cell filled before it: on the path the camera walked. Seeding the stream (D9) makes a
-whole run repeat, not a cell. E50 forgets each cell the disc leaves, so a returning cell is made at a different point in
+whole run repeat, not a cell. E50 forgets each cell the disk leaves, so a returning cell is made at a different point in
 the stream and gets different numbers; that is the 0%. A hash of (seed, x, z) reads nothing else, so it can be asked in
 any order, any number of times, and the world can store 0 bytes and still be the same place when you come back.
 
 The rest of the wing stands on that. E51's noise blends hashes at a grid's corners, so terrain is a function of position
 too, and a voxel chunk can be meshed in a worker in any order because its border comes from the same function as its
-neighbour's (D27).
+neighbor's (D27).
 
 ## Drawing only the surface
 
@@ -39,8 +39,8 @@ is that an edit shows a frame or two late.
 
 [E53 Bigger Quads](?x=53-bigger-quads) merges faces that look the same into rectangles: 61,692 triangles instead of
 186,782 on the phone. It also makes 21,829 T-junctions, and in the software capture 2,057 pixels differ from E52's
-picture by more than 2 levels, single pixels along edges. The catalogue asked for pixel-identical; greedy meshing does
-not give it. [E15 Infinite](?x=15-infinite), in the Streaming wing, builds an endless world with the same mesher.
+picture by more than 2 levels, single pixels along edges. The catalog asked for pixel-identical; greedy meshing does not
+give it. [E15 Infinite](?x=15-infinite), in the Streaming wing, builds an endless world with the same mesher.
 
 ## Space as a graph
 
@@ -72,8 +72,8 @@ air beneath them; with 2D noise the count is 0. [E58 Biomes](?x=58-biomes) blend
 On the phone the worst seam at a border was 1.02 m; the notes record 7 to 13 m without blending, over seeds 1 to 4.
 
 Two results are worth a second look. E56's loose rules, where each socket fits only itself, never fail because checking
-that each neighbour keeps a tile that fits (arc consistency) is enough when every edge has one partner. Where rules
-reach round corners, the order of choice sets the cost: in Node over 200 towns, the most constrained cell first met 3.7
+that each neighbor keeps a tile that fits (arc consistency) is enough when every edge has one partner. Where rules reach
+round corners, the order of choice sets the cost: in Node over 200 towns, the most constrained cell first met 3.7
 contradictions a town and one fresh start in all 200; a cell at random met 1,075 a town and 724 fresh starts. And E58's
 seam needed a second measure: for seed 1 the steepest step at a border fell only from 8.7 m to 2.1 m with blending,
 because a mountain's own edge is steep; less the step the recipes ask for, it fell to 1.0 m (D50).

@@ -31,7 +31,7 @@ Two-phase, each frame:
 One-phase: test against the pyramid built at the end of last frame, projected with last frame's camera, and draw what
 passes. Cheaper, and anything uncovered since last frame is missing for a frame.
 
-What three feature is switched off: three's own culling, as everywhere. The catalogue's contrast with three's per-object
+What three feature is switched off: three's own culling, as everywhere. The catalog's contrast with three's per-object
 occlusion queries is not built; see Build notes.
 
 Headless tests on counts (`src/technique.test.ts`): a sphere behind a near wall in a synthetic depth image is occluded
@@ -68,11 +68,11 @@ texels, 0 wrong).
 - **The very first frame of two-phase draws nothing in its first phase** (nothing was visible "last frame") and then
   everything in view in its second. It settles on the next frame.
 - **Ghosts are capped at 30,000** wire boxes; the count of hidden objects is not.
-- **The panel shows six levels** of the pyramid, each in a cell the screen's shape, depth turned back into metres so the
+- **The panel shows six levels** of the pyramid, each in a cell the screen's shape, depth turned back into meters so the
   near walls are pale and the far end of the street dark.
-- **Not built: the catalogue's contrast with three's occlusion queries.** S5 answered yes, so the fallback was not
-  needed, and a second technique in the same exhibit is a second idea. Recorded in D55.
-- **Props stand on the pavements,** two metres either side of every street's middle stay clear. With props scattered
+- **Not built: the catalog's contrast with three's occlusion queries.** S5 answered yes, so the fallback was not needed,
+  and a second technique in the same exhibit is a second idea. Recorded in D55.
+- **Props stand on the pavements,** two meters either side of every street's middle stay clear. With props scattered
   over the whole street a bush at the camera's feet hid all but 33 objects: correct, and no lesson.
 
 ## Prediction (before building)

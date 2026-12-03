@@ -7,8 +7,8 @@ Researched 2 December 2026. Read this first, because it changes how much weight 
   not allowed). Those sources were reached only through search-result summaries.
 - Every finding carries a tag. **[V]** = seen this session (a fetched page, or a search summary quoting the page).
   **[R]** = recalled from the researcher's own knowledge (cutoff mid-2026); the URL is where the claim lives but it was
-  not opened this session, so treat names, colours and version numbers as "check before relying on it".
-- No finding is invented. Where a colour legend or number could not be confirmed it is in Gaps, not in Findings.
+  not opened this session, so treat names, colors and version numbers as "check before relying on it".
+- No finding is invented. Where a color legend or number could not be confirmed it is in Gaps, not in Findings.
 
 ## 1. Which interactive or visual resources teach graphics and engine techniques well, and how?
 
@@ -29,14 +29,14 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   called "explorable explanations". — [Red Blob Games](https://www.redblobgames.com);
   [Ten years of Red Blob Games](https://simblob.blogspot.com/2022/03/ten-years-of-red-blob-games.html)
 - [V] A search summary attributes to Patel the position that "the explorable is not the explanation": a sandbox alone
-  does not teach without guidance; and his A\* introduction is cited by Nicky Case as the example of synchronising text
+  does not teach without guidance; and his A\* introduction is cited by Nicky Case as the example of synchronizing text
   with the diagram (hover a word, the diagram highlights). The exact page for the first quote was not opened. —
   [Nicky Case, Explorable Explanations: 4 more design patterns](https://blog.ncase.me/explorable-explanations-4-more-design-patterns/);
   [Patel, notes for an education class](https://redblobgames.com/x/2306-educ432)
 - [R] Format details: each page is prose interleaved with small 2D SVG/canvas diagrams; the same diagram recurs with one
   more layer each time (grid, then frontier, then came-from arrows, then cost numbers); the learner drags the
   start/goal, paints walls, scrubs a step slider. Coverage: hex grids, A\*/Dijkstra/BFS, flow-field ("Dijkstra map")
-  pathfinding for tower defence, noise and terrain from noise (octave sliders, elevation/moisture biome table), polygon
+  pathfinding for tower defense, noise and terrain from noise (octave sliders, elevation/moisture biome table), polygon
   map generation, mapgen4, 2D visibility, line drawing. Everything is top-down 2D; nothing addresses cost, frame time,
   or 3D. — [A\* introduction](https://www.redblobgames.com/pathfinding/a-star/introduction.html);
   [Flow field pathfinding for tower defense](https://www.redblobgames.com/pathfinding/tower-defense/);
@@ -50,9 +50,9 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   explorable explanation", "I do and I understand", "4 more design patterns") exist and cite Patel. —
   [How I make an explorable explanation](https://blog.ncase.me/how-i-make-an-explorable-explanation/)
 - **The Book of Shaders (Patricio Gonzalez Vivo, Jen Lowe).** [R] Free web book on fragment shaders: every listing is a
-  live editable GLSL editor with the canvas beside it; chapters go shaping functions, colour, shapes, matrices,
-  patterns, random, noise, cellular noise, fBm; later chapters are unwritten stubs. The learner edits a number in the
-  code and the image changes. Strong for noise/octaves (maps to E51); 2D only; says nothing about performance. —
+  live editable GLSL editor with the canvas beside it; chapters go shaping functions, color, shapes, matrices, patterns,
+  random, noise, cellular noise, fBm; later chapters are unwritten stubs. The learner edits a number in the code and the
+  image changes. Strong for noise/octaves (maps to E51); 2D only; says nothing about performance. —
   [The Book of Shaders](https://thebookofshaders.com/)
 - **Inigo Quilez's articles and Shadertoy.** [R] ~150 short articles (SDF primitives, smooth minimum, fBm, domain
   warping, soft shadows from distance fields) with static figures and formulae, each paired with a live Shadertoy whose
@@ -72,7 +72,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   `particles`, `wireframe`, `workloadSimulator`, `generateMipmap`. —
   [webgpu-samples/sample](https://github.com/webgpu/webgpu-samples/tree/main/sample)
 - [R] Each sample is a canvas, a small lil-gui panel and the full source in tabs. `samplerParameters` (drag filter/LOD
-  clamp settings and watch a mip-coloured plane), `reversedZ` (side-by-side z-fighting) and `bitonicSort` (the buffer
+  clamp settings and watch a mip-colored plane), `reversedZ` (side-by-side z-fighting) and `bitonicSort` (the buffer
   drawn as an image, step by step) are the ones closest to teaching devices; the rest are API demonstrations with no
   explanation, no break-it switch and no counters. — [WebGPU Samples site](https://webgpu.github.io/webgpu-samples/)
 - **Maxime Heckel.** [R] Long-form blog posts on shaders, raymarching, caustics, post-processing and (2025) WebGPU/TSL
@@ -81,7 +81,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   [blog.maximeheckel.com](https://blog.maximeheckel.com/)
 - **Shader Park.** [R] A JavaScript library and community gallery that compiles a small imperative DSL into raymarched
   SDF shaders; live editor, immediate result. It lowers the entry cost of SDFs but hides the raymarcher, so it teaches
-  modelling rather than the technique. — [shaderpark.com](https://shaderpark.com/)
+  modeling rather than the technique. — [shaderpark.com](https://shaderpark.com/)
 - **Matt DesLauriers.** [R] Creative-coding workshops (Frontend Masters "Creative Coding with Canvas & WebGL"), the
   `canvas-sketch` tool, and open workshop repositories; generative art and shader basics, exercise-driven. —
   [mattdesl.com](https://www.mattdesl.com/); [canvas-sketch](https://github.com/mattdesl/canvas-sketch)
@@ -114,8 +114,8 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   cover. —
   [r/GraphicsProgramming wiki mirror, start here](https://cody-duncan.github.io/r-graphicsprogramming-wiki/start_here.html);
   [j-2k/GraphicsProgrammingRoadmap](https://www.github.com/j-2k/GraphicsProgrammingRoadmap)
-- **Scratchapixel.** [R] First-principles lessons (rasterisation, ray tracing, shading mathematics) with derivations and
-  C++; static figures; strongest on "why the maths is this", weakest on real-time practice. —
+- **Scratchapixel.** [R] First-principles lessons (rasterization, ray tracing, shading mathematics) with derivations and
+  C++; static figures; strongest on "why the math is this", weakest on real-time practice. —
   [scratchapixel.com](https://www.scratchapixel.com/)
 - **Catlike Coding (Jasper Flick).** [R] Unity tutorials in long illustrated pages with short looping clips; the Custom
   SRP series walks through draw calls, SRP batching, GPU instancing, LOD groups with cross-fade, and shows the Unity
@@ -129,8 +129,8 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   sweeping it 0 to 1. The parameter-sweep strip is the idea to borrow. —
   [Filament PBR](https://google.github.io/filament/Filament.html);
   [Materials guide](https://google.github.io/filament/Materials.html)
-- **Alan Zucconi; Ronja's tutorials.** [R] Illustrated Unity shader and maths tutorials (Zucconi: inverse kinematics,
-  volumetric rendering, the maths of game dev; Ronja: a stepwise shader curriculum from unlit to SDFs to post effects).
+- **Alan Zucconi; Ronja's tutorials.** [R] Illustrated Unity shader and math tutorials (Zucconi: inverse kinematics,
+  volumetric rendering, the math of game dev; Ronja: a stepwise shader curriculum from unlit to SDFs to post effects).
   Animated GIFs, not interactive. — [alanzucconi.com/tutorials](https://www.alanzucconi.com/tutorials/);
   [ronja-tutorials.com](https://www.ronja-tutorials.com/)
 - **Jacco Bikker, "How to build a BVH".** [R] Nine-part text series building a BVH from scratch with timings quoted at
@@ -156,7 +156,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   pass, and so on). Static screenshots. —
   [interplayoflight.wordpress.com](https://interplayoflight.wordpress.com/2017/10/25/how-unreal-renders-a-frame/)
 - **Nanite and Lumen at SIGGRAPH.** [R] Brian Karis, "Nanite: A Deep Dive" (Advances in Real-Time Rendering 2021) and
-  Daniel Wright, "Lumen" (2022). The slides lean on the engine's own visualisations: clusters in random colours, the
+  Daniel Wright, "Lumen" (2022). The slides lean on the engine's own visualizations: clusters in random colors, the
   cluster-group DAG, and the triangle view. These images are how most people learned what a meshlet hierarchy is. —
   [Advances 2021](https://advances.realtimerendering.com/s2021/index.html);
   [Advances 2022](https://advances.realtimerendering.com/s2022/index.html)
@@ -165,7 +165,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
 
 - **Sebastian Lague, Coding Adventures.** [R] 20 to 50 minute videos that narrate building one thing (marching cubes,
   hydraulic erosion, boids, fluid simulation, ray tracing, planets) including the wrong turns; each bug is shown on
-  screen as the picture it produced. Custom in-engine visualisations, source released. The viewer watches; nothing to
+  screen as the picture it produced. Custom in-engine visualizations, source released. The viewer watches; nothing to
   touch. — [YouTube channel](https://www.youtube.com/@SebastianLague)
 - **Acerola.** [R] Fast, comedic video essays on rendering techniques and post-processing with on-screen split
   comparisons and frequent "here is how a real game did it" analyses. —
@@ -173,7 +173,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
 - **SimonDev.** [R] Short explainers by an ex-AAA graphics programmer about engine-scale topics (culling history,
   clouds, LOD, spatial partitioning), with small three.js scenes built for the video. The nearest video equivalent to
   Cutaway's subject list. — [YouTube channel](https://www.youtube.com/@simondev758)
-- **Freya Holmér.** [R] Animated maths videos ("The Beauty of Bézier Curves", "The Continuity of Splines"), a long
+- **Freya Holmér.** [R] Animated math videos ("The Beauty of Bézier Curves", "The Continuity of Splines"), a long
   "Shaders for Game Devs" stream series, and Shapes, a Unity vector-drawing library made so that debug and explanatory
   drawing looks good. Her animations are made in the engine with that library. —
   [YouTube channel](https://www.youtube.com/@Acegikmo); [Shapes](https://acegikmo.com/shapes/)
@@ -198,7 +198,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   or memory; frame breakdowns are frozen and belong to one game; API tutorials teach calls, not why an engine is shaped
   the way it is; and nearly everything interactive is 2D and desktop-first (hover, drag with a mouse, code editors).
 - No listed resource combines a live 3D scene, a cost counter and an off switch for an engine-scale technique. The
-  nearest neighbours are single pages: 0 FPS's mesher demo, Gambetta's netcode demo, `webgpu-samples` `reversedZ` and
+  nearest neighbors are single pages: 0 FPS's mesher demo, Gambetta's netcode demo, `webgpu-samples` `reversedZ` and
   `samplerParameters`.
 
 #### Implications for Cutaway
@@ -212,27 +212,27 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
 - Borrow Gambetta's layout for any exhibit with two truths (observer and player, CPU path and GPU path): two panes on
   desktop, picture-in-picture on phones, which EXHIBITS.md already specifies.
 - Avoid code editors as the interaction; every strong code-editor resource is desktop-bound. Cutaway's "one thumb" rule
-  is a real differentiator, not a constraint to apologise for.
+  is a real differentiator, not a constraint to apologize for.
 - Link out rather than re-explain: each exhibit's notes can name the best prose source (for example Learn OpenGL for
   frustum culling, 0 FPS for greedy meshing, Red Blob for flow fields), since Cutaway caps itself at five captions.
 
 ### Gaps
 
 - No author statement of teaching philosophy was retrieved for Lague, Acerola, SimonDev, Holmér, Cloward, Simon, Heckel,
-  Zucconi, Ronja, Tavares or de Vries; the characterisations above are the researcher's reading of the work.
+  Zucconi, Ronja, Tavares or de Vries; the characterizations above are the researcher's reading of the work.
 - `www.redblobgames.com` could not be fetched, so Patel's own "how I make these" pages were not read; the quote "the
   explorable is not the explanation" needs its source page confirmed.
 - Audience sizes (subscribers, traffic) were not collected, so "strongest" here means most cited in roadmaps and by
   practitioners, not most viewed.
 
-## 2. What debug view modes do engines offer, and what colour conventions do they use?
+## 2. What debug view modes do engines offer, and what color conventions do they use?
 
 ### Takeaway
 
 Engines converge on a small vocabulary: a green-to-red(-to-white) cost ramp, additive brightness for overdraw, a random
-colour per partition (cluster, tile, instance), red-green-blue-yellow for ordered slices, and freeze-then-fly-out for
-visibility. There is no cross-engine standard for LOD or mip colours, and one Unreal convention (green box = occluded)
-is the opposite of Cutaway's.
+color per partition (cluster, tile, instance), red-green-blue-yellow for ordered slices, and freeze-then-fly-out for
+visibility. There is no cross-engine standard for LOD or mip colors, and one Unreal convention (green box = occluded) is
+the opposite of Cutaway's.
 
 ### Cited Findings
 
@@ -240,19 +240,19 @@ is the opposite of Cutaway's.
 
 - [V] Shader Complexity shows the cost of the shaders computed per pixel, "green being the lowest, and red and white
   being the highest (most expensive)" (Intel's guide for 4.19); Epic's UE3-era page gives the same scale (red very
-  expensive, green very cheap) and says the colours can be changed in `BaseEngine.ini`. —
+  expensive, green very cheap) and says the colors can be changed in `BaseEngine.ini`. —
   [Intel, UE4 Optimization Tutorial part 4](https://www.intel.com/content/www/us/en/develop/articles/unreal-engine-4-optimization-tutorial-part-4.html);
   [UDK View Modes](https://docs.unrealengine.com/udk/Three/ViewModes.html)
-- [V] A forum reply (anecdotal) notes that Shader Complexity colours the pixel shader's static instruction count, not
+- [V] A forum reply (anecdotal) notes that Shader Complexity colors the pixel shader's static instruction count, not
   measured time, and on translucent pixels shows accumulated layers. —
   [Unreal forum thread](https://forums.unrealengine.com/t/issue-with-foliage-shader-complexity/456129)
-- [R] The on-screen legend is a horizontal bar labelled from "Good" through "Bad" to "Extremely bad": green, then red,
+- [R] The on-screen legend is a horizontal bar labeled from "Good" through "Bad" to "Extremely bad": green, then red,
   then pink, then white; the same mode has a "Shader Complexity & Quads" and a "Quad Overdraw" variant that count how
   many times each 2x2 pixel quad is shaded, which exposes thin and tiny triangles. —
   [Viewport modes in Unreal Engine](https://dev.epicgames.com/documentation/en-us/unreal-engine/viewport-modes-in-unreal-engine)
-- [V] LOD Coloration "displays the current LOD index of a primitive"; colours come from `LODColorationColors`, whose
+- [V] LOD Coloration "displays the current LOD index of a primitive"; colors come from `LODColorationColors`, whose
   documented entries begin white, red, then a purple (R 0.5, B 0.5). An Epic bug report (UE-40196) says the comments
-  describing those colours in `BaseEngine.ini` are wrong, so the legend is not reliable across versions. —
+  describing those colors in `BaseEngine.ini` are wrong, so the legend is not reliable across versions. —
   [Viewport modes](https://dev.epicgames.com/documentation/unreal-engine/viewport-modes-in-unreal-engine);
   [UE-40196](https://issues.unrealengine.com/issue/UE-40196);
   [LODColorationColors cvar wiki](https://indxzero.github.io/ue544cvarwiki/articles/lodcolorationcolors)
@@ -272,7 +272,7 @@ is the opposite of Cutaway's.
   [third-party article](https://medium.com/@sarah.hyperdense/understanding-nanite-when-to-use-it-and-when-to-skip-it-b7fcfadc3058)
 - [R] The Nanite menu also offers Overview (a tiled contact sheet of several modes at once), Primitives, Instances,
   Material ID and others; Triangles, Clusters, Primitives and Instances all use the same device, a hashed pseudo-random
-  flat colour per element, so the clusters visibly re-tile as the camera moves. Virtual Shadow Maps have a similar
+  flat color per element, so the clusters visibly re-tile as the camera moves. Virtual Shadow Maps have a similar
   submenu (cached pages and others). —
   [Nanite virtualized geometry](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine)
 - [V] `FreezeRendering` freezes the visibility state so that you can "freely move around within the Level viewport and
@@ -301,7 +301,7 @@ is the opposite of Cutaway's.
   Streaming draw mode. —
   [URP Rendering Debugger reference](https://docs.unity3d.com/Manual/urp/features/rendering-debugger-reference.html);
   [Analyze mipmap streaming](https://docs.unity3d.com/Manual/TextureStreaming-analyze.html)
-- [R] The older built-in "Mipmaps" Scene view tints by texel-to-pixel ratio: original colour = ideal, red = the texture
+- [R] The older built-in "Mipmaps" Scene view tints by texel-to-pixel ratio: original color = ideal, red = the texture
   is larger than needed at this distance, blue = it could be larger. The Scene view "Overdraw" mode draws everything as
   translucent additive silhouettes so stacked surfaces brighten. —
   [Scene view draw modes](https://docs.unity3d.com/Manual/ViewModes.html)
@@ -314,8 +314,8 @@ is the opposite of Cutaway's.
   Lights, Cluster Decals, Cluster Reflection Probes, Occluders, Motion Vectors, Internal Buffer, Cluster Area Lights,
   Area Light Atlas. — [Viewport.xml](https://github.com/godotengine/godot/blob/master/doc/classes/Viewport.xml)
 - [V] Overdraw: "Objects are displayed semi-transparent with additive blending"; brighter means more overdraw. PSSM
-  Splits: each directional shadow split gets a colour, "red, green, blue, and yellow", nearest to farthest. Occluders
-  "Draws the buffer used for occlusion culling" (a low-resolution depth buffer rasterised on the CPU). Motion Vectors
+  Splits: each directional shadow split gets a color, "red, green, blue, and yellow", nearest to farthest. Occluders
+  "Draws the buffer used for occlusion culling" (a low-resolution depth buffer rasterized on the CPU). Motion Vectors
   draws "vector lines over the viewport". Atlases are drawn in the viewport's upper-left quadrant. SDFGI Probes: click a
   probe for occlusion dots, white unoccluded, red fully occluded. —
   [Viewport.xml](https://github.com/godotengine/godot/blob/master/doc/classes/Viewport.xml);
@@ -330,7 +330,7 @@ is the opposite of Cutaway's.
   Colorize, and a Geometric Error Scale slider (default 1.0). `debugFreezeFrame` limits rendering to the previous
   frame's tiles so you can "zoom out and see what was rendered". The tile bounding volume is white if the tile has a
   content bounding volume or is empty, red otherwise; content volumes are blue. `debugColorizeTiles` assigns a random
-  colour per tile. `debugShowGeometricError` draws a label with each tile's geometric error; `debugShowMemoryUsage`
+  color per tile. `debugShowGeometricError` draws a label with each tile's geometric error; `debugShowMemoryUsage`
   labels memory per tile. —
   [Cesium3DTilesInspectorViewModel](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTilesInspectorViewModel.html);
   [Cesium3DTileset](https://cesium.com/docs/cesiumjs-ref-doc/Cesium3DTileset.html)
@@ -340,7 +340,7 @@ is the opposite of Cutaway's.
 #### Frostbite, Decima and other studio talks
 
 - [R] Public talks show internal views rather than document them: Ubisoft's "GPU-Driven Rendering Pipelines" (Haar and
-  Aaltonen, SIGGRAPH 2015) shows cluster colouring and occlusion depth pyramids; Frostbite's "Optimizing the Graphics
+  Aaltonen, SIGGRAPH 2015) shows cluster coloring and occlusion depth pyramids; Frostbite's "Optimizing the Graphics
   Pipeline with Compute" (Wihlidal, GDC 2016) shows per-cluster culling results; Guerrilla's "GPU-Based Procedural
   Placement in Horizon Zero Dawn" (van Muijden, GDC 2017) shows density maps as overlays. —
   [Advances 2015](https://advances.realtimerendering.com/s2015/index.html); [GDC Vault](https://www.gdcvault.com/)
@@ -350,7 +350,7 @@ is the opposite of Cutaway's.
 - Conventions that are genuinely shared across engines and tools:
 - Cost heat ramp runs green (cheap) to red (expensive), with white or pink beyond red for "off the scale" (Unreal).
 - Overdraw is additive brightness (Godot, Unity, Nanite) or a heat map (RenderDoc).
-- Partition identity is a random flat colour per element (Nanite clusters/triangles/instances, Cesium Colorize).
+- Partition identity is a random flat color per element (Nanite clusters/triangles/instances, Cesium Colorize).
 - Ordered slices use red, green, blue, yellow from near to far (Godot PSSM splits).
 - Mismatch views use blue = too little, red = too much, neutral or green = right (Unreal lightmap density, Unity Mipmaps
   view).
@@ -362,22 +362,22 @@ is the opposite of Cutaway's.
   read red LODs as a problem.
 - Unreal draws a green box around occluded objects; Cutaway uses green for drawn/accepted and orange ghosts for
   occluded. Cutaway's polarity is the more consistent one (green = kept everywhere); Unreal's is a known oddity.
-- Cutaway's hierarchy colours (green accepted, red rejected, yellow split) have no engine counterpart to clash with, and
+- Cutaway's hierarchy colors (green accepted, red rejected, yellow split) have no engine counterpart to clash with, and
   match traffic-light intuition.
 - Cutaway's chunk lifecycle palette is its own; no engine convention was found for streaming states beyond Unity's
   stripes-for-override and yellow-for-cannot-stream.
-- Engines rarely pair colour with pattern. Unity's diagonal stripes and Unreal's checkerboard are the only patterned
-  signals found, both meaning "exception: the normal legend does not apply". Cutaway's rule that colour is never the
-  only signal goes beyond current practice.
+- Engines rarely pair color with pattern. Unity's diagonal stripes and Unreal's checkerboard are the only patterned
+  signals found, both meaning "exception: the normal legend does not apply". Cutaway's rule that color is never the only
+  signal goes beyond current practice.
 - An on-canvas legend is standard in Unreal (the bar under Shader Complexity) and absent elsewhere; without it users ask
-  forums what the colours mean (the UE-40196 confusion is evidence).
+  forums what the colors mean (the UE-40196 confusion is evidence).
 
 #### Implications for Cutaway
 
-- Keep white = finest for LOD and mip; consider ending the ramp in a cool or dark colour rather than deep red, or label
+- Keep white = finest for LOD and mip; consider ending the ramp in a cool or dark color rather than deep red, or label
   the ramp ends "fine" and "coarse" on the Lens, so it is not read as a cost alarm.
 - Keep green = drawn. Do not copy Unreal's green-box-for-occluded.
-- Use random-hash flat colours for any "these are the pieces" view (E07 meshlets, E53 quads, E04 instance buffer),
+- Use random-hash flat colors for any "these are the pieces" view (E07 meshlets, E53 quads, E04 instance buffer),
   because that is what Nanite and Cesium taught people to expect.
 - Use additive brightness for any overdraw view (E32's fog load is an overdraw lesson in disguise).
 - Add a "wanted versus loaded" mismatch Lens to E11 using the blue/neutral/red convention; it is the one mip view both
@@ -391,12 +391,12 @@ is the opposite of Cutaway's.
 ### Gaps
 
 - Engine doc hosts were unreachable, so the exact current legends were not read for: Unreal Quad Overdraw and the
-  texture-streaming accuracy modes; the full UE 5.x Nanite, Lumen and Virtual Shadow Map visualisation lists; the
-  colours of Unity's six mip-streaming overlays; whether Unity 6 still has the legacy Mipmaps and Overdraw draw modes.
-- Unreal's LOD colours beyond the first three entries, and whether they are stable between 5.x versions, were not
+  texture-streaming accuracy modes; the full UE 5.x Nanite, Lumen and Virtual Shadow Map visualization lists; the colors
+  of Unity's six mip-streaming overlays; whether Unity 6 still has the legacy Mipmaps and Overdraw draw modes.
+- Unreal's LOD colors beyond the first three entries, and whether they are stable between 5.x versions, were not
   confirmed (and Epic's own bug report says the comments are unreliable).
-- No public documentation of Frostbite's or Decima's debug view catalogues was found; only talk slides.
-- Unreal virtual-texture visualisation modes were not researched to a citable level.
+- No public documentation of Frostbite's or Decima's debug view catalogs was found; only talk slides.
+- Unreal virtual-texture visualization modes were not researched to a citable level.
 
 ## 3. What do capture and inspection tools show, and which views teach best?
 
@@ -411,7 +411,7 @@ browser, and none explains what it shows.
 
 - **RenderDoc.** [V] Texture-viewer overlays listed in its features page: "Wireframe, Depth pass/fail, Stencil
   pass/fail, Clipping (below black/above white points), NaN/-ve/INF highlight, quad overdraw, triangle size". Its tips
-  page describes solid-colour or wireframe highlighting of the current draw and "quad overdraw as a heatmap". Selecting
+  page describes solid-color or wireframe highlighting of the current draw and "quad overdraw as a heatmap". Selecting
   an event in the Event Browser moves the whole UI (targets, pipeline state, mesh) to that point in the frame. —
   [RenderDoc features](https://renderdoc.org/docs/getting_started/features.html);
   [Tip 21, texture debugging overlays](https://renderdoc.org/tips/21);
@@ -447,7 +447,7 @@ browser, and none explains what it shows.
 - [V] Unity's Frame Debugger (section 2) belongs in this family and adds the one thing the others lack: a sentence
   saying why a batch was broken. —
   [Unity blog](https://blog.unity.com/en/technology/how-to-see-why-your-draw-calls-are-not-batched-in-5-6)
-- [V] Chrome quantises WebGPU timestamp-query results to 100 microseconds unless the "WebGPU Developer Features" flag is
+- [V] Chrome quantizes WebGPU timestamp-query results to 100 microseconds unless the "WebGPU Developer Features" flag is
   on. — [New in WebGPU 121](https://developer.chrome.com/blog/new-in-webgpu-121)
 
 ### Inferences
@@ -467,15 +467,15 @@ browser, and none explains what it shows.
 #### Implications for Cutaway
 
 - Consider one exhibit, or a shared kit tool, that scrubs a frame draw by draw: a slider from 0 to N draws with the
-  canvas showing the image so far. It is the most proven teaching view in the field and is absent from the catalogue. It
+  canvas showing the image so far. It is the most proven teaching view in the field and is absent from the catalog. It
   also makes E01 (draw calls) concrete: with batching off the slider is 20,000 steps long.
 - Give counters reasons where possible, as Unity does: not only "draw calls 3" but "3: trunks, leaves, ground".
 - E13's frame strip should behave like Tracy's: the slow frame is a tall bar that can be tapped. It already does; keep
-  the colour of the bar's segments identical to E30's layer colours so the two exhibits read as one instrument.
+  the color of the bar's segments identical to E30's layer colors so the two exhibits read as one instrument.
 - Do not depend on browser extensions for the lesson. They are desktop-only; anything a learner must see has to be drawn
   by the exhibit.
 - For the human's device passes, the practical capture routes are Xcode's Metal debugger for iPhone Safari and Chrome
-  remote debugging for Android; note the 100 microsecond quantisation when reading per-pass GPU times in E30.
+  remote debugging for Android; note the 100 microsecond quantization when reading per-pass GPU times in E30.
 
 ### Gaps
 
@@ -490,7 +490,7 @@ browser, and none explains what it shows.
 
 Interactive coverage is dense for 2D algorithms and per-pixel shading, thin for anything involving a camera, a budget or
 time. Culling, LOD, streaming, virtual texturing, GPU-driven rendering, clustered lighting, temporal techniques and
-frame pacing have talks and static articles but no widely known explorable; Cutaway's catalogue sits almost entirely in
+frame pacing have talks and static articles but no widely known explorable; Cutaway's catalog sits almost entirely in
 that empty region.
 
 ### Cited Findings
@@ -513,7 +513,7 @@ Well served (a known interactive page exists):
   [Stålberg's demo](https://oskarstalberg.com/game/wave/wave.html);
   [Boris the Brave, WFC explained](https://www.boristhebrave.com/2020/04/13/wave-function-collapse-explained/);
   [mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)
-- Mipmapping and sampler behaviour; depth precision with reversed Z; shadow mapping; deferred rendering; clustered
+- Mipmapping and sampler behavior; depth precision with reversed Z; shadow mapping; deferred rendering; clustered
   shading; marching cubes; skinning; boids on compute: runnable `webgpu-samples` exist for each. [V] —
   [webgpu-samples/sample](https://github.com/webgpu/webgpu-samples/tree/main/sample)
 - BVH: three-mesh-bvh's examples draw the hierarchy to a chosen depth over a live mesh. [R] —
@@ -558,7 +558,7 @@ found none; this is absence of evidence from a limited search, not proof):
 - LOD selection by screen-space error, hysteresis, cross-fade; hierarchical LOD; meshlets and cluster hierarchies (known
   from Nanite's slides, not from anything you can touch).
 - Texture streaming and virtual texturing (feedback buffer, page table, physical cache).
-- World and asset streaming, load prioritisation, memory budgets, eviction.
+- World and asset streaming, load prioritization, memory budgets, eviction.
 - Hitches: shader and pipeline compilation stalls, upload slicing, main-thread decode.
 - Draw-call cost and batching (taught through Unity's Frame Debugger screenshots only).
 - Dynamic resolution and temporal upscaling; TAA ghosting, jitter and history rejection.
@@ -568,7 +568,7 @@ found none; this is absence of evidence from a limited search, not proof):
   texel snapping (shimmering).
 - Skinned animation at scale (animation textures), IK solvers in 3D.
 - Physics broadphase (sweep and prune, dynamic AABB tree), sleeping and islands.
-- Navmesh generation (voxelise, regions, contours, polygons): Recast's stages are visualised only in its desktop demo.
+- Navmesh generation (voxelize, regions, contours, polygons): Recast's stages are visualized only in its desktop demo.
 - Fixed timestep with interpolation and the spiral of death, as something you can break.
 - Frame anatomy: a live, scrubbable frame (section 3).
 
@@ -576,7 +576,7 @@ Other inferences:
 
 - The split is explained by cost: a 2D algorithm fits in a diagram, while the poorly served topics need a large world, a
   camera, a clock and a counter before the technique has anything to do. That scaffolding is exactly what Cutaway's kit
-  provides, which is why its catalogue lands in the gap.
+  provides, which is why its catalog lands in the gap.
 - Of Cutaway's existing exhibits, those with real prior art to match are E21 (Red Blob's flow fields), E51 and E58 (Red
   Blob noise and biomes, The Book of Shaders), E52 and E53 (0 FPS), E56 (Stålberg), E20 (`computeBoids`). The rest have
   no interactive competitor known to the researcher.
@@ -585,10 +585,10 @@ Other inferences:
 
 - Where prior art exists, the exhibit must add what the prior art lacks: 3D, scale, a cost number and a break-it switch.
   E21 beside Red Blob is the test case: same idea, but 50,000 agents and a per-agent-search switch.
-- Candidate new exhibits in neighbouring gaps, each with an obvious break-it switch and a visible failure mode, all
+- Candidate new exhibits in neighboring gaps, each with an obvious break-it switch and a visible failure mode, all
   feasible on the `basic` tier:
-- Shadow maps: acne, peter-panning, cascade splits coloured red/green/blue/yellow (Godot's convention), texel snapping
-  on and off.
+- Shadow maps: acne, peter-panning, cascade splits colored red/green/blue/yellow (Godot's convention), texel snapping on
+  and off.
 - Depth precision: z-fighting with a far-plane slider and a reversed-Z switch (prior art: `reversedZ` sample).
 - Fixed timestep: variable versus fixed versus fixed-with-interpolation, with an induced hitch.
 - Temporal anti-aliasing: jitter, history, ghosting when rejection is off.
@@ -614,7 +614,7 @@ Other inferences:
 ### Takeaway
 
 The standard curricula and reference books all contain the engine-scale topics (acceleration algorithms, pipeline
-optimisation, resource streaming, the game loop, debugging tools), but beginner roadmaps stop at "lit, shadowed,
+optimization, resource streaming, the game loop, debugging tools), but beginner roadmaps stop at "lit, shadowed,
 animated scene with post-processing" and then tell the learner to carry on alone. No survey data on learner difficulties
 was found; the evidence is syllabi and roadmaps.
 
@@ -629,7 +629,7 @@ was found; the evidence is syllabi and roadmaps.
   — [braindetox roadmap, 2026](https://braindetox.kr/en/posts/graphics_programmer_learning_2026.html);
   [AMD GPUOpen, How do I become a graphics programmer?](https://gpuopen.com/learn/how_do_you_become_a_graphics_programmer/);
   [Huntlier/graphics-developer-roadmap](https://github.com/Huntlier/graphics-developer-roadmap)
-- [V] A community roadmap lists, after Learn OpenGL, Freya Holmér's maths series, Inigo Quilez's articles, and technique
+- [V] A community roadmap lists, after Learn OpenGL, Freya Holmér's math series, Inigo Quilez's articles, and technique
   articles on SSAO and order-independent transparency. —
   [j-2k/GraphicsProgrammingRoadmap](https://www.github.com/j-2k/GraphicsProgrammingRoadmap)
 - [R] _Real-Time Rendering_, 4th edition (2018) chapters: 1 Introduction; 2 The Graphics Rendering Pipeline; 3 The
@@ -642,13 +642,13 @@ was found; the evidence is syllabi and roadmaps.
   terrain and large scenes; chapter 18 covers finding the bottleneck; chapter 20 covers deferred, tiled and clustered
   shading. — [realtimerendering.com](https://www.realtimerendering.com/)
 - [R] _Game Engine Architecture_, 3rd edition (Jason Gregory, 2018) parts: Foundations (tools, software engineering,
-  parallelism and concurrency, 3D maths); Low-Level Engine Systems (engine support, resources and file system, the game
+  parallelism and concurrency, 3D math); Low-Level Engine Systems (engine support, resources and file system, the game
   loop and real-time simulation, human interface devices, tools for debugging and development); Graphics, Motion and
   Sound (the rendering engine, animation systems, collision and rigid-body dynamics, audio); Gameplay. The debugging
   chapter covers debug drawing, in-game menus and console, debug cameras and pausing the game, in-game profiling and
   memory statistics. — [gameenginebook.com](https://www.gameenginebook.com/)
 - [R] University courses: CMU 15-466 Computer Game Programming is project-based game building; CMU 15-462 and Stanford
-  CS248 are broad graphics introductions (rasterisation, geometry, rendering, animation) with a real-time component;
+  CS248 are broad graphics introductions (rasterization, geometry, rendering, animation) with a real-time component;
   Utah's CS 6610 Interactive Computer Graphics covers the GPU pipeline, shading, textures, shadow mapping and related
   real-time methods and is public on YouTube. — [CMU 15-466](http://graphics.cs.cmu.edu/courses/15-466-f24/);
   [CMU 15-462](http://15462.courses.cs.cmu.edu/);
@@ -660,7 +660,7 @@ was found; the evidence is syllabi and roadmaps.
   talks that became common knowledge are the systems ones (GPU-driven pipelines 2015, Nanite 2021, Lumen 2022). —
   [advances.realtimerendering.com](https://advances.realtimerendering.com/)
 - [V] Forum threads show recurring confusion at exactly the points Cutaway's views address: what Unreal's shader
-  complexity colours mean, why occlusion culling "doesn't work" (and how to see it), and occlusion's one-frame lag. —
+  complexity colors mean, why occlusion culling "doesn't work" (and how to see it), and occlusion's one-frame lag. —
   [Shader complexity thread](https://forums.unrealengine.com/t/issue-with-foliage-shader-complexity/456129);
   [Occlusion culling doesn't work](https://forums.unrealengine.com/t/occlusion-culling-doesnt-work/365087);
   [One frame lag](https://forums.unrealengine.com/t/occlusion-culling-one-frame-lag/324652)
@@ -673,7 +673,7 @@ was found; the evidence is syllabi and roadmaps.
 
 - There is a visible cliff in the learning path: beginner material ends at a single lit scene, and the next rung is
   conference talks aimed at professionals. The topics on the far side of the cliff are RTR4 chapters 18 to 20 and
-  Gregory's low-level systems part, which is Cutaway's catalogue.
+  Gregory's low-level systems part, which is Cutaway's catalog.
 - Gregory's book treats debug drawing, debug cameras and pausing as core engine systems. Cutaway's kit (Lens, observer,
   freeze, HUD) is therefore not only a teaching aid but a demonstration of that chapter; E00 could say so.
 - Topics that the references treat as core and that Cutaway does not yet touch: shadows (RTR4 ch. 7), the game loop and
@@ -726,7 +726,7 @@ Firefox for Android, and anything that needs fine-grained GPU timing on iOS.
   147; other Linux and Windows ARM64 behind a flag. —
   [gpuweb Implementation Status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status)
 - [V] Chrome 121 exposes `timestamp-query` where the adapter reports it; it must be requested at device creation;
-  results are quantised to 100 microseconds unless the WebGPU Developer Features flag is enabled. —
+  results are quantized to 100 microseconds unless the WebGPU Developer Features flag is enabled. —
   [New in WebGPU 121](https://developer.chrome.com/blog/new-in-webgpu-121);
   [Intent to Ship: WebGPU timestamp queries](https://groups.google.com/a/chromium.org/g/blink-dev/c/dtYJ0MQYMlU)
 - [V] web3dsurvey reports `timestamp-query` present on 97.91% of the Android browsers it tested for the feature, and
@@ -744,7 +744,7 @@ Firefox for Android, and anything that needs fine-grained GPU timing on iOS.
   [web.dev, WebGPU is now supported in major browsers](https://web.dev/blog/webgpu-supported-major-browsers)
 - [R] Compute shaders and storage buffers are part of core WebGPU, not optional features. Default limits that every
   implementation must meet include: 8 storage buffers per shader stage, 8192 for 2D texture dimension, 256 texture array
-  layers, a 128 MiB storage-buffer binding, a 256 MiB buffer, 256 invocations per compute workgroup, 8 colour
+  layers, a 128 MiB storage-buffer binding, a 256 MiB buffer, 256 invocations per compute workgroup, 8 color
   attachments. `timestamp-query`, `indirect-first-instance`, `float32-filterable`, `texture-compression-astc`,
   `texture-compression-etc2` and `texture-compression-bc` are optional features. Timestamps in the standard feature are
   written at pass begin and end only. — [WebGPU specification, limits](https://www.w3.org/TR/webgpu/#limits);
@@ -761,8 +761,8 @@ Firefox for Android, and anything that needs fine-grained GPU timing on iOS.
   depth-pyramid occlusion (E05), meshlet culling (E07), GPU particle and agent simulation (E20, E21, E23), clustered
   lighting (E31). Each is one or a few indirect draws, so the missing multi-draw-indirect does not block them.
 - Per-pass GPU timing (E30) is the fragile one. On Android Chrome it works at pass granularity with 100 microsecond
-  quantisation, which is coarse against a 16.7 ms frame with four passes but usable. On iOS the WebKit thread suggests
-  timestamps are costly and restricted; E30's existing fallback to labelled CPU timings is necessary, not optional.
+  quantization, which is coarse against a 16.7 ms frame with four passes but usable. On iOS the WebKit thread suggests
+  timestamps are costly and restricted; E30's existing fallback to labeled CPU timings is necessary, not optional.
 - Techniques that need more than the default limits (very large storage buffers for a million instances with wide
   per-instance data, more than 8 storage buffers in a stage) must check adapter limits and scale counts rather than
   assume desktop values.
@@ -793,5 +793,5 @@ Firefox for Android, and anything that needs fine-grained GPU timing on iOS.
 - Status of Samsung Internet, of Xclipse support after the wiki's "TBD", and of WebGPU compatibility mode on OpenGL
   ES-class Android devices was not established.
 - The WebGPU default limits and the multi-draw-indirect status are recalled; check against the installed three's
-  behaviour and a live adapter before designing to them.
+  behavior and a live adapter before designing to them.
 - No phone performance figures exist in this research; nothing here says how fast any technique runs on a phone.

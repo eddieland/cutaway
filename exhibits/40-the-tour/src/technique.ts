@@ -37,14 +37,14 @@ export interface CullTests {
 }
 
 export interface RouteInput {
-    /** Bounding sphere: centre and radius in metres. */
+    /** Bounding sphere: center and radius in meters. */
     readonly x: number
     readonly y: number
     readonly z: number
     readonly radiusM: number
     /** Inside all six planes of the culling camera (E02's test). */
     readonly inView: boolean
-    /** Metres from the camera. */
+    /** Meters from the camera. */
     readonly distanceM: number
     /** The depth pyramid's answer for this sphere (E05's test). Only asked if everything before it passed. */
     readonly hidden: () => boolean
@@ -57,7 +57,7 @@ export interface Route {
 }
 
 /**
- * Where one walker goes this frame. `levelErrorsM` is each level's error in metres, finest first; `allowedPx` the
+ * Where one walker goes this frame. `levelErrorsM` is each level's error in meters, finest first; `allowedPx` the
  * error a viewer will not notice. Writes into `out` and returns it.
  */
 export function routeObject(
@@ -74,7 +74,7 @@ export function routeObject(
         out.verdict = VERDICT_OUTSIDE
         return out
     }
-    // What one metre measures on screen at this distance: E06's conversion from an error to pixels.
+    // What one meter measures on screen at this distance: E06's conversion from an error to pixels.
     const pxPerM = pxPerRadian / Math.max(object.distanceM, 0.001)
     // Smaller than the allowed error altogether: the coarsest level of all is nothing.
     if (tests.detail && object.radiusM * 2 * pxPerM <= allowedPx) {

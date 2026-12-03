@@ -20,7 +20,7 @@ import { chromium } from 'playwright'
 import type { Page } from 'playwright'
 import { createServer } from 'vite'
 
-import { CATALOGUE } from '../../../packages/kit/src/catalogue.ts'
+import { CATALOG } from '../../../packages/kit/src/catalog.ts'
 import type { CutawayClipFrame } from '../../../packages/kit/src/mount.ts'
 import { writeMp4 } from './mp4.ts'
 import { SHOTS } from './shots.ts'
@@ -29,7 +29,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url))
 const outDir = `${root}apps/lab/public/clips/`
 const onlyAt = process.argv.indexOf('--only')
 const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
-const FULL = new Set(CATALOGUE.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
+const FULL = new Set(CATALOG.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
 const exhibits = [...new Set(SHOTS.map((check) => check.exhibit))].filter((id) => id.includes(only))
 if (exhibits.length === 0) {
     console.error(`No exhibit id contains "${only}".`)
@@ -298,7 +298,7 @@ for (const id of exhibits) {
 await browser.close()
 await server.close()
 let onDisk = 0
-for (const id of CATALOGUE.map((meta) => meta.id)) {
+for (const id of CATALOG.map((meta) => meta.id)) {
     // oxlint-disable-next-line no-await-in-loop -- a few dozen small files
     onDisk += await stat(`${outDir}${id}.mp4`).then(
         (file) => file.size,

@@ -52,8 +52,8 @@ export function buildSieveScene(gfx: ExhibitGfx): SieveScene {
     const groundGeometry = new PlaneGeometry(1, 1)
     groundGeometry.rotateX(-Math.PI / 2)
     const groundMaterial = new MeshBasicNodeMaterial()
-    const groundColour = lit(gfx.stage, swatch(0x4a5a3c), vec3(0, 1, 0))
-    groundMaterial.colorNode = vec4(fogged(gfx.stage, groundColour, positionWorld), 1)
+    const groundColor = lit(gfx.stage, swatch(0x4a5a3c), vec3(0, 1, 0))
+    groundMaterial.colorNode = vec4(fogged(gfx.stage, groundColor, positionWorld), 1)
     groundMaterial.fog = false
     materials.push(groundMaterial)
     const ground = new Mesh(groundGeometry, groundMaterial)
@@ -99,6 +99,6 @@ export function buildSieveScene(gfx: ExhibitGfx): SieveScene {
     }
 }
 
-/** The colour of the plot's lines: green for the GPU path, the frustum's pale yellow (and dashed) for the CPU's. */
+/** The color of the plot's lines: green for the GPU path, the frustum's pale yellow (and dashed) for the CPU's. */
 export const PLOT_GPU = PALETTE.drawn.hex
 export const PLOT_CPU = PALETTE.frustum.hex

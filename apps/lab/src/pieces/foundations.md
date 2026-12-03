@@ -18,7 +18,7 @@ the finger, or the mouse.
 
 The Lens is not a second render of the scene. It is one question asked by every pixel of every material: am I inside the
 Lens? For a circle that is a distance against a radius; for a wipe, a comparison of one coordinate. Each material ends
-with a `mix` between its normal colour and its diagnostic colour. The centre and radius live in one shared uniform, so
+with a `mix` between its normal color and its diagnostic color. The center and radius live in one shared uniform, so
 moving the Lens changes no geometry and uploads nothing.
 
 The same test is written again on the CPU in `technique.ts`, because the HUD needs a number the shader cannot give it:
@@ -26,9 +26,9 @@ how many objects are under the Lens. That counter follows the finger too.
 
 Every material already runs a fragment shader for every pixel it covers, so the question needs no extra pass. The
 answer, `lensMask` in `packages/gfx/src/stage.tsl.ts`, reads two shared uniforms, the circle and which shape is on, and
-gives 1 inside and 0 outside; the material's last line mixes its two colours by it. There is no branch and no second
+gives 1 inside and 0 outside; the material's last line mixes its two colors by it. There is no branch and no second
 shader, so moving the Lens, resizing it or swapping circle for wipe only writes a few numbers into those uniforms. That
-holds for colour. What the Lens adds as geometry, E00's wireframe and boxes, costs draws, and is switched off with it.
+holds for color. What the Lens adds as geometry, E00's wireframe and boxes, costs draws, and is switched off with it.
 
 ## The observer
 
@@ -56,7 +56,7 @@ On the iPhone 18 Pro Max's device pass (2026-12-02, WebGPU, the `hook` shot, unt
 The 29 can be accounted for from the code. With batching on, the island's 13 kinds of model are 13 instanced draws, and
 the island itself is one. The Lens adds 14: its wireframe is a second draw of each model (`createWireOverlayMaterial` in
 `packages/gfx/src/instances.tsl.ts`), and its boxes are one set of debug lines. The last is three's own: the scene is
-drawn in linear colour and converted to the screen's sRGB by a full-screen pass, one more draw per render, which
+drawn in linear color and converted to the screen's sRGB by a full-screen pass, one more draw per render, which
 `renderer.info` counts. That is `13 + 1 + 13 + 1 + 1 = 29`. The same reading gives the 58 and 32 that the break-it and
 observer shots read in headless Chromium on WebGL 2, and with the Lens off and batching on it gives 15, so the notes'
 "about 16" fits a Lens-off view. The code and the counts are certain; the breakdown is read from the code, not from a

@@ -69,7 +69,7 @@ test("every sphere holds its model's box, however the model is turned", () => {
         const [hx, hy, hz] = boxes[i % 3]!
         const s = transforms[i * LANES + 3]!
         const r = spheres[i * LANES + 3]!
-        // The corner furthest from the sphere's centre, at any yaw: the box's half-diagonal in xz and its half height.
+        // The corner furthest from the sphere's center, at any yaw: the box's half-diagonal in xz and its half height.
         const reach = Math.hypot(Math.hypot(hx!, hz!) * s, (hy! / 2) * s)
         assert.ok(r + 1e-5 >= reach, `object ${i}: radius ${r} short of ${reach}`)
     }

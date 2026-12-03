@@ -1,6 +1,6 @@
 import type { ExhibitModule } from './types.ts'
 
-export { CATALOGUE, WINGS, catalogueEntry, type ExhibitMeta, type Wing } from './catalogue.ts'
+export { CATALOG, WINGS, catalogEntry, type ExhibitMeta, type Wing } from './catalog.ts'
 export {
     mountExhibit,
     type CutawayClipFrame,
@@ -24,7 +24,7 @@ export type {
 } from './types.ts'
 
 export { createWorldStream, type WorldStream, type WorldStreamOptions } from './world-stream.ts'
-export { Traveller } from './traveller.ts'
+export { Traveler } from './traveler.ts'
 export {
     buildHorizonWorld,
     type HorizonRefineOptions,

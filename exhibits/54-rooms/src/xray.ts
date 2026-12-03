@@ -88,7 +88,7 @@ export function drawRoomGraph(draw: DebugDraw, d: Dungeon, reachable: Uint8Array
     })
 }
 
-/** Green outline on every room the flood fill reached; red, dashed and labelled on every one it did not. */
+/** Green outline on every room the flood fill reached; red, dashed and labeled on every one it did not. */
 export function drawReachability(draw: DebugDraw, d: Dungeon, reachable: Uint8Array, reachedToo: boolean): void {
     d.rooms.forEach((room, r) => {
         const reached = reachable[r] === 1

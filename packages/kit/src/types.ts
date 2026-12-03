@@ -24,7 +24,7 @@ import type {
     SeismographOptions,
 } from '@cutaway/shell'
 
-import type { ExhibitMeta } from './catalogue.ts'
+import type { ExhibitMeta } from './catalog.ts'
 
 /** A named, reproducible state for capture tests: a query string and a frame count. */
 export interface ExhibitShot {
@@ -81,7 +81,7 @@ export interface ExhibitInstance {
     dispose: () => void
 }
 
-/** How the frame's views are fogged and labelled. Exhibits adjust these freely. */
+/** How the frame's views are fogged and labeled. Exhibits adjust these freely. */
 export interface ViewSettings {
     fogNearM: number
     fogFarM: number
@@ -106,14 +106,14 @@ export interface ResolutionControl {
     /**
      * While the Lens is out, draw its side of the screen at the device's own resolution and the rest at the
      * governor's, so the two can be compared. It costs a second render of the scene, and for as long as it
-     * is on no material shows its own Lens colours.
+     * is on no material shows its own Lens colors.
      */
     compareInLens: boolean
 }
 
 /**
  * The frame, pass by pass (D57). kit labels its own renders ("scene", "inset"); an exhibit that draws or computes in
- * `frame()` wraps each stretch in `begin(label)` and `end()`, and anything left unlabelled is counted as "other".
+ * `frame()` wraps each stretch in `begin(label)` and `end()`, and anything left unlabeled is counted as "other".
  */
 export interface FramePasses {
     begin: (label: string) => void
@@ -166,7 +166,7 @@ export interface LensState {
     /** "off", "circle", "wipe" or "full". */
     readonly mode: Control<string>
     readonly radiusPx: Control<number>
-    /** Centre in CSS pixels from the canvas's top-left corner. */
+    /** Center in CSS pixels from the canvas's top-left corner. */
     xCss: number
     yCss: number
 }

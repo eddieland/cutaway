@@ -7,8 +7,8 @@
  *
  *   1. Halve. Simplify the original to a half, a quarter, an eighth... of its triangles, and note the error
  *      the simplifier reports for each. Every level is made from the original, so errors do not pile up.
- *   2. Box. Add the model's bounding box as a last level of ten triangles, each face in the average colour of
- *      the side it replaces (colour.ts). Its error is measured, since no simplifier made it.
+ *   2. Box. Add the model's bounding box as a last level of ten triangles, each face in the average color of
+ *      the side it replaces (color.ts). Its error is measured, since no simplifier made it.
  *   3. Tidy. A level stays only if it is both simpler and worse than the one before. A level with more
  *      triangles and more error than a later one has nothing to offer. And a level that has lost a whole side
  *      is thrown out whatever its error: pushed far enough, the simplifier deletes a building's roof, which is
@@ -17,8 +17,8 @@
 import { FLOATS_PER_VERTEX } from '@cutaway/core'
 import type { MeshSource } from '@cutaway/core'
 
-import { averageUv } from './colour.ts'
-import type { Palette } from './colour.ts'
+import { averageUv } from './color.ts'
+import type { Palette } from './color.ts'
 import { sampledDistance } from './distance.ts'
 import { facingAreas, meshBytes, simplifyTo, triangleCount, weld } from './simplify.ts'
 
@@ -52,7 +52,7 @@ const BOX_FACES: readonly (readonly [number, number, number, number, number, num
     [4, 6, 7, 5, 0, 1, 0],
 ]
 
-/** The model's bounding box as a mesh: four sides and a top, each in the average colour of that side. */
+/** The model's bounding box as a mesh: four sides and a top, each in the average color of that side. */
 export function boxOf(mesh: MeshSource, palette: Palette): MeshSource {
     const [x0 = 0, y0 = 0, z0 = 0] = mesh.min
     const [x1 = 0, y1 = 0, z1 = 0] = mesh.max

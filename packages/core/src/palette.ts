@@ -1,8 +1,8 @@
 /**
  * The shared visual language (docs/EXHIBITS.md). One table, used by the Lens, the observer
- * view, debug draw and the DOM, so a viewer learns each colour once. Linear-ish sRGB hex.
+ * view, debug draw and the DOM, so a viewer learns each color once. Linear-ish sRGB hex.
  *
- * Colour is never the only signal: each meaning also names a line style.
+ * Color is never the only signal: each meaning also names a line style.
  */
 export interface Swatch {
     readonly hex: number
@@ -49,7 +49,7 @@ export type PaletteKey = keyof typeof PALETTE
 
 /**
  * The heat ramp for LOD levels and mip levels: white is finest, through yellow and orange, to deep red. Level 0
- * first. Anything coarser than the ramp is long is the last colour.
+ * first. Anything coarser than the ramp is long is the last color.
  */
 export const LOD_RAMP = [0xffffff, 0xfff0a0, 0xffd54a, 0xffa23d, 0xf2602d, 0xc0241e, 0x7a0c12] as const
 
@@ -63,9 +63,9 @@ export function cssHex(hex: number): string {
 }
 
 /**
- * Where the art kit's one texture keeps its colours: a grid of 8 x 4 swatches, each a
+ * Where the art kit's one texture keeps its colors: a grid of 8 x 4 swatches, each a
  * gradient from light at the top to dark at the bottom. Geometry we build ourselves (noise
- * terrain, voxels, dungeon walls) is coloured by pointing its UVs at one of these, so it sits
+ * terrain, voxels, dungeon walls) is colored by pointing its UVs at one of these, so it sits
  * beside the kit's own pieces (D17). Column and row, counted from the top-left.
  */
 export const KIT_SWATCH = {

@@ -1,6 +1,6 @@
 # Cutaway
 
-[![CI][ci-badge]][ci] [![Live site][live-badge]][live] [![Licence: MIT][licence-badge]](./LICENSE)
+[![CI][ci-badge]][ci] [![Live site][live-badge]][live] [![License: MIT][license-badge]](./LICENSE)
 [![three.js r187][three-badge]][three] [![WebGPU][webgpu-badge]][webgpu] [![TypeScript][ts-badge]][ts]
 [![Node 22.18+][node-badge]][node] [![Runtime deps: 1][deps-badge]](./package.json)
 [![Assets: CC0][cc0-badge]](./docs/DECISIONS.md) [![Last commit][commit-badge]][commits]
@@ -9,7 +9,7 @@
 [ci-badge]: https://github.com/eddieland/cutaway/actions/workflows/ci.yml/badge.svg?branch=main
 [live]: https://cutaway.eddie.land
 [live-badge]: https://img.shields.io/website?url=https%3A%2F%2Fcutaway.eddie.land&label=cutaway.eddie.land
-[licence-badge]: https://img.shields.io/github/license/eddieland/cutaway
+[license-badge]: https://img.shields.io/github/license/eddieland/cutaway
 [three]: https://threejs.org
 [three-badge]: https://img.shields.io/badge/three.js-r187-049ef4?logo=threedotjs
 [webgpu]: https://www.w3.org/TR/webgpu/
@@ -76,11 +76,11 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
   and Seek** culls a city by occlusion against a depth pyramid, in two phases. E21 Flow can step its crowd on the GPU
   too.
 - Detail is live: **E06 Far Enough** picks a level for each of 50,000 objects by its error in pixels, **E14 Horizon**
-  draws the streamed world to three kilometres as a tree of tiles, and **E32 Fewer Pixels** puts the resolution governor
+  draws the streamed world to three kilometers as a tree of tiles, and **E32 Fewer Pixels** puts the resolution governor
   on a plot.
 - Scale is live, on the CPU: **E21 Flow** routes 20,000 agents with one flow field and shows it re-solve as a ripple
   when you drop a wall, and **E22 Crowd** animates 3,000 skeletons in one draw from poses baked into a texture. **E41
-  Siege** is a small tower defence made from the two, in the streamed city: playable in a couple of minutes.
+  Siege** is a small tower defense made from the two, in the streamed city: playable in a couple of minutes.
 - The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
   a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
   portal culling through it.
@@ -131,14 +131,14 @@ because WebGPU only exists on secure origins. See "The phone loop" in the toolin
 | File                                           | What it answers                                              |
 | ---------------------------------------------- | ------------------------------------------------------------ |
 | [docs/ROADMAP.md](./docs/ROADMAP.md)           | What gets built, in what order, and how each phase ends      |
-| [docs/EXHIBITS.md](./docs/EXHIBITS.md)         | The catalogue of demos and what makes one good               |
+| [docs/EXHIBITS.md](./docs/EXHIBITS.md)         | The catalog of demos and what makes one good                 |
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Workspace layout, packages, the frame, the exhibit contract  |
 | [docs/TOOLING.md](./docs/TOOLING.md)           | npm, TypeScript, oxlint, Vite, tests, CI, testing on a phone |
 | [docs/DECISIONS.md](./docs/DECISIONS.md)       | Why each choice was made and when to reopen it               |
 | [AGENTS.md](./AGENTS.md)                       | Rules for coding agents                                      |
 
-## Licence
+## License
 
-Code: [MIT](./LICENSE). Assets keep their own licences; only CC0 assets are committed (see decision D8). The art kit is
+Code: [MIT](./LICENSE). Assets keep their own licenses; only CC0 assets are committed (see decision D8). The art kit is
 a subset of KayKit City Builder Bits by Kay Lousberg (CC0), in `assets/kaykit-city-builder-bits/`; the animated
 character is one skeleton from his KayKit Character Pack: Skeletons (CC0), in `assets/kaykit-skeletons/`.

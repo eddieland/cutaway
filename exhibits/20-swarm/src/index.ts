@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 
 import { PALETTE } from '@cutaway/core'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -225,11 +225,11 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('20-swarm'),
+    meta: catalogEntry('20-swarm'),
     shots: {
         // The hook: half a million particles round the figure of eight's point, stepped on the GPU.
         hook: { query: '', frames: 12 },
-        // The reveal: speed as colour across the whole screen.
+        // The reveal: speed as color across the whole screen.
         lens: { query: 'lens=full', frames: 12 },
         // Break it: the same rule in script, the same picture, and the buffers uploaded every frame.
         script: { query: 'gpu=0', frames: 12 },

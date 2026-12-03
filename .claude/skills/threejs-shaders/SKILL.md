@@ -187,6 +187,6 @@ turns into a failure.
 - `node.label("x")` → `node.setName("x")` (r179).
 - `viewportTopLeft` → `viewportUV`; `rangeFog(c, n, f)` → `fog(c, rangeFogFactor(n, f))`.
 - `new PostProcessing(renderer)` → `new RenderPipeline(renderer)` (renamed r183); not used in this repo yet.
-- Using a vertex-stage value in `colorNode` without `.toVarying()` → wrong or constant colour.
+- Using a vertex-stage value in `colorNode` without `.toVarying()` → wrong or constant color.
 - `if (cond) { ... }` on a node → that is JavaScript, evaluated once while building the graph. Use `If` or `select`.
 - `a + b` on nodes → string concatenation or `NaN`. Use `a.add(b)`.

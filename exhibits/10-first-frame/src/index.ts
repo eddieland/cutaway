@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -28,12 +28,12 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         pageBytes: PAGE_BYTES,
         layoutBytes: scene.layoutBytes,
         shapesBytes: gfx.artKit.bin.byteLength,
-        colourBytes: gfx.artKit.textureBytes,
+        colorBytes: gfx.artKit.textureBytes,
         lightBytes: LIGHT_BYTES,
     }
     // The dock stands in front of the town: its time axis as wide as the town and a little more.
-    const dockX = scene.centreX - DOCK.lengthM / 2
-    const dockZ = scene.centreZ + scene.halfM + 10
+    const dockX = scene.centerX - DOCK.lengthM / 2
+    const dockZ = scene.centerZ + scene.halfM + 10
     const dock = new LoadingDock(gfx.stage, dockX, dockZ)
     gfx.scene.add(dock.object)
 
@@ -92,7 +92,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const narrow = Math.max(1, 1.25 / gfx.aspect)
     const orbit = new OrbitRig()
     // A tall screen needs to stand further back, and look between the town and the dock, to see both.
-    orbit.target.set(scene.centreX, 0, scene.centreZ + (gfx.aspect < 1 ? 26 : 14))
+    orbit.target.set(scene.centerX, 0, scene.centerZ + (gfx.aspect < 1 ? 26 : 14))
     orbit.distanceM = 70 * narrow ** 0.75
     orbit.pitchRad = 0.6
     // A tall screen looks along the dock, a wide one across it.
@@ -109,7 +109,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         (pose) => orbit.setPose(pose),
     )
     const observer = new OrbitRig()
-    observer.target.set(scene.centreX, 0, dockZ + ((DOCK.lanes - 1) * DOCK.laneM) / 2)
+    observer.target.set(scene.centerX, 0, dockZ + ((DOCK.lanes - 1) * DOCK.laneM) / 2)
     observer.distanceM = 66 * narrow ** 0.5
     observer.pitchRad = 0.8
     observer.yawRad = gfx.aspect < 1 ? 1.25 : 0.1
@@ -147,7 +147,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     ctx.lesson.setSteps(createLesson({ atDock: () => atDock.value, staged: () => staged.value }))
 
-    const picture: Picture = { ground: false, blocks: false, shapes: false, colour: false, light: false }
+    const picture: Picture = { ground: false, blocks: false, shapes: false, color: false, light: false }
     let wasAtDock = false
     let frames = 0
 
@@ -233,11 +233,11 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('10-first-frame'),
+    meta: catalogEntry('10-first-frame'),
     shots: {
-        // The hook, part-way: on 3G at three seconds the town is grey blocks and the models are still coming.
+        // The hook, part-way: on 3G at three seconds the town is gray blocks and the models are still coming.
         hook: { query: 't=3', frames: 12 },
-        // A little later: shapes, not yet coloured.
+        // A little later: shapes, not yet colored.
         shapes: { query: 't=6.4', frames: 12 },
         // Everything here.
         done: { query: 't=9', frames: 12 },

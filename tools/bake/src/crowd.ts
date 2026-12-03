@@ -4,7 +4,7 @@
  *
  *   1. Gather the character's skinned parts into one mesh and weld it by position.
  *   2. Simplify it with the meshopt simplifier the kit's LOD chains use (D35).
- *   3. Give each surviving triangle one colour, and each vertex its two strongest bones.
+ *   3. Give each surviving triangle one color, and each vertex its two strongest bones.
  *   4. For every frame of every chosen clip, walk the skeleton and write each bone's matrix into the table.
  */
 import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js'
@@ -179,15 +179,15 @@ function weld(mesh: SkinnedMesh): Welded {
     }
 }
 
-/** A UV as a key: the character's texture is a palette, so equal keys mean the same colour. */
+/** A UV as a key: the character's texture is a palette, so equal keys mean the same color. */
 function uvKey(mesh: SkinnedMesh, vertex: number): number {
     return Math.round((mesh.uvs[vertex * 2] ?? 0) * 512) * 1024 + Math.round((mesh.uvs[vertex * 2 + 1] ?? 0) * 512)
 }
 
 /**
- * Step 3a. One colour for a triangle: a UV that an original vertex at each of its three corners carried, if
+ * Step 3a. One color for a triangle: a UV that an original vertex at each of its three corners carried, if
  * there is one, else whatever its first corner had. Corners in different palette swatches would otherwise
- * blend through every colour between them.
+ * blend through every color between them.
  */
 function triangleUv(mesh: SkinnedMesh, welded: Welded, a: number, b: number, c: number): number {
     const atB = new Set((welded.originals[b] ?? []).map((v) => uvKey(mesh, v)))
@@ -307,7 +307,7 @@ export async function bakeCrowd(
         'Prune',
     ])
 
-    // ----- Step 3: vertices. One per (place, colour), with a normal smoothed over the triangles that meet there. -----
+    // ----- Step 3: vertices. One per (place, color), with a normal smoothed over the triangles that meet there. -----
     const normals = new Float64Array(welded.positions.length)
     const corner = (index: number, axis: number): number => welded.positions[index * 3 + axis] ?? 0
     for (let t = 0; t < kept.length; t += 3) {
@@ -341,8 +341,8 @@ export async function bakeCrowd(
     const indices: number[] = []
     for (let t = 0; t < kept.length; t += 3) {
         const [a = 0, b = 0, c = 0] = [kept[t], kept[t + 1], kept[t + 2]]
-        const colour = triangleUv(mesh, welded, a, b, c)
-        const key = uvKey(mesh, colour)
+        const color = triangleUv(mesh, welded, a, b, c)
+        const key = uvKey(mesh, color)
         for (const index of [a, b, c]) {
             const id = `${index}/${key}`
             let vertex = vertexOf.get(id)
@@ -366,8 +366,8 @@ export async function bakeCrowd(
                     nx,
                     ny,
                     nz,
-                    mesh.uvs[colour * 2] ?? 0,
-                    mesh.uvs[colour * 2 + 1] ?? 0,
+                    mesh.uvs[color * 2] ?? 0,
+                    mesh.uvs[color * 2 + 1] ?? 0,
                     bone(first),
                     bone(second),
                     weight,

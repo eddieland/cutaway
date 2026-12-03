@@ -225,7 +225,7 @@ oxfmt reads it, so the indent is set in one place.
 
 The format is canopy's (D18): 120 columns for every file type, single quotes, no semicolons, trailing commas, sorted
 imports, and Markdown wrapped at the print width. The indent (four spaces; two for JSON and YAML) comes from
-`.editorconfig`, which oxfmt reads and editors honour. `npm run fmt` first removes unused imports, with oxlint and
+`.editorconfig`, which oxfmt reads and editors honor. `npm run fmt` first removes unused imports, with oxlint and
 `.oxlintrc.unused-imports.json`, so run it rather than tidying them by hand.
 
 A formatter does not break a long string, and the lint fails on a line over 120 (editorconfig-checker): split the
@@ -377,7 +377,7 @@ export default defineConfig({
 
 `base: "./"` makes the build independent of the path it is served from. `worker.format` is `es` because the decode
 worker (`packages/stream/src/decode-worker.ts`) is a module worker; it is started with
-`new Worker(new URL("./decode-worker.ts", import.meta.url), { type: "module" })`, which is the form Vite recognises and
+`new Worker(new URL("./decode-worker.ts", import.meta.url), { type: "module" })`, which is the form Vite recognizes and
 bundles. `allowedHosts` lets the dev server answer requests that arrive through a tunnel; Vite refuses unknown hostnames
 otherwise.
 
@@ -450,7 +450,7 @@ Found while testing this setup. Each one cost a failed run, so they are written 
    switched off for `*.test.ts`.
 3. **TSL trips one type-aware rule.** Node chains such as `buffer.element(i).assign(x)` raise
    `no-unsafe-class-instance-assignment`. That rule is off in `*.tsl.ts` and nowhere else.
-4. **three's WebGPU renderer is promise-flavoured.** In r187 the types for `setAnimationLoop` and `compute` return
+4. **three's WebGPU renderer is promise-flavored.** In r187 the types for `setAnimationLoop` and `compute` return
    promises. Mark deliberate fire-and-forget calls with `void`.
 5. **Type assertions are flagged.** `value as Narrower` fails `no-unsafe-type-assertion`. Write a type guard instead
    (`"device" in backend`, a `value is T` function). This is a feature: assertions are where agent-written code hides
@@ -463,7 +463,7 @@ Found while testing this setup. Each one cost a failed run, so they are written 
 8. **Multiplying by a literal zero is an error.** `out[0 * STRIDE + i]` trips `oxc/erasing-op`. Name the offsets
    instead.
 9. **Typed-array reads are `number | undefined`.** `noUncheckedIndexedAccess` applies to `Float32Array` too. Library
-   code uses `?? 0`; `technique.ts` files use `!` and say why at the top, because a hot loop should read like the maths.
+   code uses `?? 0`; `technique.ts` files use `!` and say why at the top, because a hot loop should read like the math.
 10. **`await` wants a promise.** `await null`, the usual way to yield one microtask, is flagged twice over. Call a
     function that returns `Promise.resolve()` (`settle()` in `packages/stream/src/testing.ts`).
 11. **`then` callbacks must return.** `promise/always-return` rejects `.then(() => { count += 1; })`. An `async`
@@ -481,15 +481,15 @@ Found while testing this setup. Each one cost a failed run, so they are written 
     `unicorn/number-literal-case` is not on.
 17. **A global is a `var`.** `unicorn/prefer-global-this` refuses `window.x`, and `globalThis.x` type-checks only when
     `x` is declared with `var` inside `declare global`. The one place that does it carries a suppression.
-18. **Wrapped Markdown breaks a line-based reader.** The catalogue test quotes sentences from `docs/EXHIBITS.md`; it
+18. **Wrapped Markdown breaks a line-based reader.** The catalog test quotes sentences from `docs/EXHIBITS.md`; it
     collapses the document's whitespace first, because a sentence may now span a line break.
 
 ## Testing strategy
 
 Three rings, cheapest first.
 
-1. **Headless unit tests** (`node:test`). Everything in `core`, `sim` and `stream` runs in plain Node: frustum maths,
-   the chunk scheduler against a simulated network, flow fields. Thousands of simulated frames run in milliseconds:
+1. **Headless unit tests** (`node:test`). Everything in `core`, `sim` and `stream` runs in plain Node: frustum math, the
+   chunk scheduler against a simulated network, flow fields. Thousands of simulated frames run in milliseconds:
    `packages/stream/src/journey.ts` flies a camera for minutes of simulated time in about a tenth of a second and counts
    holes, reloads and bytes over budget. This ring catches most logic errors and is where agents should spend most of
    their verification effort.
@@ -523,7 +523,7 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   that a technique changed the counters and not the picture.
 - Every shot also fails on a blank canvas. The harness screenshots the canvas without the interface, shrinks it to 32×32
   in the page, and requires the brightest and darkest pixels to differ by at least 16 of 255. A lost device or a scene
-  that drew nothing is one flat colour.
+  that drew nothing is one flat color.
 - The harness asks for reduced motion, which turns off every CSS transition and animation. The canvas fades in when a
   scene first draws, and a screenshot must never catch it halfway.
 - Each line of output carries the frame's draw calls and triangles from `renderer.info.render`, as the HUD shows them,
@@ -746,6 +746,6 @@ entry point, for example), so an upgrade is a deliberate task, not a routine bum
 1. Read the release notes and migration guide for every release being skipped.
 2. Change the version in every `package.json` that lists `three`, and `@types/three` at the root, in one commit.
 3. Run `npm run verify`, then the capture tests, then one device pass on the reference phone.
-4. Note any behaviour change in the affected exhibit's `NOTES.md`.
+4. Note any behavior change in the affected exhibit's `NOTES.md`.
 
 Upgrade when an exhibit needs something newer or a device bug is fixed upstream. Otherwise stay put.

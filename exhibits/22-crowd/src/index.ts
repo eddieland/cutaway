@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 
 import { PALETTE } from '@cutaway/core'
 import { OrbitRig, loadCrowdKit } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -10,7 +10,7 @@ import { WALL_BASE_M, WALL_HEIGHT_M, buildCrowdScene } from './scene.ts'
 import { crowdReachM, layOutCrowd, pickCharacter, rowOf } from './technique.ts'
 import { drawPicked, drawWallLabels } from './xray.ts'
 
-/** The most characters the slider offers: the catalogue's hook. The default is lower (D44). */
+/** The most characters the slider offers: the catalog's hook. The default is lower (D44). */
 const CAPACITY = 10_000
 
 async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
@@ -189,13 +189,13 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('22-crowd'),
+    meta: catalogEntry('22-crowd'),
     shots: {
         // The hook: three thousand skeletons in one draw, one of them picked out.
         hook: { query: '', frames: 12 },
-        // The reveal: close on the front rank with the Lens over everything, bones in colour on body and wall.
+        // The reveal: close on the front rank with the Lens over everything, bones in color on body and wall.
         lens: { query: 'lens=full&cam=0_1.5_-4_0.3_0.3_13', frames: 12 },
-        // The catalogue's number: ten thousand.
+        // The catalog's number: ten thousand.
         many: { query: 'n=10000', frames: 12 },
         // Break it: three hundred ordinary skinned meshes.
         broken: { query: 'baked=0', frames: 12 },

@@ -2,7 +2,7 @@ import { PerspectiveCamera, Vector2, Vector3 } from 'three'
 
 import { PALETTE } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -180,8 +180,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             ms[i] = timed.value && pass !== undefined ? passes.ledger.ms(pass.name) : passes.ledger.ms('frame')
         }
         const totalMs = layoutStack(ms, count, 1, positions)
-        const metresPerMs = stackScale(totalMs, STACK_M)
-        layoutStack(ms, count, metresPerMs * s, positions)
+        const metersPerMs = stackScale(totalMs, STACK_M)
+        layoutStack(ms, count, metersPerMs * s, positions)
         const widthM = CARD_H_M * gfx.aspect
         const x0 = -widthM / 2
         let backM = 0
@@ -200,7 +200,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             card.scale.set(square ? CARD_H_M : widthM, CARD_H_M, 1)
             card.position.set(0, CARD_H_M / 2, z)
             card.updateMatrix()
-            const durationM = (ms[i] ?? 0) * metresPerMs * s
+            const durationM = (ms[i] ?? 0) * metersPerMs * s
             backM = Math.min(backM, z - durationM)
             // The pass's duration, as the slab of space behind its picture.
             debug.box(x0, 0, z - durationM, -x0, CARD_H_M, z, PALETTE.ink.hex, true)
@@ -213,7 +213,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         const stepMs = rulerStepMs(totalMs)
         let tick = 0
         for (let t = 0; t <= totalMs + 1e-9 && tick < 16; t += stepMs, tick++) {
-            const z = backM + t * metresPerMs * s
+            const z = backM + t * metersPerMs * s
             debug.line(x0, y, z, x0, y - 0.12, z, PALETTE.ink.hex)
             if (tick % 2 === 0) {
                 debug.label(`${Number(t.toPrecision(3))} ms`, x0 - 0.3, y - 0.3, z, PALETTE.ink.hex)
@@ -347,7 +347,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('30-where-the-milliseconds-go'),
+    meta: catalogEntry('30-where-the-milliseconds-go'),
     shots: {
         hook: { query: 'lens=off', frames: 14 },
         exploded: { query: 'explode=1&lens=off', frames: 14 },

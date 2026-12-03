@@ -35,7 +35,7 @@ test('each test rejects for its own reason, and switching it off lets the walker
     assert.equal(route(walker({ inView: false }), { ...ALL, frustum: false }).verdict, VERDICT_DRAWN)
     assert.equal(route(walker({ hidden: () => true })).verdict, VERDICT_OCCLUDED)
     assert.equal(route(walker({ hidden: () => true }), { ...ALL, occlusion: false }).verdict, VERDICT_DRAWN)
-    // Two metres across at 2 km is under a pixel at 700 pixels a radian.
+    // Two meters across at 2 km is under a pixel at 700 pixels a radian.
     assert.equal(route(walker({ distanceM: 2000 })).verdict, VERDICT_TOO_SMALL)
     assert.equal(route(walker({ distanceM: 2000 }), { ...ALL, detail: false }).verdict, VERDICT_DRAWN)
 })

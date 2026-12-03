@@ -34,10 +34,10 @@ import {
 } from '@cutaway/core'
 import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest, TextureManifest } from '@cutaway/core'
 
-import { Palette } from './colour.ts'
+import { Palette } from './color.ts'
 import { CROWD_CLIPS, CROWD_TRIANGLES, bakeCrowd } from './crowd.ts'
 import { loadFlatMesh } from './gltf.ts'
-import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColours } from './hlod.ts'
+import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColors } from './hlod.ts'
 import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
 import { readJpeg } from './jpeg.ts'
 import { writeKtx2 } from './ktx2.ts'
@@ -229,7 +229,7 @@ const source: HlodSource = {
     lods,
     table: concatMeshTables(kit, parseMeshTable(lodBytes.buffer)),
 }
-const colours = standInColours(chains, palette)
+const colors = standInColors(chains, palette)
 // One height grid for the finest mesh level, and each coarser one made from the one before.
 let grid: HeightGrid | null = null
 const treeHash = createHash('sha256')
@@ -252,7 +252,7 @@ for (const [l, spec] of HLOD_LEVELS.entries()) {
         const tz = Math.floor(t / tilesPerSide)
         const tile =
             spec.kind === 'mesh' && grid !== null
-                ? meshTile(grid, grid.size / tilesPerSide, tx, tz, colours)
+                ? meshTile(grid, grid.size / tilesPerSide, tx, tz, colors)
                 : bakeRecipeTile(source, spec, tx, tz)
         tiles.push(tile)
         treeHash.update(tile.bytes)

@@ -14,7 +14,7 @@ export interface Headline {
 
 /** A short list of text rows under the counters, such as a priority queue. */
 export interface HudList {
-    /** Row `index` reads `text`, with a marker in the CSS colour `color`. */
+    /** Row `index` reads `text`, with a marker in the CSS color `color`. */
     set: (index: number, text: string, color: string) => void
     /** Show the first `count` rows; `more` is how many further entries are not shown. */
     setCount: (count: number, more?: number) => void
@@ -170,7 +170,7 @@ export function createHud(root: HTMLElement): Hud {
             const cpu = cpuMs[at] ?? 0
             const totalH = Math.min(1, total / STRIP_RANGE_MS) * h
             const cpuH = Math.min(1, cpu / STRIP_RANGE_MS) * h
-            // Over budget is drawn red and hatched by height: colour is never the only signal.
+            // Over budget is drawn red and hatched by height: color is never the only signal.
             context.fillStyle = total > BUDGET_MS * 1.2 ? '#ff4d5e' : '#3a4660'
             context.fillRect(i * bar, h - totalH, Math.ceil(bar), totalH)
             context.fillStyle = '#8fd3ff'

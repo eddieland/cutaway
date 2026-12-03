@@ -38,7 +38,7 @@ slots.needsUpdate = true
 - `DataTexture` defaults: `NearestFilter` both ways, `flipY` false, no mipmaps. Good defaults for data; leave them.
 - After writing into `texture.image.data` in place, set `needsUpdate = true`. The whole texture re-uploads, so keep
   rewritten textures small (the slot list is 4 bytes per object).
-- Data stays at `NoColorSpace`. Only colour images get `SRGBColorSpace`.
+- Data stays at `NoColorSpace`. Only color images get `SRGBColorSpace`.
 
 ## Reading in TSL
 
@@ -59,18 +59,18 @@ const albedo = texture(palette, uv()).rgb
 ```
 
 - `textureLoad` for data, `texture` for images. `texture(map)` alone uses the mesh UVs.
-- A value read from an integer texture needs `.toUint()` before integer maths; see `instanceLookup` in
+- A value read from an integer texture needs `.toUint()` before integer math; see `instanceLookup` in
   `packages/gfx/src/instances.tsl.ts`.
 - `textureSize(node)` gives the dimensions; `texture(map).sample(uvNode)` re-samples (it was `.uv()` before r172).
 
-## Colour images, filtering, mipmaps
+## Color images, filtering, mipmaps
 
 ```ts
 import { LinearFilter, SRGBColorSpace } from 'three'
 import type { Texture } from 'three'
 
 declare const map: Texture
-// colour images only; otherwise they render washed out
+// color images only; otherwise they render washed out
 map.colorSpace = SRGBColorSpace
 // mipmaps are generated whenever this is true, whatever the filter
 map.generateMipmaps = false
@@ -81,7 +81,7 @@ map.minFilter = LinearFilter
 - Anisotropy: `map.anisotropy = renderer.getMaxAnisotropy()`.
 - A mipmapped RGBA8 texture costs about `width * height * 4 * 1.33` bytes. A 2048 square is about 22 MB; the whole
   `basic` budget is 128 MB.
-- The art kit colours everything from one small palette texture. Keep it that way outside the texture-streaming exhibit.
+- The art kit colors everything from one small palette texture. Keep it that way outside the texture-streaming exhibit.
 
 ## Render targets
 
@@ -125,7 +125,7 @@ mipmapped at upload. The three info counters under-report compressed textures.
 
 - Forgetting `needsUpdate = true` after creating or rewriting a `DataTexture` → the GPU keeps the old or empty contents.
 - `texture.encoding = sRGBEncoding` → `texture.colorSpace = SRGBColorSpace`.
-- Tagging a data texture `SRGBColorSpace` → values are decoded as colour and come out wrong.
+- Tagging a data texture `SRGBColorSpace` → values are decoded as color and come out wrong.
 - A linear or mipmap filter on an integer texture → invalid; use `NearestFilter`.
 - `texture(dataTex, uv)` for data → filtered and off by half a texel; use `textureLoad` with integer coordinates.
 - `renderer.capabilities.maxTextureSize` → no `capabilities` here; `InstanceSet` caps its widths at 1024 instead.

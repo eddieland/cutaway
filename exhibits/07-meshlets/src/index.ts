@@ -2,7 +2,7 @@ import { Group } from 'three'
 
 import { PALETTE, extractPlanes } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -79,8 +79,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     orbit.maxDistanceM = 400
     orbit.panEnabled = false
     orbit.autoRotateRadPerS = still ? 0 : 0.12
-    distance.onChange((metres) => {
-        orbit.distanceM = metres / Math.min(1, gfx.aspect) ** 0.5
+    distance.onChange((meters) => {
+        orbit.distanceM = meters / Math.min(1, gfx.aspect) ** 0.5
     })
     ctx.bindPose(
         'cam',
@@ -252,7 +252,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('07-meshlets'),
+    meta: catalogEntry('07-meshlets'),
     shots: {
         // The hook: the moon from outside, every cluster in view, the far half never drawn.
         hook: { query: '', frames: 12 },

@@ -77,8 +77,8 @@ Nicky Case
 
 Amit Patel, Red Blob Games
 
-- [T] (excerpt) "Little Design Things": colours in a diagram match the colours of the words and code that refer to them;
-  controls are coloured to match what they control; direct manipulation of the thing itself is usually better than a
+- [T] (excerpt) "Little Design Things": colors in a diagram match the colors of the words and code that refer to them;
+  controls are colored to match what they control; direct manipulation of the thing itself is usually better than a
   slider; ideally controls are designed so bad states cannot be reached. —
   [Little Design Things](https://www.redblobgames.com/making-of/little-things/). Implication for Cutaway: caption words
   such as "rejected" take the ghost's red; slider limits are clamped so no setting can hang a phone (E01 already caps
@@ -110,10 +110,10 @@ Bartosz Ciechanowski
 Distill
 
 - [T] (excerpt) "Communicating with Interactive Articles" (Hohman, Conlen, Heer, Chau; Distill, 11 September 2020) names
-  five affordances: connecting people and data, making systems playful, prompting self-reflection, personalising
+  five affordances: connecting people and data, making systems playful, prompting self-reflection, personalizing
   reading, and reducing cognitive load. — [article](https://distill.pub/2020/communicating-with-interactive-articles/);
   [abstract record](https://mlanthology.org/distill/2020/hohman2020distill-communicating/). Implication for Cutaway:
-  exhibits use "playful systems" and "reduce cognitive load"; "personalising" is cheap to add (the HUD already shows
+  exhibits use "playful systems" and "reduce cognitive load"; "personalizing" is cheap to add (the HUD already shows
   this device's own numbers; say so).
 
 Matuschak and Nielsen
@@ -139,16 +139,16 @@ Josh Comeau
 Sam Rose
 
 - [T] (excerpt) Posts take one to three months, go bottom-up from the simplest case, and every figure is a full
-  simulation, not a GIF or video. He uses a palette that survives several colour deficiencies and includes colour-blind
+  simulation, not a GIF or video. He uses a palette that survives several color deficiencies and includes color-blind
   readers in pre-publish review. He defends small details as memorable moments. — [samwho.dev](https://samwho.dev/);
   [podcast](https://www.fafo.fm/animating-the-stack-with-sam-rose/);
-  [thread, June 2024](https://x.com/samwhoo/status/1799198325104906465). Implication for Cutaway: matches the "colour is
-  never the only signal" rule; add a colour-blind reviewer to the device pass.
+  [thread, June 2024](https://x.com/samwhoo/status/1799198325104906465). Implication for Cutaway: matches the "color is
+  never the only signal" rule; add a color-blind reviewer to the device pass.
 
 Brilliant, Mathigon, 3Blue1Brown, The Pudding
 
 - [T] (excerpt) Brilliant pretests: the learner tries to find a solution before learning the procedure; problem solving
-  is the centre of the lesson; hints never hand over the answer. Its "6x more effective" figure is the company's own
+  is the center of the lesson; hints never hand over the answer. Its "6x more effective" figure is the company's own
   claim with no independent source found. — [About](https://brilliant.org/about/);
   [How Brilliant teaches math](https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/);
   [FAQ](https://brilliant.org/faq/). Implication for Cutaway: one prediction prompt per exhibit is the cheapest version
@@ -197,9 +197,9 @@ practitioner consensus without controlled evidence.
   "Bets" pattern, above. Implication for Cutaway: before the break-it switch, offer a three-choice guess of the counter;
   show the gap.
 - **Linked text and figure.** [E] (excerpt) Zhi, Ottley and Metoyer (EuroVis 2019, 180 crowdsourced participants):
-  interactive linking between text and visualisation significantly raised engagement, and participants preferred it. —
+  interactive linking between text and visualization significantly raised engagement, and participants preferred it. —
   [Linking and Layout](https://diglib.eg.org/handle/10.1111/cgf13719);
-  [open copy](https://par.nsf.gov/servlets/purl/10334145). [T] Patel's colour-matched words, above. Implication for
+  [open copy](https://par.nsf.gov/servlets/purl/10334145). [T] Patel's color-matched words, above. Implication for
   Cutaway: each caption should highlight its referent in the scene (pulse the ghost boxes, flash the counter) and
   tapping a HUD counter should highlight what it counts.
 - **Stepper versus scroll.** [E] (excerpt) Same study: the slideshow layout gave better comprehension than vertical
@@ -221,7 +221,7 @@ practitioner consensus without controlled evidence.
 - **Sandbox at the end.** [T] Case (2018) recommends a full sandbox last; most of Case's pieces end with one. —
   [4 More Design Patterns](https://blog.ncase.me/explorable-explanations-4-more-design-patterns/). Implication for
   Cutaway: after the last caption, unlock every control and say so with one word, not a panel.
-- **Guided challenge or goal ("Puzzle It Out").** [T] Case names SineRider; Brilliant centres lessons on problems.
+- **Guided challenge or goal ("Puzzle It Out").** [T] Case names SineRider; Brilliant centers lessons on problems.
   Implication for Cutaway: one optional goal per exhibit expressed as a counter target ("get draw calls under 10") fits
   the HUD without new UI.
 - **Direct manipulation over sliders; scrubbable numbers.** [T] Patel prefers dragging the thing itself. Victor's Tangle
@@ -296,14 +296,14 @@ volunteers.
 - [T] (excerpt and secondary) Distill hiatus (2 July 2021): volunteer editors often spent 50 or more hours improving a
   single article; reasons given were burnout, structural friction, and doubt that journal publication changed how
   institutions value such work; the editors expect self-publication to be the future of the form. A commenter estimates
-  50 to 200 hours of visualisation work per article. — [Distill Hiatus](https://distill.pub/2021/distill-hiatus/);
+  50 to 200 hours of visualization work per article. — [Distill Hiatus](https://distill.pub/2021/distill-hiatus/);
   [HN thread](https://news.ycombinator.com/item?id=27718054). Implication for Cutaway: cost per exhibit is the main risk
   to thirty of them; hold the template fixed.
 - [T] (secondary) Matuschak, "Why books don't work": explanation alone, however vivid, assumes transmission. Matuschak
   also keeps a note titled "Interaction is a cost center in interface design"; its text was not retrieved. —
   [essay](https://andymatuschak.org/books/); [note](https://notes.andymatuschak.org/z179DabP631i5Mjf2DBMwoS).
   Implication for Cutaway: each control must earn its place; "one or two sliders" is the right ceiling.
-- [T] (excerpt) Hohman et al. open their survey by synthesising education, journalism and visualisation research on the
+- [T] (excerpt) Hohman et al. open their survey by synthesizing education, journalism and visualization research on the
   form; its challenges section was not retrieved. —
   [article](https://distill.pub/2020/communicating-with-interactive-articles/). Implication for Cutaway: none beyond the
   above until that section is read.
@@ -381,7 +381,7 @@ dependency.
 ### Cited Findings
 
 - [E] (excerpt) Fidyll (Conlen and Heer, arXiv May 2022): after interviewing seven experts, a compiler that takes one
-  narrative source plus parameterised graphics and emits several formats, including interactive articles, data videos
+  narrative source plus parameterized graphics and emits several formats, including interactive articles, data videos
   and slideshows; it cut non-narrative markup by 80 to 90% against Idyll. —
   [arXiv 2205.09858](https://arxiv.org/abs/2205.09858). Implication for Cutaway: write a lesson as data (steps, each
   naming control values and a camera pose); the same data can drive the stepper, an autoplay tour, the capture shots and
@@ -399,7 +399,7 @@ dependency.
 - [T] (excerpt) Comeau: MDX with a single reusable widget shell; not worth it for a plain blog. —
   [How I Built My Blog](https://www.joshwcomeau.com/blog/how-i-built-my-blog-v2/). Implication for Cutaway: no MDX;
   captions of twelve words do not need a document format.
-- [T] (excerpt) Rose keeps all visualisation code in a separate open repository; Ciechanowski ships readable, unminified
+- [T] (excerpt) Rose keeps all visualization code in a separate open repository; Ciechanowski ships readable, unminified
   source. — [Rose interview](https://writethatblog.substack.com/p/sam-rose-on-technical-blogging);
   [HN on Sound](https://news.ycombinator.com/item?id=33249215). Implication for Cutaway: link each exhibit to its
   `technique.ts`; a learner-readable source file is part of the exhibit.
@@ -415,7 +415,7 @@ dependency.
   alternative naming what the scene shows.
 - (recalled) Other tools named in the brief, cited to their home pages and not re-checked: Tangle (draggable numbers in
   prose) [home page](https://worrydream.com/Tangle/); Scrollama (step enter and exit events from IntersectionObserver)
-  [home page](https://github.com/russellsamora/scrollama); Mafs (React components for interactive maths)
+  [home page](https://github.com/russellsamora/scrollama); Mafs (React components for interactive math)
   [home page](https://mafs.dev/); Motion Canvas (animations written as TypeScript generator functions, with a timeline
   editor) [home page](https://motioncanvas.io/); Theatre.js (a keyframe sequence editor whose state exports as JSON)
   [home page](https://www.theatrejs.com/); Manim Slides [home page](https://github.com/jeertmans/manim-slides); Living
@@ -426,7 +426,7 @@ dependency.
 
 ### Inferences
 
-- Deep-linkable state is already a checklist item. Extending the same serialised state to "lesson step N" gives
+- Deep-linkable state is already a checklist item. Extending the same serialized state to "lesson step N" gives
   shareable links to a specific beat and makes a recorded tour just a list of such states with durations.
 - A share card per exhibit can come from the existing capture run: the first phone shot is the thumbnail.
 - Embeddable figures (an exhibit in an iframe with a `?embed` flag that hides the gallery chrome) follow from the
@@ -434,7 +434,7 @@ dependency.
 
 ### Gaps
 
-- No source was retrieved on deep-linked state, embeddable figures, replayable tours or share cards as practised by the
+- No source was retrieved on deep-linked state, embeddable figures, replayable tours or share cards as practiced by the
   named authors; the points above are inference.
 - Canvas accessibility guidance (fallback content, ARIA on canvas) did not surface beyond the single-canvas problem; MDN
   and WAI-ARIA should be read directly.
@@ -480,7 +480,7 @@ authors later concluded the original design does not transfer to most other read
 - [T] (excerpt) Brilliant ends a level with a 10 to 15 problem review mixing earlier material. —
   [How Brilliant teaches math](https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/).
   Implication for Cutaway: the cheap version of retrieval practice is structural: a later exhibit opens by asking the
-  viewer to recognise an earlier idea ("which ghosts are these?") in the shared visual language.
+  viewer to recognize an earlier idea ("which ghosts are these?") in the shared visual language.
 
 ### Inferences
 

@@ -141,7 +141,7 @@ primer in a well-established technical field. The
 [reader-control note](https://notes.andymatuschak.org/z3XqmAYKcD411jZgBik9oyXgcrarXycADWVeh) opens: "The initial
 mnemonic medium is implicitly authoritarian in premise." These are Matuschak's notes alone, so "authors" is wrong.
 
-Third, the 29% figure is real but is not the reason given. The working note lists it as a behaviour statistic under the
+Third, the 29% figure is real but is not the reason given. The working note lists it as a behavior statistic under the
 title "In 2019H1, 29% of QCVC readers who finished the in-text level finished the 1 month level". The later conclusion
 rests on reader testing of other texts, not on that funnel. The page behind that title did not load, so the figure is
 confirmed from the note's title only.
@@ -173,9 +173,9 @@ not a headline.
 
 ## 4. Amit Patel
 
-### Lines 324-325: colour-matched words
+### Lines 324-325: color-matched words
 
-Report wording: "Amit Patel's practice is to colour a word in the text like the thing it names in the diagram [T]".
+Report wording: "Amit Patel's practice is to color a word in the text like the thing it names in the diagram [T]".
 
 Verdict: **confirmed from primary**. Evidence, from
 [Little Design Things](https://www.redblobgames.com/making-of/little-things/), section 1.2 "Color in diagrams match
@@ -277,7 +277,7 @@ might not be accurate."
 
 ### Lines 309-312: the juicy-question study
 
-Report wording: "found them learnable in about 20 minutes in a randomised comparison whose effect sizes were not
+Report wording: "found them learnable in about 20 minutes in a randomized comparison whose effect sizes were not
 retrieved [M]".
 
 Verdict: **confirmed from abstract only**, and the effect sizes are now known. Evidence, from the informalscience.org
@@ -294,7 +294,7 @@ article record.
 
 Replacement text:
 
-> and found them learnable in a randomised comparison against two control conditions, with effect sizes of 0.3 to 0.7
+> and found them learnable in a randomized comparison against two control conditions, with effect sizes of 0.3 to 0.7
 > depending on the measure and the collaborative version doing better than the individual one [M, abstract]
 > ([Gutwill and Allen 2010](https://informalscience.org/?p=61140))
 

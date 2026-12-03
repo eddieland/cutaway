@@ -2,7 +2,7 @@
  * Cutaway's interface. One stylesheet for the gallery and every exhibit.
  *
  * The look is a blueprint on a dark stage: near-black glass panels, hairline borders in
- * "ink" blue, and tabular numerals. Colours with a meaning come from the shared visual
+ * "ink" blue, and tabular numerals. Colors with a meaning come from the shared visual
  * language in packages/core/src/palette.ts; keep the two in step.
  *
  * Phone first: everything interactive sits in the bottom third and is at least 44px tall.
@@ -2227,7 +2227,7 @@ button {
         right: 348px;
     }
 
-    /* Centred in the space left of the docked sheet. Auto margins, not a transform: the
+    /* Centered in the space left of the docked sheet. Auto margins, not a transform: the
      sheet inside is position: fixed, and a transformed ancestor would capture it. */
     .cw-dock {
         left: 16px;

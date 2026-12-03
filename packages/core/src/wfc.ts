@@ -7,8 +7,8 @@ import type { Rng } from './rng.ts'
  *
  *   1. Observe. Pick an undecided cell: the one with the fewest options left, because it is the one most likely to
  *      run out. Choose one of its tiles at random, weighted.
- *   2. Propagate. A neighbour may only keep tiles whose touching edge matches an edge some tile left here still has.
- *      Whatever a neighbour loses, its own neighbours check again, until nothing changes.
+ *   2. Propagate. A neighbor may only keep tiles whose touching edge matches an edge some tile left here still has.
+ *      Whatever a neighbor loses, its own neighbors check again, until nothing changes.
  *   3. Contradiction. If a cell is left with no option at all, the decisions so far cannot all stand. With
  *      backtracking: undo everything since the last decision, forbid the tile it chose, and propagate that. If that
  *      empties a cell too, go back one more decision. Without backtracking: the cell is left empty, a hole in the
@@ -50,8 +50,8 @@ export function rotateTile(tile: WfcTile, turns: number): WfcTile {
 }
 
 /**
- * The tile set with each tile's neighbours worked out. Two edges fit when `fits(a, b)` says so; by default, when
- * their sockets are equal. A different rule lets a socket fit a different one: a house's front faces a road's kerb.
+ * The tile set with each tile's neighbors worked out. Two edges fit when `fits(a, b)` says so; by default, when
+ * their sockets are equal. A different rule lets a socket fit a different one: a house's front faces a road's curb.
  */
 export function buildTileSet(
     tiles: readonly WfcTile[],
@@ -345,25 +345,25 @@ export class WaveCollapse {
                         allowed |= allow[d * count + t] ?? 0
                     }
                 }
-                const neighbour = nz * width + nx
-                const before = this.domain[neighbour] ?? 0
+                const neighbor = nz * width + nx
+                const before = this.domain[neighbor] ?? 0
                 const after = (before & allowed) >>> 0
                 if (after === before) {
                     continue
                 }
-                this.#set(neighbour, after)
+                this.#set(neighbor, after)
                 this.stats.narrowed += 1
                 if (after === 0) {
                     if (this.#backtracking) {
                         this.#clearQueue(top)
-                        return neighbour
+                        return neighbor
                     }
-                    empty = empty === -1 ? neighbour : empty
+                    empty = empty === -1 ? neighbor : empty
                     continue
                 }
-                if (this.#queued[neighbour] === 0) {
-                    this.#queued[neighbour] = 1
-                    this.#stack[top++] = neighbour
+                if (this.#queued[neighbor] === 0) {
+                    this.#queued[neighbor] = 1
+                    this.#stack[top++] = neighbor
                 }
             }
         }

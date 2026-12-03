@@ -12,10 +12,10 @@ import type { StageUniforms } from '@cutaway/gfx'
  */
 export function createSeedGround(stage: StageUniforms, cellM: number) {
     const material = new MeshBasicNodeMaterial()
-    /** Centre x, centre z and radius of the ground that exists, in metres. */
+    /** Center x, center z and radius of the ground that exists, in meters. */
     const island = uniform(new Vector3(0, 0, 0))
-    const fromCentre = length(positionWorld.xz.sub(island.xy))
-    const onIsland = float(1).sub(smoothstep(island.z.sub(cellM), island.z, fromCentre))
+    const fromCenter = length(positionWorld.xz.sub(island.xy))
+    const onIsland = float(1).sub(smoothstep(island.z.sub(cellM), island.z, fromCenter))
     const grass = vec3(0.12, 0.2, 0.13)
     const shaded = lit(stage, grass, vec3(0, 1, 0))
 
@@ -26,8 +26,8 @@ export function createSeedGround(stage: StageUniforms, cellM: number) {
     const blueprint = mix(shaded.mul(0.3), swatch(PALETTE.ink.hex).mul(0.6), onLine)
     const lensed = mix(shaded, blueprint, lensMask(stage))
 
-    const colour = mix(stage.stageColor, lensed, onIsland)
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 1)
+    const color = mix(stage.stageColor, lensed, onIsland)
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 1)
     material.fog = false
     return { material, island }
 }

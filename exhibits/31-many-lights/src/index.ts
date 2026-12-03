@@ -3,7 +3,7 @@ import type { Lighting } from 'three/webgpu'
 
 import { PALETTE } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLighting, lightsNodeOf, readGrid, readLists } from './addon.ts'
@@ -317,7 +317,7 @@ function drawRing(debug: ExhibitContext['gfx']['debug'], at: Vector3, radiusM: n
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('31-many-lights'),
+    meta: catalogEntry('31-many-lights'),
     shots: {
         // The hook: the town at night, two hundred and fifty-six lights, a few in each cell.
         hook: { query: '', frames: 14 },

@@ -2,7 +2,7 @@ import { PALETTE, lodRampHex } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
 import type { TextureStreamer } from '@cutaway/stream'
 
-import { PANEL_BOTTOM_M, PANEL_M, panelCentreX } from './technique.ts'
+import { PANEL_BOTTOM_M, PANEL_M, panelCenterX } from './technique.ts'
 
 const MB = 2 ** 20
 /** The gauges lie along the foot of the wall, a little in front of it. */
@@ -13,13 +13,13 @@ const FILL_STEP_M = 0.2
 
 /**
  * The memory bar, in the world: under each photograph, a gauge as long as the bytes it holds, where the panel's
- * full width is every level (21.3 MB), coloured by its finest level and filled with upright strokes so it reads as
+ * full width is every level (21.3 MB), colored by its finest level and filled with upright strokes so it reads as
  * solid in a wireframe world. Bytes on their way show as a dashed blue box after it. The total against the budget is
  * the headline.
  */
 export function drawGauges(draw: DebugDraw, streamer: TextureStreamer): void {
     for (let t = 0; t < streamer.count; t++) {
-        const x0 = panelCentreX(t) - PANEL_M / 2
+        const x0 = panelCenterX(t) - PANEL_M / 2
         const all = streamer.bytesFrom(t, 0)
         draw.box(x0, 0.01, GAUGE_Z0, x0 + PANEL_M, GAUGE_HEIGHT_M, GAUGE_Z1, PALETTE.ink.hex, true)
         const finest = streamer.finest[t] ?? -1
@@ -55,7 +55,7 @@ export function createLabelCache(count: number): LabelCache {
 
 /**
  * Under the Lens: over each panel, the level it holds, that level's size and the panel's megabytes, and the level
- * the screen asks for when it holds less than that. The number says what the colour says.
+ * the screen asks for when it holds less than that. The number says what the color says.
  */
 export function drawPanelLabels(draw: DebugDraw, streamer: TextureStreamer, cache: LabelCache): void {
     for (let t = 0; t < streamer.count; t++) {
@@ -72,7 +72,7 @@ export function drawPanelLabels(draw: DebugDraw, streamer: TextureStreamer, cach
             cache.text[t] = finest > wanted && levels > 0 ? `${held} · wants ${wanted}` : held
         }
         const hex = finest < 0 || finest >= levels ? PALETTE.chunkQueued.hex : lodRampHex(finest)
-        draw.label(cache.text[t] ?? '', panelCentreX(t), PANEL_BOTTOM_M + PANEL_M + 0.5, 0.1, hex)
+        draw.label(cache.text[t] ?? '', panelCenterX(t), PANEL_BOTTOM_M + PANEL_M + 0.5, 0.1, hex)
     }
 }
 
@@ -88,11 +88,11 @@ export function drawOutOfMemory(draw: DebugDraw, streamer: TextureStreamer): voi
         if (finest >= 0 && finest < levels) {
             continue
         }
-        const cx = panelCentreX(t)
+        const cx = panelCenterX(t)
         draw.line(cx - half, y0, 0.05, cx + half, y1, 0.05, hex)
         draw.line(cx - half, y1, 0.05, cx + half, y0, 0.05, hex)
         draw.box(cx - half, y0, 0.04, cx + half, y1, 0.06, hex)
     }
-    const middle = panelCentreX(streamer.count - 1) / 2
+    const middle = panelCenterX(streamer.count - 1) / 2
     draw.label('simulated out of memory: a real tab would be killed here', middle, y1 + 1.4, 0.1, hex)
 }

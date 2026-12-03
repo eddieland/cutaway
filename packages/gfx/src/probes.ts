@@ -147,7 +147,7 @@ function margin(planes: Float32Array, x: number, y: number, z: number, radius: n
 /**
  * The GPU culler in `gfx` against the CPU's frustum test in `core`, for the same seeded spheres and the same
  * camera. 200,000 spheres in three kinds are culled on the GPU; the compacted lists come back and are compared, as
- * sets, with the CPU's answer. Pass means every survivor agrees, apart from spheres within a millimetre of a plane.
+ * sets, with the CPU's answer. Pass means every survivor agrees, apart from spheres within a millimeter of a plane.
  */
 async function probeGpuCull(renderer: WebGPURenderer): Promise<ProbeResult> {
     const id = 'gpu-cull'

@@ -26,18 +26,18 @@ function contour(value: Node<'float'>, every: number): Node<'float'> {
 }
 
 /**
- * The land, coloured by its blended biomes. Under the Lens: each point in the flat colour of its nearest biome, the
+ * The land, colored by its blended biomes. Under the Lens: each point in the flat color of its nearest biome, the
  * two slow fields as contour lines (temperature in warm ink, moisture in blueprint ink), and the border bands, where
  * more than one biome has a real share, hatched.
  */
 export function createLandMaterial(stage: StageUniforms): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
-    const colour = attribute<'vec3'>('color', 'vec3')
+    const color = attribute<'vec3'>('color', 'vec3')
     const biome = attribute<'vec3'>('biome', 'vec3')
     const temperature = attribute<'float'>('temperature', 'float')
     const moisture = attribute<'float'>('moisture', 'float')
     const nearestWeight = attribute<'float'>('nearestWeight', 'float')
-    const shaded = lit(stage, colour, normalWorld)
+    const shaded = lit(stage, color, normalWorld)
 
     const blended = step(nearestWeight, 0.9)
     const flat = mix(biome.mul(0.75), biome.mul(0.35), hatch().mul(blended))

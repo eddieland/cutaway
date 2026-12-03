@@ -155,7 +155,7 @@ Replacement text for lines 267 to 270:
 Report wording: "WCAG 2.3.3 asks that motion triggered by interaction can be disabled unless essential [S]".
 
 Verdict: wording confirmed from primary; needs a small correction for level, because the same section labels 44 px as
-"AAA" and readers will assume the unlabelled criteria are AA.
+"AAA" and readers will assume the unlabeled criteria are AA.
 
 - [Understanding SC 2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions): "Animation from
   Interactions (Level AAA) ... Motion animation triggered by interaction can be disabled, unless the animation is
@@ -268,7 +268,7 @@ line 386 ("three gaps that standards name directly") still holds, but only 2.5.7
   [Understanding SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum): "Target Size (Minimum)
   (Level AA) ... The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when: ...".
   [Understanding SC 2.5.5](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced): "Target Size (Enhanced)
-  (Level AAA) ... at least 44 by 44 CSS pixels". The link at line 376 is labelled SC 2.5.8 and supports only the 24 px
+  (Level AAA) ... at least 44 by 44 CSS pixels". The link at line 376 is labeled SC 2.5.8 and supports only the 24 px
   half; the 44 px half needs the 2.5.5 page.
 - Lines 390 to 392, "WCAG 2.2 SC 2.5.7 requires a single-pointer alternative to any drag". Confirmed from primary, with
   two exceptions the report omits.
@@ -306,11 +306,11 @@ line 386 ("three gaps that standards name directly") still holds, but only 2.5.7
 - Distracting fun. Part I: "there is a fine line between a fun simulation that stimulates learning and fun features of a
   simulation that distract the student from learning", with the example of a firefighting dog students clicked
   repeatedly to count dogs. Supports the coherence point at the report's Mayer passages.
-- A legend fixed a labelling problem in one PhET sim. Part I, on Nuclear Physics: "a small legend that included a
+- A legend fixed a labeling problem in one PhET sim. Part I, on Nuclear Physics: "a small legend that included a
   thumbnail of the nuclei with the label Uranium 235 beside it was added to the top of the control panel", after which
   students used the correct terms. A small, primary, on-topic data point for recommendation 8 (a legend on the Lens).
 - Disabled controls are read as meaningful. Part I: "disabling controls for non-physical reasons can lead to incorrect
-  ideas because students attribute meaning to the ability to manipulate controls." Relevant to any exhibit that greys
+  ideas because students attribute meaning to the ability to manipulate controls." Relevant to any exhibit that grays
   out a control on the fallback tier.
 - Prediction questions in PhET's own protocol. Part I's interviews were structured either with "prediction-type
   conceptual questions (where the student describes their understanding of an idea/concept before seeing the
@@ -324,7 +324,7 @@ line 386 ("three gaps that standards name directly") still holds, but only 2.5.7
   definition; a Lens moved by a held finger is. Tap-to-place satisfies the criterion in both cases, so the
   recommendation is unchanged, but the gap exists on touch, not on desktop hover. Camera orbit by drag is in scope too
   unless it is judged essential or has button or key alternatives; the report does not mention it.
-- SC 2.5.8's spacing exception. An undersized target passes if a 24 CSS px circle centred on it intersects no other
+- SC 2.5.8's spacing exception. An undersized target passes if a 24 CSS px circle centered on it intersects no other
   target's circle, and the criterion "is scoped to all pointer input modalities – not just touch", which is why it is
   smaller than touch guidance. Keeping the skill's 44 px for touch is consistent with that.
 - PhET's scale by 2013: 125 simulations and over 600 interviews (Podolefsky et al.), up from 60 simulations and 200

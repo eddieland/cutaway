@@ -32,7 +32,7 @@ export interface InstanceTextures {
     /** R32UI, one texel per draw slot: instance id in the low 24 bits, flags above. */
     readonly slots: DataTexture
     readonly slotsWidth: number
-    /** RGBA32F, two texels per kind: local box centre and half size. */
+    /** RGBA32F, two texels per kind: local box center and half size. */
     readonly bounds: DataTexture
     readonly palette: Texture
 }
@@ -139,9 +139,9 @@ export function createGhostMaterial(
 ): LineBasicNodeMaterial {
     const material = new LineBasicNodeMaterial()
     const inst = instanceLookup(tex, lastSlot, true)
-    const centre = textureLoad(tex.bounds, ivec2(inst.kind.mul(uint(2)).toInt(), 0)).xyz
+    const center = textureLoad(tex.bounds, ivec2(inst.kind.mul(uint(2)).toInt(), 0)).xyz
     const half = textureLoad(tex.bounds, ivec2(inst.kind.mul(uint(2)).add(uint(1)).toInt(), 0)).xyz
-    const local = positionGeometry.mul(half).add(centre).mul(inst.scale)
+    const local = positionGeometry.mul(half).add(center).mul(inst.scale)
     const world = rotateY(local, inst.yaw).add(inst.position)
     material.positionNode = world
     const red = swatch(PALETTE.rejectedFrustum.hex)

@@ -8,10 +8,10 @@
  *
  * A mesh stand-in is for tiles so coarse that single objects cannot be simplified any further: a building is
  * already a box. From there the only way down is to merge. The whole world is drawn once into a height grid,
- * one cell per target error: each cell remembers the tallest thing standing on its centre. Coarser grids are
+ * one cell per target error: each cell remembers the tallest thing standing on its center. Coarser grids are
  * made from finer ones, four cells into one, so a block that is there at one level is there at the next. A
  * tile's mesh is then its part of the grid, turned into flat tops and the walls between cells of different
- * height, with equal neighbours merged into one rectangle.
+ * height, with equal neighbors merged into one rectangle.
  */
 import {
     FLOATS_PER_VERTEX,
@@ -25,8 +25,8 @@ import {
 } from '@cutaway/core'
 import type { ChunkContent, HlodLevelSpec, KitLodManifest, MeshSource, MeshTable, WorldSpec } from '@cutaway/core'
 
-import { averageUv } from './colour.ts'
-import type { Palette } from './colour.ts'
+import { averageUv } from './color.ts'
+import type { Palette } from './color.ts'
 import type { LodLevel } from './lod.ts'
 
 export interface HlodSource {
@@ -129,14 +129,14 @@ export interface HeightGrid {
     readonly cellM: number
     /** Height of each cell in steps of `cellM / HEIGHT_STEPS_PER_CELL`. */
     readonly steps: Uint16Array
-    /** The kit model that owns each cell: its colours are the cell's. */
+    /** The kit model that owns each cell: its colors are the cell's. */
     readonly model: Uint8Array
 }
 
 /** One object's footprint: a rectangle about its own origin, turned and set down in the world. */
 interface Footprint {
-    readonly centreX: number
-    readonly centreZ: number
+    readonly centerX: number
+    readonly centerZ: number
     readonly yawRad: number
     /** The rectangle, in the object's own frame. */
     readonly x0: number
@@ -148,19 +148,19 @@ interface Footprint {
     readonly model: number
 }
 
-/** Raise every cell whose centre the footprint covers to the object's height, unless something taller is there. */
+/** Raise every cell whose center the footprint covers to the object's height, unless something taller is there. */
 function stamp(grid: HeightGrid, print: Footprint): void {
     const { size, cellM, steps, model } = grid
     const cos = Math.cos(print.yawRad)
     const sin = Math.sin(print.yawRad)
     const reach = Math.hypot(Math.max(-print.x0, print.x1), Math.max(-print.z0, print.z1))
-    const jTo = Math.floor((print.centreZ + reach) / cellM)
-    const kTo = Math.floor((print.centreX + reach) / cellM)
-    for (let j = Math.floor((print.centreZ - reach) / cellM); j <= jTo; j++) {
-        for (let k = Math.floor((print.centreX - reach) / cellM); k <= kTo; k++) {
-            // The cell's centre, in the object's own frame: the turn of `expandChunk`, undone.
-            const offX = (k + 0.5) * cellM - print.centreX
-            const offZ = (j + 0.5) * cellM - print.centreZ
+    const jTo = Math.floor((print.centerZ + reach) / cellM)
+    const kTo = Math.floor((print.centerX + reach) / cellM)
+    for (let j = Math.floor((print.centerZ - reach) / cellM); j <= jTo; j++) {
+        for (let k = Math.floor((print.centerX - reach) / cellM); k <= kTo; k++) {
+            // The cell's center, in the object's own frame: the turn of `expandChunk`, undone.
+            const offX = (k + 0.5) * cellM - print.centerX
+            const offZ = (j + 0.5) * cellM - print.centerZ
             const localX = offX * cos - offZ * sin
             const localZ = offX * sin + offZ * cos
             const inside = localX >= print.x0 && localX <= print.x1 && localZ >= print.z0 && localZ <= print.z1
@@ -198,8 +198,8 @@ export function rasterizeWorld(source: HlodSource, cellM: number): HeightGrid {
                 continue
             }
             stamp(grid, {
-                centreX: cx * world.chunkSizeM + (chunk.x[i] ?? 0),
-                centreZ: cz * world.chunkSizeM + (chunk.z[i] ?? 0),
+                centerX: cx * world.chunkSizeM + (chunk.x[i] ?? 0),
+                centerZ: cz * world.chunkSizeM + (chunk.z[i] ?? 0),
                 yawRad: chunk.yaw[i] ?? 0,
                 x0,
                 x1,
@@ -244,8 +244,8 @@ export function coarsen(fine: HeightGrid): HeightGrid {
     return { size, cellM: fine.cellM * 2, steps, model }
 }
 
-/** The palette UVs nearest the average colour of each model's roof and of its walls: what its cells are painted. */
-export function standInColours(
+/** The palette UVs nearest the average color of each model's roof and of its walls: what its cells are painted. */
+export function standInColors(
     chains: readonly (readonly LodLevel[])[],
     palette: Palette,
 ): { top: number[][]; side: number[][] } {
@@ -268,25 +268,25 @@ export function meshTile(
     span: number,
     tx: number,
     tz: number,
-    colours: { readonly top: readonly (readonly number[])[]; readonly side: readonly (readonly number[])[] },
+    colors: { readonly top: readonly (readonly number[])[]; readonly side: readonly (readonly number[])[] },
 ): BakedTile {
     const { size, cellM } = grid
     const stepM = cellM / HEIGHT_STEPS_PER_CELL
     const quads: number[] = []
-    // The tile's own short list of colours: each UV it uses, once.
+    // The tile's own short list of colors: each UV it uses, once.
     const palette: number[] = []
-    const colourOf = new Map<string, number>()
-    const colour = (uv: readonly number[]): number => {
+    const colorOf = new Map<string, number>()
+    const color = (uv: readonly number[]): number => {
         const key = `${uv[0]} ${uv[1]}`
-        let id = colourOf.get(key)
+        let id = colorOf.get(key)
         if (id === undefined) {
             id = palette.length / 2
-            colourOf.set(key, id)
+            colorOf.set(key, id)
             palette.push(uv[0] ?? 0, uv[1] ?? 0)
         }
         return id
     }
-    /** Steps and owner of the cell (i, j) of this tile; cells beyond its edge are the neighbouring tile's. */
+    /** Steps and owner of the cell (i, j) of this tile; cells beyond its edge are the neighboring tile's. */
     const at = (i: number, j: number): number =>
         ((((tz * span + j) % size) + size) % size) * size + ((((tx * span + i) % size) + size) % size)
     const stepsAt = (i: number, j: number): number => grid.steps[at(i, j)] ?? 0
@@ -321,11 +321,11 @@ export function meshTile(
             for (let b = 0; b < d; b++) {
                 done.fill(1, (j + b) * span + i, (j + b) * span + i + w)
             }
-            quads.push(TILE_QUAD_TOP, colour(colours.top[m] ?? [0, 0]), i, j, w, d, h, 0)
+            quads.push(TILE_QUAD_TOP, color(colors.top[m] ?? [0, 0]), i, j, w, d, h, 0)
         }
     }
 
-    // Walls: wherever a cell stands taller than its neighbour, from the neighbour's height up to its own.
+    // Walls: wherever a cell stands taller than its neighbor, from the neighbor's height up to its own.
     // A run of cells with the same two heights and the same owner shares one wall.
     const sides = [
         { di: 1, dj: 0 },
@@ -357,14 +357,14 @@ export function meshTile(
                 while (same(along + run)) {
                     run += 1
                 }
-                quads.push(TILE_QUAD_WALLS[side] ?? 1, colour(colours.side[m] ?? [0, 0]), line, along, run, 0, h, low)
+                quads.push(TILE_QUAD_WALLS[side] ?? 1, color(colors.side[m] ?? [0, 0]), line, along, run, 0, h, low)
             }
         }
     }
 
     const quadCount = quads.length / 8
     return {
-        bytes: writeTileMesh({ span, cellM, stepM, colours: palette, quads }),
+        bytes: writeTileMesh({ span, cellM, stepM, colors: palette, quads }),
         liveBytes: tileMeshLiveBytes(quadCount),
         triangles: quadCount * 2,
         // A footprint's edge lands on the grid, so it moves by up to half a cell's diagonal; and a thing

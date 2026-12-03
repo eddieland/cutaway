@@ -148,7 +148,7 @@ export const SHOTS: readonly ShotCheck[] = [
         exhibit: '50-seed',
         shot: 'hook',
         thumb: true,
-        // A disc of 25,445 cells at density 0.8. The walk out and back remade the cells at its rim, and all match.
+        // A disk of 25,445 cells at density 0.8. The walk out and back remade the cells at its rim, and all match.
         expect: {
             headline: [19_800, 20_900],
             stored: [0, 0],
@@ -283,7 +283,7 @@ export const SHOTS: readonly ShotCheck[] = [
         exhibit: '53-bigger-quads',
         shot: 'broken',
         // Break it: one quad per face. Three times the triangles and no T-junctions. The picture is the same but for
-        // single pixels along edges, where a merged quad's long edge and its neighbours' short ones round
+        // single pixels along edges, where a merged quad's long edge and its neighbors' short ones round
         // differently: 2,057 of 518,400 on the software renderer. That is the technique's failure mode, measured.
         expect: {
             chunks: [128, 128],
@@ -298,7 +298,7 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '53-bigger-quads', shot: 'brokenLens', expect: { headline: [180_000, 192_000] } },
     {
         exhibit: '53-bigger-quads',
-        shot: 'colours',
+        shot: 'colors',
         // Play: moss merges into the grass around it. Fewer quads than the hook, and no longer the right picture.
         expect: { headline: [54_000, 59_500], headlineOf: [180_000, 192_000] },
     },
@@ -371,7 +371,7 @@ export const SHOTS: readonly ShotCheck[] = [
         exhibit: '10-first-frame',
         shot: 'hook',
         thumb: true,
-        // 3G, three seconds in: the page and the layout are here, so the town is grey blocks. Staged, the first
+        // 3G, three seconds in: the page and the layout are here, so the town is gray blocks. Staged, the first
         // frame came in under two seconds; as one bundle it would be over five.
         expect: {
             stage: [2, 2],
@@ -500,7 +500,7 @@ export const SHOTS: readonly ShotCheck[] = [
     {
         exhibit: '06-far-enough',
         shot: 'hook',
-        // A few metres from a building's front: the near town in full, the far town already simpler, and nothing
+        // A few meters from a building's front: the near town in full, the far town already simpler, and nothing
         // switching while the camera only sways.
         expect: {
             headlineOf: [5_266_771, 5_266_771],
@@ -532,14 +532,14 @@ export const SHOTS: readonly ShotCheck[] = [
     {
         exhibit: '06-far-enough',
         shot: 'far',
-        // A kilometre back: under 1% of the triangles, most objects too small to draw at all.
+        // A kilometer back: under 1% of the triangles, most objects too small to draw at all.
         expect: { headline: [15_000, 50_000], dropped: [44_000, 49_500], drawCalls: [6, 20], switches: [0, 0] },
     },
     {
         exhibit: '06-far-enough',
         shot: 'farfull',
         expect: { headline: [5_266_771, 5_266_771] },
-        // At a kilometre the whole town is about 3,000 pixels.
+        // At a kilometer the whole town is about 3,000 pixels.
         samePixelsAs: { shot: 'far', atMost: 1800, tolerance: 16 },
     },
     {
@@ -569,7 +569,7 @@ export const SHOTS: readonly ShotCheck[] = [
     {
         exhibit: '14-horizon',
         shot: 'hook',
-        // Three kilometres all round in under a quarter of a percent of what full chunks would take, with every
+        // Three kilometers all round in under a quarter of a percent of what full chunks would take, with every
         // stand-in inside the four pixels allowed and nothing missing.
         expect: {
             headlineOf: [444_860_477, 444_860_477],
@@ -612,13 +612,13 @@ export const SHOTS: readonly ShotCheck[] = [
     {
         exhibit: '14-horizon',
         shot: 'broken',
-        // Break it: no stand-ins. The budget is spent on chunks near the camera and most of the disc is missing.
+        // Break it: no stand-ins. The budget is spent on chunks near the camera and most of the disk is missing.
         expect: { tiles: [100, 220], missing: [900, 1400], memoryMb: [50, 66], worstPx: [0, 0] },
     },
     {
         exhibit: '14-horizon',
         shot: 'brokenfar',
-        // The same at a kilometre, from above: no more chunks than before, and four times the hole.
+        // The same at a kilometer, from above: no more chunks than before, and four times the hole.
         expect: { tiles: [100, 220], missing: [4800, 5500], drawCalls: [200, 600] },
     },
     {
@@ -950,7 +950,7 @@ export const SHOTS: readonly ShotCheck[] = [
         exhibit: '58-biomes',
         shot: 'hook',
         thumb: true,
-        // Seed 1: five biomes, and the worst seam at any border about a metre.
+        // Seed 1: five biomes, and the worst seam at any border about a meter.
         expect: { headline: [0.3, 1.8], biomes: [3, 5], borders: [100, 1000], bushes: [100, 2000] },
         phone: { headline: [0.3, 1.8] },
     },

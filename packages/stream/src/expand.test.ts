@@ -99,7 +99,7 @@ test('a chunk is cut into parts no larger than asked, with indices local to each
     assert.equal(chunk.vertexCount, 80)
 })
 
-test('ambient occlusion darkens the foot of a wall and the gap between neighbours', () => {
+test('ambient occlusion darkens the foot of a wall and the gap between neighbors', () => {
     const alone = expandChunk(recipeOf([[0, 12, 12, 0]]), kit, { chunkSizeM: 24 })
     const v = alone.parts[0]?.vertices ?? new Float32Array(0)
     const openAt = (vertex: number, from = v): number =>
@@ -118,7 +118,7 @@ test('ambient occlusion darkens the foot of a wall and the gap between neighbour
         { chunkSizeM: 24 },
     )
     const p = pair.parts[0]?.vertices ?? new Float32Array(0)
-    // Vertex 5 is a top corner on the +x side, facing the neighbour; vertex 4 faces away.
+    // Vertex 5 is a top corner on the +x side, facing the neighbor; vertex 4 faces away.
     assert.ok(openAt(5, p) < openAt(5) - 0.03, `${openAt(5, p)} vs ${openAt(5)}`)
     assert.ok(Math.abs(openAt(4, p) - openAt(4)) < 0.02)
 })

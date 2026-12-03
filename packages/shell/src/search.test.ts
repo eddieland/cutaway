@@ -13,7 +13,7 @@ const hello = prepareSearchText('E00', 'Hello, X-ray', 'Foundations', 'How to re
 
 test('normalizing drops case, accents and punctuation', () => {
     assert.equal(normalizeForSearch('  Hello,   X-ray  '), 'hello xray')
-    assert.equal(normalizeForSearch('Café “Neighbours”'), 'cafe neighbours')
+    assert.equal(normalizeForSearch('Café “Neighbors”'), 'cafe neighbors')
     assert.equal(normalizeForSearch('E02 · `basic`'), 'e02 basic')
 })
 

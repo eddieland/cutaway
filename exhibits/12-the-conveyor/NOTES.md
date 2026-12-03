@@ -8,13 +8,13 @@ scheduling rules that make it feel seamless. Needs: basic
 - Hook: a low flight over a town that never ends, steering itself in a slow weave until you take the stick (or W, A, S,
   D). The HUD reads "chunks in memory N of 1,024"; N stays near 60 while the world goes by.
 - Reveal: Observer. The view lifts to look down on you. Every chunk the streamer is working on is outlined in its
-  lifecycle colour and shape (queued: grey dashes; fetching: blue, pulsing; decoding: cyan double outline; uploading:
+  lifecycle color and shape (queued: gray dashes; fetching: blue, pulsing; decoding: cyan double outline; uploading:
   yellow, one bar per slice landed; failed: red cross; evicted: a magenta flash). Two rings follow you: the load region
   (solid, an ellipse that leans the way you travel) and the keep circle (dashed). A second view shows what you yourself
   see. Then Fog: switch it off and the far edge of the world is plainly popping in.
 - Break it: three switches under Controls, one rule each. Hysteresis off: shuttle back and forth and "reloaded (thrash)"
   climbs while the boundary flickers blue and magenta. Heading priority off: at speed on 3G, "holes ahead" stops
-  being 0. Concurrency cap off: see "What the journeys showed" below, because this one does not do what the catalogue
+  being 0. Concurrency cap off: see "What the journeys showed" below, because this one does not do what the catalog
   says.
 - Play: travel speed (0 to 40 m/s), a network preset (4G, 3G, slow 3G) or bandwidth and latency directly, the share of
   requests that fail, and the memory budget. The "next up" list is the priority queue: in-flight work first, then what
@@ -61,9 +61,9 @@ the cap off on a 2 s latency, 32 requests are in flight at once.
 ### What the journeys showed
 
 Simulated journeys from `node tools/journeys/src/report.ts`, the same harness the tests assert on. A _hole-tick_ is one
-chunk missing in front of the camera for one tick, counted after a six-second warm-up. These use a made-up catalogue
-(1.2 to 2.8 kB per chunk on the wire, 0.25 to 0.55 MB decoded) so that they run without the bake; the real chunks are
-smaller on the wire (0.35 to 0.7 kB).
+chunk missing in front of the camera for one tick, counted after a six-second warm-up. These use a made-up catalog (1.2
+to 2.8 kB per chunk on the wire, 0.25 to 0.55 MB decoded) so that they run without the bake; the real chunks are smaller
+on the wire (0.35 to 0.7 kB).
 
 Weave, 120 s (7,200 ticks) per cell: hole-ticks ahead of the camera.
 
@@ -95,9 +95,9 @@ Three things in those numbers are worth knowing before the device pass:
 1. **The concurrency cap helps only when bandwidth is the limit.** Chunk files are tiny (D20), so on every real preset
    the wait is round trips, not bytes, and a cap of six is the bottleneck: on slow 3G, removing it takes 2,743
    hole-ticks to 0. On the "thin" link (6 kB/s, not a real network class, there to show the other regime) the same
-   switch makes things ten times worse, which is the catalogue's "everything arrives late". So this break-it switch
-   breaks things only after you drag bandwidth down to a few kB/s. The catalogue entry's wording is left alone; the
-   proposal is in D21.
+   switch makes things ten times worse, which is the catalog's "everything arrives late". So this break-it switch breaks
+   things only after you drag bandwidth down to a few kB/s. The catalog entry's wording is left alone; the proposal is
+   in D21.
 2. **Heading priority earns its place from about 30 m/s on 4G, and from 16 m/s on 3G.** Below that, the static margin
    between the fog and the load radius is enough by itself.
 3. **The keep region must not lean.** The first version leaned it like the load region, and the shuttle journey showed

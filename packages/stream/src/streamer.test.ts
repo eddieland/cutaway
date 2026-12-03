@@ -58,7 +58,7 @@ function rig(overrides: Partial<StreamPolicy> = {}) {
     return { policy, catalog, transport, decoder, sink, streamer, camera, run, states }
 }
 
-/** Chunks whose centre is within `radiusM` of the point. */
+/** Chunks whose center is within `radiusM` of the point. */
 function chunksWithin(x: number, z: number, radiusM: number, size: number): number {
     let n = 0
     const reach = Math.ceil(radiusM / size) + 1
@@ -168,8 +168,8 @@ test('requests that leave the keep region are aborted, and their results ignored
     assert.ok(transport.inFlight > 0)
     camera.x += 1000
     await run(0.05)
-    assert.ok(streamer.stats.cancelled >= 6, `${streamer.stats.cancelled} cancelled`)
-    assert.equal(transport.stats.aborted, streamer.stats.cancelled)
+    assert.ok(streamer.stats.canceled >= 6, `${streamer.stats.canceled} canceled`)
+    assert.equal(transport.stats.aborted, streamer.stats.canceled)
     await run(6)
     // Everything live is around the new position; nothing from the old one slipped through.
     for (let slot = 0; slot < streamer.highWater; slot++) {

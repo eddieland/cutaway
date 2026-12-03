@@ -69,7 +69,7 @@ None.
 - **One mesh, one draw.** The dungeon is a single mesh whose triangles are grouped by cell. Culling copies the visible
   cells' runs into the index buffer, when the set changes. So the draw-call counter does not move when portals are
   switched off; "dungeon triangles" does (598 against 4,466 in the capture's pose).
-- **Corridors are cells too.** "Rooms drawn" counts rooms, as the catalogue words it; the corridors between them are
+- **Corridors are cells too.** "Rooms drawn" counts rooms, as the catalog words it; the corridors between them are
   walked through and drawn like any other cell.
 - **Doors in the link.** Up to eight closed doors travel in the URL, as door numbers. A ninth stays closed on screen and
   is not in the link.

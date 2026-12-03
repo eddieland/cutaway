@@ -123,6 +123,8 @@ one exhibit. It runs on the WebGL 2 backend with a software renderer, so it prov
 - Shader graphs go in `*.tsl.ts`. Tests sit beside the code as `*.test.ts`.
 - Put units in names: `budgetMs`, `sizeBytes`, `radiusM`.
 - Comments say why, not what.
+- American spelling everywhere: prose, comments, captions, identifiers and file names (`color`, `center`, `meter`,
+  `catalog`, `license`). Someone else's words keep their own spelling: a quotation, a title, a URL.
 - `technique.ts` in an exhibit is written to be read by a learner: short, linear, and explained. Cleverness goes
   elsewhere.
 

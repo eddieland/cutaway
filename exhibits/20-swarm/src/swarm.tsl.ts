@@ -31,7 +31,7 @@ import type { SwarmState } from './technique.ts'
 
 /** The sprite's width. */
 const PARTICLE_SIZE_M = 0.05
-/** Where the speed colours top out: a little above the settled speed of the fastest orbit at the default pull. */
+/** Where the speed colors top out: a little above the settled speed of the fastest orbit at the default pull. */
 const TYPICAL_TOP_SPEED_M_PER_S = 22
 
 /** Particles per row when the position buffer is shown as a picture. */
@@ -74,8 +74,8 @@ export function createSwarmGpu(state: SwarmState, stage: StageUniforms) {
         p.assign(vec4(p.xyz.add(nextV.mul(dt)), p.w))
     })().compute(capacity)
 
-    // ----- Speed as a colour: slow blue through cyan to fast white. The Lens and the buffer panel share it -----
-    const speedColour = (speed: Node<'float'>): Node<'vec3'> => {
+    // ----- Speed as a color: slow blue through cyan to fast white. The Lens and the buffer panel share it -----
+    const speedColor = (speed: Node<'float'>): Node<'vec3'> => {
         // A particle of the highest temper settles at about 15 m/s at the default pull.
         const t = clamp(speed.div(TYPICAL_TOP_SPEED_M_PER_S), 0, 1)
         const slow = mix(vec3(0.1, 0.2, 0.85), vec3(0.2, 0.9, 1), smoothstep(0, 0.5, t))
@@ -99,7 +99,7 @@ export function createSwarmGpu(state: SwarmState, stage: StageUniforms) {
     // Two coats by temper, so the orbits read as bands; faster is brighter, so the streams show.
     const band = mix(vec3(0.95, 0.38, 0.12), vec3(1, 0.82, 0.45), smoothstep(0.6, 1.4, temper))
     const coat = band.mul(mix(0.45, 1.15, clamp(speed.div(TYPICAL_TOP_SPEED_M_PER_S), 0, 1)))
-    const shaded = mix(coat, speedColour(speed), lensMask(stage))
+    const shaded = mix(coat, speedColor(speed), lensMask(stage))
     material.colorNode = vec4(fogged(stage, shaded, world), 1)
     material.fog = false
     material.sizeAttenuation = true
@@ -116,10 +116,10 @@ export function createSwarmGpu(state: SwarmState, stage: StageUniforms) {
     const row = floor(float(1).sub(uv().y).mul(rows))
     const index = uint(row.mul(BUFFER_IMAGE_WIDTH).add(column))
     const raw = positionRead.element(index).xyz
-    // Metres to colour: the swarm lives within about 40 m of the middle.
-    const asColour = clamp(raw.div(vec3(60, 24, 60)).add(vec3(0.5, 0.25, 0.5)), 0, 1)
+    // Meters to color: the swarm lives within about 40 m of the middle.
+    const asColor = clamp(raw.div(vec3(60, 24, 60)).add(vec3(0.5, 0.25, 0.5)), 0, 1)
     const empty = swatch(PALETTE.stage.hex).mul(2.4)
-    panelMaterial.colorNode = vec4(select(index.lessThan(uint(live)), asColour, empty), 1)
+    panelMaterial.colorNode = vec4(select(index.lessThan(uint(live)), asColor, empty), 1)
     panelMaterial.depthTest = false
     panelMaterial.depthWrite = false
     panelMaterial.fog = false

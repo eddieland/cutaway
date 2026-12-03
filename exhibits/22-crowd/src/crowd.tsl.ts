@@ -5,12 +5,12 @@ import { MeshBasicNodeMaterial } from 'three/webgpu'
 import { fogged, lensMask, lit } from '@cutaway/gfx'
 import type { StageUniforms } from '@cutaway/gfx'
 
-/** The parade ground: dark, with a faint line every metre and a stronger one every ten. */
+/** The parade ground: dark, with a faint line every meter and a stronger one every ten. */
 export function createGroundMaterial(stage: StageUniforms): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
-    const metre = fract(positionWorld.xz)
+    const meter = fract(positionWorld.xz)
     const ten = fract(positionWorld.xz.div(10))
-    const fine = max(step(0.97, metre.x), step(0.97, metre.y))
+    const fine = max(step(0.97, meter.x), step(0.97, meter.y))
     const coarse = max(step(0.994, ten.x), step(0.994, ten.y))
     const albedo = mix(mix(vec3(0.04, 0.045, 0.058), vec3(0.06, 0.068, 0.085), fine), vec3(0.11, 0.125, 0.155), coarse)
     const shaded = lit(stage, albedo, vec3(0, 1, 0))

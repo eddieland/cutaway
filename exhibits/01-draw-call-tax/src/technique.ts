@@ -63,13 +63,13 @@ export function parkDraws(perDraw: number): number {
     return draws
 }
 
-/** The park: three kinds of object scattered over a disc, sorted so that each kind is one run. */
+/** The park: three kinds of object scattered over a disk, sorted so that each kind is one run. */
 export function scatterPark(seed: number): Placement {
     const rng = createRng(seed).fork('park')
     const loose: LoosePlacement = { x: [], z: [], yaw: [], scale: [], kind: [] }
     PARK_COUNTS.forEach((count, kind) => {
         for (let i = 0; i < count; i++) {
-            // The square root spreads points evenly over the disc instead of bunching them at the middle.
+            // The square root spreads points evenly over the disk instead of bunching them at the middle.
             const r = PARK_RADIUS_M * Math.sqrt(rng.next())
             const angle = rng.range(0, Math.PI * 2)
             loose.x.push(Math.cos(angle) * r)

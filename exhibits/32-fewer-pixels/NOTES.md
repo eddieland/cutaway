@@ -59,7 +59,7 @@ One live run, not a capture: 75 seconds in headless Chromium with the governor o
 frame on the software renderer every frame is "slow", and the governor stepped from 1 down to its floor of 0.5 in two
 changes, as it should. That is the only time the governor has been seen to act in a browser.
 
-### What a modelled phone does
+### What a modeled phone does
 
 From `src/technique.test.ts`, which runs the governor and the fog's autopilot against a made-up device whose frame costs
 4 ms plus so much for every million pixels of every layer of fog, on a 390 x 844 screen at a pixel ratio of 2, for six
@@ -95,7 +95,7 @@ Everything this exhibit claims is about frame time, and only a real GPU has one:
 - With the governor on, does the frame-time strip come back under its line within a second or two of the fog thickening?
   Does the staircase climb back as it clears?
 - Governor off, Fog at 96: does the strip stay over the line? Does the phone get warm, and does the same scene then run
-  slower than it did cold (the catalogue's "heat")?
+  slower than it did cold (the catalog's "heat")?
 - Can a change of resolution be felt as a hitch? The drawing buffer is reallocated at each step.
 - Lens out: is the difference between the two sides visible at 0.75? At 0.5? On a phone's small, dense screen the honest
   answer may be "barely", which is the reason phones can afford this.

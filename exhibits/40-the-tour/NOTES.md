@@ -6,7 +6,7 @@ fit together in one frame. Needs: full
 ## Beats
 
 - Hook: a city to the horizon at dusk, seen from a slow flight above its streets, and thousands of skeletons pouring
-  along those streets toward a square at its centre. No loading screen; the flight starts within seconds of the link
+  along those streets toward a square at its center. No loading screen; the flight starts within seconds of the link
   opening. The headline reads "walkers drawn N of 8,000".
 - Reveal: pause anywhere and pull out an instrument: the Lens (the tile tree's levels on the city as E14's heat ramp,
   and the walkers the city hides as orange ghosts behind the buildings), the observer view (the culling camera's wedge,
@@ -54,7 +54,7 @@ What was wired as it stood, what did not compose cleanly, and what changed to ma
 | Level of detail        | E06       | E06's error-to-pixels rule picks skeleton, box or nothing per walker, inside the cull kernel      | E06 selects on the CPU and writes slot lists; that cannot feed an indirect draw. The rule moved into the kernel, stateless, so there is no hysteresis and no cross-fade                              |
 | Flow field, agent step | E21       | One field over the city's streets, solved once; `sim`'s step moves up to 10,000 walkers in script | The street map is new (`src/streets.ts`), computed from the generator's numbers. E21's GPU step is private to E21 and was not moved: the script step is the one used                                 |
 | Baked poses            | E22       | The crowd material, reading each walker through the culler's survivor list                        | `createCrowdMaterial` gained an index node (which character this instance is) and an animation switch. `CrowdInstances` exposes its textures                                                         |
-| Pass timings           | E30       | Every pass labelled; the exploded frame drawn from the ledger in front of the camera              | E30's stack layout moved to `core/frame-stack.ts`                                                                                                                                                    |
+| Pass timings           | E30       | Every pass labeled; the exploded frame drawn from the ledger in front of the camera               | E30's stack layout moved to `core/frame-stack.ts`                                                                                                                                                    |
 
 Did not compose, and left out:
 
@@ -63,8 +63,8 @@ Did not compose, and left out:
 - **E22's break-it** (ordinary skinned meshes, a few hundred of which use up the budget). The capstone's switch for the
   crowd holds every walker on its first frame instead: it shows what the table gives, not what it saves.
 - **E21's ripple.** The streets never change, so the field is solved once at the start (a few milliseconds).
-- **E12's and E14's own X-rays** (lifecycle colours, rings, the tree's boxes). The tile tree's levels show under the
-  Lens through E14's material; the observer shows the culling camera's wedge and the crowd's map.
+- **E12's and E14's own X-rays** (lifecycle colors, rings, the tree's boxes). The tile tree's levels show under the Lens
+  through E14's material; the observer shows the culling camera's wedge and the crowd's map.
 
 Costs found on the way:
 

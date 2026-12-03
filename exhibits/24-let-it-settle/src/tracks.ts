@@ -1,5 +1,5 @@
 /**
- * The tracks a sand table's magnet drives the ball along. Each is a closed curve on the unit disc, as a
+ * The tracks a sand table's magnet drives the ball along. Each is a closed curve on the unit disk, as a
  * function of one angle-like parameter; the ball walks it at a steady speed. Nothing here is the lesson: a
  * real table reads the same curves from a file of (angle, radius) pairs.
  */
@@ -13,9 +13,9 @@ export function isTrack(value: string): value is Track {
     return value === 'star' || value === 'rose' || value === 'spiral'
 }
 
-/** The ball's centre stays this far inside the table, so the sand it pushes always lands on the table. */
+/** The ball's center stays this far inside the table, so the sand it pushes always lands on the table. */
 const REACH_CELLS = TABLE_RADIUS_CELLS - BALL_RADIUS_CELLS - 3
-const CENTRE = (GRID - 1) / 2
+const CENTER = (GRID - 1) / 2
 /** Turns of the spiral from the middle to the rim: one groove per ball width. */
 const SPIRAL_TURNS = REACH_CELLS / (BALL_RADIUS_CELLS * 2)
 
@@ -25,7 +25,7 @@ export interface TrackPoint {
     y: number
 }
 
-/** The point at parameter `u` on the unit disc, scaled to the table. */
+/** The point at parameter `u` on the unit disk, scaled to the table. */
 export function trackPoint(track: Track, u: number, out: TrackPoint): TrackPoint {
     let px: number
     let py: number
@@ -46,8 +46,8 @@ export function trackPoint(track: Track, u: number, out: TrackPoint): TrackPoint
         px = r * Math.cos(u)
         py = r * Math.sin(u)
     }
-    out.x = CENTRE + px * REACH_CELLS
-    out.y = CENTRE + py * REACH_CELLS
+    out.x = CENTER + px * REACH_CELLS
+    out.y = CENTER + py * REACH_CELLS
     return out
 }
 

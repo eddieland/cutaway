@@ -32,7 +32,7 @@ const TURN_PER_S = 9
  */
 export function createFlowGpu(capacity: number, width: number, height: number, cellM: number, spawnColumns: number) {
     const cells = width * height
-    /** x, y, vx, vy per agent, in map metres. */
+    /** x, y, vx, vy per agent, in map meters. */
     const agentsA = new StorageBufferAttribute(new Float32Array(capacity * 4), 4)
     /** speed, lives, walking (1 or 0), unused. */
     const agentsB = new StorageBufferAttribute(new Float32Array(capacity * 4), 4)
@@ -98,7 +98,7 @@ export function createFlowGpu(capacity: number, width: number, height: number, c
                 .Else(() => {
                     const diagonal = dx.notEqual(int(0)).and(dy.notEqual(int(0)))
                     const speed = extra.x.mul(select(diagonal, float(Math.SQRT1_2), float(1))).toVar()
-                    // Lean away from fuller neighbours; a wall or the edge counts as being as full as here.
+                    // Lean away from fuller neighbors; a wall or the edge counts as being as full as here.
                     const here = atomicLoad(crowd.element(cell.toUint())).toFloat().toVar()
                     const near = (n: Node<'int'>, open: Node<'bool'>): Node<'float'> =>
                         select(open.and(isWall(n).not()), atomicLoad(crowd.element(n.toUint())).toFloat(), here)

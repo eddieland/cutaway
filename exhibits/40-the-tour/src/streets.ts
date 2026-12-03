@@ -16,13 +16,13 @@ export interface StreetMap {
     readonly originXM: number
     readonly originZM: number
     readonly sizeM: number
-    /** Walkable cells within a few metres of the map's centre: where everyone is going. */
+    /** Walkable cells within a few meters of the map's center: where everyone is going. */
     readonly goals: readonly number[]
     /** Walkable cells on the map's outer edge: where a new walker appears. */
     readonly spawns: Uint32Array
 }
 
-/** Is a point, in metres from its chunk's low corner, on a street, a sidewalk or the alley? */
+/** Is a point, in meters from its chunk's low corner, on a street, a sidewalk or the alley? */
 export function walkable(localXM: number, localZM: number, spec: WorldSpec = WORLD): boolean {
     const size = spec.chunkSizeM
     const street = WORLD_STREET.halfWidthM + WORLD_STREET.sidewalkM
@@ -50,10 +50,10 @@ export function buildStreetMap(
     const size = spec.chunkSizeM
     const spawns: number[] = []
     const goals: number[] = []
-    const centreM = sizeM / 2
+    const centerM = sizeM / 2
     for (let cy = 0; cy < cells; cy++) {
         for (let cx = 0; cx < cells; cx++) {
-            // A cell is judged at its centre.
+            // A cell is judged at its center.
             const xM = (cx + 0.5) * cellM
             const zM = (cy + 0.5) * cellM
             const open = walkable(xM % size, zM % size, spec)
@@ -65,7 +65,7 @@ export function buildStreetMap(
             if (cx === 0 || cy === 0 || cx === cells - 1 || cy === cells - 1) {
                 spawns.push(cell)
             }
-            if (Math.hypot(xM - centreM, zM - centreM) <= goalRadiusM) {
+            if (Math.hypot(xM - centerM, zM - centerM) <= goalRadiusM) {
                 goals.push(cell)
             }
         }

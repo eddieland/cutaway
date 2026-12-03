@@ -43,8 +43,8 @@ export function decodePng(file: Uint8Array): Picture {
         if (type === 'IHDR') {
             width = view.getUint32(at + 8)
             height = view.getUint32(at + 12)
-            const [depth, colourType, , , interlace] = body.subarray(8)
-            channels = colourType === 6 ? 4 : colourType === 2 ? 3 : 0
+            const [depth, colorType, , , interlace] = body.subarray(8)
+            channels = colorType === 6 ? 4 : colorType === 2 ? 3 : 0
             if (depth !== 8 || channels === 0 || interlace !== 0) {
                 throw new Error('only 8-bit RGB or RGBA PNGs that are not interlaced')
             }

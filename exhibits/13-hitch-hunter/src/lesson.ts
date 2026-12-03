@@ -15,7 +15,7 @@ export interface LessonProbe {
  */
 export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
-        { caption: 'The strip is frame time. The coloured part is streaming work.' },
+        { caption: 'The strip is frame time. The colored part is streaming work.' },
         {
             caption: 'Move decoding from the worker onto the main thread.',
             gate: { hint: 'Tap Worker decode', done: () => !probe.workerDecode() },

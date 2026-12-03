@@ -26,7 +26,7 @@ import type { Picture } from './png.ts'
  * the others. That is what the KTX2 level index is for.
  */
 
-/** Zstandard's level. 19 saves a few per cent more and takes ten times as long; this runs on every build. */
+/** Zstandard's level. 19 saves a few percent more and takes ten times as long; this runs on every build. */
 const ZSTD_LEVEL = 9
 
 const toLinear = new Float32Array(256)
@@ -53,7 +53,7 @@ function blockMean(picture: Picture, x0: number, y0: number, w: number, h: numbe
 }
 
 /**
- * Halves a picture by averaging each 2 x 2 block. Colour is averaged as light, not as sRGB numbers, or every level
+ * Halves a picture by averaging each 2 x 2 block. Color is averaged as light, not as sRGB numbers, or every level
  * comes out a little darker than the one before.
  */
 export function halve(picture: Picture): Picture {

@@ -55,7 +55,7 @@ export function createLabelCache(samples: number): LabelCache {
 
 /**
  * Under the Lens: a label on a few buildings, each with the level it is drawn at and that level's error in
- * pixels from here. Colour is not the only signal: the number says which level, and how close to the limit.
+ * pixels from here. Color is not the only signal: the number says which level, and how close to the limit.
  */
 export function drawLevelLabels(
     draw: DebugDraw,

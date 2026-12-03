@@ -1,8 +1,8 @@
 import { PALETTE, cssHex } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
 import {
-    Traveller,
-    catalogueEntry,
+    Traveler,
+    catalogEntry,
     createWorldStream,
     defineExhibit,
     drawLifecycle,
@@ -139,8 +139,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     // ----- Cameras -----
     // Start on a street corner in the busiest part of town, looking along the street.
     const [startX, startZ] = world.busiestCorner()
-    const traveller = new Traveller(ctx, startX, startZ, -0.6)
-    const walk = traveller.walk
+    const traveler = new Traveler(ctx, startX, startZ, -0.6)
+    const walk = traveler.walk
     const observer = new OrbitRig()
     observer.panEnabled = false
     observer.minDistanceM = 60
@@ -211,17 +211,17 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const writeRow = (row: number, slot: number): void => {
         const state = streamer.state[slot] ?? 0
         const where = `${streamer.cx[slot] ?? 0},${streamer.cz[slot] ?? 0}`
-        const metres = Math.round(streamer.score[slot] ?? 0)
+        const meters = Math.round(streamer.score[slot] ?? 0)
         queueHud.set(
             row,
-            `${where.padEnd(8)}${String(metres).padStart(4)} m  ${STATE_NAME[state] ?? ''}`,
+            `${where.padEnd(8)}${String(meters).padStart(4)} m  ${STATE_NAME[state] ?? ''}`,
             STATE_COLOR[state] ?? '',
         )
     }
 
     return {
         update(dtS) {
-            traveller.step(dtS, speed.value)
+            traveler.step(dtS, speed.value)
             // The simulated network runs on the simulation clock: pause, and requests hang in
             // the air; single-step, and you can watch one move.
             network.advance(dtS)
@@ -265,7 +265,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             gfx.view.fogFarM = fog.value ? FOG_FAR_M : 6000
             gfx.view.observerFogNearM = observer.distanceM * 2.5
             gfx.view.observerFogFarM = observer.distanceM * 6
-            traveller.frame(!watching)
+            traveler.frame(!watching)
             observer.target.set(walk.x, 0, walk.z)
             if (watching) {
                 observer.apply(gfx.cameras.observer)
@@ -274,7 +274,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             world.follow(walk.x, walk.z)
 
             // ----- The technique: one tick of the streamer -----
-            const { faceX, faceZ, dirX, dirZ, speedMPerS } = traveller
+            const { faceX, faceZ, dirX, dirZ, speedMPerS } = traveler
             streamer.tick(pendingS, walk.x, walk.z, dirX, dirZ, speedMPerS)
             pendingS = 0
 
@@ -322,12 +322,12 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('12-the-conveyor'),
+    meta: catalogEntry('12-the-conveyor'),
     shots: {
         // A settled world on an instant network: the counts are exact.
         hook: { query: 'lat=0&bw=18', frames: 12 },
         nofog: { query: 'lat=0&bw=18&fog=0', frames: 12 },
-        // A slow network caught mid-load from above: the lifecycle colours and both rings.
+        // A slow network caught mid-load from above: the lifecycle colors and both rings.
         observer: { query: 'obs=1&lat=600&bw=6&settle=0', frames: 60 },
         // Break it: with the cap off, everything wanted is in flight at once.
         nocap: { query: 'obs=1&cap=0&lat=2000&settle=0', frames: 20 },

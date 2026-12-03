@@ -14,9 +14,9 @@ import type { StageUniforms } from '@cutaway/gfx'
  */
 export function createGroundMaterial(stage: StageUniforms, palette: Texture, tileCount: number): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
-    const colour = texture(palette, uv()).rgb
+    const color = texture(palette, uv()).rgb
     const options = attribute<'float'>('options', 'float')
-    const shaded = lit(stage, colour, normalWorld)
+    const shaded = lit(stage, color, normalWorld)
 
     // 0 options left .. all of them, as 0 .. 1 on a cool-to-warm ramp.
     const share = options
@@ -34,7 +34,7 @@ export function createGroundMaterial(stage: StageUniforms, palette: Texture, til
     )
     const hole = swatch(PALETTE.chunkFailed.hex)
     const heat = select(options.lessThan(0.5), mix(hole.mul(0.35), hole, hatch()), ramp)
-    const diagnostic = mix(heat, heat.mul(colour.mul(1.4)), 0.25)
+    const diagnostic = mix(heat, heat.mul(color.mul(1.4)), 0.25)
     const shown = mix(shaded, diagnostic, lensMask(stage))
     material.colorNode = vec4(fogged(stage, shown, positionWorld), 1)
     material.fog = false

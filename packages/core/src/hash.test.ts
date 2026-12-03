@@ -13,14 +13,14 @@ const weakHash: Hash = (seed, x, z) => (seed + Math.imul(x, 0x9e3779b1) + Math.i
 
 /**
  * Patterns you would see: a line of cells (a row, a column or a diagonal) that is fuller or
- * emptier than chance allows, or cells that tend to agree with a neighbour a fixed step away.
+ * emptier than chance allows, or cells that tend to agree with a neighbor a fixed step away.
  * Returns the worst deviation found, in standard deviations.
  */
 function worstPattern(hash: Hash, seed: number, density: number): { lines: number; pairs: number } {
     const filled = new Uint8Array(SIDE * SIDE)
     for (let z = 0; z < SIDE; z++) {
         for (let x = 0; x < SIDE; x++) {
-            // Centred on the origin, so negative coordinates are covered too.
+            // Centered on the origin, so negative coordinates are covered too.
             filled[z * SIDE + x] = hashToFloat(hash(seed, x - SIDE / 2, z - SIDE / 2)) < density ? 1 : 0
         }
     }
@@ -78,12 +78,12 @@ test('scrambling: flipping one input bit flips about half the output bits', () =
     assert.ok(average > 15 && average < 17, `average ${average} of 32`)
 })
 
-test('the hash shows no rows, columns, diagonals or neighbour pairs at the default density', () => {
+test('the hash shows no rows, columns, diagonals or neighbor pairs at the default density', () => {
     for (const seed of [1, 2, 3, 77, 123_456]) {
         const { lines, pairs } = worstPattern(hashCell, seed, DENSITY)
         // 1,024 lines are checked, so the worst is expected near 3.3 standard deviations; 5 is a pattern.
         assert.ok(lines < 5, `seed ${seed}: a line is ${lines.toFixed(1)} sigma off`)
-        assert.ok(pairs < 5, `seed ${seed}: a neighbour pair is ${pairs.toFixed(1)} sigma off`)
+        assert.ok(pairs < 5, `seed ${seed}: a neighbor pair is ${pairs.toFixed(1)} sigma off`)
     }
 })
 

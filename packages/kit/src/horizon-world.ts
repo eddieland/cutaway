@@ -77,7 +77,7 @@ export interface HorizonWorld {
     readonly worldTriangles: number
     /** The walk as the last `refine` left it. It is not run while the stand-ins are off, and is then stale. */
     readonly selector: TileSelector
-    /** Per level: how far out its tiles were asked for by the last `refine`, in metres. */
+    /** Per level: how far out its tiles were asked for by the last `refine`, in meters. */
     readonly reachM: Float32Array
     /** Per rationed level (the three finest): its share of the memory budget at the last `refine`. */
     readonly budgetBytes: Float64Array
@@ -181,7 +181,7 @@ export async function buildHorizonWorld(ctx: ExhibitContext, options: HorizonWor
             url,
         }
     })
-    /** Per level: how many bytes a square metre of its tiles weighs once decoded. */
+    /** Per level: how many bytes a square meter of its tiles weighs once decoded. */
     const bytesPerM2 = Float32Array.from(manifest.levels, (level, l) => {
         const bytes = level.liveBytes.reduce((sum, n) => sum + n, 0) / level.liveBytes.length
         return bytes / (tree.tileSizeM[l] ?? 1) ** 2
@@ -284,7 +284,7 @@ export async function buildHorizonWorld(ctx: ExhibitContext, options: HorizonWor
         drawn: 0,
         triangles: 0,
         follow(x, z) {
-            // Whole metres: the ground's pattern comes from world position, so it does not slide.
+            // Whole meters: the ground's pattern comes from world position, so it does not slide.
             ground.position.set(Math.round(x), 0, Math.round(z))
         },
         refine(pendingS, x, y, z, dirX, dirZ, speedMPerS, faceX, faceZ, pxPerRadian, settings, switches) {
@@ -305,7 +305,7 @@ export async function buildHorizonWorld(ctx: ExhibitContext, options: HorizonWor
             // handful of files, shared by every copy of the world: they are not rationed.
             shareBudget(reach, bytesPerM2, RATIONED_LEVELS, switches.memoryBudgetBytes, budgets)
             if (switches.stream) {
-                // The uploader draws inside a tick: labelled, its draws are not counted as the scene's.
+                // The uploader draws inside a tick: labeled, its draws are not counted as the scene's.
                 gfx.passes.begin('upload')
             }
             for (let level = 0; level <= top; level++) {

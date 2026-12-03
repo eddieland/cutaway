@@ -115,7 +115,7 @@ export function levelsFor(widthPx: number, heightPx: number): PyramidLevel[] {
 
 // ----- The city -----
 
-/** Metres from one block's middle to the next. */
+/** Meters from one block's middle to the next. */
 export const BLOCK_M = 24
 /** The building's footprint inside its block; the rest is street. */
 export const BUILDING_M = 15
@@ -145,9 +145,9 @@ export function kindOf(i: number, buildings: number): number {
     return i < buildings ? KIND_BUILDING : 1 + ((i - buildings) % PROP_KINDS)
 }
 
-/** A prop's bounding sphere, before scaling: centred this high, this big. */
+/** A prop's bounding sphere, before scaling: centered this high, this big. */
 export interface PropShape {
-    readonly centreY: number
+    readonly centerY: number
     readonly radius: number
     readonly scale: number
 }
@@ -157,7 +157,7 @@ export function kindShape(min: readonly number[], max: readonly number[], scale:
     const reachX = Math.max(Math.abs(min[0] ?? 0), Math.abs(max[0] ?? 0))
     const reachZ = Math.max(Math.abs(min[2] ?? 0), Math.abs(max[2] ?? 0))
     const reachY = ((max[1] ?? 0) - (min[1] ?? 0)) / 2
-    return { centreY: ((min[1] ?? 0) + (max[1] ?? 0)) / 2, radius: Math.hypot(reachX, reachY, reachZ), scale }
+    return { centerY: ((min[1] ?? 0) + (max[1] ?? 0)) / 2, radius: Math.hypot(reachX, reachY, reachZ), scale }
 }
 
 /**
@@ -205,7 +205,7 @@ export function scatterCity(
         const z = (bz + 0.5) * BLOCK_M - halfM + v
         const at = i * LANES
         transforms.set([x, z, scale, scale], at)
-        spheres.set([x, shape.centreY * scale, z, shape.radius * scale], at)
+        spheres.set([x, shape.centerY * scale, z, shape.radius * scale], at)
     }
     return layout
 }

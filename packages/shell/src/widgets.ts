@@ -1,9 +1,9 @@
 import { el, setText } from './dom.ts'
 
-/** A scrolling strip of frame times with the streaming work stacked in colour. */
+/** A scrolling strip of frame times with the streaming work stacked in color. */
 export interface Seismograph {
     /**
-     * One frame. `parts` are the costs to stack from the bottom, in the order of the colours
+     * One frame. `parts` are the costs to stack from the bottom, in the order of the colors
      * given at creation; `flag` marks the frame as a hitch.
      */
     push: (frameMs: number, parts: ArrayLike<number>, flag: boolean) => void
@@ -13,7 +13,7 @@ export interface Seismograph {
 }
 
 export interface SeismographOptions {
-    /** Legend text and CSS colour for each stacked part. */
+    /** Legend text and CSS color for each stacked part. */
     readonly parts: readonly { readonly label: string; readonly color: string }[]
     /** The frame budget line, in ms. */
     readonly budgetMs: number

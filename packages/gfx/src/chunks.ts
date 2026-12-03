@@ -53,7 +53,7 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
     uploadedBytes = 0
     /** Bytes of vertex and index data on the GPU now. Shared geometry counts once. */
     heldBytes = 0
-    /** World position of the centre of the chunk a slice was last uploaded for. */
+    /** World position of the center of the chunk a slice was last uploaded for. */
     lastUploadX = 0
     lastUploadZ = 0
 
@@ -133,7 +133,7 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
         mesh.frustumCulled = false
         mesh.position.set(cx * this.#options.chunkSizeM, 0, cz * this.#options.chunkSizeM)
         mesh.updateMatrixWorld()
-        // A hue per chunk from its coordinates: neighbours differ, and a chunk keeps its colour.
+        // A hue per chunk from its coordinates: neighbors differ, and a chunk keeps its color.
         mesh.userData['hue'] = (((cx * 7 + cz * 13) % 17) + 17) / 17
         mesh.userData['share'] = shareId
         mesh.userData['bytes'] = bytes
@@ -265,7 +265,7 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
 
 /**
  * A ground quad that follows the camera. Dispose its geometry and material when done. With `patternFadeM`, the
- * street pattern fades to a flat colour between those two distances from the camera: for a ground seen to the
+ * street pattern fades to a flat color between those two distances from the camera: for a ground seen to the
  * horizon (E14).
  */
 export function createWorldGround(

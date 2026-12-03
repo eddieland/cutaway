@@ -42,7 +42,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 | 9     | The visitor's loop  | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
 | W     | Worlds (a track)    | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
 
-Why this order. Culling on the CPU comes first because it needs nothing but maths and has the best first reveal.
+Why this order. Culling on the CPU comes first because it needs nothing but math and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
 GPU work comes third, once CPU versions exist to compare against: the "break it" switch of every GPU exhibit is the CPU
 exhibit that came before it.
@@ -73,7 +73,7 @@ in place.
       iPhone 18 Pro Max (iOS 27.2.1, Chrome 158), recorded in the README from its device pass on 2026-12-02. The plan
       asked for two, the second a mid-range Android to set the floor; there will be one (D68). The desktop browser is
       open._
-- [x] Choose a licence for the code (MIT).
+- [x] Choose a license for the code (MIT).
 - [ ] **Spike S0, soak.** Leave the page running for ten minutes on the phone. Record frame time at the start and end,
       and whether the tab survives. _Automated: the device pass (`/?pass`, D41) ends with a five-minute soak of E12 and
       writes this line. `&soak=600` makes it ten._ **iPhone 18 Pro Max, 2026-12-02:** 5.0 min of E12 The Conveyor,
@@ -199,7 +199,7 @@ first set worth showing people.
       replay on the simulated network, with the real files' sizes (D31). No real first frame on a real network was
       measured._
 - [x] **E12 The Conveyor.** _Built; the device pass and the human's Prediction and Explanation are open. Its third
-      break-it switch does not behave as the catalogue says: D21._
+      break-it switch does not behave as the catalog says: D21._
 - [x] **E13 Hitch Hunter.** _Built; the device pass and the human's Prediction and Explanation are open. Whether "no
       flags with everything on" holds can only be answered on a real GPU: D24._
 
@@ -245,7 +245,7 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D56)._
 - [x] **E05 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of
       193,600 objects: 2,282 drawn of 73,840 in view on the desktop capture. Mid head-turn, one phase leaves 115 objects
-      a frame late and two phases none (D55). three's occlusion queries, the catalogue's contrast, are not built._
+      a frame late and two phases none (D55). three's occlusion queries, the catalog's contrast, are not built._
 
 **Done when.** E04 holds 60 fps on a phone with an instance count that E02's CPU path cannot survive, and switching
 between the two paths in one exhibit shows it. **Share point 3.**
@@ -266,7 +266,7 @@ between the two paths in one exhibit shows it. **Share point 3.**
 - [x] KTX2 textures in the bake. _Eight 2,048-pixel CC0 photographs from Poly Haven, committed as the JPEGs Poly Haven
       publishes, each baked into a KTX2 file: twelve levels, RGBA8 in sRGB, each level compressed alone with Zstandard.
       80 MB in all (D40, accepted by the human; "As built" there)._
-- [x] **Spike S6, range requests.** Does the host honour HTTP Range for one mip level of a KTX2 file? If not, bake one
+- [x] **Spike S6, range requests.** Does the host honor HTTP Range for one mip level of a KTX2 file? If not, bake one
       file per resolution tier. _Yes: Vercel answers 206 with the exact bytes, cold or cached, and never compresses a
       ranged answer (D46). Asked of the live site; the preview is behind a sign-in, so the `.ktx2` files themselves are
       answered by E11's first visit after the merge._
@@ -309,7 +309,7 @@ between the two paths in one exhibit shows it. **Share point 3.**
       bone matrices; `gfx` draws any number in one call (D44)._
 - [x] **E22 Crowd.** _Built on the `basic` tier, which holds up: it runs on WebGL 2. The device pass and the human's
       Prediction and Explanation are open. 3,000 characters by default, 10,000 on the slider (D44)._
-- [ ] Stretch: **E23 Neighbours.**
+- [ ] Stretch: **E23 Neighbors.**
 - [x] **E24 Let It Settle.** _Added at the human's request: a kinetic sand table that teaches sleeping, the active set
       physics engines keep. Built on the `basic` tier; the device pass and the human's Prediction and Explanation are
       open. Grains are counted per cell, not tracked one by one (D51)._
@@ -327,19 +327,19 @@ rate has been measured on a phone._
 - [x] Per-pass GPU timings surfaced as data, not only as a HUD strip. _Three's own timestamp pools, read by label (D57):
       `ctx.gfx.passes` labels a stretch of drawing, `core/pass-ledger.ts` settles the answers per frame, the frame meter
       opens a breakdown on a tap (`ms=1`), the capture prints a line per shot, and the device pass reports p50 and p95
-      per pass. Where the device has no timestamp queries every number is the CPU's time to submit, labelled as such.
+      per pass. Where the device has no timestamp queries every number is the CPU's time to submit, labeled as such.
       Headless Chromium's software adapter has timestamp queries, so the off-screen captures run the GPU path._ **iPhone
       18 Pro Max, 2026-12-02:** the device pass's Passes table filled from timestamp queries for every exhibit.
 - [x] **E30 Where the Milliseconds Go.** _Built; the device pass and the human's Prediction and Explanation are open.
-      Its own shadow map, scene, bloom and composite, each labelled; exploded, the layers stand as far apart as their
-      GPU time (D58)._ **iPhone 18 Pro Max:** 60 fps, about 4 ms of GPU; the bloom (1.9 ms) costs three times the scene,
+      Its own shadow map, scene, bloom and composite, each labeled; exploded, the layers stand as far apart as their GPU
+      time (D58)._ **iPhone 18 Pro Max:** 60 fps, about 4 ms of GPU; the bloom (1.9 ms) costs three times the scene,
       which reopens D58.
 - [x] **E32 Fewer Pixels**, which explains the resolution governor that has been running since Phase 1. _Built ahead of
       its phase, with Phase 5; the device pass and the human's Prediction and Explanation are open. Nothing about real
       frame times could be checked without a GPU (D39)._
 - [x] Stretch: **E31 Many Lights.** _Built; explains three's own clustered lighting addon rather than replacing it, as
-      its catalogue entry allows. The device pass and the human's Prediction and Explanation are open. 256 lights, 6 in
-      a lit cell on average in the capture, the addon's lists read back and matched by `technique.ts` (D63)._
+      its catalog entry allows. The device pass and the human's Prediction and Explanation are open. 256 lights, 6 in a
+      lit cell on average in the capture, the addon's lists read back and matched by `technique.ts` (D63)._
 
 ---
 
@@ -355,7 +355,7 @@ rate has been measured on a phone._
       hero on a `full` device; the device pass and the human's Prediction and Explanation are open. Eight chapters, each
       with a line, an instrument (Lens, observer, or E30's exploded frame) and a link to the exhibit that taught it._
       **iPhone 18 Pro Max:** 60 fps, script p95 5.0 ms (at the budget), GPU about 3.7 ms, 81 draws.
-- [x] Optional: **E41 Siege**, a small playable tower-defence slice built from Flow, Crowd and the Conveyor. _Built
+- [x] Optional: **E41 Siege**, a small playable tower-defense slice built from Flow, Crowd and the Conveyor. _Built
       ahead of its phase, with Phase 6, on the `basic` tier; the device pass and the human's Prediction and Explanation
       are open. Its rules are `packages/sim/src/siege.ts`; its lesson is that the path is the weapon (D45)._
 - [x] Polish: landing page, short captured clips, one written piece per wing drawn from the `NOTES.md` files. _A clip of
@@ -401,27 +401,27 @@ of. An exhibit added first would be built to the same watch-only template and re
       a `step=N` link restores a view, not a caption over whatever the URL held. The clips' fixed-step filming (D60)
       already drives an exhibit through named states; an untouched exhibit performing its own reveal, and stopping on
       touch, reuses the same states.
-- [ ] **"Builds on" and "next" in the catalogue.** Two fields on `ExhibitMeta`, one onward link in the chrome and at the
+- [ ] **"Builds on" and "next" in the catalog.** Two fields on `ExhibitMeta`, one onward link in the chrome and at the
       lesson's end, and a path of five or six `basic` exhibits offered on the landing page (D61) beside the wings. The
       build-order reasoning in this file is the data; it appears nowhere in the app today.
 - [ ] **A legend on the Lens.** Only the rows of the shared visual language the open exhibit uses. A caption that names
-      a colour pulses the things of that colour while it is current.
+      a color pulses the things of that color while it is current.
 - [ ] **Reduced motion in the canvas, and the Lens without a drag.** Pull request 27's clips respect
       `prefers-reduced-motion`; the hero, the autopilots and the tour's flight do not. Cut to the observer view where a
       flight is not the lesson. Tap to place the Lens (WCAG 2.2, 2.5.7). A hidden live line of text fed by the HUD on a
       change of state.
 - [ ] **The capture walks a lesson.** Drive each script from its first step to its end, tapping in the canvas where a
       gate needs it, so that E21, E22, E41, E52 and E55 are exercised end to end. Render the existing shots through a
-      colour-deficiency transform, to replace reasoning about which status colours collide with a picture.
+      color-deficiency transform, to replace reasoning about which status colors collide with a picture.
 - [ ] **A watched minute for every exhibit (human).** Hand someone a phone with one exhibit open, stay silent for a
       minute, ask what it showed, and write one line in the exhibit's notes. This is the measurement the phase turns on.
-- [ ] **Decide: count behaviour, or keep page views (human).** D33 deferred custom events until "something is worth
+- [ ] **Decide: count behavior, or keep page views (human).** D33 deferred custom events until "something is worth
       counting". The candidates are seconds before the first touch, break-it toggled, the furthest step, and onward or
       exit, per exhibit, with no identifier. Confirm first that page views arrive at all, which D33 leaves unverified.
 - [ ] **Decide: four questions about the visual language (human, on a phone outdoors).** They are set out in the
       report's "Decisions for the owner" table: whether the red end of the detail ramp reads as an alarm; whether
       hatching is an ordinary channel (E07's culled clusters are hatched as of D62) or reserved for exceptions; which
-      status colours survive colour deficiency; and whether the X-ray's thin bright lines survive daylight.
+      status colors survive color deficiency; and whether the X-ray's thin bright lines survive daylight.
 
 Recommended against, with the evidence in the report: badges, points, streaks, leaderboards, accounts, spaced
 repetition, an introductory tutorial, a progress map, and a "seen" mark on cards (it would be the first visitor state in
@@ -444,7 +444,7 @@ research does not choose for them. It bears on each:
   the image so far. Whether three can stop after N draws is unchecked; a raw command encoder can. The scrubber fits A as
   its second exhibit, and with batching off it makes E01's 20,000 calls a slider.
 - **C, detail without limit.** Mip aliasing (sample a texture at the scale it appears) is the idea virtual texturing
-  rests on and the cheapest exhibit the report lists; it belongs before E17. Sixteen kilometres of terrain also meets
+  rests on and the cheapest exhibit the report lists; it belongs before E17. Sixteen kilometers of terrain also meets
   the float precision that D29 documented, which the floating-origin candidate would show.
 - **None of the three.** The same finding about fill rate makes overdraw the lesson the measured phone most wants: a
   pixel shaded and then covered was paid for twice. It needs no direction chosen, and it runs on `basic`.
@@ -480,7 +480,7 @@ build order.
       SW1's phone numbers and the human's Prediction and Explanation are open. Digging and placing were not driven in a
       browser: the capture harness cannot tap._
 - [x] **E53 Bigger Quads.** After E52. _Built; the device pass and the human's Prediction and Explanation are open. The
-      chunk fill and the greedy mesher are in `core` (D28). The catalogue's "pixel-identical" does not hold: the capture
+      chunk fill and the greedy mesher are in `core` (D28). The catalog's "pixel-identical" does not hold: the capture
       counts 2,057 pixels of T-junction cracks, which the notes take as the lesson._
 - [x] **E15 Infinite.** After E53 and all of Phase 3. _Built on `stream`'s scheduler with a generator transport (D29);
       the device pass and the human's Prediction and Explanation are open. Journey results are in its notes. "No edge"

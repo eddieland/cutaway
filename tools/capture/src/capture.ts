@@ -26,7 +26,7 @@ import { chromium } from 'playwright'
 import type { Page } from 'playwright'
 import { createServer } from 'vite'
 
-import { CATALOGUE } from '../../../packages/kit/src/catalogue.ts'
+import { CATALOG } from '../../../packages/kit/src/catalog.ts'
 import { SHOTS } from './shots.ts'
 import type { ShotCheck } from './shots.ts'
 
@@ -36,7 +36,7 @@ const thumbDir = `${root}apps/lab/public/thumbs/`
 const wantThumbs = process.argv.includes('--thumbs')
 const realGpu = process.argv.includes('--webgpu')
 const allOffscreen = process.argv.includes('--offscreen')
-const FULL = new Set(CATALOGUE.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
+const FULL = new Set(CATALOG.filter((meta) => meta.needs === 'full').map((meta) => meta.id))
 /**
  * Whether a shot is drawn off screen on WebGPU: `full` exhibits need it on a machine with no GPU, and so does a
  * `basic` exhibit's shot of its compute path.
@@ -114,7 +114,7 @@ async function newPage(warnings: string[], view: View = DESKTOP): Promise<Page> 
 }
 
 /**
- * How much the picture varies. A canvas that rendered nothing is one flat colour, and so is
+ * How much the picture varies. A canvas that rendered nothing is one flat color, and so is
  * one that lost its device. The browser decodes the PNG, so no image library is needed.
  */
 function contrastOf(page: Page, png: Buffer): Promise<number> {

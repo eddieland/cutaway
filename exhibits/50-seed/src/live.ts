@@ -8,9 +8,9 @@ const SEEN_AGAIN = 1
 const CHANGED = 2
 
 /**
- * The cells that exist right now: a disc around the focus, and nothing else.
+ * The cells that exist right now: a disk around the focus, and nothing else.
  *
- * A cell is made when the disc reaches it and forgotten the moment the disc leaves. That is
+ * A cell is made when the disk reaches it and forgotten the moment the disk leaves. That is
  * what makes "bytes stored 0" literally true, and it is what gives the break-it switch
  * something to break: a cell you return to has to be made again.
  *
@@ -20,9 +20,9 @@ const CHANGED = 2
  */
 export class LiveCells {
     readonly radiusCells: number
-    /** Every (dx, dz) inside the disc, nearest first: the order cells are made in. */
+    /** Every (dx, dz) inside the disk, nearest first: the order cells are made in. */
     readonly offsets: Int16Array
-    readonly discCells: number
+    readonly diskCells: number
 
     /** Per window slot. `state` is 0 for an empty slot, else 1 plus the flags above shifted left once. */
     readonly state: Uint8Array
@@ -41,7 +41,7 @@ export class LiveCells {
     matching = 0
     /** Cells made since the last reset. Only ever grows. */
     made = 0
-    /** How far out the disc is complete, in cells. Less than the radius while the world is still growing. */
+    /** How far out the disk is complete, in cells. Less than the radius while the world is still growing. */
     frontierCells = 0
 
     readonly #window: number
@@ -54,11 +54,11 @@ export class LiveCells {
     #placed = false
     #complete = false
 
-    /** `ledgerSide` is how wide a square of cells, centred on the origin, the audit covers. */
+    /** `ledgerSide` is how wide a square of cells, centered on the origin, the audit covers. */
     constructor(radiusCells: number, ledgerSide: number) {
         this.radiusCells = radiusCells
         // The window is a square of slots that a cell lands in by its coordinates' low bits. It is wider than
-        // the disc, so two live cells never want the same slot.
+        // the disk, so two live cells never want the same slot.
         this.#window = 2 ** Math.ceil(Math.log2(radiusCells * 2 + 2))
         this.#mask = this.#window - 1
         const slots = this.#window * this.#window
@@ -85,7 +85,7 @@ export class LiveCells {
         }
         // Ties are broken by position, so the order is the same on every engine.
         pairs.sort((a, b) => a.d2 - b.d2 || a.dz - b.dz || a.dx - b.dx)
-        this.discCells = pairs.length
+        this.diskCells = pairs.length
         this.offsets = new Int16Array(pairs.length * 2)
         pairs.forEach((pair, i) => {
             this.offsets[i * 2] = pair.dx
@@ -115,7 +115,7 @@ export class LiveCells {
     }
 
     /**
-     * Move the disc to the focus cell: forget what fell outside, then make what is missing,
+     * Move the disk to the focus cell: forget what fell outside, then make what is missing,
      * nearest first, at most `budget` cells. Returns true when the live set changed.
      */
     visit(focusX: number, focusZ: number, budget: number, fill: FillCell): boolean {
@@ -134,7 +134,7 @@ export class LiveCells {
         let left = budget
         this.#complete = true
         this.frontierCells = r
-        for (let i = 0; i < this.discCells; i++) {
+        for (let i = 0; i < this.diskCells; i++) {
             const dx = this.offsets[i * 2] ?? 0
             const dz = this.offsets[i * 2 + 1] ?? 0
             const x = focusX + dx
