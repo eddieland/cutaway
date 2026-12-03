@@ -1,0 +1,81 @@
+# E33 Bounce
+
+Teaches: global illumination the cheap way: light gathered ahead of time at a grid of points, stored as spherical
+harmonics, and blended between the eight probes round each pixel. Needs: basic
+
+## Beats
+
+- Hook: a small town at dusk, lit by nothing but a low sun and the sky. One block is an open square with a thin red wall
+  standing in it. The sun catches the wall, and the paving in front of it, and the pale house fronts facing it, glow
+  red: colour that no light in the scene has. The wall slides slowly along the square and the glow follows it.
+- Reveal: the Lens. Inside it the town shows only the light the probes give it, and the probes themselves appear: a grid
+  of small balls hanging in the air, each painted with the light it holds, redder towards the wall. A ball inside a
+  building is hatched red (it holds nothing); a ball whose light is out of date has a yellow ring.
+- Break it: Bounce off. The probes' light is removed and every shadow is flat black: what the sun does not reach
+  directly has no light at all. "Light in shadow" falls to 0%.
+- Play: probe spacing (3 m, 2 m, 1.5 m: fewer probes is a smaller bake and a blurrier, leakier answer, and costs the
+  frame nothing), and the wall's position. Two switches show the technique's two failure modes, each with its fix.
+- Failure one, **Visibility** off: the plain blend takes light from any nearby probe, so the red comes through the thin
+  wall onto the paving behind it, and probes buried in buildings darken the walls round them. "Red behind the wall"
+  doubles.
+- Failure two, **Relight** off: slide the wall and the glow stays where the wall was, because the probes still hold the
+  old light. "Probes up to date" falls; switch Relight back on and they are gathered again, a few a frame, nearest the
+  wall first.
+- Captions (max five): first drafts in `src/lesson.ts`, yours to rewrite.
+
+## Technique
+
+The idea is in three files in `packages/core`, each written to be read, because the bake (Node) and the exhibit
+(browser) run the same code:
+
+- `sh.ts`: spherical harmonics, two bands. Twelve floats hold "how bright, and leaning which way" per colour channel.
+- `probe-gather.ts`: what one probe sees. 192 rays; a ray that reaches the sky brings the sky's colour, a ray that hits
+  a surface brings that surface's colour times the light arriving on it (the sun, if a second ray reaches it, plus what
+  the probes already hold: the second bounce). The same rays record how far the probe sees, and find a probe that is
+  inside a building.
+- `probe-grid.ts`: the blend. Find the cell, weigh its eight probes by nearness, and (the visibility test) give no say
+  to a probe that cannot see the point.
+
+The world the rays see is every object's bounding box in one colour, the average of the kit's palette over that model
+(`core/box-tracer.ts`, `tools/bake/src/probes.ts`). `technique.ts` in this folder is the part only the exhibit has:
+which probes a moved wall has made stale, and gathering them again a few a frame.
+
+On the GPU (`gfx/probe-field.ts`, `gfx/probe-light.tsl.ts`): the probes are two textures, and every lit pixel reads its
+eight probes: 24 exact reads of the light and 8 filtered samples of the view distances. The sun's own shadows are a
+shadow map drawn each frame.
+
+What three feature is switched off: three's `LightProbeGrid` addon, its light probes and its shadow maps are not used.
+The probes, their bake and their blend are ours (rule 4); the addon was read as a reference, as E31's was. Nothing here
+is a three light: the materials are `MeshBasicNodeMaterial` with the lighting written out.
+
+## Targets
+
+- Headline: probes up to date, of about 1,000 at the default spacing. The bake's ray count is beside it: over half a
+  million rays that the frame does not cast.
+- Budgets at risk: fill rate (32 texture reads a pixel on every lit surface, on top of a shadow-map pass: the device
+  pass says full-screen work is what this phone pays for); main-thread script while the wall moves (a few probes a frame
+  are gathered in script, about 300 rays each); texture uploads while relighting (both probe textures are uploaded
+  whole).
+
+## Spikes
+
+- Does a two-band probe grid read as bounced light at all, with boxes for geometry? _Answered by building it: see
+  Measurements and the captures._
+- Is the light bake fast enough in Node to run on every build? _Yes: about two seconds for all three spacings (D69)._
+
+## Prediction (before building)
+
+_For the human._
+
+## Measurements
+
+| Device | Headline number | CPU ms | GPU ms | Notes |
+| ------ | --------------- | ------ | ------ | ----- |
+
+## What surprised me
+
+## Explanation, in my own words
+
+## Device quirks found
+
+None recorded yet. Not run on a phone.

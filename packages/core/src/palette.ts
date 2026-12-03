@@ -37,6 +37,9 @@ export const PALETTE = {
      * only checked, solid where something moved. An asleep cell has no overlay.
      */
     cellAwake: { hex: 0x3ddc84, style: 'hatched' },
+    /** A light probe whose light is out of date (E33): a ring round it. And one buried in geometry, which holds none. */
+    probeStale: { hex: 0xffd54a, style: 'wire' },
+    probeSolid: { hex: 0xff4d5e, style: 'hatched' },
     /** Blueprint ink: the thin bright lines of every X-ray view. */
     ink: { hex: 0x8fd3ff, style: 'solid' },
     /** The culling camera and its frustum. */

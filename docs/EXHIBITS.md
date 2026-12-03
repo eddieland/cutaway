@@ -387,6 +387,24 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - _Build note._ The load is fog: sheets of blended pixels, so that the frame's cost is its pixel count. The Lens's
   comparison draws the scene twice. See D39 in [DECISIONS.md](./DECISIONS.md).
 
+#### E33 Bounce · `basic`
+
+- **Teaches.** Global illumination the cheap way: light gathered ahead of time at a grid of points, stored as spherical
+  harmonics, and blended between the eight probes round each pixel.
+- **Hook.** A town at dusk, lit only by a low sun and the sky. A red wall stands in a square, and the paving and the
+  house fronts facing it glow red.
+- **Reveal.** The Lens shows the probes: a grid of small balls in the air, each painted with the light it holds, over a
+  town lit by the probes alone.
+- **Break it.** Bounce off: every shadow is flat black.
+- **Play.** Probe spacing, and the wall's position. Two failure modes, each with its switch: light leaking through the
+  thin wall until a probe is only believed about what it can see, and probes gone stale behind a wall that moved until
+  they are gathered again, a few a frame.
+- **Build.** Spherical harmonics, the probe grid and its blend, the rays and the gather are in `core`, tested headless
+  and shared by the bake (Node) and the exhibit. three's `LightProbeGrid` addon is a reference only (rule 4). See D69
+  and D70 in [DECISIONS.md](./DECISIONS.md).
+- **Done when.** The red reads as bounced light with captions hidden, and both failure modes can be made and fixed on
+  the phone.
+
 ### Worlds
 
 How games build places out of rules instead of files. Some of these teach a rendering technique and some teach a content

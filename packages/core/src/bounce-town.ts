@@ -44,9 +44,9 @@ export const BOUNCE_LIGHT: SunAndSky = {
         Math.sin(SUN_ELEVATION_RAD),
         Math.cos(SUN_AZIMUTH_RAD) * Math.cos(SUN_ELEVATION_RAD),
     ],
-    sunColor: [2.7, 1.62, 0.86],
-    zenith: [0.1, 0.17, 0.36],
-    horizon: [0.5, 0.34, 0.27],
+    sunColor: [3, 1.6, 0.74],
+    zenith: [0.05, 0.09, 0.2],
+    horizon: [0.27, 0.17, 0.14],
 }
 
 export interface BounceTown {
@@ -133,21 +133,29 @@ const GRID_CEILING_M = 3.6
 /** And this far beyond the outermost blocks. */
 const GRID_MARGIN_M = 1.5
 
-/** The probe grid for a spacing: centred on the town, covering it from the paving to the roofs. */
+/**
+ * The probe grid for a spacing: covering the town from the paving to the roofs, and placed so that the wall stands
+ * half way between two rows of probes. That is the worst place for a thin wall to be, and the honest one to show:
+ * the plain blend then takes half its light for a spot just behind the wall from the probes in front of it.
+ */
 export function bounceGridShape(layout: TownLayout, spacingM: number): ProbeGridShape {
     const widthM = layout.blocksX * layout.pitchX - layout.streetW + GRID_MARGIN_M * 2
     const depthM = layout.blocksZ * layout.pitchZ - layout.streetW + GRID_MARGIN_M * 2
     const nx = Math.ceil(widthM / spacingM) + 1
-    const nz = Math.ceil(depthM / spacingM) + 1
     const ny = Math.max(2, Math.ceil((GRID_CEILING_M - GRID_FLOOR_M) / spacingM) + 1)
+    // Rows along z stand at the wall's z plus half a spacing, and every whole spacing from there.
+    const wallZ = layout.originZ + layout.pitchZ + layout.blockD / 2
+    const row = wallZ + spacingM / 2
+    const originZ = row - Math.ceil((row + depthM / 2) / spacingM) * spacingM
+    const nz = Math.ceil((depthM / 2 - originZ) / spacingM) + 1
     return {
         nx,
         ny,
         nz,
-        // Centred: the town is centred on the origin.
+        // Centred along x: the town is centred on the origin.
         originX: (-(nx - 1) * spacingM) / 2,
         originY: GRID_FLOOR_M,
-        originZ: (-(nz - 1) * spacingM) / 2,
+        originZ,
         spacingM,
     }
 }
