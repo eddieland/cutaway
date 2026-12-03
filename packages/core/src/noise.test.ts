@@ -46,7 +46,7 @@ test('the hash under it, sampled the same way, is not smooth at all', () => {
         const b = hashToFloat(hashCell(2, i + 1, 0))
         jumps += Math.abs(a - b) > 0.2 ? 1 : 0
     }
-    assert.ok(jumps > 500, `${jumps} of 1000 neighbours differ by more than 0.2`)
+    assert.ok(jumps > 500, `${jumps} of 1000 neighbors differ by more than 0.2`)
 })
 
 test('two seeds give unrelated fields', () => {

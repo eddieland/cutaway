@@ -33,10 +33,10 @@ export const STATE_ASLEEP = 0
 export const STATE_AWAKE = 128
 export const STATE_MOVED = 255
 
-/** Slopes are drawn this many times steeper than they are, so a 10 mm ridge reads from a metre away. */
+/** Slopes are drawn this many times steeper than they are, so a 10 mm ridge reads from a meter away. */
 const RELIEF = 2.5
 /**
- * A contour line every this many grains of height under the Lens: two millimetres. Closer than this, the
+ * A contour line every this many grains of height under the Lens: two millimeters. Closer than this, the
  * grain of speckle in the bed makes every line wander from cell to cell.
  */
 const CONTOUR_GRAINS = 8
@@ -44,10 +44,10 @@ const CONTOUR_GRAINS = 8
 /**
  * The sand bed. The mesh is a flat grid with a vertex per cell, and its `position` attribute holds the cell's
  * column and row, not a place. The vertex stage reads the cell's height from a texture with a texel per cell
- * (grains in red), lifts the vertex, and takes a normal from the four neighbours. Only the texture changes
+ * (grains in red), lifts the vertex, and takes a normal from the four neighbors. Only the texture changes
  * from frame to frame.
  *
- * Under the Lens the sand goes dark, with a contour line every two millimetres, and each cell shows whether the
+ * Under the Lens the sand goes dark, with a contour line every two millimeters, and each cell shows whether the
  * simulation looked at it this tick (the texture's green): hatched green if it was checked, solid green if
  * its height changed, nothing if it slept.
  */
@@ -59,7 +59,7 @@ export function createSandMaterial(
     grainM: number,
 ): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
-    const centre = (grid - 1) / 2
+    const center = (grid - 1) / 2
     const column = positionGeometry.x
     const row = positionGeometry.z
     const grainsAt = (dx: number, dy: number): Node<'float'> => {
@@ -74,7 +74,7 @@ export function createSandMaterial(
         return textureLoad(bed, ivec2(x, y)).r.mul(255)
     }
     const grains = grainsAt(0, 0)
-    const world = vec3(column.sub(centre).mul(cellM), grains.mul(grainM), row.sub(centre).mul(cellM))
+    const world = vec3(column.sub(center).mul(cellM), grains.mul(grainM), row.sub(center).mul(cellM))
     material.positionNode = world
     const slopeX = grainsAt(-1, 0)
         .sub(grainsAt(1, 0))

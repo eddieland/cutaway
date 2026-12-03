@@ -9,7 +9,7 @@ export interface LessonProbe {
 /** First drafts; the human rewrites these (docs/ROADMAP.md, the learning loop). */
 export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
-        { caption: 'A town arriving over 3G. Blocks, shapes, colour, then light.' },
+        { caption: 'A town arriving over 3G. Blocks, shapes, color, then light.' },
         {
             caption: 'Every file is a crate. Go and look at the dock.',
             gate: { hint: 'Tap Dock', done: () => probe.atDock() },

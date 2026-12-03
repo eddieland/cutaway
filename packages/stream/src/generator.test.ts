@@ -72,7 +72,7 @@ test('a chunk that leaves the keep region while waiting is never generated', asy
     }
     assert.equal(generator.discarded, 1, 'the one job in a worker was thrown away')
     assert.equal(generator.made, 0)
-    assert.equal(streamer.stats.cancelled, 1)
+    assert.equal(streamer.stats.canceled, 1)
 })
 
 test('anything that is not a pair of coordinates is refused', async () => {

@@ -18,7 +18,7 @@ export interface SwarmScene {
     dispose: () => void
 }
 
-/** The swarm, the panel that shows its buffer, and a dark disc of ground for it to fly over. */
+/** The swarm, the panel that shows its buffer, and a dark disk of ground for it to fly over. */
 export function buildSwarmScene(gfx: ExhibitGfx, state: SwarmState): SwarmScene {
     const gpu = createSwarmGpu(state, gfx.stage)
 
@@ -41,8 +41,8 @@ export function buildSwarmScene(gfx: ExhibitGfx, state: SwarmState): SwarmScene 
     const groundGeometry = new CircleGeometry(GROUND_RADIUS_M, 72)
     groundGeometry.rotateX(-Math.PI / 2)
     const groundMaterial = new MeshBasicNodeMaterial()
-    const groundColour = lit(gfx.stage, swatch(PALETTE.stage.hex).mul(2.2), vec3(0, 1, 0))
-    groundMaterial.colorNode = vec4(fogged(gfx.stage, groundColour, positionWorld), 1)
+    const groundColor = lit(gfx.stage, swatch(PALETTE.stage.hex).mul(2.2), vec3(0, 1, 0))
+    groundMaterial.colorNode = vec4(fogged(gfx.stage, groundColor, positionWorld), 1)
     groundMaterial.fog = false
     const ground = new Mesh(groundGeometry, groundMaterial)
     ground.name = 'e20-ground'

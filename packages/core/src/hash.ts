@@ -10,7 +10,7 @@
  * This is the finishing step of MurmurHash3. Each line either folds the high bits down onto
  * the low ones (`h ^= h >>> n`) or multiplies by a large odd constant, which smears every
  * low bit upward. After the five lines, flipping any one bit of the input flips about half
- * the bits of the output: neighbouring inputs give unrelated outputs.
+ * the bits of the output: neighboring inputs give unrelated outputs.
  *
  * `Math.imul` is a 32-bit multiply that wraps round, as a C integer does. The first `^` also
  * cuts the input down to 32 bits. `>>> 0` reads the result as an unsigned number, 0 to

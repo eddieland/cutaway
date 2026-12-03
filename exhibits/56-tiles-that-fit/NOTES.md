@@ -1,6 +1,6 @@
 # E56 Tiles That Fit
 
-Teaches: wave function collapse: give each tile rules about its neighbours, then place the most constrained cell first
+Teaches: wave function collapse: give each tile rules about its neighbors, then place the most constrained cell first
 and spread the consequences. Needs: basic
 
 ## Beats
@@ -21,14 +21,14 @@ and spread the consequences. Needs: basic
 
 ## Technique
 
-`src/technique.ts` is the page to read first: the rules of the town as sockets on tile edges (road, kerb, house front,
+`src/technique.ts` is the page to read first: the rules of the town as sockets on tile edges (road, curb, house front,
 lot, park, water, bank) and which sockets fit which. 10 base tiles, 28 with their turns. The solver is reusable, so it
 lives in a package: `packages/core/src/wfc.ts`. Each cell's options are a 32-bit mask. Observe the cell with the fewest
 options left (ties at random), choose one of its tiles by weight, propagate until nothing changes. Every change to a
 mask goes on a trail, so a contradiction undoes back to the last decision cheaply, forbids what it chose, and propagates
 that; if that fails too it goes back one more. After 500 undone decisions in one attempt it starts the town again.
 
-Nothing of three is switched off: three has no tile solver. The ground is one mesh of nine quads a cell, coloured from
+Nothing of three is switched off: three has no tile solver. The ground is one mesh of nine quads a cell, colored from
 the kit's palette (D25); the buildings, bushes, benches, lights and cars are kit pieces through the slot list.
 
 ## Targets
@@ -67,7 +67,7 @@ Choosing the most constrained cell first is what makes backtracking cheap: at ra
 hundreds of decisions for a mistake made early, and only starting again gets it out.
 
 The first rules tried had road, plot and water sockets that fit only themselves. They never contradicted, in any of 200
-towns: arc consistency (each neighbour keeps a tile that fits) is enough when the rules are that loose. Contradictions
+towns: arc consistency (each neighbor keeps a tile that fits) is enough when the rules are that loose. Contradictions
 come from rules that reach around corners: a house must face a street, so two streets a cell apart need a house facing
 both ways.
 

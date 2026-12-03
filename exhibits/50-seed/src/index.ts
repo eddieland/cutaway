@@ -1,5 +1,5 @@
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -9,12 +9,12 @@ import { CELL_M, buildSeedScene } from './scene.ts'
 import { fillCell, fillCellFromStream } from './technique.ts'
 import { cellUnderScreenPoint, crossChangedCells, labelCells } from './xray.ts'
 
-/** The disc of live cells: about 25,400 of them, so 20,000 objects at the default density. */
+/** The disk of live cells: about 25,400 of them, so 20,000 objects at the default density. */
 const RADIUS_CELLS = 90
 /** The audit covers this many cells each way; the focus is kept inside it. */
 const LEDGER_SIDE = 1024
 const ROAM_CELLS = LEDGER_SIDE / 2 - RADIUS_CELLS - 2
-/** Cells made per frame while the island grows. The whole disc takes about two seconds. */
+/** Cells made per frame while the island grows. The whole disk takes about two seconds. */
 const CELLS_PER_FRAME = 220
 /** The hook wanders out and back by itself, so cells are always being forgotten and made again. */
 const SWAY_CELLS = 28
@@ -29,7 +29,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     const shot = ctx.mode === 'shot'
 
     const live = new LiveCells(RADIUS_CELLS, LEDGER_SIDE)
-    const scene = buildSeedScene(gfx, live.discCells)
+    const scene = buildSeedScene(gfx, live.diskCells)
 
     // ----- Controls: one break-it switch, two sliders to play with -----
     const hashing = panel.toggle({
@@ -95,7 +95,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     const cellsHud = hud.counter('cells', 'cells live')
     const againHud = hud.counter('seenAgain', 'cells made again')
     const matchesHud = hud.counter('matches', 'match first visit', '%')
-    // Nothing about the world is kept: a cell that leaves the disc is gone.
+    // Nothing about the world is kept: a cell that leaves the disk is gone.
     storedHud.set(0)
 
     ctx.lesson.setSteps(
@@ -162,7 +162,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             orbit.apply(cull)
             gfx.cameras.update()
 
-            // ----- The technique: make the cells the disc has reached, forget the ones it left -----
+            // ----- The technique: make the cells the disk has reached, forget the ones it left -----
             if (startAgain) {
                 startAgain = false
                 live.reset()
@@ -200,7 +200,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('50-seed'),
+    meta: catalogEntry('50-seed'),
     shots: {
         // The whole island, after the hook's walk out and back: every returning cell matches.
         hook: { query: '', frames: 12 },

@@ -27,7 +27,7 @@ export const INDIRECT_ARGS = 5
 /**
  * The GPU-driven path from docs/ARCHITECTURE.md, as buffers and two compute passes:
  *
- *   spheres      vec4 per instance: bounding sphere centre and radius, in world space
+ *   spheres      vec4 per instance: bounding sphere center and radius, in world space
  *   transforms   vec4 per instance: where to draw it (x, y, z) and its scale
  *   visible      u32 per instance: the survivors' instance numbers, kind by kind
  *   survived     u32 per instance: 1 if it passed this frame, for anything that wants to show the result
@@ -53,7 +53,7 @@ export function createGpuCullBuffers(
     const survived = new StorageBufferAttribute(new Uint32Array(capacity), 1)
     const args = new IndirectStorageBufferAttribute(new Uint32Array(kinds * INDIRECT_ARGS), INDIRECT_ARGS)
 
-    /** The culling camera's six planes, inward facing, normalised: p is inside a plane when n·p + d >= 0. */
+    /** The culling camera's six planes, inward facing, normalized: p is inside a plane when n·p + d >= 0. */
 
     const planes = [plane(), plane(), plane(), plane(), plane(), plane()] as const
 
@@ -77,7 +77,7 @@ export function createGpuCullBuffers(
     // Pass 2, one thread per instance: the frustum test, then an atomic append into this kind's stretch of the list.
     const cull: ComputeNode = Fn(() => {
         const sphere = sphereRead.element(instanceIndex).toVar()
-        // A sphere is outside when its centre is more than a radius behind any one plane.
+        // A sphere is outside when its center is more than a radius behind any one plane.
         let inside: Node<'bool'> = bool(true)
         for (const p of planes) {
             inside = inside.and(dot(p.xyz, sphere.xyz).add(p.w).greaterThanEqual(sphere.w.negate()))
@@ -118,7 +118,7 @@ export const ROUTE_DRAWN = 3
 /**
  * Routing, for the capstone: every instance is one object, and the cull decides which draw it joins.
  *
- *   levelErrorsM   the error in metres of each level of the model, finest first. A survivor joins the coarsest
+ *   levelErrorsM   the error in meters of each level of the model, finest first. A survivor joins the coarsest
  *                  level whose error, projected to pixels, is within `allowedPx` (E06's rule, `core/lod.ts`); one
  *                  smaller than `allowedPx` altogether is dropped, as E06 drops what is tiny.
  *   ghosts         occlusion's rejects go to one more draw after the levels, so they can be shown.
@@ -179,7 +179,7 @@ export function createRoutedCull(
         If(seen.not(), () => count(ROUTE_OUTSIDE))
         If(seen, () => {
             const lod = route.tests.z.greaterThan(0.5)
-            // Pixels per metre at this distance: what an error in metres looks like on screen.
+            // Pixels per meter at this distance: what an error in meters looks like on screen.
             const pxPerM = route.pxPerRadian.div(max(length(sphere.xyz.sub(route.cameraPosition)), 0.001)).toVar()
             const tiny = lod.and(sphere.w.mul(2).mul(pxPerM).lessThanEqual(route.allowedPx)).toVar()
             If(tiny, () => count(ROUTE_TOO_SMALL))

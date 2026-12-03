@@ -9,8 +9,8 @@ import type { SimGrid } from './grid.ts'
 
 const STRAIGHT = 10
 const DIAGONAL = 14
-const NEIGHBOUR_X = [1, -1, 0, 0, 1, 1, -1, -1] as const
-const NEIGHBOUR_Y = [0, 0, 1, -1, 1, -1, 1, -1] as const
+const NEIGHBOR_X = [1, -1, 0, 0, 1, 1, -1, -1] as const
+const NEIGHBOR_Y = [0, 0, 1, -1, 1, -1, 1, -1] as const
 
 export class PathSearch {
     /** Cells taken off the frontier by the last `firstStep`: the work it did. */
@@ -24,7 +24,7 @@ export class PathSearch {
     readonly #cost: Int32Array
     readonly #stamp: Uint32Array
     readonly #closed: Uint32Array
-    /** For each cell, which first step out of the start led to it, as a neighbour number. */
+    /** For each cell, which first step out of the start led to it, as a neighbor number. */
     readonly #first: Int8Array
     /** A binary heap of cells, ordered by cost so far plus the estimate of what is left. */
     readonly #heap: Int32Array
@@ -39,7 +39,7 @@ export class PathSearch {
         this.#stamp = new Uint32Array(cells)
         this.#closed = new Uint32Array(cells)
         this.#first = new Int8Array(cells)
-        // A cell can be pushed once per neighbour that improves it.
+        // A cell can be pushed once per neighbor that improves it.
         this.#heap = new Int32Array(cells * 8)
         this.#priority = new Int32Array(cells * 8)
     }
@@ -122,16 +122,16 @@ export class PathSearch {
             this.visited += 1
             if (cell === goal) {
                 const n = first[cell] ?? 0
-                this.stepX = NEIGHBOUR_X[n] ?? 0
-                this.stepY = NEIGHBOUR_Y[n] ?? 0
+                this.stepX = NEIGHBOR_X[n] ?? 0
+                this.stepY = NEIGHBOR_Y[n] ?? 0
                 return true
             }
             const cx = cell % width
             const cy = (cell - cx) / width
             const soFar = cost[cell] ?? 0
             for (let n = 0; n < 8; n++) {
-                const nx = cx + (NEIGHBOUR_X[n] ?? 0)
-                const ny = cy + (NEIGHBOUR_Y[n] ?? 0)
+                const nx = cx + (NEIGHBOR_X[n] ?? 0)
+                const ny = cy + (NEIGHBOR_Y[n] ?? 0)
                 if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
                     continue
                 }

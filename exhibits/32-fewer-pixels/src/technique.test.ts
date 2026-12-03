@@ -24,7 +24,7 @@ function deviceFrameMs(layers: number, ratio: number, msPerLayerMegapixel: numbe
     return 4 + (layers * pixelsDrawn(390, 844, ratio) * msPerLayerMegapixel) / 1e6
 }
 
-/** Run the fog's autopilot on a modelled phone for `seconds`. Returns what the governor and the frames did. */
+/** Run the fog's autopilot on a modeled phone for `seconds`. Returns what the governor and the frames did. */
 function run(seconds: number, governed: boolean, msPerLayerMegapixel: number) {
     const governor = new ResolutionGovernor(2, BUDGET_MS)
     const pilot = new LoadPilot()
@@ -104,7 +104,7 @@ test('the autopilot finds the edge of whatever device it is on', () => {
     assert.ok(fixed.peak >= 12)
 })
 
-test('on a modelled phone the governor gives up pixels and keeps the frames', () => {
+test('on a modeled phone the governor gives up pixels and keeps the frames', () => {
     // 1.5 ms per layer per million pixels: twelve layers at native is 4 + 12 * 1.32 * 1.5 = 28 ms.
     const governed = run(CYCLE_S * 6, true, 1.5)
     const locked = run(CYCLE_S * 6, false, 1.5)

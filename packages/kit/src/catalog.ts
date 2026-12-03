@@ -1,5 +1,5 @@
 /**
- * The catalogue: every exhibit in docs/EXHIBITS.md, built or not. The gallery draws a card
+ * The catalog: every exhibit in docs/EXHIBITS.md, built or not. The gallery draws a card
  * for each. A test keeps this file and the document in step.
  */
 export type Wing = 'foundations' | 'culling' | 'streaming' | 'scale' | 'frame' | 'worlds' | 'capstone'
@@ -7,7 +7,7 @@ export type Wing = 'foundations' | 'culling' | 'streaming' | 'scale' | 'frame' |
 export interface ExhibitMeta {
     /** Folder and URL id: "02-frozen-frustum". */
     readonly id: string
-    /** Catalogue number: "E02". */
+    /** Catalog number: "E02". */
     readonly number: string
     readonly title: string
     readonly wing: Wing
@@ -44,7 +44,7 @@ function entry(
     return { id: `${number.slice(1)}-${slug}`, number, title, wing, needs, teaches, note }
 }
 
-export const CATALOGUE: readonly ExhibitMeta[] = [
+export const CATALOG: readonly ExhibitMeta[] = [
     entry(
         'E00',
         'hello-xray',
@@ -210,8 +210,8 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
     ),
     entry(
         'E23',
-        'neighbours',
-        'Neighbours',
+        'neighbors',
+        'Neighbors',
         'scale',
         'full',
         'A spatial hash built on the GPU, so each agent can find and avoid the ones near it.',
@@ -224,7 +224,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'scale',
         'basic',
         'Sleeping: simulate only what can still move. A cell of sand is checked only when its height, or a ' +
-            "neighbour's, changed in the last tick; the rest of the table costs nothing.",
+            "neighbor's, changed in the last tick; the rest of the table costs nothing.",
     ),
     entry(
         'E30',
@@ -303,7 +303,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Bigger Quads',
         'worlds',
         'basic',
-        'Greedy meshing: neighbouring faces that look the same merge into one large rectangle.',
+        'Greedy meshing: neighboring faces that look the same merge into one large rectangle.',
     ),
     entry(
         'E54',
@@ -329,7 +329,7 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Tiles That Fit',
         'worlds',
         'basic',
-        'Wave function collapse: give each tile rules about its neighbours, then place the most constrained ' +
+        'Wave function collapse: give each tile rules about its neighbors, then place the most constrained ' +
             'cell first and spread the consequences.',
         'stretch',
     ),
@@ -461,16 +461,16 @@ export const CATALOGUE: readonly ExhibitMeta[] = [
         'Siege',
         'capstone',
         'basic',
-        'A small playable tower-defence slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` ' +
+        'A small playable tower-defense slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` ' +
             'and run headless.',
         'optional',
     ),
 ]
 
-export function catalogueEntry(id: string): ExhibitMeta {
-    const found = CATALOGUE.find((item) => item.id === id)
+export function catalogEntry(id: string): ExhibitMeta {
+    const found = CATALOG.find((item) => item.id === id)
     if (found === undefined) {
-        throw new Error(`No exhibit "${id}" in the catalogue`)
+        throw new Error(`No exhibit "${id}" in the catalog`)
     }
     return found
 }

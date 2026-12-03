@@ -22,7 +22,7 @@ Instancing itself is `packages/gfx/src/instances.ts`, in use since E00 (D12). `t
 2. `TaxPlot`: one point per slider position visited, each a running average of the renderer's time at that many calls.
 3. `fitTax`: the least-squares line through the points. Its slope is the cost of one draw call.
 
-The many-meshes path, "purely for comparison" as the catalogue has it, is `InstanceSet.setPerDraw`: the same instances
+The many-meshes path, "purely for comparison" as the catalog has it, is `InstanceSet.setPerDraw`: the same instances
 drawn by several meshes, each taking its own stretch of the slot list. three's `InstancedMesh` is not used, and its
 culling is off.
 

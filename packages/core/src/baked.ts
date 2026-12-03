@@ -24,10 +24,10 @@
  * A third layout arrived with the tile tree (E14): a tile mesh, for a stand-in that is geometry of its own and
  * not a list of kit models. It is a recipe too, of a simpler kind: a list of rectangles on a grid.
  *
- *     u32 magic "CWT1"   u16 span (cells along a side)   u16 colourCount   f32 cellM   f32 stepM
+ *     u32 magic "CWT1"   u16 span (cells along a side)   u16 colorCount   f32 cellM   f32 stepM
  *     u32 quadCount   u32 reserved
- *     per colour, 8 bytes: f32 u, f32 v (a point in the palette texture)
- *     per quad, 8 bytes: u8 kind, u8 colour, u8 i, u8 j, u8 a, u8 b, u8 high, u8 low
+ *     per color, 8 bytes: f32 u, f32 v (a point in the palette texture)
+ *     per quad, 8 bytes: u8 kind, u8 color, u8 i, u8 j, u8 a, u8 b, u8 high, u8 low
  *
  * Kind 0 is a top: cells i to i + a by j to j + b, at height `high` steps. Kinds 1 to 4 are walls facing +x,
  * -x, +z and -z: along the edge of line i, from cell j to j + a, from `low` steps up to `high`.
@@ -258,8 +258,8 @@ export interface TileQuads {
     /** Heights are whole numbers of this. */
     readonly stepM: number
     /** Palette UVs, two floats each. A quad names one by its number. */
-    readonly colours: readonly number[]
-    /** Eight numbers a quad: kind, colour, i, j, a, b, high, low. Each fits a byte. */
+    readonly colors: readonly number[]
+    /** Eight numbers a quad: kind, color, i, j, a, b, high, low. Each fits a byte. */
     readonly quads: readonly number[]
 }
 
@@ -278,20 +278,20 @@ const TILE_OPENNESS = 0.86
 
 export function writeTileMesh(tile: TileQuads): Uint8Array<ArrayBuffer> {
     const quadCount = tile.quads.length / TILE_QUAD_BYTES
-    const colourCount = tile.colours.length / 2
-    if (tile.span > 255 || colourCount > 255 || tile.quads.some((value) => value < 0 || value > 255)) {
-        throw new Error('a tile mesh holds bytes: its grid, colours and heights must each fit in one')
+    const colorCount = tile.colors.length / 2
+    if (tile.span > 255 || colorCount > 255 || tile.quads.some((value) => value < 0 || value > 255)) {
+        throw new Error('a tile mesh holds bytes: its grid, colors and heights must each fit in one')
     }
-    const buffer = new ArrayBuffer(TILE_HEADER_BYTES + colourCount * 8 + quadCount * TILE_QUAD_BYTES)
+    const buffer = new ArrayBuffer(TILE_HEADER_BYTES + colorCount * 8 + quadCount * TILE_QUAD_BYTES)
     const view = new DataView(buffer)
     view.setUint32(0, TILE_MAGIC, true)
     view.setUint16(4, tile.span, true)
-    view.setUint16(6, colourCount, true)
+    view.setUint16(6, colorCount, true)
     view.setFloat32(8, tile.cellM, true)
     view.setFloat32(12, tile.stepM, true)
     view.setUint32(16, quadCount, true)
-    tile.colours.forEach((value, i) => view.setFloat32(TILE_HEADER_BYTES + i * 4, value, true))
-    new Uint8Array(buffer, TILE_HEADER_BYTES + colourCount * 8).set(tile.quads)
+    tile.colors.forEach((value, i) => view.setFloat32(TILE_HEADER_BYTES + i * 4, value, true))
+    new Uint8Array(buffer, TILE_HEADER_BYTES + colorCount * 8).set(tile.quads)
     return new Uint8Array(buffer)
 }
 
@@ -309,12 +309,12 @@ export function parseTileMesh(buffer: ArrayBuffer): TileMesh {
     if (buffer.byteLength < TILE_HEADER_BYTES || view.getUint32(0, true) !== TILE_MAGIC) {
         throw new Error('Not a tile mesh.')
     }
-    const colourCount = view.getUint16(6, true)
+    const colorCount = view.getUint16(6, true)
     const cellM = view.getFloat32(8, true)
     const stepM = view.getFloat32(12, true)
     const quadCount = view.getUint32(16, true)
-    const coloursAt = TILE_HEADER_BYTES
-    const quads = new Uint8Array(buffer, coloursAt + colourCount * 8, quadCount * TILE_QUAD_BYTES)
+    const colorsAt = TILE_HEADER_BYTES
+    const quads = new Uint8Array(buffer, colorsAt + colorCount * 8, quadCount * TILE_QUAD_BYTES)
     const quadsPerPart = TILE_PART_VERTICES / 4
     const parts: TileMesh['parts'] = []
     let heightM = 0
@@ -325,9 +325,9 @@ export function parseTileMesh(buffer: ArrayBuffer): TileMesh {
         for (let q = 0; q < count; q++) {
             const at = (first + q) * TILE_QUAD_BYTES
             const kind = quads[at] ?? 0
-            const colourAt = coloursAt + (quads[at + 1] ?? 0) * 8
-            const u = view.getFloat32(colourAt, true)
-            const v = view.getFloat32(colourAt + 4, true)
+            const colorAt = colorsAt + (quads[at + 1] ?? 0) * 8
+            const u = view.getFloat32(colorAt, true)
+            const v = view.getFloat32(colorAt + 4, true)
             const i = quads[at + 2] ?? 0
             const j = quads[at + 3] ?? 0
             const a = quads[at + 4] ?? 0
@@ -395,7 +395,7 @@ export interface ChunkRecipe {
     readonly cz: number
     readonly district: number
     readonly count: number
-    /** Position inside the chunk, in metres. */
+    /** Position inside the chunk, in meters. */
     readonly x: Float32Array
     readonly z: Float32Array
     readonly yawRad: Float32Array
@@ -544,7 +544,7 @@ export function isMeshletManifest(value: unknown): value is MeshletManifest {
 export interface MeshletSet {
     /** Four u32 per cluster: vertex offset, offset into the triangle bytes, vertex count, triangle count. */
     readonly clusters: Uint32Array
-    /** Eight f32 per cluster: sphere centre and radius, cone axis and cutoff. */
+    /** Eight f32 per cluster: sphere center and radius, cone axis and cutoff. */
     readonly bounds: Float32Array
     readonly vertices: Uint32Array
     /** The triangle bytes as u32 words, little-endian: byte i is in word i / 4, shifted by 8 * (i % 4). */

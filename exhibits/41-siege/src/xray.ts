@@ -5,7 +5,7 @@ import type { Siege } from '@cutaway/sim'
 
 import type { SiegeScene } from './scene.ts'
 
-/** Where a cell's centre is in the world. */
+/** Where a cell's center is in the world. */
 function cellX(scene: SiegeScene, siege: Siege, cell: number): number {
     return scene.cornerX + ((cell % siege.grid.width) + 0.5) * siege.grid.cellM
 }

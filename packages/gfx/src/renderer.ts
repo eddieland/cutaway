@@ -103,7 +103,7 @@ export async function createGfx(options: GfxOptions): Promise<Gfx> {
     const device: unknown = 'device' in renderer.backend ? renderer.backend.device : null
     const lost = hasLostPromise(device) ? device.lost.then((info) => info.message) : new Promise<string>(() => {})
 
-    // three treats an output render target as the screen: tone mapping and colour space conversion still apply,
+    // three treats an output render target as the screen: tone mapping and color space conversion still apply,
     // so the bytes read back are the bytes a canvas would have shown.
     const output = options.offscreen === true ? new RenderTarget(1, 1) : null
     if (output !== null) {

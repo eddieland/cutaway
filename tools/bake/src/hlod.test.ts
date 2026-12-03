@@ -46,7 +46,7 @@ const TABLE: MeshTable = {
     indices: new Uint16Array(0),
 }
 
-/** A world of 4 x 4 chunks of 8 m. Every chunk has a house at its centre and a hydrant in a corner. */
+/** A world of 4 x 4 chunks of 8 m. Every chunk has a house at its center and a hydrant in a corner. */
 function source(): HlodSource {
     const chunk: ChunkContent & { model: number[] } = {
         district: 0,
@@ -99,13 +99,13 @@ test('the height grid has a block where each house stands, and nothing for what 
     for (const steps of grid.steps) {
         filled += steps > 0 ? 1 : 0
     }
-    // A 2 m by 1 m footprint on a half-metre grid is 4 by 2 cells; sixteen houses.
+    // A 2 m by 1 m footprint on a half-meter grid is 4 by 2 cells; sixteen houses.
     assert.equal(filled, 16 * 8)
-    assert.equal(grid.steps[8 * 64 + 8], 16, 'two metres tall, in steps of an eighth of a metre')
+    assert.equal(grid.steps[8 * 64 + 8], 16, 'two meters tall, in steps of an eighth of a meter')
     assert.equal(grid.steps[2 * 64 + 2], 0, 'the hydrant left no mark')
 })
 
-test('a coarser grid keeps a block where half of it was filled, at the same height in metres', () => {
+test('a coarser grid keeps a block where half of it was filled, at the same height in meters', () => {
     const fine = rasterizeWorld(source(), 0.5)
     const coarse = coarsen(fine)
     assert.equal(coarse.size, 32)
@@ -113,7 +113,7 @@ test('a coarser grid keeps a block where half of it was filled, at the same heig
     let filled = 0
     for (const steps of coarse.steps) {
         filled += steps > 0 ? 1 : 0
-        assert.ok(steps === 0 || steps === 8, 'two metres is eight steps of a quarter')
+        assert.ok(steps === 0 || steps === 8, 'two meters is eight steps of a quarter')
     }
     // Each house lies across the line between two rows of coarse cells and half-fills four of them.
     assert.equal(filled, 16 * 4)
@@ -121,7 +121,7 @@ test('a coarser grid keeps a block where half of it was filled, at the same heig
 
 test('a mesh tile is tops and walls: one box per house, with nothing where tiles meet', () => {
     const grid = rasterizeWorld(source(), 0.5)
-    const colours = {
+    const colors = {
         top: [
             [0.1, 0.1],
             [0, 0],
@@ -131,7 +131,7 @@ test('a mesh tile is tops and walls: one box per house, with nothing where tiles
             [0, 0],
         ],
     }
-    const tile = meshTile(grid, 32, 0, 0, colours)
+    const tile = meshTile(grid, 32, 0, 0, colors)
     const mesh = parseTileMesh(tile.bytes.buffer)
     // Four houses in a tile of two by two chunks: each one top and four walls.
     assert.equal(mesh.triangleCount, 4 * 5 * 2)

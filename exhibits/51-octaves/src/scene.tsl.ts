@@ -26,7 +26,7 @@ function contour(heightM: Node<'float'>, intervalM: Node<'float'> | number): Nod
 }
 
 /**
- * The summed terrain: flat-shaded triangles coloured from the kit's palette. Under the Lens
+ * The summed terrain: flat-shaded triangles colored from the kit's palette. Under the Lens
  * it shows what it is, a field of heights: contour lines on darkened ground.
  */
 export function createTerrainMaterial(stage: StageUniforms, palette: Texture): MeshBasicNodeMaterial {
@@ -34,8 +34,8 @@ export function createTerrainMaterial(stage: StageUniforms, palette: Texture): M
     const shaded = lit(stage, texture(palette, uv()).rgb, normalGeometry.toVarying())
     const lines = contour(positionWorld.y, 1)
     const blueprint = mix(shaded.mul(0.28), swatch(PALETTE.ink.hex), lines.mul(0.85))
-    const colour = mix(shaded, blueprint, lensMask(stage))
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 1)
+    const color = mix(shaded, blueprint, lensMask(stage))
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 1)
     material.fog = false
     return material
 }
@@ -54,8 +54,8 @@ export function createSheetMaterial(stage: StageUniforms): MeshBasicNodeMaterial
     // The sheet's own height, before the mesh is lifted into the stack.
     const heightM = positionGeometry.y.toVarying()
     const base = lit(stage, vec3(0.1, 0.13, 0.19), normalGeometry.toVarying())
-    const colour = mix(base, swatch(PALETTE.ink.hex), contour(heightM, intervalM).mul(0.9))
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 1)
+    const color = mix(base, swatch(PALETTE.ink.hex), contour(heightM, intervalM).mul(0.9))
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 1)
     material.fog = false
     return material
 }
@@ -69,8 +69,8 @@ export function createSeaMaterial(stage: StageUniforms, palette: Texture, uvU: n
         .mul(0.06)
         .add(1)
     const shaded = lit(stage, water.mul(ripple), vec3(0, 1, 0))
-    const colour = mix(shaded, shaded.mul(0.3), lensMask(stage))
-    material.colorNode = vec4(fogged(stage, colour, positionWorld), 0.82)
+    const color = mix(shaded, shaded.mul(0.3), lensMask(stage))
+    material.colorNode = vec4(fogged(stage, color, positionWorld), 0.82)
     material.transparent = true
     material.depthWrite = false
     material.fog = false

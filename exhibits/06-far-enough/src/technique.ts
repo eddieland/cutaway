@@ -16,7 +16,7 @@
  * levels and writes down how far each strays from the original.
  *
  * This file is the exhibit's half: the numbers it picks, what each of its three break-it
- * switches does to them, and the flight from a building's front to a kilometre away.
+ * switches does to them, and the flight from a building's front to a kilometer away.
  *
  * A note on `!`: TypeScript cannot prove that a typed-array index is in range, so reads are
  * marked with `!`. It means "this index exists" and costs nothing at run time.
@@ -69,9 +69,9 @@ export function applySettings(out: LodSettings, settings: FarEnoughSettings): vo
 // the picture as much as flying from 500 m to 1000 m.
 // ---------------------------------------------------------------------------------------
 
-/** The near end: a few metres from a building's front. */
+/** The near end: a few meters from a building's front. */
 export const NEAR_M = 4
-/** The far end: a kilometre back. */
+/** The far end: a kilometer back. */
 export const FAR_M = 1000
 /** Positions of the distance slider, from `NEAR_M` to `FAR_M`. */
 export const DISTANCE_STEPS = 120

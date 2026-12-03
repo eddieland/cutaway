@@ -57,7 +57,7 @@ export interface TownLayout {
     readonly blockD: number
     readonly sidewalkW: number
     readonly streetW: number
-    /** World position of block (0, 0)'s minimum corner. The town is centred on the origin. */
+    /** World position of block (0, 0)'s minimum corner. The town is centered on the origin. */
     readonly originX: number
     readonly originZ: number
 }
@@ -155,12 +155,12 @@ export function townLayout(count: number): TownLayout {
     }
 }
 
-/** Centre line of the street that runs along Z after block column `column` (-1 is the west edge). */
+/** Center line of the street that runs along Z after block column `column` (-1 is the west edge). */
 export function streetCenterX(layout: TownLayout, column: number): number {
     return layout.originX + column * layout.pitchX + layout.blockW + layout.streetW / 2
 }
 
-/** Centre line of the street that runs along X after block row `row`. */
+/** Center line of the street that runs along X after block row `row`. */
 export function streetCenterZ(layout: TownLayout, row: number): number {
     return layout.originZ + row * layout.pitchZ + layout.blockD + layout.streetW / 2
 }
@@ -301,7 +301,7 @@ export interface KindBox {
  */
 export interface TownBounds {
     readonly count: number
-    /** xyz per object: the centre shared by the sphere and the box. */
+    /** xyz per object: the center shared by the sphere and the box. */
     readonly center: Float32Array
     /** Sphere radius per object. */
     readonly radius: Float32Array
@@ -329,7 +329,7 @@ export function computeTownBounds(town: Placement, boxes: readonly KindBox[]): T
         const yaw = town.yawRad[i] ?? 0
         const cos = Math.cos(yaw)
         const sin = Math.sin(yaw)
-        // Local box centre and half size, scaled.
+        // Local box center and half size, scaled.
         const lx = ((box.min[0] + box.max[0]) / 2) * s
         const ly = ((box.min[1] + box.max[1]) / 2) * s
         const lz = ((box.min[2] + box.max[2]) / 2) * s
@@ -337,7 +337,7 @@ export function computeTownBounds(town: Placement, boxes: readonly KindBox[]): T
         const hy = ((box.max[1] - box.min[1]) / 2) * s
         const hz = ((box.max[2] - box.min[2]) / 2) * s
         const groundY = -box.min[1] * s
-        // Rotate the centre about Y (the same rotation the vertex shader applies).
+        // Rotate the center about Y (the same rotation the vertex shader applies).
         bounds.center[i * 3] = (town.x[i] ?? 0) + lx * cos + lz * sin
         bounds.center[i * 3 + 1] = groundY + ly
         bounds.center[i * 3 + 2] = (town.z[i] ?? 0) + lz * cos - lx * sin

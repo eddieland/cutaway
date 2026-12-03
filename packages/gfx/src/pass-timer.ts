@@ -64,7 +64,7 @@ export class PassTimer {
         this.#attribute(this.#label)
     }
 
-    /** The frame is submitted: count anything unlabelled as other, close the frame, and ask for answers. */
+    /** The frame is submitted: count anything unlabeled as other, close the frame, and ask for answers. */
     endFrame(): void {
         if (this.ledger.source === 'cpu') {
             this.ledger.endFrame()

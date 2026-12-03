@@ -10,7 +10,7 @@ export function createIslandMaterial(stage: StageUniforms): MeshBasicNodeMateria
     const grass = vec3(0.16, 0.3, 0.17)
     const road = vec3(0.07, 0.075, 0.09)
     const earth = vec3(0.2, 0.13, 0.09)
-    // A crossroads painted on the grass: two strips through the centre.
+    // A crossroads painted on the grass: two strips through the center.
     const onRoad = smoothstep(0.62, 0.55, positionWorld.x.abs().min(positionWorld.z.abs()))
     const top = mix(grass, road, onRoad)
     const albedo = mix(earth, top, smoothstep(0.5, 0.9, normalWorld.y))

@@ -38,7 +38,7 @@ function cutAway(stage: StageUniforms, cut: Cut) {
     return step(0.5, lensMask(stage)).mul(step(0, positionWorld.z.sub(cut.sliceZ).mul(side)))
 }
 
-/** The blocks, coloured from the kit's palette as E52 draws them; under the Lens, cut open at the slice. */
+/** The blocks, colored from the kit's palette as E52 draws them; under the Lens, cut open at the slice. */
 export function createRockMaterial(stage: StageUniforms, palette: Texture, cut: Cut): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
     const shaded = lit(stage, texture(palette, uv()).rgb, normalGeometry.toVarying())
@@ -65,8 +65,8 @@ export function createSliceMaterial(stage: StageUniforms, field: Texture, cut: C
     const solid = step(cut.threshold, density)
     const ground = mix(swatch(PALETTE.stage.hex).mul(1.6), swatch(PALETTE.drawn.hex).mul(0.22), solid)
     const inked = mix(ground, swatch(PALETTE.ink.hex), line.mul(0.55))
-    const colour = mix(inked, swatch(PALETTE.frustum.hex), bold)
-    material.colorNode = vec4(colour, 1)
+    const color = mix(inked, swatch(PALETTE.frustum.hex), bold)
+    material.colorNode = vec4(color, 1)
     // Only the rock is cut: where the slice is air, it is see-through, and the cave beyond shows.
     material.maskNode = lensMask(stage).greaterThan(0.5).and(solid.add(bold).greaterThan(0.5))
     material.side = DoubleSide

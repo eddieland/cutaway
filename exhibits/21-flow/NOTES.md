@@ -6,7 +6,7 @@ Teaches: flow-field pathfinding: solve the path problem once for the map, not on
 
 - Hook: 20,000 agents pour from one edge of the map to a gate on the other, parting round blocks of crates. Tap the
   ground to drop a block in their way; tap a block to clear it. Until you do, the exhibit drops its own.
-- Reveal: the Lens shows the map every agent is reading. Each cell is coloured by its distance from the gate, with a
+- Reveal: the Lens shows the map every agent is reading. Each cell is colored by its distance from the gate, with a
   contour every eight steps, and carries an arrow: the step an agent standing there will take. When a wall lands the
   re-solve spreads from the gate as a bright wavefront, with new answers behind it and stale ones ahead.
 - Break it: Flow field off. Every agent that can be afforded runs its own path search, every tick; 200 walk and the
@@ -21,12 +21,12 @@ The algorithm is in `packages/sim`, written to be read: `flow-field.ts` (the flo
 cell), `agents.ts` (the step: two array reads and arithmetic per agent) and `path-search.ts` (A\*, the comparison).
 `technique.ts` here is the loop that runs one or the other each tick, with what a tap builds and what the HUD counts.
 
-- The flood is breadth-first over four neighbours; a cell's direction is whichever of its eight neighbours is nearest
-  the gate, with no diagonal through a corner.
+- The flood is breadth-first over four neighbors; a cell's direction is whichever of its eight neighbors is nearest the
+  gate, with no diagonal through a corner.
 - A solve is sliced over ticks. Agents read the finished field until the new one is whole, so the field is stale for a
   moment and never half-written. A wall stops an agent whatever the field says.
 - Agents are points that do not see each other. A count of agents per cell leans each one away from fuller cells, so the
-  crowd spreads like water instead of walking in single file. Avoiding individual neighbours is E23.
+  crowd spreads like water instead of walking in single file. Avoiding individual neighbors is E23.
 - Everything is typed arrays and deterministic: where an agent appears is a hash of (seed, agent, how often it has
   appeared).
 
@@ -45,7 +45,7 @@ cell; searching costs more than a hundred cells per agent per tick.
 - Headline: "20,000 of 20,000 agents finding their way", against "200 of 20,000" with the field off.
 - Budget at risk: main-thread script, 5 ms. The agent step is the whole cost. In Node on the agent's machine it is 1.1
   ms for 20,000 agents and 2.3 ms for 50,000, before the density count; a phone has not been asked, which is why the
-  default is 20,000 and not the catalogue's 50,000 (D42).
+  default is 20,000 and not the catalog's 50,000 (D42).
 - Also at risk: 20,000 instances of six triangles each reading a float texture in the vertex stage, and a 320 kB texture
   upload every frame.
 
@@ -57,7 +57,7 @@ state held 60 fps there with 200,000 agents.
 
 ## Build notes
 
-- **CPU-first, and `basic`.** The catalogue has agents advance in a compute pass. This build steps them in script, so it
+- **CPU-first, and `basic`.** The catalog has agents advance in a compute pass. This build steps them in script, so it
   runs on WebGL 2 as well; the compute pass follows in Phase 4 and becomes the comparison (D42).
 - **No worker pool.** The step fits the budget on the machine it was measured on, and the pool cannot share memory
   (D11), so each tick would copy five arrays out and back. See D42 for when to revisit.

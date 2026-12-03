@@ -1,6 +1,6 @@
 import { PALETTE, cssHex, extractPlanes, isTextureManifest, lodRampHex } from '@cutaway/core'
 import { MipTextures, WalkRig, createLevelDecoder } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 import {
     SimulatedTransport,
@@ -20,7 +20,7 @@ const MB = 2 ** 20
 const FOV_DEG = 55
 const EYE_M = 1.8
 /**
- * The walk the hook takes by itself: [time s, x, z, look x, look y], looping. Along the wall a few metres out,
+ * The walk the hook takes by itself: [time s, x, z, look x, look y], looping. Along the wall a few meters out,
  * looking ahead along it, so the photograph beside you is large and the ones further on recede; then a turn to
  * look back at the ones passed, and a step back to see the whole wall.
  */
@@ -308,7 +308,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('11-sharpen-on-approach'),
+    meta: catalogEntry('11-sharpen-on-approach'),
     shots: {
         // Walking along the wall, every level wanted in: the photograph beside you sharp, the far ones soft.
         hook: { query: 'at=12', frames: 12 },

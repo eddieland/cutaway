@@ -5,7 +5,7 @@
  * machinery that carries out these few rules.
  *
  * One number decides everything: a chunk's *effective distance*. It is the distance from the
- * camera to the chunk's centre, shortened ahead of you and lengthened behind you:
+ * camera to the chunk's center, shortened ahead of you and lengthened behind you:
  *
  *     effective = distance * (1 - e * cos(angle between travel direction and the chunk))
  *
@@ -77,7 +77,7 @@ export function leanFor(policy: StreamPolicy, speedMPerS: number): number {
 }
 
 /**
- * Effective distance of a point `(dxM, dzM)` away from the camera, travelling along the unit
+ * Effective distance of a point `(dxM, dzM)` away from the camera, traveling along the unit
  * vector `(dirX, dirZ)` with lean `e`. `distance * cos(angle)` is just the part of the
  * offset that lies along the direction of travel, so no trigonometry is needed.
  */

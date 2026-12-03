@@ -5,7 +5,7 @@
  * A renderer's frame is a short list of commands sent to the GPU:
  *
  *   write the buffers that changed          the camera, which objects are in view
- *   begin a render pass                     where to draw: a colour texture and a depth texture
+ *   begin a render pass                     where to draw: a color texture and a depth texture
  *     set a pipeline                        how to draw: shaders, vertex layout, depth test, culling
  *     set bind groups                       what the shaders read: uniforms, buffers, textures
  *     set vertex and index buffers          which triangles

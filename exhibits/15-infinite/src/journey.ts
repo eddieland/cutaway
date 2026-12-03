@@ -203,5 +203,5 @@ export async function runInfiniteJourney(options: InfiniteJourneyOptions): Promi
     }
 }
 
-/** The size of one streamed chunk, for callers that turn chunks into metres. */
+/** The size of one streamed chunk, for callers that turn chunks into meters. */
 export const JOURNEY_CHUNK_M = COLUMN_M

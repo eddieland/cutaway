@@ -8,7 +8,7 @@ Needs: basic
 - Hook: E02's town with 500,000 objects, flown over low. The headline reads "tests this frame 3,569 of 500,000".
 - Reveal: the Lens shows the boxes the cull looked at: green taken whole, red skipped whole, yellow cut by the frustum's
   edge and looked inside. From where you fly only boxes in view can be seen; the Observer lifts the view above the
-  frustum, and turning the camera makes the three colours ripple round it.
+  frustum, and turning the camera makes the three colors ripple round it.
 - Break it: Hierarchy off. Every object is tested, as in E02: tests equal 500,000, for the same picture.
 - Play: a tree of boxes or a uniform grid; leaf size, from 8 objects to 512; the far plane.
 - Captions (max five): first drafts in `src/lesson.ts`, yours to rewrite.
@@ -40,7 +40,7 @@ by kind keeps every visible object once.
 
 ## Targets
 
-- Headline: tests per frame against objects that exist. The catalogue says 1,800 of 500,000.
+- Headline: tests per frame against objects that exist. The catalog says 1,800 of 500,000.
 - Done when half a million objects cull in 1 ms or less.
 - Budgets at risk: the main thread. GPU memory: the instance data for 500,000 objects is a 16 MB float texture, with the
   same again on the CPU, and the bounds are another 16 MB of typed arrays.
@@ -63,7 +63,7 @@ None.
 Brute force over the same half million is 6.4 ms. In the exhibit at the default (a tree, leaves of 32) the HUD reads
 3,569 tests for 7,349 objects drawn, 5,801 of which were never tested themselves.
 
-- **Tests are not the catalogue's 1,800.** Most of them are single objects in the leaves the frustum's edge cuts, so the
+- **Tests are not the catalog's 1,800.** Most of them are single objects in the leaves the frustum's edge cuts, so the
   count follows the size of that edge, and this camera's is long. Leaves of 8 give the fewest tests, and are slower than
   leaves of 32: a test of a small box is no cheaper than a test of an object.
 
@@ -72,7 +72,7 @@ Brute force over the same half million is 6.4 ms. In the exhibit at the default 
   the numbers barely move.
 
 - **It is a flight, not a walk.** E02's street walker lives in E02, and at street level the view is blocked by the first
-  building. The camera is `kit`'s traveller at six metres, over the roofs, weaving until steered.
+  building. The camera is `kit`'s traveler at six meters, over the roofs, weaving until steered.
 
 - **The slot list is short.** `InstanceSet` gained `slotCapacity`: the list of what to draw, which is uploaded every
   frame, holds 65,536 entries, not 500,000. If more than that were ever visible the rest would be dropped, and the far

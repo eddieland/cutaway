@@ -31,7 +31,7 @@ function run(table: SandTable, track: Track, ticks: number, sleeping: boolean, u
     return at
 }
 
-/** Cells that stand steeper than the angle of repose above a neighbour the ball is not covering. */
+/** Cells that stand steeper than the angle of repose above a neighbor the ball is not covering. */
 function unstableCells(table: SandTable): number {
     const { heights, solid } = table
     const sides = [-1, 1, -GRID, GRID]
@@ -67,7 +67,7 @@ test('the angle of repose becomes a slope in grains per cell', () => {
     assert.equal(reposeGrains(1), 1, 'never flatter than one grain')
 })
 
-test('no grain is made or lost, through thousands of ticks of ploughing and avalanches', () => {
+test('no grain is made or lost, through thousands of ticks of plowing and avalanches', () => {
     const table = createSandTable(SEED, 34)
     const before = totalGrains(table)
     const u = run(table, 'star', 1500, true)
@@ -147,24 +147,24 @@ test('a lower angle of repose slumps the whole table, then it settles again', ()
 
 test('the ball cuts a groove and heaps ridges beside it', () => {
     const table = createSandTable(SEED, 34)
-    const centre = (GRID - 1) / 2
+    const center = (GRID - 1) / 2
     // A straight run along the middle row, then rest.
     for (let i = 0; i <= 80; i++) {
-        moveBall(table, centre - 40 + i, centre)
+        moveBall(table, center - 40 + i, center)
         tick(table, true)
     }
-    const row = Math.round(centre)
-    const groove = table.heights[row * GRID + Math.round(centre)] ?? 0
+    const row = Math.round(center)
+    const groove = table.heights[row * GRID + Math.round(center)] ?? 0
     let ridge = 0
     for (let dy = BALL_RADIUS_CELLS; dy <= BALL_RADIUS_CELLS + 6; dy++) {
-        ridge = Math.max(ridge, table.heights[(row + dy) * GRID + Math.round(centre)] ?? 0)
+        ridge = Math.max(ridge, table.heights[(row + dy) * GRID + Math.round(center)] ?? 0)
     }
     assert.ok(groove <= 2, `groove floor ${groove} grains`)
     assert.ok(ridge >= 36, `ridge ${ridge} grains, against a bed of about 24`)
 })
 
 test('every track keeps the ball far enough inside the rim, at a steady speed', () => {
-    const centre = (GRID - 1) / 2
+    const center = (GRID - 1) / 2
     for (const track of ['star', 'rose', 'spiral'] as const) {
         let u = 0
         let prevX = Number.NaN
@@ -172,7 +172,7 @@ test('every track keeps the ball far enough inside the rim, at a steady speed', 
         for (let i = 0; i < 6000; i++) {
             u = advance(track, u, 1)
             trackPoint(track, u, point)
-            const r = Math.hypot(point.x - centre, point.y - centre)
+            const r = Math.hypot(point.x - center, point.y - center)
             assert.ok(r <= TABLE_RADIUS_CELLS - BALL_RADIUS_CELLS - 2, `${track} at ${r.toFixed(1)}`)
             if (i > 0) {
                 const step = Math.hypot(point.x - prevX, point.y - prevY)

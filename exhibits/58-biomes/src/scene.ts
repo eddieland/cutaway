@@ -38,13 +38,13 @@ export function buildLand(gfx: ExhibitGfx): LandScene {
     }
     const geometry = new BufferGeometry()
     const position = new BufferAttribute(positions, 3)
-    const colour = new BufferAttribute(new Float32Array(points * 3), 3)
+    const color = new BufferAttribute(new Float32Array(points * 3), 3)
     const biome = new BufferAttribute(new Float32Array(points * 3), 3)
     const temperature = new BufferAttribute(new Float32Array(points), 1)
     const moisture = new BufferAttribute(new Float32Array(points), 1)
     const nearestWeight = new BufferAttribute(new Float32Array(points), 1)
     geometry.setAttribute('position', position)
-    geometry.setAttribute('color', colour)
+    geometry.setAttribute('color', color)
     geometry.setAttribute('biome', biome)
     geometry.setAttribute('temperature', temperature)
     geometry.setAttribute('moisture', moisture)
@@ -80,8 +80,8 @@ export function buildLand(gfx: ExhibitGfx): LandScene {
                 moisture.array[p] = terrain.fields[p * 2 + 1] ?? 0
                 nearestWeight.array[p] = terrain.nearestWeight[p] ?? 1
             }
-            colour.array.set(terrain.rgb)
-            for (const attribute of [position, colour, biome, temperature, moisture, nearestWeight]) {
+            color.array.set(terrain.rgb)
+            for (const attribute of [position, color, biome, temperature, moisture, nearestWeight]) {
                 attribute.needsUpdate = true
             }
             geometry.computeVertexNormals()

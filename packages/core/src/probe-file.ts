@@ -40,7 +40,7 @@ export interface ProbeManifest {
     readonly dir: string
     readonly raysPerProbe: number
     readonly passes: number
-    /** Each town kind's colour as the bake saw it: linear RGB, three numbers a kind, in `TOWN_KINDS` order. */
+    /** Each town kind's color as the bake saw it: linear RGB, three numbers a kind, in `TOWN_KINDS` order. */
     readonly albedo: readonly number[]
     readonly grids: readonly ProbeGridEntry[]
 }

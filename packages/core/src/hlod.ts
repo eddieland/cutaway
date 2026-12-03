@@ -22,7 +22,7 @@ export interface HlodLevelSpec {
     /** A tile of this level is `spanChunks` chunks along each side. */
     readonly spanChunks: number
     readonly kind: HlodKind
-    /** The error the bake aims for, in metres: how far a stand-in may stray from what it stands for. */
+    /** The error the bake aims for, in meters: how far a stand-in may stray from what it stands for. */
     readonly targetErrorM: number
 }
 
@@ -49,7 +49,7 @@ export interface HlodLevelManifest extends HlodLevelSpec {
     /** Bytes of vertex and index data once decoded: what the memory budget counts. */
     readonly liveBytes: readonly number[]
     readonly triangles: readonly number[]
-    /** Each tile's own error, in metres. At most the level's target, and often less. */
+    /** Each tile's own error, in meters. At most the level's target, and often less. */
     readonly errorM: readonly number[]
 }
 

@@ -1,21 +1,21 @@
 # E24 Let It Settle
 
-Teaches: sleeping: simulate only what can still move. A cell of sand is checked only when its height, or a neighbour's,
+Teaches: sleeping: simulate only what can still move. A cell of sand is checked only when its height, or a neighbor's,
 changed in the last tick; the rest of the table costs nothing. Needs: basic
 
 ## Beats
 
-- Hook: a kinetic sand table about a metre across. A steel ball, driven along a track, draws a star through a bed raked
+- Hook: a kinetic sand table about a meter across. A steel ball, driven along a track, draws a star through a bed raked
   in a spiral by some earlier pattern. Behind it is a groove with a ridge on each side, slid to the angle of repose. The
   HUD reads "cells checked this tick: about 500 of 113,424".
-- Reveal: the Lens turns the bed into a blueprint, relief-shaded with a contour every two millimetres. The only green is
+- Reveal: the Lens turns the bed into a blueprint, relief-shaded with a contour every two millimeters. The only green is
   a thin band following the ball: hatched where a cell was checked, solid where grains moved. Lower the angle of repose
   and every cell wakes at once, the star's ridges slump, and the green drains away as the table settles.
 - Break it: Sleeping sand off. Every cell is checked every tick. The picture does not change: the capture's `broken`
   shot is the `hook` shot pixel for pixel. The headline goes to 113,424 and the simulation's time goes up about a
   hundredfold.
 - Play: angle of repose (15° to 50°), ball speed (3 to 30 cm/s), and the track: star, rose, or a spiral that rakes the
-  table smooth. Changing the track sends the ball straight to the new one's start, ploughing as it goes.
+  table smooth. Changing the track sends the ball straight to the new one's start, plowing as it goes.
 - Captions (max five): first drafts in `src/lesson.ts`, yours to rewrite.
 
 ## Technique
@@ -23,28 +23,28 @@ changed in the last tick; the rest of the table costs nothing. Needs: basic
 `src/technique.ts`, written to be read top to bottom.
 
 - The bed is a 384 by 384 grid of 2.5 mm cells, with a round table of 113,424 cells inside a solid border. Each cell
-  holds a whole number of grains, a quarter of a millimetre each: its height. Grains are only ever moved, so the total
+  holds a whole number of grains, a quarter of a millimeter each: its height. Grains are only ever moved, so the total
   is exact, and the HUD and every capture shot show the same 2,778,980.
-- Rule 1, the ball: sand above the ball's underside is pushed straight out from its centre to a cell just past its edge.
+- Rule 1, the ball: sand above the ball's underside is pushed straight out from its center to a cell just past its edge.
   Cells under the ball refuse sand that would slide in, since the ball is in the way.
-- Rule 2, repose: a cell standing more than the angle of repose above one of its eight neighbours offers half the excess
+- Rule 2, repose: a cell standing more than the angle of repose above one of its eight neighbors offers half the excess
   to the one it stands highest above. A receiver accepts one offer a tick, the largest.
 - Moves are decided from the heights at the start of the tick and applied afterwards, so the order cells are visited in
   cannot change the result. With one move in and one out per cell, the sum of height squared falls with every move, so
   every avalanche ends.
-- Sleeping: a cell can only become unstable if its own height or a neighbour's changed, or if the ball has just rolled
-  off a neighbour. Each tick therefore checks only the cells that changed in the last one, their neighbours, and the
-  cells the ball has just left. A new angle of repose wakes every cell.
+- Sleeping: a cell can only become unstable if its own height or a neighbor's changed, or if the ball has just rolled
+  off a neighbor. Each tick therefore checks only the cells that changed in the last one, their neighbors, and the cells
+  the ball has just left. A new angle of repose wakes every cell.
 
 What three feature is switched off: none does this job. Culling is off as everywhere. The bed is one mesh with a vertex
 per cell, and the vertex stage reads each height from a 384 by 384 RG8 texture (grains in red, awake or moved in green).
 
 Headless tests, on counts (`src/technique.test.ts`): the starting bed is stable at 20° and above; no grain is made or
-lost over 3,000 ticks of ploughing and slumping; sleeping and checking every cell give the same table, cell for cell,
-over 400 ticks with a change of angle in the middle; with the ball moving, under 3% of the table is checked per tick;
-stop the ball and the table falls asleep with no slope steeper than repose; a slump from 34° to 15° moves over a
-thousand cells at once and then settles; the ball cuts a groove to the floor and heaps a ridge; every track keeps the
-ball inside the rim at a steady speed.
+lost over 3,000 ticks of plowing and slumping; sleeping and checking every cell give the same table, cell for cell, over
+400 ticks with a change of angle in the middle; with the ball moving, under 3% of the table is checked per tick; stop
+the ball and the table falls asleep with no slope steeper than repose; a slump from 34° to 15° moves over a thousand
+cells at once and then settles; the ball cuts a groove to the floor and heaps a ridge; every track keeps the ball inside
+the rim at a steady speed.
 
 ## Targets
 
@@ -61,16 +61,16 @@ None.
 ## Build notes
 
 - **Cells, not loose particles.** A grain is counted, not tracked: a cell holds a stack, and the physics moves grains
-  between stacks. Tracking every grain as its own body cannot resolve a groove 25 mm wide on a table a metre across at
+  between stacks. Tracking every grain as its own body cannot resolve a groove 25 mm wide on a table a meter across at
   60 fps on a phone (D51). The rules are a sandpile model; the angle of repose is the one real material property.
 - **Same answer, provably.** The break-it switch is only honest if sleeping changes the work and not the result. A test
   runs both modes side by side and compares every cell, and the capture compares the pictures. Two gaps the test found
   while this was built: a cell next to one the ball had just left could slide without any height changing, and waking
   covered cells every tick to cover that kept a resting ball awake forever. Waking only the cells the ball has just left
   closes both.
-- **The ball is fast-forwarded.** A real table's ball crawls at a centimetre or two a second. The default here is 15
+- **The ball is fast-forwarded.** A real table's ball crawls at a centimeter or two a second. The default here is 15
   cm/s, one cell a tick, so the hook moves.
-- **Relief is exaggerated** two and a half times in the normals only, so a 10 mm ridge reads from a metre and a half.
+- **Relief is exaggerated** two and a half times in the normals only, so a 10 mm ridge reads from a meter and a half.
   Heights are true.
 - **The opening.** 2,400 ticks run before the first frame, about 70 ms in Node, so the hook opens on a pattern half
   drawn. An angle of repose from the link is applied on the first live tick, so the `slump` link shows the slump.

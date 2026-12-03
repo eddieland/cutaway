@@ -17,7 +17,7 @@ import type { Transport } from './transport.ts'
  *   concurrency cap   how many chunks are being generated at once: the number of workers.
  *   abort             the chunk left the keep region before its turn came, or while a worker
  *                     was on it. A job still waiting is never started.
- *   wire bytes        none. The catalogue only says that every chunk exists.
+ *   wire bytes        none. The catalog only says that every chunk exists.
  *   live bytes        an estimate, the same for every chunk: nobody knows how big a chunk is
  *                     before it has been made, and the memory budget has to plan before that.
  */

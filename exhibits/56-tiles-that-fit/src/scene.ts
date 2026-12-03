@@ -23,7 +23,7 @@ const EDGE_SQUARE = [
 /** The swatch for each socket on an edge square. */
 const SOCKET_SWATCH: Record<number, KitSwatch> = {
     [SOCKET.road]: 'charcoal',
-    [SOCKET.kerb]: 'stone',
+    [SOCKET.curb]: 'stone',
     [SOCKET.front]: 'stone',
     [SOCKET.lot]: 'grass',
     [SOCKET.park]: 'forest',
@@ -195,9 +195,9 @@ export function buildTown(gfx: ExhibitGfx, town: TownTiles, cells: number, seed:
             put(BUSH, cx + 0.6, cz - 1, 1.1, roll * 3)
             put(BENCH, cx - 0.4, cz + 0.9, 1, facing)
         } else if (kind === KIND.road && roll < 0.35) {
-            // Now and then a light on the kerb, or a parked car in a straight street.
+            // Now and then a light on the curb, or a parked car in a straight street.
             const edges = town.set.tiles[tile]?.edges
-            const straight = edges?.[0] === SOCKET.road && edges[1] === SOCKET.kerb
+            const straight = edges?.[0] === SOCKET.road && edges[1] === SOCKET.curb
             if (straight && roll < 0.15) {
                 put(SEDAN + (roll < 0.07 ? 1 : 0), cx + 0.7, cz, 1, 0)
             } else {

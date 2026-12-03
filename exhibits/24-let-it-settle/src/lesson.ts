@@ -14,12 +14,12 @@ export interface LessonProbe {
  */
 export function createLesson(probe: LessonProbe): LessonStep[] {
     return [
-        { caption: 'A steel ball ploughs the sand. Most of the table never moves.' },
+        { caption: 'A steel ball plows the sand. Most of the table never moves.' },
         {
             caption: 'Green cells are awake: the only ones checked this tick.',
             gate: { hint: 'Turn the Lens on', done: () => probe.lensOn() },
         },
-        { caption: 'A cell wakes when its height, or a neighbour’s, changes.' },
+        { caption: 'A cell wakes when its height, or a neighbor’s, changes.' },
         {
             caption: 'Lower the angle of repose and watch the table slump.',
             gate: { hint: 'Drag Angle of repose left', done: () => probe.slumped() },

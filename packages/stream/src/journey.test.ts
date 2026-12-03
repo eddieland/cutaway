@@ -48,7 +48,7 @@ test('a straight line never asks for the same chunk twice', async () => {
     assert.equal(result.stats.reloads, 0)
     assert.equal(result.stats.failures, 0)
     // Every request either arrived or is one of the few still on its way at the end.
-    const unfinished = result.stats.requests - result.stats.arrivals - result.stats.cancelled
+    const unfinished = result.stats.requests - result.stats.arrivals - result.stats.canceled
     assert.ok(unfinished >= 0 && unfinished <= 8, `${unfinished} unfinished`)
 })
 
@@ -110,7 +110,7 @@ test('failures: one request in five fails and the journey still has no holes', a
     assert.equal(result.duplicateRequests, 0)
 })
 
-test('a tight memory budget is respected while travelling', async () => {
+test('a tight memory budget is respected while traveling', async () => {
     const budget = 8_000_000
     const result = await runJourney({
         path: 'weave',

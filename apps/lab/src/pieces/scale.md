@@ -49,19 +49,19 @@ the motion visibly steps.
 ## Look only where it moves: E24 Let It Settle
 
 [E24 Let It Settle](?x=24-let-it-settle) is a sand table of 113,424 cells. A cell is checked only when its height, or a
-neighbour's, changed in the last tick. On the phone that was 427 cells in the opening shot. In Node, an average tick
+neighbor's, changed in the last tick. On the phone that was 427 cells in the opening shot. In Node, an average tick
 checks 486 cells in 0.029 ms; checking every cell takes 2.8 ms.
 
 With sleeping off the picture does not change: in headless Chromium the two shots differ by 0 pixels. That holds because
 every move is decided from the heights at the start of a tick and applied after, so visiting order cannot matter (D51).
 What it still pays is the drawing: every frame copies all 147,456 grid cells into a texture, awake or not.
 
-A cell's move depends only on its own height, its eight neighbours' heights, the angle of repose and the ball. If none
-of those changed in the last tick, checking it asks the same question of the same inputs and gets the same answer: stay.
-So the cells worth checking are those that changed, their neighbours, and the cells the ball has just left, which can
-slide with no height changing; the test found that case during the build. A new angle changes the rule for every cell,
-so it wakes them all. And because a tick decides from the heights at its start, a skipped cell cannot change what a
-checked one sees, so the test runs both modes for 400 ticks and finds the same table, cell for cell.
+A cell's move depends only on its own height, its eight neighbors' heights, the angle of repose and the ball. If none of
+those changed in the last tick, checking it asks the same question of the same inputs and gets the same answer: stay. So
+the cells worth checking are those that changed, their neighbors, and the cells the ball has just left, which can slide
+with no height changing; the test found that case during the build. A new angle changes the rule for every cell, so it
+wakes them all. And because a tick decides from the heights at its start, a skipped cell cannot change what a checked
+one sees, so the test runs both modes for 400 ticks and finds the same table, cell for cell.
 
 ## What the phone said
 

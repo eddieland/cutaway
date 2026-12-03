@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 
-import { CATALOGUE, WINGS } from '../../packages/kit/src/catalogue.ts'
+import { CATALOG, WINGS } from '../../packages/kit/src/catalog.ts'
 
 /** The public address: the one index.html's canonical link and robots.txt name. */
 const SITE_URL = 'https://cutaway.eddie.land/'
@@ -65,7 +65,7 @@ function sitemap(): Plugin {
             const pieces = new Set(await readdir(new URL('./src/pieces/', import.meta.url)))
             const pages = [
                 '',
-                ...CATALOGUE.filter((meta) => built.has(meta.id)).map((meta) => `?x=${meta.id}`),
+                ...CATALOG.filter((meta) => built.has(meta.id)).map((meta) => `?x=${meta.id}`),
                 ...WINGS.filter((wing) => pieces.has(`${wing.id}.md`)).map((wing) => `?read=${wing.id}`),
             ]
             const urls = pages.map((page) => `    <url><loc>${SITE_URL}${page}</loc></url>`)

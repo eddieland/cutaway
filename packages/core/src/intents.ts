@@ -63,7 +63,7 @@ export interface ScreenLabel {
     text: string
     xPx: number
     yPx: number
-    /** CSS colour. */
+    /** CSS color. */
     color: string
     visible: boolean
 }

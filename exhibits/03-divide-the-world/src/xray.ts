@@ -12,7 +12,7 @@ const TOP_OF_TREE = 31
 const CROSS_UP_TO_M = 80
 
 /**
- * Under the Lens: the boxes the cull looked at this frame, in the shared colours.
+ * Under the Lens: the boxes the cull looked at this frame, in the shared colors.
  *
  *   green, solid          taken whole: everything in it is drawn, and none of it was tested
  *   red, with a cross     skipped whole: nothing in it was looked at again
@@ -45,7 +45,7 @@ export function drawTrail(
             draw.box(x0, y0, z0, x1, y1, z1, PALETTE.nodeAccepted.hex)
         } else if (answer === BOX_OUTSIDE) {
             draw.box(x0, y0, z0, x1, y1, z1, PALETTE.nodeRejected.hex)
-            // The cross: colour is not the only sign that a box was thrown out. The few huge boxes near the top
+            // The cross: color is not the only sign that a box was thrown out. The few huge boxes near the top
             // of a tree go without, or their crosses would cover the picture.
             if (x1 - x0 < CROSS_UP_TO_M && z1 - z0 < CROSS_UP_TO_M) {
                 draw.line(x0, y1, z0, x1, y1, z1, PALETTE.nodeRejected.hex)

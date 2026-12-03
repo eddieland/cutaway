@@ -6,7 +6,7 @@ is installed globally. Claude Code loads a skill when a task matches its `descri
 | Skill                  | Origin                    | Use it for                                                      |
 | ---------------------- | ------------------------- | --------------------------------------------------------------- |
 | `cutaway-exhibit`      | Written here              | Building an exhibit: files, X-ray views, budgets, done checks   |
-| `threejs-fundamentals` | cloudai-x/threejs-skills  | Renderer, cameras, Object3D, scratch maths, disposal            |
+| `threejs-fundamentals` | cloudai-x/threejs-skills  | Renderer, cameras, Object3D, scratch math, disposal             |
 | `threejs-geometry`     | cloudai-x/threejs-skills  | BufferGeometry, lines, points, drawing many copies              |
 | `threejs-textures`     | cloudai-x/threejs-skills  | Data textures, `textureLoad`, render targets, texture memory    |
 | `threejs-shaders`      | cloudai-x/threejs-skills  | TSL node materials                                              |
@@ -15,7 +15,7 @@ is installed globally. Claude Code loads a skill when a task matches its `descri
 
 ## Provenance
 
-| Source                                                                         | Commit                                     | Commit date | Licence | Copied on  |
+| Source                                                                         | Commit                                     | Commit date | License | Copied on  |
 | ------------------------------------------------------------------------------ | ------------------------------------------ | ----------- | ------- | ---------- |
 | <https://github.com/cloudai-x/threejs-skills>, `skills/`                       | `0e181866f095b5f06d005133876e926515390d95` | 2026-10-19  | MIT     | 2026-11-30 |
 | <https://github.com/zebbern/claude-code-guide>, `skills/three-best-practices/` | `5646e347228cfc4fbeec516fa9c0a4f7eb750d2d` | 2026-11-26  | MIT     | 2026-11-30 |

@@ -1,7 +1,7 @@
 import { tileToWorldX, tileToWorldZ } from '@cutaway/core'
 import type { Dungeon, Rng } from '@cutaway/core'
 
-/** A walk through the dungeon as straight legs between waypoints, in metres. */
+/** A walk through the dungeon as straight legs between waypoints, in meters. */
 export interface Tour {
     readonly x: Float32Array
     readonly z: Float32Array
@@ -38,7 +38,7 @@ export function planTour(dungeon: Dungeon, rng: Rng, hops: number): Tour {
         if (ways.length === 0) {
             break
         }
-        // The least-visited neighbour; the generator breaks ties.
+        // The least-visited neighbor; the generator breaks ties.
         let best = -1
         let bestScore = Infinity
         for (const k of ways) {

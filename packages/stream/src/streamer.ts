@@ -66,7 +66,7 @@ export interface StreamStats {
     /** Requests for a chunk that was dropped less than `THRASH_WINDOW_S` ago. */
     reloads: number
     /** In-flight work thrown away because the chunk left the keep region. */
-    cancelled: number
+    canceled: number
     /** Live chunks dropped because they left the keep region. */
     evictions: number
     /** Chunks dropped or refused to stay inside the memory budget. */
@@ -121,7 +121,7 @@ export class ChunkStreamer<T> {
     readonly cz: Int32Array
     /** Effective distance at the last tick: the chunk's priority, smaller is sooner. */
     readonly score: Float32Array
-    /** Plain distance from the camera to the chunk's centre at the last tick. */
+    /** Plain distance from the camera to the chunk's center at the last tick. */
     readonly distance: Float32Array
     readonly slicesDone: Uint16Array
     readonly sliceTotal: Uint16Array
@@ -152,7 +152,7 @@ export class ChunkStreamer<T> {
     readonly stats: StreamStats = {
         requests: 0,
         reloads: 0,
-        cancelled: 0,
+        canceled: 0,
         evictions: 0,
         memoryEvictions: 0,
         failures: 0,
@@ -236,7 +236,7 @@ export class ChunkStreamer<T> {
 
     /**
      * Chunks the camera could see that are not there: within `viewDistanceM`, inside the cone
-     * around the direction of travel (or right underfoot), in the catalogue, and not live.
+     * around the direction of travel (or right underfoot), in the catalog, and not live.
      */
     countHolesAhead(
         focusX: number,
@@ -411,7 +411,7 @@ export class ChunkStreamer<T> {
                 if (state === CHUNK_STATE.live) {
                     this.stats.evictions += 1
                 } else if (!waiting) {
-                    this.stats.cancelled += 1
+                    this.stats.canceled += 1
                 }
                 this.#release(slot, false)
             }

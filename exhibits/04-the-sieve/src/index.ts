@@ -1,6 +1,6 @@
 import { PALETTE, extractPlanes } from '@cutaway/core'
 import { OrbitRig, WalkRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -354,7 +354,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('04-the-sieve'),
+    meta: catalogEntry('04-the-sieve'),
     shots: {
         // The hook: a million objects, culled on the GPU, the strip lit where they survive.
         hook: { query: '', frames: 12 },

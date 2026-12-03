@@ -6,7 +6,7 @@ basic
 ## Beats
 
 - Hook: a small town arrives over simulated 3G, and Replay runs it again. The scene assembles in stages: an empty stage
-  and its streets, grey blocks where the buildings will be, the real shapes, their colour, then light.
+  and its streets, gray blocks where the buildings will be, the real shapes, their color, then light.
 - Reveal: Dock. The view moves to the loading dock in front of the town, a waterfall chart standing in the world. Each
   file is a crate in its own lane: a dashed line while the request waits out the latency, then a crate that grows while
   its bytes arrive, sized by the file and stamped with its arrival time when it lands. The page itself is the inset.
@@ -62,7 +62,7 @@ None.
 - **Staging costs total time.** One at a time, the last file lands two seconds after the bundle would have on 3G: five
   round trips of latency in place of one. Three requests at once nearly close the gap, and change the order: the palette
   lands before the models and has to wait. That trade is the "Requests at once" slider.
-- **"First frame" means the first pixels:** the stage and its streets, which code alone can draw. Grey blocks follow 0.6
+- **"First frame" means the first pixels:** the stage and its streets, which code alone can draw. Gray blocks follow 0.6
   s later on 3G, when the layout lands. With a bundle the first frame is the complete picture.
 - **Where the sizes come from.** Layout, models and palette are the real files' sizes, read at mount: `world.json`, four
   chunk recipes and a 24-byte box per model; `kit.bin`; `kit.png` (the bake now writes both kit sizes into `kit.json`).
@@ -73,13 +73,13 @@ None.
 - **What is simulated and what is real.** The town is real: four chunks of E12's world, fetched and decoded at mount,
   once as boxes and once as models with occlusion baked in the decode worker. The arrival is a replay: no file is
   fetched during it. The layout file's box table does not exist on the site; `world.json` would have to carry it.
-- **"Light" is code.** The catalogue's last stage is light, and nothing the site downloads is a lightmap: occlusion is
+- **"Light" is code.** The catalog's last stage is light, and nothing the site downloads is a lightmap: occlusion is
   baked by the decode worker (D23). So the fifth file is that worker's script, and "the exhibit's own code split into
   stages" is this one split: code that draws, then code that lights.
 - **The replay is a recording (D31).** The loader runs to the end on the simulated network the moment a setting changes,
   and the stage plays the record back. Pause, slow motion and single step work on it, and it is the same every time for
   a seed.
-- **Under the Lens** the picture goes back to grey and unlit: what the layout and models alone give.
+- **Under the Lens** the picture goes back to gray and unlit: what the layout and models alone give.
 - **Portrait** looks along the dock from further back; the dock is partly behind the HUD until Dock is tapped.
 
 ## Prediction (before building)

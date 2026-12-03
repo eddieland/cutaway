@@ -89,9 +89,9 @@ export function createClusterGpu(positions: Float32Array, set: MeshletSet, maxTr
             inside = inside.and(dot(p.xyz, sphere.xyz).add(p.w).greaterThanEqual(sphere.w.negate()))
         }
         const outside = inside.not().and(uniforms.tests.x.greaterThan(0.5)).toVar()
-        const toCentre = sphere.xyz.sub(uniforms.eye).toVar()
-        const away = dot(toCentre, cone.xyz)
-            .greaterThanEqual(cone.w.mul(length(toCentre)).add(sphere.w))
+        const toCenter = sphere.xyz.sub(uniforms.eye).toVar()
+        const away = dot(toCenter, cone.xyz)
+            .greaterThanEqual(cone.w.mul(length(toCenter)).add(sphere.w))
             .and(uniforms.tests.y.greaterThan(0.5))
         const list = select(outside, uint(LIST_OUTSIDE), select(away, uint(LIST_FACING_AWAY), uint(LIST_DRAWN))).toVar()
         const place = atomicAdd(argsAtomic.element(list.mul(DRAW_ARGS).add(1)), uint(1))
@@ -127,7 +127,7 @@ export type ClusterGpu = ReturnType<typeof createClusterGpu>
 /**
  * Vertex pulling for one list: instance N of the draw is the Nth cluster in the list, vertex V is corner V % 3 of
  * its triangle V / 3. Past the cluster's own triangles every corner lands on one point: a degenerate triangle,
- * which the rasteriser drops. Returns the corner's position, the triangle's flat normal and the cluster's number.
+ * which the rasterizer drops. Returns the corner's position, the triangle's flat normal and the cluster's number.
  */
 function pullTriangle(gpu: ClusterGpu, list: number) {
     const { count } = gpu
@@ -169,8 +169,8 @@ function pullTriangle(gpu: ClusterGpu, list: number) {
     return { position, normal, cluster, corner }
 }
 
-/** A colour per cluster, spread round the hue circle by the golden ratio so neighbours differ. */
-function clusterColour(cluster: Node<'uint'>): Node<'vec3'> {
+/** A color per cluster, spread round the hue circle by the golden ratio so neighbors differ. */
+function clusterColor(cluster: Node<'uint'>): Node<'vec3'> {
     const hue = cluster.toFloat().mul(0.618034).fract()
     const rainbow = cos(vec3(hue, hue.add(0.333), hue.add(0.667)).mul(6.2832))
         .mul(0.5)
@@ -178,13 +178,13 @@ function clusterColour(cluster: Node<'uint'>): Node<'vec3'> {
     return mix(rainbow, vec3(0.62, 0.62, 0.6), 0.3)
 }
 
-/** The drawn clusters: each its own colour, under the stage's one light rig. */
+/** The drawn clusters: each its own color, under the stage's one light rig. */
 export function createClusterMaterial(stage: StageUniforms, gpu: ClusterGpu): MeshBasicNodeMaterial {
     const pulled = pullTriangle(gpu, LIST_DRAWN)
     const material = new MeshBasicNodeMaterial()
     material.positionNode = pulled.position
     const normal = varying(pulled.normal)
-    const albedo = varying(clusterColour(pulled.cluster))
+    const albedo = varying(clusterColor(pulled.cluster))
     const world = varying(pulled.position)
     material.colorNode = vec4(fogged(stage, lit(stage, albedo, normal), world), 1)
     material.fog = false
@@ -192,8 +192,8 @@ export function createClusterMaterial(stage: StageUniforms, gpu: ClusterGpu): Me
 }
 
 /**
- * Culled clusters as ghosts, in the shared colours: red outside the frustum, blue facing away (as a face hidden by its
- * neighbour in E52). Hatched rather than wire: the moon's triangles are a pixel or two across, so a line along every
+ * Culled clusters as ghosts, in the shared colors: red outside the frustum, blue facing away (as a face hidden by its
+ * neighbor in E52). Hatched rather than wire: the moon's triangles are a pixel or two across, so a line along every
  * edge would fill them solid. Drawn through everything and from both sides (a cluster facing away shows its back),
  * inside the Lens and in the observer's view.
  */

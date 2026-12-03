@@ -35,7 +35,7 @@ test('an object stays in a stand-in while it is bigger than the error allowed', 
     assert.equal(standInKeeps(0.5, 2, 0.8), true)
 })
 
-test('a manifest is recognised by its levels, each with a list per tile', () => {
+test('a manifest is recognized by its levels, each with a list per tile', () => {
     const level = {
         spanChunks: 2,
         kind: 'recipe',

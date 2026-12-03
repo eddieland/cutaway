@@ -22,13 +22,13 @@ import type { Picture } from './technique.ts'
 const CHUNKS_ACROSS = 2
 /** Bytes of one model's bounding box in the layout file: six floats. */
 const BOX_BYTES = 24
-/** How quickly colour and light fade in once they arrive, per second. */
+/** How quickly color and light fade in once they arrive, per second. */
 const FADE_PER_S = 2.5
 
 export interface FirstFrameScene {
-    /** The middle of the town, in metres. */
-    readonly centreX: number
-    readonly centreZ: number
+    /** The middle of the town, in meters. */
+    readonly centerX: number
+    readonly centerZ: number
     /** Half the town's width. */
     readonly halfM: number
     /** Real size of what the layout stage needs: the world's manifest, four recipes, a box per model. */
@@ -111,7 +111,7 @@ export async function buildFirstFrameScene(ctx: ExhibitContext): Promise<FirstFr
     }
     const boxTable = parseMeshTable(writeMeshTable(boxes).buffer)
     const staged = createStagedMaterial(gfx.stage, gfx.artKit.texture)
-    // The boxes have no colour to wait for: their own material stays grey and unlit.
+    // The boxes have no color to wait for: their own material stays gray and unlit.
     const unpainted = createStagedMaterial(gfx.stage, gfx.artKit.texture)
     const geometries: BufferGeometry[] = []
     const blocks = new Group()
@@ -146,9 +146,9 @@ export async function buildFirstFrameScene(ctx: ExhibitContext): Promise<FirstFr
     }
 
     const ground = createWorldGround(gfx.stage, sizeM, 600)
-    const centreX = (firstCx + CHUNKS_ACROSS / 2) * sizeM
-    const centreZ = (firstCz + CHUNKS_ACROSS / 2) * sizeM
-    ground.position.set(centreX, 0, centreZ)
+    const centerX = (firstCx + CHUNKS_ACROSS / 2) * sizeM
+    const centerZ = (firstCz + CHUNKS_ACROSS / 2) * sizeM
+    ground.position.set(centerX, 0, centerZ)
     gfx.scene.add(ground, blocks, shapes)
     ground.visible = false
     blocks.visible = false
@@ -160,8 +160,8 @@ export async function buildFirstFrameScene(ctx: ExhibitContext): Promise<FirstFr
     }
 
     return {
-        centreX,
-        centreZ,
+        centerX,
+        centerZ,
         halfM: (CHUNKS_ACROSS * sizeM) / 2,
         layoutBytes,
         show(picture, dtS, snap) {
@@ -169,10 +169,10 @@ export async function buildFirstFrameScene(ctx: ExhibitContext): Promise<FirstFr
             blocks.visible = picture.blocks
             shapes.visible = picture.shapes
             const step = snap ? 1 : Math.min(1, dtS * FADE_PER_S)
-            const colour = picture.colour ? 1 : 0
+            const color = picture.color ? 1 : 0
             const light = picture.light ? 1 : 0
-            // A replay that starts again snaps back to grey; arrivals fade in.
-            staged.colour.value = colour < staged.colour.value ? 0 : Math.min(colour, staged.colour.value + step)
+            // A replay that starts again snaps back to gray; arrivals fade in.
+            staged.color.value = color < staged.color.value ? 0 : Math.min(color, staged.color.value + step)
             staged.light.value = light < staged.light.value ? 0 : Math.min(light, staged.light.value + step)
         },
         dispose() {

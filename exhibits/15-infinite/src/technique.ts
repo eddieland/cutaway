@@ -77,7 +77,7 @@ const HEADER_INTS = 5
  * rectangles (E52, then E53's `greedyQuads`). The rectangles are written out as vertices, cut
  * into slices small enough to upload inside a frame's budget.
  *
- * It needs nothing from the neighbouring chunks, because `fillChunk` computes the border from
+ * It needs nothing from the neighboring chunks, because `fillChunk` computes the border from
  * the same function. So any chunk can be made at any time, in any order, on any thread, and
  * made again later, identically, after it has been thrown away. That property is what lets a
  * streamer treat it like a file.

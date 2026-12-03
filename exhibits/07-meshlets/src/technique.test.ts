@@ -15,11 +15,11 @@ import {
     paddedTriangles,
 } from './technique.ts'
 
-/** A cluster's bounds: centre, radius, cone axis, and a cone of normals `spreadDeg` wide either side of the axis. */
-function cluster(centre: readonly number[], radius: number, axis: readonly number[], spreadDeg: number): number[] {
+/** A cluster's bounds: center, radius, cone axis, and a cone of normals `spreadDeg` wide either side of the axis. */
+function cluster(center: readonly number[], radius: number, axis: readonly number[], spreadDeg: number): number[] {
     // As meshoptimizer writes it: the sine of the half-angle, and 1 (never) once the normals spread past about 84°.
     const cutoff = Math.cos((spreadDeg * Math.PI) / 180) <= 0.1 ? 1 : Math.sin((spreadDeg * Math.PI) / 180)
-    return [...centre, radius, ...axis, cutoff]
+    return [...center, radius, ...axis, cutoff]
 }
 
 /** n clusters spread evenly over a sphere of radius 1, each facing outwards. */

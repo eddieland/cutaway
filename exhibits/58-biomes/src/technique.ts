@@ -2,17 +2,17 @@
  * E58 Biomes: two slow fields choose the rules, and the borders are blended.
  *
  * E51 made terrain from one recipe everywhere. Real places change: desert, then grassland, then forest, then snow.
- * Each is its own recipe for the ground: how high, how rough, what colour, what grows. The question is which recipe
+ * Each is its own recipe for the ground: how high, how rough, what color, what grows. The question is which recipe
  * applies where, and what happens where two meet.
  *
- *   temperature(x, z)   noise, very slow: tens of metres from warm to cold
+ *   temperature(x, z)   noise, very slow: tens of meters from warm to cold
  *   moisture(x, z)      the same, with another seed
  *   biome               the one whose (temperature, moisture) is nearest
  *
  * A border is where the nearest biome changes. Switch from one recipe to the next there, at once, and the ground
  * jumps: a desert at 2 m beside mountains at 16 m is a cliff that nothing in either recipe asked for. So weigh every
  * biome by how near it is, and mix the recipes by those weights. Deep inside a biome its own weight is nearly 1; near
- * a border two or three share it, and the heights, colours and plants cross over smoothly. How wide the crossing is,
+ * a border two or three share it, and the heights, colors and plants cross over smoothly. How wide the crossing is,
  * is the blend.
  */
 import { fractalNoise2 } from '@cutaway/core'
@@ -26,7 +26,7 @@ export interface Biome {
     readonly baseM: number
     readonly reliefM: number
     readonly roughness: number
-    /** Its colour, from the kit's palette (sRGB, 0 to 1), and how many bushes a square metre. */
+    /** Its color, from the kit's palette (sRGB, 0 to 1), and how many bushes a square meter. */
     readonly rgb: readonly [number, number, number]
     readonly bushesPerM2: number
 }
@@ -84,7 +84,7 @@ export const BIOMES: readonly Biome[] = [
     },
 ]
 
-/** The terrain: a square of this many grid points a side, a metre apart. */
+/** The terrain: a square of this many grid points a side, a meter apart. */
 export const SIDE = 129
 export const SPACING_M = 1
 /** How far apart warm and cold are: the fields' wavelength. Much wider than the hills. */
@@ -123,7 +123,7 @@ export function biomeWeights(temperature: number, moisture: number, blend: numbe
     }
     let sum = 0
     for (let b = 0; b < BIOMES.length; b++) {
-        // Measured from the nearest, so the nearest always weighs 1 before normalising and the far ones fade to 0.
+        // Measured from the nearest, so the nearest always weighs 1 before normalizing and the far ones fade to 0.
         const extra = (weights[b] ?? 0) - nearestD2
         const w = blend === 0 ? (b === nearest ? 1 : 0) : Math.exp(-extra / (blend * blend))
         weights[b] = w
@@ -142,13 +142,13 @@ export function biomeHeightM(seed: number, biome: Biome, x: number, z: number): 
 }
 
 export interface Terrain {
-    /** Per grid point: height, colour (rgb), the two fields, the nearest biome and its weight. */
+    /** Per grid point: height, color (rgb), the two fields, the nearest biome and its weight. */
     readonly heightM: Float32Array
     readonly rgb: Float32Array
     readonly fields: Float32Array
     readonly nearest: Uint8Array
     readonly nearestWeight: Float32Array
-    /** Per grid point: bushes a square metre, mixed like everything else. */
+    /** Per grid point: bushes a square meter, mixed like everything else. */
     readonly bushes: Float32Array
     /** Per biome, the share of the grid where it is nearest. */
     readonly share: Float32Array
@@ -226,10 +226,10 @@ function ownStepM(seed: number, b: number, i: number, j: number, ni: number, nj:
 }
 
 /**
- * The worst seam at a border: for two neighbouring grid points whose nearest biomes differ, how much more the ground
+ * The worst seam at a border: for two neighboring grid points whose nearest biomes differ, how much more the ground
  * steps between them than it would under either biome's own recipe. Hills are steep by design; a seam is the step
- * nobody's recipe asked for. Without blending it is a cliff of several metres; with it, nearly nothing. `out.borders`
- * gets the number of neighbouring pairs that cross a border.
+ * nobody's recipe asked for. Without blending it is a cliff of several meters; with it, nearly nothing. `out.borders`
+ * gets the number of neighboring pairs that cross a border.
  */
 export function worstSeamM(seed: number, terrain: Terrain, out: { borders: number }): number {
     let worst = 0

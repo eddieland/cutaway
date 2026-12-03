@@ -1,6 +1,6 @@
-# Poly Haven: eight 2K colour textures
+# Poly Haven: eight 2K color textures
 
-Eight colour (diffuse) maps from [Poly Haven](https://polyhaven.com), each 2,048 by 2,048 pixels, baseline JPEG,
+Eight color (diffuse) maps from [Poly Haven](https://polyhaven.com), each 2,048 by 2,048 pixels, baseline JPEG,
 dedicated to the public domain under CC0 1.0 (see `LICENSE.txt` and <https://polyhaven.com/license>). The files are
 unmodified. E11 Sharpen on Approach streams them; `tools/bake` turns each into a KTX2 file with a full mip chain
 (decision D40).

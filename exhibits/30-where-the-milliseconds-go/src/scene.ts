@@ -110,7 +110,7 @@ export function buildFrame(stage: StageUniforms, kit: ArtKit, seed: number): Fra
     const sceneDepth = new DepthTexture(1, 1)
     sceneDepth.type = FloatType
     const sceneTarget = new RenderTarget(1, 1, { type: HalfFloatType, depthTexture: sceneDepth })
-    sceneTarget.texture.name = 'e30-scene-colour'
+    sceneTarget.texture.name = 'e30-scene-color'
     const bloomA = new RenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false })
     bloomA.texture.name = 'e30-bloom-a'
     const bloomB = new RenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false })

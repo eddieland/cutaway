@@ -1,6 +1,6 @@
 /**
  * The tour: a scripted flight in chapters, each stopping on one system of the world with a line of commentary, an
- * instrument that shows it, and the exhibit that taught it. Positions are metres from the square the crowd walks
+ * instrument that shows it, and the exhibit that taught it. Positions are meters from the square the crowd walks
  * to, y up. Each chapter starts exactly where the one before it ended, so the flight never jumps except when it
  * loops back to the beginning.
  */
@@ -12,7 +12,7 @@ type Vec3 = readonly [number, number, number]
 export interface Chapter {
     readonly title: string
     readonly line: string
-    /** The exhibit that taught this, by catalogue id. */
+    /** The exhibit that taught this, by catalog id. */
     readonly exhibit: string
     readonly durationS: number
     readonly instrument: Instrument

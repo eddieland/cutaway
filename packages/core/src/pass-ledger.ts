@@ -16,7 +16,7 @@ import type { FrameSummary } from './device-pass.ts'
 
 export type PassSource = 'gpu' | 'cpu'
 
-/** Passes drawn outside any labelled stretch: uploads, render-target swaps, anything nobody named. */
+/** Passes drawn outside any labeled stretch: uploads, render-target swaps, anything nobody named. */
 export const OTHER_PASS = 'other'
 
 /** At most this many labels; any more are counted as `OTHER_PASS`. */

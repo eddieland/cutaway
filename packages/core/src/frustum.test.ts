@@ -73,7 +73,7 @@ test('a sphere is kept while any of it crosses a plane', () => {
     assert.ok(sphereInFrustum(planes, 12, 0, -10, 1.5))
 })
 
-test('conservative: nothing with its centre in view is ever rejected', () => {
+test('conservative: nothing with its center in view is ever rejected', () => {
     const { planes, viewProjection } = camera(true)
     const rng = createRng(5)
     for (let i = 0; i < 5000; i++) {

@@ -6,6 +6,6 @@ import { lessonProblems } from '@cutaway/core'
 import { createLesson } from './lesson.ts'
 
 test('the script follows the caption rules: at most five, twelve words each', () => {
-    const steps = createLesson({ lensOn: () => false, greedy: () => true, mergeColours: () => false })
+    const steps = createLesson({ lensOn: () => false, greedy: () => true, mergeColors: () => false })
     assert.deepEqual(lessonProblems(steps), [])
 })

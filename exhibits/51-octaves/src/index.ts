@@ -1,6 +1,6 @@
 import { PALETTE } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
@@ -152,7 +152,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('51-octaves'),
+    meta: catalogEntry('51-octaves'),
     shots: {
         hook: { query: '', frames: 12 },
         // The reveal: every octave lifted into a stack above the terrain it sums to.

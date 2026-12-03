@@ -14,7 +14,7 @@ import type { KitSwatch } from './palette.ts'
 
 /** Blocks along one side of a chunk. */
 export const CHUNK = 32
-/** A chunk's blocks are stored with a border one block deep, so every block has all six neighbours. */
+/** A chunk's blocks are stored with a border one block deep, so every block has all six neighbors. */
 export const PADDED = CHUNK + 2
 
 export const AIR = 0
@@ -23,7 +23,7 @@ export const EARTH = 2
 export const ROCK = 3
 export const SAND = 4
 export const SNOW = 5
-/** Grass of another shade, in patches. It is here so that flat ground is not all one colour (E53). */
+/** Grass of another shade, in patches. It is here so that flat ground is not all one color (E53). */
 export const MOSS = 6
 
 /** The height of the ground where E51's field is zero, and of the shore, in blocks. */
@@ -83,7 +83,7 @@ export function paddedIndex(x: number, y: number, z: number): number {
  *
  * `out` has room for PADDED cubed blocks. Chunk (cx, cy, cz) starts at block
  * (cx * CHUNK, cy * CHUNK, cz * CHUNK) of the world. The border, one block beyond each side,
- * belongs to the neighbouring chunks. It is not fetched from them: it is computed from the
+ * belongs to the neighboring chunks. It is not fetched from them: it is computed from the
  * same function, which is what lets every chunk be built alone, in any order, on any thread.
  * Returns how many of the chunk's own blocks are solid.
  */
@@ -114,7 +114,7 @@ export function fillChunk(
 }
 
 /**
- * The six faces of a block: which way each looks, and its four corners, anticlockwise seen
+ * The six faces of a block: which way each looks, and its four corners, counterclockwise seen
  * from outside. In the order +x, -x, +y, -y, +z, -z, so face `f` looks along axis `f >> 1`.
  */
 export const VOXEL_FACES = [
@@ -128,8 +128,8 @@ export const VOXEL_FACES = [
 /** The face that looks up. */
 export const VOXEL_FACE_TOP = 2
 
-/** Each block's colour, as a place in the kit's palette texture (D17): on top, and on its sides. */
-const COLOURS: readonly (readonly [top: KitSwatch, side: KitSwatch, shade: number])[] = [
+/** Each block's color, as a place in the kit's palette texture (D17): on top, and on its sides. */
+const COLORS: readonly (readonly [top: KitSwatch, side: KitSwatch, shade: number])[] = [
     ['grass', 'grass', 0.4],
     ['grass', 'earth', 0.4],
     ['earth', 'earth', 0.55],
@@ -139,13 +139,13 @@ const COLOURS: readonly (readonly [top: KitSwatch, side: KitSwatch, shade: numbe
     ['olive', 'earth', 0.62],
 ]
 /** Two UV pairs per block kind: the top's, then the sides'. Use `blockUvAt` to find one. */
-export const BLOCK_UV = new Float32Array(COLOURS.length * 4)
-COLOURS.forEach(([top, side, shade], block) => {
+export const BLOCK_UV = new Float32Array(COLORS.length * 4)
+COLORS.forEach(([top, side, shade], block) => {
     writeKitSwatchUv(BLOCK_UV, block * 4, top, shade)
     writeKitSwatchUv(BLOCK_UV, block * 4 + 2, side, shade)
 })
 
-/** Where in `BLOCK_UV` the colour of face `face` of a block of kind `block` starts. */
+/** Where in `BLOCK_UV` the color of face `face` of a block of kind `block` starts. */
 export function blockUvAt(block: number, face: number): number {
     return block * 4 + (face === VOXEL_FACE_TOP ? 0 : 2)
 }

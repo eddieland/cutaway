@@ -29,9 +29,9 @@ import { rotateY } from './instances.tsl.ts'
 import { fogged, lensMask, lit, swatch } from './stage.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
-/** A colour for a bone, the same on a character's vertices and on that bone's rows of the pose table. */
-function boneColour(bone: Node<'float'>, bones: number): Node<'vec3'> {
-    // A cosine palette: three waves a third of a turn apart, so neighbouring bones differ in hue.
+/** A color for a bone, the same on a character's vertices and on that bone's rows of the pose table. */
+function boneColor(bone: Node<'float'>, bones: number): Node<'vec3'> {
+    // A cosine palette: three waves a third of a turn apart, so neighboring bones differ in hue.
     const turn = bone.mul((Math.PI * 2 * 7) / bones)
     return vec3(cos(turn), cos(turn.add(2.094)), cos(turn.add(4.189)))
         .mul(0.42)
@@ -112,14 +112,14 @@ export function createCrowdMaterial(stage: StageUniforms, tex: CrowdTextures, op
     const worldVarying = world.toVarying()
     const normal = rotateY(posedNormal, place.z).toVarying()
     const shaded = lit(stage, texture(tex.palette, uv()).rgb, normal)
-    // Under the Lens a vertex takes the colour of the bone it reads most: the rows of the table, on the body.
-    const byBone = boneColour(skin.x, tex.bones).toVarying()
+    // Under the Lens a vertex takes the color of the bone it reads most: the rows of the table, on the body.
+    const byBone = boneColor(skin.x, tex.bones).toVarying()
     const lens = lensMask(stage)
-    const colour = mix(shaded, byBone.mul(shaded.add(0.35)), lens.mul(0.85))
+    const color = mix(shaded, byBone.mul(shaded.add(0.35)), lens.mul(0.85))
     const picked = float(1)
         .sub(step(0.5, character.toFloat().sub(selected).abs()))
         .toVarying()
-    const marked = mix(colour, swatch(PALETTE.frustum.hex), picked.mul(0.55))
+    const marked = mix(color, swatch(PALETTE.frustum.hex), picked.mul(0.55))
     material.colorNode = vec4(fogged(stage, marked, worldVarying), 1)
     material.fog = false
     return { material, selected }
@@ -143,9 +143,9 @@ export function createPoseWallMaterial(stage: StageUniforms, poses: DataTexture,
             .mul(bones * CROWD_TEXELS_PER_BONE),
     ).min(bones * CROWD_TEXELS_PER_BONE - 1)
     const texel = textureLoad(poses, ivec2(texelRow.toInt(), frame.toInt()))
-    // A matrix row is a direction and an offset; shown as a colour, with the offset as brightness.
+    // A matrix row is a direction and an offset; shown as a color, with the offset as brightness.
     const data = texel.xyz.mul(0.5).add(0.5).mul(texel.w.abs().mul(0.35).add(0.65))
-    const tinted = boneColour(floor(texelRow.div(CROWD_TEXELS_PER_BONE)), bones).mul(data.add(0.2))
+    const tinted = boneColor(floor(texelRow.div(CROWD_TEXELS_PER_BONE)), bones).mul(data.add(0.2))
     const lens = lensMask(stage)
     const picture = mix(data, tinted, lens)
     const inBand = step(bandFirst, frame).mul(step(frame, bandFirst.add(bandFrames).sub(1)))

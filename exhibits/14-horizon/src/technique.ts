@@ -1,10 +1,10 @@
 /**
  * E14 Horizon: hierarchical level of detail.
  *
- * E06 chose a level for each object. That stops paying off with distance: a town a kilometre
+ * E06 chose a level for each object. That stops paying off with distance: a town a kilometer
  * away is tens of thousands of objects that are each already a box, and a box cannot be made
  * simpler. The only move left is to merge. So the world is cut into a tree of tiles, and every
- * tile has one mesh baked for it that stands in for everything inside, with an error in metres.
+ * tile has one mesh baked for it that stands in for everything inside, with an error in meters.
  *
  * The walk down that tree is the page to read: packages/core/src/tile-select.ts. In brief:
  *

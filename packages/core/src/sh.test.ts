@@ -6,7 +6,7 @@ import { SH_FLOATS, shAddSample, shIrradiance, sphereDirections } from './sh.ts'
 const RAYS = 4096
 const directions = sphereDirections(RAYS)
 
-/** Project a light, given as a colour per direction, into twelve floats. */
+/** Project a light, given as a color per direction, into twelve floats. */
 function project(light: (x: number, y: number, z: number) => [number, number, number]): Float32Array {
     const sh = new Float32Array(SH_FLOATS)
     for (let i = 0; i < RAYS; i++) {

@@ -32,9 +32,9 @@ export function createStageUniforms() {
         islandRadiusM: uniform(1e6),
         /** 1 while rendering an X-ray view (the observer), where flags show without the Lens. */
         xray: uniform(0),
-        /** Lens circle in physical pixels: centre x, centre y, radius. */
+        /** Lens circle in physical pixels: center x, center y, radius. */
         lensCircle: uniform(new Vector3(0, 0, 0)),
-        /** Which Lens shape is on: x = circle, y = wipe (diagnostic left of centre x), z = full. */
+        /** Which Lens shape is on: x = circle, y = wipe (diagnostic left of center x), z = full. */
         lensMode: uniform(new Vector3(0, 0, 0)),
         stageColor: uniform(new Color(PALETTE.stage.hex)),
         keyDirection: uniform(new Vector3(0.45, 0.8, 0.35).normalize()),
@@ -48,8 +48,8 @@ export type StageUniforms = ReturnType<typeof createStageUniforms>
 
 /** 1 inside the Lens, 0 outside. One shared uniform; no second render of the scene. */
 export function lensMask(stage: StageUniforms): Node<'float'> {
-    const toCentre = screenCoordinate.xy.sub(stage.lensCircle.xy)
-    const circle = float(1).sub(step(stage.lensCircle.z, length(toCentre)))
+    const toCenter = screenCoordinate.xy.sub(stage.lensCircle.xy)
+    const circle = float(1).sub(step(stage.lensCircle.z, length(toCenter)))
     const wipe = step(screenCoordinate.x, stage.lensCircle.x)
     return max(max(circle.mul(stage.lensMode.x), wipe.mul(stage.lensMode.y)), stage.lensMode.z).toVar()
 }
@@ -62,16 +62,16 @@ export function lit(stage: StageUniforms, albedo: Node<'vec3'>, normalWorld: Nod
     return albedo.mul(stage.keyColor.mul(key).mul(1.25).add(fill))
 }
 
-/** Fade to the dark stage with distance from the camera and from the diorama's centre. */
+/** Fade to the dark stage with distance from the camera and from the diorama's center. */
 export function fogged(stage: StageUniforms, color: Node<'vec3'>, positionWorld: Node<'vec3'>): Node<'vec3'> {
     const distance = length(positionWorld.sub(cameraPosition))
     const byDistance = smoothstep(stage.fogNearM, stage.fogFarM, distance)
-    const fromCentre = length(positionWorld.xz)
-    const byEdge = smoothstep(stage.islandRadiusM.mul(0.82), stage.islandRadiusM, fromCentre)
+    const fromCenter = length(positionWorld.xz)
+    const byEdge = smoothstep(stage.islandRadiusM.mul(0.82), stage.islandRadiusM, fromCenter)
     return mix(color, stage.stageColor, max(byDistance, byEdge))
 }
 
-/** Diagonal hatch in screen space. Pairs with colour so flags survive colour blindness. */
+/** Diagonal hatch in screen space. Pairs with color so flags survive color blindness. */
 export function hatch(periodPx = 9): Node<'float'> {
     const diagonal = screenCoordinate.x.add(screenCoordinate.y)
     return step(0.5, diagonal.div(periodPx).fract())

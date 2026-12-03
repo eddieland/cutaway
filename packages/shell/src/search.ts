@@ -2,7 +2,7 @@
  * Gallery search. Every word of the query must appear in a card's text, in any order, ignoring
  * case, accents and punctuation, so "frustum cull" finds E02 and "xray" finds "Hello, X-ray".
  * A word of three letters or more also matches the initials of consecutive words, because the
- * catalogue writes "Level of detail" and a learner types "LOD".
+ * catalog writes "Level of detail" and a learner types "LOD".
  */
 
 /** Shortest query word that is also tried as initials. Shorter ones match too much by chance. */

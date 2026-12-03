@@ -28,7 +28,7 @@ decides what to load and in what order; a plain circle decides what may stay. In
 across a boundary on 4G, one radius made 463 reloads and two radii none. Without heading priority, 3G at 16 m/s went
 from 0 hole-ticks to 2,851.
 
-The third switch did not do what the catalogue said. Chunks are so small (D20) that every real preset waits on round
+The third switch did not do what the catalog said. Chunks are so small (D20) that every real preset waits on round
 trips, not bytes, so the cap of six requests is the bottleneck: on slow 3G, removing it takes 2,743 hole-ticks to 0.
 Only on a made-up 6 kB/s link does removing it hurt (D21).
 
@@ -54,8 +54,8 @@ switched none off.
 
 ## Further than you can load
 
-[E14 Horizon](?x=14-horizon) stops loading the far city. A tree of tiles stands in for it, each with an error in metres,
-split only once its four children have arrived. On the iPhone's device pass the view to three kilometres took 984,456
+[E14 Horizon](?x=14-horizon) stops loading the far city. A tree of tiles stands in for it, each with an error in meters,
+split only once its four children have arrived. On the iPhone's device pass the view to three kilometers took 984,456
 triangles, against 444,860,477 in full chunks. The costs (D37, D38): the world repeats every 768 m, a tile swaps for its
 children in one frame, and the allowed error is four pixels, not E06's one, to fit the memory budget.
 
@@ -65,9 +65,9 @@ Infinite has an honest size: about 50 km in one sitting, where the picture would
 
 The streamer asks its transport for a chunk by name and gets bytes back some time later; it never asks where they came
 from. E15 puts a generator where the network stood (D29): the name is the chunk's coordinates, the concurrency cap is
-the number of workers, cancelling means a chunk left the keep circle before its turn, and the memory budget charges
-every chunk an estimate of 96 kB because nobody knows its size before it is made. The priority order, the two radii and
-sliced upload are E12's, untouched.
+the number of workers, canceling means a chunk left the keep circle before its turn, and the memory budget charges every
+chunk an estimate of 96 kB because nobody knows its size before it is made. The priority order, the two radii and sliced
+upload are E12's, untouched.
 
 So the limits are the same kind of limit. A journey fails when chunks are needed faster than the source can make them,
 or when memory holds fewer than the load region wants. In Node at 40 m/s, about nine chunks a second, one worker at 80
@@ -76,5 +76,5 @@ about 28, holes opened and the budget was never exceeded. A network or a worker 
 
 ## What is still open
 
-Each phone number here is one device pass on one phone. Whether an upload slice fits in 4 ms while travelling, and how
+Each phone number here is one device pass on one phone. Whether an upload slice fits in 4 ms while traveling, and how
 long decode takes on a slower phone, are not measured.

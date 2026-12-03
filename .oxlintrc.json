@@ -42,7 +42,7 @@
     // `onClick: () => setOpen(false)` returns a void call, and says nothing confusing.
     "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
     // A nullable string or boolean tested for truth reads as "present and not empty" or "true", and `length || 1`
-    // is the maths' guard against dividing by zero. An object, `any`, or a mixed union must be tested explicitly.
+    // is the math's guard against dividing by zero. An object, `any`, or a mixed union must be tested explicitly.
     "typescript/strict-boolean-expressions": [
       "error",
       { "allowNullableString": true, "allowNullableBoolean": true, "allowNumber": true }
@@ -198,7 +198,7 @@
       }
     },
     {
-      // An exhibit's technique is written for a learner (AGENTS.md): each line of the maths carries its note beside
+      // An exhibit's technique is written for a learner (AGENTS.md): each line of the math carries its note beside
       // it, and a typed-array read is marked `!`, which the file's opening comment explains. `x = x! / n` cannot be
       // `x /= n`, which reads the element unmarked.
       "files": ["**/technique.ts", "**/technique.test.ts"],

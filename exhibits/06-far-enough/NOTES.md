@@ -5,11 +5,11 @@ the switch. Needs: basic
 
 ## Beats
 
-- Hook: the camera starts a few metres from a building's front in a town of 50,000 objects and flies back to a kilometre
+- Hook: the camera starts a few meters from a building's front in a town of 50,000 objects and flies back to a kilometer
   away, then in again, by itself until you take over. The headline reads "triangles N of 5,270,000": N falls from about
   a million and a half to a few tens of thousands on the way out, and the picture does not change. The stick (or W and
   S) flies in and out; a drag orbits; a pinch or the wheel also flies.
-- Reveal: the Lens as a wipe. Left of the line every object wears the colour of the level it is drawn at: white is the
+- Reveal: the Lens as a wipe. Left of the line every object wears the color of the level it is drawn at: white is the
   full model, through yellow and orange, to deep red for its ten-triangle box. A few buildings carry a label with their
   level and its error in pixels, and rings on the ground mark where a building of the nearest kind changes level.
 - Break it: three switches. LOD off (in the action bar): every object at level 0, and the headline reads the full count
@@ -36,7 +36,7 @@ and choosing a level is writing an object's number into a different stretch of t
 
 ## Targets
 
-- Headline: at a kilometre, under 1% of the triangles of level 0, with at most a handful of pixels different from
+- Headline: at a kilometer, under 1% of the triangles of level 0, with at most a handful of pixels different from
   drawing everything in full.
 - Budgets at risk: draw calls (one per level of each kind in use: up to 84, usually 40 to 60), main-thread script (the
   selection visits all 50,000 objects every frame), and triangles with LOD off (5.27 million).
@@ -86,10 +86,10 @@ The capture compares a shot with LOD against the same shot with everything in fu
 | 69 m     | 69,896                               | 46,939                 |
 | 1,000 m  | 1,923                                | 1,386                  |
 
-Not the same pixels, then, and the catalogue's "the picture does not change" needs the human's eye, not this count. At
-69 m the town fills the frame and nearly every pixel is an edge of something; moving an edge by under a pixel changes
-the pixel. At a kilometre the whole town is about 3,000 pixels of speckle, and it is speckle either way. What the
-comparison did catch, twice, was real: see "What the comparison found" below.
+Not the same pixels, then, and the catalog's "the picture does not change" needs the human's eye, not this count. At 69
+m the town fills the frame and nearly every pixel is an edge of something; moving an edge by under a pixel changes the
+pixel. At a kilometer the whole town is about 3,000 pixels of speckle, and it is speckle either way. What the comparison
+did catch, twice, was real: see "What the comparison found" below.
 
 ### The chains
 
@@ -128,12 +128,12 @@ error.
 
 Three defects in the bake, none of which any error figure showed. Each is fixed, and D35 has the detail.
 
-1. **Roofs painted as walls.** After a collapse across a colour boundary, a roof triangle could be left with two wall
-   corners and took the wall's colour.
+1. **Roofs painted as walls.** After a collapse across a color boundary, a roof triangle could be left with two wall
+   corners and took the wall's color.
 2. **Roofs missing.** Pushed to 80 triangles, the tallest building lost its roof altogether. The simplifier's error for
    that level was 0.49: true as a distance, and a hole as a picture.
-3. **Boxes too colourful.** A box's face took the commonest colour of the wall it replaced, and a wall of solid brick is
-   redder than a wall of brick and windows. A face now takes the average colour, matched to the palette.
+3. **Boxes too colorful.** A box's face took the commonest color of the wall it replaced, and a wall of solid brick is
+   redder than a wall of brick and windows. A face now takes the average color, matched to the palette.
 
 ## What surprised me
 
@@ -148,14 +148,14 @@ None recorded yet. Measured once on a phone, untouched, by the device pass on th
 
 Only a phone (or at least a real GPU) can answer these:
 
-- The catalogue's test: at one pixel of allowed error, flying out and in, can a switch be seen without the Lens? Look at
+- The catalog's test: at one pixel of allowed error, flying out and in, can a switch be seen without the Lens? Look at
   roofs and at the moment a building becomes a box. If it can, at what allowed error does it stop?
 - "Choosing levels" on the HUD is the selection loop over all 50,000 objects. It is 2 to 4 ms in headless Chromium on
   the agent's machine, and the whole script budget is 5 ms. What is it on the phone?
 - Cross-fade on: does the dither crawl or sparkle during the 0.3 s? Cross-fade off: are the pops plain?
 - Hysteresis off, camera left alone at about 100 m: does the town shimmer? "Switches a second" should be in the
   hundreds, and 0 with it on.
-- LOD off at a kilometre: 5.27 million triangles for 3,000 pixels of town. Does the frame-time strip show it?
+- LOD off at a kilometer: 5.27 million triangles for 3,000 pixels of town. Does the frame-time strip show it?
 - One thumb, portrait and landscape: the stick flies in and out and circles; a drag orbits. Does it feel right?
 - The rings and labels under the wipe: readable in daylight? Do the labels collide with the HUD in portrait?
 - Everything on the WebGPU backend: every check so far ran on WebGL 2 (D13).

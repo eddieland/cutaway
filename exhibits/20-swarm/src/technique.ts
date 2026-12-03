@@ -15,7 +15,7 @@
  *   4. move:  position += velocity * dt
  *
  * The balance of the three forces puts each particle on an orbit whose radius grows with its temper, so the swarm
- * settles into a disc round the target and streams after it when the target moves.
+ * settles into a disk round the target and streams after it when the target moves.
  *
  * `swarm.tsl.ts` is this same rule as a compute kernel. The break-it switch runs this one instead.
  */
@@ -23,7 +23,7 @@ import type { Rng } from '@cutaway/core'
 
 /** Floats per particle in each buffer. */
 export const LANES = 4
-/** Sideways acceleration for a particle of temper 1, metres per second squared. */
+/** Sideways acceleration for a particle of temper 1, meters per second squared. */
 export const SWIRL_M_PER_S2 = 16
 /** Share of the velocity lost per second. */
 export const DRAG_PER_S = 1.6

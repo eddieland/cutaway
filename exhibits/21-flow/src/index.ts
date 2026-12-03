@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 
 import { hashCell, hashToFloat, nextHash } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
-import { catalogueEntry, defineExhibit } from '@cutaway/kit'
+import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createFlowGpu } from './flow-gpu.tsl.ts'
@@ -25,7 +25,7 @@ import {
 } from './technique.ts'
 import { drawEnds, drawSealed, drawWork } from './xray.ts'
 
-/** The most agents the script steps. The catalogue's hook; the default is lower (D42). */
+/** The most agents the script steps. The catalog's hook; the default is lower (D42). */
 const CAPACITY = 50_000
 /** The most the GPU steps, on a device that has compute: the count raised, as D42 promised. */
 const GPU_CAPACITY = 200_000
@@ -385,11 +385,11 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 }
 
 export const exhibit = defineExhibit({
-    meta: catalogueEntry('21-flow'),
+    meta: catalogEntry('21-flow'),
     shots: {
         // The hook: the crowd pouring round the opening blocks, and no path-finding going on at all.
         hook: { query: '', frames: 12 },
-        // The reveal: the whole map under the Lens, a colour and an arrow per cell.
+        // The reveal: the whole map under the Lens, a color and an arrow per cell.
         lens: { query: 'lens=full&cam=30_0_2_0_1.1_46', frames: 12 },
         // A wall has just landed: the re-solve caught part-way, new answers behind the wavefront.
         ripple: { query: 'lens=full&drop=1&slice=60&cam=22_0_2_0_1.15_70', frames: 14 },

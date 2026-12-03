@@ -105,7 +105,7 @@ function makePool(size: number) {
     return { pool, workers }
 }
 
-test('every worker is initialised with its own copy of the kit, transferred', () => {
+test('every worker is initialized with its own copy of the kit, transferred', () => {
     const { workers } = makePool(3)
     assert.equal(workers.length, 3)
     for (const worker of workers) {
@@ -247,7 +247,7 @@ test('the main-thread decoder gives the same chunk and accounts its time', async
     await assert.rejects(decoder.decode(new ArrayBuffer(4)))
 })
 
-test('the catalogue wraps coordinates onto the baked world', () => {
+test('the catalog wraps coordinates onto the baked world', () => {
     const n = 4
     const list = Array.from({ length: n * n }, (_, i) => i + 100)
     const manifest: unknown = {
@@ -326,7 +326,7 @@ test('the pool does not care what a job is: a second protocol queues, runs and c
         },
     })
     const results: number[] = []
-    const cancelled = new AbortController()
+    const canceled = new AbortController()
     const run = async (value: number, signal: AbortSignal): Promise<void> => {
         try {
             results.push(await pool.run(value, signal))
@@ -335,11 +335,11 @@ test('the pool does not care what a job is: a second protocol queues, runs and c
         }
     }
     void run(4, new AbortController().signal)
-    void run(5, cancelled.signal)
+    void run(5, canceled.signal)
     void run(6, new AbortController().signal)
     assert.equal(pool.busy, 1)
     assert.equal(pool.waiting, 2)
-    cancelled.abort()
+    canceled.abort()
     // Something that is not a reply is ignored, and the job stays running.
     worker.mutter()
     await settle()
@@ -347,7 +347,7 @@ test('the pool does not care what a job is: a second protocol queues, runs and c
     assert.equal(pool.busy, 1)
     worker.finish()
     await settle()
-    // The first job is done, the cancelled one was never sent, and the third is now with the worker.
+    // The first job is done, the canceled one was never sent, and the third is now with the worker.
     assert.deepEqual(results, [8, -1])
     assert.equal(worker.inbox.length, 1)
     worker.finish()

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { FLOATS_PER_VERTEX } from '@cutaway/core'
 import type { MeshSource } from '@cutaway/core'
 
-import { Palette, averageUv } from './colour.ts'
+import { Palette, averageUv } from './color.ts'
 import { oneSidedDistance, pointTriangleDistance } from './distance.ts'
 import { loadFlatMesh } from './gltf.ts'
 import { bakeLodChain, boxOf } from './lod.ts'
@@ -91,16 +91,16 @@ function swatchOf(uv: readonly number[]): number {
     return Math.floor((uv[0] ?? 0) * 8) + Math.floor((uv[1] ?? 0) * 4) * 8
 }
 
-test('a building keeps its roof and its walls their own colours at every simplified level', async () => {
+test('a building keeps its roof and its walls their own colors at every simplified level', async () => {
     await simplifierReady()
     for (const name of ['building_C_withoutBase', 'building_H_withoutBase']) {
         // oxlint-disable-next-line no-await-in-loop -- two small files, in order
         const mesh = await loadFlatMesh(`${kitDir}${name}.gltf`)
         const roof = swatchOf(dominantUv(mesh, 0, 1, 0))
         const wall = swatchOf(dominantUv(mesh, 0, 0, 1))
-        assert.notEqual(roof, wall, `${name}: the roof and the front are different colours to begin with`)
+        assert.notEqual(roof, wall, `${name}: the roof and the front are different colors to begin with`)
         for (const [k, level] of bakeLodChain(mesh, palette).entries()) {
-            // The box is coloured by average, not by the commonest swatch: the next test is about that.
+            // The box is colored by average, not by the commonest swatch: the next test is about that.
             if (level.kind === 'box') {
                 continue
             }
@@ -110,8 +110,8 @@ test('a building keeps its roof and its walls their own colours at every simplif
     }
 })
 
-/** How far apart two colours are, in linear light: 0 is the same, 1.7 is black against white. */
-function colourGap(a: Float32Array, b: Float32Array): number {
+/** How far apart two colors are, in linear light: 0 is the same, 1.7 is black against white. */
+function colorGap(a: Float32Array, b: Float32Array): number {
     return Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0), (a[2] ?? 0) - (b[2] ?? 0))
 }
 
@@ -120,11 +120,11 @@ function front(_fx: number, _fy: number, fz: number): boolean {
     return fz >= 0.5
 }
 
-test('a box face is the average colour of the side it replaces, not the commonest', async () => {
+test('a box face is the average color of the side it replaces, not the commonest', async () => {
     const mesh = await loadFlatMesh(`${kitDir}building_H_withoutBase.gltf`)
     // The true average of the front, straight from the triangles.
     const sum = new Float32Array(3)
-    const colour = new Float32Array(3)
+    const color = new Float32Array(3)
     let total = 0
     for (let t = 0; t < mesh.indices.length; t += 3) {
         const corners = [mesh.indices[t] ?? 0, mesh.indices[t + 1] ?? 0, mesh.indices[t + 2] ?? 0]
@@ -138,10 +138,10 @@ test('a box face is the average colour of the side it replaces, not the commones
         if (area <= 0 || at(0, 5) < 0.5) {
             continue
         }
-        palette.linearAt((at(0, 6) + at(1, 6) + at(2, 6)) / 3, (at(0, 7) + at(1, 7) + at(2, 7)) / 3, colour, 0)
-        sum[0] = (sum[0] ?? 0) + (colour[0] ?? 0) * area
-        sum[1] = (sum[1] ?? 0) + (colour[1] ?? 0) * area
-        sum[2] = (sum[2] ?? 0) + (colour[2] ?? 0) * area
+        palette.linearAt((at(0, 6) + at(1, 6) + at(2, 6)) / 3, (at(0, 7) + at(1, 7) + at(2, 7)) / 3, color, 0)
+        sum[0] = (sum[0] ?? 0) + (color[0] ?? 0) * area
+        sum[1] = (sum[1] ?? 0) + (color[1] ?? 0) * area
+        sum[2] = (sum[2] ?? 0) + (color[2] ?? 0) * area
         total += area
     }
     const average = sum.map((channel) => channel / total)
@@ -151,8 +151,8 @@ test('a box face is the average colour of the side it replaces, not the commones
     palette.linearAt(u, v, chosen, 0)
     const [du, dv] = dominantUv(mesh, 0, 0, 1)
     palette.linearAt(du, dv, commonest, 0)
-    assert.ok(colourGap(chosen, average) < 0.06, `the palette has a colour within ${colourGap(chosen, average)}`)
-    assert.ok(colourGap(chosen, average) < colourGap(commonest, average) / 2, 'and it is far nearer than the commonest')
+    assert.ok(colorGap(chosen, average) < 0.06, `the palette has a color within ${colorGap(chosen, average)}`)
+    assert.ok(colorGap(chosen, average) < colorGap(commonest, average) / 2, 'and it is far nearer than the commonest')
 })
 
 test('the PNG reader undoes every scanline filter', async () => {
@@ -160,7 +160,7 @@ test('the PNG reader undoes every scanline filter', async () => {
     assert.equal(picture.width, 1024)
     assert.equal(picture.height, 1024)
     assert.equal(picture.rgba.length, 1024 * 1024 * 4)
-    // The palette is opaque swatches: every alpha is full, and a swatch's middle is one colour across.
+    // The palette is opaque swatches: every alpha is full, and a swatch's middle is one color across.
     assert.ok(picture.rgba.every((byte, i) => i % 4 !== 3 || byte === 255))
     const at = (x: number, y: number): number[] => [
         ...picture.rgba.subarray((y * 1024 + x) * 4, (y * 1024 + x) * 4 + 3),

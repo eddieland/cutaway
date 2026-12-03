@@ -113,7 +113,7 @@ test('five minutes at walking pace: no holes, nothing downloaded, nothing made t
     assert.equal(result.stats.maxOverBudgetBytes, 0)
 })
 
-test('twelve kilometres in a straight line at top speed: no holes and no edge', async () => {
+test('twelve kilometers in a straight line at top speed: no holes and no edge', async () => {
     // Real chunks for the first two minutes, then the cheap stand-in for the full five.
     const real = await runInfiniteJourney({ path: 'straight', seconds: 120, speedMPerS: 40, real: true })
     assert.equal(real.holeTicks, 0)
@@ -146,7 +146,7 @@ test('wandering, and pacing a boundary: hysteresis holds with a generator behind
     const wander = await runInfiniteJourney({ path: 'wander', seconds: 300, speedMPerS: 20 })
     assert.equal(wander.holeTicks, 0)
     assert.equal(wander.duplicateRequests + wander.generatedWhileHeld, 0)
-    // Twelve metres each way across the same line for two minutes: the keep band absorbs it.
+    // Twelve meters each way across the same line for two minutes: the keep band absorbs it.
     const pacing = await runInfiniteJourney({ path: 'shuttle', seconds: 120, speedMPerS: 8, shuttleM: 12 })
     assert.equal(pacing.regenerated, 0, 'nothing is thrown away and made again')
     assert.equal(pacing.generated, pacing.places)

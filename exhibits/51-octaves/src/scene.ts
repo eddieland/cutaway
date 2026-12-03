@@ -30,7 +30,7 @@ const SHEET_SIDE = (SIDE - 1) / SHEET_STEP + 1
 /** Where the stack of sheets hangs when fully lifted: the first sheet's height, and the gap between sheets. */
 export const SHEET_BASE_M = 32
 export const SHEET_GAP_M = 27
-/** The town is laid out on a coarser grid: one lot every two metres. */
+/** The town is laid out on a coarser grid: one lot every two meters. */
 const LOT_STEP = 2
 const LOTS = (SIDE - 1) / LOT_STEP
 /** Share of the lots that hold anything at all. */
@@ -93,7 +93,7 @@ export function buildTerrainScene(gfx: ExhibitGfx): TerrainScene {
     const heights = new Float32Array(SIDE * SIDE)
     const stats: TerrainStats = { samples: 0, meanSlope: 0, landPct: 0, placed: 0 }
 
-    // ----- Terrain: two triangles per grid square, each flat-shaded and coloured by height and slope -----
+    // ----- Terrain: two triangles per grid square, each flat-shaded and colored by height and slope -----
     const squares = (SIDE - 1) * (SIDE - 1)
     const position = new BufferAttribute(new Float32Array(squares * 18), 3)
     const normal = new BufferAttribute(new Float32Array(squares * 18), 3)

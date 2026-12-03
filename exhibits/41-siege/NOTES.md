@@ -1,6 +1,6 @@
 # E41 Siege
 
-Teaches: in a tower defence the path is the weapon. A tower is a wall, a wall re-solves the flow field, and a longer
+Teaches: in a tower defense the path is the weapon. A tower is a wall, a wall re-solves the flow field, and a longer
 walk past the same towers is more time under fire. Needs: basic
 
 A small playable slice, built from Flow (E21), Crowd (E22) and the Conveyor's world (E12). Its rules live in `sim` and
@@ -58,8 +58,8 @@ None.
 
 ## Build notes
 
-- **`basic`.** The catalogue says `full`. It is built from the CPU-first Flow and the vertex-texture Crowd, so it runs
-  on WebGL 2 (D45).
+- **`basic`.** The catalog says `full`. It is built from the CPU-first Flow and the vertex-texture Crowd, so it runs on
+  WebGL 2 (D45).
 - **What the lesson is.** The brief asked for a break-it switch and a number that moves. The number is the path's
   length; the switch is whether towers are walls. It is a design technique, not a rendering one, which D17 allows: the
   flow field is the same one E21 teaches, and here it is the material the player works in.

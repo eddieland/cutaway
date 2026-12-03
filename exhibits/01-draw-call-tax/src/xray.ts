@@ -8,7 +8,7 @@ import type { Tax, TaxPlot } from './technique.ts'
 /** The chart's size in the world, and where its middle floats above the park. */
 const WIDTH_M = 40
 const HEIGHT_M = 14
-const CENTRE_Y = 25
+const CENTER_Y = 25
 
 /**
  * The plot, standing in the world above the park and turned to face whoever is looking:
@@ -35,7 +35,7 @@ export function drawTaxPlot(
     // A point of the chart, from its two fractions (0 to 1 across, 0 to 1 up), as world x, y, z.
     const px = (across: number, up: number): number => (across - 0.5) * WIDTH_M * rx + (up - 0.5) * HEIGHT_M * ux
     const py = (across: number, up: number): number =>
-        CENTRE_Y + (across - 0.5) * WIDTH_M * ry + (up - 0.5) * HEIGHT_M * uy
+        CENTER_Y + (across - 0.5) * WIDTH_M * ry + (up - 0.5) * HEIGHT_M * uy
     const pz = (across: number, up: number): number => (across - 0.5) * WIDTH_M * rz + (up - 0.5) * HEIGHT_M * uz
     const line = (a0: number, u0: number, a1: number, u1: number, hex: number, dashed = false): void => {
         draw.line(px(a0, u0), py(a0, u0), pz(a0, u0), px(a1, u1), py(a1, u1), pz(a1, u1), hex, dashed)

@@ -42,7 +42,7 @@ function between(value: Node<'float'>, from: number, to: number): Node<'float'> 
  *
  * Outside the Lens it is a dark floor with a faint grid. Two things show in every view, because they are the
  * technique's failure and its cost: a sealed pocket is hatched red, and the wavefront of a solve in progress
- * is a bright line. Inside the Lens each cell takes a colour from its distance to the gate, with a contour
+ * is a bright line. Inside the Lens each cell takes a color from its distance to the gate, with a contour
  * every eight steps, and an arrow that points the way an agent standing there will walk.
  *
  * E21 Flow taught it; E41 Siege plays on it.
@@ -57,7 +57,7 @@ export function createFlowGroundMaterial(
     const material = new MeshBasicNodeMaterial()
     /** Where the grid's first corner is in the world, x and z. */
     const corner = uniform(new Vector2((-widthCells * cellM) / 2, (-heightCells * cellM) / 2))
-    // World metres to cells. The grid's y axis is the world's z.
+    // World meters to cells. The grid's y axis is the world's z.
     const p = positionWorld.xz.sub(corner).div(cellM)
     const cell = floor(p).clamp(vec2(0, 0), vec2(widthCells - 1, heightCells - 1))
     const local = fract(p).sub(0.5)
@@ -69,8 +69,8 @@ export function createFlowGroundMaterial(
 
     // The floor.
     const line = max(step(0.47, abs(local.x)), step(0.47, abs(local.y)))
-    const floorColour = mix(vec3(0.05, 0.056, 0.07), vec3(0.085, 0.095, 0.12), line)
-    const plain = mix(floorColour, vec3(0.02, 0.022, 0.03), wall)
+    const floorColor = mix(vec3(0.05, 0.056, 0.07), vec3(0.085, 0.095, 0.12), line)
+    const plain = mix(floorColor, vec3(0.02, 0.022, 0.03), wall)
 
     // The field: red holds half the distance, so a contour every eight steps is every four units.
     const dist = texel.r.mul(255)
@@ -78,7 +78,7 @@ export function createFlowGroundMaterial(
     const far = vec3(0.07, 0.16, 0.42)
     const heat = mix(near, far, dist.div(96).min(1).pow(0.7))
     const contour = step(fract(dist.div(4)), 0.2)
-    const heatColour = heat.mul(mix(float(0.5), float(0.85), contour))
+    const heatColor = heat.mul(mix(float(0.5), float(0.85), contour))
 
     // The arrow. Green and blue hold the step along x and z as 0, 127 or 254.
     const dir = texel.gb.mul(255 / 127).sub(1)
@@ -89,11 +89,11 @@ export function createFlowGroundMaterial(
     const shaft = step(across, 0.045).mul(between(along, -0.3, 0.12))
     const head = between(along, 0.1, 0.38).mul(step(across, float(0.38).sub(along).mul(0.62)))
     const arrow = max(shaft, head).mul(has)
-    const mapped = mix(mix(heatColour, vec3(0.96, 0.98, 1), arrow.mul(0.9)), vec3(0.015, 0.017, 0.024), wall)
+    const mapped = mix(mix(heatColor, vec3(0.96, 0.98, 1), arrow.mul(0.9)), vec3(0.015, 0.017, 0.024), wall)
 
     const lens = lensMask(stage)
     const shown = mix(lit(stage, plain, vec3(0, 1, 0)), mapped, lens)
-    // Sealed: hatched red, the shared language's "unreachable" (colour and pattern both).
+    // Sealed: hatched red, the shared language's "unreachable" (color and pattern both).
     const withSealed = mix(shown, swatch(PALETTE.regionSealed.hex), hatch(9).mul(0.7).mul(sealed))
     // The wavefront: blueprint ink, brighter inside the Lens.
     const withFront = mix(withSealed, swatch(PALETTE.ink.hex), front.mul(mix(float(0.55), float(0.95), lens)))
