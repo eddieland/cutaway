@@ -60,6 +60,10 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | Simulation cell asleep           | No overlay                                                         |
 | Cluster facing away (E07)        | Blue hatched ghost: a voxel face's colour, hatched as it is dense  |
 | Lights in a cell (E31)           | The heat ramp run the other way: deep red is one light, white many |
+| Light probe, up to date (E33)    | A ball painted with the light it holds                             |
+| Light probe, stale (E33)         | The same ball with a yellow rim                                    |
+| Light probe inside geometry      | A smaller ball, red and hatched                                    |
+| One draw call (E60)              | A colour of its own for each draw, tinting what it drew            |
 
 Colour is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for
 colour-blind viewers and on a phone in sunlight.

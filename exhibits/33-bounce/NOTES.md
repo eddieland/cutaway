@@ -69,8 +69,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device                              | Headline number                                     | CPU ms                              | GPU ms                                 | Notes                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------- | ----------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software (agent) | 1,080 of 1,080 probes up to date; 601,950 bake rays | relight 2.3 ms for 4 probes a frame | WebGPU, software: shadow 47, scene 654 | Not a phone. 21 draws, 143,424 triangles. Leak counter 31% with Visibility, 61% without; light in shadow 27%, 0% with Bounce off |
 
 ## What surprised me
 

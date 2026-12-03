@@ -54,8 +54,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device                                                 | Headline number                                              | CPU ms             | GPU ms                             | Notes                                                                                                                             |
+| ------------------------------------------------------ | ------------------------------------------------------------ | ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software WebGPU, off screen (agent) | 48 commands a frame raw, 271 by three, for the same 19 draws | raw: script 0.2 ms | raw pass 1,041; three's pass 1,177 | Not a phone, not a real GPU. 411 of 518,400 pixels differ. 32 a draw: 678 commands; bundled: 6. Reuse off: 4 objects made a frame |
 
 ## What surprised me
 
