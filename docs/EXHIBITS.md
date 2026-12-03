@@ -432,7 +432,7 @@ How games build places out of rules instead of files. Some of these teach a rend
 or design technique; D17 says why both belong. Every generator is a pure function of a seed and a position, runs
 headless, and is tested on counts.
 
-E50 to E58, with E15 as their finale, are the first set, and they are built. E70 to E79 are a second set, planned in D74
+E50 to E58, with E15 as their finale, are the first set, and they are built. E80 to E89 are a second set, planned in D74
 and not built. Each starts from a place the first set already makes (E50's scatter, E51's island, E54's dungeon, E57's
 hill, E15's world with no edge) and asks what a game needs from it next: room between the trees, water that reaches the
 sea, a level that can be finished, light, things larger than a chunk, a save. A line that begins _Checked first_ gives
@@ -547,7 +547,7 @@ second set is a target.
 - **Break it.** No blending: every border becomes a cliff. "Worst seam" goes from about 1 m to about 9 m.
 - **Play.** Blend width.
 
-#### E70 Elbow Room · `basic`
+#### E80 Elbow Room · `basic`
 
 - **Teaches.** Natural scatter keeps its distance: no two things stand closer than a radius. It can still be a function
   of seed and position, if every cell proposes one point and a point stays only where it outranks every rival within
@@ -573,7 +573,7 @@ second set is a target.
   16,700, and no pair is closer than the radius. The plain threshold at the same count leaves 77% with a neighbour
   inside it and a closest pair of 3 to 8 cm (D74). The dart method was not run.
 
-#### E71 Downhill · `basic`
+#### E81 Downhill · `basic`
 
 - **Teaches.** A river is counted, not drawn. Every cell hands its rain to its lowest neighbour, and where enough has
   gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.
@@ -597,11 +597,11 @@ second set is a target.
   it all of it does. The flood takes 5 to 17 ms and raises 99 to 1,540 cells into lakes. River cells, those with a
   hundred or more cells upstream, number 45 to 108 an island before the flood and 170 to 555 after (D74).
 
-#### E72 Switchbacks · `basic`
+#### E82 Switchbacks · `basic`
 
 - **Teaches.** A road is the cheapest path, not the shortest. Put a price on slope and roads wind up valleys and zigzag
   up hillsides; make road that exists cheap to travel and separate roads merge into a network.
-- **Hook.** Villages on E71's island, joined one road at a time. Each road feels its way along a valley, crosses the
+- **Hook.** Villages on E81's island, joined one road at a time. Each road feels its way along a valley, crosses the
   river once and climbs in zigzags. Tap level ground to found another village and watch its road find the network. The
   HUD reads "steepest stretch 9% · road built 3.1 km".
 - **Reveal.** The Lens shows the search: the cost so far spreads from the new village as a ripple of contours, E21's
@@ -611,14 +611,14 @@ second set is a target.
   its own and several times the length.
 - **Play.** The price of slope; the discount on road already built.
 - **Build.** `technique.ts`: a cheapest-path search over the terrain grid, with a heap as `sim`'s A\* has and step costs
-  that vary: distance times a price that grows with the grade, a toll on E71's river cells, a discount on road cells.
+  that vary: distance times a price that grows with the grade, a toll on E81's river cells, a discount on road cells.
   Sliced over ticks so the ripple can be seen. A road is a ribbon laid on the ground (D25). Tests on counts: the path's
   cost equals a brute-force search's on small grids; with slope priced high no step is over the limit where a way under
   it exists; the same seed and villages give the same roads.
 - **Done when.** The steepest stretch of any road at the default price is one a cart could climb, and a new village
   joins the network within a second.
 
-#### E73 Keys Before Locks · `basic`
+#### E83 Keys Before Locks · `basic`
 
 - **Teaches.** A level's order is designed on its graph. A lock goes on a corridor with no way round it, and its key
   goes somewhere the player can already reach, so the level can always be finished.
@@ -645,7 +645,7 @@ second set is a target.
   Bridges run short as loops rise: 2.4 of 3 locks find a place on average at the default loop chance, and 1.35 at 0.5
   (D74).
 
-#### E74 A Thousand Dungeons · `basic`
+#### E84 A Thousand Dungeons · `basic`
 
 - **Teaches.** A generator is tuned by looking at everything it makes, not at one result. Measure every level, look at
   the spread, and test each one: what fails is made again.
@@ -659,7 +659,7 @@ second set is a target.
 - **Play.** E54's sliders, which move the whole cloud; how far the far room must be, which moves the line the cloud is
   cut by.
 - **Build.** `core`'s generator run 1,024 times, sliced over frames; each plan a square of texels in one data texture,
-  drawn as 1,024 instanced quads in one call; the measures read off each plan's graph, with E73's solver as one of them.
+  drawn as 1,024 instanced quads in one call; the measures read off each plan's graph, with E83's solver as one of them.
   Tests on counts: the measures on hand-made layouts; every unfit plan is replaced within a bounded number of tries at
   the default settings; the same settings give the same floor.
 - **Done when.** A slider's effect on a thousand levels can be read at a glance, and the floor redraws within a few
@@ -668,7 +668,7 @@ second set is a target.
   ends (most often 3) and its farthest room is 4 to 12 corridors away (most often 6); 70 have it under 6 away and 20
   have no dead end (D74).
 
-#### E75 Torchlight · `basic`
+#### E85 Torchlight · `basic`
 
 - **Teaches.** Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbours
   through the air. Placing or removing a light redoes only the cells it can reach.
@@ -694,7 +694,7 @@ second set is a target.
   open air it would be 4,089. Taking one of twelve torches away changes 757 cells, and clearing only its own cell leaves
   756 of them lit (D74).
 
-#### E76 Bigger Than a Chunk · `basic`
+#### E86 Bigger Than a Chunk · `basic`
 
 - **Teaches.** Chunks are made alone and in any order, so anything larger than one (a tower, a wall, a viaduct) is
   decided on a coarser grid that every chunk it touches can ask.
@@ -715,7 +715,7 @@ second set is a target.
   ring asked; a chunk is the same bytes whatever was generated before it; build on arrival fails the first.
 - **Done when.** No structure is cut at any travel speed, and a chunk costs no more than a tenth over E15's to generate.
 
-#### E77 Only What Changed · `basic`
+#### E87 Only What Changed · `basic`
 
 - **Teaches.** A generated world needs no save file, only the list of what the player changed; the function supplies the
   rest. The price is that the function can never change again.
@@ -738,7 +738,7 @@ second set is a target.
 - _Checked first._ 120 edits cost 362 bytes as a tunnel and 570 scattered over 400 m, and the same 300 km from the
   start: 3 to 5 bytes an edit, 480 to 760 characters of link (D74).
 
-#### E78 Round the Corners · `basic` · stretch
+#### E88 Round the Corners · `basic` · stretch
 
 - **Teaches.** A density field holds a surface between its samples. Surface nets put one vertex in every cell the
   surface crosses and slide it to the middle of the crossings, and blocks become slopes.
@@ -757,7 +757,7 @@ second set is a target.
   is shared by two triangles; one vertex per crossed cell; centred vertices fail the tolerance.
 - **Done when.** A stroke of the thumb is meshed again inside the script budget on the reference phone.
 
-#### E79 Small Planet · `basic` · stretch
+#### E89 Small Planet · `basic` · stretch
 
 - **Teaches.** A flat map will not wrap a ball. Build the ball from the six faces of a cube and ask three-dimensional
   noise at each point of its surface: no seam, no pinched pole.
