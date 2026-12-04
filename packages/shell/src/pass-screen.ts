@@ -21,7 +21,21 @@ export interface PassSummary {
     readonly markdown: string
 }
 
+/** A guided step's card: a few words over the running exhibit, and buttons a thumb can hit. */
+export interface PassPrompt {
+    /** The small tag above the title, such as "Spike SW3 · 1 of 3". */
+    readonly tag: string
+    readonly title: string
+    readonly text: string
+    readonly choices: readonly string[]
+}
+
 export interface PassScreen {
+    /**
+     * Show a card at the top of the screen, clear of the virtual stick, and resolve with the choice tapped. The
+     * exhibit underneath stays live and takes every touch that misses the card.
+     */
+    ask: (prompt: PassPrompt) => Promise<string>
     /** While running: one line of status and how far along the pass is, 0..1. */
     setStatus: (text: string, fraction: number) => void
     showSummary: (summary: PassSummary) => void
@@ -74,7 +88,35 @@ export function createPassScreen(root: HTMLElement, options: PassScreenOptions):
         options.onStart(input.value.trim() || options.label)
     })
 
+    const prompt = el('div', 'cw-pass-ask')
+    prompt.hidden = true
+    root.append(prompt)
+
     return {
+        ask(question) {
+            wrap.hidden = true
+            // The strip would lie over the exhibit's own controls, which a guided step uses.
+            strip.hidden = true
+            const buttons = el('div', 'cw-pass-ask-choices')
+            prompt.replaceChildren(
+                el('div', 'cw-capability-tag', question.tag),
+                el('h3', '', question.title),
+                el('p', 'cw-pass-line', question.text),
+                buttons,
+            )
+            prompt.hidden = false
+            return new Promise((resolve) => {
+                for (const choice of question.choices) {
+                    const button = el('button', 'cw-pill is-on cw-pass-choice', choice)
+                    button.type = 'button'
+                    button.addEventListener('click', () => {
+                        prompt.hidden = true
+                        resolve(choice)
+                    })
+                    buttons.append(button)
+                }
+            })
+        },
         setStatus(text, fraction) {
             wrap.hidden = true
             strip.hidden = false
@@ -126,6 +168,7 @@ export function createPassScreen(root: HTMLElement, options: PassScreenOptions):
         dispose() {
             wrap.remove()
             strip.remove()
+            prompt.remove()
         },
     }
 }

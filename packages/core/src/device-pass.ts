@@ -148,6 +148,27 @@ export interface PassSoak {
     readonly heapEndMb: number
 }
 
+/** A question the pass put to the human, answered by a tap (spike SW3). */
+export interface PassAnswer {
+    /** The spike it belongs to, such as 'SW3'. */
+    readonly spike: string
+    readonly question: string
+    readonly answer: string
+}
+
+/** A guided step: something the human tries by hand before the phone is put down, and what they said of it. */
+export interface PassGuided {
+    readonly spike: string
+    /** What was open while they tried: an exhibit's id and its query. */
+    readonly state: string
+    readonly seconds: number
+    /** From the exhibit's mount until all of its content had arrived, in milliseconds. */
+    readonly readyMs: number
+    readonly answers: readonly PassAnswer[]
+    /** The exhibit's counters when they finished: what the taps did, beside what was said. */
+    readonly counters: Readonly<Record<string, number>>
+}
+
 export interface PassReport {
     readonly facts: PassFacts
     /** ISO date of the run. */
@@ -157,6 +178,41 @@ export interface PassReport {
     readonly probes: readonly ProbeResult[]
     readonly exhibits: readonly PassExhibit[]
     readonly soak: PassSoak | null
+    /** Optional, as everything added after the first stored reports is. */
+    readonly guided?: readonly PassGuided[]
+}
+
+/**
+ * Whether `&only=` lets an exhibit through. The value is a list separated by commas, and an exhibit passes when its
+ * id contains any item: `only=07,31,60` is three exhibits, `only=5` every one with a 5 in its id, '' all of them.
+ */
+export function matchesOnly(id: string, only: string): boolean {
+    const items = only
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => item !== '')
+    return items.length === 0 || items.some((item) => id.includes(item))
+}
+
+/** The spikes the roadmap still lists unticked, by id: "- [ ] **Spike SW3, ..." gives 'SW3'. */
+export function pendingSpikes(roadmapMarkdown: string): string[] {
+    return [...roadmapMarkdown.matchAll(/^- \[ \] \*\*Spike (S\w+)/gmu)].map((match) => match[1] ?? '')
+}
+
+/**
+ * Whether an exhibit's NOTES.md already has a phone's numbers: a row of its Measurements table that the device pass
+ * wrote. Such a row's notes begin "Device pass" and a date (`measurementRow` below). An agent's rows, from Node or
+ * headless Chromium, do not count.
+ */
+export function hasPhoneMeasurement(notesMarkdown: string): boolean {
+    const start = notesMarkdown.search(/^## Measurements/mu)
+    if (start === -1) {
+        return false
+    }
+    const rest = notesMarkdown.slice(start + 3)
+    const end = rest.search(/^## /mu)
+    const section = end === -1 ? rest : rest.slice(0, end)
+    return /^\|.*Device pass \d{4}-\d{2}-\d{2}/mu.test(section)
 }
 
 const fixed = (value: number, digits = 1): string => value.toFixed(digits)
@@ -272,12 +328,25 @@ export function passMarkdown(report: PassReport): string {
             `${probeLine(probes, 'gpu-cull')}.`,
         `- **S5, depth pyramid.** ${facts.label}: compute builds a depth pyramid from a drawn depth texture, read ` +
             `back: ${probeLine(probes, 'depth-pyramid')}.`,
+    ]
+    for (const step of report.guided ?? []) {
+        const said = step.answers.map((item) => `${item.question} **${item.answer}**.`).join(' ')
+        const counted = Object.entries(step.counters)
+            .map(([id, value]) => `${id} ${counterText(value)}`)
+            .join(', ')
+        lines.push(
+            `- **${step.spike} (ROADMAP, Track W and W2).** ${facts.label}, ${report.date}: tried for ` +
+                `${fixed(step.seconds, 0)} s in \`${step.state}\`, which took ${count(step.readyMs)} ms to arrive. ` +
+                `${said}${counted === '' ? '' : ` Counted: ${counted}.`}`,
+        )
+    }
+    lines.push(
         '',
         "## Measurements (one row for each exhibit's NOTES.md)",
         '',
         'Columns: Device, Headline number, CPU ms (median), GPU ms, Notes. A long frame is over ' +
             `${LONG_FRAME_MS} ms.`,
-    ]
+    )
     for (const run of report.exhibits) {
         lines.push(
             '',

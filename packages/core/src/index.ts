@@ -234,10 +234,15 @@ export {
 } from './greedy.ts'
 export {
     FrameSeries,
+    hasPhoneMeasurement,
+    matchesOnly,
     passCells,
     passMarkdown,
+    pendingSpikes,
     type FrameSummary,
+    type PassAnswer,
     type PassExhibit,
+    type PassGuided,
     type PassFacts,
     type PassReport,
     type PassSoak,

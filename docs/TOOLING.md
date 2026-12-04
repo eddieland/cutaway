@@ -605,9 +605,25 @@ Where the Markdown goes. It is laid out by destination:
 Then run `npm run fmt`, which wraps the pasted lines.
 
 Switches, all optional: `?pass=probes` runs the facts and the probes only, in a second; `&only=21` measures the exhibits
-whose id contains `21`; `&warm=3&measure=10` are the seconds per exhibit; `&soak=600&soakx=14` are the soak's seconds (0
-for none) and exhibit; `&device=Pixel+8` names the device; `&auto=1` starts without the tap. On the dev server the whole
-report is also appended to `.lab/device.ndjson`.
+whose id contains `21`, and `&only=07,31,60` those whose id contains any item of the list; `&warm=3&measure=10` are the
+seconds per exhibit; `&soak=600&soakx=14` are the soak's seconds (0 for none) and exhibit; `&device=Pixel+8` names the
+device; `&auto=1` starts without the tap. On the dev server the whole report is also appended to `.lab/device.ndjson`.
+
+**Only what still waits for a phone: `/?pass&pending=1`.** The build reads the repository when it starts
+(`pendingPhoneJobs` in `apps/lab/vite.config.ts`) and writes two lists into the page: the exhibits whose `NOTES.md` has
+no row from a device pass in its Measurements table (a row whose notes begin "Device pass" and a date), and the spikes
+the roadmap has not ticked. With `&pending=1` the pass measures only those exhibits, and it begins with a guided step
+for each pending spike that needs a hand:
+
+| Spike | Opens                               | Asks, by tap                                                        |
+| ----- | ----------------------------------- | ------------------------------------------------------------------- |
+| SW3   | E15 with `dig=1`: a tap marks a dig | Can the steering thumb dig without stopping the walk; did taps land |
+| SW1   | E52                                 | Did each hole appear within a frame or two                          |
+
+A guided step shows a card at the top of the screen over the live exhibit, with one Done button, then each question with
+Yes and No. The answers, the seconds spent, how long the exhibit took to arrive and its counters at the end go into the
+Markdown as one line a spike, under Spikes. `&guide=0` skips them. Pasting a row into an exhibit's notes, or ticking a
+spike, takes it off the list at the next build, so the same address always means "what is left".
 
 If the tab dies part-way, opening `/?pass` again offers "Show the last run": everything measured before it died, marked
 as interrupted. A soak that did not finish is a result.
@@ -616,7 +632,11 @@ as interrupted. A soak that did not finish is a result.
 four probes run and pass on Chromium's software WebGPU adapter, that on WebGL 2 every `basic` exhibit mounts in its
 shot's state, reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in
 `.lab/captures/pass-*.md`, with a screenshot of the summary), and that every `full` exhibit, which WebGL 2 skips, is
-measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`). It takes about six minutes.
+measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`). A fourth run is `&pending=1` with a
+thumb: Playwright taps the canvas, Done and an answer to each question, and the run must record a dig and measure
+something. `npm run pass-check -- --pending` runs that one alone, in half a minute. The whole check takes about six
+minutes on a machine with a GPU's worth of cores; on a slow software renderer the third run can report "content had not
+all arrived after 60 s" for an exhibit measured straight after E05, whose frames the GPU is still working through.
 
 ## The phone loop
 

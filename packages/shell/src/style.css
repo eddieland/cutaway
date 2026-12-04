@@ -2297,8 +2297,42 @@ button {
 }
 
 .cw-pass[hidden],
-.cw-pass-strip[hidden] {
+.cw-pass-strip[hidden],
+.cw-pass-ask[hidden] {
     display: none;
+}
+
+/* A guided step's card: at the top, because the virtual stick and the thumb that is being asked about are at the
+   bottom. */
+.cw-pass-ask {
+    position: fixed;
+    top: calc(var(--safe-t) + 8px);
+    left: 50%;
+    z-index: 61;
+    width: min(440px, calc(100% - 16px));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius);
+    background: var(--glass-strong);
+}
+
+.cw-pass-ask h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.cw-pass-ask-choices {
+    display: flex;
+    gap: 10px;
+}
+
+.cw-pass-choice {
+    flex: 1;
+    min-height: 44px;
 }
 
 .cw-pass-card {
