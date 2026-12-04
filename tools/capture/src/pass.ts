@@ -146,6 +146,16 @@ const gpu = pendingAlone
           `pass&auto=1&offscreen=1&warm=0.3&measure=1&soak=0&needs=full&only=${only}&device=headless`,
           true,
       )
+// The Rays track's probes need no compute, so the WebGL 2 run has them too, with SR2 again warm and after the soak.
+for (const probe of full?.probes.filter((item) => item.id.startsWith('sr')) ?? []) {
+    console.log(`${probe.status === 'pass' ? 'ok  ' : 'FAIL'} probe ${probe.id} (webgl2 run): ${probe.detail}`)
+    if (probe.status !== 'pass') {
+        failures.push(`probe ${probe.id}: ${probe.status}: ${probe.detail}`)
+    }
+}
+if (full !== null && only === '' && !full.probes.some((item) => item.id === 'sr2-soak')) {
+    failures.push('probe sr2-soak: the million rays were not timed again after the soak')
+}
 const skippedHere = new Set<string>()
 for (const exhibit of full?.exhibits ?? []) {
     if (exhibit.status === 'skipped') {

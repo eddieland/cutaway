@@ -2899,3 +2899,49 @@ say what the request has to carry (edits), which two cannot.
 
 **Reopen when.** E87 is designed: it is the third generated world, and the first whose chunks are not a pure function of
 position.
+
+## D78. The Rays track's spikes, the agent's half: where the walk lives, and what a capture may spend
+
+**Status.** Track R is still proposed. Its spikes decide it, and this is their agent-side half; no Track R exhibit is
+built, and nothing here accepts the track.
+
+**Decision.**
+
+- _The walk is in `core` and `gfx` now, ahead of E71._ The track's fifth rule gives each piece to the exhibit that first
+  needs it. The spikes need the walk first: SR2 is a probe in `gfx/probes.ts` and SR1 a page, and both have to compare
+  the shader with script. So `core/ray-walk.ts` holds the tree with a miss link (E03's `buildBvh` with one object a
+  leaf, laid out parent first), the walk, and the three things traced for a pixel; `gfx/ray-walk.tsl.ts` holds the same
+  in TSL. If the track is refused they go, with their two probes.
+- _Script rounds as the shader does._ Every sum and product in the script walk goes through `Math.fround`, in the
+  shader's order, and neither side normalizes a direction. That is why the count of disagreeing pixels is 0 and not "a
+  few at the edges": what is left to disagree is the GPU's arithmetic, which is what a phone is being asked about.
+- _SR1 rides in the device pass._ The page exists, as the roadmap asked, but the pass runs the same probes, and on a
+  WebGPU device it makes a second, WebGL 2 renderer on a canvas of its own for them, so one visit fills both phone
+  columns.
+- _SR2's town is E02's placement with nominal boxes._ The probes run before the art kit loads, and in `?pass=probes` it
+  never loads. Each kind gets a rough half-width and height in `ray-walk.ts`. The walk's cost follows the town's shape,
+  which this keeps; it is not the kit's own boxes, and E71 should use those.
+- _SR3: what a capture may spend._ A shot of a path traced exhibit traces 240 by 135 at 8 samples a pixel (`spp=8` in
+  its URL); a shot of first rays only, 480 by 270; a clip, 240 by 135 at one sample a frame, accumulated.
+
+**What was run.** `npm run pass-check` on the agent's cloud machine: four cores, Chromium's software WebGL 2 and
+software WebGPU. The table is in ROADMAP.md under Track R. In short: all three of SR1's shaders compile on both backends
+and agree with script on 57,600 of 57,600 pixels; compiling costs 50 to 140 ms; a million first rays into 50,001 boxes
+take 500 ms on WebGL 2 and 780 ms on WebGPU.
+
+**Why these sizes for SR3.** The slower backend walks 1.3 million rays a second here. Path tracing spends about four
+rays a pixel a sample. 240 by 135 is 32,400 pixels, so a sample of the whole target is 130,000 rays and a tenth of a
+second; eight are under a second, which is what a heavy shot of an existing exhibit takes. `npm run capture` has about
+150 shots, so five traced exhibits of three shots each add under half a minute.
+
+**Alternatives.**
+
+- _Keep the walk in a throwaway page again._ The first check did, and its numbers could not be rerun. A probe that the
+  pass runs has to be committed.
+- _Compare with a tolerance and doubles in script._ Simpler script, and a number that would hide a wrong walk behind
+  "rounding".
+- _A capture at the canvas's own size with fewer samples._ 960 by 540 at one sample is half a second and all grain; the
+  smaller target at eight samples is the picture a phone would show.
+
+**Reopen when.** The phone's SR1 or SR2 comes back; the track is accepted or refused; or E71 is built and brings the
+kit's own boxes.

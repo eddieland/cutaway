@@ -1,7 +1,7 @@
 import { FrameSeries, matchesOnly, passMarkdown } from '@cutaway/core'
 import type { PassExhibit, PassFacts, PassGuided, PassReport, PassSoak, ProbeResult } from '@cutaway/core'
 import { readAdapterFacts } from '@cutaway/gfx'
-import type { ArtKit, Gfx } from '@cutaway/gfx'
+import type { ArtKit, Gfx, RayRateProbe } from '@cutaway/gfx'
 import { CATALOG, mountExhibit } from '@cutaway/kit'
 import type { ExhibitMeta, MountedExhibit } from '@cutaway/kit'
 import { createPassScreen, report as sendToBridge } from '@cutaway/shell'
@@ -39,6 +39,8 @@ export interface PassEnv {
     readonly query: URLSearchParams
     /** The GPU probes' results. Boot runs them before the first frame is drawn. */
     readonly probes: readonly ProbeResult[]
+    /** Spike SR2's million rays, already run cold with the probes. The pass runs it again warm and after the soak. */
+    readonly rayRate: RayRateProbe | null
     /** Dev server only: also append the report to `.lab/device.ndjson`. */
     readonly bridge: boolean
 }
@@ -574,7 +576,13 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
 
     screen.setStatus('Reading the device', 0)
     const facts = await readFacts(env, label)
-    const { probes } = env
+    const probes = [...env.probes]
+    const rays = async (when: string): Promise<void> => {
+        if (env.rayRate !== null) {
+            screen.setStatus(`A million rays, ${when === 'soak' ? 'after the soak' : when}`, when === 'soak' ? 1 : 0.5)
+            probes.push(await env.rayRate.measure(env.gfx.renderer, env.gfx.gpuTiming, when))
+        }
+    }
 
     const runs: PassExhibit[] = []
     const guided: PassGuided[] = []
@@ -630,6 +638,11 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
         runs.push(run)
         store(current())
     }
+    // Spike SR2 again, now that the exhibits have warmed the device, and once more after the soak: a tracer runs
+    // the GPU flat out, and what heat does to its rate is the question.
+    if (measured > 0) {
+        await rays('warm')
+    }
     if (soakS > 0 && soakId !== undefined) {
         const doneS = measured * (warmS + measureS + 1.5)
         soak = await soakExhibit(env, soakId, soakS, (s) => {
@@ -637,6 +650,10 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
             screen.setStatus(`Soak · ${soakId.number} ${soakId.title} · about ${left} min left`, (doneS + s) / totalS)
         })
     }
+    if (soak !== null) {
+        await rays('soak')
+    }
+    env.rayRate?.dispose()
     const report = current()
     store(report)
     probe.report = report

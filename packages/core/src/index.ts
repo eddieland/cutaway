@@ -399,3 +399,27 @@ export {
     walk as walkRooms,
 } from './level-design.ts'
 export type { Level, LevelSettings, Solution } from './level-design.ts'
+export {
+    FLAG_LIT,
+    FLAG_SHADOWED,
+    PATH_SAMPLES,
+    PATH_WALKS,
+    RAY_NODE_TEXELS,
+    SUN,
+    SURFACE_OFFSET_M,
+    WALK_MAX_STEPS,
+    buildRayTree,
+    createWalkHit,
+    packRayTree,
+    rayCamera,
+    rayTown,
+    rayTownCamera,
+    tracePixel,
+    walkRay,
+    type RayBoxes,
+    type RayCamera,
+    type RayTree,
+    type TraceMode,
+    type TracedPixel,
+    type WalkHit,
+} from './ray-walk.ts'

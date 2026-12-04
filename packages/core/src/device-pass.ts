@@ -329,6 +329,19 @@ export function passMarkdown(report: PassReport): string {
         `- **S5, depth pyramid.** ${facts.label}: compute builds a depth pyramid from a drawn depth texture, read ` +
             `back: ${probeLine(probes, 'depth-pyramid')}.`,
     ]
+    for (const probe of probes) {
+        const spike = probe.id.startsWith('sr1-')
+            ? 'SR1, the walk'
+            : probe.id.startsWith('sr2-')
+              ? 'SR2, rays a millisecond'
+              : ''
+        if (spike !== '') {
+            lines.push(
+                `- **${spike} (ROADMAP, Track R).** ${facts.label}, ${report.date}. ${probe.name}: ` +
+                    `**${probe.status}** (${probe.detail}).`,
+            )
+        }
+    }
     for (const step of report.guided ?? []) {
         const said = step.answers.map((item) => `${item.question} **${item.answer}**.`).join(' ')
         const counted = Object.entries(step.counters)
