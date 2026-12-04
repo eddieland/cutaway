@@ -136,19 +136,7 @@ function runPass(side: number, radiusM: number, firstPass: boolean, rivalOf: Int
             if (state[me] !== OPEN) {
                 continue
             }
-            let best = -1
-            let bestRank = rank[me] ?? 0
-            for (let nz = Math.max(0, z - reach); nz <= Math.min(side - 1, z + reach); nz++) {
-                for (let nx = Math.max(0, x - reach); nx <= Math.min(side - 1, x + reach); nx++) {
-                    const other = nz * side + nx
-                    const dx = (px[other] ?? 0) - (px[me] ?? 0)
-                    const dz = (pz[other] ?? 0) - (pz[me] ?? 0)
-                    if (state[other] === OPEN && (rank[other] ?? 0) > bestRank && dx * dx + dz * dz < r2) {
-                        best = other
-                        bestRank = rank[other] ?? 0
-                    }
-                }
-            }
+            const best = strongestRival(side, x, z, reach, r2)
             winner[me] = best === -1 ? 1 : 0
             if (firstPass && rivalOf !== null) {
                 rivalOf[me] = best
@@ -168,6 +156,25 @@ function runPass(side: number, radiusM: number, firstPass: boolean, rivalOf: Int
             }
         }
     }
+}
+
+/** The open candidate within the radius that outranks this cell's by most, or -1 if none outranks it. */
+function strongestRival(side: number, x: number, z: number, reach: number, r2: number): number {
+    const me = z * side + x
+    let best = -1
+    let bestRank = rank[me] ?? 0
+    for (let nz = Math.max(0, z - reach); nz <= Math.min(side - 1, z + reach); nz++) {
+        for (let nx = Math.max(0, x - reach); nx <= Math.min(side - 1, x + reach); nx++) {
+            const other = nz * side + nx
+            const dx = (px[other] ?? 0) - (px[me] ?? 0)
+            const dz = (pz[other] ?? 0) - (pz[me] ?? 0)
+            if (state[other] === OPEN && (rank[other] ?? 0) > bestRank && dx * dx + dz * dz < r2) {
+                best = other
+                bestRank = rank[other] ?? 0
+            }
+        }
+    }
+    return best
 }
 
 /** The squared distance from a cell's candidate to the nearest kept candidate that is not itself. */

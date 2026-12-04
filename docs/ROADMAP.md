@@ -593,7 +593,7 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
       its hook is the strongest of the ten and it stands alone. Its brief is drafted when the build starts, as every
       brief in this track is: an exhibit's folder is how the build's sitemap knows an exhibit is built, so none is made
       before then.
-- [ ] **E80 Elbow Room.** Waits for nothing but E50's hash.
+- [x] **E80 Elbow Room.** Waits for nothing but E50's hash.
 - [ ] **E81 Downhill.** Waits for nothing but E51's terrain.
 - [ ] **E83 Keys Before Locks.** Waits for nothing but `core`'s dungeon.
 - [ ] **E84 A Thousand Dungeons.** After E83, whose solver is one of its measures.

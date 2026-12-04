@@ -17,7 +17,7 @@ import type { ParkSettings, Tile } from './technique.ts'
 const SIDE = 16
 
 /** A square of tiles made one at a time, as the exhibit makes them. */
-function park(make: (tx: number, tz: number, out: Tile) => void, side = SIDE): Tile[] {
+function park(make: (tx: number, tz: number, out: Tile) => Tile, side = SIDE): Tile[] {
     const tiles: Tile[] = []
     for (let tz = 0; tz < side; tz++) {
         for (let tx = 0; tx < side; tx++) {
@@ -29,33 +29,39 @@ function park(make: (tx: number, tz: number, out: Tile) => void, side = SIDE): T
     return tiles
 }
 
-/** Every kept point of a park, and the closest pair among them, by brute force over neighboring tiles. */
-function measure(tiles: readonly Tile[], side: number, radiusM: number): { kept: number; closest: number; crowded: number } {
+/** The distance from kept point `n` of a tile to the nearest other kept point, in its tile or the eight round it. */
+function nearestOther(tiles: readonly Tile[], side: number, tx: number, tz: number, n: number): number {
+    const tile = tiles[tz * side + tx]
+    let nearest = Infinity
+    for (let o = 0; o < 9; o++) {
+        const ox = tx + (o % 3) - 1
+        const oz = tz + Math.floor(o / 3) - 1
+        const other = ox >= 0 && oz >= 0 && ox < side && oz < side ? tiles[oz * side + ox] : undefined
+        for (let m = 0; m < TILE_CELLS; m++) {
+            if (other?.kept[m] === 1 && (other !== tile || m !== n)) {
+                const dx = (other.x[m] ?? 0) - (tile?.x[n] ?? 0)
+                const dz = (other.z[m] ?? 0) - (tile?.z[n] ?? 0)
+                nearest = Math.min(nearest, Math.hypot(dx, dz))
+            }
+        }
+    }
+    return nearest
+}
+
+/** How many points a park kept, the closest pair among them, and how many have a neighbor inside the radius. */
+function measure(
+    tiles: readonly Tile[],
+    side: number,
+    radiusM: number,
+): { kept: number; closest: number; crowded: number } {
     let kept = 0
     let closest = Infinity
     let crowded = 0
-    for (let tz = 0; tz < side; tz++) {
-        for (let tx = 0; tx < side; tx++) {
-            const tile = tiles[tz * side + tx]
-            for (let n = 0; n < TILE_CELLS; n++) {
-                if (tile?.kept[n] !== 1) {
-                    continue
-                }
+    for (let t = 0; t < side * side; t++) {
+        for (let n = 0; n < TILE_CELLS; n++) {
+            if (tiles[t]?.kept[n] === 1) {
+                const nearest = nearestOther(tiles, side, t % side, Math.floor(t / side), n)
                 kept += 1
-                let nearest = Infinity
-                for (let oz = Math.max(0, tz - 1); oz <= Math.min(side - 1, tz + 1); oz++) {
-                    for (let ox = Math.max(0, tx - 1); ox <= Math.min(side - 1, tx + 1); ox++) {
-                        const other = tiles[oz * side + ox]
-                        for (let m = 0; m < TILE_CELLS; m++) {
-                            if (other?.kept[m] === 1 && (other !== tile || m !== n)) {
-                                nearest = Math.min(
-                                    nearest,
-                                    Math.hypot((other.x[m] ?? 0) - (tile.x[n] ?? 0), (other.z[m] ?? 0) - (tile.z[n] ?? 0)),
-                                )
-                            }
-                        }
-                    }
-                }
                 closest = Math.min(closest, nearest)
                 crowded += nearest < radiusM ? 1 : 0
             }
@@ -89,7 +95,11 @@ test('a thousand seeds: a tile and its own count of the closest pair never fall 
 test('the count kept after each pass: about 10,900, 15,800 and 16,700 of 65,536 at radius 2', () => {
     const counts = [1, 2, 3].map((passes) => {
         const settings: ParkSettings = { seed: 1, radiusM: 2, passes }
-        return measure(park((tx, tz, out) => rankedTile(settings, tx, tz, out)), SIDE, 2).kept
+        return measure(
+            park((tx, tz, out) => rankedTile(settings, tx, tz, out)),
+            SIDE,
+            2,
+        ).kept
     })
     assert.ok(Math.abs((counts[0] ?? 0) - 10_900) < 400, `${counts[0]}`)
     assert.ok(Math.abs((counts[1] ?? 0) - 15_800) < 400, `${counts[1]}`)
@@ -101,7 +111,7 @@ test('the count kept after each pass: about 10,900, 15,800 and 16,700 of 65,536 
 
 test('a tile is the same whatever was made before it, and whichever tile asks about a shared border', () => {
     const settings: ParkSettings = { seed: 3, radiusM: 2, passes: 3 }
-    const forward = park((tx, tz, out) => rankedTile(settings, tx, tz, out), 5).map(fingerprint)
+    const forward = park((tx, tz, out) => rankedTile(settings, tx, tz, out), 5).map((tile) => fingerprint(tile))
     const order = Array.from({ length: 25 }, (_, n) => (n * 7) % 25)
     const tile = createTile()
     for (const n of order) {

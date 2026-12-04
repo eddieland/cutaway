@@ -215,7 +215,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     gfx.view.fogFarM = 700
 
     // ----- HUD -----
-    const relitHud = hud.headline(`cells relit, of ${CELLS.toLocaleString('en-US')}`)
+    const relitHud = hud.headline('cells relit')
     const litHud = hud.counter('lit', 'cells lit')
     const torchesHud = hud.counter('torches', 'torches')
     const lanternHud = hud.counter('lantern', 'cells relit by a lantern step')
@@ -421,7 +421,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 labelLevels()
             }
 
-            relitHud.set(light.written)
+            relitHud.set(light.written, CELLS)
             litHud.set(lit)
             torchesHud.set(torchCount)
             lanternHud.set(lanternRelit)

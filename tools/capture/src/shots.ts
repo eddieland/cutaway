@@ -1002,6 +1002,33 @@ export const SHOTS: readonly ShotCheck[] = [
     // The widest blend: the seam falls further.
     { exhibit: '58-biomes', shot: 'wide', expect: { headline: [0.2, 1] } },
     {
+        exhibit: '80-elbow-room',
+        shot: 'hook',
+        thumb: true,
+        // 253 tiles after one lap of the hook's loop: about 16,400 kept of 64,768 candidates, none under 2 m apart,
+        // and every tile that came back is the tile that left.
+        expect: {
+            headline: [2, 2.2],
+            objects: [15_500, 17_500],
+            crowded: [0, 0],
+            matches: [100, 100],
+            seenAgain: [150, 253],
+            drawCalls: [4, 6],
+        },
+        phone: { headline: [2, 2.2], matches: [100, 100], seenAgain: [150, 253] },
+    },
+    { exhibit: '80-elbow-room', shot: 'lens', expect: { headline: [2, 2.2], crowded: [0, 0] } },
+    // Break it: E50's threshold at the same count. Three in four have a neighbor inside the radius.
+    {
+        exhibit: '80-elbow-room',
+        shot: 'clumps',
+        expect: { headline: [0, 0.3], crowded: [65, 90], matches: [100, 100], objects: [15_000, 17_500] },
+    },
+    // Break it, the textbook cure: the spacing holds, and most tiles that came back are not the tiles that left.
+    { exhibit: '80-elbow-room', shot: 'darts', expect: { headline: [2, 2.2], crowded: [0, 0], matches: [0, 60] } },
+    // One pass: two thirds of what three keep.
+    { exhibit: '80-elbow-room', shot: 'onepass', expect: { headline: [2, 2.6], objects: [9500, 12_000] } },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,
