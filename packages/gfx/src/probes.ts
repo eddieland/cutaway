@@ -13,12 +13,21 @@ import type { Material } from 'three'
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import { PLANE_COUNT, PLANE_STRIDE, buildPyramid, createRng, extractPlanes, sphereInFrustum } from '@cutaway/core'
-import type { ProbeResult } from '@cutaway/core'
+import {
+    PLANE_COUNT,
+    PLANE_STRIDE,
+    buildPyramid,
+    createRng,
+    extractPlanes,
+    rayTown,
+    sphereInFrustum,
+} from '@cutaway/core'
+import type { ProbeResult, TraceMode } from '@cutaway/core'
 
 import { createDepthPyramid } from './depth-pyramid.tsl.ts'
 import { GpuCuller } from './gpu-cull.ts'
 import { PROBE_REJECT_EVERY, createCompactionProbe, createIndirectProbe } from './probes.tsl.ts'
+import { RaySpike } from './ray-walk.ts'
 
 /**
  * Spikes S1 and S4 as probes that run themselves (docs/ROADMAP.md, Phases 0 and 4). Each builds the smallest
@@ -304,4 +313,95 @@ export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean
     const cull = await probeGpuCull(renderer)
     const pyramid = await probeDepthPyramid(renderer)
     return [compute, indirect, cull, pyramid]
+}
+
+// -------------------------------------------------------------------------------------------
+// The Rays track's spikes (docs/ROADMAP.md, Track R). Neither needs compute: the walk is in the fragment stage.
+// -------------------------------------------------------------------------------------------
+
+/** SR1's picture: 240 by 240, the 57,600 pixels the first check compared. */
+const WALK_PX = 240
+const WALK_TOWN = 4096
+const WALK_MODES: readonly { readonly mode: TraceMode; readonly name: string }[] = [
+    { mode: 'first', name: 'One walk a pixel' },
+    { mode: 'shadow', name: 'A second ray from the hit' },
+    { mode: 'paths', name: 'A loop of walks' },
+]
+/** A pixel in a hundred may sit on an edge where the GPU rounds the other way; more than that is a wrong walk. */
+const DISAGREE_LIMIT = 0.01
+
+const whole = (value: number): string => Math.round(value).toLocaleString('en-US')
+
+/**
+ * Spike SR1 as probes: the walk, a second ray from the hit, and a loop of walks, each traced by the fragment stage
+ * off screen and compared with script pixel for pixel. The first draw's time carries the pipeline's compile.
+ */
+export async function runWalkProbes(renderer: WebGPURenderer, backend: string): Promise<ProbeResult[]> {
+    const results: ProbeResult[] = []
+    let spike: RaySpike | null = null
+    try {
+        spike = new RaySpike(rayTown(1, WALK_TOWN))
+        for (const { mode, name } of WALK_MODES) {
+            const id = `sr1-${mode}-${backend}`
+            try {
+                // oxlint-disable-next-line no-await-in-loop -- one pipeline at a time, so each compile is timed alone
+                const trace = await spike.trace(renderer, mode, WALK_PX, WALK_PX, 3, false)
+                const agreement = spike.compare(trace, 1)
+                const ok = agreement.disagree <= agreement.compared * DISAGREE_LIMIT
+                const detail =
+                    `${backend}: ${whole(agreement.disagree)} of ${whole(agreement.compared)} pixels disagree with ` +
+                    `script; first draw ${trace.firstMs.toFixed(0)} ms, then ${trace.steadyMs.toFixed(1)} ms, so ` +
+                    `about ${Math.max(0, trace.firstMs - trace.steadyMs).toFixed(0)} ms to compile; ` +
+                    `${agreement.testsPerPixel.toFixed(1)} box tests a pixel, ${agreement.ranOut} walks cut off`
+                results.push({ id, name, status: ok ? 'pass' : 'fail', detail })
+            } catch (error) {
+                results.push({ id, name, status: 'error', detail: `${backend}: ${describe(error)}` })
+            }
+        }
+    } catch (error) {
+        results.push({ id: `sr1-first-${backend}`, name: 'One walk a pixel', status: 'error', detail: describe(error) })
+    } finally {
+        spike?.dispose()
+    }
+    return results
+}
+
+/** SR2's town and target: E02's 50,000 objects as boxes, and a million rays. */
+const RATE_TOWN = 50_000
+const RATE_PX = 1000
+
+/**
+ * Spike SR2: a million first rays into E02's town as boxes, off screen, timed. Built once and run several times,
+ * because the question is what heat does: the device pass runs it cold, after the exhibits and after the soak.
+ */
+export class RayRateProbe {
+    readonly #spike = new RaySpike(rayTown(1, RATE_TOWN))
+
+    /** `when` is 'cold', 'warm' or 'soak'; it names the result. */
+    async measure(renderer: WebGPURenderer, gpuTiming: boolean, when: string): Promise<ProbeResult> {
+        const id = `sr2-${when}`
+        const name = `A million rays, ${when === 'soak' ? 'after the soak' : when}`
+        try {
+            const trace = await this.#spike.trace(renderer, 'first', RATE_PX, RATE_PX, 5, gpuTiming)
+            // Every tenth pixel each way: ten thousand rays walked again in script.
+            const agreement = this.#spike.compare(trace, 10)
+            const timed = trace.gpuMs > 0
+            const ms = timed ? trace.gpuMs : trace.steadyMs
+            const rays = RATE_PX * RATE_PX
+            const ok = agreement.disagree <= agreement.compared * DISAGREE_LIMIT
+            const detail =
+                `${whole(rays)} rays into ${whole(RATE_TOWN)} boxes in ${ms.toFixed(1)} ms ` +
+                `(${timed ? "the GPU's clock" : 'draw and read-back on the wall clock; no GPU timer'}): ` +
+                `${whole(rays / ms)} rays a millisecond. Wall ${trace.steadyMs.toFixed(1)} ms, first draw ` +
+                `${trace.firstMs.toFixed(0)} ms; ${whole(agreement.disagree)} of ${whole(agreement.compared)} ` +
+                `disagree with script; ${agreement.testsPerPixel.toFixed(1)} box tests a ray`
+            return { id, name, status: ok ? 'pass' : 'fail', detail }
+        } catch (error) {
+            return { id, name, status: 'error', detail: describe(error) }
+        }
+    }
+
+    dispose(): void {
+        this.#spike.dispose()
+    }
 }

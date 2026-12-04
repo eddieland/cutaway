@@ -1,5 +1,6 @@
-import { GROUND_LEVEL, PALETTE, cssHex, surfaceHeight } from '@cutaway/core'
-import { OrbitRig } from '@cutaway/gfx'
+import { AIR, GROUND_LEVEL, PALETTE, blockAt, cssHex, pickBlock, surfaceHeight } from '@cutaway/core'
+import type { BlockHit } from '@cutaway/core'
+import { OrbitRig, screenRay } from '@cutaway/gfx'
 import { Traveler, catalogEntry, defineExhibit, drawLifecycle, drawRings, drawSeams } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 import { CHUNK_STATE, HitchLog, leanFor } from '@cutaway/stream'
@@ -21,6 +22,9 @@ const FLAG_HEIGHT_M = 12
 /** A link whose traveler is further than this from the scene's origin is re-centered when it opens. */
 const REBASE_M = 2048
 const QUEUE_ROWS = 6
+/** Spike SW3's test keeps this many dug blocks outlined; older ones drop off. */
+const DIG_MARKS = 64
+const DIG_REACH_M = 60
 const STATE_NAME = ['', 'queued', 'generating', 'reading', 'uploading', 'live', 'failed']
 const STATE_COLOR = [
     '',
@@ -66,6 +70,11 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const memory = panel.slider({ id: 'mem', label: 'Memory budget', min: 2, max: 24, step: 1, value: 12, unit: ' MB' })
     // Captures set this to 0 to photograph generation in progress instead of a settled world.
     ctx.params.register({ kind: 'bool', id: 'settle', value: true })
+    // Spike SW3's test (ROADMAP, Track W2), which the device pass opens: a tap outlines the block it lands on, and
+    // two counters say how many taps landed and how many of them while the stick was held. Nothing is dug: whether
+    // one thumb can do both is a question about input, asked before E87 builds the digging.
+    ctx.params.register({ kind: 'bool', id: 'dig', value: false })
+    const digTest = ctx.params.bool('dig')
 
     // ----- Cameras -----
     const traveler = new Traveler(ctx, 16, 16, -0.6)
@@ -122,6 +131,16 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const generateMsHud = hud.counter('generateMs', 'last chunk took', 'ms')
     const hitchesHud = hud.counter('hitches', 'hitches flagged')
     const queueHud = hud.list('next up', QUEUE_ROWS)
+    const digsHud = digTest ? hud.counter('digs', 'taps that dug') : null
+    const digsWalkingHud = digTest ? hud.counter('digsWalking', 'dug with the stick held') : null
+    const digMarks = new Int32Array(DIG_MARKS * 3)
+    const sight = new Float32Array(6)
+    const hit: BlockHit = { x: 0, y: 0, z: 0, beforeX: 0, beforeY: 0, beforeZ: 0 }
+    let digs = 0
+    let digsWalking = 0
+    /** A block of the scene, asked of the terrain function about the real place. */
+    const solidAt = (x: number, y: number, z: number): boolean =>
+        blockAt(seed, x + origin.cx * COLUMN_M, y, z + origin.cz * COLUMN_M) !== AIR
 
     // ----- The instruments E13 built: a seismograph, and a flag where each hitch happened -----
     const log = new HitchLog()
@@ -253,6 +272,30 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 observer.apply(gfx.cameras.observer)
             }
             gfx.cameras.update()
+
+            // ----- Spike SW3's test: a tap outlines the block under it -----
+            const { intents } = ctx
+            if (digTest && !watching && intents.tapCount > 0 && ctx.mode === 'exhibit') {
+                const canvas = gfx.renderer.domElement
+                const ndcX = (intents.tapX / canvas.clientWidth) * 2 - 1
+                const ndcY = 1 - (intents.tapY / canvas.clientHeight) * 2
+                screenRay(gfx.cameras.view, ndcX, ndcY, sight)
+                const [ox = 0, oy = 0, oz = 0, dx = 0, dy = 0, dz = 0] = sight
+                if (pickBlock(ox, oy, oz, dx, dy, dz, DIG_REACH_M, solidAt, hit)) {
+                    digMarks.set([hit.x, hit.y, hit.z], (digs % DIG_MARKS) * 3)
+                    digs += 1
+                    digsWalking += intents.moveX !== 0 || intents.moveY !== 0 ? 1 : 0
+                }
+            }
+            for (let mark = 0; mark < Math.min(digs, DIG_MARKS); mark++) {
+                const x = digMarks[mark * 3] ?? 0
+                const y = digMarks[mark * 3 + 1] ?? 0
+                const z = digMarks[mark * 3 + 2] ?? 0
+                // A dug block, as E52's Lens draws a face that is not there: a blue wire ghost.
+                gfx.debug.box(x, y, z, x + 1, y + 1, z + 1, PALETTE.faceHidden.hex)
+            }
+            digsHud?.set(digs)
+            digsWalkingHud?.set(digsWalking)
 
             // ----- The technique: one tick of E12's streamer, with a generator behind it -----
             const { faceX, faceZ, dirX, dirZ, speedMPerS } = traveler

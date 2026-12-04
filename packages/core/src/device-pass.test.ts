@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { FrameSeries, LONG_FRAME_MS, measurementRow, passMarkdown } from './device-pass.ts'
+import {
+    FrameSeries,
+    LONG_FRAME_MS,
+    hasPhoneMeasurement,
+    matchesOnly,
+    pendingSpikes,
+    measurementRow,
+    passMarkdown,
+} from './device-pass.ts'
 import type { PassExhibit, PassFacts, PassReport } from './device-pass.ts'
 
 test('percentiles are nearest-rank over the frames pushed', () => {
@@ -106,4 +114,59 @@ test('the report names every place its parts are pasted, and says what was not r
     // Passes, largest first, with where the times came from.
     assert.ok(text.includes('Source: GPU timestamp queries.'))
     assert.ok(text.includes('| E02 | scene 2.10 / 2.40, shadow 0.31 / 0.35 |'))
+})
+
+test('only= is a list: an exhibit passes when its id contains any item', () => {
+    assert.equal(matchesOnly('07-meshlets', ''), true)
+    assert.equal(matchesOnly('07-meshlets', '07'), true)
+    assert.equal(matchesOnly('07-meshlets', '31, 07,60'), true)
+    assert.equal(matchesOnly('33-bounce', '31,07,60'), false)
+    // A trailing comma is not an item that matches everything.
+    assert.equal(matchesOnly('33-bounce', '31,'), false)
+})
+
+test("an exhibit is pending until the device pass has written a row into its notes' Measurements", () => {
+    const head =
+        '# E99\n\n## Measurements\n\n| Device | Headline number | CPU ms | GPU ms | Notes |\n| - | - | - | - | - |\n'
+    const agent = '| Headless Chromium (software) | 12 | 1 | n/a | `hook` shot |\n'
+    const phone = '| iPhone | 12 | 1.0 | 0.9 | Device pass 2026-12-02, webgpu, shot `hook`. |\n'
+    assert.equal(hasPhoneMeasurement('# E99\n\nDevice pass 2026-12-02 is mentioned, with no table.\n'), false)
+    assert.equal(hasPhoneMeasurement(`${head}${agent}\n## What surprised me\n`), false)
+    assert.equal(hasPhoneMeasurement(`${head}${agent}${phone}\n## What surprised me\n`), true)
+    // A row in a later section is someone's prose, not a measurement.
+    assert.equal(hasPhoneMeasurement(`${head}${agent}\n## Device quirks found\n\n${phone}`), false)
+})
+
+test('a guided step is one line under Spikes, with what was said and what was counted', () => {
+    const report: PassReport = {
+        facts,
+        date: '2026-12-04',
+        warmS: 3,
+        measureS: 10,
+        probes: [],
+        exhibits: [],
+        soak: null,
+        guided: [
+            {
+                spike: 'SW3',
+                state: '15-infinite?dig=1',
+                seconds: 42,
+                readyMs: 1234,
+                answers: [{ spike: 'SW3', question: 'Did the taps dig where you aimed?', answer: 'yes' }],
+                counters: { digs: 9, digsWalking: 4 },
+            },
+        ],
+    }
+    const line = passMarkdown(report)
+        .split('\n')
+        .find((text) => text.startsWith('- **SW3'))
+    assert.ok(line?.includes('Did the taps dig where you aimed? **yes**.'))
+    assert.ok(line?.includes('digs 9, digsWalking 4'))
+})
+
+test('a spike is pending while its box in the roadmap is unticked', () => {
+    const roadmap =
+        '- [x] **Spike SW2, light.** done\n- [ ] **Spike SW3, one thumb.**\n' +
+        '- [ ] **E87 Only**\n- [ ] **Spike SR2, rays.**\n'
+    assert.deepEqual(pendingSpikes(roadmap), ['SW3', 'SR2'])
 })

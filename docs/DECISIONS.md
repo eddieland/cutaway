@@ -2899,3 +2899,95 @@ say what the request has to carry (edits), which two cannot.
 
 **Reopen when.** E87 is designed: it is the third generated world, and the first whose chunks are not a pure function of
 position.
+
+## D78. The Rays track's spikes, the agent's half: where the walk lives, and what a capture may spend
+
+**Status.** Track R is still proposed. Its spikes decide it, and this is their agent-side half; no Track R exhibit is
+built, and nothing here accepts the track.
+
+**Decision.**
+
+- _The walk is in `core` and `gfx` now, ahead of E71._ The track's fifth rule gives each piece to the exhibit that first
+  needs it. The spikes need the walk first: SR2 is a probe in `gfx/probes.ts` and SR1 a page, and both have to compare
+  the shader with script. So `core/ray-walk.ts` holds the tree with a miss link (E03's `buildBvh` with one object a
+  leaf, laid out parent first), the walk, and the three things traced for a pixel; `gfx/ray-walk.tsl.ts` holds the same
+  in TSL. If the track is refused they go, with their two probes.
+- _Script rounds as the shader does._ Every sum and product in the script walk goes through `Math.fround`, in the
+  shader's order, and neither side normalizes a direction. That is why the count of disagreeing pixels is 0 and not "a
+  few at the edges": what is left to disagree is the GPU's arithmetic, which is what a phone is being asked about.
+- _SR1 rides in the device pass._ The page exists, as the roadmap asked, but the pass runs the same probes, and on a
+  WebGPU device it makes a second, WebGL 2 renderer on a canvas of its own for them, so one visit fills both phone
+  columns.
+- _SR2's town is E02's placement with nominal boxes._ The probes run before the art kit loads, and in `?pass=probes` it
+  never loads. Each kind gets a rough half-width and height in `ray-walk.ts`. The walk's cost follows the town's shape,
+  which this keeps; it is not the kit's own boxes, and E71 should use those.
+- _SR3: what a capture may spend._ A shot of a path traced exhibit traces 240 by 135 at 8 samples a pixel (`spp=8` in
+  its URL); a shot of first rays only, 480 by 270; a clip, 240 by 135 at one sample a frame, accumulated.
+
+**What was run.** `npm run pass-check` on the agent's cloud machine: four cores, Chromium's software WebGL 2 and
+software WebGPU. The table is in ROADMAP.md under Track R. In short: all three of SR1's shaders compile on both backends
+and agree with script on 57,600 of 57,600 pixels; compiling costs 50 to 140 ms; a million first rays into 50,001 boxes
+take 500 ms on WebGL 2 and 780 ms on WebGPU.
+
+**Why these sizes for SR3.** The slower backend walks 1.3 million rays a second here. Path tracing spends about four
+rays a pixel a sample. 240 by 135 is 32,400 pixels, so a sample of the whole target is 130,000 rays and a tenth of a
+second; eight are under a second, which is what a heavy shot of an existing exhibit takes. `npm run capture` has about
+150 shots, so five traced exhibits of three shots each add under half a minute.
+
+**Alternatives.**
+
+- _Keep the walk in a throwaway page again._ The first check did, and its numbers could not be rerun. A probe that the
+  pass runs has to be committed.
+- _Compare with a tolerance and doubles in script._ Simpler script, and a number that would hide a wrong walk behind
+  "rounding".
+- _A capture at the canvas's own size with fewer samples._ 960 by 540 at one sample is half a second and all grain; the
+  smaller target at eight samples is the picture a phone would show.
+
+**Reopen when.** The phone's SR1 or SR2 comes back; the track is accepted or refused; or E71 is built and brings the
+kit's own boxes.
+
+## D79. The Worlds wing's stretch pair as built: E88's surface nets and E89's planet, and the wing's second look
+
+**Decision.** E88 Round the Corners and E89 Small Planet are built. E87 Only What Changed is not: spike SW3 has no
+answer, and the roadmap puts E87 after it. The wing has a second look, faceted rock, written into EXHIBITS' art
+direction beside the blocks of D17: flat-shaded triangles, one palette color each, for a surface that is not made of
+blocks.
+
+**Moved down a layer.** `core/cube-sphere.ts`: the cube-to-sphere mapping, the flat map's, and the area measure. It is
+there from the start because the build asked for the mapping and its two properties to be tested in `core`. E88's
+surface nets stay in the exhibit: nothing else uses them.
+
+**Where the briefs were not followed, and what was measured instead.**
+
+- _E89, the flat map's ratio._ The catalog said the largest cell to the smallest goes "from about 1.4 to 1 to hundreds
+  to 1". With the cube planet's 13,824 cells, as 192 by 72, the flat map measures 46 to 1. The cube measures 1.39 with
+  the grid lines spaced by angle and 4.97 spaced by distance, as the catalog expected. The exhibit shows what was
+  measured, as a percentage (139, 497, 4,584), because the HUD's headline is a whole number.
+- _E89, the seam's own number._ "No height differs across the seam" became a counter as well as a test: the largest step
+  in ground height between grid points that are in the same place. It is exactly 0 for the cube, because `core` makes a
+  shared edge's points the same to the last bit from both faces: the edge parameter is `(2i - n) / n`, which is exactly
+  negated when counted from the other end, and the three squares under the square root are added smallest first, so
+  their order does not depend on the face.
+- _E88, the gap._ The catalog's "worst gap to the true surface, a tenth of a block to half a block" is a mean in the
+  exhibit, 0.012 to 0.32: the worst is set by a few cells where the field is nearly flat and reads over a block with the
+  vertices slid or not.
+- _E88, the closed-mesh test._ "Every edge is shared by two triangles" is false of surface nets on a field with thin
+  walls: a cell crossed twice has one vertex for both sheets, and four quads share an edge there. The test asserts that
+  no edge is open, and that a ball has no such edges.
+- _E88, the count._ About 30,000 vertices at the default seed, where the catalog guessed 41,000. Against E53: 59,632
+  triangles smooth, 25,092 as greedy blocks, 64,988 as unmerged blocks.
+
+**Alternatives.**
+
+- _Six faces sharing one vertex buffer (E89)._ The brief's words. Each face has to turn on its own hinge to unfold, and
+  flat shading wants three vertices a triangle anyway; shared arithmetic gives the same guarantee and is what a test can
+  hold.
+- _Marching cubes (E88)._ Sharper where two sheets pass through one cell, at the price of a table of 256 cases that
+  `technique.ts` could not explain on its page. The catalog had already chosen.
+- _One mesh for the hill (E88)._ Simpler, and every brush stroke would mesh 200,000 cells: 40 to 50 ms here. Chunks of
+  16 keep a stroke to eight chunks, about a millisecond each here.
+- _Smooth normals (the second look)._ Shared vertices and averaged normals would read as a different game from the
+  blocks. Facets keep the wing in one material.
+
+**Reopen when.** SW3 is answered (E87 can start); the phone says a brush stroke misses its 5 ms; or a third exhibit
+wants surface nets or the cube sphere's cells for something else.

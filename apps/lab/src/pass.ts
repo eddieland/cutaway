@@ -1,11 +1,11 @@
-import { FrameSeries, passMarkdown } from '@cutaway/core'
-import type { PassExhibit, PassFacts, PassReport, PassSoak, ProbeResult } from '@cutaway/core'
+import { FrameSeries, matchesOnly, passMarkdown } from '@cutaway/core'
+import type { PassExhibit, PassFacts, PassGuided, PassReport, PassSoak, ProbeResult } from '@cutaway/core'
 import { readAdapterFacts } from '@cutaway/gfx'
-import type { ArtKit, Gfx } from '@cutaway/gfx'
+import type { ArtKit, Gfx, RayRateProbe } from '@cutaway/gfx'
 import { CATALOG, mountExhibit } from '@cutaway/kit'
 import type { ExhibitMeta, MountedExhibit } from '@cutaway/kit'
 import { createPassScreen, report as sendToBridge } from '@cutaway/shell'
-import type { PassSummary } from '@cutaway/shell'
+import type { PassScreen, PassSummary } from '@cutaway/shell'
 
 import { REGISTRY } from './registry.ts'
 
@@ -18,7 +18,10 @@ import { REGISTRY } from './registry.ts'
  *   ?pass=probes          facts and probes only
  *   &warm=3&measure=10    seconds per exhibit before and during measurement
  *   &soak=300&soakx=12    seconds of soak (0 for none) and which exhibit
- *   &only=02              only exhibits whose id contains this
+ *   &only=02,31           only exhibits whose id contains one of these
+ *   &pending=1            only what still waits for a phone: exhibits with no device-pass row in their notes,
+ *                         and the roadmap's unticked spikes that need a hand (a guided step each, before the rest)
+ *   &guide=0              skip the guided steps
  *   &needs=full           only exhibits of this tier (pass-check measures the `full` ones off screen)
  *   &device=Pixel+8       the device's name; &auto=1 starts without the tap (for the headless check)
  *
@@ -36,6 +39,8 @@ export interface PassEnv {
     readonly query: URLSearchParams
     /** The GPU probes' results. Boot runs them before the first frame is drawn. */
     readonly probes: readonly ProbeResult[]
+    /** Spike SR2's million rays, already run cold with the probes. The pass runs it again warm and after the soak. */
+    readonly rayRate: RayRateProbe | null
     /** Dev server only: also append the report to `.lab/device.ndjson`. */
     readonly bridge: boolean
 }
@@ -51,6 +56,46 @@ declare global {
     // oxlint-disable-next-line eslint/no-var, vars-on-top -- only `var` declares a property of globalThis
     var cutawayPass: PassProbe | undefined
 }
+
+/** Written into the build by `vite.config.ts`, from each exhibit's NOTES.md and the roadmap. */
+declare const CUTAWAY_PENDING: { readonly exhibits: readonly string[]; readonly spikes: readonly string[] }
+
+/**
+ * Spikes that need a hand and an opinion. Each opens an exhibit as a visitor finds it, says what to try, and then
+ * asks yes or no. They run first, while the phone is still being held.
+ */
+interface GuidedStep {
+    readonly spike: string
+    readonly id: string
+    readonly query: string
+    readonly title: string
+    readonly text: string
+    readonly questions: readonly string[]
+}
+
+const GUIDED_STEPS: readonly GuidedStep[] = [
+    {
+        spike: 'SW3',
+        id: '15-infinite',
+        query: 'dig=1',
+        title: 'Walk and dig with one thumb',
+        text:
+            'Steer with the stick, and tap the ground to dig as you go, using the same thumb. A block you dug gets ' +
+            'a blue outline. Try it for half a minute, then tap Done.',
+        questions: [
+            'With the thumb that steers, can you tap to dig without the walk stopping for more than a moment?',
+            'Did the taps dig where you aimed?',
+        ],
+    },
+    {
+        spike: 'SW1',
+        id: '52-blocks',
+        query: '',
+        title: 'Dig the hill',
+        text: 'Tap the hill a few times to dig holes in it. Then tap Done.',
+        questions: ['Did each hole appear at once, within a frame or two of the tap?'],
+    },
+]
 
 const STORE_KEY = 'cutaway-device-pass'
 /** Give up waiting for an exhibit's content after this long, and measure what is there. */
@@ -162,6 +207,10 @@ function summarize(report: PassReport, interrupted: boolean): PassSummary {
         const tone = probe.status === 'pass' ? 'ok' : probe.status === 'skipped' ? 'warn' : 'bad'
         lines.push({ text: `${probe.name}: ${probe.status}. ${probe.detail}`, tone })
     }
+    for (const step of report.guided ?? []) {
+        const said = step.answers.map((item) => `${item.question} ${item.answer}.`).join(' ')
+        lines.push({ text: `${step.spike}: ${said}`, tone: 'ok' })
+    }
     const failed = report.exhibits.filter((run) => run.status === 'error')
     const slow = report.exhibits.filter((run) => run.status === 'ok' && run.frame.p95Ms > 1000 / 60 + 2)
     const measured = report.exhibits.filter((run) => run.status === 'ok').length
@@ -234,6 +283,7 @@ async function mountForPass(
     meta: ExhibitMeta,
     shotIndex: number | string,
     capacity: number,
+    query = '',
 ): Promise<Mounted> {
     const load = REGISTRY[meta.id]
     const { artKit } = env
@@ -254,7 +304,7 @@ async function mountForPass(
         artKit,
         host: env.host,
         assetsUrl: env.assetsUrl,
-        query: '',
+        query,
         mode: 'exhibit',
         // Nothing of the exhibit's goes into the address bar: a reload must come back to the pass.
         keepParams: [...env.query.keys()],
@@ -398,6 +448,50 @@ async function soakExhibit(
     }
 }
 
+/** One guided step: open the exhibit, let the human try, ask, and keep what the exhibit counted meanwhile. */
+async function runGuided(
+    env: PassEnv,
+    screen: PassScreen,
+    step: GuidedStep,
+    meta: ExhibitMeta,
+    position: string,
+): Promise<PassGuided> {
+    const state = step.query === '' ? step.id : `${step.id}?${step.query}`
+    let run: Mounted | null = null
+    try {
+        const mountedAtMs = performance.now()
+        // No shot: the exhibit as a visitor finds it, taking touches.
+        run = await mountForPass(env, meta, -1, 64, step.query)
+        const { mounted } = run
+        const tag = `Spike ${step.spike} · ${position}`
+        const tried = screen.ask({ tag, title: step.title, text: step.text, choices: ['Done'] })
+        let readyMs = -1
+        while (readyMs < 0 && performance.now() - mountedAtMs < READY_TIMEOUT_MS) {
+            if (mounted.ready()) {
+                readyMs = performance.now() - mountedAtMs
+            } else {
+                // oxlint-disable-next-line no-await-in-loop -- polling the exhibit
+                await sleep(50)
+            }
+        }
+        await tried
+        const seconds = (performance.now() - mountedAtMs) / 1000
+        const counters = mounted.counters()
+        const answers = []
+        for (const question of step.questions) {
+            // oxlint-disable-next-line no-await-in-loop -- one question after another
+            const answer = await screen.ask({ tag, title: question, text: '', choices: ['Yes', 'No'] })
+            answers.push({ spike: step.spike, question, answer: answer.toLowerCase() })
+        }
+        return { spike: step.spike, state, seconds, readyMs, answers, counters }
+    } catch (error) {
+        const answers = [{ spike: step.spike, question: 'The step failed:', answer: String(error).slice(0, 200) }]
+        return { spike: step.spike, state, seconds: 0, readyMs: -1, answers, counters: {} }
+    } finally {
+        run?.mounted.dispose()
+    }
+}
+
 /** Keep the screen on. Only works after a tap, which the Start button is. */
 async function holdScreen(): Promise<void> {
     try {
@@ -418,12 +512,26 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const only = query.get('only') ?? ''
     const soakId = CATALOG.find((meta) => meta.id.includes(query.get('soakx') ?? '12-the-conveyor'))
     const needs = query.get('needs')
+    const pendingOnly = query.get('pending') === '1'
+    const waiting = (id: string): boolean => !pendingOnly || CUTAWAY_PENDING.exhibits.includes(id)
     const exhibits = probesOnly
         ? []
         : CATALOG.filter(
-              (meta) => meta.id in REGISTRY && meta.id.includes(only) && (needs === null || meta.needs === needs),
+              (meta) =>
+                  meta.id in REGISTRY &&
+                  matchesOnly(meta.id, only) &&
+                  waiting(meta.id) &&
+                  (needs === null || meta.needs === needs),
           )
-    const computeStates = probesOnly || env.gfx.tier !== 'full' ? [] : COMPUTE_STATES.filter((s) => s.id.includes(only))
+    const computeStates =
+        probesOnly || pendingOnly || env.gfx.tier !== 'full'
+            ? []
+            : COMPUTE_STATES.filter((s) => matchesOnly(s.id, only))
+    // The guided steps belong to the pending spikes, so a pass of everything is still one tap and no questions.
+    const guidedSteps =
+        pendingOnly && query.get('guide') !== '0'
+            ? GUIDED_STEPS.filter((step) => CUTAWAY_PENDING.spikes.includes(step.spike) && step.id in REGISTRY)
+            : []
     const measured = exhibits.length + computeStates.length
     const totalS = measured * (warmS + measureS + 1.5) + soakS + 5
     const probe: PassProbe = { done: false, report: null, markdown: '' }
@@ -438,8 +546,15 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const screen = createPassScreen(env.root, {
         title: 'Measure this device',
         intro: [
-            `Tap Start, then put the device down. It runs ${measured} exhibits one after another and ` +
-                `takes about ${Math.ceil(totalS / 60)} minutes.`,
+            ...(guidedSteps.length === 0
+                ? []
+                : [
+                      `First, ${guidedSteps.length} short things to try by hand ` +
+                          `(${guidedSteps.map((step) => step.spike).join(', ')}), a minute each, ` +
+                          'with a yes or no after.',
+                  ]),
+            `${guidedSteps.length === 0 ? 'Tap Start, then' : 'Then'} put the device down. It runs ${measured} ` +
+                `exhibits one after another and takes about ${Math.ceil(totalS / 60)} minutes.`,
             'Keep this tab in front. The screen is asked to stay on. At the end, one button copies the results.',
         ],
         label: guess,
@@ -461,13 +576,37 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
 
     screen.setStatus('Reading the device', 0)
     const facts = await readFacts(env, label)
-    const { probes } = env
+    const probes = [...env.probes]
+    const rays = async (when: string): Promise<void> => {
+        if (env.rayRate !== null) {
+            screen.setStatus(`A million rays, ${when === 'soak' ? 'after the soak' : when}`, when === 'soak' ? 1 : 0.5)
+            probes.push(await env.rayRate.measure(env.gfx.renderer, env.gfx.gpuTiming, when))
+        }
+    }
 
     const runs: PassExhibit[] = []
+    const guided: PassGuided[] = []
     let soak: PassSoak | null = null
     // new Date() labels the report; nothing is scheduled from it.
     const date = new Date().toISOString().slice(0, 10)
-    const current = (): PassReport => ({ facts, date, warmS, measureS, probes, exhibits: runs, soak })
+    const current = (): PassReport => ({ facts, date, warmS, measureS, probes, exhibits: runs, soak, guided })
+    for (const [index, step] of guidedSteps.entries()) {
+        const meta = CATALOG.find((item) => item.id === step.id)
+        if (meta === undefined) {
+            continue
+        }
+        // oxlint-disable-next-line no-await-in-loop -- one step at a time, with a person in the loop
+        guided.push(await runGuided(env, screen, step, meta, `${index + 1} of ${guidedSteps.length}`))
+        store(current())
+    }
+    if (guidedSteps.length > 0) {
+        await screen.ask({
+            tag: 'Device pass',
+            title: 'That is everything by hand',
+            text: 'Tap Go, then put the device down with this tab in front.',
+            choices: ['Go'],
+        })
+    }
     for (const [index, meta] of exhibits.entries()) {
         const doneS = index * (warmS + measureS + 1.5)
         // oxlint-disable-next-line no-await-in-loop -- one exhibit at a time is the point
@@ -499,6 +638,11 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
         runs.push(run)
         store(current())
     }
+    // Spike SR2 again, now that the exhibits have warmed the device, and once more after the soak: a tracer runs
+    // the GPU flat out, and what heat does to its rate is the question.
+    if (measured > 0) {
+        await rays('warm')
+    }
     if (soakS > 0 && soakId !== undefined) {
         const doneS = measured * (warmS + measureS + 1.5)
         soak = await soakExhibit(env, soakId, soakS, (s) => {
@@ -506,6 +650,10 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
             screen.setStatus(`Soak · ${soakId.number} ${soakId.title} · about ${left} min left`, (doneS + s) / totalS)
         })
     }
+    if (soak !== null) {
+        await rays('soak')
+    }
+    env.rayRate?.dispose()
     const report = current()
     store(report)
     probe.report = report

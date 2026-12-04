@@ -42,7 +42,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 | 9     | The visitor's loop   | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
 | 10    | Light, and no engine | L    | E33 Bounce, E60 No Engine                                           |
 | W     | Worlds (a track)     | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
-| W2    | Worlds, second set   | L    | Planned: E80 Elbow Room to E87 Only What Changed                    |
+| W2    | Worlds, second set   | L    | E80 Elbow Room to E89 Small Planet; E87 waits for spike SW3         |
 
 Why this order. Culling on the CPU comes first because it needs nothing but math and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
@@ -602,11 +602,18 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
       Explanation are open._
 - [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
       Find out whether a tap can dig while the same thumb steers, before E87 is designed round it.
-- [ ] **E87 Only What Changed.** After E86 and SW3.
+- [ ] **E87 Only What Changed.** After E86 and SW3. _Not started: SW3 has no answer yet. Its test is a guided step of
+      the device pass now (`/?pass&pending=1`, TOOLING.md), and its two answers come back in the report's Spikes lines._
 - [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
-- [ ] Stretch: **E88 Round the Corners.** After E57. Needs a line in EXHIBITS' art direction first: the wing's second
-      look is flat-shaded blocks (D17), and this is faceted rock.
-- [ ] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise.
+- [x] Stretch: **E88 Round the Corners.** After E57. The line in EXHIBITS' art direction is written: the wing's second
+      look is faceted rock, beside the flat-shaded blocks (D17), and it says where each applies. _Built. Seed 1: 29,748
+      vertices, one a crossed cell; 59,632 triangles against 25,092 for the same hill through E53's mesher; mean gap to
+      the surface 0.01 of a block, 0.32 with the vertices left at cell centers (D79). The device pass, and the human's
+      Prediction and Explanation, are open._
+- [x] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise. _Built, on `core/cube-sphere.ts`.
+      Measured: largest cell to smallest 1.39 to 1 with even cells, 4.97 to 1 without, and 46 to 1 for a flat map of the
+      same 13,824 cells, where the catalog expected hundreds (D79). The device pass, and the human's Prediction and
+      Explanation, are open._
 
 **Done when.** On a phone you can light a cave, watch an explorer finish a dungeon nobody authored, and send someone a
 link to a world with no edge that has your tower in it.
@@ -670,22 +677,59 @@ on purpose: it is E71's headline number, and the prediction is the human's. The 
 GPU, triangles, a second ray from the hit, a loop inside a loop, or adding frames together. Times on a software renderer
 say what a capture costs and nothing about a phone.
 
+**The agent's half of the spikes, 2026-12-04.** The track is still proposed; this is the checking its spikes asked for,
+committed this time. The walk is `core/ray-walk.ts` (script, with every sum rounded to 32 bits in the shader's order)
+and `gfx/ray-walk.tsl.ts` (the fragment stage), tested in `core` against asking every box. `npm run pass-check` runs all
+of it; the numbers below are from the agent's cloud machine, four cores and software renderers, and say nothing about a
+phone.
+
+| Asked, of 57,600 pixels into a town of 4,097 boxes | WebGL 2                    | WebGPU, off screen                | Phone, WebGPU | Phone, WebGL 2 |
+| -------------------------------------------------- | -------------------------- | --------------------------------- | ------------- | -------------- |
+| One walk a pixel: pixels that disagree with script | 0                          | 0                                 |               |                |
+| ... first draw, then each draw after               | 110 ms, then 33 ms         | 100 ms, then 34 to 44 ms          |               |                |
+| A second ray from the hit, towards the sun         | 0 disagree                 | 0 disagree                        |               |                |
+| ... first draw, then each draw after               | 130 to 160 ms, then 50 ms  | 113 to 128 ms, then 49 to 64 ms   |               |                |
+| A loop of walks: 2 paths of 3 walks, in two loops  | 0 disagree                 | 0 disagree                        |               |                |
+| ... first draw, then each draw after               | 220 to 280 ms, then 150 ms | 216 to 288 ms, then 160 to 190 ms |               |                |
+| Box tests a pixel: one walk, two, a loop           | 67, 111, 296               | the same                          |               |                |
+| A million first rays into 50,001 boxes (SR2)       | 500 ms: 2,000 rays a ms    | 780 ms: 1,280 rays a ms           |               |                |
+| ... the same after the exhibits, and after a soak  | 500 ms, 533 ms             | not run headless                  |               |                |
+
+The first draw carries the pipeline's compile, so compiling costs about its difference from the next: 50 to 140 ms here,
+the loop of walks the most. Each draw's time includes a read-back, which this machine rounds to a sixtieth of a second.
+No walk ran out of its 512 steps. One thing three did need: a `Break()` followed by more statements in the same branch
+compiles, with a WGSL warning that the rest is unreachable, so the walk's two exits are an if and an else.
+
 **Spikes.**
 
 - [ ] **Spike SR1, the walk on the phone.** A page like `spike-s3.html`, with the walk above on WebGPU and, with
       `?gl=1`, on WebGL 2: does it draw, how many pixels disagree with script, and how long does its pipeline take to
       compile? Before the phone sees it, add headless what E72 and E73 need and the check did not try: a second ray from
       the hit, and a loop of walks. _The headless half of the first question is answered above._ If the fragment stage
-      fails on the phone, the track is `full` and the walk moves into a compute pass.
+      fails on the phone, the track is `full` and the walk moves into a compute pass. _Agent half done, 2026-12-04: the
+      page is `/spike-sr1.html` (`?gl=1` for WebGL 2), and the device pass runs the same three probes on both backends
+      at once, a WebGL 2 renderer being made beside the WebGPU one, so `/?pass&pending=1` answers this without the page.
+      Headless, a second ray from the hit and a loop of walks inside a loop both compile and agree with script on every
+      pixel, on both backends (table above). The phone's two columns are empty._
 - [ ] **Spike SR2, rays a millisecond.** A fifth probe for the device pass (`gfx/probes.ts`, D41): a million first rays
       into E02's town as boxes, off screen, timed by timestamp queries (D57), once after the warm-up and again after the
       soak, because a tracer runs the GPU flat out and heat is the risk. Every size below follows from this one number.
       E33's own device pass, still open, is an earlier hint: its 32 texture reads at every pixel are the same kind of
-      work as one ray's walk, and lighter.
-- [ ] **Spike SR3, what a capture costs.** The software renderer walked between 3 and 5 million rays a second in the
+      work as one ray's walk, and lighter. _Agent half done, 2026-12-04: `RayRateProbe` in `gfx/probes.ts`. The pass
+      runs it cold with the other probes, again once the exhibits are measured and again after the soak, and writes
+      three lines under Spikes. It needs no compute, so a `basic` device runs it too, on the wall clock where there are
+      no timestamp queries. The town is E02's placement with a nominal box for each kind, because the probes run before
+      the art kit has loaded. Headless: 1,280 rays a millisecond on software WebGPU and 2,000 on software WebGL 2, at 90
+      box tests a ray. The phone's number is not in yet._
+- [x] **Spike SR3, what a capture costs.** The software renderer walked between 3 and 5 million rays a second in the
       check. A shot of 64 samples at 960 by 540, four rays a sample, is about 130 million rays: half a minute. Choose
       the shots' trace size and sample counts so that `npm run capture` and the clips (D60) stay quick. A shot's sample
-      count goes in its URL, as every control does.
+      count goes in its URL, as every control does. _Answered, 2026-12-04 (D78). On this machine the committed walk does
+      1.3 to 2 million rays a second into E02's town, less than the first check's smaller towns gave. A capture shot of
+      a path traced exhibit traces 240 by 135, a quarter of the canvas each way, at `spp=8`: about a million rays, under
+      a second. A shot of first rays only (E70, E71) traces 480 by 270, a tenth of a second a frame. A clip traces 240
+      by 135 at one sample a frame and lets the frames add up, which is E73's lesson anyway: a tenth of a second a
+      frame, about 17 s on a seven-second film._
 
 **Rules for the track.**
 

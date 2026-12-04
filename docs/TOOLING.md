@@ -585,8 +585,10 @@ What it does, in order, and how long it takes:
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Facts               | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores                                                                                             | 1 s   |
 | Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute. Pass, fail or error | 2 s   |
+| Rays (SR1, SR2)     | Track R's spikes, with the probes and needing no compute: three walks in the fragment stage against script, on this backend and on WebGL 2; then a million rays, timed            | 5 s   |
 | Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured, every pass timed. Thirty exhibits                                                                             | 7 min |
 | Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E21's `gpu`                                                                                   | 15 s  |
+| Rays again (SR2)    | The million rays once the exhibits are measured, and once more after the soak                                                                                                     | 2 s   |
 | Soak (S0)           | E12 playing itself for five minutes; the first and last half minute compared                                                                                                      | 5 min |
 | Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                               |       |
 
@@ -595,7 +597,8 @@ About thirteen minutes in all. The screen is asked to stay on; the tab must stay
 Where the Markdown goes. It is laid out by destination:
 
 - **Device** is a table for the README's list of reference devices.
-- **Spikes** is four lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 and S5 in Phase 4.
+- **Spikes** is four lines to paste under S0 and S1 in Phase 0 of the roadmap, and S4 and S5 in Phase 4; then a line for
+  each of the Rays track's probes (SR1, SR2) and each guided step (SW1, SW3), for Track R and Track W2.
 - **Measurements** has one row per exhibit, under a heading that names the file: paste each into the Measurements table
   of that exhibit's `NOTES.md`. The columns are the template's.
 - **Passes** is one row per exhibit: each pass's median and 95th-percentile milliseconds, largest first, and whether
@@ -605,18 +608,39 @@ Where the Markdown goes. It is laid out by destination:
 Then run `npm run fmt`, which wraps the pasted lines.
 
 Switches, all optional: `?pass=probes` runs the facts and the probes only, in a second; `&only=21` measures the exhibits
-whose id contains `21`; `&warm=3&measure=10` are the seconds per exhibit; `&soak=600&soakx=14` are the soak's seconds (0
-for none) and exhibit; `&device=Pixel+8` names the device; `&auto=1` starts without the tap. On the dev server the whole
-report is also appended to `.lab/device.ndjson`.
+whose id contains `21`, and `&only=07,31,60` those whose id contains any item of the list; `&warm=3&measure=10` are the
+seconds per exhibit; `&soak=600&soakx=14` are the soak's seconds (0 for none) and exhibit; `&device=Pixel+8` names the
+device; `&auto=1` starts without the tap. On the dev server the whole report is also appended to `.lab/device.ndjson`.
+
+**Only what still waits for a phone: `/?pass&pending=1`.** The build reads the repository when it starts
+(`pendingPhoneJobs` in `apps/lab/vite.config.ts`) and writes two lists into the page: the exhibits whose `NOTES.md` has
+no row from a device pass in its Measurements table (a row whose notes begin "Device pass" and a date), and the spikes
+the roadmap has not ticked. With `&pending=1` the pass measures only those exhibits, and it begins with a guided step
+for each pending spike that needs a hand:
+
+| Spike | Opens                               | Asks, by tap                                                        |
+| ----- | ----------------------------------- | ------------------------------------------------------------------- |
+| SW3   | E15 with `dig=1`: a tap marks a dig | Can the steering thumb dig without stopping the walk; did taps land |
+| SW1   | E52                                 | Did each hole appear within a frame or two                          |
+
+A guided step shows a card at the top of the screen over the live exhibit, with one Done button, then each question with
+Yes and No. The answers, the seconds spent, how long the exhibit took to arrive and its counters at the end go into the
+Markdown as one line a spike, under Spikes. `&guide=0` skips them. Pasting a row into an exhibit's notes, or ticking a
+spike, takes it off the list at the next build, so the same address always means "what is left".
 
 If the tab dies part-way, opening `/?pass` again offers "Show the last run": everything measured before it died, marked
 as interrupted. A soak that did not finish is a result.
 
 `npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that the
-four probes run and pass on Chromium's software WebGPU adapter, that on WebGL 2 every `basic` exhibit mounts in its
-shot's state, reports frames and counters and unmounts, the soak runs, and the Markdown is produced (in
-`.lab/captures/pass-*.md`, with a screenshot of the summary), and that every `full` exhibit, which WebGL 2 skips, is
-measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`). It takes about six minutes.
+four probes and the Rays track's seven (SR1 on both backends, SR2 cold) run and pass on Chromium's software WebGPU
+adapter, that on WebGL 2 every `basic` exhibit mounts in its shot's state, reports frames and counters and unmounts, the
+soak runs, and the Markdown is produced (in `.lab/captures/pass-*.md`, with a screenshot of the summary), and that every
+`full` exhibit, which WebGL 2 skips, is measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`).
+A fourth run is `&pending=1` with a thumb: Playwright taps the canvas, Done and an answer to each question, and the run
+must record a dig and measure something. `npm run pass-check -- --pending` runs that one alone, in half a minute. The
+whole check takes about six minutes on a machine with a GPU's worth of cores; on a slow software renderer the third run
+can report "content had not all arrived after 60 s" for an exhibit measured straight after E05, whose frames the GPU is
+still working through.
 
 ## The phone loop
 

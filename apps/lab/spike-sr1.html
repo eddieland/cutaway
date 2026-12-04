@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Cutaway spike SR1: a ray's walk in the fragment stage</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 16px;
+                background: #0b0e14;
+                color: #d7deea;
+                font:
+                    14px/1.45 ui-monospace,
+                    Menlo,
+                    Consolas,
+                    monospace;
+            }
+            h1 {
+                font-size: 16px;
+            }
+            canvas {
+                width: min(100%, 480px);
+                image-rendering: pixelated;
+                border: 1px solid #263044;
+            }
+            li {
+                margin: 6px 0;
+            }
+            textarea {
+                width: 100%;
+                height: 9em;
+                background: #121826;
+                color: inherit;
+                border: 1px solid #263044;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Spike SR1: a ray's walk through a tree of boxes, in the fragment stage, on this device</h1>
+        <p id="status">Running…</p>
+        <canvas id="picture" width="240" height="240"></canvas>
+        <div id="out"></div>
+        <script type="module" src="/src/spike-sr1.ts"></script>
+    </body>
+</html>

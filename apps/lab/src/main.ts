@@ -1,6 +1,6 @@
 import '@cutaway/shell/style.css'
 import type { CapabilityTier, ProbeResult } from '@cutaway/core'
-import { createGfx, loadArtKit, runGpuProbes, warmArtKit } from '@cutaway/gfx'
+import { RayRateProbe, createGfx, loadArtKit, runGpuProbes, runWalkProbes, warmArtKit } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
 import { CATALOG, WINGS, mountExhibit } from '@cutaway/kit'
 import type { MountedExhibit } from '@cutaway/kit'
@@ -97,6 +97,7 @@ let galleryScrollPx = 0
 /** Whether the hero is on screen. It only spends battery while it is. */
 let heroVisible = true
 let passProbes: ProbeResult[] = []
+let rayRate: RayRateProbe | null = null
 const lifetime = new AbortController()
 
 function navigate(id: string | null, read: string | null = null): void {
@@ -308,8 +309,30 @@ function passEnv(device: Gfx): Omit<PassEnv, 'artKit'> {
         assetsUrl: `${import.meta.env.BASE_URL}baked/`,
         query: new URLSearchParams(location.search),
         probes: passProbes,
+        rayRate,
         bridge: import.meta.env.DEV,
     }
+}
+
+/**
+ * The Rays track's spikes (ROADMAP, Track R), cold: SR1's three walks on this backend and, where this backend is
+ * WebGPU, again on a WebGL 2 renderer made for the purpose, so that one visit answers for both; then SR2's million
+ * rays, which the pass times again once the device is warm.
+ */
+async function rayProbes(device: Gfx): Promise<ProbeResult[]> {
+    const results = await runWalkProbes(device.renderer, device.backend)
+    if (device.backend === 'webgpu') {
+        try {
+            const second = await createGfx({ canvas: document.createElement('canvas'), forceWebGL: true })
+            results.push(...(await runWalkProbes(second.renderer, second.backend)))
+            second.dispose()
+        } catch (error) {
+            results.push({ id: 'sr1-first-webgl2', name: 'One walk a pixel', status: 'error', detail: String(error) })
+        }
+    }
+    rayRate = new RayRateProbe()
+    results.push(await rayRate.measure(device.renderer, device.gpuTiming, 'cold'))
+    return results
 }
 
 async function boot(): Promise<void> {
@@ -329,10 +352,15 @@ async function boot(): Promise<void> {
             // A lost WebGPU device leaves a blank canvas and no error. Start again on WebGL 2,
             // once: with ?gl=1 already set there is no device to lose.
             void reloadOnDeviceLoss(gfx.lost)
+            // The pass's probes take seconds now that rays are among them, so the art kit downloads meanwhile.
+            const kitUrl = `${import.meta.env.BASE_URL}baked/`
+            const earlyKit = query.has('pass') ? loadArtKit(kitUrl, lifetime.signal) : null
+            void earlyKit?.catch(() => null)
             if (query.has('pass')) {
                 // Before anything is drawn: a machine with no screen to present to loses its WebGPU device at
                 // the first frame (D13), and the probes are the part of the pass it can still answer.
                 passProbes = await runGpuProbes(gfx.renderer, gfx.tier === 'full')
+                passProbes.push(...(await rayProbes(gfx)))
             }
             if (query.get('pass') === 'probes') {
                 // Facts and probes only: nothing more is loaded, and nothing is ever drawn to the canvas.
@@ -346,7 +374,7 @@ async function boot(): Promise<void> {
             if (!query.has('pass') && !query.has('read')) {
                 void REGISTRY[query.get('x') ?? heroFor(tier, query)]?.().catch(() => null)
             }
-            artKit = await loadArtKit(`${import.meta.env.BASE_URL}baked/`, lifetime.signal)
+            artKit = await (earlyKit ?? loadArtKit(kitUrl, lifetime.signal))
             warmArtKit(gfx.renderer, artKit)
         } catch (error) {
             console.warn('[lab] no usable renderer:', String(error))

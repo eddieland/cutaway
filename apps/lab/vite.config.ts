@@ -1,9 +1,10 @@
-import { appendFile, mkdir, readdir } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vite'
-import type { Plugin } from 'vite'
+import type { Plugin, UserConfig } from 'vite'
 
+import { hasPhoneMeasurement, pendingSpikes } from '../../packages/core/src/device-pass.ts'
 import { CATALOG, WINGS } from '../../packages/kit/src/catalog.ts'
 
 /** The public address: the one index.html's canonical link and robots.txt name. */
@@ -81,17 +82,38 @@ function sitemap(): Plugin {
     }
 }
 
-export default defineConfig({
+/**
+ * What still waits for a phone, read from the repository when the build or the dev server starts: the exhibits whose
+ * NOTES.md has no row from a device pass, and the spikes the roadmap has not ticked. `/?pass&pending=1` runs these
+ * and nothing else (docs/TOOLING.md, "The device pass").
+ */
+async function pendingPhoneJobs(): Promise<{ exhibits: string[]; spikes: string[] }> {
+    const exhibitsUrl = new URL('../../exhibits/', import.meta.url)
+    const exhibits: string[] = []
+    for (const id of (await readdir(exhibitsUrl)).toSorted()) {
+        // oxlint-disable-next-line no-await-in-loop -- a few dozen small files, once
+        const notes = await readFile(new URL(`${id}/NOTES.md`, exhibitsUrl), 'utf8').catch(() => null)
+        if (notes !== null && !hasPhoneMeasurement(notes)) {
+            exhibits.push(id)
+        }
+    }
+    const roadmap = await readFile(new URL('../../docs/ROADMAP.md', import.meta.url), 'utf8')
+    return { exhibits, spikes: pendingSpikes(roadmap) }
+}
+
+export default defineConfig(async (): Promise<UserConfig> => ({
     base: './',
+    define: { CUTAWAY_PENDING: JSON.stringify(await pendingPhoneJobs()) },
     plugins: [deviceBridge(), vercelAnalytics(), sitemap()],
     build: {
         target: 'es2023',
         sourcemap: true,
-        // Two pages: the lab, and the S3 spike's measuring page (decision D20).
+        // Three pages: the lab, the S3 spike's measuring page (decision D20) and the SR1 spike's (Track R).
         rolldownOptions: {
             input: {
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
                 spike: fileURLToPath(new URL('./spike-s3.html', import.meta.url)),
+                spikeSr1: fileURLToPath(new URL('./spike-sr1.html', import.meta.url)),
             },
         },
     },
@@ -100,4 +122,4 @@ export default defineConfig({
         host: true,
         allowedHosts: ['.ts.net', '.trycloudflare.com'],
     },
-})
+}))
