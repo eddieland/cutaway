@@ -1,6 +1,3 @@
-import { Vector3 } from 'three'
-import type { PerspectiveCamera } from 'three'
-
 import {
     AIR,
     BlockLight,
@@ -14,7 +11,7 @@ import {
     pickBlock,
 } from '@cutaway/core'
 import type { BlockHit, LightWave } from '@cutaway/core'
-import { OrbitRig } from '@cutaway/gfx'
+import { OrbitRig, screenRay } from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
@@ -42,16 +39,6 @@ const STARTING_TORCHES = 3
 const TORCH_EVERY_TICKS = 40
 /** How many cells either side of the Lens center get their level printed on the cut. */
 const LABEL_REACH = 3
-
-const eye = new Vector3()
-const ray = new Vector3()
-
-/** The line of sight through a point on screen: origin and direction into `out`. `ndc` runs -1..1. */
-function screenRay(camera: PerspectiveCamera, ndcX: number, ndcY: number, out: Float32Array): void {
-    eye.setFromMatrixPosition(camera.matrixWorld)
-    ray.set(ndcX, ndcY, 0.5).unproject(camera).sub(eye).normalize()
-    out.set([eye.x, eye.y, eye.z, ray.x, ray.y, ray.z])
-}
 
 function inHill(x: number, y: number, z: number): boolean {
     return x >= 0 && y >= 0 && z >= 0 && x < HILL_X && y < HILL_Y && z < HILL_Z

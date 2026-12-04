@@ -1029,6 +1029,21 @@ export const SHOTS: readonly ShotCheck[] = [
     // One pass: two thirds of what three keep.
     { exhibit: '80-elbow-room', shot: 'onepass', expect: { headline: [2, 2.6], objects: [9500, 12_000] } },
     {
+        exhibit: '81-downhill',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1 at E51's defaults: 7,692 cells of land, all of it draining, 99 cells raised into lakes.
+        expect: { headline: [7692, 7692], lakes: [99, 99], rivers: [171, 171], upstream: [0, 0], drawCalls: [4, 8] },
+        phone: { headline: [7692, 7692], rivers: [171, 171] },
+    },
+    // The reveal: the arrows, and one drop followed to the sea.
+    { exhibit: '81-downhill', shot: 'lens', expect: { headline: [7692, 7692], upstream: [133, 133], path: [20, 40] } },
+    { exhibit: '81-downhill', shot: 'drop', expect: { upstream: [133, 133], path: [20, 40] } },
+    { exhibit: '81-downhill', shot: 'arrows', expect: { upstream: [133, 133], drawCalls: [8, 9] } },
+    // Break it: no flood. A quarter of the land never arrives, and most of the rivers are gone.
+    { exhibit: '81-downhill', shot: 'stranded', expect: { headline: [5750, 5750], lakes: [0, 0], rivers: [45, 45] } },
+    { exhibit: '81-downhill', shot: 'play', expect: { headline: [3000, 7000], rivers: [150, 2000] } },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,

@@ -355,3 +355,4 @@ export {
     type HillSettings,
 } from './hill.ts'
 export { pickBlock, type BlockHit } from './pick.ts'
+export { MinHeap } from './heap.ts'
