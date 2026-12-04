@@ -597,8 +597,8 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 - [x] **E81 Downhill.** Waits for nothing but E51's terrain.
 - [x] **E83 Keys Before Locks.** Waits for nothing but `core`'s dungeon.
 - [x] **E84 A Thousand Dungeons.** After E83, whose solver is one of its measures.
-- [ ] **E86 Bigger Than a Chunk.** After E15, which is built. E15's `generateColumn` moves to `core` here, when a second
-      exhibit needs it.
+- [x] **E86 Bigger Than a Chunk.** After E15, which is built. E15's `generateColumn` moved to `core` here, and its
+      reader `parseColumn` to `stream`. _Built; the device pass and the human's Prediction and Explanation are open._
 - [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
       Find out whether a tap can dig while the same thumb steers, before E87 is designed round it.
 - [ ] **E87 Only What Changed.** After E86 and SW3.

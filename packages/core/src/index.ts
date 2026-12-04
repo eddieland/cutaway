@@ -190,12 +190,25 @@ export {
     type TileTree,
 } from './tile-select.ts'
 export {
+    COLUMN_CHUNKS,
+    COLUMN_HEADER_INTS,
+    COLUMN_MAGIC,
+    SLICE_QUADS,
+    columnFaces,
+    columnSliceBytes,
+    createColumnScratch,
+    generateColumn,
+    type ColumnBuilder,
+    type ColumnScratch,
+} from './column.ts'
+export {
     AIR,
     BLOCK_UV,
     CHUNK,
     EARTH,
     GRASS,
     GROUND_LEVEL,
+    MASONRY,
     MOSS,
     PADDED,
     ROCK,

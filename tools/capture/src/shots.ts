@@ -1110,6 +1110,32 @@ export const SHOTS: readonly ShotCheck[] = [
     // Play: every loop possible. Most of the far rooms are now too near.
     { exhibit: '84-a-thousand-dungeons', shot: 'loops', expect: { headline: [440, 440], failed: [440, 440] } },
     {
+        exhibit: '86-bigger-than-a-chunk',
+        shot: 'hook',
+        thumb: true,
+        // The load region round the start: seven structures have a chunk in it, five of them in more than one, and
+        // every chunk built its part of each. Each chunk asked nine regions.
+        expect: { headline: [0, 0], headlineOf: [7, 7], spanning: [5, 5], asked: [9, 9], live: [30, 50] },
+        phone: { headline: [0, 0], headlineOf: [7, 7], asked: [9, 9] },
+    },
+    // The reveal, caught while chunks are still being generated and asking.
+    { exhibit: '86-bigger-than-a-chunk', shot: 'observer', expect: { headline: [0, 0], live: [1, 38] } },
+    { exhibit: '86-bigger-than-a-chunk', shot: 'settled', expect: { headline: [0, 0], headlineOf: [7, 7] } },
+    // Break it: each chunk builds only what is anchored in it. The five that span chunks are cut, and one more is
+    // missing from the only chunk of its box that is loaded.
+    {
+        exhibit: '86-bigger-than-a-chunk',
+        shot: 'broken',
+        expect: { headline: [6, 6], headlineOf: [7, 7], asked: [1, 1] },
+    },
+    { exhibit: '86-bigger-than-a-chunk', shot: 'brokenObserver', expect: { headline: [6, 6], asked: [1, 1] } },
+    // Play: viaducts up to ten chunks long. The ring is twenty-five regions, and still nothing is cut.
+    {
+        exhibit: '86-bigger-than-a-chunk',
+        shot: 'long',
+        expect: { headline: [0, 0], headlineOf: [5, 12], asked: [25, 25] },
+    },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,

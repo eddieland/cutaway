@@ -46,6 +46,7 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '83-keys-before-locks': async () => (await import('@cutaway/exhibit-83-keys-before-locks')).exhibit,
     '84-a-thousand-dungeons': async () => (await import('@cutaway/exhibit-84-a-thousand-dungeons')).exhibit,
     '85-torchlight': async () => (await import('@cutaway/exhibit-85-torchlight')).exhibit,
+    '86-bigger-than-a-chunk': async () => (await import('@cutaway/exhibit-86-bigger-than-a-chunk')).exhibit,
 }
 
 /**

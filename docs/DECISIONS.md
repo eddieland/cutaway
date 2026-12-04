@@ -2855,3 +2855,47 @@ only the box the change reached. Light is flat across a cell, which is the lesso
 
 **Reopen when.** The device pass shows the pack or the upload on the phone's frame-time strip, or a voxel world with no
 edge (E15, E86, E87) wants light.
+
+## D77. The second Worlds set as built: what moved down a layer, and where the briefs were not followed
+
+**Decision.** E80 to E86 are built in the order the roadmap's Track W2 gives them, except that E82 was built straight
+after E81, whose rivers it prices. Each exhibit's own choices are in its `NOTES.md`, under "Things the brief did not
+say". The ones that reach past one exhibit are here.
+
+**Moved down a layer, each when a second exhibit needed it.**
+
+- `core`: block light (`block-light.ts`) and E57's hill (`hill.ts`) for E85; a binary min-heap (`heap.ts`) for E81 and
+  E82; the island's heights and drainage (`drainage.ts`) when E82 needed E81's rivers; E83's level design
+  (`level-design.ts`) when E84 measured it; E15's `generateColumn` (`column.ts`) when E86 built in it, with one new
+  argument, a function called between the terrain and the mesher. One block kind was added, `MASONRY`.
+- `stream`: `parseColumn`, the reader of what `generateColumn` writes. It returns the streamer's own chunk type, which
+  `core` cannot name.
+- `gfx`: `screenRay` (a pick ray from a tap), `Ribbon`, `HeightTerrain` and `LakeSurface`, and the island's water and
+  ribbon materials, shared by E81 and E82.
+
+**Not moved.** E86's worker plumbing is a second copy of E15's, about 250 lines, with the structures' settings added to
+the request. Two users would justify one generic pool wrapper in `kit`; it was left because E87 is the third and will
+say what the request has to carry (edits), which two cannot.
+
+**Where a brief's number or rule did not hold.**
+
+- _E82, "steepest stretch under 10%"._ The road's steepest five-step stretch is 16% on seed 1, against 48% with the
+  slope free. A hard limit was tried at 10% and 15% and made worse roads: the search then takes any detour, however
+  long, to avoid one steep step. The price stayed a price. The search runs on ground averaged over three cells, because
+  single cells of the raw terrain are rougher than any road is.
+- _E82, lengths._ The island is 129 cells; roads are hundreds of meters, not kilometers, and sharing roads saves a
+  quarter of the length, not "several times".
+- _E84, instancing._ One mesh of 1,024 quads with two positions a corner, not 1,024 instances. Still one draw.
+- _E85, the torches are not in the link._ A link carries the seed, the controls and the camera; torches placed by hand
+  are lost on reload. A list of cells in the URL was left until someone wants to share a lit cave.
+- _E86, the count._ "Cut 0 of 7" counts the structures with a chunk loaded now, not a fixed 212, and a longer viaduct
+  does not measurably slow the generator (3.3 ms a column with or without, in Node).
+
+**Alternatives.**
+
+- _Leave the shared code in the first exhibit and import it from the second._ Exhibits do not import exhibits: each is
+  one lazy chunk, and a learner reading one should not need another's folder.
+- _Move E86's plumbing to `kit` now._ See above.
+
+**Reopen when.** E87 is designed: it is the third generated world, and the first whose chunks are not a pure function of
+position.

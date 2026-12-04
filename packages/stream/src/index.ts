@@ -24,6 +24,7 @@ export {
     syntheticCatalog,
     syntheticSize,
 } from './testing.ts'
+export { parseColumn } from './column.ts'
 export { createGeneratorTransport, generatedCatalog, type ChunkGenerate } from './generator.ts'
 export {
     JOURNEY_STEP_S,
