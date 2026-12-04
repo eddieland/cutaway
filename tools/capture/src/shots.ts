@@ -1062,6 +1062,29 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: '82-switchbacks', shot: 'play', expect: { headline: [10, 20], road: [380, 440] } },
     {
+        exhibit: '83-keys-before-locks',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: seven corridors could hold a lock and three do. A thousand dungeons, all of them finishable.
+        expect: { headline: [1000, 1000], placed: [3, 3], bridges: [7, 7], round: [0, 0], sealed: [0, 0] },
+        phone: { headline: [1000, 1000], placed: [3, 3] },
+    },
+    { exhibit: '83-keys-before-locks', shot: 'graph', expect: { headline: [1000, 1000], states: [40, 40] } },
+    // Break it: keys in any room. A third of a thousand can be finished, and seed 2 strands six rooms.
+    { exhibit: '83-keys-before-locks', shot: 'anywhere', expect: { headline: [328, 328], sealed: [6, 6] } },
+    // Break it, second switch: locks along the route. All finishable, and one of seed 3's orders nothing.
+    {
+        exhibit: '83-keys-before-locks',
+        shot: 'round',
+        expect: { headline: [1000, 1000], placed: [3, 3], round: [1, 1] },
+    },
+    // Play: at loop chance 0.5 fewer corridors can hold a lock.
+    {
+        exhibit: '83-keys-before-locks',
+        shot: 'loops',
+        expect: { headline: [1000, 1000], placed: [0, 2], round: [0, 0] },
+    },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,
