@@ -368,3 +368,16 @@ export {
     pathFrom,
 } from './drainage.ts'
 export type { Drainage } from './drainage.ts'
+export {
+    ENTRANCE,
+    MAX_LOCKS,
+    bridgesTo,
+    designLevel,
+    exitOf,
+    locksBefore,
+    locksWalkedRound,
+    routeTo,
+    solve,
+    walk as walkRooms,
+} from './level-design.ts'
+export type { Level, LevelSettings, Solution } from './level-design.ts'

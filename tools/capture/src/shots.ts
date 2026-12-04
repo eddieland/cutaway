@@ -1085,6 +1085,31 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [1000, 1000], placed: [0, 2], round: [0, 0] },
     },
     {
+        exhibit: '84-a-thousand-dungeons',
+        shot: 'hook',
+        thumb: true,
+        // 1,024 plans in one draw. With the test on none is unfit: the 70 that failed were made again, 74 times.
+        expect: {
+            headline: [0, 0],
+            failed: [70, 70],
+            again: [74, 74],
+            tries: [2, 2],
+            made: [1024, 1024],
+            drawCalls: [1, 2],
+        },
+        phone: { headline: [0, 0], made: [1024, 1024] },
+    },
+    {
+        exhibit: '84-a-thousand-dungeons',
+        shot: 'sorted',
+        expect: { headline: [0, 0], again: [74, 74], drawCalls: [2, 4] },
+    },
+    // Break it: no test. Seventy plans whose far room is under six corridors away stay on the floor.
+    { exhibit: '84-a-thousand-dungeons', shot: 'untested', expect: { headline: [70, 70], again: [0, 0] } },
+    { exhibit: '84-a-thousand-dungeons', shot: 'untestedSorted', expect: { headline: [70, 70], again: [0, 0] } },
+    // Play: every loop possible. Most of the far rooms are now too near.
+    { exhibit: '84-a-thousand-dungeons', shot: 'loops', expect: { headline: [440, 440], failed: [440, 440] } },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,
