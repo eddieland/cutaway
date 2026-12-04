@@ -42,7 +42,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 | 9     | The visitor's loop   | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
 | 10    | Light, and no engine | L    | E33 Bounce, E60 No Engine                                           |
 | W     | Worlds (a track)     | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
-| W2    | Worlds, second set   | L    | E80 Elbow Room to E89 Small Planet; E87 waits for spike SW3         |
+| W2    | Worlds, second set   | L    | E80 Elbow Room to E89 Small Planet; E87 next, SW3 answered          |
 
 Why this order. Culling on the CPU comes first because it needs nothing but math and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
@@ -84,14 +84,16 @@ in place.
       writes this line. `&soak=600` makes it ten._ **iPhone 18 Pro Max, 2026-12-02:** 5.0 min of E12 The Conveyor,
       playing itself; the tab survived. First 30 s: p50 17.0, p95 17.0, max 33.0 ms; 3 long of 1800. Last 30 s: p50
       17.0, p95 18.0, max 34.0 ms; 5 long of 1801. Median by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00
-      to 2.00.
+      to 2.00. **iPhone, 2026-12-04:** 5.0 min of E12 The Conveyor, playing itself; the tab survived. First 30 s: p50
+      17.0, p95 17.0, max 33.0 ms; 6 long of 1800. Last 30 s: p50 17.0, p95 17.0, max 34.0 ms; 10 long of 1801. Median
+      by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00 to 2.00.
 - [x] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
       the phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
       iOS. _Automated: the device pass runs two probes of our own through three's API (compute with a buffer read back;
       a compute-written indirect draw, read back) and writes this line. Both pass on headless Chromium's software
       adapter (D41)._ **iPhone 18 Pro Max, 2026-12-02:** compute with a buffer read back, **pass** (counted 682 of 1024,
       expected 682; 0 wrong entries in the list); indirect drawing, **pass** (indirect instance count 10, expected 10;
-      10 of 16 columns lit, 0 wrong).
+      10 of 16 columns lit, 0 wrong). **iPhone, 2026-12-04:** both **pass** again, with the same numbers.
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
       _The iPhone's numbers are recorded there: every exhibit at 60 fps, the most script about 6 ms at p95 (E06). No
       second phone is coming (D68), so nothing is left to wait for: whether the budgets stay as written, with E06 over
@@ -225,7 +227,7 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       adapter, compute half and draw half. `/?pass=probes` runs it alone (D41)._ **iPhone 18 Pro Max, 2026-12-02:**
       compute writes the instance count, one indirect draw, result read back: **pass** (indirect instance count 10,
       expected 10; 10 of 16 columns lit, 0 wrong). The GPU culler against the CPU's test: **pass** (GPU kept 34325 of
-      200000, CPU 34325; 0 disagree).
+      200000, CPU 34325; 0 disagree). **iPhone, 2026-12-04:** both **pass** again, with the same numbers.
 - [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
       target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D52). Every
       shot up to E52 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
@@ -245,7 +247,7 @@ budget, and E13 can make a hitch appear and disappear on demand. **Share point 2
       software adapter: compute reads a `DepthTexture` with `textureLoad` and writes the levels into a storage buffer
       (D54). A fourth device-pass probe checks it texel by texel._ **iPhone 18 Pro Max, 2026-12-02:** compute builds a
       depth pyramid from a drawn depth texture, read back: **pass** (6 levels, 683 texels, 0 wrong; nearest corner 0.250
-      (drawn at 0.25), top 1.000).
+      (drawn at 0.25), top 1.000). **iPhone, 2026-12-04:** **pass** again, with the same numbers.
 - [x] **E21's compute step** (D42's promise). _The field stays in script; the agent step is a kernel, and the slider
       goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D56)._
 - [x] **E05 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of
@@ -288,10 +290,11 @@ between the two paths in one exhibit shows it. **Share point 3.**
       wired by `kit/horizon-world.ts`._
 - [x] **E14 Horizon.** _Built; the device pass and the human's Prediction and Explanation are open. The world is flat:
       the "peak" is a height slider (D38)._
-- [x] Stretch: **E07 Meshlets.** _Built; the device pass and the human's Prediction and Explanation are open. A seeded
-      moon of 327,680 triangles, cut at bake time into clusters of 32, 64 or 124 with meshopt's clusterizer; one compute
-      pass culls them by frustum and normal cone into three indirect draws. From outside, 2,856 of 5,120 clusters face
-      away and 144,896 triangles are drawn; the GPU agrees with the CPU (D62)._
+- [x] Stretch: **E07 Meshlets.** _Built; device pass run 2026-12-04 on the iPhone: 60 fps, the cull 0.04 ms and the
+      scene 3.25 ms of GPU. The human's Prediction and Explanation are open. A seeded moon of 327,680 triangles, cut at
+      bake time into clusters of 32, 64 or 124 with meshopt's clusterizer; one compute pass culls them by frustum and
+      normal cone into three indirect draws. From outside, 2,856 of 5,120 clusters face away and 144,896 triangles are
+      drawn; the GPU agrees with the CPU (D62)._
 
 **Done when.** E14 shows the whole world to the horizon on a phone, inside the frame and memory budgets.
 
@@ -343,8 +346,10 @@ rate has been measured on a phone._
       its phase, with Phase 5; the device pass and the human's Prediction and Explanation are open. Nothing about real
       frame times could be checked without a GPU (D39)._
 - [x] Stretch: **E31 Many Lights.** _Built; explains three's own clustered lighting addon rather than replacing it, as
-      its catalog entry allows. The device pass and the human's Prediction and Explanation are open. 256 lights, 6 in a
-      lit cell on average in the capture, the addon's lists read back and matched by `technique.ts` (D63)._
+      its catalog entry allows. The human's Prediction and Explanation are open. 256 lights, 6 in a lit cell on average
+      in the capture, the addon's lists read back and matched by `technique.ts` (D63). Device pass run 2026-12-04 on the
+      iPhone: 60 fps, but frame p95 20.0 ms, the only exhibit yet whose p95 is over 17; the scene 5.87 ms of GPU at p50
+      and 7.64 at p95. One cell (the break-it) was not measured._
 
 ---
 
@@ -481,10 +486,12 @@ stands, so they are two more for Phase 9 to rework if it is accepted: see "What 
 - [x] **A lit path beside the stage's `lit()`.** The grid as two textures and the per-pixel blend, in `gfx`
       (`probe-field.ts`, `probe-light.tsl.ts`). three's `LightProbeGrid` addon was read and not used (rule 4).
 - [x] **E33 Bounce:** all five beats, both failure modes with their switches, probe spacing as Play. _Built on the
-      `basic` tier (D71); the device pass and the human's Prediction and Explanation are open._
+      `basic` tier (D71); device pass run 2026-12-04 on the iPhone. The human's Prediction and Explanation are open._
 - [ ] **The device pass on E33 (human).** What only the phone can say: the cost of 32 texture reads a pixel and a 2048
       shadow map; script time while the wall moves and four probes a frame are gathered; whether both whole-texture
-      uploads a frame are felt.
+      uploads a frame are felt. _Untouched, on the iPhone, 2026-12-04: 60 fps, the scene 3.25 ms of GPU at p50 with its
+      32 reads a pixel and the shadow map. The wall did not move, so the script while relighting and the uploads are
+      still open._
 - [ ] **Bake on the GPU.** D64's later step: every probe live. Not started; D70 says what it would need.
 - [ ] **Shadow-map bias, as its own exhibit.** The research report's suggestion for opening this wing, and now the third
       shadow map written by hand (E30, E33). Not started.
@@ -493,14 +500,17 @@ stands, so they are two more for Phase 9 to rework if it is accepted: see "What 
 
 - [x] **E60 No Engine:** E02's town drawn by three and by raw WebGPU in the same frame, side by side; every pipeline,
       bind group and buffer listed by its label with its commands a frame; three's commands counted beside. _Built,
-      `full` only; the raw renderer is inside the exhibit (D72). The device pass and the human's Prediction and
-      Explanation are open._
+      `full` only; the raw renderer is inside the exhibit (D72). Device pass run 2026-12-04 on the iPhone. The human's
+      Prediction and Explanation are open._
 - [x] **The capture reads the raw target back.** _`shotPictures` (D73). In the captures the two pictures differ on about
       400 of 518,400 pixels._
 - [x] **Render bundles.** _A Play control of E60 and not a separate exhibit: the town's draws recorded once and
       replayed, with the main thread's time for a frame beside the unbundled time (D72)._
 - [ ] **The device pass on E60 (human).** It has never run on a real GPU or on WebKit: whether the raw pass draws at all
       on iOS; the script time of thousands of draws with and without the bundle; what Reuse off does to the frame.
+      _Untouched, on the iPhone, 2026-12-04: the raw pass draws on iOS, 19 draws in 1.59 ms of GPU against 2.80 for
+      three's, at 60 fps. The two pictures differ on 2,006 pixels (411 headless), and three counted 136 commands a frame
+      (271 headless); neither has been looked into. The bundle and Reuse off are still open._
 - [ ] **A pipeline cache exhibit.** D64's other follow-on: E13's compile hitch at the API's level. Not started.
 
 **Done when.** On the phone, the red on the street reads as bounced light with the captions hidden, both of E33's
@@ -539,16 +549,20 @@ build order.
       Explanation are open. Its reveal is the Lens, not the observer: see its notes._
 - [x] **E55 Doorways.** After E54. Reuses E02's plane tests. _Built; the device pass and the human's Prediction and
       Explanation are open. The plane tests, the dungeon generator and its mesh are in `core` now._
-- [ ] **Spike SW1, is a main-thread fallback ever needed?** _Reworded when E52 was built. The spike first asked how long
+- [x] **Spike SW1, is a main-thread fallback ever needed?** _Reworded when E52 was built. The spike first asked how long
       one 32-cubed chunk takes to mesh on the main thread, to decide whether E52 could ship before the worker pool
       existed. The pool exists and E52 meshes in it, with no main-thread path (D27). What is left for a phone: open E52
       on the reference phone and record "last chunk, in a worker" from the HUD, how long the landscape takes to appear,
       and whether a dig lands within a frame or two. If a phone has too few cores for the pool to keep up, or workers
       fail to start, that is the case for a fallback. In a worker in headless Chromium on the agent's machine a chunk
-      takes 1.8 to 5.3 ms._
-- [x] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool. _Built on the worker pool; the device pass,
-      SW1's phone numbers and the human's Prediction and Explanation are open. Digging and placing were not driven in a
-      browser: the capture harness cannot tap._
+      takes 1.8 to 5.3 ms._ **iPhone, 2026-12-04:** tried for 18 s in `52-blocks`, which took 926 ms to arrive. Did each
+      hole appear at once, within a frame or two of the tap? **yes**. Counted: headline 93,495, headlineOf 12,487,500,
+      blocks 2,081,250, chunks 128, meshMs 1, editedFaces 865, edits 54, drawCalls 114, triangles 186,991. _No fallback:
+      on four cores the workers started and kept up, the human saw each of 54 edits within a frame or two, and a chunk's
+      last mesh read 1 ms (the clock is whole milliseconds), against 1.8 to 5.3 headless. D27 stands._
+- [x] **E52 Blocks.** After E51 and SW1. Better after Phase 3's worker pool. _Built on the worker pool; measured on the
+      iPhone on 2026-12-02, SW1 answered on 2026-12-04. The human's Prediction and Explanation are open. Digging and
+      placing were not driven in a browser: the capture harness cannot tap._
 - [x] **E53 Bigger Quads.** After E52. _Built; the device pass and the human's Prediction and Explanation are open. The
       chunk fill and the greedy mesher are in `core` (D28). The catalog's "pixel-identical" does not hold: the capture
       counts 2,057 pixels of T-junction cracks, which the notes take as the lesson._
@@ -600,10 +614,17 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 - [x] **E86 Bigger Than a Chunk.** After E15, which is built. E15's `generateColumn` moved to `core` here, and its
       reader `parseColumn` to `stream`. _Built; device pass run 2026-12-04 on the iPhone. The human's Prediction and
       Explanation are open._
-- [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
-      Find out whether a tap can dig while the same thumb steers, before E87 is designed round it.
-- [ ] **E87 Only What Changed.** After E86 and SW3. _Not started: SW3 has no answer yet. Its test is a guided step of
-      the device pass now (`/?pass&pending=1`, TOOLING.md), and its two answers come back in the report's Spikes lines._
+- [x] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
+      Find out whether a tap can dig while the same thumb steers, before E87 is designed round it. **iPhone,
+      2026-12-04:** tried for 39 s in `15-infinite?dig=1`, which took 758 ms to arrive. With the thumb that steers, can
+      you tap to dig without the walk stopping for more than a moment? **yes**. Did the taps dig where you aimed?
+      **yes**. Counted: headline 64, downloaded 0, live 49, holes 0, inFlight 0, queued 0, memoryMb 4.59, traveledM
+      201.77, generateMs 2, hitches 0, digs 29, digsWalking 0, drawCalls 18, triangles 13,239. _Read with the counters:
+      all 29 digs were made with the stick let go (`digsWalking`, "dug with the stick held", is 0), over 202 m of
+      walking. The thumb takes turns: steer, lift, tap, steer again, and the pause was short enough to answer yes. E87
+      should expect a dig between steps, not during one._
+- [ ] **E87 Only What Changed.** After E86 and SW3. _Not started. SW3 is answered (above, and D79), so nothing it waits
+      for is open._
 - [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
 - [x] Stretch: **E88 Round the Corners.** After E57. The line in EXHIBITS' art direction is written: the wing's second
       look is faceted rock, beside the flat-shaded blocks (D17), and it says where each applies. _Built. Seed 1: 29,748
@@ -683,26 +704,35 @@ and `gfx/ray-walk.tsl.ts` (the fragment stage), tested in `core` against asking 
 of it; the numbers below are from the agent's cloud machine, four cores and software renderers, and say nothing about a
 phone.
 
-| Asked, of 57,600 pixels into a town of 4,097 boxes | WebGL 2                    | WebGPU, off screen                | Phone, WebGPU | Phone, WebGL 2 |
-| -------------------------------------------------- | -------------------------- | --------------------------------- | ------------- | -------------- |
-| One walk a pixel: pixels that disagree with script | 0                          | 0                                 |               |                |
-| ... first draw, then each draw after               | 110 ms, then 33 ms         | 100 ms, then 34 to 44 ms          |               |                |
-| A second ray from the hit, towards the sun         | 0 disagree                 | 0 disagree                        |               |                |
-| ... first draw, then each draw after               | 130 to 160 ms, then 50 ms  | 113 to 128 ms, then 49 to 64 ms   |               |                |
-| A loop of walks: 2 paths of 3 walks, in two loops  | 0 disagree                 | 0 disagree                        |               |                |
-| ... first draw, then each draw after               | 220 to 280 ms, then 150 ms | 216 to 288 ms, then 160 to 190 ms |               |                |
-| Box tests a pixel: one walk, two, a loop           | 67, 111, 296               | the same                          |               |                |
-| A million first rays into 50,001 boxes (SR2)       | 500 ms: 2,000 rays a ms    | 780 ms: 1,280 rays a ms           |               |                |
-| ... the same after the exhibits, and after a soak  | 500 ms, 533 ms             | not run headless                  |               |                |
+| Asked, of 57,600 pixels into a town of 4,097 boxes | WebGL 2                    | WebGPU, off screen                | Phone, WebGPU             | Phone, WebGL 2     |
+| -------------------------------------------------- | -------------------------- | --------------------------------- | ------------------------- | ------------------ |
+| One walk a pixel: pixels that disagree with script | 0                          | 0                                 | 0                         | 0                  |
+| ... first draw, then each draw after               | 110 ms, then 33 ms         | 100 ms, then 34 to 44 ms          | 462 ms, then 1 ms         | 184 ms, then 17 ms |
+| A second ray from the hit, towards the sun         | 0 disagree                 | 0 disagree                        | 0 disagree                | 0 disagree         |
+| ... first draw, then each draw after               | 130 to 160 ms, then 50 ms  | 113 to 128 ms, then 49 to 64 ms   | 211 ms, then 2 ms         | 150 ms, then 17 ms |
+| A loop of walks: 2 paths of 3 walks, in two loops  | 0 disagree                 | 0 disagree                        | 0 disagree                | 0 disagree         |
+| ... first draw, then each draw after               | 220 to 280 ms, then 150 ms | 216 to 288 ms, then 160 to 190 ms | 215 ms, then 4 ms         | 172 ms, then 16 ms |
+| Box tests a pixel: one walk, two, a loop           | 67, 111, 296               | the same                          | the same                  | the same           |
+| A million first rays into 50,001 boxes (SR2)       | 500 ms: 2,000 rays a ms    | 780 ms: 1,280 rays a ms           | 5.1 ms: 197,790 rays a ms | not run            |
+| ... the same after the exhibits, and after a soak  | 500 ms, 533 ms             | not run headless                  | 5.4 ms, 3.8 ms            | not run            |
 
 The first draw carries the pipeline's compile, so compiling costs about its difference from the next: 50 to 140 ms here,
 the loop of walks the most. Each draw's time includes a read-back, which this machine rounds to a sixtieth of a second.
 No walk ran out of its 512 steps. One thing three did need: a `Break()` followed by more statements in the same branch
 compiles, with a WGSL warning that the rest is unreachable, so the walk's two exits are an if and an else.
 
+**The phone's half, 2026-12-04.** The iPhone ran the same probes in the device pass; the two right-hand columns above
+are its numbers, and the spikes below have its lines. Every walk agrees with script on every pixel, on both backends,
+with no walk cut off. Compiling costs 130 to 170 ms on WebGL 2 and about 210 ms on WebGPU, except the first walk's
+pipeline on WebGPU at about 460 ms. WebGL 2's 16 to 17 ms after the first draw is a frame's length: the read-back waits
+for one, as it does headless, so it says nothing about the walk. The million rays are timed by the GPU's clock (D57);
+the wall clock read 6, 7 and 5 ms. That is about 150 times the software adapter, and the run after the soak was the
+fastest of the three, not the slowest. The probe traces first rays only, which leave the camera together and walk
+similar paths; a bounce's rays scatter, and no probe has timed those.
+
 **Spikes.**
 
-- [ ] **Spike SR1, the walk on the phone.** A page like `spike-s3.html`, with the walk above on WebGPU and, with
+- [x] **Spike SR1, the walk on the phone.** A page like `spike-s3.html`, with the walk above on WebGPU and, with
       `?gl=1`, on WebGL 2: does it draw, how many pixels disagree with script, and how long does its pipeline take to
       compile? Before the phone sees it, add headless what E72 and E73 need and the check did not try: a second ray from
       the hit, and a loop of walks. _The headless half of the first question is answered above._ If the fragment stage
@@ -710,8 +740,11 @@ compiles, with a WGSL warning that the rest is unreachable, so the walk's two ex
       page is `/spike-sr1.html` (`?gl=1` for WebGL 2), and the device pass runs the same three probes on both backends
       at once, a WebGL 2 renderer being made beside the WebGPU one, so `/?pass&pending=1` answers this without the page.
       Headless, a second ray from the hit and a loop of walks inside a loop both compile and agree with script on every
-      pixel, on both backends (table above). The phone's two columns are empty._
-- [ ] **Spike SR2, rays a millisecond.** A fifth probe for the device pass (`gfx/probes.ts`, D41): a million first rays
+      pixel, on both backends (table above)._ **iPhone, 2026-12-04:** all three walks **pass** on both backends, webgpu
+      and webgl2: 0 of 57,600 pixels disagree with script, 0 walks cut off, 66.9, 111.0 and 296.0 box tests a pixel.
+      About 461, 209 and 211 ms to compile on webgpu; 167, 133 and 156 ms on webgl2. The fragment stage does the work,
+      so the track stays `basic`.
+- [x] **Spike SR2, rays a millisecond.** A fifth probe for the device pass (`gfx/probes.ts`, D41): a million first rays
       into E02's town as boxes, off screen, timed by timestamp queries (D57), once after the warm-up and again after the
       soak, because a tracer runs the GPU flat out and heat is the risk. Every size below follows from this one number.
       E33's own device pass, still open, is an earlier hint: its 32 texture reads at every pixel are the same kind of
@@ -720,7 +753,10 @@ compiles, with a WGSL warning that the rest is unreachable, so the walk's two ex
       three lines under Spikes. It needs no compute, so a `basic` device runs it too, on the wall clock where there are
       no timestamp queries. The town is E02's placement with a nominal box for each kind, because the probes run before
       the art kit has loaded. Headless: 1,280 rays a millisecond on software WebGPU and 2,000 on software WebGL 2, at 90
-      box tests a ray. The phone's number is not in yet._
+      box tests a ray._ **iPhone, 2026-12-04:** **pass** all three times (0 of 10,000 disagree with script; 90.2 box
+      tests a ray). A million rays into 50,000 boxes, by the GPU's clock: cold 5.1 ms, 197,790 rays a millisecond (wall
+      6.0 ms, first draw 211 ms); warm 5.4 ms, 184,374 (wall 7.0, first draw 29 ms); after the soak 3.8 ms, 262,269
+      (wall 5.0, first draw 23 ms).
 - [x] **Spike SR3, what a capture costs.** The software renderer walked between 3 and 5 million rays a second in the
       check. A shot of 64 samples at 960 by 540, four rays a sample, is about 130 million rays: half a minute. Choose
       the shots' trace size and sample counts so that `npm run capture` and the clips (D60) stay quick. A shot's sample
@@ -748,10 +784,12 @@ compiles, with a WGSL warning that the rest is unreachable, so the walk's two ex
    against a box is already `box-tracer.ts`; the tree's walk arrives with E71, the sampler with E72, the adding-up with
    E73.
 
-The arithmetic that sizes everything, once SR2 has its number: a phone that walks R rays a millisecond, in an exhibit
-that gives rays G milliseconds of the frame, has R times G rays. Path tracing spends about four a pixel a sample (the
-first hit, the sun, one bounce, the sun again), so it lights a quarter of that many pixels each frame. The trace
-target's size comes from there, not from the canvas.
+The arithmetic that sizes everything: a phone that walks R rays a millisecond, in an exhibit that gives rays G
+milliseconds of the frame, has R times G rays. Path tracing spends about four a pixel a sample (the first hit, the sun,
+one bounce, the sun again), so it lights a quarter of that many pixels each frame. The trace target's size comes from
+there, not from the canvas. SR2 put R at about 185,000 first rays on the iPhone, the slowest of its three runs. At G of
+4 ms that is 740,000 rays and 185,000 pixels a sample, about a seventh of the phone's 880 by 1,532 canvas. Bounce rays
+will be slower than first rays by an amount nobody has measured, so that is a ceiling, not a size.
 
 **Steps, in build order.** Each lists what it waits for.
 
@@ -775,8 +813,8 @@ After E72 it has ray traced shadows and E33's probes relit on the GPU. After E74
 
 ### The exhibits, as briefs
 
-Numbers E70 to E78 are held for the track: the next free ten after E60. All are `basic` if SR1 holds on the phone.
-Numbers in the hooks are targets, as in the catalog.
+Numbers E70 to E78 are held for the track: the next free ten after E60. All are `basic` if SR1 holds on the phone, and
+it held on the iPhone (2026-12-04). Numbers in the hooks are targets, as in the catalog.
 
 #### E70 One Ray
 
@@ -888,13 +926,15 @@ where that pixel's light came from.
 
 **Risks.**
 
-- **The phone's rays a millisecond is unknown, and everything is sized from it.** SR2 comes before E73. If it comes back
-  short, in this order: a smaller trace target and more frames to settle; let three draw the first hit and trace only
-  from it; then compute, on `full`.
+- **The phone's rays a millisecond sizes everything.** SR2 measured first rays: about 185,000 to 262,000 a millisecond
+  on the iPhone. Scattered rays, which E73 spends most of its budget on, are unmeasured. If they come back short, in
+  this order: a smaller trace target and more frames to settle; let three draw the first hit and trace only from it;
+  then compute, on `full`.
 - **One large shader.** A loop of walks may compile slowly somewhere. Reports of WebGL on Windows unrolling such loops
   are old and were not rechecked, and the desktop browser this project tests on is still unrecorded (Phase 0). SR1
-  measures the compile; E13's warm-up is the answer to a slow one.
-- **Heat.** A tracer has no idle frame unless it is given one. Rule 2, and SR2 measured again after the soak.
+  measures the compile; E13's warm-up is the answer to a slow one. On the iPhone the slowest was about 460 ms.
+- **Heat.** A tracer has no idle frame unless it is given one. Rule 2, and SR2 measured again after the soak. On the
+  iPhone the run after the soak was the fastest, but the soak is five minutes of E12, not of tracing.
 - **Noise is the lesson in E73, and it flickers.** Its "last guess" switch needs a slower rate under reduced motion,
   which Phase 9 already asks of the canvas.
 - **Half-float targets to add frames into, on WebGL 2 on a phone.** E32 uses one, but the device pass has only measured

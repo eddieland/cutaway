@@ -82,12 +82,12 @@ export const MADE: MadeSection = {
         },
     ],
     figures: [
-        { value: '30 of 30', label: 'measured exhibits at 60 fps, frame p95 17 ms' },
+        { value: '43 of 43', label: 'exhibits at 60 fps; frame p95 17 ms in all but E31 (20 ms)' },
         { value: '6 ms', label: 'the most script in a frame, p95 (E06; the budget is 5)' },
         { value: '0.03 ms', label: 'of GPU to cull 8,000 walkers (E40)' },
         { value: '5 min', label: 'soak of E12 with no drift in frame time' },
     ],
     source:
-        'iPhone 18 Pro Max, iOS 27.2.1, Chrome 158, WebGPU at pixel ratio 2: the first device pass, 2 December ' +
-        '2026. It is the one phone measured, and a fast one: these numbers are not a floor.',
+        'iPhone 18 Pro Max, iOS 27.2.1, Chrome 158, WebGPU at pixel ratio 2: the device passes of 2 and 4 ' +
+        'December 2026. It is the one phone measured, and a fast one: these numbers are not a floor.',
 }

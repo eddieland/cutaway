@@ -54,9 +54,10 @@ _For the human._
 
 ## Measurements
 
-| Device                                                 | Headline number                                              | CPU ms             | GPU ms                             | Notes                                                                                                                             |
-| ------------------------------------------------------ | ------------------------------------------------------------ | ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software WebGPU, off screen (agent) | 48 commands a frame raw, 271 by three, for the same 19 draws | raw: script 0.2 ms | raw pass 1,041; three's pass 1,177 | Not a phone, not a real GPU. 411 of 518,400 pixels differ. 32 a draw: 678 commands; bundled: 6. Reuse off: 4 objects made a frame |
+| Device                                                 | Headline number                                              | CPU ms             | GPU ms                             | Notes                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------ | ------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software WebGPU, off screen (agent) | 48 commands a frame raw, 271 by three, for the same 19 draws | raw: script 0.2 ms | raw pass 1,041; three's pass 1,177 | Not a phone, not a real GPU. 411 of 518,400 pixels differ. 32 a draw: 678 commands; bundled: 6. Reuse off: 4 objects made a frame                                                                                                                             |
+| iPhone                                                 | 48 commands a frame, raw                                     | 2.0                | 4.9                                | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 602. Pixel ratio 2.00. threeCommands 136, rawDraws 19, bundled 0, created 0, encodeMs 0.08, rawGpuMs 1.59, threeMs 2.80, differ 2,006, drawCalls 2, triangles 3 |
 
 ## What surprised me
 
@@ -64,4 +65,9 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Not run on a phone, and not on a real GPU: captures run on a software WebGPU adapter, off screen.
+Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04); the device checklist
+is still open. The raw pass draws on WebKit's WebGPU, the first real GPU it has met: 19 raw draws, 1.59 ms of GPU
+against 2.80 for three's side. Two numbers differ from the software adapter and have not been looked into: the two
+pictures differ on 2,006 pixels (411 of 518,400 headless, at 960 by 540; the phone's canvas is 880 by 1,532), and three
+issued 136 commands a frame (271 headless). Kit's pass that shows the two side by side took 2.01 ms of GPU at p50, more
+than the raw town. Bundles and Reuse off were not tried.

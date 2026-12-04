@@ -69,9 +69,10 @@ _For the human._
 
 ## Measurements
 
-| Device                              | Headline number                                     | CPU ms                              | GPU ms                                 | Notes                                                                                                                            |
-| ----------------------------------- | --------------------------------------------------- | ----------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software (agent) | 1,080 of 1,080 probes up to date; 601,950 bake rays | relight 2.3 ms for 4 probes a frame | WebGPU, software: shadow 47, scene 654 | Not a phone. 21 draws, 143,424 triangles. Leak counter 31% with Visibility, 61% without; light in shadow 27%, 0% with Bounce off |
+| Device                              | Headline number                                     | CPU ms                              | GPU ms                                 | Notes                                                                                                                                                                                                                                               |
+| ----------------------------------- | --------------------------------------------------- | ----------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software (agent) | 1,080 of 1,080 probes up to date; 601,950 bake rays | relight 2.3 ms for 4 probes a frame | WebGPU, software: shadow 47, scene 654 | Not a phone. 21 draws, 143,424 triangles. Leak counter 31% with Visibility, 61% without; light in shadow 27%, 0% with Bounce off                                                                                                                    |
+| iPhone                              | 1,080 of 1,080 probes up to date                    | 1.0                                 | 3.3                                    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. stale 0, solid 67, shadowLight 27, leak 31, bakeRays 601,950, bakeMs 769, rays 0, relightMs 0, drawCalls 21, triangles 143,424 |
 
 ## What surprised me
 
@@ -79,4 +80,6 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet. Not run on a phone.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04);
+the device checklist is still open. The wall was not moved, so the relight (four probes a frame in script) and the two
+whole-texture uploads were not measured: `rays 0, relightMs 0`.

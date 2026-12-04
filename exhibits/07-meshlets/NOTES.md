@@ -50,9 +50,10 @@ None new: compute writing an indirect draw's count is S4, which passed on the iP
 
 ## Measurements
 
-| Device                                                    | Headline number              | CPU ms | GPU ms                         | Notes                                                |
-| --------------------------------------------------------- | ---------------------------- | ------ | ------------------------------ | ---------------------------------------------------- |
-| Headless Chromium, software WebGPU, off screen, 960 x 540 | 144,896 of 327,680 triangles |        | cull 0.6, scene 503 (software) | 2,856 of 5,120 clusters face away; GPU and CPU agree |
+| Device                                                    | Headline number                    | CPU ms | GPU ms                         | Notes                                                                                                                                                                                                                                  |
+| --------------------------------------------------------- | ---------------------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software WebGPU, off screen, 960 x 540 | 144,896 of 327,680 triangles       |        | cull 0.6, scene 503 (software) | 2,856 of 5,120 clusters face away; GPU and CPU agree                                                                                                                                                                                   |
+| iPhone                                                    | 157,248 of 327,680 triangles drawn | 1.0    | 3.2                            | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 602. Pixel ratio 2.00. clustersDrawn 2,457, facingAway 2,663, outside 0, clusters 5,120, padding 0, disagree 0, drawCalls 1, triangles 1 |
 
 ## What surprised me
 
@@ -81,3 +82,6 @@ times by timestamp query (the vertex stage pulls three storage reads a corner, w
 the moon and Freeze with one thumb in portrait; whether the hatched ghosts read in daylight.
 
 ## Device quirks found
+
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04);
+the device checklist is still open.
