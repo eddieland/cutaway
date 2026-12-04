@@ -2805,3 +2805,53 @@ hint would cure it at a cost in bytes that has not been measured.
 
 **Reopen when.** The cards' films look coarse too, or the wings' films cost too much of a phone's data, or Chromium's
 encoder takes a quantizer for H.264.
+
+---
+
+## D76. Spike SW2: a light level reaches the pixel through one 3D texture, read at the fragment's own cell
+
+**Decision.** E85's levels are a `Data3DTexture`, one byte a cell (64 by 64 by 48, 196,608 bytes), read in the fragment
+shader with `texture3DLoad` at the air cell half a block in front of the face. A solid cell's byte is 255, so the same
+texture tells the Lens's cut where the rock is. A changed light costs the picture one pack of the levels and one upload.
+No mesh is built again, and E53's greedy quads stay merged.
+
+**What was run.** A throwaway script drove the exhibit in headless Chromium for 25 s on each backend, the lantern
+stepping four times a second, and timed both ways on the same hill (seed 1). Chromium's timer is coarsened to 0.1 ms.
+The agent's cloud machine, software renderers: none of this is a phone's number.
+
+| Way                                                  | What one changed light costs                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 3D texture, WebGL 2 (`?gl=1`)                        | Pack 0.7 ms median, 1.2 ms at the 95th percentile; the frame that carries the upload renders 0.2 ms slower |
+| 3D texture, WebGPU off screen (`?offscreen=1`)       | Pack 0.7 ms median, 1.4 ms at the 95th percentile; the frame that carries the upload renders 0.3 ms slower |
+| Vertex levels, one quad a face (32,494 quads)        | 25 ms to mesh the hill's eight chunks again and read a level a vertex: about 3 ms a chunk, before upload   |
+| Vertex levels, greedy quads (12,546), which is wrong | 17 ms for the eight chunks: about 2 ms a chunk, before upload                                              |
+
+**Answers to the spike's questions.**
+
+- _Does the capture's software renderer draw the first?_ Yes. r187's WebGL 2 fallback writes `texelFetch` on a
+  `sampler3D` for `texture3DLoad`, and the capture draws it with no warning; so does the software WebGPU adapter off
+  screen. A red, unsigned-byte `Data3DTexture` with nearest filtering and `unpackAlignment` 1.
+- _What does one changed torch cost each way?_ Under a millisecond and a half against 2 to 25 ms. A torch at 15 reaches
+  14 cells, so in this hill of 32-block chunks it touches between one and all eight of them; the lantern crosses a chunk
+  border every few steps.
+
+**Why.** The numbers, and three things they do not show. A vertex's level is shared by a whole merged quad, so the
+vertex way must either stop merging faces of different light, which undoes E53 wherever a torch stands, or be wrong. The
+texture way keeps the light out of the mesher altogether, so a flood can be shown a ring a tick with nothing rebuilt.
+And the cut under the Lens needs the levels of air that has no face.
+
+**Cost.** One more texture and one dependent read a fragment. The whole texture is sent for any change, 192 kB, though a
+torch changes about a thousand of its bytes; three r187 has no partial update for a 3D texture that both backends take.
+Packing visits every cell, 0.7 ms here; if the phone shows that on the frame-time strip while the lantern rides, pack
+only the box the change reached. Light is flat across a cell, which is the lesson's look and not a smooth one.
+
+**Alternatives.**
+
+- _Vertex colors, re-meshed._ Measured above. It is what a world too large for one texture would do, chunk by chunk in
+  E15's workers; that is E87's or a later exhibit's problem, not this one's.
+- _A 2D texture laid out as an atlas of layers._ What WebGL 1 would need. Both backends here have 3D textures.
+- _Linear filtering,_ for smooth light. It reads rock's 255 into the air beside it unless the solid mark moves to a
+  second channel, and smooth light hides the steps the exhibit is about.
+
+**Reopen when.** The device pass shows the pack or the upload on the phone's frame-time strip, or a voxel world with no
+edge (E15, E86, E87) wants light.

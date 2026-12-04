@@ -1001,4 +1001,23 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '58-biomes', shot: 'broken', expect: { headline: [5, 20] } },
     // The widest blend: the seam falls further.
     { exhibit: '58-biomes', shot: 'wide', expect: { headline: [0.2, 1] } },
+    {
+        exhibit: '85-torchlight',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: the last of three torches relit about 1,600 cells; a torch in open air would be 4,089.
+        expect: { headline: [300, 4089], lit: [2000, 9000], torches: [3, 3], stale: [0, 0], lantern: [100, 12_000] },
+        phone: { headline: [300, 4089] },
+    },
+    { exhibit: '85-torchlight', shot: 'lens', expect: { headline: [300, 4089] } },
+    // Break it: every change floods the whole hill again, and the lantern's steps do too.
+    {
+        exhibit: '85-torchlight',
+        shot: 'relight',
+        expect: { headline: [196_608, 196_608], lantern: [196_608, 196_608] },
+    },
+    // Break it, the bug: the lantern has left forty steps of glow behind it.
+    { exhibit: '85-torchlight', shot: 'bug', expect: { stale: [1000, 30_000] } },
+    // The dimmest torch reaches seven cells, not fourteen.
+    { exhibit: '85-torchlight', shot: 'dim', expect: { headline: [20, 575], lit: [200, 3000] } },
 ]

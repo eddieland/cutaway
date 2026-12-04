@@ -339,3 +339,19 @@ export {
     moveBounceWall,
     type BounceTown,
 } from './bounce-town.ts'
+export { BlockLight, LightWave, MAX_LIGHT, countWrongLevels } from './block-light.ts'
+export {
+    HILL_CHUNKS_X,
+    HILL_CHUNKS_Y,
+    HILL_CHUNKS_Z,
+    HILL_X,
+    HILL_Y,
+    HILL_Z,
+    PADDED_BLOCKS,
+    copyHillChunk,
+    fillHillBlocks,
+    fillHillDensity,
+    hillIndex,
+    type HillSettings,
+} from './hill.ts'
+export { pickBlock, type BlockHit } from './pick.ts'

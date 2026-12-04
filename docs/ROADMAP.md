@@ -582,12 +582,14 @@ that reaches the sea, a dungeon that can be finished, things larger than a chunk
 A track like the first: each step lists what it waits for, and steps are in build order. Every exhibit is on the `basic`
 tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 
-- [ ] **Spike SW2, light to the pixel.** For E85. Two ways for a level per cell to reach a fragment: a 3D texture of the
+- [x] **Spike SW2, light to the pixel.** For E85. Two ways for a level per cell to reach a fragment: a 3D texture of the
       hill's 196,608 levels, read at the fragment's own cell (r187 exports `texture3D` and `texture3DLoad` from TSL and
       its WebGL 2 fallback has 3D textures; neither has been run here), or the level baked into vertex colors, with
       every chunk a change touches meshed again. Record what one changed torch costs each way in headless Chromium, and
-      whether the capture's software renderer draws the first. The phone's number is the human's.
-- [ ] **E85 Torchlight.** After SW2, and waits for nothing else: E57's hill and E53's mesher are built. First because
+      whether the capture's software renderer draws the first. The phone's number is the human's. _Answered: the 3D
+      texture. It draws on both backends in the capture; a changed light costs 0.7 ms to pack and one 192 kB upload,
+      against 2 to 3 ms for every chunk meshed again (D76)._
+- [x] **E85 Torchlight.** After SW2, and waits for nothing else: E57's hill and E53's mesher are built. First because
       its hook is the strongest of the ten and it stands alone. Its brief is drafted when the build starts, as every
       brief in this track is: an exhibit's folder is how the build's sitemap knows an exhibit is built, so none is made
       before then.
