@@ -1044,6 +1044,24 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '81-downhill', shot: 'stranded', expect: { headline: [5750, 5750], lakes: [0, 0], rivers: [45, 45] } },
     { exhibit: '81-downhill', shot: 'play', expect: { headline: [3000, 7000], rivers: [150, 2000] } },
     {
+        exhibit: '82-switchbacks',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1, five villages, ten roads asked for: 354 m built, and no stretch of it steeper than 16%.
+        expect: { headline: [10, 20], road: [330, 380], villages: [5, 5], fords: [0, 3], searched: [20_000, 32_000] },
+        phone: { headline: [10, 20], road: [330, 380] },
+    },
+    { exhibit: '82-switchbacks', shot: 'lens', expect: { headline: [10, 20], road: [330, 380] } },
+    // Break it: slope is free. A third less road, and the steepest stretch is three times as steep.
+    { exhibit: '82-switchbacks', shot: 'straight', expect: { headline: [35, 60], road: [220, 270] } },
+    // Break it, second switch: no discount on built road. A third more road for the same villages.
+    {
+        exhibit: '82-switchbacks',
+        shot: 'apart',
+        expect: { headline: [10, 20], road: [440, 520], searched: [40_000, 50_000] },
+    },
+    { exhibit: '82-switchbacks', shot: 'play', expect: { headline: [10, 20], road: [380, 440] } },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,

@@ -602,7 +602,7 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 - [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
       Find out whether a tap can dig while the same thumb steers, before E87 is designed round it.
 - [ ] **E87 Only What Changed.** After E86 and SW3.
-- [ ] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
+- [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
 - [ ] Stretch: **E88 Round the Corners.** After E57. Needs a line in EXHIBITS' art direction first: the wing's second
       look is flat-shaded blocks (D17), and this is faceted rock.
 - [ ] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise.
