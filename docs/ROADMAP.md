@@ -606,7 +606,10 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 - [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
 - [ ] Stretch: **E88 Round the Corners.** After E57. Needs a line in EXHIBITS' art direction first: the wing's second
       look is flat-shaded blocks (D17), and this is faceted rock.
-- [ ] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise.
+- [x] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise. _Built, on `core/cube-sphere.ts`.
+      Measured: largest cell to smallest 1.39 to 1 with even cells, 4.97 to 1 without, and 46 to 1 for a flat map of the
+      same 13,824 cells, where the catalog expected hundreds (D79). The device pass, and the human's Prediction and
+      Explanation, are open._
 
 **Done when.** On a phone you can light a cave, watch an explorer finish a dungeon nobody authored, and send someone a
 link to a world with no edge that has your tower in it.

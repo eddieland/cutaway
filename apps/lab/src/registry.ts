@@ -47,6 +47,7 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '84-a-thousand-dungeons': async () => (await import('@cutaway/exhibit-84-a-thousand-dungeons')).exhibit,
     '85-torchlight': async () => (await import('@cutaway/exhibit-85-torchlight')).exhibit,
     '86-bigger-than-a-chunk': async () => (await import('@cutaway/exhibit-86-bigger-than-a-chunk')).exhibit,
+    '89-small-planet': async () => (await import('@cutaway/exhibit-89-small-planet')).exhibit,
 }
 
 /**

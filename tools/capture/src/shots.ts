@@ -1154,4 +1154,23 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '85-torchlight', shot: 'bug', expect: { stale: [1000, 30_000] } },
     // The dimmest torch reaches seven cells, not fourteen.
     { exhibit: '85-torchlight', shot: 'dim', expect: { headline: [20, 575], lit: [200, 3000] } },
+    {
+        exhibit: '89-small-planet',
+        shot: 'hook',
+        thumb: true,
+        // Even cells: the largest is 139% of the smallest. No step anywhere two faces meet. Six draws, one a face.
+        expect: { headline: [138, 142], seam: [0, 0], cells: [13_824, 13_824], buildings: [7, 35], drawCalls: [6, 8] },
+        phone: { headline: [138, 142], seam: [0, 0] },
+    },
+    { exhibit: '89-small-planet', shot: 'cube', expect: { headline: [138, 142], seam: [0, 0] } },
+    { exhibit: '89-small-planet', shot: 'cross', expect: { headline: [138, 142], seam: [0, 0] } },
+    // Even cells off: what pushing a plain grid onto the ball leaves behind, about five to one.
+    { exhibit: '89-small-planet', shot: 'uneven', expect: { headline: [490, 520], seam: [0, 0] } },
+    // Break it: the flat map. The same cells, forty-six to one, and a cliff where the sheet's edges meet.
+    {
+        exhibit: '89-small-planet',
+        shot: 'broken',
+        expect: { headline: [4400, 4700], seam: [30, 500], cells: [13_824, 13_824], buildings: [0, 0] },
+    },
+    { exhibit: '89-small-planet', shot: 'seam', expect: { headline: [4400, 4700], seam: [30, 500] } },
 ]

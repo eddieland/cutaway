@@ -423,3 +423,14 @@ export {
     type TracedPixel,
     type WalkHit,
 } from './ray-walk.ts'
+export {
+    CUBE_FACES,
+    cubeCellAreas,
+    cubePoint,
+    cubeSpherePoint,
+    gridLine,
+    latLongCellAreas,
+    latLongPoint,
+    quadArea,
+    type AreaSpread,
+} from './cube-sphere.ts'
