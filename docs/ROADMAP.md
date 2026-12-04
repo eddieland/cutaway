@@ -582,25 +582,28 @@ that reaches the sea, a dungeon that can be finished, things larger than a chunk
 A track like the first: each step lists what it waits for, and steps are in build order. Every exhibit is on the `basic`
 tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
 
-- [ ] **Spike SW2, light to the pixel.** For E85. Two ways for a level per cell to reach a fragment: a 3D texture of the
+- [x] **Spike SW2, light to the pixel.** For E85. Two ways for a level per cell to reach a fragment: a 3D texture of the
       hill's 196,608 levels, read at the fragment's own cell (r187 exports `texture3D` and `texture3DLoad` from TSL and
       its WebGL 2 fallback has 3D textures; neither has been run here), or the level baked into vertex colors, with
       every chunk a change touches meshed again. Record what one changed torch costs each way in headless Chromium, and
-      whether the capture's software renderer draws the first. The phone's number is the human's.
-- [ ] **E85 Torchlight.** After SW2, and waits for nothing else: E57's hill and E53's mesher are built. First because
+      whether the capture's software renderer draws the first. The phone's number is the human's. _Answered: the 3D
+      texture. It draws on both backends in the capture; a changed light costs 0.7 ms to pack and one 192 kB upload,
+      against 2 to 3 ms for every chunk meshed again (D76)._
+- [x] **E85 Torchlight.** After SW2, and waits for nothing else: E57's hill and E53's mesher are built. First because
       its hook is the strongest of the ten and it stands alone. Its brief is drafted when the build starts, as every
       brief in this track is: an exhibit's folder is how the build's sitemap knows an exhibit is built, so none is made
       before then.
-- [ ] **E80 Elbow Room.** Waits for nothing but E50's hash.
-- [ ] **E81 Downhill.** Waits for nothing but E51's terrain.
-- [ ] **E83 Keys Before Locks.** Waits for nothing but `core`'s dungeon.
-- [ ] **E84 A Thousand Dungeons.** After E83, whose solver is one of its measures.
-- [ ] **E86 Bigger Than a Chunk.** After E15, which is built. E15's `generateColumn` moves to `core` here, when a second
-      exhibit needs it.
+- [x] **E80 Elbow Room.** Waits for nothing but E50's hash.
+- [x] **E81 Downhill.** Waits for nothing but E51's terrain.
+- [x] **E83 Keys Before Locks.** Waits for nothing but `core`'s dungeon.
+- [x] **E84 A Thousand Dungeons.** After E83, whose solver is one of its measures.
+- [x] **E86 Bigger Than a Chunk.** After E15, which is built. E15's `generateColumn` moved to `core` here, and its
+      reader `parseColumn` to `stream`. _Built; device pass run 2026-12-04 on the iPhone. The human's Prediction and
+      Explanation are open._
 - [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
       Find out whether a tap can dig while the same thumb steers, before E87 is designed round it.
 - [ ] **E87 Only What Changed.** After E86 and SW3.
-- [ ] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
+- [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
 - [ ] Stretch: **E88 Round the Corners.** After E57. Needs a line in EXHIBITS' art direction first: the wing's second
       look is flat-shaded blocks (D17), and this is faceted rock.
 - [ ] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise.

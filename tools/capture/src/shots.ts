@@ -1001,4 +1001,157 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '58-biomes', shot: 'broken', expect: { headline: [5, 20] } },
     // The widest blend: the seam falls further.
     { exhibit: '58-biomes', shot: 'wide', expect: { headline: [0.2, 1] } },
+    {
+        exhibit: '80-elbow-room',
+        shot: 'hook',
+        thumb: true,
+        // 253 tiles after one lap of the hook's loop: about 16,400 kept of 64,768 candidates, none under 2 m apart,
+        // and every tile that came back is the tile that left.
+        expect: {
+            headline: [2, 2.2],
+            objects: [15_500, 17_500],
+            crowded: [0, 0],
+            matches: [100, 100],
+            seenAgain: [150, 253],
+            drawCalls: [4, 6],
+        },
+        phone: { headline: [2, 2.2], matches: [100, 100], seenAgain: [150, 253] },
+    },
+    { exhibit: '80-elbow-room', shot: 'lens', expect: { headline: [2, 2.2], crowded: [0, 0] } },
+    // Break it: E50's threshold at the same count. Three in four have a neighbor inside the radius.
+    {
+        exhibit: '80-elbow-room',
+        shot: 'clumps',
+        expect: { headline: [0, 0.3], crowded: [65, 90], matches: [100, 100], objects: [15_000, 17_500] },
+    },
+    // Break it, the textbook cure: the spacing holds, and most tiles that came back are not the tiles that left.
+    { exhibit: '80-elbow-room', shot: 'darts', expect: { headline: [2, 2.2], crowded: [0, 0], matches: [0, 60] } },
+    // One pass: two thirds of what three keep.
+    { exhibit: '80-elbow-room', shot: 'onepass', expect: { headline: [2, 2.6], objects: [9500, 12_000] } },
+    {
+        exhibit: '81-downhill',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1 at E51's defaults: 7,692 cells of land, all of it draining, 99 cells raised into lakes.
+        expect: { headline: [7692, 7692], lakes: [99, 99], rivers: [171, 171], upstream: [0, 0], drawCalls: [4, 8] },
+        phone: { headline: [7692, 7692], rivers: [171, 171] },
+    },
+    // The reveal: the arrows, and one drop followed to the sea.
+    { exhibit: '81-downhill', shot: 'lens', expect: { headline: [7692, 7692], upstream: [133, 133], path: [20, 40] } },
+    { exhibit: '81-downhill', shot: 'drop', expect: { upstream: [133, 133], path: [20, 40] } },
+    { exhibit: '81-downhill', shot: 'arrows', expect: { upstream: [133, 133], drawCalls: [8, 9] } },
+    // Break it: no flood. A quarter of the land never arrives, and most of the rivers are gone.
+    { exhibit: '81-downhill', shot: 'stranded', expect: { headline: [5750, 5750], lakes: [0, 0], rivers: [45, 45] } },
+    { exhibit: '81-downhill', shot: 'play', expect: { headline: [3000, 7000], rivers: [150, 2000] } },
+    {
+        exhibit: '82-switchbacks',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1, five villages, ten roads asked for: 354 m built, and no stretch of it steeper than 16%.
+        expect: { headline: [10, 20], road: [330, 380], villages: [5, 5], fords: [0, 3], searched: [20_000, 32_000] },
+        phone: { headline: [10, 20], road: [330, 380] },
+    },
+    { exhibit: '82-switchbacks', shot: 'lens', expect: { headline: [10, 20], road: [330, 380] } },
+    // Break it: slope is free. A third less road, and the steepest stretch is three times as steep.
+    { exhibit: '82-switchbacks', shot: 'straight', expect: { headline: [35, 60], road: [220, 270] } },
+    // Break it, second switch: no discount on built road. A third more road for the same villages.
+    {
+        exhibit: '82-switchbacks',
+        shot: 'apart',
+        expect: { headline: [10, 20], road: [440, 520], searched: [40_000, 50_000] },
+    },
+    { exhibit: '82-switchbacks', shot: 'play', expect: { headline: [10, 20], road: [380, 440] } },
+    {
+        exhibit: '83-keys-before-locks',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: seven corridors could hold a lock and three do. A thousand dungeons, all of them finishable.
+        expect: { headline: [1000, 1000], placed: [3, 3], bridges: [7, 7], round: [0, 0], sealed: [0, 0] },
+        phone: { headline: [1000, 1000], placed: [3, 3] },
+    },
+    { exhibit: '83-keys-before-locks', shot: 'graph', expect: { headline: [1000, 1000], states: [40, 40] } },
+    // Break it: keys in any room. A third of a thousand can be finished, and seed 2 strands six rooms.
+    { exhibit: '83-keys-before-locks', shot: 'anywhere', expect: { headline: [328, 328], sealed: [6, 6] } },
+    // Break it, second switch: locks along the route. All finishable, and one of seed 3's orders nothing.
+    {
+        exhibit: '83-keys-before-locks',
+        shot: 'round',
+        expect: { headline: [1000, 1000], placed: [3, 3], round: [1, 1] },
+    },
+    // Play: at loop chance 0.5 fewer corridors can hold a lock.
+    {
+        exhibit: '83-keys-before-locks',
+        shot: 'loops',
+        expect: { headline: [1000, 1000], placed: [0, 2], round: [0, 0] },
+    },
+    {
+        exhibit: '84-a-thousand-dungeons',
+        shot: 'hook',
+        thumb: true,
+        // 1,024 plans in one draw. With the test on none is unfit: the 70 that failed were made again, 74 times.
+        expect: {
+            headline: [0, 0],
+            failed: [70, 70],
+            again: [74, 74],
+            tries: [2, 2],
+            made: [1024, 1024],
+            drawCalls: [1, 2],
+        },
+        phone: { headline: [0, 0], made: [1024, 1024] },
+    },
+    {
+        exhibit: '84-a-thousand-dungeons',
+        shot: 'sorted',
+        expect: { headline: [0, 0], again: [74, 74], drawCalls: [2, 4] },
+    },
+    // Break it: no test. Seventy plans whose far room is under six corridors away stay on the floor.
+    { exhibit: '84-a-thousand-dungeons', shot: 'untested', expect: { headline: [70, 70], again: [0, 0] } },
+    { exhibit: '84-a-thousand-dungeons', shot: 'untestedSorted', expect: { headline: [70, 70], again: [0, 0] } },
+    // Play: every loop possible. Most of the far rooms are now too near.
+    { exhibit: '84-a-thousand-dungeons', shot: 'loops', expect: { headline: [440, 440], failed: [440, 440] } },
+    {
+        exhibit: '86-bigger-than-a-chunk',
+        shot: 'hook',
+        thumb: true,
+        // The load region round the start: seven structures have a chunk in it, five of them in more than one, and
+        // every chunk built its part of each. Each chunk asked nine regions.
+        expect: { headline: [0, 0], headlineOf: [7, 7], spanning: [5, 5], asked: [9, 9], live: [30, 50] },
+        phone: { headline: [0, 0], headlineOf: [7, 7], asked: [9, 9] },
+    },
+    // The reveal, caught while chunks are still being generated and asking.
+    { exhibit: '86-bigger-than-a-chunk', shot: 'observer', expect: { headline: [0, 0], live: [1, 38] } },
+    { exhibit: '86-bigger-than-a-chunk', shot: 'settled', expect: { headline: [0, 0], headlineOf: [7, 7] } },
+    // Break it: each chunk builds only what is anchored in it. The five that span chunks are cut, and one more is
+    // missing from the only chunk of its box that is loaded.
+    {
+        exhibit: '86-bigger-than-a-chunk',
+        shot: 'broken',
+        expect: { headline: [6, 6], headlineOf: [7, 7], asked: [1, 1] },
+    },
+    { exhibit: '86-bigger-than-a-chunk', shot: 'brokenObserver', expect: { headline: [6, 6], asked: [1, 1] } },
+    // Play: viaducts up to ten chunks long. The ring is twenty-five regions, and still nothing is cut.
+    {
+        exhibit: '86-bigger-than-a-chunk',
+        shot: 'long',
+        expect: { headline: [0, 0], headlineOf: [5, 12], asked: [25, 25] },
+    },
+    {
+        exhibit: '85-torchlight',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: the last of three torches relit about 1,600 cells; a torch in open air would be 4,089.
+        expect: { headline: [300, 4089], lit: [2000, 9000], torches: [3, 3], stale: [0, 0], lantern: [100, 12_000] },
+        phone: { headline: [300, 4089] },
+    },
+    { exhibit: '85-torchlight', shot: 'lens', expect: { headline: [300, 4089] } },
+    // Break it: every change floods the whole hill again, and the lantern's steps do too.
+    {
+        exhibit: '85-torchlight',
+        shot: 'relight',
+        expect: { headline: [196_608, 196_608], lantern: [196_608, 196_608] },
+    },
+    // Break it, the bug: the lantern has left forty steps of glow behind it.
+    { exhibit: '85-torchlight', shot: 'bug', expect: { stale: [1000, 30_000] } },
+    // The dimmest torch reaches seven cells, not fourteen.
+    { exhibit: '85-torchlight', shot: 'dim', expect: { headline: [20, 575], lit: [200, 3000] } },
 ]

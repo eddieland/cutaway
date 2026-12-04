@@ -190,12 +190,25 @@ export {
     type TileTree,
 } from './tile-select.ts'
 export {
+    COLUMN_CHUNKS,
+    COLUMN_HEADER_INTS,
+    COLUMN_MAGIC,
+    SLICE_QUADS,
+    columnFaces,
+    columnSliceBytes,
+    createColumnScratch,
+    generateColumn,
+    type ColumnBuilder,
+    type ColumnScratch,
+} from './column.ts'
+export {
     AIR,
     BLOCK_UV,
     CHUNK,
     EARTH,
     GRASS,
     GROUND_LEVEL,
+    MASONRY,
     MOSS,
     PADDED,
     ROCK,
@@ -339,3 +352,45 @@ export {
     moveBounceWall,
     type BounceTown,
 } from './bounce-town.ts'
+export { BlockLight, LightWave, MAX_LIGHT, countWrongLevels } from './block-light.ts'
+export {
+    HILL_CHUNKS_X,
+    HILL_CHUNKS_Y,
+    HILL_CHUNKS_Z,
+    HILL_X,
+    HILL_Y,
+    HILL_Z,
+    PADDED_BLOCKS,
+    copyHillChunk,
+    fillHillBlocks,
+    fillHillDensity,
+    hillIndex,
+    type HillSettings,
+} from './hill.ts'
+export { pickBlock, type BlockHit } from './pick.ts'
+export { MinHeap } from './heap.ts'
+export {
+    ISLAND_CELLS,
+    ISLAND_SIDE,
+    NO_RECEIVER,
+    catchmentOf,
+    countRiverCells,
+    createDrainage,
+    drain,
+    fillIslandHeights,
+    pathFrom,
+} from './drainage.ts'
+export type { Drainage } from './drainage.ts'
+export {
+    ENTRANCE,
+    MAX_LOCKS,
+    bridgesTo,
+    designLevel,
+    exitOf,
+    locksBefore,
+    locksWalkedRound,
+    routeTo,
+    solve,
+    walk as walkRooms,
+} from './level-design.ts'
+export type { Level, LevelSettings, Solution } from './level-design.ts'

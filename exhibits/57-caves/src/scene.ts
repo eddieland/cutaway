@@ -1,5 +1,4 @@
 import {
-    BufferAttribute,
     BufferGeometry,
     DataTexture,
     Group,
@@ -10,16 +9,8 @@ import {
     UnsignedByteType,
 } from 'three'
 
-import {
-    BLOCK_UV,
-    CHUNK,
-    QUAD_STRIDE,
-    QuadList,
-    VOXEL_FACES,
-    blockUvAt,
-    greedyQuads,
-    writeQuadCorners,
-} from '@cutaway/core'
+import { CHUNK, QuadList, greedyQuads } from '@cutaway/core'
+import { buildQuadGeometry } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
 
 import { createCut, createRockMaterial, createSliceMaterial } from './scene.tsl.ts'
@@ -72,35 +63,7 @@ export function buildCaves(gfx: ExhibitGfx): CaveScene {
     const meshChunk = (cx: number, cy: number, cz: number): BufferGeometry | null => {
         quads.clear()
         greedyQuads(chunk, true, false, quads)
-        const count = quads.count
-        if (count === 0) {
-            return null
-        }
-        const positions = new Float32Array(count * 12)
-        const normals = new Float32Array(count * 12)
-        const uvs = new Float32Array(count * 8)
-        const indices = new Uint32Array(count * 6)
-        for (let q = 0; q < count; q++) {
-            const face = quads.data[q * QUAD_STRIDE] ?? 0
-            const block = quads.data[q * QUAD_STRIDE + 6] ?? 0
-            writeQuadCorners(quads.data, q, cx * CHUNK, cy * CHUNK, cz * CHUNK, positions, q * 12)
-            const n = VOXEL_FACES[face]?.n ?? [0, 1, 0]
-            const at = blockUvAt(block, face)
-            for (let c = 0; c < 4; c++) {
-                const v = q * 4 + c
-                normals.set(n, v * 3)
-                uvs[v * 2] = BLOCK_UV[at] ?? 0
-                uvs[v * 2 + 1] = BLOCK_UV[at + 1] ?? 0
-            }
-            const first = q * 4
-            indices.set([first, first + 1, first + 2, first, first + 2, first + 3], q * 6)
-        }
-        const geometry = new BufferGeometry()
-        geometry.setAttribute('position', new BufferAttribute(positions, 3))
-        geometry.setAttribute('normal', new BufferAttribute(normals, 3))
-        geometry.setAttribute('uv', new BufferAttribute(uvs, 2))
-        geometry.setIndex(new BufferAttribute(indices, 1))
-        return geometry
+        return buildQuadGeometry(quads, cx * CHUNK, cy * CHUNK, cz * CHUNK)
     }
 
     return {

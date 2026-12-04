@@ -1,11 +1,11 @@
+import { pickBlock } from '@cutaway/core'
+import type { BlockHit } from '@cutaway/core'
 import { OrbitRig } from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
 import { createMeshPool } from './mesh-pool.ts'
-import { pickBlock } from './pick.ts'
-import type { BlockHit } from './pick.ts'
 import type { MeshedMessage } from './protocol.ts'
 import { buildBlocksScene } from './scene.ts'
 import { AIR, CHUNK, GRASS, GROUND_LEVEL, blockAt } from './technique.ts'

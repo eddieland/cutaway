@@ -25,6 +25,8 @@ export const SAND = 4
 export const SNOW = 5
 /** Grass of another shade, in patches. It is here so that flat ground is not all one color (E53). */
 export const MOSS = 6
+/** Cut stone, which no terrain makes: what E86's structures are built of. */
+export const MASONRY = 7
 
 /** The height of the ground where E51's field is zero, and of the shore, in blocks. */
 export const GROUND_LEVEL = 32
@@ -137,6 +139,7 @@ const COLORS: readonly (readonly [top: KitSwatch, side: KitSwatch, shade: number
     ['sand', 'sand', 0.25],
     ['white', 'white', 0.15],
     ['olive', 'earth', 0.62],
+    ['stone', 'stone', 0.5],
 ]
 /** Two UV pairs per block kind: the top's, then the sides'. Use `blockUvAt` to find one. */
 export const BLOCK_UV = new Float32Array(COLORS.length * 4)
