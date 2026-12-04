@@ -11,10 +11,10 @@ import {
 } from 'three'
 
 import { PALETTE, writeKitSwatchUv } from '@cutaway/core'
-import type { KitSwatch } from '@cutaway/core'
+import { HeightTerrain, LakeSurface, Ribbon, createRibbonMaterial, createWaterMaterial } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
 
-import { createArrowMaterial, createRibbonMaterial, createTerrainMaterial, createWaterMaterial } from './scene.tsl.ts'
+import { createArrowMaterial, createTerrainMaterial } from './scene.tsl.ts'
 import { CELLS, NONE, SIDE, pathFrom } from './technique.ts'
 import type { Drainage } from './technique.ts'
 
@@ -35,102 +35,9 @@ const ARROW_LIFT_M = 0.3
 export const cellX = (cell: number): number => (cell % SIDE) - HALF_M
 export const cellZ = (cell: number): number => Math.floor(cell / SIDE) - HALF_M
 
-function bandOf(heightM: number, seaLevelM: number, normalY: number): readonly [KitSwatch, number] {
-    if (heightM < seaLevelM - 0.3) {
-        return ['sand', 0.95]
-    }
-    if (heightM < seaLevelM + 0.4) {
-        return ['sand', 0.15]
-    }
-    if (normalY < 0.72) {
-        return ['rock', 0.5]
-    }
-    if (heightM > seaLevelM + 9) {
-        return ['white', 0.2]
-    }
-    return heightM > seaLevelM + 4.5 ? ['forest', 0.3] : ['grass', 0.35]
-}
-
 /** Where a ribbon lies at a cell: on the ground, a lake or the sea, whichever is highest. */
 function surfaceY(drainage: Drainage, seaLevelM: number, cell: number): number {
     return Math.max(drainage.filled[cell] ?? 0, seaLevelM) + RIBBON_LIFT_M
-}
-
-/** A flat strip of quads, six vertices a segment, each vertex with the `flow` number its pulse rides on. */
-class Ribbon {
-    readonly mesh: Mesh
-    readonly #position: BufferAttribute
-    readonly #flow: BufferAttribute
-    #segments = 0
-
-    constructor(name: string, capacity: number, material: Mesh['material']) {
-        this.#position = new BufferAttribute(new Float32Array(capacity * 18), 3)
-        this.#flow = new BufferAttribute(new Float32Array(capacity * 6), 1)
-        this.#position.setUsage(DynamicDrawUsage)
-        this.#flow.setUsage(DynamicDrawUsage)
-        const geometry = new BufferGeometry()
-        geometry.setAttribute('position', this.#position)
-        geometry.setAttribute('flow', this.#flow)
-        geometry.setDrawRange(0, 0)
-        this.mesh = new Mesh(geometry, material)
-        this.mesh.name = name
-        this.mesh.frustumCulled = false
-        this.mesh.matrixAutoUpdate = false
-    }
-
-    clear(): void {
-        this.#segments = 0
-    }
-
-    /** One segment from a to b, `widthM` wide, lying flat. `flowA` and `flowB` are the steps left at each end. */
-    add(
-        ax: number,
-        ay: number,
-        az: number,
-        bx: number,
-        by: number,
-        bz: number,
-        widthM: number,
-        flowA: number,
-        flowB: number,
-    ): void {
-        if ((this.#segments + 1) * 6 > this.#flow.count) {
-            return
-        }
-        const length = Math.hypot(bx - ax, bz - az) || 1
-        const px = (-(bz - az) / length) * widthM * 0.5
-        const pz = ((bx - ax) / length) * widthM * 0.5
-        // Each end reaches half a width past its cell, so that a bend has no notch in it.
-        const ex = ((bx - ax) / length) * widthM * 0.5
-        const ez = ((bz - az) / length) * widthM * 0.5
-        const p = this.#position.array
-        const f = this.#flow.array
-        let v = this.#segments * 6
-        const put = (x: number, y: number, z: number, flow: number): void => {
-            p[v * 3] = x
-            p[v * 3 + 1] = y
-            p[v * 3 + 2] = z
-            f[v] = flow
-            v += 1
-        }
-        put(ax - px - ex, ay, az - pz - ez, flowA)
-        put(ax + px - ex, ay, az + pz - ez, flowA)
-        put(bx - px + ex, by, bz - pz + ez, flowB)
-        put(bx - px + ex, by, bz - pz + ez, flowB)
-        put(ax + px - ex, ay, az + pz - ez, flowA)
-        put(bx + px + ex, by, bz + pz + ez, flowB)
-        this.#segments += 1
-    }
-
-    commit(): void {
-        this.#position.needsUpdate = true
-        this.#flow.needsUpdate = true
-        this.mesh.geometry.setDrawRange(0, this.#segments * 6)
-    }
-
-    dispose(): void {
-        this.mesh.geometry.dispose()
-    }
 }
 
 export interface IslandScene {
@@ -154,74 +61,8 @@ export function buildIslandScene(gfx: ExhibitGfx): IslandScene {
     marks.needsUpdate = true
 
     // ----- Terrain: E51's, two flat-shaded triangles a grid square -----
-    const squares = (SIDE - 1) * (SIDE - 1)
-    const position = new BufferAttribute(new Float32Array(squares * 18), 3)
-    const normal = new BufferAttribute(new Float32Array(squares * 18), 3)
-    const uv = new BufferAttribute(new Float32Array(squares * 12), 2)
-    for (const attribute of [position, normal, uv]) {
-        attribute.setUsage(DynamicDrawUsage)
-    }
-    const terrainGeometry = new BufferGeometry()
-    terrainGeometry.setAttribute('position', position)
-    terrainGeometry.setAttribute('normal', normal)
-    terrainGeometry.setAttribute('uv', uv)
     const terrainMaterial = createTerrainMaterial(gfx.stage, gfx.artKit.texture, marks, HALF_M)
-    const terrain = new Mesh(terrainGeometry, terrainMaterial)
-    terrain.name = 'e81-terrain'
-    terrain.frustumCulled = false
-    terrain.matrixAutoUpdate = false
-
-    /** Corner offsets of a square's two triangles, wound to face up. */
-    const CORNERS = [0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1]
-    const writeTriangle = (heights: Float32Array, seaLevelM: number, i: number, j: number, tri: number): void => {
-        const p = position.array
-        const n = normal.array
-        const t = uv.array
-        if (!(t instanceof Float32Array)) {
-            return
-        }
-        const first = ((j * (SIDE - 1) + i) * 2 + tri) * 3
-        let sumY = 0
-        for (let c = 0; c < 3; c++) {
-            const ci = i + (CORNERS[tri * 6 + c * 2] ?? 0)
-            const cj = j + (CORNERS[tri * 6 + c * 2 + 1] ?? 0)
-            const y = heights[cj * SIDE + ci] ?? 0
-            p[(first + c) * 3] = ci - HALF_M
-            p[(first + c) * 3 + 1] = y
-            p[(first + c) * 3 + 2] = cj - HALF_M
-            sumY += y
-        }
-        // The face normal: the cross product of two edges.
-        const a = first * 3
-        const ux = (p[a + 3] ?? 0) - (p[a] ?? 0)
-        const uy = (p[a + 4] ?? 0) - (p[a + 1] ?? 0)
-        const uz = (p[a + 5] ?? 0) - (p[a + 2] ?? 0)
-        const wx = (p[a + 6] ?? 0) - (p[a] ?? 0)
-        const wy = (p[a + 7] ?? 0) - (p[a + 1] ?? 0)
-        const wz = (p[a + 8] ?? 0) - (p[a + 2] ?? 0)
-        const nx = uy * wz - uz * wy
-        const ny = uz * wx - ux * wz
-        const nz = ux * wy - uy * wx
-        const length = Math.hypot(nx, ny, nz) || 1
-        const [swatch, shade] = bandOf(sumY / 3, seaLevelM, ny / length)
-        for (let c = 0; c < 3; c++) {
-            n[(first + c) * 3] = nx / length
-            n[(first + c) * 3 + 1] = ny / length
-            n[(first + c) * 3 + 2] = nz / length
-            writeKitSwatchUv(t, (first + c) * 2, swatch, shade)
-        }
-    }
-    const writeTerrain = (heights: Float32Array, seaLevelM: number): void => {
-        for (let j = 0; j < SIDE - 1; j++) {
-            for (let i = 0; i < SIDE - 1; i++) {
-                writeTriangle(heights, seaLevelM, i, j, 0)
-                writeTriangle(heights, seaLevelM, i, j, 1)
-            }
-        }
-        position.needsUpdate = true
-        normal.needsUpdate = true
-        uv.needsUpdate = true
-    }
+    const terrain = new HeightTerrain('e81-terrain', SIDE, terrainMaterial)
 
     // ----- Sea and lakes -----
     const waterUv = new Float32Array(2)
@@ -235,50 +76,13 @@ export function buildIslandScene(gfx: ExhibitGfx): IslandScene {
     sea.frustumCulled = false
     sea.renderOrder = 2
 
-    const lakePosition = new BufferAttribute(new Float32Array(MAX_LAKE * 18), 3)
-    lakePosition.setUsage(DynamicDrawUsage)
-    const lakeGeometry = new BufferGeometry()
-    lakeGeometry.setAttribute('position', lakePosition)
     const lakeMaterial = createWaterMaterial(gfx.stage, gfx.artKit.texture, waterU, waterV, 1)
-    const lakes = new Mesh(lakeGeometry, lakeMaterial)
-    lakes.name = 'e81-lakes'
-    lakes.frustumCulled = false
-    lakes.matrixAutoUpdate = false
-
-    /**
-     * A lake is a hollow filled to its brim: every grid square with a raised corner gets a level quad at the
-     * brim, and the ground that stands higher cuts its shore.
-     */
-    const writeLakes = (heights: Float32Array, drainage: Drainage): void => {
-        const p = lakePosition.array
-        let v = 0
-        for (let j = 0; j < SIDE - 1 && v < MAX_LAKE * 6; j++) {
-            for (let i = 0; i < SIDE - 1 && v < MAX_LAKE * 6; i++) {
-                let level = -Infinity
-                for (let corner = 0; corner < 4; corner++) {
-                    const cell = (j + (corner >> 1)) * SIDE + i + (corner & 1)
-                    const filled = drainage.filled[cell] ?? 0
-                    level = filled > (heights[cell] ?? 0) ? Math.max(level, filled) : level
-                }
-                if (level === -Infinity) {
-                    continue
-                }
-                for (let c = 0; c < 6; c++) {
-                    p[v * 3] = i + (CORNERS[c * 2] ?? 0) - HALF_M
-                    p[v * 3 + 1] = level + 0.03
-                    p[v * 3 + 2] = j + (CORNERS[c * 2 + 1] ?? 0) - HALF_M
-                    v += 1
-                }
-            }
-        }
-        lakePosition.needsUpdate = true
-        lakeGeometry.setDrawRange(0, v)
-    }
+    const lakes = new LakeSurface('e81-lakes', MAX_LAKE, lakeMaterial)
 
     // ----- Rivers, and the tapped drop's path -----
-    const riverMaterial = createRibbonMaterial(gfx.stage, RIVER_HEX, false)
-    const pathMaterial = createRibbonMaterial(gfx.stage, PATH_HEX, false)
-    const treeMaterial = createRibbonMaterial(gfx.stage, PALETTE.ink.hex, true)
+    const riverMaterial = createRibbonMaterial(gfx.stage, RIVER_HEX, 0.16, false)
+    const pathMaterial = createRibbonMaterial(gfx.stage, PATH_HEX, 0.16, false)
+    const treeMaterial = createRibbonMaterial(gfx.stage, PALETTE.ink.hex, 0, true)
     // The Lens's picture: every cell's line to its receiver, as wide as the count it carries.
     const tree = new Ribbon('e81-drainage-tree', CELLS, treeMaterial)
     tree.mesh.renderOrder = 3
@@ -398,13 +202,13 @@ export function buildIslandScene(gfx: ExhibitGfx): IslandScene {
         marks.needsUpdate = true
     }
 
-    gfx.scene.add(terrain, sea, lakes, rivers.mesh, drop.mesh, tree.mesh, arrows)
+    gfx.scene.add(terrain.mesh, sea, lakes.mesh, rivers.mesh, drop.mesh, tree.mesh, arrows)
     gfx.stage.islandRadiusM.value = ISLAND_RADIUS_M
 
     return {
         rebuild(heights, drainage, seaLevelM, riverAt) {
-            writeTerrain(heights, seaLevelM)
-            writeLakes(heights, drainage)
+            terrain.write(heights, seaLevelM)
+            lakes.write(heights, drainage.filled, SIDE)
             writeRivers(drainage, seaLevelM, riverAt)
             writeArrows(drainage, seaLevelM)
             writeTree(drainage, seaLevelM)
@@ -442,20 +246,7 @@ export function buildIslandScene(gfx: ExhibitGfx): IslandScene {
         },
 
         pick(heights, seaLevelM, sight) {
-            const [ox = 0, oy = 0, oz = 0, dx = 0, dy = 0, dz = 0] = sight
-            // Walk along the line of sight, half a meter at a time, until it is under the ground.
-            for (let t = 0; t < 900; t += 0.5) {
-                const x = Math.round(ox + dx * t + HALF_M)
-                const z = Math.round(oz + dz * t + HALF_M)
-                const y = oy + dy * t
-                if (y < seaLevelM) {
-                    return NONE
-                }
-                if (x >= 0 && z >= 0 && x < SIDE && z < SIDE && y <= (heights[z * SIDE + x] ?? 0)) {
-                    return z * SIDE + x
-                }
-            }
-            return NONE
+            return terrain.pick(heights, seaLevelM, sight)
         },
 
         setLens(on, arrowsToo) {
@@ -464,12 +255,12 @@ export function buildIslandScene(gfx: ExhibitGfx): IslandScene {
         },
 
         dispose() {
-            gfx.scene.remove(terrain, sea, lakes, rivers.mesh, drop.mesh, tree.mesh, arrows)
-            terrainGeometry.dispose()
+            gfx.scene.remove(terrain.mesh, sea, lakes.mesh, rivers.mesh, drop.mesh, tree.mesh, arrows)
+            terrain.dispose()
             terrainMaterial.dispose()
             seaGeometry.dispose()
             seaMaterial.dispose()
-            lakeGeometry.dispose()
+            lakes.dispose()
             lakeMaterial.dispose()
             rivers.dispose()
             drop.dispose()

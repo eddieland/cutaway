@@ -356,3 +356,15 @@ export {
 } from './hill.ts'
 export { pickBlock, type BlockHit } from './pick.ts'
 export { MinHeap } from './heap.ts'
+export {
+    ISLAND_CELLS,
+    ISLAND_SIDE,
+    NO_RECEIVER,
+    catchmentOf,
+    countRiverCells,
+    createDrainage,
+    drain,
+    fillIslandHeights,
+    pathFrom,
+} from './drainage.ts'
+export type { Drainage } from './drainage.ts'
