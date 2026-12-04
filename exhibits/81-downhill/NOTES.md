@@ -55,11 +55,12 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                                                            |
-| ------------------------------------ | --------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 7,692 of 7,692  | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 99 cells raised, 171 river cells, flood and count 21 ms; 6 draws, 33,605 tris |
-| Headless Chromium, software renderer | 5,750 of 7,692  | n/a    | n/a    | Shot `stranded`: no flood. 0 cells raised, 45 river cells                                                                        |
-| Headless Chromium, software renderer | 7,692 of 7,692  | n/a    | n/a    | Shot `lens`, drop at cell 15370: 133 cells upstream, a path of 27.8 m; 7 draws, 48,493 triangles with the tree                   |
+| Device                               | Headline number                         | CPU ms | GPU ms | Notes                                                                                                                                                                                                 |
+| ------------------------------------ | --------------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 7,692 of 7,692                          | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 99 cells raised, 171 river cells, flood and count 21 ms; 6 draws, 33,605 tris                                                                      |
+| Headless Chromium, software renderer | 5,750 of 7,692                          | n/a    | n/a    | Shot `stranded`: no flood. 0 cells raised, 45 river cells                                                                                                                                             |
+| Headless Chromium, software renderer | 7,692 of 7,692                          | n/a    | n/a    | Shot `lens`, drop at cell 15370: 133 cells upstream, a path of 27.8 m; 7 draws, 48,493 triangles with the tree                                                                                        |
+| iPhone                               | 7,692 of 7,692 land draining to the sea | 3.0    | 2.7    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 24.0 ms; 0 long of 601. Pixel ratio 2.00. lakes 99, rivers 171, work 14, upstream 0, path 0, drawCalls 6, triangles 33,605 |
 
 ## What surprised me
 

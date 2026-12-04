@@ -60,11 +60,12 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                                     |
-| ------------------------------------ | --------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 0 of 1,024      | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 70 failed at first, 74 made again; 2 draws, 2,049 tris |
-| Headless Chromium, software renderer | 70 of 1,024     | n/a    | n/a    | Shot `untested`: the test off                                                                             |
-| Headless Chromium, software renderer | 440 of 1,024    | n/a    | n/a    | Shot `loops`: loop chance 1, test off                                                                     |
+| Device                               | Headline number                     | CPU ms | GPU ms | Notes                                                                                                                                                                                                |
+| ------------------------------------ | ----------------------------------- | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 0 of 1,024                          | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 70 failed at first, 74 made again; 2 draws, 2,049 tris                                                                                            |
+| Headless Chromium, software renderer | 70 of 1,024                         | n/a    | n/a    | Shot `untested`: the test off                                                                                                                                                                        |
+| Headless Chromium, software renderer | 440 of 1,024                        | n/a    | n/a    | Shot `loops`: loop chance 1, test off                                                                                                                                                                |
+| iPhone                               | 0 of 1,024 unfit plans on the floor | 1.0    | 1.0    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. failed 70, again 74, tries 2, made 1,024, work 71, drawCalls 2, triangles 2,049 |
 
 ## What surprised me
 

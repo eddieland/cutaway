@@ -60,11 +60,12 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number      | CPU ms | GPU ms | Notes                                                                                                                                                                                       |
-| ------------------------------------ | -------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 1,574 cells relit    | n/a    | n/a    | Agent's capture, webgl2, shot `hook`, seed 1. Counts only. 4,195 cells lit by three torches and the lantern; a lantern step relit 1,245; last change 0.3 to 0.4 ms of script; 12 draw calls |
-| Headless Chromium, software renderer | 196,608              | n/a    | n/a    | Shot `relight`: Local relight off. The same picture                                                                                                                                         |
-| Headless Chromium, software renderer | 3,795 lit by nothing | n/a    | n/a    | Shot `bug`: Flood the dark off, after 40 steps of the lantern                                                                                                                               |
+| Device                               | Headline number              | CPU ms | GPU ms | Notes                                                                                                                                                                                                         |
+| ------------------------------------ | ---------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 1,574 cells relit            | n/a    | n/a    | Agent's capture, webgl2, shot `hook`, seed 1. Counts only. 4,195 cells lit by three torches and the lantern; a lantern step relit 1,245; last change 0.3 to 0.4 ms of script; 12 draw calls                   |
+| Headless Chromium, software renderer | 196,608                      | n/a    | n/a    | Shot `relight`: Local relight off. The same picture                                                                                                                                                           |
+| Headless Chromium, software renderer | 3,795 lit by nothing         | n/a    | n/a    | Shot `bug`: Flood the dark off, after 40 steps of the lantern                                                                                                                                                 |
+| iPhone                               | 1,574 of 196,608 cells relit | 1.0    | 1.0    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 39.0 ms; 1 long of 602. Pixel ratio 2.00. lit 5,066, torches 3, lantern 1,374, stale 0, changeMs 0, drawCalls 12, triangles 25,143 |
 
 ## What surprised me
 

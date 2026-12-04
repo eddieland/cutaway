@@ -58,11 +58,12 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                                           |
-| ------------------------------------ | --------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 1,000 of 1,000  | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 3 locks on 7 bridges, 40 states solved; 14 draws, 2,685 tris |
-| Headless Chromium, software renderer | 328 of 1,000    | n/a    | n/a    | Shot `anywhere`, seed 2: 6 rooms out of reach, 19 states                                                        |
-| Headless Chromium, software renderer | 1,000 of 1,000  | n/a    | n/a    | Shot `round`, seed 3: 3 locks along the route, 1 of them can be walked round                                    |
+| Device                               | Headline number                              | CPU ms | GPU ms | Notes                                                                                                                                                                                                 |
+| ------------------------------------ | -------------------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 1,000 of 1,000                               | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 3 locks on 7 bridges, 40 states solved; 14 draws, 2,685 tris                                                                                       |
+| Headless Chromium, software renderer | 328 of 1,000                                 | n/a    | n/a    | Shot `anywhere`, seed 2: 6 rooms out of reach, 19 states                                                                                                                                              |
+| Headless Chromium, software renderer | 1,000 of 1,000                               | n/a    | n/a    | Shot `round`, seed 3: 3 locks along the route, 1 of them can be walked round                                                                                                                          |
+| iPhone                               | 1,000 of 1,000 dungeons that can be finished | 1.0    | 0.6    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 41.0 ms; 1 long of 601. Pixel ratio 2.00. placed 3, bridges 7, round 0, sealed 0, states 40, drawCalls 14, triangles 2,685 |
 
 ## What surprised me
 

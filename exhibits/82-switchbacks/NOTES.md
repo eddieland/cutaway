@@ -66,11 +66,12 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                                                     |
-| ------------------------------------ | --------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 16% steepest    | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 354 m of road, 1 crossing, 26,739 cells searched; 8 draws, 40,900 tris |
-| Headless Chromium, software renderer | 48% steepest    | n/a    | n/a    | Shot `straight`: slope free. 247 m of road, 0 crossings, 32,333 cells searched                                            |
-| Headless Chromium, software renderer | 16% steepest    | n/a    | n/a    | Shot `apart`: no discount. 476 m of road, 44,906 cells searched                                                           |
+| Device                               | Headline number           | CPU ms | GPU ms | Notes                                                                                                                                                                                              |
+| ------------------------------------ | ------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 16% steepest              | n/a    | n/a    | Agent's capture, webgl2, shot `hook`. Counts only. 354 m of road, 1 crossing, 26,739 cells searched; 8 draws, 40,900 tris                                                                          |
+| Headless Chromium, software renderer | 48% steepest              | n/a    | n/a    | Shot `straight`: slope free. 247 m of road, 0 crossings, 32,333 cells searched                                                                                                                     |
+| Headless Chromium, software renderer | 16% steepest              | n/a    | n/a    | Shot `apart`: no discount. 476 m of road, 44,906 cells searched                                                                                                                                    |
+| iPhone                               | 15.61 steepest stretch, % | 3.0    | 1.5    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 21.0 ms; 0 long of 601. Pixel ratio 2.00. road 354, villages 5, fords 1, searched 26,739, drawCalls 8, triangles 40,900 |
 
 ## What surprised me
 
