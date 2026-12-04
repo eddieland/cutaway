@@ -73,6 +73,12 @@ color-blind viewers and on a phone in sunlight.
 - One CC0 low-poly kit for everything.
 - The Worlds wing may also draw voxel terrain. Blocks are flat-shaded and colored from the kit's palette, with no
   per-block textures, so they sit beside the kit and look like nobody else's game (D17).
+- The Worlds wing has a second look beside the blocks: faceted rock. A surface that is not made of blocks (E88's surface
+  nets, E89's planet) is drawn as flat-shaded facets, one normal and one palette color a triangle, with no smoothing
+  across edges and no textures, so it reads as cut from the same material as the blocks (D79). Blocks are for an exhibit
+  whose world is a grid of blocks, which is every other voxel exhibit in the wing, E15 included; facets are for an
+  exhibit whose lesson is the surface between the samples or a shape no block grid fits. No exhibit mixes the two except
+  to compare them, as E88's break-it does.
 - Dioramas on a dark stage: a lit island of world, falling off into fog. It looks deliberate, hides the edges, and is
   cheap to draw.
 - One light rig: a warm key light, a cool sky fill, distance fog.
@@ -432,12 +438,12 @@ How games build places out of rules instead of files. Some of these teach a rend
 or design technique; D17 says why both belong. Every generator is a pure function of a seed and a position, runs
 headless, and is tested on counts.
 
-E50 to E58, with E15 as their finale, are the first set, and they are built. E80 to E89 are a second set, planned in D74
-and not built. Each starts from a place the first set already makes (E50's scatter, E51's island, E54's dungeon, E57's
-hill, E15's world with no edge) and asks what a game needs from it next: room between the trees, water that reaches the
-sea, a level that can be finished, light, things larger than a chunk, a save. A line that begins _Checked first_ gives
-numbers from a throwaway script run against the generators already in the repository, in Node; every other number in the
-second set is a target.
+E50 to E58, with E15 as their finale, are the first set, and they are built. E80 to E89 are a second set, planned in
+D74. All are built (D77, D79) but E87, which waits for spike SW3. Each starts from a place the first set already makes
+(E50's scatter, E51's island, E54's dungeon, E57's hill, E15's world with no edge) and asks what a game needs from it
+next: room between the trees, water that reaches the sea, a level that can be finished, light, things larger than a
+chunk, a save. A line that begins _Checked first_ gives numbers from a throwaway script run against the generators
+already in the repository, in Node; every other number in the second set is a target.
 
 #### E50 Seed · `basic`
 

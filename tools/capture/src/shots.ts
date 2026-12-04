@@ -1155,6 +1155,31 @@ export const SHOTS: readonly ShotCheck[] = [
     // The dimmest torch reaches seven cells, not fourteen.
     { exhibit: '85-torchlight', shot: 'dim', expect: { headline: [20, 575], lit: [200, 3000] } },
     {
+        exhibit: '88-round-the-corners',
+        shot: 'hook',
+        thumb: true,
+        // Seed 1: 29,748 crossed cells, each with one vertex a hundredth of a block from the surface. The same hill
+        // through E53's greedy mesher is 25,092 triangles; smooth costs more than twice that.
+        expect: {
+            headline: [29_748, 29_748],
+            netTriangles: [59_632, 59_632],
+            blockTriangles: [25_092, 25_092],
+            gap: [0.005, 0.03],
+            drawCalls: [30, 50],
+        },
+        phone: { headline: [29_748, 29_748], gap: [0.005, 0.03] },
+    },
+    { exhibit: '88-round-the-corners', shot: 'lens', expect: { headline: [29_748, 29_748] } },
+    // Break it: the same cells and the same quads, every vertex in the middle of its cell. A third of a block off.
+    {
+        exhibit: '88-round-the-corners',
+        shot: 'broken',
+        expect: { headline: [29_748, 29_748], netTriangles: [59_632, 59_632], gap: [0.25, 0.4] },
+    },
+    { exhibit: '88-round-the-corners', shot: 'brokenLens', expect: { gap: [0.25, 0.4] } },
+    // Play: a tunnel bored through the hill. Not seed 1's own count, which is 29,748.
+    { exhibit: '88-round-the-corners', shot: 'tunnel', expect: { headline: [29_800, 36_000], gap: [0.005, 0.03] } },
+    {
         exhibit: '89-small-planet',
         shot: 'hook',
         thumb: true,

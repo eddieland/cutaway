@@ -42,7 +42,7 @@ exhibit goes through four steps, and the first and last belong to the human.
 | 9     | The visitor's loop   | M    | Proposed: a guess, an early break-it, a goal, a watched minute      |
 | 10    | Light, and no engine | L    | E33 Bounce, E60 No Engine                                           |
 | W     | Worlds (a track)     | L    | E50 Seed to E55 Doorways, then E15 Infinite                         |
-| W2    | Worlds, second set   | L    | Planned: E80 Elbow Room to E87 Only What Changed                    |
+| W2    | Worlds, second set   | L    | E80 Elbow Room to E89 Small Planet; E87 waits for spike SW3         |
 
 Why this order. Culling on the CPU comes first because it needs nothing but math and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
@@ -602,10 +602,14 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
       Explanation are open._
 - [ ] **Spike SW3, one thumb walks and digs (human, on the phone).** E52 digs on a diorama that orbits; E15 is walked.
       Find out whether a tap can dig while the same thumb steers, before E87 is designed round it.
-- [ ] **E87 Only What Changed.** After E86 and SW3.
+- [ ] **E87 Only What Changed.** After E86 and SW3. _Not started: SW3 has no answer yet. Its test is a guided step of
+      the device pass now (`/?pass&pending=1`, TOOLING.md), and its two answers come back in the report's Spikes lines._
 - [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
-- [ ] Stretch: **E88 Round the Corners.** After E57. Needs a line in EXHIBITS' art direction first: the wing's second
-      look is flat-shaded blocks (D17), and this is faceted rock.
+- [x] Stretch: **E88 Round the Corners.** After E57. The line in EXHIBITS' art direction is written: the wing's second
+      look is faceted rock, beside the flat-shaded blocks (D17), and it says where each applies. _Built. Seed 1: 29,748
+      vertices, one a crossed cell; 59,632 triangles against 25,092 for the same hill through E53's mesher; mean gap to
+      the surface 0.01 of a block, 0.32 with the vertices left at cell centers (D79). The device pass, and the human's
+      Prediction and Explanation, are open._
 - [x] Stretch: **E89 Small Planet.** Waits for nothing but `core`'s 3D noise. _Built, on `core/cube-sphere.ts`.
       Measured: largest cell to smallest 1.39 to 1 with even cells, 4.97 to 1 without, and 46 to 1 for a flat map of the
       same 13,824 cells, where the catalog expected hundreds (D79). The device pass, and the human's Prediction and

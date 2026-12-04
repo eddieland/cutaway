@@ -2945,3 +2945,49 @@ second; eight are under a second, which is what a heavy shot of an existing exhi
 
 **Reopen when.** The phone's SR1 or SR2 comes back; the track is accepted or refused; or E71 is built and brings the
 kit's own boxes.
+
+## D79. The Worlds wing's stretch pair as built: E88's surface nets and E89's planet, and the wing's second look
+
+**Decision.** E88 Round the Corners and E89 Small Planet are built. E87 Only What Changed is not: spike SW3 has no
+answer, and the roadmap puts E87 after it. The wing has a second look, faceted rock, written into EXHIBITS' art
+direction beside the blocks of D17: flat-shaded triangles, one palette color each, for a surface that is not made of
+blocks.
+
+**Moved down a layer.** `core/cube-sphere.ts`: the cube-to-sphere mapping, the flat map's, and the area measure. It is
+there from the start because the build asked for the mapping and its two properties to be tested in `core`. E88's
+surface nets stay in the exhibit: nothing else uses them.
+
+**Where the briefs were not followed, and what was measured instead.**
+
+- _E89, the flat map's ratio._ The catalog said the largest cell to the smallest goes "from about 1.4 to 1 to hundreds
+  to 1". With the cube planet's 13,824 cells, as 192 by 72, the flat map measures 46 to 1. The cube measures 1.39 with
+  the grid lines spaced by angle and 4.97 spaced by distance, as the catalog expected. The exhibit shows what was
+  measured, as a percentage (139, 497, 4,584), because the HUD's headline is a whole number.
+- _E89, the seam's own number._ "No height differs across the seam" became a counter as well as a test: the largest step
+  in ground height between grid points that are in the same place. It is exactly 0 for the cube, because `core` makes a
+  shared edge's points the same to the last bit from both faces: the edge parameter is `(2i - n) / n`, which is exactly
+  negated when counted from the other end, and the three squares under the square root are added smallest first, so
+  their order does not depend on the face.
+- _E88, the gap._ The catalog's "worst gap to the true surface, a tenth of a block to half a block" is a mean in the
+  exhibit, 0.012 to 0.32: the worst is set by a few cells where the field is nearly flat and reads over a block with the
+  vertices slid or not.
+- _E88, the closed-mesh test._ "Every edge is shared by two triangles" is false of surface nets on a field with thin
+  walls: a cell crossed twice has one vertex for both sheets, and four quads share an edge there. The test asserts that
+  no edge is open, and that a ball has no such edges.
+- _E88, the count._ About 30,000 vertices at the default seed, where the catalog guessed 41,000. Against E53: 59,632
+  triangles smooth, 25,092 as greedy blocks, 64,988 as unmerged blocks.
+
+**Alternatives.**
+
+- _Six faces sharing one vertex buffer (E89)._ The brief's words. Each face has to turn on its own hinge to unfold, and
+  flat shading wants three vertices a triangle anyway; shared arithmetic gives the same guarantee and is what a test can
+  hold.
+- _Marching cubes (E88)._ Sharper where two sheets pass through one cell, at the price of a table of 256 cases that
+  `technique.ts` could not explain on its page. The catalog had already chosen.
+- _One mesh for the hill (E88)._ Simpler, and every brush stroke would mesh 200,000 cells: 40 to 50 ms here. Chunks of
+  16 keep a stroke to eight chunks, about a millisecond each here.
+- _Smooth normals (the second look)._ Shared vertices and averaged normals would read as a different game from the
+  blocks. Facets keep the wing in one material.
+
+**Reopen when.** SW3 is answered (E87 can start); the phone says a brush stroke misses its 5 ms; or a third exhibit
+wants surface nets or the cube sphere's cells for something else.
