@@ -30,7 +30,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     // ----- The one model every room draws, for script and for the graphics card -----
     const model = buildSpecimen(gfx.artKit, await readPalette(gfx.renderer, gfx.artKit.texture))
     const geometry = createSpecimenGeometry(model)
-    const hall = buildHall(gfx.scene, stage, gfx.artKit)
+    const hall = buildHall(gfx.scene, stage)
     // Script lights with the stage's own numbers, so its pictures and the card's agree.
     const light: Light = {
         dir: [stage.keyDirection.value.x, stage.keyDirection.value.y, stage.keyDirection.value.z],
@@ -181,6 +181,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             // ----- Camera and fog -----
             rig.autoRotateRadPerS = index === -1 && !touched && ctx.mode !== 'shot' ? 0.02 : 0
             rig.update(intents, dtS)
+            // The wall has no back: keep the eye in front of it.
+            rig.yawRad = Math.min(1.25, Math.max(-1.25, rig.yawRad))
             rig.apply(cull)
             gfx.cameras.update()
             const ease = Math.min(1, dtS * 2.5)

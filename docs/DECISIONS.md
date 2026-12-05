@@ -3247,6 +3247,11 @@ template allows one.
 - **The eras are where the light sum is done**, not a history of products: lines (1979), sprites (1985), flat triangles
   (1992), light per vertex (1996), light per pixel (2001), each at a quarter of a picture size of its day. The years are
   when each reached living rooms and arcades.
+- **The hall is a gallery, not the kit's town.** Boards, a dark wall, white plinths, benches and a lamp rail, as one
+  merged mesh, with the light worked out in its material for one bay and repeated: two lamps a bay, the screen's own
+  glow, and the screens seen in the polished floor by bouncing the eye's ray off it. No shadow maps and no second
+  render, so it costs one draw on a phone. The human asked for more realism, and said this exhibit need not look like
+  the others.
 
 **Alternatives.**
 

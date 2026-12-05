@@ -432,8 +432,8 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'hall',
         thumb: true,
         // Five rooms' work added up; nothing is broken, so nothing is wrong.
-        expect: { headline: [15_000, 32_000], tris: [250, 450], wrong: [0, 0], drawCalls: [12, 24] },
-        phone: { headline: [15_000, 32_000], wrong: [0, 0], drawCalls: [12, 24] },
+        expect: { headline: [15_000, 32_000], tris: [250, 450], wrong: [0, 0], drawCalls: [9, 20] },
+        phone: { headline: [15_000, 32_000], wrong: [0, 0], drawCalls: [9, 20] },
     },
     // 2D: sprites are copied, so no corner is landed and no triangle filled.
     {
@@ -441,7 +441,7 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'pixels',
         expect: { headline: [5000, 12_000], vertices: [0, 0], tris: [0, 0] },
     },
-    { exhibit: '08-from-scratch', shot: 'layers', expect: { vertices: [0, 0], wrong: [0, 0], drawCalls: [18, 26] } },
+    { exhibit: '08-from-scratch', shot: 'layers', expect: { vertices: [0, 0], wrong: [0, 0], drawCalls: [13, 20] } },
     { exhibit: '08-from-scratch', shot: 'pixelsBroken', expect: { wrong: [100, 1500], tris: [0, 0] } },
     // 3D, stopped at 150 triangles sent: fewer filled than the whole model's.
     { exhibit: '08-from-scratch', shot: 'triangles', expect: { vertices: [548, 548], tris: [30, 120], wrong: [0, 0] } },

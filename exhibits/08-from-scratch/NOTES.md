@@ -8,8 +8,9 @@ rule on purpose (D85).
 
 ## Beats
 
-- Hook: a dark hall with five lit screens of large pixels, each showing the same small model another way. Every screen
-  is drawn by script (`technique.ts`); the hall and the model on each stand are drawn by the graphics card.
+- Hook: a gallery at night (boarded floor, spotlit plinths, benches) with five lit screens of large pixels, each showing
+  the same small model another way. Every screen is drawn by script (`technique.ts`); the hall and the model on each
+  stand are drawn by the graphics card.
 - Reveal, a room at a time (the Room control walks them; the gallery's front page walks them by itself):
     1. **Pixels.** A street scrolls by, made of copied sprites. The Lens splits each pixel into its red, green and blue;
        "Pull the layers apart" lifts the three sheets of sprites off the wall.
@@ -60,7 +61,7 @@ _For the human._
 
 | Device                      | Headline number       | CPU ms | GPU ms | Notes                                                                           |
 | --------------------------- | --------------------- | ------ | ------ | ------------------------------------------------------------------------------- |
-| Headless Chromium, software | 23,131 pixels colored | n/a    | n/a    | Shot `hall`, WebGL 2. 17 draw calls, 4,711 triangles. Counts only, not a timing |
+| Headless Chromium, software | 23,131 pixels colored | n/a    | n/a    | Shot `hall`, WebGL 2. 12 draw calls, 2,097 triangles. Counts only, not a timing |
 
 Break-it counters from the capture run: pixels wrong 284 (Pixels), 50 (Triangles), 1,201 (Shaders), 273 (Eras); bytes to
 the card 12,288 to 111,024 (Hardware).

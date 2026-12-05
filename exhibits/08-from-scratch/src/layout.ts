@@ -65,9 +65,13 @@ export function bayX(index: number): number {
 /** The screen on a bay's back wall: 4 by 3, as the pictures are. */
 export const SCREEN = { widthM: 4.4, heightM: 3.3, centerY: 3.35, z: -2.2 } as const
 /** The stand in front of it, and how much larger than the kit the model on it is drawn. */
-export const STAND = { z: 1.5, halfM: 1.7, heightM: 0.3, modelScale: 1.25 } as const
-/** The hall's floor: this deep, and this far past the end bays. */
-export const FLOOR = { depthM: 11, marginM: 5, thickM: 0.4 } as const
+export const STAND = { z: 1.5, halfM: 1.6, heightM: 0.75, modelScale: 1.25 } as const
+/** The wall the screens hang on: where its face is, and its size. */
+export const WALL = { z: -2.6, heightM: 8, thickM: 0.4 } as const
+/** The hall's floor: from the wall to its front edge, this far past the end bays, and where the benches stand. */
+export const FLOOR = { frontZ: 10.5, marginM: 6, thickM: 0.4, benchZ: 7.2 } as const
+/** The rail the lamps hang from, above each bay. */
+export const LAMPS = { y: 6.9, z: 3.6 } as const
 
 /**
  * The eye every 3D screen is drawn from, in the model's own space: the model turns on its stand and the eye stays

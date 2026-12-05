@@ -1,58 +1,78 @@
-import { BoxGeometry, Mesh } from 'three'
+import { BoxGeometry, BufferAttribute, Mesh } from 'three'
 import type { BufferGeometry, Scene } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-import { computeTownBounds, sortByKind } from '@cutaway/core'
-import type { LoosePlacement } from '@cutaway/core'
-import { InstanceSet, buildInstances } from '@cutaway/gfx'
-import type { ArtKit, StageUniforms } from '@cutaway/gfx'
+import type { StageUniforms } from '@cutaway/gfx'
 
 import { createHallMaterial } from './hall.tsl.ts'
-import { BAY_PITCH_M, FLOOR, ROOMS, SCREEN, STAND, bayX } from './layout.ts'
+import { BAY_PITCH_M, FLOOR, LAMPS, ROOMS, SCREEN, STAND, WALL, bayX } from './layout.ts'
 
-/** Kit models that furnish the hall, in kind order. */
-const FURNITURE = ['streetlight', 'bench', 'bush', 'box_A', 'trash_A'] as const
+type Paint = readonly [number, number, number]
 
-function box(width: number, height: number, depth: number, x: number, y: number, z: number): BufferGeometry {
+/** What the gallery is made of, as the color each surface gives back: linear RGB. */
+const PAINT = {
+    // The floor's boards are painted by the shader; this is only what their edges show.
+    floor: [0.1, 0.07, 0.05],
+    wall: [0.1, 0.105, 0.12],
+    skirting: [0.03, 0.03, 0.035],
+    plinth: [0.78, 0.77, 0.74],
+    bezel: [0.012, 0.012, 0.014],
+    placard: [0.6, 0.6, 0.58],
+    leather: [0.045, 0.03, 0.025],
+    steel: [0.05, 0.05, 0.055],
+} as const
+
+function box(
+    paint: Paint,
+    width: number,
+    height: number,
+    depth: number,
+    x: number,
+    y: number,
+    z: number,
+): BufferGeometry {
     const geometry = new BoxGeometry(width, height, depth)
     geometry.translate(x, y, z)
+    const count = geometry.getAttribute('position').count
+    const colors = new Float32Array(count * 3)
+    for (let v = 0; v < count; v++) {
+        colors.set(paint, v * 3)
+    }
+    geometry.setAttribute('color', new BufferAttribute(colors, 3))
     return geometry
 }
 
 /**
- * The building: a floor, and in each bay a stand and the frame its screen hangs in, merged into one mesh and one
- * draw. Lamps, benches and plants from the art kit furnish it through the gallery's usual instancing.
+ * The building, as one mesh and one draw: a gallery with a boarded floor and a dark back wall. In each bay a screen
+ * hangs on the wall with a placard beside it, a white plinth stands in front, a bench faces it, and two lamps hang
+ * from a rail overhead. The light itself is worked out in the material (hall.tsl.ts).
  */
-export function buildHall(scene: Scene, stage: StageUniforms, kit: ArtKit): { dispose: () => void } {
+export function buildHall(scene: Scene, stage: StageUniforms): { dispose: () => void } {
     const widthM = BAY_PITCH_M * ROOMS.length + FLOOR.marginM * 2
-    const pieces = [box(widthM, FLOOR.thickM, FLOOR.depthM, 0, -FLOOR.thickM / 2, 0)]
-    const loose: LoosePlacement = { x: [], z: [], yaw: [], scale: [], kind: [] }
-    const add = (kind: number, x: number, z: number, yaw: number, scale: number): void => {
-        loose.kind.push(kind)
-        loose.x.push(x)
-        loose.z.push(z)
-        loose.yaw.push(yaw)
-        loose.scale.push(scale)
-    }
+    const floorMidZ = (WALL.z + FLOOR.frontZ) / 2
+    const pieces = [
+        box(PAINT.floor, widthM, FLOOR.thickM, FLOOR.frontZ - WALL.z, 0, -FLOOR.thickM / 2, floorMidZ),
+        box(PAINT.wall, widthM, WALL.heightM, WALL.thickM, 0, WALL.heightM / 2, WALL.z - WALL.thickM / 2),
+        box(PAINT.skirting, widthM, 0.14, 0.03, 0, 0.07, WALL.z + 0.015),
+        box(PAINT.steel, widthM, 0.07, 0.07, 0, LAMPS.y + 0.2, LAMPS.z),
+    ]
     for (let bay = 0; bay < ROOMS.length; bay++) {
         const x = bayX(bay)
-        const frameW = SCREEN.widthM + 0.36
-        const frameH = SCREEN.heightM + 0.36
-        const legH = SCREEN.centerY - frameH / 2
+        const side = STAND.halfM * 2
         pieces.push(
-            box(STAND.halfM * 2, STAND.heightM, STAND.halfM * 2, x, STAND.heightM / 2, STAND.z),
-            box(frameW, frameH, 0.24, x, SCREEN.centerY, SCREEN.z - 0.14),
-            box(0.24, legH, 0.24, x - frameW / 2 + 0.3, legH / 2, SCREEN.z - 0.14),
-            box(0.24, legH, 0.24, x + frameW / 2 - 0.3, legH / 2, SCREEN.z - 0.14),
+            box(PAINT.plinth, side, STAND.heightM, side, x, STAND.heightM / 2, STAND.z),
+            // The screen's case, and the arm that holds it off the wall.
+            box(PAINT.bezel, SCREEN.widthM + 0.16, SCREEN.heightM + 0.16, 0.1, x, SCREEN.centerY, SCREEN.z - 0.06),
+            box(PAINT.steel, 1, 1, SCREEN.z - WALL.z - 0.1, x, SCREEN.centerY, (SCREEN.z + WALL.z) / 2 - 0.05),
+            box(PAINT.placard, 0.42, 0.6, 0.02, x + SCREEN.widthM / 2 + 0.7, 1.55, WALL.z + 0.01),
+            // A bench to watch from: a pad on a steel frame.
+            box(PAINT.leather, 2.4, 0.12, 0.62, x, 0.46, FLOOR.benchZ),
+            box(PAINT.steel, 0.06, 0.4, 0.5, x - 1, 0.2, FLOOR.benchZ),
+            box(PAINT.steel, 0.06, 0.4, 0.5, x + 1, 0.2, FLOOR.benchZ),
+            // Two lamps on the rail: one for the plinth, one for the wall.
+            box(PAINT.steel, 0.16, 0.3, 0.16, x - 0.3, LAMPS.y, LAMPS.z),
+            box(PAINT.steel, 0.16, 0.3, 0.16, x + 0.3, LAMPS.y, LAMPS.z),
         )
-        // A lamp each side of the screen, a bench to watch from, and plants at the back corners.
-        add(0, x - 3.1, SCREEN.z + 0.5, Math.PI / 2, 3.4)
-        add(0, x + 3.1, SCREEN.z + 0.5, -Math.PI / 2, 3.4)
-        add(1, x + (bay % 2 === 0 ? 3.3 : -3.3), 3.9, bay % 2 === 0 ? -0.5 : 0.5, 2.6)
-        add(2, x - 4.1, SCREEN.z - 0.6, bay * 1.3, 2.8)
-        add(2, x + 4.2, SCREEN.z - 0.2, bay * 2.1 + 1, 2.2)
-        add(3, x - 3.7, 3.4, bay * 0.9, 2)
-        add(4, x + 2.4, 4.4, bay * 1.7, 2.4)
     }
     const geometry = mergeGeometries(pieces)
     for (const piece of pieces) {
@@ -64,24 +84,11 @@ export function buildHall(scene: Scene, stage: StageUniforms, kit: ArtKit): { di
     hall.frustumCulled = false
     hall.matrixAutoUpdate = false
     hall.updateMatrix()
-
-    const placement = sortByKind(loose, FURNITURE.length, loose.kind.length)
-    const models = FURNITURE.map((name) => kit.model(name))
-    const bounds = computeTownBounds(placement, models)
-    const { data, runs } = buildInstances(
-        placement,
-        bounds,
-        models,
-        FURNITURE.map((name) => (name === 'bush' ? 0.1 : 0)),
-    )
-    const furniture = new InstanceSet({ kit, stage, runs, data })
-    furniture.object.name = 'e08-furniture'
-    scene.add(hall, furniture.object)
+    scene.add(hall)
 
     return {
         dispose() {
-            scene.remove(hall, furniture.object)
-            furniture.dispose()
+            scene.remove(hall)
             geometry.dispose()
             material.dispose()
         },
