@@ -534,6 +534,23 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   and the measured contrast.
 - `npm run capture -- --only frustum` runs only the exhibits whose id contains `frustum`.
 - `npm run capture -- --only gallery` runs only the gallery search check.
+- `npm run capture -- --since origin/main` runs only the exhibits that the changes since that ref can reach (D86),
+  counting uncommitted and untracked files. `tools/capture/src/affected.ts` reads the imports: a file in an exhibit's
+  folder selects that exhibit; a shared file selects the exhibits whose code imports it, following the names asked of a
+  package's `index.ts` and leaving out type-only imports; a file the app's boot, the bake or the harness loads selects
+  them all, and so does a file it does not recognize. Documents, tests, lint settings and committed pictures select
+  nothing. `shots.ts`, the catalog and the lockfile are compared with the base entry by entry, because every new exhibit
+  touches all three. The gallery check runs when the app's own files or a catalog card changed. The run prints why each
+  exhibit was chosen.
+- `npm run capture -- --shard 2/6` runs the second of six slices of the work, for jobs that run side by side (D87). The
+  work is split by shot, not by exhibit: a shot's phone run stays with it, and a shot that is compared with an earlier
+  one (`samePixelsAs`) stays with that one. Each exhibit's lifecycle check and the gallery check are pieces of their
+  own. A slice writes `slice-2-of-6.json` beside its screenshots: each check's name, seconds and problems.
+- `npm run capture -- --plan 16` prints how many slices the work is worth, at most 16, aiming at four minutes a slice,
+  and stops. `--list` prints the exhibits that would run and stops. Both combine with `--since`, `--only` and `--shard`.
+- `node tools/capture/src/merge.ts 6 <folder>` merges the slices of one run: it reads every `slice-*-of-6.json` under
+  the folder, prints one report (each problem, minutes a slice, the slowest checks), and fails if any check failed or
+  any of the six slices left no file.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
 - A `full` exhibit cannot run on WebGL 2, so its shots run on WebGPU with `?offscreen=1` (D52): the renderer draws into
@@ -736,8 +753,16 @@ gets Vercel's defaults. The second and third header rules have not been checked 
 
 The workflow in the repository adds a second, non-blocking `capture` job to this one, which runs the capture tests on
 the WebGL 2 backend. It passed on its first run on a hosted runner; make it blocking once it has done so a few more
-times. Vercel's production build of `main` succeeded with `vercel.json` as shown. Its `buildCommand` works unchanged
-because `npm run build` bakes first. The lab routes with query strings (`?x=…`), not paths, so no rewrites are needed.
+times. It is three jobs (D86, D87). `capture-plan` asks `--plan` how many slices the work is worth, up to `MAX_SLICES`
+in the workflow, which is the number to raise for more hardware. `capture-slice` is a matrix of that many jobs, each
+with `--shard n/m`. `capture` downloads what the slices left, merges it with `merge.ts` into one report on the run's
+summary page and one `captures` artifact, and is the one result to read: red if any check failed or a slice went
+missing. On a pull request the plan and the slices also pass `--since HEAD^1`, which is `main`, since the checkout is
+the pull request's merge into it: only the exhibits the change can reach are captured, in as few slices as that takes,
+and none at all for a change that reaches nothing. A push to `main` captures everything.
+
+Vercel's production build of `main` succeeded with `vercel.json` as shown. Its `buildCommand` works unchanged because
+`npm run build` bakes first. The lab routes with query strings (`?x=…`), not paths, so no rewrites are needed.
 `.vercel/`, which `vercel link` creates, is ignored by git.
 
 One-time setup, done by the human in Phase 0:
