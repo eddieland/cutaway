@@ -3280,10 +3280,10 @@ of its own, D80): both are a renumbering of prose only, and worth doing rather t
 
 ## D86. A pull request captures the exhibits it can reach, and the capture runs in six jobs
 
-**Context.** The `capture` job ran every shot, one after another, on every pull request: 382 shots and 48 lifecycle
-checks took 81 minutes on a hosted runner on 2026-12-05, beside a `verify` job of 50 seconds. A change to one exhibit
-waited for the other 47, and a change to a document waited for all 48. Five exhibits (E7.1, E3.5, E5.4, E5.3, E2.6) were
-a third of the time.
+**Context.** The `capture` job ran every shot, one after another, on every pull request: 265 shots, 48 of them again on
+a phone, and 48 lifecycle checks took 81 minutes on a hosted runner on 2026-12-05, beside a `verify` job of 50 seconds.
+A change to one exhibit waited for the other 47, and a change to a document waited for all 48. Five exhibits (E7.1,
+E3.5, E5.4, E5.3, E2.6) were a third of the time.
 
 **Decision.**
 

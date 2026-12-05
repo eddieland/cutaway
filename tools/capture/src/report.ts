@@ -7,7 +7,7 @@
 export interface ResultEntry {
     readonly name: string
     readonly seconds: number
-    /** Empty if it passed. */
+    /** Empty if it passed. Each begins with the check's name. */
     readonly problems: readonly string[]
 }
 
@@ -80,9 +80,8 @@ export function mergeSlices(slices: readonly SliceReport[], expected: number): M
         for (const entry of report.results) {
             seconds += entry.seconds
             entries.push(entry)
-            for (const problem of entry.problems) {
-                problems.push(`${entry.name}: ${problem}`)
-            }
+            // A problem already begins with the name of its check.
+            problems.push(...entry.problems)
         }
         rows.push(`| ${slice} | ${report.results.length} | ${failed.length} | ${minutes(seconds)} |`)
     }

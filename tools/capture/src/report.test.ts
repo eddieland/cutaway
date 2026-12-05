@@ -20,10 +20,10 @@ test('slices that all passed merge into no problems, with every check counted', 
     assert.match(merged.markdown, /Slowest, in seconds: siege-hook 90, flow-hook 30/u)
 })
 
-test("a check's problems are carried over under its name", () => {
-    const failed = { name: 'siege-hook', seconds: 180, problems: ['towers = 29, expected 30..30', 'blank canvas'] }
-    const merged = mergeSlices([FIRST, { ...SECOND, results: [failed] }], 2)
-    assert.deepEqual(merged.problems, ['siege-hook: towers = 29, expected 30..30', 'siege-hook: blank canvas'])
+test("a check's problems are carried over as it wrote them", () => {
+    const problems = ['siege-hook: towers = 29, expected 30..30', 'siege-hook: blank canvas']
+    const merged = mergeSlices([FIRST, { ...SECOND, results: [{ name: 'siege-hook', seconds: 180, problems }] }], 2)
+    assert.deepEqual(merged.problems, problems)
     assert.match(merged.markdown, /Capture: 2 problem\(s\)/u)
 })
 
