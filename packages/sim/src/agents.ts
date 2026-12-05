@@ -10,7 +10,7 @@ const DIAGONAL = Math.SQRT1_2
 
 /**
  * Many agents as flat arrays, one entry each, so that a step is one pass over memory. An agent is a point:
- * it has no size and does not see the others (that is E23's subject). Places are reused; `state` says which
+ * it has no size and does not see the others (that is E4.4's subject). Places are reused; `state` says which
  * are taken.
  */
 export interface Agents {

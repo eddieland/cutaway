@@ -1,7 +1,7 @@
 /**
  * Position hashing: the arithmetic under every generated world in the Worlds wing. A hash
  * turns (seed, x, z) into a number that looks random and is not: the same inputs always give
- * the same output, in any order, on any machine. E50 Seed is the exhibit that teaches it.
+ * the same output, in any order, on any machine. E6.1 Seed is the exhibit that teaches it.
  */
 
 /**

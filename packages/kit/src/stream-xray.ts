@@ -1,7 +1,7 @@
 /**
  * The observer's view of a streamer: chunk lifecycle colors, the load and keep rings, and
- * chunk seams. E12 The Conveyor is the exhibit these were written for; they moved here when
- * E15 Infinite needed the same picture over a generated world.
+ * chunk seams. E3.3 The Conveyor is the exhibit these were written for; they moved here when
+ * E3.6 Infinite needed the same picture over a generated world.
  */
 import { PALETTE } from '@cutaway/core'
 import type { DebugDraw } from '@cutaway/gfx'
@@ -57,7 +57,7 @@ function cross(draw: DebugDraw, y: number, x0: number, z0: number, x1: number, z
  * color: queued is a dashed outline, fetching a pulsing one, decoding a double outline,
  * uploading fills with bars as slices land, failed is a cross. Live chunks get no overlay.
  *
- * With `generating` set the transport is a generator (E15), and a chunk waiting on it is
+ * With `generating` set the transport is a generator (E3.6), and a chunk waiting on it is
  * drawn as being made, not fetched: a solid outline with a bar sweeping across it, like a
  * print head, in the generating color.
  */

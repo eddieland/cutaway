@@ -3,7 +3,7 @@
  * from the start, nearest-looking cells first, until the goal turns up. It is a fine algorithm, and what a
  * flow field replaces when there are many agents and one goal, because every agent pays for its own search.
  *
- * Here it is the comparison: E21's break-it switch runs one of these per agent per tick and counts the cells.
+ * Here it is the comparison: E4.2's break-it switch runs one of these per agent per tick and counts the cells.
  */
 import type { SimGrid } from './grid.ts'
 

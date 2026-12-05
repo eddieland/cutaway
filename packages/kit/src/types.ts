@@ -118,7 +118,7 @@ export interface ViewSettings {
 export interface ResolutionControl {
     /**
      * The governor that turns frame times into a pixel ratio (packages/core/src/governor.ts). It runs under
-     * every exhibit; most never look at it. E32 reads it and moves its settings.
+     * every exhibit; most never look at it. E5.3 reads it and moves its settings.
      */
     readonly governor: ResolutionGovernor
     /**
@@ -162,7 +162,7 @@ export interface ExhibitGfx {
     readonly view: ViewSettings
     /** Width over height of the canvas. */
     readonly aspect: number
-    /** Height of the canvas in CSS pixels: what an error "in pixels" is measured against (E06, E14). */
+    /** Height of the canvas in CSS pixels: what an error "in pixels" is measured against (E2.6, E3.5). */
     readonly heightPx: number
     /** What the previous frame cost. Measurements for X-ray views; never schedule from them. */
     readonly lastFrame: FrameTimes

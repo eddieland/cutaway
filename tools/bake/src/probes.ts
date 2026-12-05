@@ -1,5 +1,5 @@
 /**
- * The light bake for E33 Bounce: gather light at a grid of probes, on the CPU, ahead of time.
+ * The light bake for E5.4 Bounce: gather light at a grid of probes, on the CPU, ahead of time.
  *
  * Everything that decides the answer is in `packages/core`: the town (`bounce-town.ts`), the rays
  * (`box-tracer.ts`), what a probe sees along them (`probe-gather.ts`) and the file (`probe-file.ts`). This step

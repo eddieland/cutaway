@@ -1,5 +1,5 @@
 /**
- * E07 Meshlets, the bake half: one large, detailed model, cut into clusters ("meshlets") of a few dozen triangles
+ * E2.7 Meshlets, the bake half: one large, detailed model, cut into clusters ("meshlets") of a few dozen triangles
  * with the meshopt clusterizer in three's addons, and a bounding sphere and a normal cone for each (D62).
  *
  * The model is a moon: an icosphere subdivided seven times (327,680 triangles), its surface lifted by 3D noise from

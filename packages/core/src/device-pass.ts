@@ -184,7 +184,8 @@ export interface PassReport {
 
 /**
  * Whether `&only=` lets an exhibit through. The value is a list separated by commas, and an exhibit passes when its
- * id contains any item: `only=07,31,60` is three exhibits, `only=5` every one with a 5 in its id, '' all of them.
+ * id contains any item: `only=meshlets,lights,engine` is three exhibits, `only=the` every one with "the" in its id,
+ * '' all of them.
  */
 export function matchesOnly(id: string, only: string): boolean {
     const items = only
@@ -370,7 +371,7 @@ export function passMarkdown(report: PassReport): string {
     }
     lines.push(
         '',
-        '## Passes (ARCHITECTURE, performance budgets; E30)',
+        '## Passes (ARCHITECTURE, performance budgets; E5.1)',
         '',
         `Milliseconds per pass, median and 95th percentile over the measurement. Source: ${passSourceText(report)}.`,
         '',

@@ -4,7 +4,7 @@
  *
  *   node tools/journeys/src/report.ts
  *
- * The output is pasted into exhibits/12-the-conveyor/NOTES.md.
+ * The output is pasted into exhibits/the-conveyor/NOTES.md.
  */
 import { runJourney } from '@cutaway/stream'
 

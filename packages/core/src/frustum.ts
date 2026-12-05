@@ -1,6 +1,6 @@
 /**
- * Frustum planes and the two bounding-volume tests against them. E02 The Frozen Frustum is
- * the exhibit that teaches these; they moved here when E55 Doorways needed them too.
+ * Frustum planes and the two bounding-volume tests against them. E2.2 The Frozen Frustum is
+ * the exhibit that teaches these; they moved here when E6.6 Doorways needed them too.
  *
  * A plane is four numbers (a, b, c, d). A point p is in front of it when
  * a·x + b·y + c·z + d > 0. A frustum is six of them, 24 numbers, in the order left, right,

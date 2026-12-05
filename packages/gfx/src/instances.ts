@@ -51,8 +51,8 @@ export interface InstanceSetOptions {
     /**
      * The length of the slot list, when it is not one entry per instance. Shorter, when far
      * fewer are ever drawn at once than exist: the list is what gets uploaded every frame, and
-     * with half a million objects and a few thousand in view it stays short (E03). Longer, when
-     * an instance can be listed twice (E06 lists an object in two levels while it fades).
+     * with half a million objects and a few thousand in view it stays short (E2.3). Longer, when
+     * an instance can be listed twice (E2.6 lists an object in two levels while it fades).
      * Whoever fills the list must then call `setDrawn` for every run before the first frame.
      */
     readonly slotCapacity?: number
@@ -63,7 +63,7 @@ export interface InstanceSetOptions {
     readonly createMaterial?: (stage: StageUniforms, textures: InstanceTextures) => Material
     /**
      * Allow `setPerDraw`: the same instances drawn in pieces, one draw call each, up to this
-     * many pieces per run. Purely for comparison (E01): the picture does not change.
+     * many pieces per run. Purely for comparison (E2.1): the picture does not change.
      */
     readonly maxPieces?: number
 }

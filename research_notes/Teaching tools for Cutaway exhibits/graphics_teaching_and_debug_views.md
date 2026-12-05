@@ -52,7 +52,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
 - **The Book of Shaders (Patricio Gonzalez Vivo, Jen Lowe).** [R] Free web book on fragment shaders: every listing is a
   live editable GLSL editor with the canvas beside it; chapters go shaping functions, color, shapes, matrices, patterns,
   random, noise, cellular noise, fBm; later chapters are unwritten stubs. The learner edits a number in the code and the
-  image changes. Strong for noise/octaves (maps to E51); 2D only; says nothing about performance. —
+  image changes. Strong for noise/octaves (maps to E6.2); 2D only; says nothing about performance. —
   [The Book of Shaders](https://thebookofshaders.com/)
 - **Inigo Quilez's articles and Shadertoy.** [R] ~150 short articles (SDF primitives, smooth minimum, fBm, domain
   warping, soft shadows from distance fields) with static figures and formulae, each paired with a live Shadertoy whose
@@ -90,7 +90,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   [natureofcode.com](https://natureofcode.com/); [Reynolds, Steering Behaviors](https://www.red3d.com/cwr/steer/)
 - **0 FPS, "Meshing in a Minecraft Game" (Mikola Lysenko, 2012).** [R] The standard reference for culled versus greedy
   voxel meshing, with an embedded WebGL demo that switches mesher and shows the quad count and wireframe. The closest
-  existing thing to E52/E53. — [0fps.net](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/)
+  existing thing to E6.3/E6.4. — [0fps.net](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/)
 - **Gabriel Gambetta, "Fast-Paced Multiplayer".** [R] Four articles ending in a live demo: two client views and the
   server view side by side, with sliders for lag and update rate and checkboxes for prediction, reconciliation and
   interpolation. The checkboxes are break-it switches. —
@@ -119,7 +119,7 @@ interactively, and the ones that do are frame breakdowns of shipped games, which
   [scratchapixel.com](https://www.scratchapixel.com/)
 - **Catlike Coding (Jasper Flick).** [R] Unity tutorials in long illustrated pages with short looping clips; the Custom
   SRP series walks through draw calls, SRP batching, GPU instancing, LOD groups with cross-fade, and shows the Unity
-  Frame Debugger as the evidence at each step. Unity-bound, but the best prose treatment of the E01/E06 topics. —
+  Frame Debugger as the evidence at each step. Unity-bound, but the best prose treatment of the E2.1/E2.6 topics. —
   [Custom SRP: Draw Calls](https://catlikecoding.com/unity/tutorials/custom-srp/draw-calls/)
 - **Fabian Giesen, "A Trip Through the Graphics Pipeline 2011".** [R] Thirteen text-only posts from the API call down to
   the hardware. No figures at all; widely recommended as the "what really happens" text. —
@@ -377,15 +377,15 @@ the opposite of Cutaway's.
 - Keep white = finest for LOD and mip; consider ending the ramp in a cool or dark color rather than deep red, or label
   the ramp ends "fine" and "coarse" on the Lens, so it is not read as a cost alarm.
 - Keep green = drawn. Do not copy Unreal's green-box-for-occluded.
-- Use random-hash flat colors for any "these are the pieces" view (E07 meshlets, E53 quads, E04 instance buffer),
+- Use random-hash flat colors for any "these are the pieces" view (E2.7 meshlets, E6.4 quads, E2.4 instance buffer),
   because that is what Nanite and Cesium taught people to expect.
-- Use additive brightness for any overdraw view (E32's fog load is an overdraw lesson in disguise).
-- Add a "wanted versus loaded" mismatch Lens to E11 using the blue/neutral/red convention; it is the one mip view both
+- Use additive brightness for any overdraw view (E5.3's fog load is an overdraw lesson in disguise).
+- Add a "wanted versus loaded" mismatch Lens to E3.2 using the blue/neutral/red convention; it is the one mip view both
   Unity and Unreal ship.
 - Draw a small legend bar on the Lens itself, as Unreal does; it costs little and removes the main documented source of
   confusion.
-- E02's freeze-and-fly-out and E14's error labels have direct professional precedents (Unreal `FreezeRendering`, Cesium
-  Freeze Frame and geometric-error labels). Say so in the lesson's last caption: "engines ship this view".
+- E2.2's freeze-and-fly-out and E3.5's error labels have direct professional precedents (Unreal `FreezeRendering`,
+  Cesium Freeze Frame and geometric-error labels). Say so in the lesson's last caption: "engines ship this view".
 - Reserve stripes or checkerboard for "exception" states, matching Unity and Unreal, rather than for ordinary states.
 
 ### Gaps
@@ -461,21 +461,21 @@ browser, and none explains what it shows.
     5. Raw state inspectors. Reference, not teaching.
 - The tools' shared weakness is that they are silent. Unity's "why this batch broke" line is the exception and is
   repeatedly cited in forum answers, which suggests that a reason attached to an event is what learners lack.
-- Cutaway's E30 (explode the frame into layers with milliseconds) is a spatial version of view 1 plus view 2, and E13
+- Cutaway's E5.1 (explode the frame into layers with milliseconds) is a spatial version of view 1 plus view 2, and E3.4
   (tap a flag, replay the frame as a stacked bar) is view 2. Neither has a draw-by-draw scrub.
 
 #### Implications for Cutaway
 
 - Consider one exhibit, or a shared kit tool, that scrubs a frame draw by draw: a slider from 0 to N draws with the
   canvas showing the image so far. It is the most proven teaching view in the field and is absent from the catalog. It
-  also makes E01 (draw calls) concrete: with batching off the slider is 20,000 steps long.
+  also makes E2.1 (draw calls) concrete: with batching off the slider is 20,000 steps long.
 - Give counters reasons where possible, as Unity does: not only "draw calls 3" but "3: trunks, leaves, ground".
-- E13's frame strip should behave like Tracy's: the slow frame is a tall bar that can be tapped. It already does; keep
-  the color of the bar's segments identical to E30's layer colors so the two exhibits read as one instrument.
+- E3.4's frame strip should behave like Tracy's: the slow frame is a tall bar that can be tapped. It already does; keep
+  the color of the bar's segments identical to E5.1's layer colors so the two exhibits read as one instrument.
 - Do not depend on browser extensions for the lesson. They are desktop-only; anything a learner must see has to be drawn
   by the exhibit.
 - For the human's device passes, the practical capture routes are Xcode's Metal debugger for iPhone Safari and Chrome
-  remote debugging for Android; note the 100 microsecond quantization when reading per-pass GPU times in E30.
+  remote debugging for Android; note the 100 microsecond quantization when reading per-pass GPU times in E5.1.
 
 ### Gaps
 
@@ -577,14 +577,14 @@ Other inferences:
 - The split is explained by cost: a 2D algorithm fits in a diagram, while the poorly served topics need a large world, a
   camera, a clock and a counter before the technique has anything to do. That scaffolding is exactly what Cutaway's kit
   provides, which is why its catalog lands in the gap.
-- Of Cutaway's existing exhibits, those with real prior art to match are E21 (Red Blob's flow fields), E51 and E58 (Red
-  Blob noise and biomes, The Book of Shaders), E52 and E53 (0 FPS), E56 (Stålberg), E20 (`computeBoids`). The rest have
-  no interactive competitor known to the researcher.
+- Of Cutaway's existing exhibits, those with real prior art to match are E4.2 (Red Blob's flow fields), E6.2 and E6.9
+  (Red Blob noise and biomes, The Book of Shaders), E6.3 and E6.4 (0 FPS), E6.7 (Stålberg), E4.1 (`computeBoids`). The
+  rest have no interactive competitor known to the researcher.
 
 #### Implications for Cutaway
 
 - Where prior art exists, the exhibit must add what the prior art lacks: 3D, scale, a cost number and a break-it switch.
-  E21 beside Red Blob is the test case: same idea, but 50,000 agents and a per-agent-search switch.
+  E4.2 beside Red Blob is the test case: same idea, but 50,000 agents and a per-agent-search switch.
 - Candidate new exhibits in neighboring gaps, each with an obvious break-it switch and a visible failure mode, all
   feasible on the `basic` tier:
 - Shadow maps: acne, peter-panning, cascade splits colored red/green/blue/yellow (Godot's convention), texel snapping on
@@ -592,11 +592,11 @@ Other inferences:
 - Depth precision: z-fighting with a far-plane slider and a reversed-Z switch (prior art: `reversedZ` sample).
 - Fixed timestep: variable versus fixed versus fixed-with-interpolation, with an induced hitch.
 - Temporal anti-aliasing: jitter, history, ghosting when rejection is off.
-- Physics broadphase: pair-test counter, brute force versus sweep-and-prune versus grid (pairs with E03 and E24).
+- Physics broadphase: pair-test counter, brute force versus sweep-and-prune versus grid (pairs with E2.3 and E4.5).
 - Netcode on one device: Gambetta's three panes in 3D with a simulated link (the `stream` transport already simulates
   latency).
-- Virtual texturing: the feedback buffer and page table as wall panels, extending E11.
-- Deferred versus forward with a light-count slider, leading into E31.
+- Virtual texturing: the feedback buffer and page table as wall panels, extending E3.2.
+- Deferred versus forward with a light-count slider, leading into E5.2.
 - A scrubbable frame (section 3).
 - Shading-only topics (SDFs, raymarching, noise art, PBR parameter play) are saturated; Cutaway adds little there.
 
@@ -675,7 +675,7 @@ was found; the evidence is syllabi and roadmaps.
   conference talks aimed at professionals. The topics on the far side of the cliff are RTR4 chapters 18 to 20 and
   Gregory's low-level systems part, which is Cutaway's catalog.
 - Gregory's book treats debug drawing, debug cameras and pausing as core engine systems. Cutaway's kit (Lens, observer,
-  freeze, HUD) is therefore not only a teaching aid but a demonstration of that chapter; E00 could say so.
+  freeze, HUD) is therefore not only a teaching aid but a demonstration of that chapter; E1.1 could say so.
 - Topics that the references treat as core and that Cutaway does not yet touch: shadows (RTR4 ch. 7), the game loop and
   fixed timestep (Gregory), animation systems beyond instanced playback, collision broadphase (RTR4 ch. 25, Gregory),
   image-space effects and temporal methods (RTR4 ch. 12), deferred shading (RTR4 ch. 20), networking (absent from both
@@ -691,7 +691,7 @@ was found; the evidence is syllabi and roadmaps.
   assign exhibits alongside readings.
 - The gaps against those tables of contents (shadows, fixed timestep, broadphase, temporal methods, deferred shading)
   coincide with the candidate list in section 4, which is two independent arguments for the same additions.
-- Since linear algebra is the first barrier, keep exhibits free of matrix notation; the frustum in E02 is a shape you
+- Since linear algebra is the first barrier, keep exhibits free of matrix notation; the frustum in E2.2 is a shape you
   can see, not six plane equations, and that is the right level.
 
 ### Gaps
@@ -757,17 +757,18 @@ Firefox for Android, and anything that needs fine-grained GPU timing on iOS.
 
 ### Inferences
 
-- Live on a phone today, on the `full` tier: compute culling and compaction with a single indirect draw (E04),
-  depth-pyramid occlusion (E05), meshlet culling (E07), GPU particle and agent simulation (E20, E21, E23), clustered
-  lighting (E31). Each is one or a few indirect draws, so the missing multi-draw-indirect does not block them.
-- Per-pass GPU timing (E30) is the fragile one. On Android Chrome it works at pass granularity with 100 microsecond
+- Live on a phone today, on the `full` tier: compute culling and compaction with a single indirect draw (E2.4),
+  depth-pyramid occlusion (E2.5), meshlet culling (E2.7), GPU particle and agent simulation (E4.1, E4.2, E4.4),
+  clustered lighting (E5.2). Each is one or a few indirect draws, so the missing multi-draw-indirect does not block
+  them.
+- Per-pass GPU timing (E5.1) is the fragile one. On Android Chrome it works at pass granularity with 100 microsecond
   quantization, which is coarse against a 16.7 ms frame with four passes but usable. On iOS the WebKit thread suggests
-  timestamps are costly and restricted; E30's existing fallback to labeled CPU timings is necessary, not optional.
+  timestamps are costly and restricted; E5.1's existing fallback to labeled CPU timings is necessary, not optional.
 - Techniques that need more than the default limits (very large storage buffers for a million instances with wide
   per-instance data, more than 8 storage buffers in a stage) must check adapter limits and scale counts rather than
   assume desktop values.
 - Texture-streaming and virtual-texturing exhibits need per-platform compressed formats (ASTC or ETC2 on phones, BC on
-  desktop) to show honest memory numbers; E11's note already records that it counts uncompressed RGBA8.
+  desktop) to show honest memory numbers; E3.2's note already records that it counts uncompressed RGBA8.
 - The `basic` tier still matters in December 2026: iPhones that cannot run iOS 26, Samsung Exynos/Xclipse phones, and
   Firefox for Android all lack WebGPU by default. The candidate additions in section 4 (shadows, depth precision, fixed
   timestep, broadphase, netcode, deferred versus forward) are all possible on WebGL 2.
@@ -777,7 +778,7 @@ Firefox for Android, and anything that needs fine-grained GPU timing on iOS.
 - Keep the two-tier design. The list of devices without WebGPU is shrinking but still includes a major Android GPU
   family.
 - Treat `timestamp-query` as a third capability, separate from `full`: present on most Android WebGPU phones, doubtful
-  on iOS. E30 and the HUD's GPU strip should label their source (GPU timestamps or CPU estimate) on screen.
+  on iOS. E5.1 and the HUD's GPU strip should label their source (GPU timestamps or CPU estimate) on screen.
 - Ask the human to record, on both reference phones during a device pass, the adapter's features and limits
   (`adapter.features`, `adapter.limits`) into `.lab/device.ndjson`; that replaces every [R] in this section with a
   measurement.

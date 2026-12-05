@@ -135,14 +135,14 @@ export interface RayTownMaterial {
 /**
  * `core/ray-light.ts` in the fragment stage: a town of boxes as a tree in a float texture, a ray for every pixel
  * walked through it with no stack, and from each hit up to `MAX_SHADOW_RAYS` rays towards the sun that stop at
- * anything (docs/ROADMAP.md, Track R). E71 uses it with no ray to the sun, E72 with them. Every sum and product is
+ * anything (docs/ROADMAP.md, Track R). E5.7 uses it with no ray to the sun, E5.8 with them. Every sum and product is
  * in the script's order, so that a capture can count the pixels where the two disagree.
  *
  * The picture is stored as the square root of its color in red, green and blue, since the target holds bytes, and
  * the first ray's box tests in alpha, 255 at most. A pixel one of whose walks ran out of steps is hatched.
  *
  * `colors` holds one texel a box: its own color. `withStrip` also compiles the loop that asks every box, which
- * only E71's break-it switch wants.
+ * only E5.7's break-it switch wants.
  */
 export function createRayTownMaterial(
     tree: DataTexture,

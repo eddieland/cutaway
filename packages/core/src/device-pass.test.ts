@@ -65,8 +65,8 @@ const facts: PassFacts = {
 }
 const frame = { frames: 600, p50Ms: 16.7, p95Ms: 17.4, maxMs: 33.4, longFrames: 2 }
 const run: PassExhibit = {
-    id: '02-frozen-frustum',
-    number: 'E02',
+    id: 'frozen-frustum',
+    number: 'E2.2',
     title: 'The Frozen Frustum',
     shot: 'hook',
     status: 'ok',
@@ -100,37 +100,37 @@ test('the report names every place its parts are pasted, and says what was not r
         warmS: 3,
         measureS: 10,
         probes: [{ id: 'compute-readback', name: 'c', status: 'pass', detail: 'counted 682' }],
-        exhibits: [run, { ...run, id: '20-swarm', number: 'E20', status: 'skipped', detail: 'needs the full tier' }],
+        exhibits: [run, { ...run, id: 'swarm', number: 'E4.1', status: 'skipped', detail: 'needs the full tier' }],
         soak: null,
     }
     const text = passMarkdown(report)
-    assert.ok(text.includes('### E02 The Frozen Frustum (exhibits/02-frozen-frustum/NOTES.md)'))
+    assert.ok(text.includes('### E2.2 The Frozen Frustum (exhibits/frozen-frustum/NOTES.md)'))
     assert.ok(text.includes('**S0, soak.** Test Phone: not run.'))
     assert.ok(text.includes('**pass** (counted 682)'))
     // The indirect probe was not in the list.
     assert.ok(text.includes('indirect drawing, not run'))
     assert.ok(text.includes('| Test Phone | not measured | | | skipped: needs the full tier'))
-    assert.ok(text.includes('| E02 | 16.7 | 17.4 | 33.4 | 2 of 600 | 3.2 |'))
+    assert.ok(text.includes('| E2.2 | 16.7 | 17.4 | 33.4 | 2 of 600 | 3.2 |'))
     // Passes, largest first, with where the times came from.
     assert.ok(text.includes('Source: GPU timestamp queries.'))
-    assert.ok(text.includes('| E02 | scene 2.10 / 2.40, shadow 0.31 / 0.35 |'))
+    assert.ok(text.includes('| E2.2 | scene 2.10 / 2.40, shadow 0.31 / 0.35 |'))
 })
 
 test('only= is a list: an exhibit passes when its id contains any item', () => {
-    assert.equal(matchesOnly('07-meshlets', ''), true)
-    assert.equal(matchesOnly('07-meshlets', '07'), true)
-    assert.equal(matchesOnly('07-meshlets', '31, 07,60'), true)
-    assert.equal(matchesOnly('33-bounce', '31,07,60'), false)
+    assert.equal(matchesOnly('meshlets', ''), true)
+    assert.equal(matchesOnly('meshlets', 'mesh'), true)
+    assert.equal(matchesOnly('meshlets', 'lights, mesh,engine'), true)
+    assert.equal(matchesOnly('bounce', 'lights,mesh,engine'), false)
     // A trailing comma is not an item that matches everything.
-    assert.equal(matchesOnly('33-bounce', '31,'), false)
+    assert.equal(matchesOnly('bounce', 'lights,'), false)
 })
 
 test("an exhibit is pending until the device pass has written a row into its notes' Measurements", () => {
     const head =
-        '# E99\n\n## Measurements\n\n| Device | Headline number | CPU ms | GPU ms | Notes |\n| - | - | - | - | - |\n'
+        '# E9.9\n\n## Measurements\n\n| Device | Headline number | CPU ms | GPU ms | Notes |\n| - | - | - | - | - |\n'
     const agent = '| Headless Chromium (software) | 12 | 1 | n/a | `hook` shot |\n'
     const phone = '| iPhone | 12 | 1.0 | 0.9 | Device pass 2026-12-02, webgpu, shot `hook`. |\n'
-    assert.equal(hasPhoneMeasurement('# E99\n\nDevice pass 2026-12-02 is mentioned, with no table.\n'), false)
+    assert.equal(hasPhoneMeasurement('# E9.9\n\nDevice pass 2026-12-02 is mentioned, with no table.\n'), false)
     assert.equal(hasPhoneMeasurement(`${head}${agent}\n## What surprised me\n`), false)
     assert.equal(hasPhoneMeasurement(`${head}${agent}${phone}\n## What surprised me\n`), true)
     // A row in a later section is someone's prose, not a measurement.
@@ -149,7 +149,7 @@ test('a guided step is one line under Spikes, with what was said and what was co
         guided: [
             {
                 spike: 'SW3',
-                state: '15-infinite?dig=1',
+                state: 'infinite?dig=1',
                 seconds: 42,
                 readyMs: 1234,
                 answers: [{ spike: 'SW3', question: 'Did the taps dig where you aimed?', answer: 'yes' }],
@@ -167,6 +167,6 @@ test('a guided step is one line under Spikes, with what was said and what was co
 test('a spike is pending while its box in the roadmap is unticked', () => {
     const roadmap =
         '- [x] **Spike SW2, light.** done\n- [ ] **Spike SW3, one thumb.**\n' +
-        '- [ ] **E87 Only**\n- [ ] **Spike SR2, rays.**\n'
+        '- [ ] **E6.17 Only**\n- [ ] **Spike SR2, rays.**\n'
     assert.deepEqual(pendingSpikes(roadmap), ['SW3', 'SR2'])
 })

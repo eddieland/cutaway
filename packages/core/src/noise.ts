@@ -1,7 +1,7 @@
 import { hashCell, hashToFloat } from './hash.ts'
 
 /**
- * Value noise: smoothed randomness. E51 Octaves is the exhibit that teaches it.
+ * Value noise: smoothed randomness. E6.2 Octaves is the exhibit that teaches it.
  *
  * Put a random number, a hash, at every whole-number corner of a grid. Anywhere between the
  * corners, blend the four nearest. The result is as random as the hash from one grid square
@@ -33,7 +33,7 @@ function ease(t: number): number {
 
 /**
  * Several octaves of value noise added together: each twice as fine as the last and `gain`
- * times as strong. E51 builds this a layer at a time so the layers can be shown; this is the
+ * times as strong. E6.2 builds this a layer at a time so the layers can be shown; this is the
  * same sum at one point, for worlds that ask about a position instead of filling a grid.
  * With a gain of 0.5 the result stays inside -2..2.
  */
@@ -56,7 +56,7 @@ function hashCell3(seed: number, x: number, y: number, z: number): number {
 }
 
 /**
- * Value noise in three dimensions, for density rather than height (E57 Caves): the same idea as `valueNoise2`,
+ * Value noise in three dimensions, for density rather than height (E6.8 Caves): the same idea as `valueNoise2`,
  * with eight corners to blend instead of four. Returns a value in [0, 1).
  */
 export function valueNoise3(seed: number, x: number, y: number, z: number): number {

@@ -212,7 +212,7 @@ text-only captions the main risk is split attention between caption and moving s
 
 - Which principles apply to captions over a live scene: signaling (yes, the Lens and color code), spatial contiguity
   (yes, world-anchored labels), temporal contiguity (yes, caption fires on the event), coherence (yes), segmenting (yes,
-  stepped captions), pre-training (yes, E00 teaching the visual language before it is needed). Modality and redundancy
+  stepped captions), pre-training (yes, E1.1 teaching the visual language before it is needed). Modality and redundancy
   (no, unless audio narration is added; phones are often muted, so text is the right default).
 - Twelve words or fewer per caption is consistent with coherence and with avoiding split attention; it is a house rule,
   not a number from the literature.
@@ -436,8 +436,8 @@ its evidence was not retrieved here.
 - Feasible inside one exhibit: a prediction (before), a self-explanation pause (after Break it), one retrieval question
   or "make it do X" challenge (end). Not feasible inside one exhibit: spacing, which needs days.
 - Spacing and interleaving can be had across the gallery at no content cost: each exhibit's Hook can require recalling
-  the previous exhibit's idea (E02 opens with the draw-call counter from E01 and asks what it will read), and the shared
-  visual language is itself repeated retrieval of the color code.
+  the previous exhibit's idea (E2.2 opens with the draw-call counter from E2.1 and asks what it will read), and the
+  shared visual language is itself repeated retrieval of the color code.
 - "Make it do X" goals serve three functions at once: guidance (section 4), generation (ICAP constructive) and
   retrieval. Examples in this domain: "get draw calls under 50 without losing a visible tree", "find a camera angle
   where culling saves nothing", "make the pop-in visible".
@@ -541,8 +541,8 @@ maps themselves.
   fading of scaffolds across tabs both support a deliberate order in which early units teach the vocabulary later ones
   assume. — [Podolefsky, Moore and Perkins](https://arxiv.org/abs/1306.6544);
   [Mayer handout](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf).
-  Implication for exhibits: E00 teaching the Lens, observer and HUD before any technique is pre-training; a learner who
-  deep-links into E07 needs a ten-second version of it.
+  Implication for exhibits: E1.1 teaching the Lens, observer and HUD before any technique is pre-training; a learner who
+  deep-links into E2.7 needs a ten-second version of it.
 - Guidance needs do not fall with age (Lazonder and Harmsen 2016), and instruction-first beats problem-first for
   domain-general skills (Sinha and Kapur 2021). — [Age result](https://pmc.ncbi.nlm.nih.gov/articles/PMC6583889);
   [Sinha and Kapur](https://ouci.dntb.gov.ua/works/4KnMgZq7). Implication for exhibits: teach the tools (how to read the
@@ -552,7 +552,7 @@ maps themselves.
 
 - "One idea per exhibit; if a second idea is needed it gets its own exhibit earlier" is a prerequisite graph in all but
   name. Making it explicit as data (each exhibit lists what it assumes) serves deep-linked arrivals: the exhibit can say
-  "this builds on E01" in one line. That is defensible from pre-training evidence even though map displays themselves
+  "this builds on E2.1" in one line. That is defensible from pre-training evidence even though map displays themselves
   lack support.
 - Since most arrivals on a phone will be a single shared link, the gallery order matters less than each exhibit standing
   alone plus one clear "next" suggestion; the near-zero learner-control effect says a single recommended next step costs

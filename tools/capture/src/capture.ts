@@ -3,7 +3,7 @@
  * screenshot and the HUD counters, and checks the counters against tools/capture/src/shots.ts.
  *
  *   npm run capture               all shots, into .lab/captures/
- *   npm run capture -- --only 02  only exhibits whose id contains "02"
+ *   npm run capture -- --only frustum  only exhibits whose id contains "frustum"
  *   npm run capture -- --only gallery  only the gallery search check
  *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
  *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
@@ -388,13 +388,13 @@ async function gallerySearch(page: Page, name: string, warnings: readonly string
     if (!(await input.evaluate((node) => node === document.activeElement))) {
         throw new Error('"/" did not focus the search')
     }
-    // "LOD" is not in E06's text, but "Level of detail" is.
+    // "LOD" is not in E2.6's text, but "Level of detail" is.
     await input.fill('lod')
     await page.locator('.cw-search').evaluate((node) => node.scrollIntoView({ block: 'start' }))
     await page.screenshot({ path: `${outDir}${name}.png` })
     const shown = await cards.locator('visible=true').locator('.cw-card-number').allTextContents()
-    if (shown.length === 0 || shown.length >= total || !shown.includes('E06')) {
-        throw new Error(`"lod" shows ${shown.length} of ${total} cards, expected E06 among them: ${shown.join(' ')}`)
+    if (shown.length === 0 || shown.length >= total || !shown.includes('E2.6')) {
+        throw new Error(`"lod" shows ${shown.length} of ${total} cards, expected E2.6 among them: ${shown.join(' ')}`)
     }
     await input.fill('zzzz')
     await page.locator('.cw-search-empty').waitFor({ state: 'visible', timeout: 1000 })

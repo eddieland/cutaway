@@ -37,7 +37,7 @@ export interface DungeonMesh {
 }
 
 export interface DungeonMeshOptions {
-    /** One per room: 1 hatches the room's floor as sealed off. E54's flood fill supplies it. */
+    /** One per room: 1 hatches the room's floor as sealed off. E6.5's flood fill supplies it. */
     readonly sealed?: Uint8Array
     /** Also build a slab for every doorway, for whoever wants to close some. */
     readonly doors?: boolean
@@ -137,7 +137,7 @@ export function buildDungeonMesh(dungeon: Dungeon, options: DungeonMeshOptions =
             }
         }
         // ...and every floor tile on the cell's edge gets the face of the block beside it. A face that would
-        // sit between two solid tiles is never built: nothing could ever see it. (E52 is about that.)
+        // sit between two solid tiles is never built: nothing could ever see it. (E6.3 is about that.)
         for (let z = cell.z0; z < cell.z1; z++) {
             for (let x = cell.x0; x < cell.x1; x++) {
                 const born = bornAt(x, z)

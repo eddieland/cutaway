@@ -1,13 +1,13 @@
 /**
- * Journeys through E15's generated world, as a Markdown table. The same harness the exhibit's
- * tests assert on (exhibits/15-infinite/src/journey.ts).
+ * Journeys through E3.6's generated world, as a Markdown table. The same harness the exhibit's
+ * tests assert on (exhibits/infinite/src/journey.ts).
  *
  *   node tools/journeys/src/infinite.ts
  *
- * The output is pasted into exhibits/15-infinite/NOTES.md.
+ * The output is pasted into exhibits/infinite/NOTES.md.
  */
-import { runInfiniteJourney } from '@cutaway/exhibit-15-infinite/journey'
-import type { InfiniteJourneyOptions } from '@cutaway/exhibit-15-infinite/journey'
+import { runInfiniteJourney } from '@cutaway/exhibit-infinite/journey'
+import type { InfiniteJourneyOptions } from '@cutaway/exhibit-infinite/journey'
 
 /** One Markdown table row. */
 function row(...cells: (string | number)[]): void {

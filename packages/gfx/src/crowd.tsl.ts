@@ -59,7 +59,7 @@ export interface CrowdMaterialOptions {
 }
 
 /**
- * The technique of E22, in the vertex stage. Each character is an instance of one mesh. It works out which
+ * The technique of E4.3, in the vertex stage. Each character is an instance of one mesh. It works out which
  * frame of which clip it is on from the clock, and each vertex then reads its two bones' matrices for that
  * frame out of the pose table: six texel reads, and the character is posed. No skeleton exists at run time,
  * and nothing about any one character's pose is computed or uploaded by script.

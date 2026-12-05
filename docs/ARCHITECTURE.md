@@ -41,13 +41,13 @@ cutaway/
 │  ├─ stream/              streaming logic
 │  └─ sim/                 simulations: flow fields, agents, game rules
 ├─ exhibits/
-│  ├─ 00-hello-xray/
-│  ├─ 01-draw-call-tax/ ... 06-far-enough/         culling and detail; one folder per exhibit; 04 culls on the GPU
-│  ├─ 10-first-frame/ ... 15-infinite/             streaming; 11 streams textures
-│  ├─ 20-swarm/, 21-flow/, 22-crowd/               scale; 20 is the first compute exhibit
-│  ├─ 30-where-the-milliseconds-go/, 32-fewer-pixels/   the frame
-│  ├─ 40-the-tour/, 41-siege/                      the capstone and the playable slice
-│  └─ 50-seed/ ... 58-biomes/                      the Worlds wing
+│  ├─ hello-xray/                                 one folder per exhibit, named by its id; the number is in the catalog
+│  ├─ draw-call-tax/, frozen-frustum/, ...        culling and detail; the-sieve culls on the GPU
+│  ├─ first-frame/, the-conveyor/, ...            streaming; sharpen-on-approach streams textures
+│  ├─ swarm/, flow/, crowd/, ...                  scale; swarm is the first compute exhibit
+│  ├─ where-the-milliseconds-go/, one-ray/, ...   the frame
+│  ├─ seed/, rooms/, small-planet/, ...           the Worlds wing
+│  └─ the-tour/, siege/                           the capstone and the playable slice
 ├─ tools/
 │  ├─ capture/             Playwright harness: shots, counters, leak check; the device pass, checked headless
 │  ├─ bake/                asset pipeline CLI: the kit and its LOD chains, the crowd, the chunked world, its tile tree
@@ -61,16 +61,16 @@ Create a package when its first real code arrives, not before.
 
 ## Packages
 
-| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------ | ---------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`       | Node and browser | nothing              | Plane and bounds math, a uniform grid and a bounding-volume hierarchy, LOD selection by projected error, the tile tree's shape and the walk down it, the resolution governor, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise in two and three dimensions, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, a wave function collapse solver, the baked binary formats (the crowd's among them), the palette and the kit's swatch table, frame-time statistics and the device pass's report, the pass ledger and the exploded frame's layout, spherical harmonics, the light-probe grid and its blend, a ray tracer over boxes and the probe gather the bake and E33 share |
-| `sim`        | Node and browser | `core`               | Deterministic simulations: a grid, a flow-field solver that can be sliced over ticks, an agent step, an A\* search for comparison, and the rules of E41 Siege                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log, the texture streamer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, cameras, instance buffers, LOD instances, the dungeon view, chunk meshes, the scaled frame for comparing resolutions, crowd instances that read a baked pose table, the flow field drawn as ground, streamed textures and their decode workers, debug draw, the Lens, timers, the device's facts and the GPU probes, the GPU culler (with a routed mode: frustum, size and level, occlusion), the per-pass timer, the light-probe grid as textures and its per-pixel blend, and the off-screen output for captures                                                                                                                                                                                                                                                                                 |
-| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge, the device pass's screens, the per-pass breakdown and the tour's chapter card                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalog, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveler`, the tile tree's `buildHorizonWorld`) and its observer overlay                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets, the device pass (`/?pass`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Package      | Runs in          | May import           | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | ---------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`       | Node and browser | nothing              | Plane and bounds math, a uniform grid and a bounding-volume hierarchy, LOD selection by projected error, the tile tree's shape and the walk down it, the resolution governor, the voxel world and its greedy mesher, ring buffer, fixed-step clock, seeded RNG, position hash and value noise in two and three dimensions, signals, URL-state codec, frame-budget meter, lesson engine, town scatter, the streamed world's generator, the dungeon generator and its mesh, a wave function collapse solver, the baked binary formats (the crowd's among them), the palette and the kit's swatch table, frame-time statistics and the device pass's report, the pass ledger and the exploded frame's layout, spherical harmonics, the light-probe grid and its blend, a ray tracer over boxes and the probe gather the bake and E5.4 share |
+| `sim`        | Node and browser | `core`               | Deterministic simulations: a grid, a flow-field solver that can be sliced over ticks, an agent step, an A\* search for comparison, and the rules of E7.2 Siege                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `stream`     | Node and browser | `core`               | Request scheduler, priorities, budgets, chunk lifecycle, caches, transports (real, simulated and generated), worker pool, hitch log, the texture streamer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `gfx`        | Browser          | headless pkgs, three | Renderer bootstrap, capability tier, cameras, instance buffers, LOD instances, the dungeon view, chunk meshes, the scaled frame for comparing resolutions, crowd instances that read a baked pose table, the flow field drawn as ground, streamed textures and their decode workers, debug draw, the Lens, timers, the device's facts and the GPU probes, the GPU culler (with a routed mode: frustum, size and level, occlusion), the per-pass timer, the light-probe grid as textures and its per-pixel blend, and the off-screen output for captures                                                                                                                                                                                                                                                                                  |
+| `shell`      | Browser          | `core`               | Input (touch, mouse, keyboard), HUD, control panel, captions, lesson engine, gallery, device bridge, the device pass's screens, the per-pass breakdown and the tour's chapter card                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `kit`        | Browser          | all packages, three  | `defineExhibit`, the exhibit context, the frame loop, lifecycle and leak checks, shot mode, the catalog, the wiring between `gfx` and `shell`, the streamed world's wiring (`createWorldStream`, `Traveler`, the tile tree's `buildHorizonWorld`) and its observer overlay                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `exhibits/*` | Browser          | `kit`, any package   | One scene, one technique, one lesson                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `apps/lab`   | Browser          | everything           | Boot, the registry of lazy imports, static assets, the device pass (`/?pass`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 Why these lines:
 
@@ -151,7 +151,7 @@ export interface ExhibitInstance {
 
 `gfx.lastFrame` reports what the previous frame cost (frame, main thread, render call): measurements for X-ray views,
 never something to schedule from. `gfx.heightPx` is the canvas's height in CSS pixels, which is what an error "in
-pixels" is measured against (D36). `gfx.resolution` holds the resolution governor that runs under every exhibit; E32
+pixels" is measured against (D36). `gfx.resolution` holds the resolution governor that runs under every exhibit; E5.3
 reads it, moves its floor, and asks for the Lens to compare resolutions (D39).
 
 Three things changed from the first sketch. `frame()` was added because cameras and culling have to keep running while
@@ -162,7 +162,7 @@ catalog in `kit`, which a test compares against EXHIBITS.md.
 An exhibit folder:
 
 ```text
-exhibits/02-frozen-frustum/
+exhibits/frozen-frustum/
 ├─ package.json
 ├─ NOTES.md              prediction, measurements, explanation (see ROADMAP)
 └─ src/
@@ -209,7 +209,7 @@ exact state. This one mechanism does three jobs:
 
 ## Drawing many objects
 
-From E00 onward, objects are drawn through a _slot list_ (D12):
+From E1.1 onward, objects are drawn through a _slot list_ (D12):
 
 ```text
 instance texture         position, scale and yaw per instance, uploaded once
@@ -229,8 +229,8 @@ in both stretches, and the top byte of each entry says which share of a dither p
 Two ways to spend fewer triangles on what is far away, and they meet in the middle.
 
 ```text
-per object      LOD chain       level 0 .. level n, then its box, then nothing     E06
-per region      tile tree       chunk -> recipe stand-ins -> mesh stand-ins        E14
+per object      LOD chain       level 0 .. level n, then its box, then nothing     E2.6
+per region      tile tree       chunk -> recipe stand-ins -> mesh stand-ins        E3.5
 ```
 
 Both use one rule: project an error in meters to pixels (`error / distance * pixels per radian`) and draw the coarsest
@@ -242,7 +242,7 @@ thing whose error is allowed. `core/lod.ts` is the rule for objects; `core/tile-
 - **Loading** is one `ChunkStreamer` per level, each a grid with its own tile size and load radius, sharing a network
   and a worker pool. A tile is split only when all four children are live, so the parent covers for late arrivals.
 - **Wiring** is `kit/horizon-world.ts`: `buildHorizonWorld` builds the streamers, the tile workers and the meshes, and
-  its `refine` runs the frame (load radii, budget shares, ticks, the walk, what is shown). E14 teaches it; E40 reuses
+  its `refine` runs the frame (load radii, budget shares, ticks, the walk, what is shown). E3.5 teaches it; E7.1 reuses
   it.
 
 ## Crowds
@@ -251,8 +251,8 @@ Many things that move, and many that are animated, are the slot list's idea once
 vertex stage reads by instance number.
 
 ```text
-agents (E21)       float texture, a texel per agent: position, velocity        written by script each frame
-characters (E22)   float texture, two texels each: place, and (clip, phase,    written when a character changes
+agents (E4.2)       float texture, a texel per agent: position, velocity        written by script each frame
+characters (E4.3)   float texture, two texels each: place, and (clip, phase,    written when a character changes
                    rate); a pose table, half floats: a row per frame of        baked, never written
                    animation, three texels per bone
 ```
@@ -281,10 +281,10 @@ kit, after render    passes.endFrame()                                        re
 HUD, capture, pass   ledger.rows(), ledger.summary()                          a breakdown, a log line, p50 and p95
 ```
 
-**The capstone** (E40, D59) composes the earlier systems in one frame, in this order: stream and refine the city (E12,
-E14), step the walkers (E21) and hand them to the GPU, draw the city into the capstone's own target, build a depth
-pyramid from it (E05), cull the walkers on the GPU against the frustum, by size and level, and against the pyramid (E04,
-E06, E05), then draw the survivors in three indirect draws over the city (E22). Kit's render shows the target.
+**The capstone** (E7.1, D59) composes the earlier systems in one frame, in this order: stream and refine the city (E3.3,
+E3.5), step the walkers (E4.2) and hand them to the GPU, draw the city into the capstone's own target, build a depth
+pyramid from it (E2.5), cull the walkers on the GPU against the frustum, by size and level, and against the pyramid
+(E2.4, E2.6, E2.5), then draw the survivors in three indirect draws over the city (E4.3). Kit's render shows the target.
 
 ## Capability tiers
 
@@ -343,13 +343,13 @@ absent ─► queued ─► fetching ─► decoding ─► uploading ─► liv
 - **Payload.** A chunk file is a recipe: which kit models stand where, 8 bytes each (D20). The manifest lists every
   chunk's size on the wire and once decoded, so the streamer plans memory before anything arrives.
 - **Decode.** Off the main thread, in a small pool of workers with a typed message protocol. The pool itself
-  (`WorkerPool`) does not know what a job is; E52 uses the same one to mesh voxel chunks (D27). A worker expands the
+  (`WorkerPool`) does not know what a job is; E6.3 uses the same one to mesh voxel chunks (D27). A worker expands the
   recipe against the kit's mesh table and bakes ambient occlusion (D23). Results return as transferable buffers.
   `SharedArrayBuffer` is not used (see D11).
 - **Upload.** A decoded chunk is one or more parts. Each is uploaded by a forced, timed draw (D24), nearest chunk first,
   until the frame's millisecond budget is spent. At least one part always goes through.
 - **Generated worlds.** A transport may be a generator (`generator.ts`): its `fetch` makes the chunk instead of
-  downloading it, and the streamer counts its bytes apart. Nothing else changes, which is E15's lesson. The concurrency
+  downloading it, and the streamer counts its bytes apart. Nothing else changes, which is E3.6's lesson. The concurrency
   cap is then the number of generator workers, and every chunk is charged the same estimate against the memory budget,
   since its size is not known before it is made (D29).
 - **Memory.** A byte-accounted LRU with a budget the viewer can drag. The budget counts chunks that are on their way as
@@ -380,8 +380,8 @@ exhibits that share the streamed world.
   tree with its size and error.
 - **Formats.** Three small binary layouts, defined in `packages/core/src/baked.ts`: a mesh table (the kit, and again for
   its LOD levels), a chunk recipe (D20), and a tile mesh, which is a list of rectangles (D38).
-- **Runtime decoders** ship with three: the meshopt decoder, the Basis texture transcoder, and `zstddec`, which E11 uses
-  to decompress one KTX2 level at a time.
+- **Runtime decoders** ship with three: the meshopt decoder, the Basis texture transcoder, and `zstddec`, which E3.2
+  uses to decompress one KTX2 level at a time.
 - **Bake-time tools.** Mesh simplification uses the meshopt build bundled in three's addons (D35); clustering will use
   the one beside it. KTX2 textures are written with three's `ktx-parse` and Node's Zstandard: RGBA8 levels, each
   compressed alone, from JPEG sources read by a small decoder in the bake (D40). There is no Basis encoder.
@@ -399,7 +399,7 @@ Starting values. They were guesses until the reference phone ran the device pass
 | Main-thread script per frame       | 5 ms                                  |                                                                                               |
 | Draw calls                         | 150                                   |                                                                                               |
 | Device pixel ratio                 | Capped at 2; the governor may go to 1 |                                                                                               |
-| Script before first frame          | 300 kB gzip                           | Measured 246 kB gzip after Track W, of which three is 222 kB; E10 replays it                  |
+| Script before first frame          | 300 kB gzip                           | Measured 246 kB gzip after Track W, of which three is 222 kB; E3.1 replays it                 |
 | Code per exhibit                   | 60 kB gzip                            | Each exhibit is its own lazy chunk of 3 to 7 kB; the streaming exhibits share a further 10 kB |
 | GPU memory                         | 256 MB `full`, 128 MB `basic`         |                                                                                               |
 | Allocations inside per-frame loops | Zero                                  |                                                                                               |
@@ -408,70 +408,70 @@ Starting values. They were guesses until the reference phone ran the device pass
 ### Measured: iPhone 18 Pro Max
 
 The first device pass, 2026-12-02, on WebGPU: each exhibit's first shot, 3 s of warm-up and 10 s measured, untouched.
-E07, E31, E33, E60, E88 and E89 are from a pass on 2026-12-04, on the same phone and browser. Times are in ms; a long
-frame is over 25 ms. It is the one reference phone (D68) and a fast one, so the budgets above stand as written: what a
-slower phone does inside them is not measured.
+E2.7, E5.2, E5.4, E5.5, E6.18 and E6.19 are from a pass on 2026-12-04, on the same phone and browser. Times are in ms; a
+long frame is over 25 ms. It is the one reference phone (D68) and a fast one, so the budgets above stand as written:
+what a slower phone does inside them is not measured.
 
-| Exhibit   | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | Draw calls | Pixel ratio |
-| --------- | --------- | --------- | ---- | ----------- | ------- | ------- | ---------- | ----------- |
-| E00       | 17.0      | 17.0      | 18.0 | 0 of 601    | 1.0     | 2.0     | 29         | 2.00        |
-| E01       | 17.0      | 17.0      | 18.0 | 0 of 602    | 1.0     | 2.0     | 6          | 2.00        |
-| E02       | 17.0      | 17.0      | 25.0 | 0 of 602    | 3.0     | 3.0     | 20         | 2.00        |
-| E03       | 17.0      | 17.0      | 29.0 | 1 of 601    | 2.0     | 3.0     | 20         | 2.00        |
-| E04       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 4          | 2.00        |
-| E05       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 2.0     | 3          | 2.00        |
-| E06       | 17.0      | 17.0      | 20.0 | 0 of 601    | 5.0     | 6.0     | 59         | 2.00        |
-| E07       | 17.0      | 17.0      | 19.0 | 0 of 602    | 1.0     | 2.0     | 1          | 2.00        |
-| E10       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 9          | 2.00        |
-| E11       | 17.0      | 17.0      | 24.0 | 0 of 602    | 1.0     | 1.0     | 12         | 2.00        |
-| E12       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 33         | 2.00        |
-| E13       | 17.0      | 17.0      | 20.0 | 0 of 603    | 1.0     | 2.0     | 56         | 2.00        |
-| E14       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 74         | 2.00        |
-| E15       | 17.0      | 17.0      | 18.0 | 0 of 602    | 1.0     | 1.0     | 23         | 2.00        |
-| E20       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 5          | 2.00        |
-| E21       | 17.0      | 17.0      | 22.0 | 0 of 601    | 3.0     | 3.0     | 5          | 2.00        |
-| E21 `gpu` | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 5          | 2.00        |
-| E22       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 5          | 2.00        |
-| E24       | 17.0      | 17.0      | 32.0 | 1 of 601    | 2.0     | 3.0     | 4          | 2.00        |
-| E30       | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 3.0     | 2          | 2.00        |
-| E31       | 17.0      | 20.0      | 31.0 | 1 of 601    | 2.0     | 4.0     | 4          | 2.00        |
-| E32       | 17.0      | 17.0      | 30.0 | 1 of 601    | 2.0     | 2.0     | 23         | 1.00        |
-| E33       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 21         | 2.00        |
-| E40       | 17.0      | 17.0      | 21.0 | 0 of 602    | 4.0     | 5.0     | 81         | 2.00        |
-| E41       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 61         | 2.00        |
-| E50       | 17.0      | 17.0      | 19.0 | 0 of 600    | 1.0     | 2.0     | 12         | 2.00        |
-| E51       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 3.0     | 8          | 2.00        |
-| E52       | 17.0      | 17.0      | 18.0 | 0 of 602    | 3.0     | 3.0     | 114        | 2.00        |
-| E53       | 17.0      | 17.0      | 20.0 | 0 of 603    | 2.0     | 3.0     | 114        | 2.00        |
-| E54       | 17.0      | 17.0      | 35.0 | 1 of 600    | 1.0     | 1.0     | 9          | 2.00        |
-| E55       | 17.0      | 17.0      | 21.0 | 0 of 600    | 1.0     | 1.0     | 7          | 2.00        |
-| E56       | 17.0      | 17.0      | 27.0 | 1 of 601    | 1.0     | 2.0     | 15         | 2.00        |
-| E57       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 10         | 2.00        |
-| E58       | 17.0      | 17.0      | 35.0 | 1 of 601    | 1.0     | 1.0     | 3          | 2.00        |
-| E60       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 2          | 2.00        |
-| E88       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 46         | 2.00        |
-| E89       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 1.0     | 7          | 2.00        |
+| Exhibit    | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | Draw calls | Pixel ratio |
+| ---------- | --------- | --------- | ---- | ----------- | ------- | ------- | ---------- | ----------- |
+| E1.1       | 17.0      | 17.0      | 18.0 | 0 of 601    | 1.0     | 2.0     | 29         | 2.00        |
+| E2.1       | 17.0      | 17.0      | 18.0 | 0 of 602    | 1.0     | 2.0     | 6          | 2.00        |
+| E2.2       | 17.0      | 17.0      | 25.0 | 0 of 602    | 3.0     | 3.0     | 20         | 2.00        |
+| E2.3       | 17.0      | 17.0      | 29.0 | 1 of 601    | 2.0     | 3.0     | 20         | 2.00        |
+| E2.4       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 4          | 2.00        |
+| E2.5       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 2.0     | 3          | 2.00        |
+| E2.6       | 17.0      | 17.0      | 20.0 | 0 of 601    | 5.0     | 6.0     | 59         | 2.00        |
+| E2.7       | 17.0      | 17.0      | 19.0 | 0 of 602    | 1.0     | 2.0     | 1          | 2.00        |
+| E3.1       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 9          | 2.00        |
+| E3.2       | 17.0      | 17.0      | 24.0 | 0 of 602    | 1.0     | 1.0     | 12         | 2.00        |
+| E3.3       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 33         | 2.00        |
+| E3.4       | 17.0      | 17.0      | 20.0 | 0 of 603    | 1.0     | 2.0     | 56         | 2.00        |
+| E3.5       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 74         | 2.00        |
+| E3.6       | 17.0      | 17.0      | 18.0 | 0 of 602    | 1.0     | 1.0     | 23         | 2.00        |
+| E4.1       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 5          | 2.00        |
+| E4.2       | 17.0      | 17.0      | 22.0 | 0 of 601    | 3.0     | 3.0     | 5          | 2.00        |
+| E4.2 `gpu` | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 5          | 2.00        |
+| E4.3       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 5          | 2.00        |
+| E4.5       | 17.0      | 17.0      | 32.0 | 1 of 601    | 2.0     | 3.0     | 4          | 2.00        |
+| E5.1       | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 3.0     | 2          | 2.00        |
+| E5.2       | 17.0      | 20.0      | 31.0 | 1 of 601    | 2.0     | 4.0     | 4          | 2.00        |
+| E5.3       | 17.0      | 17.0      | 30.0 | 1 of 601    | 2.0     | 2.0     | 23         | 1.00        |
+| E5.4       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 21         | 2.00        |
+| E7.1       | 17.0      | 17.0      | 21.0 | 0 of 602    | 4.0     | 5.0     | 81         | 2.00        |
+| E7.2       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 61         | 2.00        |
+| E6.1       | 17.0      | 17.0      | 19.0 | 0 of 600    | 1.0     | 2.0     | 12         | 2.00        |
+| E6.2       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 3.0     | 8          | 2.00        |
+| E6.3       | 17.0      | 17.0      | 18.0 | 0 of 602    | 3.0     | 3.0     | 114        | 2.00        |
+| E6.4       | 17.0      | 17.0      | 20.0 | 0 of 603    | 2.0     | 3.0     | 114        | 2.00        |
+| E6.5       | 17.0      | 17.0      | 35.0 | 1 of 600    | 1.0     | 1.0     | 9          | 2.00        |
+| E6.6       | 17.0      | 17.0      | 21.0 | 0 of 600    | 1.0     | 1.0     | 7          | 2.00        |
+| E6.7       | 17.0      | 17.0      | 27.0 | 1 of 601    | 1.0     | 2.0     | 15         | 2.00        |
+| E6.8       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 10         | 2.00        |
+| E6.9       | 17.0      | 17.0      | 35.0 | 1 of 601    | 1.0     | 1.0     | 3          | 2.00        |
+| E5.5       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 2          | 2.00        |
+| E6.18      | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 46         | 2.00        |
+| E6.19      | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 1.0     | 7          | 2.00        |
 
 What it says, so far:
 
 - Every exhibit holds 60 fps on this phone: frame p95 is 17.0 everywhere, and no exhibit has more than one long frame in
-  ten seconds. The five-minute soak of E12 did not drift (S0, in the roadmap).
-- Script per frame is the budget closest to its line. E06 sits at it (p50 5.0, p95 6.0 against 5 ms), choosing a level
-  for 50,000 objects; E02, E21 and E52 are at 3. On a slower phone E06 is the first to check.
-- Draw calls peak at 114 (E52, E53), under the 150.
-- E32's ratio of 1.00 is its shot, which sets the ratio from the URL, not the governor stepping down.
-- A second pass the same day measured E30 and E40 (rows above; E40's draw calls are its own count, `frameDraws`, since
-  kit's counter sees only the quad that shows its target). Both hold 60 fps. E40's script is at the budget's line (p50
-  4.0, p95 5.0): the tile tree's refine plus 8,000 walkers stepped in script. Its GPU frame is about 3.7 ms: city 2.07,
-  crowd 0.75, present 0.67, pyramid 0.21, cull 0.03, by timestamp queries (D57).
-- The same pass's Passes table is the first per-pass data from a phone: the largest single pass anywhere is E32's scene
-  (6.4 ms, the fog), then E21's and E20's scenes at about 5.4. E30's bloom (1.9 ms) costs three times its scene.
-- The pass of 2026-12-04 measured the six exhibits built since (rows above): all hold 60 fps. E31 Many Lights is the
+  ten seconds. The five-minute soak of E3.3 did not drift (S0, in the roadmap).
+- Script per frame is the budget closest to its line. E2.6 sits at it (p50 5.0, p95 6.0 against 5 ms), choosing a level
+  for 50,000 objects; E2.2, E4.2 and E6.3 are at 3. On a slower phone E2.6 is the first to check.
+- Draw calls peak at 114 (E6.3, E6.4), under the 150.
+- E5.3's ratio of 1.00 is its shot, which sets the ratio from the URL, not the governor stepping down.
+- A second pass the same day measured E5.1 and E7.1 (rows above; E7.1's draw calls are its own count, `frameDraws`,
+  since kit's counter sees only the quad that shows its target). Both hold 60 fps. E7.1's script is at the budget's line
+  (p50 4.0, p95 5.0): the tile tree's refine plus 8,000 walkers stepped in script. Its GPU frame is about 3.7 ms: city
+  2.07, crowd 0.75, present 0.67, pyramid 0.21, cull 0.03, by timestamp queries (D57).
+- The same pass's Passes table is the first per-pass data from a phone: the largest single pass anywhere is E5.3's scene
+  (6.4 ms, the fog), then E4.2's and E4.1's scenes at about 5.4. E5.1's bloom (1.9 ms) costs three times its scene.
+- The pass of 2026-12-04 measured the six exhibits built since (rows above): all hold 60 fps. E5.2 Many Lights is the
   first exhibit whose frame p95 is over 17 (20.0, with a 31 ms frame): its scene is 5.87 ms of GPU at p50 and 7.64 at
-  p95, the per-fragment loop over each cell's lights, and its script p95 is 4.0. The rest of its Passes table: E07's
-  scene 3.25 and cull 0.04, E33's scene 3.25 with its 32 probe reads a pixel, E60's three side 2.78, its raw side 1.59
-  (timed by its own queries) and kit's pass that shows the two side by side 2.01, E88's scene 1.42 and E89's 1.73. E80
-  to E86, measured the same day, have their rows in their notes only.
+  p95, the per-fragment loop over each cell's lights, and its script p95 is 4.0. The rest of its Passes table: E2.7's
+  scene 3.25 and cull 0.04, E5.4's scene 3.25 with its 32 probe reads a pixel, E5.5's three side 2.78, its raw side 1.59
+  (timed by its own queries) and kit's pass that shows the two side by side 2.01, E6.18's scene 1.42 and E6.19's 1.73.
+  E6.10 to E6.16, measured the same day, have their rows in their notes only.
 - Frame and script times arrive in whole milliseconds on this phone (Chrome on iOS is WebKit, whose clock is coarse), so
   the 16.7 ms frame reads as 17.0 and a script time of 1.0 means "under about 1.5". GPU times, from timestamp queries,
   are finer.
@@ -485,5 +485,5 @@ What it says, so far:
 | Agents write TSL that looks right and is not      | Training data lags a fast-moving API                                                                                                                                                                                                                                                                               | Rule in AGENTS.md: check `node_modules/three` before using an API. The type-aware linter catches a good share of the rest                                      |
 | Heat makes numbers lie                            | A phone throttles after a few minutes                                                                                                                                                                                                                                                                              | Measure after a two-minute warm-up. Soak for five                                                                                                              |
 | No GPU in CI                                      | Compute exhibits may not render headless                                                                                                                                                                                                                                                                           | Assert counts, not pixels, where possible. Run GPU captures locally if CI cannot. Compute and an indirect draw into an off-screen target do run headless (D41) |
-| Uploads are forced through a tiny off-screen draw | It is how upload can be timed and sliced (D24), and it has only run on WebGL 2 on a software renderer                                                                                                                                                                                                              | Check E12 and E13 on a real GPU and on the WebGPU backend before building more on it                                                                           |
+| Uploads are forced through a tiny off-screen draw | It is how upload can be timed and sliced (D24), and it has only run on WebGL 2 on a software renderer                                                                                                                                                                                                              | Check E3.3 and E3.4 on a real GPU and on the WebGPU backend before building more on it                                                                         |
 | Scope                                             | Twenty exhibits is a lot                                                                                                                                                                                                                                                                                           | One wing at a time. An exhibit ships when its checklist passes, not when it is perfect                                                                         |

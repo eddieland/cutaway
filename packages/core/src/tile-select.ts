@@ -1,12 +1,12 @@
 /**
- * The tile tree's walk: hierarchical level of detail. This is the page to read for E14 Horizon.
+ * The tile tree's walk: hierarchical level of detail. This is the page to read for E3.5 Horizon.
  *
- * E06 chose a level for each object. That stops paying off with distance: a town a kilometer
+ * E2.6 chose a level for each object. That stops paying off with distance: a town a kilometer
  * away is tens of thousands of objects that are each already a box, and a box cannot be made
  * simpler. The only move left is to merge. So the world is cut into a tree of tiles
  * (packages/core/src/hlod.ts): a tile covers four tiles of the level below, and every tile has
  * one mesh baked for it that stands in for everything inside. Each stand-in has an error, in
- * meters, as E06's levels had.
+ * meters, as E2.6's levels had.
  *
  * Drawing is then one walk down the tree, from the tiles that are the whole world:
  *
@@ -21,7 +21,7 @@
  *
  * Two practical rules complete it. A tile is only split when all four children have arrived:
  * until then the parent stays, so streaming can be late but never leaves a hole. And a split
- * tile merges back only with room to spare (hysteresis, as in E06), so a tile on the boundary
+ * tile merges back only with room to spare (hysteresis, as in E2.6), so a tile on the boundary
  * does not flip every frame.
  *
  * Nothing here knows about three or about loading. `live` answers "has this tile arrived?",
@@ -65,7 +65,7 @@ export interface HorizonSettings {
 }
 
 /**
- * How far the default settings let a stand-in be wrong. Four pixels, where E06 allows one: every halving of
+ * How far the default settings let a stand-in be wrong. Four pixels, where E2.6 allows one: every halving of
  * this quadruples the ground each level has to hold in memory, and at two pixels a desktop screen asks for more
  * than the default memory budget has. The slider goes down to one; watch "memory" and "worst error" as it does.
  */

@@ -2,9 +2,9 @@ import { AIR, CHUNK, PADDED } from './voxel.ts'
 
 /**
  * Greedy meshing: neighboring faces that look the same merge into one large rectangle.
- * E53 Bigger Quads is the exhibit that teaches it; E15 Infinite builds every chunk with it.
+ * E6.4 Bigger Quads is the exhibit that teaches it; E3.6 Infinite builds every chunk with it.
  *
- * E52 builds one square per visible face. On flat ground that is a grid of identical squares,
+ * E6.3 builds one square per visible face. On flat ground that is a grid of identical squares,
  * and a grid of identical squares is one rectangle that has been cut up for no reason. So:
  *
  *   1. Take one direction, say "up", and one layer of the chunk. Write down, for each of its
@@ -63,7 +63,7 @@ const ORIGIN = PADDED * PADDED + PADDED + 1
  * Step 1. The mask for one direction and one layer: for each cell, the kind of the block
  * whose face is visible there, or AIR where no face is.
  *
- * A face is visible exactly when E52 says so: the block is solid and the block beyond it, in
+ * A face is visible exactly when E6.3 says so: the block is solid and the block beyond it, in
  * the direction the face looks, is air. Returns how many faces the mask holds.
  */
 export function buildFaceMask(blocks: Uint8Array, face: number, layer: number, mask: Uint8Array): number {
@@ -92,7 +92,7 @@ export function buildFaceMask(blocks: Uint8Array, face: number, layer: number, m
  * if their blocks are the same kind. On, any two faces merge, and the rectangle takes the
  * color of its first cell: fewer quads, and the wrong picture.
  *
- * With `greedy` off nothing grows: every face is its own 1 x 1 quad, which is E52's mesh.
+ * With `greedy` off nothing grows: every face is its own 1 x 1 quad, which is E6.3's mesh.
  * The mask is used up: every cell is AIR afterwards.
  */
 export function mergeMask(
@@ -147,7 +147,7 @@ const scratchMask = new Uint8Array(CHUNK * CHUNK)
 
 /**
  * Step 3. Every layer, in every direction. `blocks` is a padded chunk, as `fillChunk` leaves
- * it. The quads are added to `out`. Returns how many faces they cover between them: what E52
+ * it. The quads are added to `out`. Returns how many faces they cover between them: what E6.3
  * would have built.
  */
 export function greedyQuads(blocks: Uint8Array, greedy: boolean, mergeColors: boolean, out: QuadList): number {
@@ -218,7 +218,7 @@ const cornerScratch = new Float32Array(12)
  * This is greedy meshing's failure mode. Two triangles that share a whole edge are filled
  * without a gap, because the GPU rounds both the same way. Where one long edge runs beside two
  * short ones, the long edge has no vertex at the join, and rounding may leave a pixel of
- * background showing through: a crack. E52's mesh has none, since every face's corners are
+ * background showing through: a crack. E6.3's mesh has none, since every face's corners are
  * its neighbors' corners.
  */
 export function countTJunctions(quads: Uint8Array, count: number): number {

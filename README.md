@@ -50,51 +50,51 @@ explains.
 Phases 0 to 8 are built as far as they can be without a phone: the frame (Phase 7) and the capstone (Phase 8) landed
 last, and the Worlds track has all but its stretch goals. The first device pass ran on an iPhone 18 Pro Max on
 2026-12-02: every exhibit held 60 fps in its first shot, the five-minute soak did not drift, and the GPU spikes (S1, S4,
-S5) passed. A second pass the same day added E30 and E40, both at 60 fps, and the first per-pass GPU times from a phone.
-Passes on 2026-12-04 measured everything built since, E07, E31, E33, E60 and E80 to E89, all at 60 fps, and answered the
-phone's half of four spikes: no main-thread fallback for voxel meshing (SW1), one thumb can walk and dig by taking turns
-(SW3), and the Rays track's walk draws on both backends (SR1) at about 185,000 to 262,000 first rays a millisecond
-(SR2). Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The
-device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
+S5) passed. A second pass the same day added E5.1 and E7.1, both at 60 fps, and the first per-pass GPU times from a
+phone. Passes on 2026-12-04 measured everything built since, E2.7, E5.2, E5.4, E5.5 and E6.10 to E6.19, all at 60 fps,
+and answered the phone's half of four spikes: no main-thread fallback for voxel meshing (SW1), one thumb can walk and
+dig by taking turns (SW3), and the Rays track's walk draws on both backends (SR1) at about 185,000 to 262,000 first rays
+a millisecond (SR2). Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the
+phone (see "The device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
-- The gallery is the front page: a live hero (E40's tour on a device with WebGPU compute, E02 playing its own reveal
+- The gallery is the front page: a live hero (E7.1's tour on a device with WebGPU compute, E2.2 playing its own reveal
   elsewhere), each wing opened by its best exhibit's clip, a card for every exhibit (its clip plays on hover, or when it
   is the card in the middle of a phone's screen), and a short "how this was made" with the device pass's numbers. Each
   wing has a written piece (`?read=culling`).
-- Two stretch exhibits: **E07 Meshlets** culls a 327,680-triangle moon cluster by cluster on the GPU, by the frustum and
-  by which way each cluster faces; **E31 Many Lights** explains three's own clustered lighting addon by reading its cell
-  lists back and showing them as a heat map.
-- **E40 The Tour** is the capstone: one city that streams to the horizon as a tile tree, with ten thousand walkers on a
+- Two stretch exhibits: **E2.7 Meshlets** culls a 327,680-triangle moon cluster by cluster on the GPU, by the frustum
+  and by which way each cluster faces; **E5.2 Many Lights** explains three's own clustered lighting addon by reading its
+  cell lists back and showing them as a heat map.
+- **E7.1 The Tour** is the capstone: one city that streams to the horizon as a tile tree, with ten thousand walkers on a
   flow field, culled on the GPU by view, size and the city's own depth, and a guided flight through it in eight
   chapters, each linking to the exhibit that taught its system. Every system has its own switch.
 - The frame is live: tap the frame meter in any exhibit for its milliseconds pass by pass (GPU timestamp queries where
-  the device has them). **E30 Where the Milliseconds Go** explodes a frame into its passes, each as far from the next as
-  its GPU time.
-- **E00 Hello, X-ray**, **E02 The Frozen Frustum**, **E12 The Conveyor** and **E13 Hitch Hunter** are live. The last two
-  share a streamed world of 1,024 chunks that wraps.
-- The GPU-driven wing is live, on devices with WebGPU compute: **E20 Swarm** steps half a million particles in a compute
-  pass, **E04 The Sieve** culls a million objects on the GPU and draws the survivors with indirect draws, and **E05 Hide
-  and Seek** culls a city by occlusion against a depth pyramid, in two phases. E21 Flow can step its crowd on the GPU
-  too.
-- Detail is live: **E06 Far Enough** picks a level for each of 50,000 objects by its error in pixels, **E14 Horizon**
-  draws the streamed world to three kilometers as a tree of tiles, and **E32 Fewer Pixels** puts the resolution governor
-  on a plot.
-- Scale is live, on the CPU: **E21 Flow** routes 20,000 agents with one flow field and shows it re-solve as a ripple
-  when you drop a wall, and **E22 Crowd** animates 3,000 skeletons in one draw from poses baked into a texture. **E41
+  the device has them). **E5.1 Where the Milliseconds Go** explodes a frame into its passes, each as far from the next
+  as its GPU time.
+- **E1.1 Hello, X-ray**, **E2.2 The Frozen Frustum**, **E3.3 The Conveyor** and **E3.4 Hitch Hunter** are live. The last
+  two share a streamed world of 1,024 chunks that wraps.
+- The GPU-driven wing is live, on devices with WebGPU compute: **E4.1 Swarm** steps half a million particles in a
+  compute pass, **E2.4 The Sieve** culls a million objects on the GPU and draws the survivors with indirect draws, and
+  **E2.5 Hide and Seek** culls a city by occlusion against a depth pyramid, in two phases. E4.2 Flow can step its crowd
+  on the GPU too.
+- Detail is live: **E2.6 Far Enough** picks a level for each of 50,000 objects by its error in pixels, **E3.5 Horizon**
+  draws the streamed world to three kilometers as a tree of tiles, and **E5.3 Fewer Pixels** puts the resolution
+  governor on a plot.
+- Scale is live, on the CPU: **E4.2 Flow** routes 20,000 agents with one flow field and shows it re-solve as a ripple
+  when you drop a wall, and **E4.3 Crowd** animates 3,000 skeletons in one draw from poses baked into a texture. **E7.2
   Siege** is a small tower defense made from the two, in the streamed city: playable in a couple of minutes.
-- The Worlds wing is live: **E50 Seed**, **E51 Octaves**, **E52 Blocks**, **E54 Rooms** and **E55 Doorways**. A world as
-  a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated dungeon, and
-  portal culling through it.
-- Phase 10 (D64, decided) has its two exhibits: **E33 Bounce** lights a town at dusk with the sun, the sky and a grid of
-  baked light probes, and shows light leaking through a thin wall and probes going stale when the wall moves, each with
-  its fix; **E60 No Engine** draws E02's town twice in one frame, by three and by a few hundred lines of raw WebGPU, and
-  lists every pipeline, bind group and buffer the raw side made. Both hold 60 fps on the phone, measured untouched, and
-  E60's raw side draws on iOS.
-- The Worlds wing's second set, **E80 Elbow Room** to **E89 Small Planet**, is built but for one: spacing, rivers,
+- The Worlds wing is live: **E6.1 Seed**, **E6.2 Octaves**, **E6.3 Blocks**, **E6.5 Rooms** and **E6.6 Doorways**. A
+  world as a function of seed and position, noise terrain in layers, a voxel surface meshed in workers, a generated
+  dungeon, and portal culling through it.
+- Phase 10 (D64, decided) has its two exhibits: **E5.4 Bounce** lights a town at dusk with the sun, the sky and a grid
+  of baked light probes, and shows light leaking through a thin wall and probes going stale when the wall moves, each
+  with its fix; **E5.5 No Engine** draws E2.2's town twice in one frame, by three and by a few hundred lines of raw
+  WebGPU, and lists every pipeline, bind group and buffer the raw side made. Both hold 60 fps on the phone, measured
+  untouched, and E5.5's raw side draws on iOS.
+- The Worlds wing's second set, **E6.10 Elbow Room** to **E6.19 Small Planet**, is built but for one: spacing, rivers,
   roads, keys and locks, a thousand dungeons at once, torchlight in the caves, structures larger than a chunk, faceted
-  rock from the caves' density field, and a planet with no seam. **E87 Only What Changed**, the save, is next: spike
+  rock from the caves' density field, and a planet with no seam. **E6.17 Only What Changed**, the save, is next: spike
   SW3, which it waited for, was answered on the phone. See Track W2 in [docs/ROADMAP.md](./docs/ROADMAP.md) and D74, D77
   and D79 in [docs/DECISIONS.md](./docs/DECISIONS.md).
 - Everything has been verified in headless Chromium on a software renderer (WebGL 2, and WebGPU drawn off screen for the

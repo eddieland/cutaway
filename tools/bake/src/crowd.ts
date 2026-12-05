@@ -1,5 +1,5 @@
 /**
- * The crowd's bake (E22, decision D43): one rigged character becomes a mesh a phone can draw ten thousand
+ * The crowd's bake (E4.3, decision D43): one rigged character becomes a mesh a phone can draw ten thousand
  * times, and a table of poses the GPU can read.
  *
  *   1. Gather the character's skinned parts into one mesh and weld it by position.
@@ -28,7 +28,7 @@ export interface BakedCrowd {
 
 /**
  * The clips the crowd is baked with, of the pack's 95. Each is a row of the reveal's wall and about 30 kB;
- * E22 wants variety, E41 wants a walk, a hit, a death and a way to arrive.
+ * E4.3 wants variety, E7.2 wants a walk, a hit, a death and a way to arrive.
  */
 export const CROWD_CLIPS: readonly CrowdClipChoice[] = [
     { name: 'Idle', loop: true },

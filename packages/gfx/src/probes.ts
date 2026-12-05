@@ -366,12 +366,12 @@ export async function runWalkProbes(renderer: WebGPURenderer, backend: string): 
     return results
 }
 
-/** SR2's town and target: E02's 50,000 objects as boxes, and a million rays. */
+/** SR2's town and target: E2.2's 50,000 objects as boxes, and a million rays. */
 const RATE_TOWN = 50_000
 const RATE_PX = 1000
 
 /**
- * Spike SR2: a million first rays into E02's town as boxes, off screen, timed. Built once and run several times,
+ * Spike SR2: a million first rays into E2.2's town as boxes, off screen, timed. Built once and run several times,
  * because the question is what heat does: the device pass runs it cold, after the exhibits and after the soak.
  */
 export class RayRateProbe {

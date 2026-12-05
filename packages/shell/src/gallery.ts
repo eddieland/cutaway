@@ -10,7 +10,7 @@ import type { NavSection } from './section-nav.ts'
 
 export interface GalleryCard {
     readonly id: string
-    /** "E02" */
+    /** "E2.2" */
     readonly number: string
     readonly title: string
     readonly teaches: string
@@ -535,7 +535,7 @@ function createSearch(total: number, live: number, onChange: () => void): Search
     const input = el('input')
     input.type = 'search'
     input.name = 'q'
-    input.placeholder = 'Search: frustum, LOD, noise, E12'
+    input.placeholder = 'Search: frustum, LOD, noise, E3.3'
     input.setAttribute('aria-label', 'Search the exhibits')
     input.setAttribute('enterkeyhint', 'search')
     input.autocomplete = 'off'

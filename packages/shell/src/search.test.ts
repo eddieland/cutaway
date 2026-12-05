@@ -4,17 +4,17 @@ import { test } from 'node:test'
 import { matchesSearch, normalizeForSearch, prepareSearchText, queryWords } from './search.ts'
 
 const farEnough = prepareSearchText(
-    'E06',
+    'E2.6',
     'Far Enough',
     'Culling',
     'Level of detail: choose a mesh by its error in screen pixels, not by distance.',
 )
-const hello = prepareSearchText('E00', 'Hello, X-ray', 'Foundations', 'How to read every other exhibit.')
+const hello = prepareSearchText('E1.1', 'Hello, X-ray', 'Foundations', 'How to read every other exhibit.')
 
 test('normalizing drops case, accents and punctuation', () => {
     assert.equal(normalizeForSearch('  Hello,   X-ray  '), 'hello xray')
     assert.equal(normalizeForSearch('Café “Neighbors”'), 'cafe neighbors')
-    assert.equal(normalizeForSearch('E02 · `basic`'), 'e02 basic')
+    assert.equal(normalizeForSearch('E2.2 · `basic`'), 'e22 basic')
 })
 
 test('an empty query matches everything', () => {
@@ -25,7 +25,7 @@ test('an empty query matches everything', () => {
 test('every word must appear, in any order', () => {
     assert.ok(matchesSearch(farEnough, queryWords('screen error')))
     assert.ok(matchesSearch(farEnough, queryWords('FAR')))
-    assert.ok(matchesSearch(farEnough, queryWords('e06')))
+    assert.ok(matchesSearch(farEnough, queryWords('e2.6')))
     assert.ok(!matchesSearch(farEnough, queryWords('screen frustum')))
 })
 

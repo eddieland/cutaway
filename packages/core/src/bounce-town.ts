@@ -1,5 +1,5 @@
 /**
- * E33 Bounce's scene, as plain data: a small town at dusk with one block cleared into a square, and a thin red wall
+ * E5.4 Bounce's scene, as plain data: a small town at dusk with one block cleared into a square, and a thin red wall
  * standing in it. The bake (tools/bake) and the exhibit both build it from here, so the probes are baked for exactly
  * the town that is drawn.
  */

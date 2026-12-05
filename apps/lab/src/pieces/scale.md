@@ -7,9 +7,9 @@ thousand agents, three thousand characters, a hundred thousand cells of sand. At
 is the whole cost, and a phone's script budget is 5 ms a frame. Each exhibit stops paying for every thing, every frame,
 and has a switch that puts the payment back.
 
-## Move the work: E20 Swarm
+## Move the work: E4.1 Swarm
 
-[E20 Swarm](?x=20-swarm) keeps every particle in GPU buffers. A compute pass steps them and the draw reads the same
+[E4.1 Swarm](?x=swarm) keeps every particle in GPU buffers. A compute pass steps them and the draw reads the same
 buffer, so script never touches a particle. On the iPhone 18 Pro Max's device pass, 500,000 particles held 60 fps with
 script per frame reading 1 ms. The break-it steps them in script. In Node, that step alone takes 5.9 ms for 500,000,
 before the 15.6 MB it then uploads every frame.
@@ -18,9 +18,9 @@ The step grows in a straight line, 1.1 ms for 100,000 and 11.5 ms for a million,
 ms budget runs out near 420,000. How many a phone can step in script is not yet measured: its pass ran only the GPU
 path, with 0 particles stepped in script.
 
-## Solve it once: E21 Flow
+## Solve it once: E4.2 Flow
 
-[E21 Flow](?x=21-flow) floods one distance field out from the gate, and every agent reads its next step from the cell it
+[E4.2 Flow](?x=flow) floods one distance field out from the gate, and every agent reads its next step from the cell it
 stands on. With the field off, each agent searches for its own path. In headless Chromium on a software renderer, 200
 searching agents cost 55,760 path cells a tick while the other 19,800 wait. On the phone, 20,000 agents stepped in
 script held 60 fps at 3 ms of script; stepped by a compute pass, 200,000 did, at 1 ms.
@@ -36,19 +36,19 @@ runs again only when a wall changes. A search costs agents times cells; the fiel
 agents read it. On the phone's pass the solve visited 5,615 cells with 20,000 agents and the same with 200,000. The
 price is that it answers one question: many agents, one goal.
 
-## Bake it once: E22 Crowd
+## Bake it once: E4.3 Crowd
 
-[E22 Crowd](?x=22-crowd) works out every pose of twelve clips before the page loads and stores the bone matrices in a
-186 kB table. Each character's vertex stage reads its own row. On the phone, 3,000 animated skeletons held 60 fps with
-no bone matrices uploaded. The break-it draws ordinary skinned meshes: in headless Chromium on a software renderer, 300
-of them took 304 draw calls and 6,000 matrix uploads, and the other 2,700 were gone.
+[E4.3 Crowd](?x=crowd) works out every pose of twelve clips before the page loads and stores the bone matrices in a 186
+kB table. Each character's vertex stage reads its own row. On the phone, 3,000 animated skeletons held 60 fps with no
+bone matrices uploaded. The break-it draws ordinary skinned meshes: in headless Chromium on a software renderer, 300 of
+them took 304 draw calls and 6,000 matrix uploads, and the other 2,700 were gone.
 
 The trade is in D44: a pose must be one that was baked. There is no blend from a walk into a run, and at quarter speed
 the motion visibly steps.
 
-## Look only where it moves: E24 Let It Settle
+## Look only where it moves: E4.5 Let It Settle
 
-[E24 Let It Settle](?x=24-let-it-settle) is a sand table of 113,424 cells. A cell is checked only when its height, or a
+[E4.5 Let It Settle](?x=let-it-settle) is a sand table of 113,424 cells. A cell is checked only when its height, or a
 neighbor's, changed in the last tick. On the phone that was 427 cells in the opening shot. In Node, an average tick
 checks 486 cells in 0.029 ms; checking every cell takes 2.8 ms.
 
@@ -65,16 +65,16 @@ one sees, so the test runs both modes for 400 ticks and finds the same table, ce
 
 ## What the phone said
 
-On the iPhone 18 Pro Max every exhibit in the wing held 60 fps, with at most one long frame in ten seconds. E21's
+On the iPhone 18 Pro Max every exhibit in the wing held 60 fps, with at most one long frame in ten seconds. E4.2's
 script, at 3 ms, is among the closest in the gallery to its 5 ms budget. It is the one phone measured, and a fast one,
 so these numbers are not a floor.
 
 ## What the four add up to
 
 Each exhibit asks of a cost paid per thing, per frame: must it be paid here, now, once for each thing? A rule each thing
-follows alone can run on the GPU (E20); an answer every agent shares can be worked out once (E21); poses that never
-change can be worked out before the page loads (E22); sand that has not moved need not be looked at (E24). For a first
-crowd: write the step in script and measure it in Node, as E21 did before any phone had run it; keep a switch that puts
+follows alone can run on the GPU (E4.1); an answer every agent shares can be worked out once (E4.2); poses that never
+change can be worked out before the page loads (E4.3); sand that has not moved need not be looked at (E4.5). For a first
+crowd: write the step in script and measure it in Node, as E4.2 did before any phone had run it; keep a switch that puts
 the cost back, so the saving can be seen and the picture shown to be the same; and write down what each trick gives up,
 since each gives something: rails (D42), agreement on the rule but not the bit (D56), no blend between clips (D44), a
-copy that still walks every cell (D51). The capstone puts 10,000 of E22's walkers on E21's field (D59).
+copy that still walks every cell (D51). The capstone puts 10,000 of E4.3's walkers on E4.2's field (D59).

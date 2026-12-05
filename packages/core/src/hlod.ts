@@ -1,5 +1,5 @@
 /**
- * The tile tree over the streamed world: hierarchical level of detail (E14 Horizon).
+ * The tile tree over the streamed world: hierarchical level of detail (E3.5 Horizon).
  *
  * The world is a grid of chunks. Group them two by two and each group is a tile twice the size; group those
  * and so on, up to one tile that is the whole world. Every tile of every level has a stand-in baked for it:
