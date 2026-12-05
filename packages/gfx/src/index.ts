@@ -43,6 +43,8 @@ export { PROBE_DEPTH_PER_ROW, PROBE_SH_PER_ROW, PROBE_TILE, ProbeField } from '.
 export { litByProbes, probeIrradiance, probeIrradianceAt } from './probe-light.tsl.ts'
 export { buildQuadGeometry } from './quads.ts'
 export { RaySpike, type RayAgreement, type RayTrace } from './ray-walk.ts'
+export { TraceFrame } from './trace-frame.ts'
+export { buildDuskTown, fetchProbeManifest } from './dusk-town.ts'
 export { screenRay } from './screen-ray.ts'
 export { Ribbon } from './ribbon.ts'
 export { HeightTerrain, LakeSurface } from './height-terrain.ts'

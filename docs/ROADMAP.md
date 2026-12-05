@@ -798,17 +798,18 @@ as that allows at its rays a pixel, in the canvas's shape, and never more than t
 
 | Exhibit                           | Rays a pixel a frame | Pixels a frame | Trace target, portrait | Of each side |
 | --------------------------------- | -------------------- | -------------- | ---------------------- | ------------ |
-| E70 One Ray, E71 Twenty Questions | 1                    | 740,000        | 652 by 1,135           | 0.74         |
+| E70 One Ray, E71 Twenty Questions | 1                    | 740,000        | 651 by 1,135           | 0.74         |
 | E72 Line of Sight, 4 shadow rays  | 5                    | 148,000        | 291 by 507             | 0.33         |
 | E72 with one shadow ray           | 2                    | 370,000        | 461 by 802             | 0.52         |
-| E73 A Thousand Guesses            | 4                    | 185,000        | 326 by 567             | 0.37         |
+| E73 A Thousand Guesses            | 4                    | 185,000        | 325 by 567             | 0.37         |
 
 Shadow and bounce rays will be slower than first rays by an amount nobody has measured, so these are ceilings: the
 budget is one number, and it is what changes when the phone has timed them.
 
 **Steps, in build order.** Each lists what it waits for.
 
-- [ ] **E70 One Ray** (S). Waits for pull request 35, for the box tracer and the dusk town, and for SR1.
+- [x] **E70 One Ray** (S). Built: 26 boxes of E33's square, a ray a traced pixel, checked against script pixel by pixel
+      in every capture.
 - [ ] **E71 Twenty Questions** (M). After E70. E03's tree gains one number a node: where to go on a miss.
 - [ ] **E72 Line of Sight** (M). After E71.
 - [ ] **Every probe live** (M). After E72. Phase 10's open item, "Bake on the GPU": E33's gather as walks in the

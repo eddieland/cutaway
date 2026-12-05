@@ -435,3 +435,4 @@ export {
     quadArea,
     type AreaSpread,
 } from './cube-sphere.ts'
+export { RAYS_PER_FRAME, RAYS_PER_MS, RAY_SHARE_MS, traceSize, type TraceSize } from './ray-budget.ts'

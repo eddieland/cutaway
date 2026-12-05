@@ -6,19 +6,16 @@ import {
     BOUNCE_SEED,
     BOUNCE_SPACINGS_M,
     BOUNCE_WALL,
-    TOWN_KINDS,
     bounceGridShape,
-    buildBounceTown,
     createGatherRays,
     createProbeGrid,
     gatherProbe,
-    isProbeManifest,
     moveBounceWall,
     parseProbeGrid,
     sampleProbes,
 } from '@cutaway/core'
-import type { ProbeGrid, ProbeGridEntry, ProbeManifest } from '@cutaway/core'
-import { OrbitRig, ProbeField } from '@cutaway/gfx'
+import type { ProbeGrid, ProbeGridEntry } from '@cutaway/core'
+import { OrbitRig, ProbeField, buildDuskTown, fetchProbeManifest } from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
@@ -42,17 +39,6 @@ interface Loaded {
     litForOffsetM: number
     /** The bake's own numbers, or null for a grid gathered in the browser. */
     readonly baked: ProbeGridEntry | null
-}
-
-async function fetchManifest(ctx: ExhibitContext): Promise<ProbeManifest | null> {
-    try {
-        const response = await fetch(`${ctx.assetsUrl}probes.json`, { signal: ctx.signal })
-        const manifest: unknown = response.ok ? await response.json() : null
-        return isProbeManifest(manifest) ? manifest : null
-    } catch {
-        // No bake: the probes are gathered here instead, and the HUD says so.
-        return null
-    }
 }
 
 const luminance = (rgb: ArrayLike<number>): number =>
@@ -89,12 +75,9 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     })
 
     // ----- The town, as the bake saw it -----
-    const manifest = await fetchManifest(ctx)
+    const manifest = await fetchProbeManifest(ctx.assetsUrl, ctx.signal)
     const baked = manifest !== null && manifest.seed === ctx.seed && ctx.seed === BOUNCE_SEED ? manifest : null
-    const boxes = TOWN_KINDS.map((name) => gfx.artKit.model(name))
-    const albedo = new Float32Array(TOWN_KINDS.length * 3).fill(0.5)
-    albedo.set(manifest?.albedo.slice(0, albedo.length) ?? [])
-    const town = buildBounceTown(ctx.seed, boxes, albedo)
+    const town = buildDuskTown(gfx.artKit, manifest, ctx.seed)
     const rays = createGatherRays(BOUNCE_RAYS)
 
     // ----- The probes -----

@@ -1136,6 +1136,20 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [0, 0], headlineOf: [5, 12], asked: [25, 25] },
     },
     {
+        exhibit: '70-one-ray',
+        shot: 'hook',
+        thumb: true,
+        // Settled: nothing is traced this frame (track rule 2). The picture on screen took 480 by 270 rays, each
+        // asked of every box, and the shader found the box script found for every one of them (rule 4).
+        expect: { headline: [0, 0], lastRays: [129_600, 129_600], still: [3, 400], disagree: [0, 0] },
+        phone: { headline: [0, 0], lastRays: [100_000, 129_600], disagree: [0, 0] },
+    },
+    { exhibit: '70-one-ray', shot: 'squares', expect: { lastRays: [24 * 14, 24 * 14], disagree: [0, 0] } },
+    { exhibit: '70-one-ray', shot: 'observer', expect: { lastRays: [20 * 12, 20 * 12], disagree: [0, 0] } },
+    // Break it: the last box asked wins. The shader and script still agree; both are wrong the same way.
+    { exhibit: '70-one-ray', shot: 'broken', expect: { lastRays: [129_600, 129_600], disagree: [0, 0] } },
+    { exhibit: '70-one-ray', shot: 'brokenObserver', expect: { lastRays: [20 * 12, 20 * 12], disagree: [0, 0] } },
+    {
         exhibit: '87-only-what-changed',
         shot: 'hook',
         thumb: true,

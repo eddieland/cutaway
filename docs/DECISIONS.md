@@ -3024,13 +3024,13 @@ since SR1 passed on both backends.
 
 | Exhibit                | Rays a pixel a frame                    | Pixels traced a frame | On the iPhone, portrait | Of each side |
 | ---------------------- | --------------------------------------- | --------------------- | ----------------------- | ------------ |
-| E70 One Ray            | 1                                       | 740,000               | 652 by 1,135            | 0.74         |
-| E71 Twenty Questions   | 1                                       | 740,000               | 652 by 1,135            | 0.74         |
+| E70 One Ray            | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
+| E71 Twenty Questions   | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
 | E72 Line of Sight      | 1 and 4 towards the sun: 5              | 148,000               | 291 by 507              | 0.33         |
 | E72, one shadow ray    | 2                                       | 370,000               | 461 by 802              | 0.52         |
-| E73 A Thousand Guesses | 4 (first hit, sun, one bounce, the sun) | 185,000               | 326 by 567              | 0.37         |
+| E73 A Thousand Guesses | 4 (first hit, sun, one bounce, the sun) | 185,000               | 325 by 567              | 0.37         |
 
-On a desktop canvas of 960 by 540, 518,400 pixels, E70 and E71 trace every pixel and E72 at four shadow rays traces 513
+On a desktop canvas of 960 by 540, 518,400 pixels, E70 and E71 trace every pixel and E72 at four shadow rays traces 512
 by 288.
 
 - _The size is a ceiling, and it is what gives way_ (the track's first rule). SR2 timed first rays, which leave the
