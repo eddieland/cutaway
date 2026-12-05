@@ -306,18 +306,17 @@ export function thirdPartyChanged(lockBefore: string, lockAfter: string): boolea
 }
 
 /**
- * Split `exhibits` into `count` groups of about the same weight, for jobs that run side by side. An exhibit's
- * shots stay together, because one shot may be compared with an earlier one. The same input always gives the
- * same groups: heaviest first, each into the lightest group so far.
+ * Split `units` of work into `count` slices of about the same weight, for jobs that run side by side. The same
+ * input always gives the same slices: heaviest first, each into the lightest slice so far.
  */
-export function shard(exhibits: readonly string[], weightOf: (exhibit: string) => number, count: number): string[][] {
-    const groups: string[][] = Array.from({ length: count }, () => [])
-    const weights = groups.map(() => 0)
-    const heaviestFirst = exhibits.toSorted((a, b) => weightOf(b) - weightOf(a) || a.localeCompare(b))
-    for (const exhibit of heaviestFirst) {
+export function shard(units: readonly string[], weightOf: (unit: string) => number, count: number): string[][] {
+    const slices: string[][] = Array.from({ length: count }, () => [])
+    const weights = slices.map(() => 0)
+    const heaviestFirst = units.toSorted((a, b) => weightOf(b) - weightOf(a) || a.localeCompare(b))
+    for (const unit of heaviestFirst) {
         const lightest = weights.indexOf(Math.min(...weights))
-        groups[lightest]?.push(exhibit)
-        weights[lightest] = (weights[lightest] ?? 0) + weightOf(exhibit)
+        slices[lightest]?.push(unit)
+        weights[lightest] = (weights[lightest] ?? 0) + weightOf(unit)
     }
-    return groups
+    return slices
 }

@@ -6,7 +6,8 @@
  *   npm run capture -- --only frustum  only exhibits whose id contains "frustum"
  *   npm run capture -- --only gallery  only the gallery search check
  *   npm run capture -- --since origin/main  only exhibits the changes since that ref can reach
- *   npm run capture -- --shard 2/4  the second of four groups of exhibits, for jobs side by side
+ *   npm run capture -- --shard 2/4  the second of four slices of the work, for jobs side by side
+ *   npm run capture -- --plan 16  print how many slices the work is worth, at most 16, and stop
  *   npm run capture -- --list     print the exhibits that would run, and stop
  *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
  *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
@@ -31,6 +32,7 @@ import { createServer } from 'vite'
 
 import { CATALOG } from '../../../packages/kit/src/catalog.ts'
 import { shard } from './affected.ts'
+import type { ResultEntry, SliceReport } from './report.ts'
 import { SHOTS } from './shots.ts'
 import type { ShotCheck } from './shots.ts'
 import { affectedSince } from './since.ts'
@@ -84,46 +86,6 @@ if (since !== '') {
         console.error(`     ${reason}`)
     }
 }
-/**
- * Roughly how long a shot of the slow exhibits takes on a hosted runner (a software renderer, 2026-12-05); the
- * rest take about 8 s. Only for splitting the work evenly with --shard: a wrong number makes one group slower.
- */
-const SLOW_SECONDS_A_SHOT: Readonly<Record<string, number>> = {
-    'fewer-pixels': 70,
-    horizon: 65,
-    swarm: 55,
-    blocks: 50,
-    'the-tour': 45,
-    'many-lights': 35,
-    bounce: 35,
-    'draw-call-tax': 30,
-    'far-enough': 25,
-    'no-engine': 25,
-    siege: 20,
-}
-const [shardIndex = 1, shardCount = 1] = (option('--shard') || '1/1').split('/').map(Number)
-if (!(shardIndex >= 1 && shardIndex <= shardCount)) {
-    console.error('--shard takes "2/4": the second of four groups.')
-    process.exit(1)
-}
-if (shardCount > 1) {
-    const ids = [...new Set(shots.map((check) => check.exhibit))]
-    const weightOf = (id: string): number =>
-        shots.filter((check) => check.exhibit === id).length * (SLOW_SECONDS_A_SHOT[id] ?? 8)
-    const mine = new Set(shard(ids, weightOf, shardCount)[shardIndex - 1])
-    shots = shots.filter((check) => mine.has(check.exhibit))
-    searchGallery &&= shardIndex === 1
-}
-if (process.argv.includes('--list')) {
-    const names = [...new Set(shots.map((check) => check.exhibit)), ...(searchGallery ? ['gallery-search'] : [])]
-    console.log(names.join('\n'))
-    process.exit(0)
-}
-if (shots.length === 0 && !searchGallery) {
-    console.log('Nothing to capture: no change reaches an exhibit.')
-    process.exit(0)
-}
-
 interface View {
     readonly name: 'desktop' | 'phone'
     readonly context: {
@@ -148,6 +110,101 @@ const PHONE: View = {
 /** Brightest minus darkest, 0..255, of the picture shrunk to 32 x 32. Below this it is blank. */
 const MIN_CONTRAST = 16
 
+/** One thing the capture does: a shot at a viewport, an exhibit's lifecycle check, or the gallery check. */
+interface Job {
+    readonly kind: 'shot' | 'lifecycle' | 'gallery'
+    readonly exhibit: string
+    readonly check?: ShotCheck
+    readonly view: View
+    /** Jobs with the same unit run in the same slice. */
+    readonly unit: string
+}
+
+/**
+ * Roughly how long a shot of the slow exhibits takes on a hosted runner (a software renderer, 2026-12-05); the
+ * rest take about 8 s. Only for splitting the work evenly: a wrong number makes one slice slower.
+ */
+const SLOW_SECONDS_A_SHOT: Readonly<Record<string, number>> = {
+    'fewer-pixels': 70,
+    swarm: 75,
+    horizon: 65,
+    blocks: 50,
+    'the-tour': 45,
+    'many-lights': 35,
+    bounce: 35,
+    'draw-call-tax': 30,
+    'far-enough': 25,
+    'no-engine': 25,
+    siege: 20,
+}
+/** What --plan aims a slice at. Setting up a job costs about 90 s, so much shorter slices are mostly setup. */
+const SLICE_SECONDS = 240
+
+/**
+ * The shot whose picture this one is compared with, followed to its end: the two must run in one slice, the
+ * earlier first.
+ */
+function comparedWith(check: ShotCheck): string {
+    const earlier = SHOTS.find((other) => other.exhibit === check.exhibit && other.shot === check.samePixelsAs?.shot)
+    return earlier === undefined || earlier === check ? check.shot : comparedWith(earlier)
+}
+
+// Everything the selection asks for, before it is split. The first plain shot of each exhibit is also taken on
+// the phone, and each exhibit gets a lifecycle check.
+let jobs: Job[] = []
+const onPhone = new Set<string>()
+for (const check of shots) {
+    const unit = `${check.exhibit}/${comparedWith(check)}`
+    jobs.push({ kind: 'shot', exhibit: check.exhibit, check, view: DESKTOP, unit })
+    if (check.query === undefined && !onPhone.has(check.exhibit)) {
+        onPhone.add(check.exhibit)
+        jobs.push({ kind: 'shot', exhibit: check.exhibit, check, view: PHONE, unit })
+    }
+}
+for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
+    jobs.push({ kind: 'lifecycle', exhibit, view: DESKTOP, unit: `${exhibit}/lifecycle` })
+}
+for (const view of searchGallery ? [DESKTOP, PHONE] : []) {
+    jobs.push({ kind: 'gallery', exhibit: 'gallery-search', view, unit: 'gallery-search' })
+}
+const secondsOf = (job: Job): number => (job.kind === 'shot' ? (SLOW_SECONDS_A_SHOT[job.exhibit] ?? 8) : 10)
+const unitSeconds = new Map<string, number>()
+for (const job of jobs) {
+    unitSeconds.set(job.unit, (unitSeconds.get(job.unit) ?? 0) + secondsOf(job))
+}
+
+if (process.argv.includes('--plan')) {
+    // How many slices this work is worth, up to the number given: for CI, which starts that many jobs (D87).
+    const seconds = jobs.reduce((sum, job) => sum + secondsOf(job), 0)
+    console.log(Math.min(Number(option('--plan')) || 1, Math.ceil(seconds / SLICE_SECONDS)))
+    process.exit(0)
+}
+const [shardIndex = 1, shardCount = 1] = (option('--shard') || '1/1').split('/').map(Number)
+if (!(shardIndex >= 1 && shardIndex <= shardCount)) {
+    console.error('--shard takes "2/4": the second of four slices.')
+    process.exit(1)
+}
+if (shardCount > 1) {
+    const mine = new Set(
+        shard([...unitSeconds.keys()], (unit) => unitSeconds.get(unit) ?? 0, shardCount)[shardIndex - 1],
+    )
+    jobs = jobs.filter((job) => mine.has(job.unit))
+}
+const emptySlice: SliceReport = { slice: shardIndex, of: shardCount, results: [] }
+if (process.argv.includes('--list')) {
+    console.log([...new Set(jobs.map((job) => job.exhibit))].join('\n'))
+    process.exit(0)
+}
+if (jobs.length === 0) {
+    console.log('Nothing to capture: no change reaches an exhibit.')
+    if (shardCount > 1) {
+        // A slice with nothing in it still reports, or the merge would count it as lost.
+        await mkdir(outDir, { recursive: true })
+        await writeFile(`${outDir}slice-${shardIndex}-of-${shardCount}.json`, `${JSON.stringify(emptySlice)}\n`)
+    }
+    process.exit(0)
+}
+
 const server = await createServer({
     root: `${root}apps/lab`,
     configFile: `${root}apps/lab/vite.config.ts`,
@@ -159,6 +216,11 @@ const origin = 'http://127.0.0.1:5199/'
 
 const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu'] })
 const failures: string[] = []
+const results: ResultEntry[] = []
+/** Note how one job went: the failures it added since `before`, and how long it took. */
+function record(name: string, before: number, startedMs: number): void {
+    results.push({ name, seconds: (performance.now() - startedMs) / 1000, problems: failures.slice(before) })
+}
 await mkdir(outDir, { recursive: true })
 if (wantThumbs) {
     await mkdir(thumbDir, { recursive: true })
@@ -283,19 +345,13 @@ async function compareScene(page: Page, check: ShotCheck, png: Buffer, problems:
     return `, ${different} pixels differ from "${same.shot}", ${visible} by more than ${same.tolerance} of 255`
 }
 
-// The first plain shot of each exhibit is also taken on the phone.
-const runs: { check: ShotCheck; view: View }[] = []
-const onPhone = new Set<string>()
-for (const check of shots) {
-    runs.push({ check, view: DESKTOP })
-    if (check.query === undefined && !onPhone.has(check.exhibit)) {
-        onPhone.add(check.exhibit)
-        runs.push({ check, view: PHONE })
-    }
-}
-
 // Shots run one at a time on purpose: a software renderer shares one CPU budget.
-for (const { check, view } of runs) {
+for (const { check, view } of jobs) {
+    if (check === undefined) {
+        continue
+    }
+    const before = failures.length
+    const startedMs = performance.now()
     const phone = view.name === 'phone'
     const suffix = `${check.query === undefined ? '' : '-url'}${phone ? '-phone' : ''}`
     const name = `${check.exhibit}-${check.shot}${suffix}`
@@ -397,10 +453,16 @@ for (const { check, view } of runs) {
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     await page.close()
+    record(name, before, startedMs)
 }
 
 // Lifecycle: open an exhibit from the gallery, go back, and listen for the leak warning.
-for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
+for (const { kind, exhibit } of jobs) {
+    if (kind !== 'lifecycle') {
+        continue
+    }
+    const before = failures.length
+    const startedMs = performance.now()
     const warnings: string[] = []
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     const page = await newPage(warnings)
@@ -420,11 +482,17 @@ for (const exhibit of new Set(shots.map((check) => check.exhibit))) {
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     await page.close()
+    record(`${exhibit}-lifecycle`, before, startedMs)
 }
 
 // Gallery search, at both viewports: the "/" shortcut, a query that narrows the list, one that empties it, and the
 // way back. Then the section navigator.
-for (const view of searchGallery ? [DESKTOP, PHONE] : []) {
+for (const { kind, view } of jobs) {
+    if (kind !== 'gallery') {
+        continue
+    }
+    const before = failures.length
+    const startedMs = performance.now()
     const name = `gallery-search${view.name === 'phone' ? '-phone' : ''}`
     const warnings: string[] = []
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
@@ -439,6 +507,7 @@ for (const view of searchGallery ? [DESKTOP, PHONE] : []) {
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     await page.close()
+    record(name, before, startedMs)
 }
 
 async function gallerySearch(page: Page, name: string, warnings: readonly string[]): Promise<void> {
@@ -519,6 +588,9 @@ async function sectionNav(page: Page, name: string): Promise<void> {
 
 await browser.close()
 await server.close()
+// What this slice did, for the merge (D87). Written last: a slice that died leaves no file, and the merge says so.
+const sliceReport: SliceReport = { ...emptySlice, results }
+await writeFile(`${outDir}slice-${shardIndex}-of-${shardCount}.json`, `${JSON.stringify(sliceReport, null, 2)}\n`)
 if (failures.length > 0) {
     console.error(`\n${failures.length} problem(s):\n${failures.join('\n')}`)
     process.exit(1)

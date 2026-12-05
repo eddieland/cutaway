@@ -3320,3 +3320,40 @@ table of slow exhibits in `capture.ts` goes stale, and all that costs is one gro
 
 **Reopen when.** A break reaches `main` that the pull request's capture skipped; or the job becomes blocking, and "a
 push to `main` runs everything" is too late to find out.
+
+## D87. The capture is planned, run in slices by shot, and merged
+
+**Context.** D86 split the capture into six jobs by exhibit. Its first run took 20 minutes, not the 14 estimated: one
+job drew E4.1's four shots at 95 s each. Splitting by exhibit also put a floor under the time, the slowest exhibit (nine
+minutes for E7.1), so more runners could not help; a change to a document still started six jobs to find nothing to do;
+and the result was six artifacts and six checks to read.
+
+**Decision.** Three jobs.
+
+1. **Plan.** `capture --plan <most>` prints how many slices the selected work is worth: its estimated time over four
+   minutes a slice, at most `<most>`. CI passes `MAX_SLICES`, 16, and starts that many jobs: none for a document, one
+   for a small exhibit, sixteen for everything.
+2. **Slices.** `--shard n/m` now splits by shot. A shot keeps its phone run, and a shot compared with an earlier one
+   keeps that one; each exhibit's lifecycle check and the gallery check are pieces of their own. Each slice writes
+   `slice-n-of-m.json`: every check's name, seconds and problems.
+3. **Merge.** `tools/capture/src/merge.ts` reads the slices' files and gives one answer: every problem, minutes a slice,
+   the slowest checks. A slice that left no file is a failure, as is a check that ran twice. The `capture` job puts the
+   report on the run's summary page and every screenshot in one `captures` artifact.
+
+**Why.** By shot, the floor is the slowest single shot (about three minutes), so runners turn into time until then. The
+plan makes the cost follow the change. The merge is what makes many slices safe to read: without it "no red job" could
+mean a job that never ran, and `capture` is one check to make required when the job stops being non-blocking.
+
+**Alternatives.**
+
+- _A fixed matrix of sixteen._ No plan job, and sixteen runners install a browser for a one-line change.
+- _Merge artifacts only, no report._ Then nothing checks that every slice ran.
+- _Balance from measured times._ The merge prints them; feeding them back needs a file that every run rewrites. The
+  table of slow exhibits in `capture.ts` is corrected by hand from the report instead.
+
+**Cost.** Every slice pays about 90 s to install and bake before its first shot, so sixteen slices spend about 24
+runner-minutes on setup. Screenshots are uploaded twice (the slices' artifacts are kept a day). An exhibit's shots are
+spread over jobs, so its screenshots are only together in the merged artifact.
+
+**Reopen when.** The slowest shot is most of a slice (then the shots, not the split, are what to fix); or runner minutes
+start to cost, which argues for fewer, longer slices.
