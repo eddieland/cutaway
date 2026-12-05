@@ -76,6 +76,9 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     // Rays a frame the trace may spend (D80). A capture's software renderer is given far fewer (D78).
     ctx.params.register({ kind: 'number', id: 'budget', value: RAYS_PER_FRAME, min: 1, max: 4_000_000, step: 1 })
     const budgetRays = ctx.params.number('budget')
+    // The device pass's state, `moving`: the camera turns this fast, in radians a second, so every frame traces.
+    ctx.params.register({ kind: 'number', id: 'turn', value: 0, min: -1, max: 1, step: 0.01 })
+    const turnRadPerS = ctx.params.number('turn')
     // Compare the shader's picture with script's, pixel by pixel, once. Captures always do.
     ctx.params.register({ kind: 'bool', id: 'check', value: false })
     const checking = still || ctx.params.bool('check')
@@ -256,6 +259,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 if (touched) {
                     player.autoRotateRadPerS = 0
                 }
+                player.yawRad += turnRadPerS * dtS
                 player.update(intents, dtS)
                 player.apply(cull)
             }
@@ -417,7 +421,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
         shotReady() {
             // A capture waits for the picture to settle and be checked; a clip only for the first picture.
-            return still ? stillFrames > 4 && disagree >= 0 : lastRays > 0
+            return still && turnRadPerS === 0 ? stillFrames > 4 && disagree >= 0 : lastRays > 0
         },
 
         dispose() {
@@ -438,6 +442,9 @@ export const exhibit = defineExhibit({
         // Break it: the last box asked wins.
         broken: { query: 'nearest=0&budget=129600', frames: 12 },
         brokenObserver: { query: 'nearest=0&freeze=1&px=48&budget=129600', frames: 12 },
+        // The device pass's state: the camera turns, so every frame traces, at the budget's own size (D80).
+        // No capture holds it: it never settles.
+        moving: { query: 'turn=0.1', frames: 12 },
     },
     clip: {
         query: 'budget=32400',
