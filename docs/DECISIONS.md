@@ -3277,3 +3277,46 @@ is numbered with Streaming, where its entry is. Gallery search drops punctuation
 
 **Reopen when.** An exhibit has to go into the middle of a section, or a section splits (the Rays track becoming a wing
 of its own, D80): both are a renumbering of prose only, and worth doing rather than leaving a gap.
+
+## D86. E1.2 From Scratch: one exhibit of five rooms, with a renderer in script behind every screen
+
+**Context.** Every exhibit so far assumes the visitor knows what a triangle, a draw call and a shader are. The ask was
+for the missing first room of the gallery: computer graphics from nothing, for someone who writes software, covering 2D
+against 3D, what the hardware does, how shaders work and how it all got here. That is five ideas, and the exhibit
+template allows one.
+
+**Decision.**
+
+- **One exhibit, five rooms, and it breaks the one-idea rule on purpose.** The rooms share one model, one hall and one
+  claim (a picture is numbers, and here are the ways to decide them), and each is only clear next to the one before: the
+  depth test answers the question that sprites' ordering leaves open. A Room control walks them, the captions are
+  swapped per room (still five at most at a time), and each room names the exhibit that goes further.
+- **Every screen in the hall is drawn by script.** `technique.ts` is a small renderer on plain arrays: copy a sprite,
+  draw a line, project a point, fill a triangle. Its picture is uploaded as a texture of large pixels. The graphics card
+  draws the hall and the same model on a stand, with the same programs written as shaders. So the thing taught is never
+  three's version of it (rule 4), and the visitor can stop it partway, open one pixel, or switch a step off.
+- **One break-it switch, Technique, whose meaning is the room's**: order, the depth test, keeping the model in the card,
+  blending, perspective-correct textures. The phone's action bar fits two exhibit controls, and five switches would not.
+  "Pixels wrong" counts what it broke, by drawing the unbroken picture aside and comparing; Hardware moves the bytes
+  counter instead.
+- **Script reads the kit's colors from the palette texture** (`readPalette`), drawn once into a small target and read
+  back, so that script's model and the card's are the same colors without a second copy of the palette.
+- **The eras are where the light sum is done**, not a history of products: lines (1979), sprites (1985), flat triangles
+  (1992), light per vertex (1996), light per pixel (2001), each at a quarter of a picture size of its day. The years are
+  when each reached living rooms and arcades.
+- **The hall is a gallery, not the kit's town.** Boards, a dark wall, white plinths, benches and a lamp rail, as one
+  merged mesh, with the light worked out in its material for one bay and repeated: two lamps a bay, the screen's own
+  glow, and the screens seen in the polished floor by bouncing the eye's ray off it. No shadow maps and no second
+  render, so it costs one draw on a phone. The human asked for more realism, and said this exhibit need not look like
+  the others.
+
+**Alternatives.**
+
+- _Five exhibits, one a room._ Each fits the template, but the gallery has no way to say "do these in order", and the
+  rooms lean on each other. E7.1 is the precedent for an exhibit that is a walk.
+- _Screens drawn by the graphics card with shaders that imitate each era._ Cheaper per frame, and a lie: the claim that
+  a renderer is a page of code is only believable if the page is what is running.
+- _A switch per room._ Clearer names, no room on the phone's bar.
+
+**Reopen when.** The phone's script time with the Eras room on light per pixel is over the 5 ms budget (then the room
+not being visited stops drawing, or the pictures shrink); or the human finds that one room wants to be its own exhibit.

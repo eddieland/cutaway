@@ -125,6 +125,23 @@ short name (`frozen-frustum`), so they stay put if an exhibit is ever renumbered
   E2.1.
 - **Done when.** Every kit tool works on the phone and state survives a round trip through the URL.
 
+#### E1.2 From Scratch · `basic`
+
+- **Teaches.** A picture is a grid of numbers, and all of computer graphics is deciding them: copy them (2D), land
+  triangles on them and fill between (3D), or hand a graphics card a small program to run for every one.
+- **Hook.** A dark hall with five lit screens, each a few thousand large pixels, each showing the same small model
+  another way. Every screen is drawn by one page of script; the hall is drawn by the graphics card.
+- **Reveal.** Walk into a room and its machine comes apart: the layers of a 2D picture pulled off the wall, a triangle
+  followed from the model through the eye's film to its pixels, one pixel's run of a shader opened up.
+- **Break it.** One Technique switch, and each room says what it takes away: back-to-front order, the depth test,
+  keeping the model in the card's memory, blending between corners, perspective-correct textures.
+- **Play.** Pixels across, sprites, triangles drawn, script workers, which pixel program runs, the year.
+- **Build.** A renderer in script (`technique.ts`: copy a sprite, draw a line, project a point, fill a triangle) that
+  draws every screen; the same programs as shaders for the model on each stand. For someone who writes software and has
+  never drawn a triangle; it is a museum of five rooms and so breaks the one-idea rule on purpose (D86).
+- **Done when.** A visitor with no graphics background can say what a vertex, a fragment shader and a depth buffer are
+  for, and every room's switch moves a counter on the phone.
+
 ### Culling
 
 #### E2.1 The Draw Call Tax · `basic`

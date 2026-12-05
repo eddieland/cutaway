@@ -153,6 +153,9 @@ Wiring (`kit`, `tools/capture`)
       or down a row to clear each other, and are left out when there is nowhere to go
       (`packages/shell/src/label-layout.ts`). Seen in the phone capture; not yet checked on a real phone. A moved label
       has no line back to its anchor._
+- [x] **E1.2 From Scratch**, added later: computer graphics for someone who has never drawn a triangle, as a hall of
+      five rooms (pixels, triangles, hardware, shaders, eras) whose screens are drawn by a renderer written in script
+      (D86). _Captured headless on WebGL 2; never yet on a phone or on WebGPU._
 
 **Done when.** E1.1 passes the exhibit checklist on the phone, and one command captures it.
 
