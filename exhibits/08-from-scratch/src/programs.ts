@@ -1,8 +1,8 @@
 import type { Program } from './technique.ts'
 
 /**
- * The small programs the hall's screens run for each pixel, in script. Each has a twin in specimen.tsl.ts or ball.tsl.ts that the
- * graphics card runs: the same sums, written as a shader.
+ * The small programs the hall's screens run for each pixel, in script. Each has a twin in specimen.tsl.ts or
+ * ball.tsl.ts that the graphics card runs: the same sums, written as a shader.
  */
 
 /** The hall's light rig as plain numbers: a warm key light from one direction, and a fill from sky and ground. */
