@@ -1,6 +1,6 @@
 /**
- * The hill of E57 Caves: three-dimensional noise as density. E57 is the exhibit that teaches it, and its
- * `technique.ts` says why; the hill moved here when E85 Torchlight needed the same caves to light.
+ * The hill of E6.8 Caves: three-dimensional noise as density. E6.8 is the exhibit that teaches it, and its
+ * `technique.ts` says why; the hill moved here when E6.15 Torchlight needed the same caves to light.
  *
  *   density(x, y, z) = noise(x, y, z) - (y - floor) / falloff
  *   solid where density > threshold

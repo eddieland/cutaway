@@ -17,8 +17,8 @@ import { REGISTRY } from './registry.ts'
  *   ?pass                 everything: about nine minutes
  *   ?pass=probes          facts and probes only
  *   &warm=3&measure=10    seconds per exhibit before and during measurement
- *   &soak=300&soakx=12    seconds of soak (0 for none) and which exhibit
- *   &only=02,31           only exhibits whose id contains one of these
+ *   &soak=300&soakx=conveyor  seconds of soak (0 for none) and which exhibit
+ *   &only=frustum,lights  only exhibits whose id contains one of these
  *   &pending=1            only what still waits for a phone: exhibits with no device-pass row in their notes,
  *                         and the roadmap's unticked spikes that need a hand (a guided step each, before the rest)
  *   &guide=0              skip the guided steps
@@ -76,7 +76,7 @@ interface GuidedStep {
 const GUIDED_STEPS: readonly GuidedStep[] = [
     {
         spike: 'SW3',
-        id: '15-infinite',
+        id: 'infinite',
         query: 'dig=1',
         title: 'Walk and dig with one thumb',
         text:
@@ -89,7 +89,7 @@ const GUIDED_STEPS: readonly GuidedStep[] = [
     },
     {
         spike: 'SW1',
-        id: '52-blocks',
+        id: 'blocks',
         query: '',
         title: 'Dig the hill',
         text: 'Tap the hill a few times to dig holes in it. Then tap Done.',
@@ -276,7 +276,7 @@ interface Mounted {
  * States measured beside each exhibit's first shot, on a device with the full tier: the compute path of an exhibit
  * whose first shot is its script path. Each is (exhibit, shot name).
  */
-const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] = [{ id: '21-flow', shot: 'gpu' }]
+const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] = [{ id: 'flow', shot: 'gpu' }]
 
 /**
  * States measured beside a traced exhibit's first shot, on any tier. The first shot is the picture settled, which
@@ -284,10 +284,10 @@ const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] 
  * ray budget gives this device.
  */
 const TRACED_STATES: readonly { readonly id: string; readonly shot: string }[] = [
-    { id: '70-one-ray', shot: 'moving' },
-    { id: '71-twenty-questions', shot: 'moving' },
-    { id: '72-line-of-sight', shot: 'moving' },
-    { id: '73-a-thousand-guesses', shot: 'moving' },
+    { id: 'one-ray', shot: 'moving' },
+    { id: 'twenty-questions', shot: 'moving' },
+    { id: 'line-of-sight', shot: 'moving' },
+    { id: 'a-thousand-guesses', shot: 'moving' },
 ]
 
 async function mountForPass(
@@ -522,7 +522,7 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
     const measureS = numberParam(query, 'measure', 10)
     const soakS = probesOnly ? 0 : numberParam(query, 'soak', 300)
     const only = query.get('only') ?? ''
-    const soakId = CATALOG.find((meta) => meta.id.includes(query.get('soakx') ?? '12-the-conveyor'))
+    const soakId = CATALOG.find((meta) => meta.id.includes(query.get('soakx') ?? 'the-conveyor'))
     const needs = query.get('needs')
     const pendingOnly = query.get('pending') === '1'
     const waiting = (id: string): boolean => !pendingOnly || CUTAWAY_PENDING.exhibits.includes(id)

@@ -188,7 +188,7 @@ export function createLiveProbeMaterials(
                 // The probe is inside this box: no surface anyone sees.
                 flag.assign(RAY_BEGAN_INSIDE)
             }).ElseIf(normal.dot(sun).greaterThan(0), () => {
-                // The second question, as E72 asks it: can the sun be seen from here?
+                // The second question, as E5.8 asks it: can the sun be seen from here?
                 const start = point.add(normal.mul(SHADOW_BIAS_M)).toVar()
                 const shadow = walk(start, sun, true)
                 const behindWall = meetWall(start, sun)

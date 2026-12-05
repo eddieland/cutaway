@@ -5,7 +5,7 @@ import type { ChunkPart, DecodedChunk } from './expand.ts'
 /**
  * Read a generated column back, as `generateColumn` in core wrote it. This is the streamer's "decode" stage, and
  * there is nothing to decode. The slices are views into the buffer the generator filled, so it takes no time and
- * can run on the main thread. (E12's decode expands a recipe and bakes shadows: real work,
+ * can run on the main thread. (E3.3's decode expands a recipe and bakes shadows: real work,
  * and it has a worker pool of its own.)
  */
 export function parseColumn(bytes: ArrayBuffer, cx: number, cz: number): DecodedChunk {

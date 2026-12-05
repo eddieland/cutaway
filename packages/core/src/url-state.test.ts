@@ -71,8 +71,8 @@ test('set notifies once per real change', () => {
 })
 
 test('foreign parameters are kept only when asked for', () => {
-    const store = storeFrom('x=02-frozen-frustum&junk=1&fov=90')
-    assert.equal(store.toQuery(['x']), 'x=02-frozen-frustum&fov=90')
+    const store = storeFrom('x=frozen-frustum&junk=1&fov=90')
+    assert.equal(store.toQuery(['x']), 'x=frozen-frustum&fov=90')
 })
 
 test('registering the same id twice is an error', () => {

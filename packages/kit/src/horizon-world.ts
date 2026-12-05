@@ -22,7 +22,7 @@ import type { ExhibitContext } from './types.ts'
 
 /** Nothing the generator places is taller than this: a tile's box, for measuring distance to it. */
 const WORLD_HEIGHT_M = 5
-/** Upload slices are at most this many vertices, as in E12. */
+/** Upload slices are at most this many vertices, as in E3.3. */
 const MAX_PART_VERTICES = 16_384
 /** The ground quad reaches this far in every direction: beyond the longest view distance. */
 const GROUND_SIZE_M = 12_000
@@ -30,7 +30,7 @@ const GROUND_SIZE_M = 12_000
 const GROUND_PATTERN_FADE_M = [220, 650] as const
 /**
  * Bytes the pretend clock of a capture charges per millisecond of upload (see `createWorldStream`). Fast: upload
- * slicing is E13's subject, and a capture of the tile tree should not spend its frames on it.
+ * slicing is E3.4's subject, and a capture of the tile tree should not spend its frames on it.
  */
 const SHOT_UPLOAD_BYTES_PER_MS = 4_000_000
 /** Half the angle of the cone that counts as in view. Wider than the camera, for safety. */
@@ -49,7 +49,7 @@ export interface HorizonWorldOptions {
 
 /** The switches `refine` reads. Keep one and change its fields: `refine` allocates nothing. */
 export interface HorizonRefineOptions {
-    /** Off is E14's break-it: only level 0 is asked for, out to the view distance, and every live chunk is shown. */
+    /** Off is E3.5's break-it: only level 0 is asked for, out to the view distance, and every live chunk is shown. */
     standIns: boolean
     /** Off: the streamers are not ticked. Nothing new is requested or uploaded, and what is live stays. */
     stream: boolean
@@ -59,7 +59,7 @@ export interface HorizonRefineOptions {
     memoryBudgetBytes: number
 }
 
-/** The tile tree, wired up: one of E12's streamers for each level, sharing a network and a worker pool. */
+/** The tile tree, wired up: one of E3.3's streamers for each level, sharing a network and a worker pool. */
 export interface HorizonWorld {
     readonly manifest: HlodManifest
     readonly tree: TileTree
@@ -143,10 +143,10 @@ function treeOf(manifest: HlodManifest): TileTree {
  *
  *   real fetch -> simulated network -> tile workers -> time-sliced upload -> meshes, per level
  *
- * Each level is a grid of tiles, which is exactly what E12's streamer schedules: so each level gets a
+ * Each level is a grid of tiles, which is exactly what E3.3's streamer schedules: so each level gets a
  * streamer of its own, with its own tile size and load radius, and nothing in `stream` had to change. This is
- * wiring only. Which tiles are drawn is `TileSelector`'s decision, in core's tile-select.ts. E14 Horizon
- * teaches it; E40 draws the same world.
+ * wiring only. Which tiles are drawn is `TileSelector`'s decision, in core's tile-select.ts. E3.5 Horizon
+ * teaches it; E7.1 draws the same world.
  */
 export async function buildHorizonWorld(ctx: ExhibitContext, options: HorizonWorldOptions = {}): Promise<HorizonWorld> {
     const { gfx } = ctx
@@ -193,7 +193,7 @@ export async function buildHorizonWorld(ctx: ExhibitContext, options: HorizonWor
         sizeOf: (url) => sizes.get(url) ?? 0,
         rng: ctx.rng.fork('network'),
     })
-    // Leave two cores for the page and the compositor, as E12 does.
+    // Leave two cores for the page and the compositor, as E3.3 does.
     const cores = globalThis.navigator.hardwareConcurrency || 4
     const pool = createTilePool(Math.max(1, Math.min(3, cores - 2)), {
         kit: gfx.artKit.bin,

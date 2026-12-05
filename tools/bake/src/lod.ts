@@ -1,7 +1,7 @@
 /**
  * LOD chains for the art kit: for each model, a short list of simpler and simpler versions, each with the error
  * it introduces. The runtime never asks "how far away is it?"; it asks "how many pixels is this level's error
- * from here?", and that needs the error as a distance (E06 Far Enough, `packages/core/src/lod.ts`).
+ * from here?", and that needs the error as a distance (E2.6 Far Enough, `packages/core/src/lod.ts`).
  *
  * A chain is built in three moves:
  *

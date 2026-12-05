@@ -27,7 +27,7 @@ import type { StageUniforms } from './stage.tsl.ts'
  * `progress` runs 0..1 as the dungeon assembles. Each vertex carries the moment it appears
  * (`aux.x`): before that it is not drawn, and for a short while after it the walls grow up
  * out of the floor. `aux.y` marks the floor of a sealed room, which is hatched red in every
- * view, because it is the failure E54 is about.
+ * view, because it is the failure E6.5 is about.
  */
 export function createDungeonMaterial(stage: StageUniforms, palette: Texture) {
     const material = new MeshBasicNodeMaterial()

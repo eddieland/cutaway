@@ -54,8 +54,8 @@ npx oxlint --type-aware --type-check -f agent   # terse diagnostics
 You cannot see the canvas. `npm run capture` is your eyes: it opens every shot in headless Chromium at a desktop
 viewport and each exhibit's first shot at a phone viewport, fails on a blank canvas, a console warning or error, or a
 counter out of range, and prints draw calls and triangles from `renderer.info`. Run it after any change to a scene or to
-`gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at them. `npm run capture -- --only 02` runs
-one exhibit. It runs on the WebGL 2 backend with a software renderer, so it proves what is drawn, never how fast.
+`gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at them. `npm run capture -- --only frustum`
+runs one exhibit. It runs on the WebGL 2 backend with a software renderer, so it proves what is drawn, never how fast.
 
 ## Workflow
 
@@ -90,8 +90,8 @@ one exhibit. It runs on the WebGL 2 backend with a software renderer, so it prov
 7. **Assets.** Commit only CC0 assets. Never commit anything from `assets-src/` or `apps/lab/public/baked/`.
 8. **The human's words are the human's.** Do not write or edit the Prediction or Explanation sections of any `NOTES.md`.
 9. **Name what you add to the scene.** Every `Object3D` (mesh, group, line, light, camera) gets a short, stable `.name`
-   when it is created, such as `town-ground` or `e02-frustum-volume`, so that a scene dump or an inspection tool reads
-   as a list of things and not of `(unnamed)`.
+   when it is created, such as `town-ground` or `frozen-frustum-volume` (an exhibit's own start with its id, never its
+   number), so that a scene dump or an inspection tool reads as a list of things and not of `(unnamed)`.
 10. **YAGNI.** Build what the current exhibit needs and nothing for a later one. No options nobody sets, no abstraction
     with one user, no package before its first real code.
 11. **The lesson is in the world.** An exhibit teaches its concept (culling, streaming, LOD) inside the scene: something

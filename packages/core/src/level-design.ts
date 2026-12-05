@@ -1,6 +1,6 @@
 /**
  * Level design on a dungeon's graph: where locked doors go, where their keys go, and the proof that the level
- * can be finished. E83 Keys Before Locks is the exhibit that teaches it; it moved here when E84 A Thousand
+ * can be finished. E6.13 Keys Before Locks is the exhibit that teaches it; it moved here when E6.14 A Thousand
  * Dungeons needed the solver as one of its measures.
  *
  * A locked door is a corridor that cannot be crossed without its key. Two things can go wrong, and each has a
@@ -48,7 +48,7 @@ export interface Level {
 /**
  * Which rooms can be walked to from `start` with some corridors closed: the ones with a 1 in `closed`. Writes
  * each room's distance in corridors into `out`, or -1, and returns how many were reached. A breadth-first flood,
- * as E54's is, over the graph and not the tiles.
+ * as E6.5's is, over the graph and not the tiles.
  */
 export function walk(dungeon: Dungeon, start: number, closed: Uint8Array, out: Int32Array): number {
     out.fill(-1)

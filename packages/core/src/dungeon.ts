@@ -1,5 +1,5 @@
 /**
- * The dungeon generator. E54 Rooms is the exhibit that teaches it; it moved here when E55
+ * The dungeon generator. E6.5 Rooms is the exhibit that teaches it; it moved here when E6.6
  * Doorways needed a dungeon to walk through.
  *
  * A dungeon generator has one hard promise to keep: every room can be reached. The way to
@@ -13,8 +13,8 @@
  *   3. placeRooms a room inside each final region, covering the doorways it was promised
  *   4. connect    carve the corridors, and add a few loops
  *
- * E54 adds a fifth, the proof: a flood fill over the carved tiles that counts what can really
- * be reached (`exhibits/54-rooms/src/technique.ts`).
+ * E6.5 adds a fifth, the proof: a flood fill over the carved tiles that counts what can really
+ * be reached (`exhibits/rooms/src/technique.ts`).
  *
  * Step 2 is where the promise is kept. Each cut made two halves; if each half is connected
  * inside itself, one corridor across the cut connects the whole. The smallest halves are
@@ -22,7 +22,7 @@
  * corridors that reaches everything: a spanning tree.
  *
  * Every choice is a hash of the seed and of what is being chosen, never a shared random
- * stream (E50), so the same seed gives the same dungeon and moving one slider does not
+ * stream (E6.1), so the same seed gives the same dungeon and moving one slider does not
  * reshuffle the rest.
  *
  * Tiles are counted from the top-left corner. A rectangle covers x0 up to, not including, x1.

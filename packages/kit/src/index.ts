@@ -1,6 +1,6 @@
 import type { ExhibitModule } from './types.ts'
 
-export { CATALOG, WINGS, catalogEntry, type ExhibitMeta, type Wing } from './catalog.ts'
+export { CATALOG, WINGS, catalogEntry, currentId, type ExhibitMeta, type Wing } from './catalog.ts'
 export {
     mountExhibit,
     type CutawayClipFrame,

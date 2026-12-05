@@ -44,22 +44,19 @@ test('blocks: headings, paragraphs joined across lines, lists and quotes', () =>
 })
 
 test('inline marks, nested, and snake_case left alone', () => {
-    assert.deepEqual(
-        parseInline('a **bold [link](?x=02-frozen-frustum)** and `code_name` and _em_ and snake_case_name'),
-        [
-            { kind: 'text', text: 'a ' },
-            {
-                kind: 'strong',
-                children: [
-                    { kind: 'text', text: 'bold ' },
-                    { kind: 'link', href: '?x=02-frozen-frustum', children: [{ kind: 'text', text: 'link' }] },
-                ],
-            },
-            { kind: 'text', text: ' and ' },
-            { kind: 'code', text: 'code_name' },
-            { kind: 'text', text: ' and ' },
-            { kind: 'em', children: [{ kind: 'text', text: 'em' }] },
-            { kind: 'text', text: ' and snake_case_name' },
-        ],
-    )
+    assert.deepEqual(parseInline('a **bold [link](?x=frozen-frustum)** and `code_name` and _em_ and snake_case_name'), [
+        { kind: 'text', text: 'a ' },
+        {
+            kind: 'strong',
+            children: [
+                { kind: 'text', text: 'bold ' },
+                { kind: 'link', href: '?x=frozen-frustum', children: [{ kind: 'text', text: 'link' }] },
+            ],
+        },
+        { kind: 'text', text: ' and ' },
+        { kind: 'code', text: 'code_name' },
+        { kind: 'text', text: ' and ' },
+        { kind: 'em', children: [{ kind: 'text', text: 'em' }] },
+        { kind: 'text', text: ' and snake_case_name' },
+    ])
 })

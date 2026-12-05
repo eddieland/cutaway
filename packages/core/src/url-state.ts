@@ -32,7 +32,7 @@ export interface VectorDef {
     readonly digits: number
 }
 /**
- * Free text the page writes itself, such as E87's save: letters, digits, "-" and "_" only, so it needs no
+ * Free text the page writes itself, such as E6.17's save: letters, digits, "-" and "_" only, so it needs no
  * escaping in a link. Anything else, or anything longer than `maxLength`, falls back to the default.
  */
 export interface TextDef {

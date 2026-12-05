@@ -36,13 +36,13 @@ Bret Victor
   run of a system and the pattern across all runs; the handout names the moves "step down from the abstraction" and
   "abstract over the parameter". —
   [Victor handout, 2014](https://worrydream.com/2014-05-06/2014-05-06-bret-victor-handout.pdf); primary:
-  [worrydream.com/LadderOfAbstraction](https://worrydream.com/LadderOfAbstraction/). Implication for Cutaway: E01's plot
-  of CPU time against draw calls is "abstracting over the parameter"; do the same elsewhere: the live scene is one rung,
-  a small plot that the slider sweeps is the rung above.
+  [worrydream.com/LadderOfAbstraction](https://worrydream.com/LadderOfAbstraction/). Implication for Cutaway: E2.1's
+  plot of CPU time against draw calls is "abstracting over the parameter"; do the same elsewhere: the live scene is one
+  rung, a small plot that the slider sweeps is the rung above.
 - [T] (excerpt) "Learnable Programming" (September 2012): the environment should let the learner read the vocabulary,
   follow the flow, see the state, and create by reacting and by abstracting; a learner who cannot see what a program is
   doing cannot understand it. — [Learnable Programming](https://worrydream.com/LearnableProgramming/). Implication for
-  Cutaway: the X-ray Lens is "see the state"; the shared visual-language table is "read the vocabulary", so E00 should
+  Cutaway: the X-ray Lens is "see the state"; the shared visual-language table is "read the vocabulary", so E1.1 should
   teach that vocabulary by use, and a legend should be one tap away in every exhibit.
 - [T] (excerpt) "Media for Thinking the Unthinkable" (2013): our representations of a system are how we understand it;
   notes on the talk map Bruner's enactive, iconic and symbolic modes to interactive, visual and symbolic representations
@@ -81,7 +81,7 @@ Amit Patel, Red Blob Games
   controls are colored to match what they control; direct manipulation of the thing itself is usually better than a
   slider; ideally controls are designed so bad states cannot be reached. —
   [Little Design Things](https://www.redblobgames.com/making-of/little-things/). Implication for Cutaway: caption words
-  such as "rejected" take the ghost's red; slider limits are clamped so no setting can hang a phone (E01 already caps
+  such as "rejected" take the ghost's red; slider limits are clamped so no setting can hang a phone (E2.1 already caps
   its worst case).
 - [T] (excerpt) Same page: as mobile reading grew he moved to one-column layouts; capturing touch-drag stops scrolling
   but can trap a fast-scrolling reader on a diagram, and he says he has no good fix. —

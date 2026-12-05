@@ -5,7 +5,7 @@ import type { RayCamera, RayTree } from './ray-walk.ts'
 
 /**
  * A traced pixel with its light: the first ray's walk through the tree, then, from where it landed, rays towards
- * the sun that stop at anything (docs/ROADMAP.md, Track R; E71 uses it with no second ray, E72 with up to eight).
+ * the sun that stop at anything (docs/ROADMAP.md, Track R; E5.7 uses it with no second ray, E5.8 with up to eight).
  * This is the reference in script. `gfx/ray-town.tsl.ts` is the same arithmetic in the fragment stage, in the same
  * order, and a capture counts the pixels where the two disagree.
  */

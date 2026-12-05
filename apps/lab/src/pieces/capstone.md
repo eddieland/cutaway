@@ -5,13 +5,13 @@ new: its work is an order in which each system can use what the one before it le
 
 ## One frame, in order
 
-[E40 The Tour](?x=40-the-tour) is a slow flight over a city to the horizon at dusk, with thousands of skeletons walking
+[E7.1 The Tour](?x=the-tour) is a slow flight over a city to the horizon at dusk, with thousands of skeletons walking
 its streets. Each of its eight chapters stops on one system, shows it, and links to the exhibit that taught it. A frame:
 
-- stream and refine: E12's scheduler loads E14's tiles, and the tree picks the coarsest tile that fits
-- step: every walker moves along E21's flow field, posed from E22's baked table
-- city, then pyramid: the tiles are drawn, and their depth becomes E05's pyramid
-- cull, then crowd: one GPU thread per walker asks E04's, E06's and E05's questions, and the survivors are drawn
+- stream and refine: E3.3's scheduler loads E3.5's tiles, and the tree picks the coarsest tile that fits
+- step: every walker moves along E4.2's flow field, posed from E4.3's baked table
+- city, then pyramid: the tiles are drawn, and their depth becomes E2.5's pyramid
+- cull, then crowd: one GPU thread per walker asks E2.4's, E2.6's and E2.5's questions, and the survivors are drawn
 
 The cull is the crowd's. The city arrives as merged meshes, which per-object culling cannot act on, and the crowd is the
 one population large enough to need it (D59). Each system has a switch that removes only that system.
@@ -30,21 +30,21 @@ not been measured on a phone.
 
 Wiring was mostly moving code down a layer for its second user. Some things did not survive the move.
 
-- E06 picks a level with hysteresis and a cross-fade. In the cull kernel the rule is stateless, so a walker can flicker
+- E2.6 picks a level with hysteresis and a cross-fade. In the cull kernel the rule is stateless, so a walker can flicker
   between skeleton and box at the switch distance.
-- E05's two phases became one. The city is drawn whatever happens, so nothing is a frame late.
-- E21's GPU step stayed in E21. The walkers are stepped in script, which is part of the tour's script time.
+- E2.5's two phases became one. The city is drawn whatever happens, so nothing is a frame late.
+- E4.2's GPU step stayed in E4.2. The walkers are stepped in script, which is part of the tour's script time.
 - The observer view draws the city twice: 262 draws on the desktop capture, against a budget of 150.
 
 Whether the walkers' flicker at the switch distance shows on a phone has not been checked; D59 reopens if it does.
 
 ## The path is the weapon
 
-[E41 Siege](?x=41-siege) is the playable end of the wing: a tower defense built from Flow, Crowd and the Conveyor's
-city. A tower is a wall. Building one re-solves the flow field, the crowd's path bends round it, and a longer walk past
-the same towers is more time under fire. The headline is the steps from entrance to gate: 23 on an empty board, 54 at
-the end of the hands-free game. The break-it switch lets the crowd walk through the towers; the path falls back to 23
-and the game is lost.
+[E7.2 Siege](?x=siege) is the playable end of the wing: a tower defense built from Flow, Crowd and the Conveyor's city.
+A tower is a wall. Building one re-solves the flow field, the crowd's path bends round it, and a longer walk past the
+same towers is more time under fire. The headline is the steps from entrance to gate: 23 on an empty board, 54 at the
+end of the hands-free game. The break-it switch lets the crowd walk through the towers; the path falls back to 23 and
+the game is lost.
 
 The rules live in `sim` with no picture, and the balance came from playing whole games headless (D45). In Node the
 hands-free player wins all five waves with 52 of 100 lives; with twelve towers it loses in wave 3; with towers that are
@@ -60,11 +60,11 @@ range, and that alone turns the same towers from a win into a loss. In Node a wh
 ## Together
 
 Each exhibit shows a system's cost alone, on a stage built to make that system the whole frame. The capstone shows where
-the costs land when they share one. The GPU-driven cull, E04's lesson, is 0.03 ms of the iPhone's 3.7; the budget at its
-line is script, because the tile tree's refine and 8,000 walkers' steps add up on one thread, a sum no single exhibit
-could show. Order matters too: the city is drawn whatever happens, so its depth, made for the picture, becomes the
-pyramid the crowd is tested against, and E05's second phase has nothing left to do.
+the costs land when they share one. The GPU-driven cull, E2.4's lesson, is 0.03 ms of the iPhone's 3.7; the budget at
+its line is script, because the tile tree's refine and 8,000 walkers' steps add up on one thread, a sum no single
+exhibit could show. Order matters too: the city is drawn whatever happens, so its depth, made for the picture, becomes
+the pyramid the crowd is tested against, and E2.5's second phase has nothing left to do.
 
-It also shows what survives being wired. E06's hysteresis needs last frame's choice, which a stateless kernel does not
+It also shows what survives being wired. E2.6's hysteresis needs last frame's choice, which a stateless kernel does not
 keep, and per-object culling has nothing to act on in a city of merged meshes, so the crowd is what is culled (D59).
 Only putting the systems together finds those.

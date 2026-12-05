@@ -45,7 +45,7 @@ declare module 'three/examples/jsm/libs/meshopt_simplifier.module.js' {
 
 /**
  * Types for the meshoptimizer clusterizer that ships in three's addons, read from the installed file
- * (`node_modules/three/examples/jsm/libs/meshopt_clusterizer.module.js`). Only what the bake calls (E07).
+ * (`node_modules/three/examples/jsm/libs/meshopt_clusterizer.module.js`). Only what the bake calls (E2.7).
  */
 declare module 'three/examples/jsm/libs/meshopt_clusterizer.module.js' {
     export interface MeshletBuffers {

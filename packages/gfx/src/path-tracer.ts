@@ -36,7 +36,7 @@ function halfTarget(name: string, side: number): RenderTarget {
 }
 
 /**
- * A path tracer's adding-up (docs/ROADMAP.md, Track R, E73). Each `trace` draws one more path for every pixel of a
+ * A path tracer's adding-up (docs/ROADMAP.md, Track R, E5.9). Each `trace` draws one more path for every pixel of a
  * `RayTown` and folds it into an average kept in half-float targets, new into old. There are two averages, of the
  * even-numbered paths and of the odd-numbered ones: `show` draws them as one picture, and `noise` says how far
  * apart they still are.

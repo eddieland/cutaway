@@ -1,6 +1,6 @@
 /**
  * The baked crowd: one simplified character and its animation clips, sampled into a table of bone matrices
- * that the GPU reads as a texture (E22, decision D43). `tools/bake` writes it; `gfx` draws from it. Nothing
+ * that the GPU reads as a texture (E4.3, decision D43). `tools/bake` writes it; `gfx` draws from it. Nothing
  * here knows about a GPU.
  *
  * The file is three arrays back to back, each starting on a multiple of four bytes:

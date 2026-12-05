@@ -1,6 +1,6 @@
 /**
  * Gallery search. Every word of the query must appear in a card's text, in any order, ignoring
- * case, accents and punctuation, so "frustum cull" finds E02 and "xray" finds "Hello, X-ray".
+ * case, accents and punctuation, so "frustum cull" finds E2.2 and "xray" finds "Hello, X-ray".
  * A word of three letters or more also matches the initials of consecutive words, because the
  * catalog writes "Level of detail" and a learner types "LOD".
  */

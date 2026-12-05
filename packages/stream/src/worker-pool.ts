@@ -213,7 +213,7 @@ export class DecodePool implements ChunkDecoder<DecodedChunk> {
 }
 
 /**
- * The same decode, done on the calling thread, inside `decode` itself. This is E13's first
+ * The same decode, done on the calling thread, inside `decode` itself. This is E3.4's first
  * break-it switch: the work that should be in a worker lands in the middle of a frame.
  */
 export class MainThreadDecoder implements ChunkDecoder<DecodedChunk> {

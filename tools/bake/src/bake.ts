@@ -7,9 +7,9 @@
  *   crowd.bin, crowd.json, .png  one character, simplified, with its animation clips as a table of poses
  *   world.json, world-<hash>/    the streamed world: a manifest and one recipe per chunk
  *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
- *   textures.json, textures-<hash>/  large CC0 photographs as KTX2 files with full mip chains (D40), for E11
- *   meshlets.json, meshlets-<hash>/  E07's moon and its clusters at three sizes (tools/bake/src/meshlets.ts, D62)
- *   probes.json, probes-<hash>/      E33's light probes at three spacings (tools/bake/src/probes.ts, D69)
+ *   textures.json, textures-<hash>/  large CC0 photographs as KTX2 files with full mip chains (D40), for E3.2
+ *   meshlets.json, meshlets-<hash>/  E2.7's moon and its clusters at three sizes (tools/bake/src/meshlets.ts, D62)
+ *   probes.json, probes-<hash>/      E5.4's light probes at three spacings (tools/bake/src/probes.ts, D69)
  *
  *   node tools/bake/src/bake.ts
  *
@@ -94,7 +94,7 @@ await writeFile(
         texture: 'kit.png',
         models: names,
         lods,
-        // Sizes of the two files beside this one, so a loader can plan before either has arrived (E10).
+        // Sizes of the two files beside this one, so a loader can plan before either has arrived (E3.1).
         bytes: { bin: kitBytes.byteLength, texture: (await stat(`${sourceDir}citybits_texture.png`)).size },
     }),
 )
@@ -132,7 +132,7 @@ console.log(
 )
 console.log(`       ${made.clips.map((clip) => `${clip.name} ${clip.frames}`).join(' | ')}`)
 
-// ----- E07's moon, cut into clusters (D62) -----
+// ----- E2.7's moon, cut into clusters (D62) -----
 const meshlets = await bakeMeshlets()
 const staleMeshlets = (await readdir(outDir)).filter((entry) => entry.startsWith('meshlets-'))
 await Promise.all(staleMeshlets.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
@@ -146,7 +146,7 @@ const clusterSizes = meshlets.manifest.sizes
     .join('; ')
 console.log(`meshlets: a moon of ${meshlets.manifest.triangleCount} triangles; clusters ${clusterSizes}`)
 
-// ----- E33's light probes: gathered on the CPU, a grid per spacing (D69) -----
+// ----- E5.4's light probes: gathered on the CPU, a grid per spacing (D69) -----
 const probes = bakeBounceProbes(meshes, names, palette)
 const staleProbes = (await readdir(outDir)).filter((entry) => entry.startsWith('probes-'))
 await Promise.all(staleProbes.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))

@@ -1,7 +1,7 @@
 /**
  * Measuring hitches: what a frame cost, how the cost is split between its causes, and when it
- * counts as a hitch. E13 Hitch Hunter is the exhibit that teaches this; the measuring moved
- * here when E15 Infinite needed the same flags for a generator on the main thread.
+ * counts as a hitch. E3.4 Hitch Hunter is the exhibit that teaches this; the measuring moved
+ * here when E3.6 Infinite needed the same flags for a generator on the main thread.
  */
 
 /** What one frame cost, in milliseconds. */

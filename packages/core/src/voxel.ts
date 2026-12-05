@@ -3,12 +3,12 @@ import { writeKitSwatchUv } from './palette.ts'
 import type { KitSwatch } from './palette.ts'
 
 /**
- * The block world, as a function. E52 Blocks is the exhibit that teaches it; the world and the
- * way a chunk is filled moved here when E53 Bigger Quads needed the same chunks, and E15
+ * The block world, as a function. E6.3 Blocks is the exhibit that teaches it; the world and the
+ * way a chunk is filled moved here when E6.4 Bigger Quads needed the same chunks, and E3.6
  * Infinite generates them without end.
  *
  * A voxel world is a grid of blocks, each solid or air. Nothing is stored: what a block is
- * follows from the seed and its position (E50), through E51's terrain. The world is cut into
+ * follows from the seed and its position (E6.1), through E6.2's terrain. The world is cut into
  * chunks of 32 x 32 x 32 blocks so it can be built a piece at a time, each piece alone.
  */
 
@@ -23,12 +23,12 @@ export const EARTH = 2
 export const ROCK = 3
 export const SAND = 4
 export const SNOW = 5
-/** Grass of another shade, in patches. It is here so that flat ground is not all one color (E53). */
+/** Grass of another shade, in patches. It is here so that flat ground is not all one color (E6.4). */
 export const MOSS = 6
-/** Cut stone, which no terrain makes: what E86's structures are built of. */
+/** Cut stone, which no terrain makes: what E6.16's structures are built of. */
 export const MASONRY = 7
 
-/** The height of the ground where E51's field is zero, and of the shore, in blocks. */
+/** The height of the ground where E6.2's field is zero, and of the shore, in blocks. */
 export const GROUND_LEVEL = 32
 const SHORE_LEVEL = 27
 const SNOW_LEVEL = 43
@@ -36,8 +36,8 @@ const SNOW_LEVEL = 43
 export const TERRAIN_GAIN = 0.5
 
 /**
- * The height of the ground at a column of blocks: E51's terrain, six octaves, asked about one
- * point instead of filled into a grid. `gain` is E51's roughness: how much of each finer octave
+ * The height of the ground at a column of blocks: E6.2's terrain, six octaves, asked about one
+ * point instead of filled into a grid. `gain` is E6.2's roughness: how much of each finer octave
  * is added. Higher is craggier.
  */
 export function surfaceHeight(seed: number, x: number, z: number, gain = TERRAIN_GAIN): number {
@@ -58,7 +58,7 @@ function topBlock(seed: number, x: number, z: number, surface: number): number {
     return valueNoise2(seed + 104_729, x / 9, z / 9) > 0.6 ? MOSS : GRASS
 }
 
-/** What a block is, given how far below the surface it sits. Nothing here is stored: E50's lesson. */
+/** What a block is, given how far below the surface it sits. Nothing here is stored: E6.1's lesson. */
 function blockInColumn(y: number, surface: number, top: number): number {
     if (y >= surface) {
         return AIR
@@ -116,8 +116,8 @@ export function fillChunk(
 }
 
 /**
- * Lay the player's edits over the function's answer. E52 Blocks is the exhibit that teaches it; it moved here when
- * E87 Only What Changed laid edits over a generated column.
+ * Lay the player's edits over the function's answer. E6.3 Blocks is the exhibit that teaches it; it moved here when
+ * E6.17 Only What Changed laid edits over a generated column.
  *
  * `edits` is a list of (x, y, z, block) in world blocks: a dug block is AIR, a placed one is
  * whatever was placed. Any that fall inside this chunk or its border are written in. Returns

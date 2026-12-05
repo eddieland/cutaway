@@ -5,7 +5,7 @@
  *
  *   npm run og
  *
- * The card is E02's gallery thumbnail under the gallery's own pitch, so refresh that thumbnail first if the scene
+ * The card is E2.2's gallery thumbnail under the gallery's own pitch, so refresh that thumbnail first if the scene
  * has changed (`npm run capture -- --thumbs`). The fonts are whatever the machine has; look at the result.
  */
 import { readFile } from 'node:fs/promises'
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const publicDir = fileURLToPath(new URL('../../../apps/lab/public/', import.meta.url))
-const thumb = await readFile(`${publicDir}thumbs/02-frozen-frustum.jpg`)
+const thumb = await readFile(`${publicDir}thumbs/frozen-frustum.jpg`)
 
 /** The mark in index.html's favicon. */
 function mark(sizePx: number, cornerPx: number): string {

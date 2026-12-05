@@ -4,7 +4,7 @@ import type { Transport } from './transport.ts'
 /**
  * A generator as a transport: the world is made here instead of downloaded.
  *
- * E15 Infinite is the exhibit that teaches this. The streamer asks its transport for a chunk
+ * E3.6 Infinite is the exhibit that teaches this. The streamer asks its transport for a chunk
  * by URL and gets bytes back, some time later. It never asks where they came from. So a
  * function that *makes* the chunk can stand where the network stood, and everything the
  * streamer does (priority, the two radii, the concurrency cap, cancellation, the memory

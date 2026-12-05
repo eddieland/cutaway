@@ -1,5 +1,5 @@
 /**
- * Three ways to lay a grid over a ball, and one way to say how fair each is (E89 Small Planet).
+ * Three ways to lay a grid over a ball, and one way to say how fair each is (E6.19 Small Planet).
  *
  * A cube has six square faces. Push every point of a face out, or pull it in, until it is one unit from the middle,
  * and the six squares cover the sphere with no gap: a point on an edge belongs to two faces, and both send it to the

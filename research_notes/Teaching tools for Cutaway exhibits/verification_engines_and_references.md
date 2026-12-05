@@ -25,7 +25,7 @@ Fundamentals, Fix Your Timestep and Tom Forsyth's blog. Those are the published 
 
 ## Corrections needed, in order of weight
 
-### 1. Line 432, decisions row "A wanted against loaded view for E11": needs correction
+### 1. Line 432, decisions row "A wanted against loaded view for E3.2": needs correction
 
 Report wording: "Blue for too little, red for too much, neutral for right, in Unity's Mipmaps view and Unreal's lightmap
 density", with evidence "[R] for both; not verified" and the trade "Do not adopt on recall alone".
@@ -317,9 +317,9 @@ Confirmed that all cited pages exist and are interactive.
   2014: "Move the blob (start point) and cross (end point) to see the shortest path found by the A\* Algorithm". The
   learner drags start and goal, steps the frontier, and opens holes in walls. It teaches flat A\* only, which fits the
   row's "A\* as the slow path".
-- [Flow Field Pathfinding for Tower Defense](https://www.redblobgames.com/pathfinding/tower-defense/), for E21: "click
+- [Flow Field Pathfinding for Tower Defense](https://www.redblobgames.com/pathfinding/tower-defense/), for E4.2: "click
   on the map to toggle walls" and "Use the slider to see how the frontier" expands.
-- [Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), for E51 and E58: sliders
+- [Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), for E6.2 and E6.9: sliders
   for frequency, for octaves ("Move the slider to add smaller hills to the mix") and for the exponent, then a Biomes
   section.
 - [Mapgen4](https://www.redblobgames.com/maps/mapgen4/): "paint mountains, valleys, and oceans on the map". It is
@@ -406,27 +406,27 @@ to treat either as a convention.
 
 ## Other [R] tags
 
-- **Lines 185 to 186.** Red Blob Games for E21, E51 and E58 is confirmed. 0 FPS for E52 and E53: not opened; search
+- **Lines 185 to 186.** Red Blob Games for E4.2, E6.2 and E6.9 is confirmed. 0 FPS for E6.3 and E6.4: not opened; search
   results show the post "Meshing in a Minecraft Game" on `0fps.net` and quote quad counts from its second part (naive
-  6634 quads, greedy 1983), with a WebGL demo mentioned. Stålberg's demo for E56: not verified; one third-party list
-  points to a page on `oskarstalberg.com`. Suggested wording: "(Red Blob Games for E21, E51 and E58, pages opened; 0 FPS
-  for E52 and E53 and Stålberg's demo for E56, both [R])".
+  6634 quads, greedy 1983), with a WebGL demo mentioned. Stålberg's demo for E6.7: not verified; one third-party list
+  points to a page on `oskarstalberg.com`. Suggested wording: "(Red Blob Games for E4.2, E6.2 and E6.9, pages opened; 0
+  FPS for E6.3 and E6.4 and Stålberg's demo for E6.7, both [R])".
 - **Line 449, chapter lists of two textbooks.** Outside this check's hosts. A search confirmed only that chapter 7 of
   _Real-Time Rendering_, fourth edition, is "Shadows". Keep [R].
 - **Line 466, "References marked [R] were not opened."** Still true for Giesen and LearnOpenGL only.
 
 ## Decisions for the owner: does each row still stand?
 
-| Row (line)                          | Stands?       | What changed                                                                                                                                    |
-| ----------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Red at the coarse end (427)         | Yes, reworded | Cost ramp now cited to Epic; LOD colors are a list with red as LOD 1; Unreal's mip legend has white good, red missing; the bug is old and fixed |
-| Green drawn, orange occluded (428)  | Yes           | Green box round occluded actors confirmed in Epic's words; tag becomes [S]                                                                      |
-| Hatching as second channel (429)    | Yes, softened | Both exception uses confirmed; Unreal also uses pattern for ordinary information, so the precedent against Cutaway is weaker                    |
-| Pieces and ordered slices (430)     | Yes           | All three confirmed; Nanite [R] becomes [S]; Epic does not say "random"                                                                         |
-| Overdraw brightness or heat (431)   | Yes           | Godot, Unity and Nanite confirmed as brightness; RenderDoc "heat map" and Unreal's Quad Overdraw legend not confirmed                           |
-| Wanted against loaded for E11 (432) | No, rewrite   | Unity confirmed; Unreal's mip views use the opposite polarity; Lightmap Density is not a mip view and its colors are unverified                 |
-| Color-deficient viewers (433)       | Not checked   | Rests on palette sources outside this task                                                                                                      |
-| Daylight (434)                      | Not checked   | Rests on a paper outside this task                                                                                                              |
+| Row (line)                           | Stands?       | What changed                                                                                                                                    |
+| ------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Red at the coarse end (427)          | Yes, reworded | Cost ramp now cited to Epic; LOD colors are a list with red as LOD 1; Unreal's mip legend has white good, red missing; the bug is old and fixed |
+| Green drawn, orange occluded (428)   | Yes           | Green box round occluded actors confirmed in Epic's words; tag becomes [S]                                                                      |
+| Hatching as second channel (429)     | Yes, softened | Both exception uses confirmed; Unreal also uses pattern for ordinary information, so the precedent against Cutaway is weaker                    |
+| Pieces and ordered slices (430)      | Yes           | All three confirmed; Nanite [R] becomes [S]; Epic does not say "random"                                                                         |
+| Overdraw brightness or heat (431)    | Yes           | Godot, Unity and Nanite confirmed as brightness; RenderDoc "heat map" and Unreal's Quad Overdraw legend not confirmed                           |
+| Wanted against loaded for E3.2 (432) | No, rewrite   | Unity confirmed; Unreal's mip views use the opposite polarity; Lightmap Density is not a mip view and its colors are unverified                 |
+| Color-deficient viewers (433)        | Not checked   | Rests on palette sources outside this task                                                                                                      |
+| Daylight (434)                       | Not checked   | Rests on a paper outside this task                                                                                                              |
 
 The sentence under the table (lines 436 to 438) still holds, and is stronger: Unreal's streaming legend puts white at
 "good" and red at "missing mips", so the red end has an engine precedent as well as an engine misreading.

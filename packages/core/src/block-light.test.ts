@@ -214,7 +214,7 @@ test('clearing only the torch own cell leaves its glow: the bug', () => {
     assert.equal(countWrongLevels(light, scratch, scratch.createWave()), 4088)
 })
 
-test("in E57's hill a torch touches a few hundred to a few thousand cells of 196,608", () => {
+test("in E6.8's hill a torch touches a few hundred to a few thousand cells of 196,608", () => {
     const density = new Float32Array(HILL_X * HILL_Y * HILL_Z)
     const blocks = new Uint8Array(density.length)
     fillHillDensity({ seed: 1, volumetric: true, scale: 12 }, density)

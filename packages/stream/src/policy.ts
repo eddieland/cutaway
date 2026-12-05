@@ -1,7 +1,7 @@
 /**
  * The streaming policy: what to load, what to keep, what to drop, and in which order.
  *
- * This is the page to read for E12 The Conveyor. Everything else in this package is
+ * This is the page to read for E3.3 The Conveyor. Everything else in this package is
  * machinery that carries out these few rules.
  *
  * One number decides everything: a chunk's *effective distance*. It is the distance from the

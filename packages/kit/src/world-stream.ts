@@ -39,7 +39,7 @@ export interface WorldStream {
     readonly pool: DecodePool
     /** The decoder used while `decodeOnMainThread` is set. */
     readonly mainThread: MainThreadDecoder
-    /** E13's first break-it switch: decode inside the frame instead of in a worker. */
+    /** E3.4's first break-it switch: decode inside the frame instead of in a worker. */
     decodeOnMainThread: boolean
     readonly ground: Mesh
     /** Keep the ground under the camera. Call once per frame. */
@@ -60,7 +60,7 @@ const VIEW_COS = Math.cos(VIEW_HALF_ANGLE_RAD)
 const VIEW_SIN = Math.sin(VIEW_HALF_ANGLE_RAD)
 /**
  * Bytes the pretend clock of a capture charges per millisecond of upload. Slow enough that one heavy chunk uploaded
- * whole is over E13's allowance by itself, so that shot does not depend on how many chunks finish in the same frame.
+ * whole is over E3.4's allowance by itself, so that shot does not depend on how many chunks finish in the same frame.
  */
 const SHOT_UPLOAD_BYTES_PER_MS = 200_000
 
@@ -97,7 +97,7 @@ export async function createWorldStream(ctx: ExhibitContext, options: WorldStrea
     // Leave two cores for the page and the compositor; three workers is plenty for decode.
     const cores = globalThis.navigator.hardwareConcurrency || 4
     const pool = new DecodePool(spawnDecodeWorker, Math.max(1, Math.min(3, cores - 2)), settings)
-    // performance.now() here only measures, for the HUD and E13's bars.
+    // performance.now() here only measures, for the HUD and E3.4's bars.
     const mainThread = new MainThreadDecoder(settings, () => performance.now())
 
     const meshes = new ChunkMeshes({
