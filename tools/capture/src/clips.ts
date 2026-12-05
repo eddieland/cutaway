@@ -5,7 +5,7 @@
  * larger and less compressed, for the larger box it plays in there (D75).
  *
  *   npm run clips               every exhibit, into apps/lab/public/clips/, and the wings' films into clips/wing/
- *   npm run clips -- --only 02  only exhibits whose id contains "02"
+ *   npm run clips -- --only frustum  only exhibits whose id contains "frustum"
  *   npm run clips -- --wings    only the wings' films
  *
  * The page draws a frame and holds it (`globalThis.cutawayClip`); the harness screenshots the canvas with its

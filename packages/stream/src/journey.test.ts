@@ -6,7 +6,7 @@ import { defaultPolicy } from './policy.ts'
 
 /**
  * Long simulated journeys. Each one is thousands of ticks; all assertions are on counts.
- * The numbers these produce are tabulated in exhibits/12-the-conveyor/NOTES.md.
+ * The numbers these produce are tabulated in exhibits/the-conveyor/NOTES.md.
  */
 
 test('default settings on 4G: no hole in front of the camera at any travel speed', async () => {

@@ -3,7 +3,7 @@
  * the page runs from the tap to the summary, and runs the GPU probes on whatever adapter the machine has.
  *
  *   npm run pass-check               both runs below
- *   npm run pass-check -- --only 02  the second run on fewer exhibits
+ *   npm run pass-check -- --only frustum  the second run on fewer exhibits
  *
  * 1. `?pass=probes` on the WebGPU backend. Headless Chromium has a software WebGPU adapter that works until
  *    a canvas presents (D13), and the probes never present, so both spikes' logic runs here.
@@ -101,12 +101,29 @@ for (const probe of probes?.probes ?? []) {
 const full = pendingAlone
     ? null
     : await run('full', `pass&auto=1&gl=1&warm=0.3&measure=1&soak=4&only=${only}&device=headless`, true)
-/** A thumb for the guided steps: tap the ground, say Done, and answer yes to the first question and no to the rest. */
+/**
+ * A thumb for the guided steps, if any spike is still pending: tap the ground, say Done, and answer yes to the first
+ * question and no to the rest.
+ */
 async function thumb(page: Page): Promise<void> {
     const card = page.locator('.cw-pass-ask:not([hidden])')
     for (let answered = 0; ; answered++) {
+        // With no spike left pending there is no card at all: the pass starts by itself and runs to its end.
         // oxlint-disable-next-line no-await-in-loop -- one card after another, as a person meets them
-        await card.waitFor({ timeout: 120_000 })
+        const next = await page.waitForFunction(
+            () => {
+                if (document.querySelector('.cw-pass-ask:not([hidden])') !== null) {
+                    return 'card'
+                }
+                return globalThis.cutawayPass?.done === true ? 'done' : null
+            },
+            null,
+            { timeout: 900_000 },
+        )
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        if ((await next.jsonValue()) === 'done') {
+            return
+        }
         const choices = card.locator('button')
         // oxlint-disable-next-line no-await-in-loop -- as above
         const labels = await choices.allTextContents()

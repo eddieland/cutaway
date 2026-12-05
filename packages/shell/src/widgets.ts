@@ -176,7 +176,7 @@ export function createBarCard(root: HTMLElement, options: BarCardOptions): BarCa
     }
 }
 
-/** A guided tour's chapter: where we are, a line of commentary, and the exhibit that taught it (E40). */
+/** A guided tour's chapter: where we are, a line of commentary, and the exhibit that taught it (E7.1). */
 export interface ChapterCard {
     /** `position` is something like "3 of 7"; `href` and `linkText` name the exhibit to open. */
     show: (title: string, position: string, line: string, href: string, linkText: string) => void

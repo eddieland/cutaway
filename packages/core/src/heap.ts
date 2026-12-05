@@ -1,7 +1,7 @@
 /**
  * A binary min-heap of numbers, each with a priority: `pop` gives back the item with the lowest. Made once, with
- * room for `capacity` items, and nothing allocated after. E81's flood takes cells out of it lowest ground first,
- * and E82's road search cheapest path first.
+ * room for `capacity` items, and nothing allocated after. E6.11's flood takes cells out of it lowest ground first,
+ * and E6.12's road search cheapest path first.
  *
  * Items with equal priority come out in an order that depends only on the order they went in, so a run repeats.
  */

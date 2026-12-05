@@ -61,7 +61,7 @@ import { LineBasicNodeMaterial } from 'three/webgpu'
 
 const box = new BoxGeometry(1, 1, 1)
 const edges = new LineSegments(new EdgesGeometry(box), new LineBasicNodeMaterial())
-edges.name = 'e99-box-edges'
+edges.name = 'short-name-box-edges'
 edges.frustumCulled = false
 ```
 
@@ -87,7 +87,7 @@ const positions = new Float32Array(COUNT * 3)
 const material = new PointsNodeMaterial({ size: 0.5 })
 material.positionNode = instancedBufferAttribute(new InstancedBufferAttribute(positions, 3))
 const points = new Sprite(material)
-points.name = 'e99-points'
+points.name = 'short-name-points'
 // instances the sprite draws
 points.count = COUNT
 points.frustumCulled = false
@@ -106,7 +106,7 @@ What three offers, and where it stands here:
 | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `InstancedMesh`                     | Works, but rewrites 64 bytes per object and uses instanced vertex buffers, which D12 avoids on iOS  |
 | `instancedBufferAttribute(attr)`    | Fine for small per-instance data read in TSL                                                        |
-| `instancedArray(count, type)`       | Storage buffer, `full` tier. Where E04 and E20 go. Emulated on WebGL 2                              |
+| `instancedArray(count, type)`       | Storage buffer, `full` tier. Where E2.4 and E4.1 go. Emulated on WebGL 2                            |
 | `BatchedMesh` culling, `LOD` object | Never in an exhibit that teaches culling or LOD (AGENTS.md rule 4). One draw per instance on WebGPU |
 | `geometry.setIndirect(attr)`        | Indirect draws from an `IndirectStorageBufferAttribute`; WebGPU backend only                        |
 

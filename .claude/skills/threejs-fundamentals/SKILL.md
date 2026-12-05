@@ -71,7 +71,7 @@ camera.updateMatrixWorld()
 
 - Right-handed, +Y up. A camera looks down its own −Z.
 - Clip-space depth is 0..1 on WebGPU and −1..1 on WebGL 2. Anything that extracts planes from a projection matrix must
-  branch on `gfx.clipZeroToOne`; E02's `technique.ts` shows both near planes.
+  branch on `gfx.clipZeroToOne`; E2.2's `technique.ts` shows both near planes.
 - The view camera and the culling camera are separate objects (`Cameras` in gfx). Never assume they are the same.
 
 ## Object3D
@@ -82,10 +82,10 @@ import { MeshBasicNodeMaterial } from 'three/webgpu'
 
 const group = new Group()
 // AGENTS.md rule 9: everything added to the scene has a name
-group.name = 'e99-props'
+group.name = 'short-name-props'
 
 const crate = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicNodeMaterial())
-crate.name = 'e99-crate'
+crate.name = 'short-name-crate'
 // AGENTS.md rule 4: culling is ours, never three's
 crate.frustumCulled = false
 // static: compose once, not every frame

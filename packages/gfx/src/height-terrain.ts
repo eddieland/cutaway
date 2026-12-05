@@ -24,8 +24,8 @@ function bandOf(heightM: number, seaLevelM: number, normalY: number): readonly [
 }
 
 /**
- * A square grid of heights as land, the way E51 draws it: two flat-shaded triangles a grid square, a meter
- * across, centered on the origin, colored from the kit's palette by height and slope (D25). E81 and E82 stand on
+ * A square grid of heights as land, the way E6.2 draws it: two flat-shaded triangles a grid square, a meter
+ * across, centered on the origin, colored from the kit's palette by height and slope (D25). E6.11 and E6.12 stand on
  * it. The material is the exhibit's, and reads `uv` for the swatch.
  */
 export class HeightTerrain {
@@ -137,7 +137,7 @@ export class HeightTerrain {
 }
 
 /**
- * Lakes on a `HeightTerrain`: `filled` is the ground with its hollows raised to the brim (E81's flood). Every
+ * Lakes on a `HeightTerrain`: `filled` is the ground with its hollows raised to the brim (E6.11's flood). Every
  * grid square with a raised corner gets a level quad at the brim, and the ground that stands higher cuts its
  * shore.
  */

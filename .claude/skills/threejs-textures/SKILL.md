@@ -23,7 +23,7 @@ const HEIGHT = 256
 
 // RGBA32F: four floats per texel
 const data = new DataTexture(new Float32Array(WIDTH * HEIGHT * 4), WIDTH, HEIGHT, RGBAFormat, FloatType)
-data.name = 'e99-instance-data'
+data.name = 'short-name-instance-data'
 // nothing uploads until this is set
 data.needsUpdate = true
 

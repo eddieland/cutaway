@@ -1,5 +1,5 @@
 /**
- * Block light: a flood fill, and its undoing. E85 Torchlight is the exhibit that teaches it.
+ * Block light: a flood fill, and its undoing. E6.15 Torchlight is the exhibit that teaches it.
  *
  * Every cell of a grid of blocks holds a light level, 0 to 15. A torch's cell holds the torch's level, and each
  * cell passes one less to its six neighbors through the air:

@@ -13,7 +13,7 @@ import type { GpuCullBuffers, GpuCullRouting, RouteUniforms } from './gpu-cull.t
  * learns which instances survived unless it asks (`readCounts`), and then a frame or two late.
  *
  * The same buffers can also be filled by the CPU (`writeFromCpu`), so an exhibit can switch who writes the list
- * and keep everything else, which is the comparison E04 is built on.
+ * and keep everything else, which is the comparison E2.4 is built on.
  */
 export class GpuCuller {
     readonly buffers: GpuCullBuffers
@@ -21,7 +21,7 @@ export class GpuCuller {
     readonly geometries: readonly BufferGeometry[]
     /**
      * Routed mode only (the capstone): the camera, pixels per radian, allowed error and the three test switches.
-     * Null when instance i is simply of kind i mod K (E04).
+     * Null when instance i is simply of kind i mod K (E2.4).
      */
     readonly route: RouteUniforms | null
     /** Routed mode: four counters, `ROUTE_OUTSIDE` to `ROUTE_DRAWN`, zeroed each cull. */
@@ -84,7 +84,7 @@ export class GpuCuller {
 
     /**
      * Routed mode: build the cull for a depth pyramid of this shape, or with no occlusion test for null. A new
-     * size of depth target needs a new kernel, as in E05.
+     * size of depth target needs a new kernel, as in E2.5.
      */
     setPyramid(shape: PyramidShape | null): void {
         const routing = this.#routing

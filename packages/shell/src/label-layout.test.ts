@@ -40,7 +40,7 @@ test('a label that would run off the right edge flips to the left of its anchor'
     assert.equal(layout.position[0], 340 - 6 - 150)
 })
 
-test('E00 in portrait: seven labels crowded on a 390 px screen neither overlap nor leave it', () => {
+test('E1.1 in portrait: seven labels crowded on a 390 px screen neither overlap nor leave it', () => {
     // The anchors of the phone capture that showed the fault, in CSS pixels.
     const labels: readonly (readonly [string, number, number])[] = [
         ['building_E · 950 tris', 107, 343],

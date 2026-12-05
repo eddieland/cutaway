@@ -1,5 +1,5 @@
 /**
- * Gathering: what one light probe sees. This is the whole of a light bake, and E33 Bounce's stale-probe fix runs
+ * Gathering: what one light probe sees. This is the whole of a light bake, and E5.4 Bounce's stale-probe fix runs
  * the same function in the browser, a few probes a frame.
  *
  * A probe looks along a fixed set of directions. Along each, one ray:

@@ -255,7 +255,7 @@ if the scene itself signals that it can be touched.
   tutorial readers had 91% task success against 94% for skippers, rated tasks harder (Single Ease Question 4.92 against
   5.49) and were not faster (93.49 s against 85.17 s). Conclusion: tutorials do not make users faster or more successful
   and make tasks seem more difficult. — [NN/g, Mobile Tutorials](https://www.nngroup.com/articles/mobile-tutorials/).
-  Implication for Cutaway: [presentation] no intro carousel, no "how to use this gallery" screen; E00 teaches the tools
+  Implication for Cutaway: [presentation] no intro carousel, no "how to use this gallery" screen; E1.1 teaches the tools
   by being an exhibit, and other exhibits must still work for someone who skipped it.
 - `[opinion, industry research]` NN/g: walkthroughs are useful for genuinely novel interaction paradigms such as AR, but
   are dramatically overused; default advice is to skip onboarding when possible. —

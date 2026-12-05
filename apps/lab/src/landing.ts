@@ -14,43 +14,43 @@ export const ABOUT =
 /** Each wing opens with its best exhibit's film and a line on what the wing is about. */
 export const WING_INTROS: Readonly<Record<Wing, { readonly exhibit: string; readonly lede: string }>> = {
     foundations: {
-        exhibit: '00-hello-xray',
+        exhibit: 'hello-xray',
         lede:
             'Every exhibit uses the same instruments: a Lens that shows what the technique decided, an observer ' +
             'that steps outside the camera, and a switch that breaks it. Start here to learn to read them.',
     },
     culling: {
-        exhibit: '02-frozen-frustum',
+        exhibit: 'frozen-frustum',
         lede:
             'The fastest object to draw is the one never sent. Decide what not to draw by frustum, by hierarchy, ' +
             'on the GPU and behind walls, then draw less of whatever is left.',
     },
     streaming: {
-        exhibit: '14-horizon',
+        exhibit: 'horizon',
         lede:
             'A world bigger than memory has to arrive while you move through it: in the right order, a piece at a ' +
             'time, and without a hitch.',
     },
     scale: {
-        exhibit: '21-flow',
+        exhibit: 'flow',
         lede:
             'Hundreds of thousands of things moving with purpose: stepped on the GPU, steered by one shared map ' +
             'instead of a path each, and animated from a table.',
     },
     frame: {
-        exhibit: '30-where-the-milliseconds-go',
+        exhibit: 'where-the-milliseconds-go',
         lede:
             'A frame is a sequence of passes, each with a cost. Take it apart, time each pass, and draw fewer pixels ' +
             'when it runs long.',
     },
     worlds: {
-        exhibit: '15-infinite',
+        exhibit: 'infinite',
         lede:
             'Places made from rules instead of files: a seed, noise, blocks, rooms and doors, each a pure function ' +
             'of a number and a position.',
     },
     capstone: {
-        exhibit: '41-siege',
+        exhibit: 'siege',
         lede:
             'Everything at once: one city that streams, culls on the GPU, picks its detail and fills with walkers, ' +
             'and a small game built from the same parts.',
@@ -82,10 +82,10 @@ export const MADE: MadeSection = {
         },
     ],
     figures: [
-        { value: '43 of 43', label: 'exhibits at 60 fps; frame p95 17 ms in all but E31 (20 ms)' },
-        { value: '6 ms', label: 'the most script in a frame, p95 (E06; the budget is 5)' },
-        { value: '0.03 ms', label: 'of GPU to cull 8,000 walkers (E40)' },
-        { value: '5 min', label: 'soak of E12 with no drift in frame time' },
+        { value: '43 of 43', label: 'exhibits at 60 fps; frame p95 17 ms in all but E5.2 (20 ms)' },
+        { value: '6 ms', label: 'the most script in a frame, p95 (E2.6; the budget is 5)' },
+        { value: '0.03 ms', label: 'of GPU to cull 8,000 walkers (E7.1)' },
+        { value: '5 min', label: 'soak of E3.3 with no drift in frame time' },
     ],
     source:
         'iPhone 18 Pro Max, iOS 27.2.1, Chrome 158, WebGPU at pixel ratio 2: the device passes of 2 and 4 ' +

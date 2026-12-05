@@ -5,7 +5,7 @@ what to give up when the whole is too slow.
 
 ## A frame is a list of passes
 
-[E30 Where the Milliseconds Go](?x=30-where-the-milliseconds-go) draws a town at dusk in four passes: a shadow map, the
+[E5.1 Where the Milliseconds Go](?x=where-the-milliseconds-go) draws a town at dusk in four passes: a shadow map, the
 lit scene, a bloom, and a composite to the screen. Tap Explode and the frame lifts into layers, one per pass, spaced
 along a ruler by their time on the GPU. The widest gap is the pass to look at first. The break-it switch times the frame
 only as a whole: the total survives, and nothing says which pass to cut.
@@ -31,7 +31,7 @@ step.
 
 ## When the frame is too slow, draw fewer pixels
 
-[E32 Fewer Pixels](?x=32-fewer-pixels) explains the resolution governor that has run under every exhibit since Phase 1.
+[E5.3 Fewer Pixels](?x=fewer-pixels) explains the resolution governor that has run under every exhibit since Phase 1.
 Twenty frames more than a fifth over budget and it lowers the pixel ratio a quarter; three calm seconds and it tries a
 quarter higher, waiting twice as long after a raise it had to undo. It drops fast because a dropped frame is seen at
 once, and a few fewer pixels are not. The load is fog, up to 96 sheets of blended pixels in one draw call, so that the
@@ -40,14 +40,14 @@ frame's cost is its pixel count (D39). The break-it switch locks the resolution 
 Most of what has been measured is a model. In Node, a modeled phone went over budget on 1.5% of frames with the governor
 on and 39.8% locked at native. In headless Chromium the governor was seen to act once, stepping from 1 to its floor of
 0.5. On the iPhone's device pass the shot set the pixel ratio from the link, so the governor was never seen to step; the
-pass did record E32's scene as the gallery's largest single pass, at 6.4 ms.
+pass did record E5.3's scene as the gallery's largest single pass, at 6.4 ms.
 
 The catalog says phones need dynamic resolution more than desktops because of heat, and nothing tests it: the device
 pass measures ten seconds after three of warm-up, and a phone throttles only after a few minutes.
 
 ## Hundreds of lights, a few at a time
 
-[E31 Many Lights](?x=31-many-lights) is the one exhibit that explains three's own code instead of replacing it. Its
+[E5.2 Many Lights](?x=many-lights) is the one exhibit that explains three's own code instead of replacing it. Its
 clustered lighting addon cuts the view into tiles of 32 pixels and 24 slices of depth, each deeper than the last, and
 lists in each cell the lights whose reach touches it. A pixel loops over its own cell's list. In the headless capture,
 with 256 lights drifting through a town at night, a lit cell holds 6 on average; the exhibit reads the addon's lists
@@ -56,24 +56,24 @@ in view, and only a phone's GPU time says what that costs.
 
 The only GPU times so far are a software renderer's: headless Chromium's software WebGPU adapter, off screen at 960 by
 540, drew the scene in 311 ms with the grid and 4,924 ms with one cell, sixteen times longer. That ratio is a CPU doing
-a GPU's work, not a phone's. E31 has not been run on a phone, so neither the two scene times nor the cost of the addon's
-own compute pass are known there.
+a GPU's work, not a phone's. E5.2 has not been run on a phone, so neither the two scene times nor the cost of the
+addon's own compute pass are known there.
 
 ## What it cost
 
-- E32's Lens compares resolutions by drawing the scene twice, so while it is out the frame costs more than either side,
+- E5.3's Lens compares resolutions by drawing the scene twice, so while it is out the frame costs more than either side,
   and the governor lowers the resolution further because of it (D39).
 - Each change of resolution reallocates the canvas's drawing buffer. Nobody has measured what one costs.
-- E30 needs timestamp queries for GPU times. Without them every number is the CPU's time to submit, labeled so.
+- E5.1 needs timestamp queries for GPU times. Without them every number is the CPU's time to submit, labeled so.
 
-A frame's total says it is over budget, not where. On the iPhone, cutting by E30's estimate would have gone after the
+A frame's total says it is over budget, not where. On the iPhone, cutting by E5.1's estimate would have gone after the
 scene, 0.66 ms of 4, and left the 1.91 ms bloom alone; a software renderer ranks the passes differently again. So the
 times have to come from the slow device's own GPU: the timestamps three already writes round each pass, read by label
 (D57).
 
 Pixels go first because they are the one cost that can be given back. The pixel count goes as the square of the ratio:
-E32's phone shot at a ratio of 1 drew 337,040 of the 1,348,160 pixels the screen has at 2. The governor can take a
+E5.3's phone shot at a ratio of 1 drew 337,040 of the 1,348,160 pixels the screen has at 2. The governor can take a
 quarter step, see whether it was enough, and undo it a few seconds later, and a slightly softer picture is hard to see.
 Dropping the bloom, lights or a level of detail changes what the picture is, and nobody can do that every second. It
-only helps a frame whose cost is its pixels, which is why E32's load is fog (D39): a frame bound by script or draw calls
-gains nothing from a smaller canvas.
+only helps a frame whose cost is its pixels, which is why E5.3's load is fog (D39): a frame bound by script or draw
+calls gains nothing from a smaller canvas.

@@ -1,0 +1,16 @@
+{
+  "name": "@cutaway/exhibit-downhill",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cutaway/core": "*",
+    "@cutaway/gfx": "*",
+    "@cutaway/kit": "*",
+    "three": "0.187.0"
+  }
+}

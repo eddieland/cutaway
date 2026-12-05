@@ -1,5 +1,5 @@
 /**
- * The exploded frame's layout (E30, E40): passes laid along a line in the order they ran, each taking as much line
+ * The exploded frame's layout (E5.1, E7.1): passes laid along a line in the order they ran, each taking as much line
  * as it took milliseconds, so the stack is a ruler and its widest gap the pass to look at first.
  */
 

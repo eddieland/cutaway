@@ -5,7 +5,7 @@ import type { WebGPURenderer } from 'three/webgpu'
 /**
  * A picture traced by the fragment stage: the Rays track's target (docs/ROADMAP.md, Track R, rule 1). A material
  * that asks a ray's question for every pixel is drawn over a full-screen quad into a target of the trace's own
- * size, which the exhibit then stretches over the canvas, as `ScaledFrame` does for E32. Nothing is filtered: a
+ * size, which the exhibit then stretches over the canvas, as `ScaledFrame` does for E5.3. Nothing is filtered: a
  * traced pixel shown large is a square.
  *
  * The target holds bytes. That is what lets a capture read it back and count, pixel by pixel, where the shader's

@@ -56,7 +56,7 @@ export interface PathMaterial {
 }
 
 /**
- * `core/ray-path.ts` in the fragment stage: one path for every pixel, a draw (docs/ROADMAP.md, Track R, E73). The
+ * `core/ray-path.ts` in the fragment stage: one path for every pixel, a draw (docs/ROADMAP.md, Track R, E5.9). The
  * path's rays are the script's to the last bit: the same hashes, the same table of directions read as the same
  * floats, the same sums in the same order. Its light is added up in 32-bit floats where script uses 64, so the
  * colors agree closely and the boxes exactly.

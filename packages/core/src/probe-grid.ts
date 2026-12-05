@@ -1,5 +1,5 @@
 /**
- * A grid of light probes, and the blend between the eight probes round a point. E33 Bounce is the exhibit that
+ * A grid of light probes, and the blend between the eight probes round a point. E5.4 Bounce is the exhibit that
  * teaches it; the bake (tools/bake) fills a grid, and the shader in `gfx/probe-light.tsl.ts` is this file's
  * `sampleProbes` again, per pixel.
  *

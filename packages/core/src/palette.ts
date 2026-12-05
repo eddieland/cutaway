@@ -21,7 +21,7 @@ export const PALETTE = {
     falsePositive: { hex: 0xffd54a, style: 'hatched' },
     chunkQueued: { hex: 0x8a93a6, style: 'wire' },
     chunkFetching: { hex: 0x4d9bff, style: 'dashed' },
-    /** A chunk being made by a generator instead of fetched (E15). */
+    /** A chunk being made by a generator instead of fetched (E3.6). */
     chunkGenerating: { hex: 0xb4f05a, style: 'solid' },
     chunkDecoding: { hex: 0x3de0e0, style: 'solid' },
     chunkUploading: { hex: 0xffd54a, style: 'solid' },
@@ -33,11 +33,11 @@ export const PALETTE = {
     regionReachable: { hex: 0x3ddc84, style: 'solid' },
     regionSealed: { hex: 0xff4d5e, style: 'hatched' },
     /**
-     * A simulation cell that is awake: checked this tick (E24). Green like "drawn", the work done; hatched while
+     * A simulation cell that is awake: checked this tick (E4.5). Green like "drawn", the work done; hatched while
      * only checked, solid where something moved. An asleep cell has no overlay.
      */
     cellAwake: { hex: 0x3ddc84, style: 'hatched' },
-    /** A light probe whose light is out of date (E33): a ring round it. And one buried in geometry: it holds none. */
+    /** A light probe whose light is out of date (E5.4): a ring round it. And one buried in geometry: it holds none. */
     probeStale: { hex: 0xffd54a, style: 'wire' },
     probeSolid: { hex: 0xff4d5e, style: 'hatched' },
     /** Blueprint ink: the thin bright lines of every X-ray view. */
