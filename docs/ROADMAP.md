@@ -492,7 +492,9 @@ stands, so they are two more for Phase 9 to rework if it is accepted: see "What 
       uploads a frame are felt. _Untouched, on the iPhone, 2026-12-04: 60 fps, the scene 3.25 ms of GPU at p50 with its
       32 reads a pixel and the shadow map. The wall did not move, so the script while relighting and the uploads are
       still open._
-- [ ] **Bake on the GPU.** D64's later step: every probe live. Not started; D70 says what it would need.
+- [x] **Bake on the GPU.** D64's later step: every probe live. Built as the "Every probe live" switch in E33 (Track R,
+      D83): the gather in the fragment stage, every probe in the frame the wall moves. The build-time bake stays in Node
+      (D70).
 - [ ] **Shadow-map bias, as its own exhibit.** The research report's suggestion for opening this wing, and now the third
       shadow map written by hand (E30, E33). Not started.
 
@@ -814,9 +816,10 @@ budget is one number, and it is what changes when the phone has timed them.
       both backends (D82).
 - [x] **E72 Line of Sight** (M). Built: the dusk town with ray traced shadows, 291 by 507 on the iPhone at four rays to
       the sun, the camera and its rays as objects in the town, and the check on both backends (D82).
-- [ ] **Every probe live** (M). After E72. Phase 10's open item, "Bake on the GPU": E33's gather as walks in the
-      fragment stage, every probe each frame instead of four in script, and the stale probes of its second failure mode
-      gone as fast as the wall moves. It is not an exhibit; it is a switch in E33.
+- [x] **Every probe live** (M). Built: a switch in E33 (D83). The gather is four draws in the fragment stage, every
+      probe's 192 walks and their rays to the sun in the frame the wall moves and none in a frame it does not; a capture
+      holds all 1,080 probes to script's bake on both backends. _Needs the phone: what the four draws cost while the
+      wall moves, at 2 m and at 1.5 m._
 - [ ] **E73 A Thousand Guesses** (M). After E72 and SR2, which sets its trace size.
 - [ ] **E33 against the truth** (S). After E73. A wipe Lens in E33 or E73: the probes' light on one side, the traced
       light on the other, over the same boxes.

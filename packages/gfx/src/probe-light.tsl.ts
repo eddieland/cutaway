@@ -34,13 +34,18 @@ interface ShTexels {
     c: Node<'vec4'>
 }
 
-function loadSh(field: ProbeField, probe: Node<'int'>): ShTexels {
+/** What the blend reads a grid from: a `ProbeField`, or anything laid out as one (`live-probes.ts`). */
+export type ProbeSource = Pick<ProbeField, 'lightNode' | 'depthNode' | 'capacity'> & {
+    readonly uniforms: Pick<ProbeField['uniforms'], 'origin' | 'size' | 'spacingM' | 'visibility'>
+}
+
+function loadSh(field: ProbeSource, probe: Node<'int'>): ShTexels {
     const x = probe.mod(int(PROBE_SH_PER_ROW)).mul(int(3))
     const y = probe.div(int(PROBE_SH_PER_ROW))
     return {
-        a: textureLoad(field.light, ivec2(x, y)),
-        b: textureLoad(field.light, ivec2(x.add(int(1)), y)),
-        c: textureLoad(field.light, ivec2(x.add(int(2)), y)),
+        a: textureLoad(field.lightNode, ivec2(x, y)),
+        b: textureLoad(field.lightNode, ivec2(x.add(int(1)), y)),
+        c: textureLoad(field.lightNode, ivec2(x.add(int(2)), y)),
     }
 }
 
@@ -59,7 +64,7 @@ function shToIrradiance(sh: ShTexels, normal: Node<'vec3'>): Node<'vec3'> {
 }
 
 /** The light probe `probe` holds for a surface facing `normal`. For drawing the probes themselves. */
-export function probeIrradianceAt(field: ProbeField, probe: Node<'int'>, normal: Node<'vec3'>): Node<'vec3'> {
+export function probeIrradianceAt(field: ProbeSource, probe: Node<'int'>, normal: Node<'vec3'>): Node<'vec3'> {
     return shToIrradiance(loadSh(field, probe), normal)
 }
 
@@ -79,7 +84,7 @@ function octEncode(direction: Node<'vec3'>): Node<'vec2'> {
  *
  * Per pixel: 24 exact reads of the light texture and 8 filtered samples of the view distances.
  */
-export function probeIrradiance(field: ProbeField, position: Node<'vec3'>, normalWorld: Node<'vec3'>): Node<'vec3'> {
+export function probeIrradiance(field: ProbeSource, position: Node<'vec3'>, normalWorld: Node<'vec3'>): Node<'vec3'> {
     const { origin, size, spacingM, visibility } = field.uniforms
     const normal = normalize(normalWorld).toVar()
     // Step 1: off the surface.
@@ -110,7 +115,7 @@ export function probeIrradiance(field: ProbeField, position: Node<'vec3'>, norma
         const facing = dot(direction, normal).negate().add(1).mul(0.5)
         const tile = vec2(probe.mod(int(PROBE_DEPTH_PER_ROW)).toFloat(), probe.div(int(PROBE_DEPTH_PER_ROW)).toFloat())
         const texel = tile.mul(PROBE_TILE).add(1).add(octEncode(direction).mul(DEPTH_SIDE))
-        const seenFar = texture(field.depth, texel.div(vec2(tileTexels.x, tileTexels.y.mul(rows)))).xy
+        const seenFar = texture(field.depthNode, texel.div(vec2(tileTexels.x, tileTexels.y.mul(rows)))).xy
         const variance = max(seenFar.y.sub(seenFar.x.mul(seenFar.x)), least.mul(least))
         const beyond = max(distance.sub(seenFar.x), 0)
         const chance = variance.div(variance.add(beyond.mul(beyond)))

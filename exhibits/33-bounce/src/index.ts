@@ -1,21 +1,25 @@
 import { Color } from 'three'
 
 import {
+    BOUNCE_GROUND_ALBEDO,
     BOUNCE_LIGHT,
+    BOUNCE_PASSES,
     BOUNCE_RAYS,
     BOUNCE_SEED,
     BOUNCE_SPACINGS_M,
     BOUNCE_WALL,
+    bakeProbes,
     bounceGridShape,
     createGatherRays,
     createProbeGrid,
     gatherProbe,
     moveBounceWall,
+    SH_FLOATS,
     parseProbeGrid,
     sampleProbes,
 } from '@cutaway/core'
 import type { ProbeGrid, ProbeGridEntry } from '@cutaway/core'
-import { OrbitRig, ProbeField, buildDuskTown, fetchProbeManifest } from '@cutaway/gfx'
+import { LiveProbes, OrbitRig, ProbeField, buildDuskTown, fetchProbeManifest, groundedBoxes } from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
@@ -30,6 +34,14 @@ const DUSK = new Color(0.085, 0.075, 0.11)
 const WALL_RAD_PER_S = 0.42
 /** Where the two readings are taken: this far in front of the wall's sunlit face, and behind it. */
 const READ_AT_M = 0.35
+
+/** Script's ground has no edge. The GPU's is a slab that goes this far past the town: further than a ray matters. */
+const GROUND_REACH_M = 100_000
+/**
+ * Light this far from script's, on any of a probe's twelve floats, is a probe the GPU gathered wrongly. The GPU
+ * keeps half floats and adds in a different order: measured, no probe is further off than 0.004.
+ */
+const UNLIKE = 0.005
 
 /** A grid on show, with what the exhibit knows about it. */
 interface Loaded {
@@ -53,6 +65,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const bounce = panel.toggle({ id: 'bounce', label: 'Bounce', value: true, primary: true, breakIt: true })
     const visibility = panel.toggle({ id: 'seen', label: 'Visibility', value: true, primary: true })
     const relighting = panel.toggle({ id: 'relight', label: 'Relight', value: true, primary: true })
+    const live = panel.toggle({ id: 'live', label: 'Every probe live', value: false })
     const wallAt = panel.slider({
         id: 'wall',
         label: 'Wall',
@@ -159,6 +172,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const bakeMsHud = hud.counter('bakeMs', 'the bake took', 'ms')
     const raysHud = hud.counter('rays', 'rays cast this frame')
     const relightHud = hud.counter('relightMs', 'relighting', 'ms')
+    const unlikeHud = still ? hud.counter('unlike', "probes unlike script's") : null
 
     ctx.lesson.setSteps(
         createLesson({
@@ -190,6 +204,86 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         const halfL = BOUNCE_WALL.lengthM / 2
         const halfT = BOUNCE_WALL.thickM / 2
         markStale(loaded.grid, loaded.stale, x - halfL, town.squareZ - halfT, x + halfL, town.squareZ + halfT)
+    }
+
+    // ----- Every probe live: the gather on the GPU, all probes at once, whenever the wall has moved -----
+    let probes: LiveProbes | null = null
+    /** What the GPU last gathered for, and what of that script has read back. */
+    let liveGrid: ProbeGrid | null = null
+    let liveOffsetM = 0
+    let readGrid: ProbeGrid | null = null
+    let readOffsetM = 0
+    let reading = false
+    let unlike = -1
+    const gatherLive = (loaded: Loaded): number => {
+        probes ??= new LiveProbes(
+            field,
+            groundedBoxes(
+                town.world.min,
+                town.world.max,
+                town.world.albedo,
+                town.wallBox,
+                BOUNCE_GROUND_ALBEDO,
+                GROUND_REACH_M,
+            ),
+            rays,
+            BOUNCE_LIGHT,
+        )
+        if (liveGrid === loaded.grid && liveOffsetM === wallOffsetM) {
+            return 0
+        }
+        liveGrid = loaded.grid
+        liveOffsetM = wallOffsetM
+        probes.setWall(town.world.min, town.world.max, BOUNCE_WALL.albedo, town.wallBox)
+        const previous = renderer.getRenderTarget()
+        passes.begin('probes')
+        const cast = probes.gather(renderer, loaded.grid.count)
+        passes.end()
+        renderer.setRenderTarget(previous)
+        // Nothing is left holding old light.
+        loaded.stale.flags.fill(0)
+        loaded.stale.count = 0
+        loaded.litForOffsetM = wallOffsetM
+        ballsDirty = true
+        return cast
+    }
+    /** Script's copy of the live light, one read at a time: the readings on the HUD are taken from it. */
+    const readLive = async (reader: LiveProbes, grid: ProbeGrid, offsetM: number): Promise<void> => {
+        reading = true
+        await reader.read(renderer, grid)
+        reading = false
+        readGrid = grid
+        readOffsetM = offsetM
+        if (!still) {
+            return
+        }
+        // The capture's check: the whole bake again in script, and every probe compared.
+        const script = bakeProbes(town.world, BOUNCE_LIGHT, rays, grid, BOUNCE_PASSES).grid
+        let differ = 0
+        for (let index = 0; index < grid.count; index++) {
+            let apart = Number(grid.solid[index] !== script.solid[index])
+            for (let k = index * SH_FLOATS; k < (index + 1) * SH_FLOATS; k++) {
+                apart = Math.max(apart, Math.abs((grid.sh[k] ?? 0) - (script.sh[k] ?? 0)))
+            }
+            differ += Number(apart > UNLIKE)
+        }
+        unlike = differ
+    }
+    /** Back to script: the field shows its own textures again, holding the light last read back. */
+    const leaveLive = (loaded: Loaded): void => {
+        if (liveGrid === null) {
+            return
+        }
+        field.show(null, null)
+        if (readGrid === loaded.grid) {
+            loaded.litForOffsetM = readOffsetM
+        } else {
+            markAllStale(loaded.stale)
+        }
+        field.setGrid(loaded.grid)
+        field.commit()
+        liveGrid = null
+        readGrid = null
     }
 
     await show(density.value)
@@ -231,6 +325,14 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             let raysCast = 0
             if (shown !== null) {
                 const { grid, stale } = shown
+                if (live.value) {
+                    raysCast = gatherLive(shown)
+                    if (probes !== null && !reading && (readGrid !== liveGrid || readOffsetM !== liveOffsetM)) {
+                        void readLive(probes, grid, liveOffsetM)
+                    }
+                } else {
+                    leaveLive(shown)
+                }
                 if (shown.litForOffsetM !== wallOffsetM) {
                     markWall(shown, shown.litForOffsetM)
                     markWall(shown, wallOffsetM)
@@ -278,6 +380,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 bakeMsHud.set(shown.baked?.bakeMs ?? 0)
             }
             raysHud.set(raysCast)
+            unlikeHud?.set(Math.max(0, unlike))
             relightHud.set(raysCast > 0 ? relightMsSmoothed : 0)
 
             // ----- The shadow pass: only when the wall has moved, because nothing else does -----
@@ -296,12 +399,16 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             }
         },
 
-        shotReady: () => shown !== null && wanted === density.value && (!relighting.value || shown.stale.count === 0),
+        shotReady: () =>
+            shown !== null &&
+            wanted === density.value &&
+            (live.value ? unlike >= 0 : !relighting.value || shown.stale.count === 0),
 
         dispose() {
             gfx.scene.background = background
             stage.stageColor.value.copy(stageColor)
             scene.dispose()
+            probes?.dispose()
             field.dispose()
         },
     }
@@ -320,6 +427,9 @@ export const exhibit = defineExhibit({
         relit: { query: 'wall=3&lens=wipe&lx=0.62', frames: 12 },
         // The lens shot again, for the capture to run on WebGPU: the same picture from the other backend.
         webgpu: { query: 'lens=circle&lensr=210&lx=0.5&ly=0.55', frames: 12 },
+        // The wall moved and every probe gathered again on the GPU that frame: nothing stale, nothing relit in script.
+        live: { query: 'wall=3&live=1&relight=0&lens=wipe&lx=0.62', frames: 12 },
+        'live-webgpu': { query: 'wall=3&live=1&relight=0&lens=wipe&lx=0.62', frames: 12 },
         sparse: { query: 'density=3&lens=circle&lensr=210&lx=0.5&ly=0.55', frames: 12 },
     },
     clip: {

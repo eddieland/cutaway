@@ -44,6 +44,13 @@ On the GPU (`gfx/probe-field.ts`, `gfx/probe-light.tsl.ts`): the probes are two 
 eight probes: 24 exact reads of the light and 8 filtered samples of the view distances. The sun's own shadows are a
 shadow map drawn each frame.
 
+**Every probe live** (a switch, off by default; Track R, D83): the same gather done on the GPU, for every probe at once,
+in the frame the wall moves (`gfx/live-probes.ts`, `gfx/live-probes.tsl.ts`). Four draws: every ray of every probe
+walked through a tree of the town's boxes and its answer kept in one texel; each probe's light from the sun alone, added
+up from its rays; its view distances; and the light again with the first answer arriving on every surface. No probe is
+ever stale, so "probes holding old light" stays 0 with Relight off, and "rays cast this frame" is the gather's bound
+(probes by 192 by 2) in a frame the wall moved and 0 in a frame it did not.
+
 What three feature is switched off: three's `LightProbeGrid` addon, its light probes and its shadow maps are not used.
 The probes, their bake and their blend are ours (rule 4); the addon was read as a reference, as E31's was. Nothing here
 is a three light: the materials are `MeshBasicNodeMaterial` with the lighting written out.
@@ -69,10 +76,11 @@ _For the human._
 
 ## Measurements
 
-| Device                              | Headline number                                     | CPU ms                              | GPU ms                                 | Notes                                                                                                                                                                                                                                               |
-| ----------------------------------- | --------------------------------------------------- | ----------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software (agent) | 1,080 of 1,080 probes up to date; 601,950 bake rays | relight 2.3 ms for 4 probes a frame | WebGPU, software: shadow 47, scene 654 | Not a phone. 21 draws, 143,424 triangles. Leak counter 31% with Visibility, 61% without; light in shadow 27%, 0% with Bounce off                                                                                                                    |
-| iPhone                              | 1,080 of 1,080 probes up to date                    | 1.0                                 | 3.3                                    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. stale 0, solid 67, shadowLight 27, leak 31, bakeRays 601,950, bakeMs 769, rays 0, relightMs 0, drawCalls 21, triangles 143,424 |
+| Device                              | Headline number                                                   | CPU ms                              | GPU ms                                 | Notes                                                                                                                                                                                                                                               |
+| ----------------------------------- | ----------------------------------------------------------------- | ----------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software (agent) | 1,080 of 1,080 probes up to date; 601,950 bake rays               | relight 2.3 ms for 4 probes a frame | WebGPU, software: shadow 47, scene 654 | Not a phone. 21 draws, 143,424 triangles. Leak counter 31% with Visibility, 61% without; light in shadow 27%, 0% with Bounce off                                                                                                                    |
+| iPhone                              | 1,080 of 1,080 probes up to date                                  | 1.0                                 | 3.3                                    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. stale 0, solid 67, shadowLight 27, leak 31, bakeRays 601,950, bakeMs 769, rays 0, relightMs 0, drawCalls 21, triangles 143,424 |
+| Headless Chromium, software (agent) | Every probe live: 1,080 of 1,080, 0 stale, 0 unlike script's bake | probes pass 26 (WebGL 2, software)  | WebGPU, software: probes 207           | Not a phone. Shot `live`: wall at 3 m, Relight off. One gather is at most 414,720 rays (2 m); 918,528 at 1.5 m, over D80's 740,000. Furthest probe from script: 0.004                                                                               |
 
 ## What surprised me
 
@@ -83,3 +91,7 @@ _For the human._
 None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04);
 the device checklist is still open. The wall was not moved, so the relight (four probes a frame in script) and the two
 whole-texture uploads were not measured: `rays 0, relightMs 0`.
+
+Every probe live has not been on a phone. To measure there: the wall sliding with the switch on, at 2 m and at 1.5 m
+(the `probes` pass in the HUD's strip, and whether the frame holds), and that the red glow follows the wall with no
+probe left behind.

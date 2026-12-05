@@ -793,6 +793,18 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '33-bounce', shot: 'stale', expect: { stale: [1, 1080] } },
     { exhibit: '33-bounce', shot: 'relit', expect: { stale: [0, 0] } },
     { exhibit: '33-bounce', shot: 'webgpu', webgpu: true, expect: { headline: [1080, 1080], leak: [20, 40] } },
+    // Every probe gathered on the GPU in the frame the wall moved: none stale, and none unlike script's bake.
+    {
+        exhibit: '33-bounce',
+        shot: 'live',
+        expect: { stale: [0, 0], headline: [1080, 1080], unlike: [0, 0], rays: [0, 0] },
+    },
+    {
+        exhibit: '33-bounce',
+        shot: 'live-webgpu',
+        webgpu: true,
+        expect: { stale: [0, 0], headline: [1080, 1080], unlike: [0, 0] },
+    },
     { exhibit: '33-bounce', shot: 'sparse', expect: { headlineOf: [504, 504] } },
     {
         exhibit: '60-no-engine',

@@ -3135,3 +3135,48 @@ wants one reference in script that a capture compares the shader with pixel by p
 **Reopen when.** The phone's check (`budget` and the HUD's "pixels unlike script" in a capture, or SR1 run again) shows
 the two rays to the sun disagreeing where the first ray does not; or E73 needs directions over a hemisphere, which is
 when a square root has to be faced anyway.
+
+## D83. Every probe live: the gather as four draws, the wall beside the tree, and script's bake as the check
+
+**Context.** Track R's item after E72, and Phase 10's open one: E33's gather on the GPU, so that its second failure
+(probes holding old light after the wall moves) is gone as fast as the wall moves. Script gathers four probes a frame.
+The track is `basic` (D80), so there is no compute stage to do it in.
+
+**Decision.**
+
+- **A switch in E33, "Every probe live", off by default.** Off, E33 is the exhibit it was: the baked probes, the stale
+  set, four probes a frame in script. On, `gfx/live-probes.ts` gathers every probe of the grid on show in the frame the
+  wall moves, and none in a frame it does not (rule 2: "rays cast this frame" is 0 at rest).
+- **Four draws, because a fragment writes one texel.** Script adds each ray into its probe's twelve floats and 64 view
+  distances as it goes. Turned round: (1) every ray of every probe walked, one texel a ray, holding how far, which box,
+  which face and whether the sun reached it; (2) each probe's light from the sun alone, summed from its row of rays; (3)
+  each probe's view distances, from the same row; (4) the light again, each surface now also lit by (2)'s probes seen
+  through (3). That is `bakeProbes` with two passes, and the walks are done once for both.
+- **The targets are laid out as `ProbeField`'s own textures,** and `ProbeField.show` points every material at them: no
+  material is rebuilt, and switching back is one call. They are half floats.
+- **The wall is not in the tree.** The tree is built once from everything that stands still, with the ground as a slab
+  under it; the wall is two uniforms, tested beside the tree on every walk. Nothing is rebuilt when it moves.
+- **Script reads the light back** (twelve floats and 64 distances a probe, one read in flight at a time), so that the
+  HUD's readings and a return to script start from what the screen shows.
+- **The check is script's bake.** In a capture the whole two-pass bake is run again in script for where the wall is, and
+  every probe compared: 0 of 1,080 further off than 0.005 on WebGL 2 and on WebGPU (the furthest measured is 0.004; the
+  targets are half floats and the sums run in another order, so this is a tolerance, not bit for bit as E70 to E72 are).
+
+**Alternatives.**
+
+- _A compute stage,_ which adds a ray into its probe directly. `full` only; the track is `basic`.
+- _The wall in the tree, rebuilt or refitted each frame._ Rebuilding 1,500 boxes in script is small (not measured), but
+  the texture upload is the cost E33's notes already flag, and one moving box does not need it.
+- _Gather a share of the probes each frame,_ nearest the wall first, as script does. It keeps a stale set, and the point
+  of the switch is that there is none.
+- _One pass, reading last frame's probes for the bounce._ Cheaper by a draw and converges over frames, but the light
+  then depends on how the wall got there, and a capture could not hold it to the bake.
+
+**What it costs.** One gather at 2 m is 1,080 probes by 192 walks and up to as many rays to the sun: at most 414,720,
+inside D80's 740,000. At 1.5 m (2,392 probes) the bound is 918,528, over it; script's count of the same work is about
+665,000, since a wall that faces away from the sun asks nothing. The HUD shows the bound. A walk here is not cut off at
+a step limit shown on screen, as rule 3 asks of a traced picture: the limit is `WALK_MAX_STEPS`, and no probe of this
+town reaches it, or the check would fail.
+
+**Reopen when.** The phone says four draws in a frame the wall moves break the frame (then: a share of the probes a
+frame, or one pass); or a second box has to move.

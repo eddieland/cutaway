@@ -32,6 +32,7 @@ export function groundedBoxes(
     albedo: Float32Array,
     count: number,
     groundAlbedo: readonly [number, number, number],
+    marginM = GROUND_MARGIN_M,
 ): TownBoxes {
     const boxes = {
         count: count + 1,
@@ -52,7 +53,7 @@ export function groundedBoxes(
             Math.abs(max[box * 3 + 2] ?? 0),
         )
     }
-    reach += GROUND_MARGIN_M
+    reach += marginM
     boxes.min.set([-reach, -GROUND_THICK_M, -reach], count * 3)
     boxes.max.set([reach, 0, reach], count * 3)
     boxes.albedo.set(groundAlbedo, count * 3)

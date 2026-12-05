@@ -67,6 +67,55 @@ function meet(low: Node<'vec4'>, high: Node<'vec4'>, origin: Node<'vec3'>, inver
     return { near, met: near.lessThanEqual(far).and(far.greaterThanEqual(0)) }
 }
 
+/**
+ * The walk through a tree of boxes held in a float texture, two texels a node (`packRayTree` in core), for any
+ * fragment shader that needs one: `walk` writes the loop out where it is called. `texel` reads one texel of the tree.
+ */
+export function createTreeWalk(tree: DataTexture, widthPx: number, nodeCount: number, stepLimit: Node<'float'>) {
+    const texel = (index: Node<'int'>): Node<'vec4'> =>
+        textureLoad(tree, ivec2(index.mod(int(widthPx)), index.div(int(widthPx))))
+
+    /** One walk. The loop is written out where this is called; a shader has no function calls to save here. */
+    const walk = (origin: Node<'vec3'>, direction: Node<'vec3'>, anyHit: boolean) => {
+        const inverse = vec3(1, 1, 1).div(direction).toVar()
+        const best = float(1e9).toVar()
+        const found = int(-1).toVar()
+        const node = int(0).toVar()
+        const tests = int(0).toVar()
+        Loop(WALK_MAX_STEPS, () => {
+            If(node.greaterThanEqual(int(nodeCount)).or(tests.toFloat().greaterThanEqual(stepLimit)), () => {
+                Break()
+            })
+            tests.addAssign(int(1))
+            const low = texel(node.mul(int(RAY_NODE_TEXELS))).toVar()
+            const high = texel(node.mul(int(RAY_NODE_TEXELS)).add(int(1))).toVar()
+            const { near, met } = meet(low, high, origin, inverse)
+            If(met.and(near.lessThan(best)), () => {
+                // A leaf holds a box: the nearest so far. Anything else is a box of boxes: look inside.
+                If(high.w.greaterThanEqual(0), () => {
+                    best.assign(max(near, 0))
+                    found.assign(node)
+                    if (anyHit) {
+                        Break()
+                    } else {
+                        node.assign(low.w.toInt())
+                    }
+                }).Else(() => {
+                    node.addAssign(int(1))
+                })
+            }).Else(() => {
+                node.assign(low.w.toInt())
+            })
+        })
+        // Cut off: steps ran out with nodes still to ask, unless a ray that stops at anything has its answer.
+        const cut = node.lessThan(int(nodeCount))
+        const ranOut = select(anyHit ? cut.and(found.lessThan(int(0))) : cut, int(1), int(0)).toVar()
+        return { best, found, tests, ranOut }
+    }
+
+    return { texel, walk }
+}
+
 /** What the picture's alpha holds in a check's draw. */
 export const CODE_TESTS = 0
 export const CODE_LIT = 1
@@ -120,46 +169,7 @@ export function createRayTownMaterial(
     const along = vec3(...settings.along)
     const { sunColor, zenith, horizon } = BOUNCE_LIGHT
 
-    const texel = (index: Node<'int'>): Node<'vec4'> =>
-        textureLoad(tree, ivec2(index.mod(int(widthPx)), index.div(int(widthPx))))
-
-    /** One walk. The loop is written out where this is called; a shader has no function calls to save here. */
-    const walk = (origin: Node<'vec3'>, direction: Node<'vec3'>, anyHit: boolean) => {
-        const inverse = vec3(1, 1, 1).div(direction).toVar()
-        const best = float(1e9).toVar()
-        const found = int(-1).toVar()
-        const node = int(0).toVar()
-        const tests = int(0).toVar()
-        Loop(WALK_MAX_STEPS, () => {
-            If(node.greaterThanEqual(int(nodeCount)).or(tests.toFloat().greaterThanEqual(stepLimit)), () => {
-                Break()
-            })
-            tests.addAssign(int(1))
-            const low = texel(node.mul(int(RAY_NODE_TEXELS))).toVar()
-            const high = texel(node.mul(int(RAY_NODE_TEXELS)).add(int(1))).toVar()
-            const { near, met } = meet(low, high, origin, inverse)
-            If(met.and(near.lessThan(best)), () => {
-                // A leaf holds a box: the nearest so far. Anything else is a box of boxes: look inside.
-                If(high.w.greaterThanEqual(0), () => {
-                    best.assign(max(near, 0))
-                    found.assign(node)
-                    if (anyHit) {
-                        Break()
-                    } else {
-                        node.assign(low.w.toInt())
-                    }
-                }).Else(() => {
-                    node.addAssign(int(1))
-                })
-            }).Else(() => {
-                node.assign(low.w.toInt())
-            })
-        })
-        // Cut off: steps ran out with nodes still to ask, unless a ray that stops at anything has its answer.
-        const cut = node.lessThan(int(nodeCount))
-        const ranOut = select(anyHit ? cut.and(found.lessThan(int(0))) : cut, int(1), int(0)).toVar()
-        return { best, found, tests, ranOut }
-    }
+    const { texel, walk } = createTreeWalk(tree, widthPx, nodeCount, stepLimit)
 
     const material = new MeshBasicNodeMaterial()
     material.name = 'ray-town'
