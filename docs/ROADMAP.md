@@ -812,7 +812,8 @@ budget is one number, and it is what changes when the phone has timed them.
       in every capture.
 - [x] **E71 Twenty Questions** (M). Built: 50,001 boxes, about 75 tests a ray, and the walk checked against script on
       both backends (D82).
-- [ ] **E72 Line of Sight** (M). After E71.
+- [x] **E72 Line of Sight** (M). Built: the dusk town with ray traced shadows, 291 by 507 on the iPhone at four rays to
+      the sun, the camera and its rays as objects in the town, and the check on both backends (D82).
 - [ ] **Every probe live** (M). After E72. Phase 10's open item, "Bake on the GPU": E33's gather as walks in the
       fragment stage, every probe each frame instead of four in script, and the stale probes of its second failure mode
       gone as fast as the wall moves. It is not an exhibit; it is a switch in E33.

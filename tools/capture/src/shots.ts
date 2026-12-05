@@ -1174,6 +1174,37 @@ export const SHOTS: readonly ShotCheck[] = [
     // Rule 3: at 48 steps some walks are cut off, counted, and still agree with script.
     { exhibit: '71-twenty-questions', shot: 'cut', expect: { cutOff: [20, 576], disagree: [0, 0] } },
     {
+        exhibit: '72-line-of-sight',
+        shot: 'hook',
+        thumb: true,
+        // Settled: nothing is traced this frame (track rule 2). The picture took a first ray and four to the sun
+        // for each of 480 by 270 pixels, part of the town is in shadow, and the shader's answer is script's for
+        // every pixel (rule 4).
+        expect: {
+            headline: [0, 0],
+            lastRays: [648_000, 648_000],
+            perPixel: [5, 5],
+            sunSeen: [20, 85],
+            cutOff: [0, 0],
+            disagree: [0, 0],
+        },
+        phone: { headline: [0, 0], perPixel: [5, 5], sunSeen: [20, 85], disagree: [0, 0] },
+    },
+    { exhibit: '72-line-of-sight', shot: 'observer', expect: { sunSeen: [20, 85], disagree: [0, 0] } },
+    // Break it: nobody asks the sun. One ray a pixel, so the budget buys the whole canvas.
+    {
+        exhibit: '72-line-of-sight',
+        shot: 'unasked',
+        expect: { perPixel: [1, 1], lastRays: [518_400, 518_400], sunSeen: [100, 100], disagree: [0, 0] },
+    },
+    // Break it: started on the surface, most rays are stopped by the wall they are leaving.
+    { exhibit: '72-line-of-sight', shot: 'speckled', expect: { sunSeen: [5, 45] } },
+    { exhibit: '72-line-of-sight', shot: 'sharp', expect: { perPixel: [2, 2], disagree: [0, 0] } },
+    { exhibit: '72-line-of-sight', shot: 'wide', expect: { perPixel: [9, 9], disagree: [0, 0] } },
+    { exhibit: '72-line-of-sight', shot: 'webgpu', webgpu: true, expect: { perPixel: [5, 5], disagree: [0, 0] } },
+    // Rule 3: at 24 steps walks are cut off, counted, and still agree with script.
+    { exhibit: '72-line-of-sight', shot: 'cut', expect: { cutOff: [20, 5000], disagree: [0, 0] } },
+    {
         exhibit: '87-only-what-changed',
         shot: 'hook',
         thumb: true,

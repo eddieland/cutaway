@@ -31,6 +31,7 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '60-no-engine': async () => (await import('@cutaway/exhibit-60-no-engine')).exhibit,
     '70-one-ray': async () => (await import('@cutaway/exhibit-70-one-ray')).exhibit,
     '71-twenty-questions': async () => (await import('@cutaway/exhibit-71-twenty-questions')).exhibit,
+    '72-line-of-sight': async () => (await import('@cutaway/exhibit-72-line-of-sight')).exhibit,
     '40-the-tour': async () => (await import('@cutaway/exhibit-40-the-tour')).exhibit,
     '41-siege': async () => (await import('@cutaway/exhibit-41-siege')).exhibit,
     '50-seed': async () => (await import('@cutaway/exhibit-50-seed')).exhibit,
