@@ -9,7 +9,8 @@ import {
     RGFormat,
     Vector3,
 } from 'three'
-import { uniform } from 'three/tsl'
+import type { Texture } from 'three'
+import { texture, uniform } from 'three/tsl'
 
 import { DEPTH_FLOATS, DEPTH_SIDE, SH_FLOATS, octWrap } from '@cutaway/core'
 import type { ProbeGrid } from '@cutaway/core'
@@ -46,6 +47,13 @@ export class ProbeField {
         strength: uniform(1),
     }
 
+    /**
+     * What a shader reads the two textures through. `show` points them at other textures of the same layout, which
+     * is how a grid gathered on the GPU (`live-probes.ts`) is shown without rebuilding any material.
+     */
+    readonly lightNode
+    readonly depthNode
+
     readonly #light: Float32Array
     readonly #depth: Uint16Array
     #lightDirty = false
@@ -72,6 +80,14 @@ export class ProbeField {
         this.depth.minFilter = LinearFilter
         this.depth.magFilter = LinearFilter
         this.depth.generateMipmaps = false
+        this.lightNode = texture(this.light)
+        this.depthNode = texture(this.depth)
+    }
+
+    /** Read the probes from these textures, laid out as this field's own are; with none, from its own again. */
+    show(light: Texture | null, depth: Texture | null): void {
+        this.lightNode.value = light ?? this.light
+        this.depthNode.value = depth ?? this.depth
     }
 
     /** Take a whole grid: its shape, and every probe. */

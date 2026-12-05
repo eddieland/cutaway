@@ -29,6 +29,10 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '32-fewer-pixels': async () => (await import('@cutaway/exhibit-32-fewer-pixels')).exhibit,
     '33-bounce': async () => (await import('@cutaway/exhibit-33-bounce')).exhibit,
     '60-no-engine': async () => (await import('@cutaway/exhibit-60-no-engine')).exhibit,
+    '70-one-ray': async () => (await import('@cutaway/exhibit-70-one-ray')).exhibit,
+    '71-twenty-questions': async () => (await import('@cutaway/exhibit-71-twenty-questions')).exhibit,
+    '72-line-of-sight': async () => (await import('@cutaway/exhibit-72-line-of-sight')).exhibit,
+    '73-a-thousand-guesses': async () => (await import('@cutaway/exhibit-73-a-thousand-guesses')).exhibit,
     '40-the-tour': async () => (await import('@cutaway/exhibit-40-the-tour')).exhibit,
     '41-siege': async () => (await import('@cutaway/exhibit-41-siege')).exhibit,
     '50-seed': async () => (await import('@cutaway/exhibit-50-seed')).exhibit,
@@ -47,6 +51,7 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     '84-a-thousand-dungeons': async () => (await import('@cutaway/exhibit-84-a-thousand-dungeons')).exhibit,
     '85-torchlight': async () => (await import('@cutaway/exhibit-85-torchlight')).exhibit,
     '86-bigger-than-a-chunk': async () => (await import('@cutaway/exhibit-86-bigger-than-a-chunk')).exhibit,
+    '87-only-what-changed': async () => (await import('@cutaway/exhibit-87-only-what-changed')).exhibit,
     '88-round-the-corners': async () => (await import('@cutaway/exhibit-88-round-the-corners')).exhibit,
     '89-small-planet': async () => (await import('@cutaway/exhibit-89-small-planet')).exhibit,
 }

@@ -3003,3 +3003,220 @@ E88's brush was not tried.
 
 **Reopen when.** E87 is designed; the phone says a brush stroke misses its 5 ms; or a third exhibit wants surface nets
 or the cube sphere's cells for something else.
+
+## D80. Track R is accepted, and its rays are budgeted from the iPhone's warm number
+
+**Status.** Decided by the human on 2026-12-05: Track R, Rays, is accepted as proposed. The budget and the trace sizes
+below are an agent's working of the track's own arithmetic from spike SR2, as the human asked. The track stays `basic`,
+since SR1 passed on both backends.
+
+**Decision.**
+
+- _The rate._ R is 185,000 rays a millisecond: SR2's warm run on the iPhone (184,374, after the exhibits were measured),
+  the slowest of its three and the one a visitor's phone is in. The run after the soak was faster (262,269), so heat
+  does not lower it.
+- _The share._ G is 4 ms of the frame for rays, the track's own figure. The frame is 16.7 ms hard and 12 on average, the
+  timed GPU frames of whole exhibits are a few milliseconds (D64), and a traced exhibit draws little else.
+- _The budget._ R times G: 740,000 rays a frame. It is `RAYS_PER_FRAME` in `core/ray-budget.ts`, and `traceSize` there
+  turns it into a trace target for a canvas: as many pixels as the budget allows at an exhibit's rays a pixel, in the
+  canvas's shape, and never more than the canvas has.
+- _What that gives each exhibit._ The iPhone's canvas is 880 by 1,532, which is 1,348,160 pixels.
+
+| Exhibit                | Rays a pixel a frame                    | Pixels traced a frame | On the iPhone, portrait | Of each side |
+| ---------------------- | --------------------------------------- | --------------------- | ----------------------- | ------------ |
+| E70 One Ray            | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
+| E71 Twenty Questions   | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
+| E72 Line of Sight      | 1 and 4 towards the sun: 5              | 148,000               | 291 by 507              | 0.33         |
+| E72, one shadow ray    | 2                                       | 370,000               | 461 by 802              | 0.52         |
+| E73 A Thousand Guesses | 4 (first hit, sun, one bounce, the sun) | 185,000               | 325 by 567              | 0.37         |
+
+On a desktop canvas of 960 by 540, 518,400 pixels, E70 and E71 trace every pixel and E72 at four shadow rays traces 512
+by 288.
+
+- _The size is a ceiling, and it is what gives way_ (the track's first rule). SR2 timed first rays, which leave the
+  camera together. Shadow rays start from scattered points and bounce rays go anywhere; nobody has timed those. So an
+  exhibit shows its rays this frame and its trace size on the HUD, the human reads the GPU time beside them on the
+  phone, and the budget, one number, is what changes if the phone says so.
+- _A capture does not use the phone's budget._ D78's sizes stand: a shot of first rays traces 480 by 270 and a path
+  traced one 240 by 135, by `budget=` in the shot's URL, because the software renderer walks about 1.3 million rays a
+  second.
+- _The exhibits join "The frame"._ The track asked whether they are a wing of their own. That is a decision of the kind
+  D17 records, and the human has not made it; until they do, E70 to E74 stand in the wing where E33 and E60 went, and
+  their catalog entries are in EXHIBITS.md there.
+
+**Why 185,000 and not 262,000.** A visitor arrives with a warm phone from the gallery and other exhibits, which is what
+the warm run measures. A budget from the fastest run would be missed by a phone in its ordinary state.
+
+**Alternatives.**
+
+- _Size the target from the canvas and let the governor shrink it._ The governor (E32) reacts to frames that were
+  already slow. A tracer's cost is known before the frame: rays times the rate. Sizing from the budget means the first
+  frame is in budget, and rule 2 means most frames trace nothing at all.
+- _A larger share, 8 ms._ It doubles every size above, and leaves no room if scattered rays are half as fast. The budget
+  can be raised when the phone has timed E72 and E73.
+- _Accumulate E72's shadow rays over frames,_ one a pixel a frame, at a larger size. That is E73's lesson, and the
+  track's fifth rule keeps it there.
+
+**Reopen when.** The device pass has timed E72's shadow rays or E73's bounces; the human makes Rays a wing; or a second
+phone joins the plan (D68).
+
+## D81. E87 Only What Changed as built: a tap between steps, a save in the link, and no pool wrapper yet
+
+**Decision.**
+
+- _Digs happen between steps._ Spike SW3 said one thumb takes turns: all 29 digs on the iPhone were made with the stick
+  let go. So E87 has one input scheme: the stick steers, and a tap on the world digs or places where it lands. There is
+  no second touch area, no dig button, and nothing that needs the walk and the tap at once. The first tap also ends the
+  autopilot.
+- _The save is three variable-length integers an edit, in the link._ Edits are sorted by x, then z, then y, and each is
+  stored as its steps from the one before, the block's kind in the low three bits of the last number, after one byte for
+  the version. 120 blocks of tunnel are 362 bytes, the catalog's own figure. The link carries it as `save=`, in
+  base64url, through a new `text` kind of URL parameter in `core/url-state.ts` (letters, digits, `-` and `_` only, with
+  a longest length). Past 2,000 characters the save is no longer written into the address bar.
+- _A chunk is made again outside the streamer._ `ChunkStreamer` makes a chunk once. E87 asks the workers for an edited
+  chunk directly and swaps its meshes within one frame, so no hole shows; the streamer is unchanged.
+- _The terrain update moves the roughness from 0.5 to 0.6._ `generateColumn` in `core` takes the roughness as one more
+  argument. At 0.52, which is nearer the catalog's "small change", one column in ten moves and the failure cannot be
+  seen.
+- _`applyEdits` moved to `core/voxel.ts`_ from E52, now that E87 lays edits over a generated column.
+- _No pool wrapper in `kit`._ D77 named E87 as the moment to make one of E15's and E86's worker plumbing. It is a third
+  copy instead. The three requests are now known (nothing; two numbers; a number and a list of edits), and the wrapper
+  they want is about sixty lines generic over the request. It was left because this session's headline was Track R, and
+  moving two measured exhibits onto new plumbing wants its own pull request and its own capture run.
+
+**Alternatives.**
+
+- _A dig button, or a second thumb's half of the screen._ What SW3 was run to rule in or out. The phone said neither is
+  needed, and the human said not to build one.
+- _A linear key for each block, stored as one difference._ One number an edit instead of three, but x and z each need
+  about 21 bits to reach a few thousand kilometers, so scattered edits cost five bytes and more, and the arithmetic
+  passes 32 bits.
+- _Teach the streamer to refresh a live chunk._ The right home if a second exhibit edits a streamed world. One user does
+  not justify a new state in a class four exhibits depend on (rule 10).
+- _Store the save in `localStorage`._ Nothing to copy, and nothing to send: the brief's point is the link.
+
+**Reopen when.** The phone shows a tap's swap on the frame-time strip; a second exhibit edits a streamed world; or the
+`kit` wrapper is made, which should be before a fourth generated world.
+
+## D82. One tracer for E71 and E72, checked on both backends, and the observer's view is traced too
+
+**Status.** An agent's decision, made while building E71 and E72 on 2026-12-05.
+
+**Why.** E70 asks every box and keeps its own small shader. E71 walks E03's tree with miss links, and E72 sends a second
+ray from each hit towards the sun: the same walk, started somewhere else and stopped at anything. Track R's fourth rule
+wants one reference in script that a capture compares the shader with pixel by pixel, and its fifth wants `core` and
+`gfx` to get each piece from the exhibit that first needs it. E71 and E72 were built one after the other on one branch.
+
+**Decision.**
+
+- **One reference and one shader.** `core/ray-light.ts` traces a pixel: the first walk, the wall it landed on, and up to
+  eight rays to hashed points of a square sun, with the tests, the walks cut off and what a capture needs to compare.
+  `gfx/ray-town.tsl.ts` is the same arithmetic in the fragment stage, in the same order. E71 sets the rays to the sun to
+  0; E72 sets them. `walkRay` gained an optional log of the nodes it asked and what each answered, which the observer
+  draws. Each exhibit's `technique.ts` is still its own plain version for a learner, held to `core` by a test.
+- **The sun is a square, not a disk.** A point of it is the sun's direction plus two hashed offsets along two fixed
+  directions: sums and products only, which script and shader round alike. A disk needs a square root or a sine, and
+  those are where two backends may differ in the last bit.
+- **A capture runs the check on WebGPU as well as WebGL 2** (a `webgpu` shot for each): 0 pixels differ on both.
+- **The observer's view is a second trace,** `overview` in `gfx/trace-view.ts`, on a backdrop behind the debug lines.
+  The camera's own screen stays in the world as a small rectangle with its picture on it. No triangle of the town is
+  drawn in either view.
+- **A traced target is shown with v turned over,** as `ScaledFrame` does: a target's first row is its top.
+
+**Alternatives.**
+
+- _A shader for each exhibit._ Rule 5 read strictly. E72's would be E71's plus forty lines, and two copies of a walk
+  that must match script bit for bit are two places to break.
+- _Draw the town with triangles for the observer,_ as E70 does with 26 boxes. For 50,000 objects that is E02's break-it
+  state as the backdrop of a reveal, and for E72 the shadows would be missing from the view that explains them.
+- _A disk for the sun._ What the roadmap says. Kept back for the reason above; from the ground a square and a disk of
+  the same width give the same soft edge.
+
+**Reopen when.** The phone's check (`budget` and the HUD's "pixels unlike script" in a capture, or SR1 run again) shows
+the two rays to the sun disagreeing where the first ray does not; or E73 needs directions over a hemisphere, which is
+when a square root has to be faced anyway.
+
+## D83. Every probe live: the gather as four draws, the wall beside the tree, and script's bake as the check
+
+**Context.** Track R's item after E72, and Phase 10's open one: E33's gather on the GPU, so that its second failure
+(probes holding old light after the wall moves) is gone as fast as the wall moves. Script gathers four probes a frame.
+The track is `basic` (D80), so there is no compute stage to do it in.
+
+**Decision.**
+
+- **A switch in E33, "Every probe live", off by default.** Off, E33 is the exhibit it was: the baked probes, the stale
+  set, four probes a frame in script. On, `gfx/live-probes.ts` gathers every probe of the grid on show in the frame the
+  wall moves, and none in a frame it does not (rule 2: "rays cast this frame" is 0 at rest).
+- **Four draws, because a fragment writes one texel.** Script adds each ray into its probe's twelve floats and 64 view
+  distances as it goes. Turned round: (1) every ray of every probe walked, one texel a ray, holding how far, which box,
+  which face and whether the sun reached it; (2) each probe's light from the sun alone, summed from its row of rays; (3)
+  each probe's view distances, from the same row; (4) the light again, each surface now also lit by (2)'s probes seen
+  through (3). That is `bakeProbes` with two passes, and the walks are done once for both.
+- **The targets are laid out as `ProbeField`'s own textures,** and `ProbeField.show` points every material at them: no
+  material is rebuilt, and switching back is one call. They are half floats.
+- **The wall is not in the tree.** The tree is built once from everything that stands still, with the ground as a slab
+  under it; the wall is two uniforms, tested beside the tree on every walk. Nothing is rebuilt when it moves.
+- **Script reads the light back** (twelve floats and 64 distances a probe, one read in flight at a time), so that the
+  HUD's readings and a return to script start from what the screen shows.
+- **The check is script's bake.** In a capture the whole two-pass bake is run again in script for where the wall is, and
+  every probe compared: 0 of 1,080 further off than 0.005 on WebGL 2 and on WebGPU (the furthest measured is 0.004; the
+  targets are half floats and the sums run in another order, so this is a tolerance, not bit for bit as E70 to E72 are).
+
+**Alternatives.**
+
+- _A compute stage,_ which adds a ray into its probe directly. `full` only; the track is `basic`.
+- _The wall in the tree, rebuilt or refitted each frame._ Rebuilding 1,500 boxes in script is small (not measured), but
+  the texture upload is the cost E33's notes already flag, and one moving box does not need it.
+- _Gather a share of the probes each frame,_ nearest the wall first, as script does. It keeps a stale set, and the point
+  of the switch is that there is none.
+- _One pass, reading last frame's probes for the bounce._ Cheaper by a draw and converges over frames, but the light
+  then depends on how the wall got there, and a capture could not hold it to the bake.
+
+**What it costs.** One gather at 2 m is 1,080 probes by 192 walks and up to as many rays to the sun: at most 414,720,
+inside D80's 740,000. At 1.5 m (2,392 probes) the bound is 918,528, over it; script's count of the same work is about
+665,000, since a wall that faces away from the sun asks nothing. The HUD shows the bound. A walk here is not cut off at
+a step limit shown on screen, as rule 3 asks of a traced picture: the limit is `WALK_MAX_STEPS`, and no probe of this
+town reaches it, or the check would fail.
+
+**Reopen when.** The phone says four draws in a frame the wall moves break the frame (then: a share of the probes a
+frame, or one pass); or a second box has to move.
+
+## D84. E73 A Thousand Guesses as built: a table of directions, two averages, and the noise between them
+
+**Context.** E73 is the first exhibit whose rays go where a random number sends them, and rule 4 of Track R still asks
+that the paths drawn in the world for a pixel are that pixel's paths, checked by a capture. D82 put off the square root:
+"E73 needs directions over a hemisphere, which is when a square root has to be faced".
+
+**Decision.**
+
+- **A path leaves a surface in one of 4,096 directions read from a table.** `createGuesses` in `core/ray-path.ts` works
+  the usual formula out once (a point spread evenly on a disk, lifted onto the dome: more directions near the normal, in
+  proportion to the cosine) for 64 by 64 pairs, and script and shader read the same 32-bit floats. Every wall is a
+  box's, so turning the table's +z onto the wall is a choice of which number goes where. The hash of the pixel, the
+  guess's number and the bounce picks the entry. The paths agree to the bit: a capture compares the first two landings
+  of every pixel's first path, and 0 differ on WebGL 2 and on WebGPU.
+- **The light is not compared bit for bit.** It is summed in 32-bit floats and kept in half floats; script sums in 64.
+  The check is on where the paths went.
+- **Two averages, the even-numbered guesses and the odd-numbered** (`gfx/path-tracer.ts`), each a pair of half-float
+  targets written new into old. Shown, they are one picture. Their mean difference in shown brightness, over a 64 by 64
+  grid of pixels read back from the GPU, is the HUD's noise number: it needs no finished picture, and a headless test
+  holds it to halving from 16 guesses to 64 and from 64 to 256.
+- **The light is E33's:** a matte surface sends back its color times what arrives, over pi; the sun and the sky are
+  `BOUNCE_LIGHT`; a path that leaves the town ends with the sky's color. The picture is shown at an exposure of pi,
+  which puts a sunlit wall where E72 shows it.
+- **It stops** at 1,024 guesses a pixel (rule 2), and starts again when the view or a control changes.
+
+**Alternatives.**
+
+- _The formula at each bounce, in the shader and in script._ A sine, a cosine and a square root, each allowed to differ
+  in the last bit between script, WebGL 2 and WebGPU; a path that grazes a box's edge then lands elsewhere, and the
+  check becomes "nearly all pixels agree".
+- _A direction with no formula at all,_ such as the normal plus a hashed point in a cube. Exact, but not weighted by the
+  cosine, so every guess would need a weight that has the square root in it, and `technique.ts` would be about that.
+- _One average, and noise against a long reference render._ The brief's own choice was two averages; a reference would
+  cost a second of tracing nobody sees.
+- _Jitter the first ray inside its pixel_ for smooth edges. Then each guess of a pixel lands somewhere else first, and
+  the reveal's fan of paths has no one place to start from.
+
+**Reopen when.** 4,096 directions show as a pattern in a settled picture; or the phone's rays a millisecond for
+scattered rays is far under SR2's number for first rays, in which case the budget (D80) wants a second number.

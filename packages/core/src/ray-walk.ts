@@ -104,9 +104,15 @@ export function createWalkHit(): WalkHit {
 
 const f = Math.fround
 
+/** What a walk's log says of each node it asked, in its low two bits; the node is the rest. */
+export const WALK_MISSED = 0
+export const WALK_ENTERED = 1
+export const WALK_HIT = 2
+
 /**
  * Walk the tree along a ray. The direction need not be unit length. With `anyHit` the walk stops at the first box
- * it touches, which is all a shadow ray asks. Returns whether anything was hit.
+ * it touches, which is all a shadow ray asks. With `log`, each step's node and outcome is written to it, for the
+ * observer's view. Returns whether anything was hit.
  */
 export function walkRay(
     tree: RayTree,
@@ -120,6 +126,7 @@ export function walkRay(
     anyHit: boolean,
     maxSteps: number,
     hit: WalkHit,
+    log: Int32Array | null = null,
 ): boolean {
     const { bounds, miss, box, nodeCount } = tree
     const ix = f(1 / dx)
@@ -142,7 +149,12 @@ export function walkRay(
         const z1 = f(f((bounds[b + 5] ?? 0) - oz) * iz)
         const near = Math.max(Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1))
         const far = Math.min(Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1))
-        if (near <= far && far >= 0 && near < best) {
+        const met = near <= far && far >= 0 && near < best
+        if (log !== null && steps <= log.length) {
+            // What the observer draws: the node, and whether the ray missed it, went inside it or stopped on it.
+            log[steps - 1] = node * 4 + (met ? ((box[node] ?? -1) >= 0 ? WALK_HIT : WALK_ENTERED) : WALK_MISSED)
+        }
+        if (met) {
             if ((box[node] ?? -1) >= 0) {
                 best = Math.max(near, 0)
                 found = node

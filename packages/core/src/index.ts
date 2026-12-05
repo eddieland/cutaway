@@ -219,6 +219,7 @@ export {
     VOXEL_FACE_TOP,
     blockAt,
     blockUvAt,
+    applyEdits,
     fillChunk,
     paddedIndex,
     surfaceHeight,
@@ -422,6 +423,9 @@ export {
     type TraceMode,
     type TracedPixel,
     type WalkHit,
+    WALK_ENTERED,
+    WALK_HIT,
+    WALK_MISSED,
 } from './ray-walk.ts'
 export {
     CUBE_FACES,
@@ -434,3 +438,25 @@ export {
     quadArea,
     type AreaSpread,
 } from './cube-sphere.ts'
+export {
+    MAX_SHADOW_RAYS,
+    createLitPixel,
+    duskColor,
+    duskSky,
+    landOn,
+    sunSettings,
+    traceLit,
+    type LitPixel,
+    type SunSettings,
+} from './ray-light.ts'
+export {
+    GUESS_SIDE,
+    PATH_EXPOSURE,
+    PATH_MAX_BOUNCES,
+    createGuesses,
+    createTracedPath,
+    shownBrightness,
+    tracePath,
+    type TracedPath,
+} from './ray-path.ts'
+export { RAYS_PER_FRAME, RAYS_PER_MS, RAY_SHARE_MS, traceSize, type TraceSize } from './ray-budget.ts'

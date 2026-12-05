@@ -492,7 +492,9 @@ stands, so they are two more for Phase 9 to rework if it is accepted: see "What 
       uploads a frame are felt. _Untouched, on the iPhone, 2026-12-04: 60 fps, the scene 3.25 ms of GPU at p50 with its
       32 reads a pixel and the shadow map. The wall did not move, so the script while relighting and the uploads are
       still open._
-- [ ] **Bake on the GPU.** D64's later step: every probe live. Not started; D70 says what it would need.
+- [x] **Bake on the GPU.** D64's later step: every probe live. Built as the "Every probe live" switch in E33 (Track R,
+      D83): the gather in the fragment stage, every probe in the frame the wall moves. The build-time bake stays in Node
+      (D70).
 - [ ] **Shadow-map bias, as its own exhibit.** The research report's suggestion for opening this wing, and now the third
       shadow map written by hand (E30, E33). Not started.
 
@@ -586,8 +588,8 @@ dungeon is a graph.
 
 ## Track W2. Worlds, second set (L)
 
-**Status.** Planned, and nothing is started. The human asked for more Worlds exhibits on 2026-12-03; which ten and in
-what order is an agent's proposal (D74). Strike, reorder or replace before a brief gets its Prediction. Phase 9, also
+**Status.** Built, all ten (D77, D79, D81). The human asked for more Worlds exhibits on 2026-12-03; which ten and in
+what order was an agent's proposal (D74). Strike, reorder or replace before a brief gets its Prediction. Phase 9, also
 proposed, argues that the visitor's loop should come before any new exhibit; D74 says what that means for this track.
 
 **Goal.** What a game needs next from the places the first set makes: light in the caves, room between the trees, water
@@ -623,8 +625,11 @@ tier. Sizes are S to M each, the two voxel-world ones (E86, E87) M.
       all 29 digs were made with the stick let go (`digsWalking`, "dug with the stick held", is 0), over 202 m of
       walking. The thumb takes turns: steer, lift, tap, steer again, and the pause was short enough to answer yes. E87
       should expect a dig between steps, not during one._
-- [ ] **E87 Only What Changed.** After E86 and SW3. _Not started. SW3 is answered (above, and D79), so nothing it waits
-      for is open._
+- [x] **E87 Only What Changed.** After E86 and SW3. _Built, round SW3's answer: a tap digs between steps, and nothing
+      needs two thumbs. The save is three variable-length integers an edit, carried in the link: 120 blocks of tunnel
+      are 362 bytes. The terrain update moves the roughness from 0.5 to 0.6 (D81). The device pass, and the human's
+      Prediction and Explanation, are open. Digging and placing were not driven in a browser: the capture harness cannot
+      tap, so its shots open a link that carries a save._
 - [x] **E82 Switchbacks.** After E81, whose rivers are part of a road's price.
 - [x] Stretch: **E88 Round the Corners.** After E57. The line in EXHIBITS' art direction is written: the wing's second
       look is faceted rock, beside the flat-shaded blocks (D17), and it says where each applies. _Built. Seed 1: 29,748
@@ -641,13 +646,12 @@ link to a world with no edge that has your tower in it.
 
 ---
 
-## Track R. Rays (L, proposed)
+## Track R. Rays (L)
 
-**Status.** Proposed, not accepted; nothing here is built. An agent wrote it on 2026-12-03, when the human asked for a
-roadmap towards a ray traced or path traced exhibit. It is written against pull request 35 (Phase 10), which was open at
-the time, and reads correctly only once that has merged: E33 Bounce, `core/box-tracer.ts` and D69 to D71 are that pull
-request's. The human accepts it, changes it or refuses it. Accepting it takes a decision numbered after D73, and only
-then do its exhibits get entries in [EXHIBITS.md](./EXHIBITS.md) and cards in the gallery.
+**Status.** Accepted by the human on 2026-12-05 (D80), as an agent proposed it on 2026-12-03. The track is `basic`: SR1
+passed on both backends on the iPhone. Its rays are budgeted from SR2's warm number, 185,000 a millisecond, and the
+budget and each exhibit's trace size are in D80 and under "Rules for the track" below. The exhibits have entries in
+[EXHIBITS.md](./EXHIBITS.md), in "The frame"; whether Rays becomes a wing of its own is still the human's to decide.
 
 **Goal.** A picture made by asking questions along lines instead of by drawing triangles. First one ray; then the tree
 of boxes that makes a ray cheap; then a second ray, for shadow; then light that bounces, averaged out of noise; then the
@@ -698,11 +702,11 @@ on purpose: it is E71's headline number, and the prediction is the human's. The 
 GPU, triangles, a second ray from the hit, a loop inside a loop, or adding frames together. Times on a software renderer
 say what a capture costs and nothing about a phone.
 
-**The agent's half of the spikes, 2026-12-04.** The track is still proposed; this is the checking its spikes asked for,
-committed this time. The walk is `core/ray-walk.ts` (script, with every sum rounded to 32 bits in the shader's order)
-and `gfx/ray-walk.tsl.ts` (the fragment stage), tested in `core` against asking every box. `npm run pass-check` runs all
-of it; the numbers below are from the agent's cloud machine, four cores and software renderers, and say nothing about a
-phone.
+**The agent's half of the spikes, 2026-12-04.** The track was still proposed then; this is the checking its spikes asked
+for, committed this time. The walk is `core/ray-walk.ts` (script, with every sum rounded to 32 bits in the shader's
+order) and `gfx/ray-walk.tsl.ts` (the fragment stage), tested in `core` against asking every box. `npm run pass-check`
+runs all of it; the numbers below are from the agent's cloud machine, four cores and software renderers, and say nothing
+about a phone.
 
 | Asked, of 57,600 pixels into a town of 4,097 boxes | WebGL 2                    | WebGPU, off screen                | Phone, WebGPU             | Phone, WebGL 2     |
 | -------------------------------------------------- | -------------------------- | --------------------------------- | ------------------------- | ------------------ |
@@ -787,19 +791,38 @@ similar paths; a bounce's rays scatter, and no probe has timed those.
 The arithmetic that sizes everything: a phone that walks R rays a millisecond, in an exhibit that gives rays G
 milliseconds of the frame, has R times G rays. Path tracing spends about four a pixel a sample (the first hit, the sun,
 one bounce, the sun again), so it lights a quarter of that many pixels each frame. The trace target's size comes from
-there, not from the canvas. SR2 put R at about 185,000 first rays on the iPhone, the slowest of its three runs. At G of
-4 ms that is 740,000 rays and 185,000 pixels a sample, about a seventh of the phone's 880 by 1,532 canvas. Bounce rays
-will be slower than first rays by an amount nobody has measured, so that is a ceiling, not a size.
+there, not from the canvas.
+
+**The budget (D80).** R is 185,000 first rays a millisecond: SR2's warm run on the iPhone, the slowest of its three. G
+is 4 ms. So a frame has 740,000 rays, `RAYS_PER_FRAME` in `core/ray-budget.ts`, and each exhibit traces as many pixels
+as that allows at its rays a pixel, in the canvas's shape, and never more than the canvas has. On the iPhone's canvas of
+880 by 1,532:
+
+| Exhibit                           | Rays a pixel a frame | Pixels a frame | Trace target, portrait | Of each side |
+| --------------------------------- | -------------------- | -------------- | ---------------------- | ------------ |
+| E70 One Ray, E71 Twenty Questions | 1                    | 740,000        | 651 by 1,135           | 0.74         |
+| E72 Line of Sight, 4 shadow rays  | 5                    | 148,000        | 291 by 507             | 0.33         |
+| E72 with one shadow ray           | 2                    | 370,000        | 461 by 802             | 0.52         |
+| E73 A Thousand Guesses            | 4                    | 185,000        | 325 by 567             | 0.37         |
+
+Shadow and bounce rays will be slower than first rays by an amount nobody has measured, so these are ceilings: the
+budget is one number, and it is what changes when the phone has timed them.
 
 **Steps, in build order.** Each lists what it waits for.
 
-- [ ] **E70 One Ray** (S). Waits for pull request 35, for the box tracer and the dusk town, and for SR1.
-- [ ] **E71 Twenty Questions** (M). After E70. E03's tree gains one number a node: where to go on a miss.
-- [ ] **E72 Line of Sight** (M). After E71.
-- [ ] **Every probe live** (M). After E72. Phase 10's open item, "Bake on the GPU": E33's gather as walks in the
-      fragment stage, every probe each frame instead of four in script, and the stale probes of its second failure mode
-      gone as fast as the wall moves. It is not an exhibit; it is a switch in E33.
-- [ ] **E73 A Thousand Guesses** (M). After E72 and SR2, which sets its trace size.
+- [x] **E70 One Ray** (S). Built: 26 boxes of E33's square, a ray a traced pixel, checked against script pixel by pixel
+      in every capture.
+- [x] **E71 Twenty Questions** (M). Built: 50,001 boxes, about 75 tests a ray, and the walk checked against script on
+      both backends (D82).
+- [x] **E72 Line of Sight** (M). Built: the dusk town with ray traced shadows, 291 by 507 on the iPhone at four rays to
+      the sun, the camera and its rays as objects in the town, and the check on both backends (D82).
+- [x] **Every probe live** (M). Built: a switch in E33 (D83). The gather is four draws in the fragment stage, every
+      probe's 192 walks and their rays to the sun in the frame the wall moves and none in a frame it does not; a capture
+      holds all 1,080 probes to script's bake on both backends. _Needs the phone: what the four draws cost while the
+      wall moves, at 2 m and at 1.5 m._
+- [x] **E73 A Thousand Guesses** (M). Built: E33's square path traced, 325 by 567 on the iPhone at one bounce, two
+      averages of half floats and the difference between them as the noise number, one pixel's last 64 paths standing in
+      the town, and the check on both backends (D84).
 - [ ] **E33 against the truth** (S). After E73. A wipe Lens in E33 or E73: the probes' light on one side, the traced
       light on the other, over the same boxes.
 - [ ] **E74 Yesterday's Samples** (M). After E73.
@@ -942,7 +965,7 @@ where that pixel's light came from.
 
 **For the human to decide.**
 
-1. Accept, change or refuse.
+1. ~~Accept, change or refuse.~~ Accepted, 2026-12-05 (D80).
 2. Where to stop: after E71, after E72 or after E74.
 3. A wing of its own, "Rays", which is a decision of the kind D17 records, or five more exhibits in "The frame", where
    E33 and E60 went.

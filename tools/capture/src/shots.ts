@@ -793,6 +793,18 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '33-bounce', shot: 'stale', expect: { stale: [1, 1080] } },
     { exhibit: '33-bounce', shot: 'relit', expect: { stale: [0, 0] } },
     { exhibit: '33-bounce', shot: 'webgpu', webgpu: true, expect: { headline: [1080, 1080], leak: [20, 40] } },
+    // Every probe gathered on the GPU in the frame the wall moved: none stale, and none unlike script's bake.
+    {
+        exhibit: '33-bounce',
+        shot: 'live',
+        expect: { stale: [0, 0], headline: [1080, 1080], unlike: [0, 0], rays: [0, 0] },
+    },
+    {
+        exhibit: '33-bounce',
+        shot: 'live-webgpu',
+        webgpu: true,
+        expect: { stale: [0, 0], headline: [1080, 1080], unlike: [0, 0] },
+    },
     { exhibit: '33-bounce', shot: 'sparse', expect: { headlineOf: [504, 504] } },
     {
         exhibit: '60-no-engine',
@@ -1135,6 +1147,144 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'long',
         expect: { headline: [0, 0], headlineOf: [5, 12], asked: [25, 25] },
     },
+    {
+        exhibit: '70-one-ray',
+        shot: 'hook',
+        thumb: true,
+        // Settled: nothing is traced this frame (track rule 2). The picture on screen took 480 by 270 rays, each
+        // asked of every box, and the shader found the box script found for every one of them (rule 4).
+        expect: { headline: [0, 0], lastRays: [129_600, 129_600], still: [3, 400], disagree: [0, 0] },
+        phone: { headline: [0, 0], lastRays: [100_000, 129_600], disagree: [0, 0] },
+    },
+    { exhibit: '70-one-ray', shot: 'squares', expect: { lastRays: [24 * 14, 24 * 14], disagree: [0, 0] } },
+    { exhibit: '70-one-ray', shot: 'observer', expect: { lastRays: [20 * 12, 20 * 12], disagree: [0, 0] } },
+    // Break it: the last box asked wins. The shader and script still agree; both are wrong the same way.
+    { exhibit: '70-one-ray', shot: 'broken', expect: { lastRays: [129_600, 129_600], disagree: [0, 0] } },
+    { exhibit: '70-one-ray', shot: 'brokenObserver', expect: { lastRays: [20 * 12, 20 * 12], disagree: [0, 0] } },
+    {
+        exhibit: '71-twenty-questions',
+        shot: 'hook',
+        thumb: true,
+        // 50,000 objects and the ground. A ray asks about a hundred boxes, the shader's count and box are script's
+        // for every pixel (track rule 4), no walk is cut off, and at rest nothing is traced (rule 2).
+        expect: { headline: [60, 130], boxes: [50_001, 50_001], rays: [0, 0], cutOff: [0, 0], disagree: [0, 0] },
+        phone: { headline: [60, 130], rays: [0, 0], disagree: [0, 0] },
+    },
+    { exhibit: '71-twenty-questions', shot: 'heat', expect: { headline: [60, 130], disagree: [0, 0] } },
+    { exhibit: '71-twenty-questions', shot: 'observer', expect: { headline: [60, 130], disagree: [0, 0] } },
+    // Break it: in the strip every one of 10,001 boxes is asked, and the picture is the same.
+    { exhibit: '71-twenty-questions', shot: 'broken', expect: { strip: [10_001, 10_001], disagree: [0, 0] } },
+    // A hundred times the objects, about twice the tests.
+    { exhibit: '71-twenty-questions', shot: 'small', expect: { headline: [25, 70], boxes: [1001, 1001] } },
+    { exhibit: '71-twenty-questions', shot: 'large', expect: { headline: [60, 140], boxes: [100_001, 100_001] } },
+    {
+        exhibit: '71-twenty-questions',
+        shot: 'webgpu',
+        webgpu: true,
+        expect: { headline: [60, 130], disagree: [0, 0] },
+    },
+    // Rule 3: at 48 steps some walks are cut off, counted, and still agree with script.
+    { exhibit: '71-twenty-questions', shot: 'cut', expect: { cutOff: [20, 576], disagree: [0, 0] } },
+    {
+        exhibit: '72-line-of-sight',
+        shot: 'hook',
+        thumb: true,
+        // Settled: nothing is traced this frame (track rule 2). The picture took a first ray and four to the sun
+        // for each of 480 by 270 pixels, part of the town is in shadow, and the shader's answer is script's for
+        // every pixel (rule 4).
+        expect: {
+            headline: [0, 0],
+            lastRays: [648_000, 648_000],
+            perPixel: [5, 5],
+            sunSeen: [20, 85],
+            cutOff: [0, 0],
+            disagree: [0, 0],
+        },
+        phone: { headline: [0, 0], perPixel: [5, 5], sunSeen: [20, 85], disagree: [0, 0] },
+    },
+    { exhibit: '72-line-of-sight', shot: 'observer', expect: { sunSeen: [20, 85], disagree: [0, 0] } },
+    // Break it: nobody asks the sun. One ray a pixel, so the budget buys the whole canvas.
+    {
+        exhibit: '72-line-of-sight',
+        shot: 'unasked',
+        expect: { perPixel: [1, 1], lastRays: [518_400, 518_400], sunSeen: [100, 100], disagree: [0, 0] },
+    },
+    // Break it: started on the surface, most rays are stopped by the wall they are leaving.
+    { exhibit: '72-line-of-sight', shot: 'speckled', expect: { sunSeen: [5, 45] } },
+    { exhibit: '72-line-of-sight', shot: 'sharp', expect: { perPixel: [2, 2], disagree: [0, 0] } },
+    { exhibit: '72-line-of-sight', shot: 'wide', expect: { perPixel: [9, 9], disagree: [0, 0] } },
+    { exhibit: '72-line-of-sight', shot: 'webgpu', webgpu: true, expect: { perPixel: [5, 5], disagree: [0, 0] } },
+    // Rule 3: at 24 steps walks are cut off, counted, and still agree with script.
+    { exhibit: '72-line-of-sight', shot: 'cut', expect: { cutOff: [20, 5000], disagree: [0, 0] } },
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'hook',
+        thumb: true,
+        // 64 guesses a pixel, then nothing is traced (track rule 2). The two averages are within a percent of
+        // each other, and the first path of every pixel landed where script's did (rule 4).
+        expect: { headline: [64, 64], rays: [0, 0], perPixel: [4, 4], noise: [0.3, 0.8], disagree: [0, 0] },
+        phone: { headline: [64, 64], noise: [0.25, 0.9], disagree: [0, 0] },
+    },
+    // Four guesses: about four times the noise of 64.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'grain',
+        expect: { headline: [4, 4], noise: [1.3, 3], disagree: [0, 0] },
+    },
+    // The reveal: some of the chosen pixel's 64 paths found the sunlit red wall.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'observer',
+        expect: { headline: [64, 64], red: [2, 40], disagree: [0, 0] },
+    },
+    // Break it: after 16 guesses with only the last kept, the noise is still a single guess's.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'last',
+        expect: { headline: [16, 16], noise: [1.5, 5], disagree: [0, 0] },
+    },
+    // No bounces: two rays a guess, and no path comes back red.
+    { exhibit: '73-a-thousand-guesses', shot: 'direct', expect: { perPixel: [2, 2], red: [0, 0], disagree: [0, 0] } },
+    { exhibit: '73-a-thousand-guesses', shot: 'far', expect: { perPixel: [10, 10], disagree: [0, 0] } },
+    // 16 guesses averaged, on the other backend: under half the noise `last` has at 16.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'webgpu',
+        webgpu: true,
+        expect: { perPixel: [4, 4], noise: [0.5, 1.4], disagree: [0, 0] },
+    },
+    // Rule 3: at 24 steps walks are cut off, counted, and still agree with script.
+    { exhibit: '73-a-thousand-guesses', shot: 'cut', expect: { cutOff: [20, 100], disagree: [0, 0] } },
+    {
+        exhibit: '87-only-what-changed',
+        shot: 'hook',
+        thumb: true,
+        // A world opened from a link: 147 edits, 446 bytes, 595 characters, in three chunks.
+        expect: {
+            headline: [446, 446],
+            edits: [147, 147],
+            linkChars: [595, 595],
+            fits: [1, 1],
+            inPlace: [100, 100],
+            touched: [3, 3],
+        },
+        phone: { headline: [446, 446], edits: [147, 147], fits: [1, 1] },
+    },
+    { exhibit: '87-only-what-changed', shot: 'lens', expect: { headline: [446, 446], edits: [147, 147] } },
+    // Break it: the same edits as whole chunks, 65,536 bytes each. No link holds that.
+    {
+        exhibit: '87-only-what-changed',
+        shot: 'whole',
+        expect: { headline: [196_608, 196_608], edits: [147, 147], touched: [3, 3], fits: [0, 0] },
+    },
+    // The second switch: after the terrain update, some edits are no longer where they were made.
+    {
+        exhibit: '87-only-what-changed',
+        shot: 'update',
+        // 69 of the demo's 147 edits are in columns whose ground the update did not move.
+        expect: { headline: [446, 446], edits: [147, 147], inPlace: [47, 47] },
+    },
+    { exhibit: '87-only-what-changed', shot: 'empty', expect: { headline: [1, 1], edits: [0, 0], fits: [1, 1] } },
     {
         exhibit: '85-torchlight',
         shot: 'hook',

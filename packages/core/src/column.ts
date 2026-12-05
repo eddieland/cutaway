@@ -4,7 +4,7 @@
  */
 import { FLOATS_PER_VERTEX } from './baked.ts'
 import { QUAD_STRIDE, QuadList, greedyQuads, writeQuadCorners } from './greedy.ts'
-import { BLOCK_UV, CHUNK, PADDED, VOXEL_FACES, blockUvAt, fillChunk } from './voxel.ts'
+import { BLOCK_UV, CHUNK, PADDED, TERRAIN_GAIN, VOXEL_FACES, blockUvAt, fillChunk } from './voxel.ts'
 
 /** Voxel chunks stacked in one column (E52's world is two chunks tall). */
 export const COLUMN_CHUNKS = 2
@@ -42,6 +42,9 @@ export const COLUMN_HEADER_INTS = 5
  * rectangles (E52, then E53's `greedyQuads`). The rectangles are written out as vertices, cut
  * into slices small enough to upload inside a frame's budget.
  *
+ * `gain` is the terrain's roughness, one constant of the function. E87 changes it to show what a generator
+ * update does to a save.
+ *
  * It needs nothing from the neighboring chunks, because `fillChunk` computes the border from
  * the same function. So any chunk can be made at any time, in any order, on any thread, and
  * made again later, identically, after it has been thrown away. That property is what lets a
@@ -59,6 +62,7 @@ export function generateColumn(
     cz: number,
     scratch: ColumnScratch,
     build?: ColumnBuilder,
+    gain = TERRAIN_GAIN,
 ): ArrayBuffer {
     const { blocks, quads, corners } = scratch
     // The blocks, and their surface as merged rectangles, one voxel chunk at a time going up.
@@ -66,7 +70,7 @@ export function generateColumn(
     let faces = 0
     const firstQuadOf = [0, 0, 0]
     for (let cy = 0; cy < COLUMN_CHUNKS; cy++) {
-        fillChunk(seed, cx, cy, cz, blocks)
+        fillChunk(seed, cx, cy, cz, blocks, gain)
         build?.(blocks, cx, cy, cz)
         faces += greedyQuads(blocks, true, false, quads)
         firstQuadOf[cy + 1] = quads.count

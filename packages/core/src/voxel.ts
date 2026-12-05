@@ -116,6 +116,34 @@ export function fillChunk(
 }
 
 /**
+ * Lay the player's edits over the function's answer. E52 Blocks is the exhibit that teaches it; it moved here when
+ * E87 Only What Changed laid edits over a generated column.
+ *
+ * `edits` is a list of (x, y, z, block) in world blocks: a dug block is AIR, a placed one is
+ * whatever was placed. Any that fall inside this chunk or its border are written in. Returns
+ * the change in the chunk's own count of solid blocks.
+ */
+export function applyEdits(blocks: Uint8Array, cx: number, cy: number, cz: number, edits: Int32Array): number {
+    let change = 0
+    for (let e = 0; e + 3 < edits.length; e += 4) {
+        const x = (edits[e] ?? 0) - cx * CHUNK
+        const y = (edits[e + 1] ?? 0) - cy * CHUNK
+        const z = (edits[e + 2] ?? 0) - cz * CHUNK
+        if (x < -1 || y < -1 || z < -1 || x > CHUNK || y > CHUNK || z > CHUNK) {
+            continue
+        }
+        const at = paddedIndex(x, y, z)
+        const block = edits[e + 3] ?? AIR
+        const own = x >= 0 && y >= 0 && z >= 0 && x < CHUNK && y < CHUNK && z < CHUNK
+        if (own) {
+            change += Number(block !== AIR) - Number(blocks[at] !== AIR)
+        }
+        blocks[at] = block
+    }
+    return change
+}
+
+/**
  * The six faces of a block: which way each looks, and its four corners, counterclockwise seen
  * from outside. In the order +x, -x, +y, -y, +z, -z, so face `f` looks along axis `f >> 1`.
  */

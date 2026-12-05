@@ -36,37 +36,19 @@ export {
     GROUND_LEVEL,
     PADDED,
     ROCK,
+    applyEdits,
     blockAt,
     fillChunk,
     paddedIndex,
     surfaceHeight,
 } from '@cutaway/core'
 
-/**
- * Step 2. Lay the player's edits over the function's answer.
- *
+/*
+ * Step 2 is `applyEdits`: lay the player's edits over the function's answer. It moved to
+ * `packages/core/src/voxel.ts` when E87 Only What Changed laid edits over a generated column.
  * `edits` is a list of (x, y, z, block) in world blocks: a dug block is AIR, a placed one is
- * whatever was placed. Any that fall inside this chunk or its border are written in. Returns
- * the change in the chunk's own count of solid blocks.
+ * whatever was placed. Any that fall inside the chunk or its border are written in.
  */
-export function applyEdits(blocks: Uint8Array, cx: number, cy: number, cz: number, edits: Int32Array): number {
-    let change = 0
-    for (let e = 0; e < edits.length; e += 4) {
-        const x = edits[e]! - cx * CHUNK
-        const y = edits[e + 1]! - cy * CHUNK
-        const z = edits[e + 2]! - cz * CHUNK
-        if (x < -1 || y < -1 || z < -1 || x > CHUNK || y > CHUNK || z > CHUNK) {
-            continue
-        }
-        const at = paddedIndex(x, y, z)
-        const own = x >= 0 && y >= 0 && z >= 0 && x < CHUNK && y < CHUNK && z < CHUNK
-        if (own) {
-            change += Number(edits[e + 3]! !== AIR) - Number(blocks[at]! !== AIR)
-        }
-        blocks[at] = edits[e + 3]!
-    }
-    return change
-}
 
 /** A chunk's surface as triangles: four corners and two triangles per face. */
 export interface ChunkMesh {
