@@ -408,8 +408,9 @@ Starting values. They were guesses until the reference phone ran the device pass
 ### Measured: iPhone 18 Pro Max
 
 The first device pass, 2026-12-02, on WebGPU: each exhibit's first shot, 3 s of warm-up and 10 s measured, untouched.
-Times are in ms; a long frame is over 25 ms. It is the one reference phone (D68) and a fast one, so the budgets above
-stand as written: what a slower phone does inside them is not measured.
+E07, E31, E33, E60, E88 and E89 are from a pass on 2026-12-04, on the same phone and browser. Times are in ms; a long
+frame is over 25 ms. It is the one reference phone (D68) and a fast one, so the budgets above stand as written: what a
+slower phone does inside them is not measured.
 
 | Exhibit   | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | Draw calls | Pixel ratio |
 | --------- | --------- | --------- | ---- | ----------- | ------- | ------- | ---------- | ----------- |
@@ -420,6 +421,7 @@ stand as written: what a slower phone does inside them is not measured.
 | E04       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 4          | 2.00        |
 | E05       | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 2.0     | 3          | 2.00        |
 | E06       | 17.0      | 17.0      | 20.0 | 0 of 601    | 5.0     | 6.0     | 59         | 2.00        |
+| E07       | 17.0      | 17.0      | 19.0 | 0 of 602    | 1.0     | 2.0     | 1          | 2.00        |
 | E10       | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 9          | 2.00        |
 | E11       | 17.0      | 17.0      | 24.0 | 0 of 602    | 1.0     | 1.0     | 12         | 2.00        |
 | E12       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 33         | 2.00        |
@@ -432,7 +434,9 @@ stand as written: what a slower phone does inside them is not measured.
 | E22       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 5          | 2.00        |
 | E24       | 17.0      | 17.0      | 32.0 | 1 of 601    | 2.0     | 3.0     | 4          | 2.00        |
 | E30       | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 3.0     | 2          | 2.00        |
+| E31       | 17.0      | 20.0      | 31.0 | 1 of 601    | 2.0     | 4.0     | 4          | 2.00        |
 | E32       | 17.0      | 17.0      | 30.0 | 1 of 601    | 2.0     | 2.0     | 23         | 1.00        |
+| E33       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 21         | 2.00        |
 | E40       | 17.0      | 17.0      | 21.0 | 0 of 602    | 4.0     | 5.0     | 81         | 2.00        |
 | E41       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 61         | 2.00        |
 | E50       | 17.0      | 17.0      | 19.0 | 0 of 600    | 1.0     | 2.0     | 12         | 2.00        |
@@ -444,6 +448,9 @@ stand as written: what a slower phone does inside them is not measured.
 | E56       | 17.0      | 17.0      | 27.0 | 1 of 601    | 1.0     | 2.0     | 15         | 2.00        |
 | E57       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 1.0     | 10         | 2.00        |
 | E58       | 17.0      | 17.0      | 35.0 | 1 of 601    | 1.0     | 1.0     | 3          | 2.00        |
+| E60       | 17.0      | 17.0      | 19.0 | 0 of 602    | 2.0     | 3.0     | 2          | 2.00        |
+| E88       | 17.0      | 17.0      | 20.0 | 0 of 602    | 1.0     | 2.0     | 46         | 2.00        |
+| E89       | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 1.0     | 7          | 2.00        |
 
 What it says, so far:
 
@@ -459,6 +466,12 @@ What it says, so far:
   crowd 0.75, present 0.67, pyramid 0.21, cull 0.03, by timestamp queries (D57).
 - The same pass's Passes table is the first per-pass data from a phone: the largest single pass anywhere is E32's scene
   (6.4 ms, the fog), then E21's and E20's scenes at about 5.4. E30's bloom (1.9 ms) costs three times its scene.
+- The pass of 2026-12-04 measured the six exhibits built since (rows above): all hold 60 fps. E31 Many Lights is the
+  first exhibit whose frame p95 is over 17 (20.0, with a 31 ms frame): its scene is 5.87 ms of GPU at p50 and 7.64 at
+  p95, the per-fragment loop over each cell's lights, and its script p95 is 4.0. The rest of its Passes table: E07's
+  scene 3.25 and cull 0.04, E33's scene 3.25 with its 32 probe reads a pixel, E60's three side 2.78, its raw side 1.59
+  (timed by its own queries) and kit's pass that shows the two side by side 2.01, E88's scene 1.42 and E89's 1.73. E80
+  to E86, measured the same day, have their rows in their notes only.
 - Frame and script times arrive in whole milliseconds on this phone (Chrome on iOS is WebKit, whose clock is coarse), so
   the 16.7 ms frame reads as 17.0 and a script time of 1.0 means "under about 1.5". GPU times, from timestamp queries,
   are finer.

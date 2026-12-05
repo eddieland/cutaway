@@ -71,8 +71,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device | Headline number                       | CPU ms | GPU ms | Notes                                                                                                                                                                                                                               |
+| ------ | ------------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone | 29,748 vertices, one per crossed cell | 1.0    | 2.6    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. netTriangles 59,632, blockTriangles 25,092, gap 0.01, meshMs 0, chunksMeshed 0, drawCalls 46, triangles 59,633 |
 
 ## What surprised me
 
@@ -81,3 +82,6 @@ _For the human._
 _For the human._
 
 ## Device quirks found
+
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04);
+the device checklist is still open.

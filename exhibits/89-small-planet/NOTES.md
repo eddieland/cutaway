@@ -70,8 +70,9 @@ _For the human._
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device | Headline number                    | CPU ms | GPU ms | Notes                                                                                                                                                                                  |
+| ------ | ---------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone | 139.10 largest cell, % of smallest | 1.0    | 2.5    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. seam 0, cells 13,824, buildings 32, drawCalls 7, triangles 47,920 |
 
 ## What surprised me
 
@@ -80,3 +81,6 @@ _For the human._
 _For the human._
 
 ## Device quirks found
+
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04);
+the device checklist is still open.

@@ -662,7 +662,10 @@ from the terrain function), so the job is a few numbers in and four buffers out.
 **Cost.** An edit shows a frame or two late, when the worker replies. A browser where module workers do not start shows
 nothing. The mesher runs from an exhibit's own worker file, so E15 will have to move it to a package to reuse it.
 
-**Reopen when.** SW1's phone numbers come back, or E53 and E15 need the mesher outside this exhibit.
+**On the phone.** SW1 came back from the iPhone on 2026-12-04: four cores, 128 chunks meshed in workers, the last in
+about a millisecond, and each of 54 edits seen within a frame or two. No fallback is needed, and the decision stands.
+
+**Reopen when.** A phone's workers fail to start or fall behind, or E53 and E15 need the mesher outside this exhibit.
 
 ---
 
@@ -2943,8 +2946,12 @@ second; eight are under a second, which is what a heavy shot of an existing exhi
 - _A capture at the canvas's own size with fewer samples._ 960 by 540 at one sample is half a second and all grain; the
   smaller target at eight samples is the picture a phone would show.
 
-**Reopen when.** The phone's SR1 or SR2 comes back; the track is accepted or refused; or E71 is built and brings the
-kit's own boxes.
+**On the phone.** Both came back from the iPhone on 2026-12-04, and neither changes anything above. SR1: all three walks
+agree with script on all 57,600 pixels on WebGPU and on WebGL 2, and compile in 130 to 460 ms. SR2: a million first rays
+in 3.8 to 5.4 ms by the GPU's clock, 184,000 to 262,000 rays a millisecond, about 150 times the software adapter. The
+track is still proposed; the numbers are in ROADMAP.md under Track R.
+
+**Reopen when.** The track is accepted or refused, or E71 is built and brings the kit's own boxes.
 
 ## D79. The Worlds wing's stretch pair as built: E88's surface nets and E89's planet, and the wing's second look
 
@@ -2989,5 +2996,10 @@ surface nets stay in the exhibit: nothing else uses them.
 - _Smooth normals (the second look)._ Shared vertices and averaged normals would read as a different game from the
   blocks. Facets keep the wing in one material.
 
-**Reopen when.** SW3 is answered (E87 can start); the phone says a brush stroke misses its 5 ms; or a third exhibit
-wants surface nets or the cube sphere's cells for something else.
+**On the phone.** SW3 was answered on the iPhone on 2026-12-04: yes, one thumb can steer and dig with the walk stopping
+only for a moment, and the digs landed where aimed. The counter adds what the answer does not: all 29 digs were made
+with the stick let go, so steering and digging take turns. E87 can start. E88 and E89 held 60 fps there, untouched;
+E88's brush was not tried.
+
+**Reopen when.** E87 is designed; the phone says a brush stroke misses its 5 ms; or a third exhibit wants surface nets
+or the cube sphere's cells for something else.

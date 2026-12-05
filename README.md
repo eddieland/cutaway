@@ -51,8 +51,11 @@ Phases 0 to 8 are built as far as they can be without a phone: the frame (Phase 
 last, and the Worlds track has all but its stretch goals. The first device pass ran on an iPhone 18 Pro Max on
 2026-12-02: every exhibit held 60 fps in its first shot, the five-minute soak did not drift, and the GPU spikes (S1, S4,
 S5) passed. A second pass the same day added E30 and E40, both at 60 fps, and the first per-pass GPU times from a phone.
-Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The device
-pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
+Passes on 2026-12-04 measured everything built since, E07, E31, E33, E60 and E80 to E89, all at 60 fps, and answered the
+phone's half of four spikes: no main-thread fallback for voxel meshing (SW1), one thumb can walk and dig by taking turns
+(SW3), and the Rays track's walk draws on both backends (SR1) at about 185,000 to 262,000 first rays a millisecond
+(SR2). Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The
+device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
@@ -87,13 +90,13 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 - Phase 10 (D64, decided) has its two exhibits: **E33 Bounce** lights a town at dusk with the sun, the sky and a grid of
   baked light probes, and shows light leaking through a thin wall and probes going stale when the wall moves, each with
   its fix; **E60 No Engine** draws E02's town twice in one frame, by three and by a few hundred lines of raw WebGPU, and
-  lists every pipeline, bind group and buffer the raw side made. Neither has run on a phone, and E60 has never run on a
-  real GPU.
+  lists every pipeline, bind group and buffer the raw side made. Both hold 60 fps on the phone, measured untouched, and
+  E60's raw side draws on iOS.
 - The Worlds wing's second set, **E80 Elbow Room** to **E89 Small Planet**, is built but for one: spacing, rivers,
   roads, keys and locks, a thousand dungeons at once, torchlight in the caves, structures larger than a chunk, faceted
-  rock from the caves' density field, and a planet with no seam. **E87 Only What Changed**, the save, waits for a
-  question only a phone can answer (spike SW3). See Track W2 in [docs/ROADMAP.md](./docs/ROADMAP.md) and D74, D77 and
-  D79 in [docs/DECISIONS.md](./docs/DECISIONS.md).
+  rock from the caves' density field, and a planet with no seam. **E87 Only What Changed**, the save, is next: spike
+  SW3, which it waited for, was answered on the phone. See Track W2 in [docs/ROADMAP.md](./docs/ROADMAP.md) and D74, D77
+  and D79 in [docs/DECISIONS.md](./docs/DECISIONS.md).
 - Everything has been verified in headless Chromium on a software renderer (WebGL 2, and WebGPU drawn off screen for the
   compute exhibits), and measured untouched by the device pass on one phone. **No device checklist has been worked
   through by hand on a phone yet.** The device checklist is in each exhibit's `NOTES.md` and the open items in
@@ -102,7 +105,7 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 Reference devices. One phone, a fast one, so its numbers are not a floor (D68). The desktop browser is still to be
 chosen.
 
-| Fact          | iPhone 18 Pro Max (device pass 2026-12-02)                                                                                                                                                                                                                                                                                                                                                                                     |
+| Fact          | iPhone 18 Pro Max (device passes 2026-12-02 and 2026-12-04)                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | OS, browser   | iOS 27.2.1, Chrome 158 (CriOS, so WebKit underneath)                                                                                                                                                                                                                                                                                                                                                                           |
 | Backend, tier | webgpu, full                                                                                                                                                                                                                                                                                                                                                                                                                   |
