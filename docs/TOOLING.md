@@ -628,6 +628,10 @@ Yes and No. The answers, the seconds spent, how long the exhibit took to arrive 
 Markdown as one line a spike, under Spikes. `&guide=0` skips them. Pasting a row into an exhibit's notes, or ticking a
 spike, takes it off the list at the next build, so the same address always means "what is left".
 
+A traced exhibit (E70 to E73) is measured twice: in its first shot, which is the picture settled and traces nothing, and
+in its `moving` shot, where the camera turns so that every frame traces at the size the ray budget gives that device
+(D80). The second row is the one that says what the rays cost.
+
 If the tab dies part-way, opening `/?pass` again offers "Show the last run": everything measured before it died, marked
 as interrupted. A soak that did not finish is a result.
 
@@ -637,10 +641,11 @@ adapter, that on WebGL 2 every `basic` exhibit mounts in its shot's state, repor
 soak runs, and the Markdown is produced (in `.lab/captures/pass-*.md`, with a screenshot of the summary), and that every
 `full` exhibit, which WebGL 2 skips, is measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`).
 A fourth run is `&pending=1` with a thumb: Playwright taps the canvas, Done and an answer to each question, and the run
-must record a dig and measure something. `npm run pass-check -- --pending` runs that one alone, in half a minute. The
-whole check takes about six minutes on a machine with a GPU's worth of cores; on a slow software renderer the third run
-can report "content had not all arrived after 60 s" for an exhibit measured straight after E05, whose frames the GPU is
-still working through.
+must record a dig (while SW3 is pending) and measure something. With no spike left pending there is no card, and the run
+only has to measure. `npm run pass-check -- --pending` runs that one alone, in half a minute. The whole check takes
+about six minutes on a machine with a GPU's worth of cores; on a slow software renderer the third run can report
+"content had not all arrived after 60 s" for an exhibit measured straight after E05, whose frames the GPU is still
+working through.
 
 ## The phone loop
 
