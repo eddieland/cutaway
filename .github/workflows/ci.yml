@@ -30,24 +30,42 @@ jobs:
 
   # Spike S2 follow-up: find out whether a hosted runner can run the capture tests.
   # Non-blocking until it has passed a few times; then drop continue-on-error.
+  #
+  # A pull request captures only the exhibits its changes can reach, and a push to main captures them all (D86).
+  # Either way the exhibits are split over six jobs, because a software renderer draws one shot at a time.
   capture:
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      # The checkout of a pull request is its merge into main, so the first parent is main as it stands.
+      SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      SHARD: ${{ matrix.shard }}/6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run bake
-      - run: npm run capture
+      # Which exhibits this job runs. With none, the browser is not installed and the job ends here.
+      - id: plan
+        run: |
+          exhibits="$(node tools/capture/src/capture.ts --since "$SINCE" --shard "$SHARD" --list | tr '\n' ' ')"
+          echo "exhibits=$exhibits" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.exhibits != ''
+        run: npx playwright install --with-deps chromium
+      - if: steps.plan.outputs.exhibits != ''
+        run: npm run capture -- --since "$SINCE" --shard "$SHARD"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && steps.plan.outputs.exhibits != ''
         with:
-          name: captures
+          name: captures-${{ matrix.shard }}
           path: .lab/captures/
           include-hidden-files: true

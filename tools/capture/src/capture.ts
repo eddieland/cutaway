@@ -5,6 +5,9 @@
  *   npm run capture               all shots, into .lab/captures/
  *   npm run capture -- --only frustum  only exhibits whose id contains "frustum"
  *   npm run capture -- --only gallery  only the gallery search check
+ *   npm run capture -- --since origin/main  only exhibits the changes since that ref can reach
+ *   npm run capture -- --shard 2/4  the second of four groups of exhibits, for jobs side by side
+ *   npm run capture -- --list     print the exhibits that would run, and stop
  *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
  *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
  *   npm run capture -- --offscreen  every shot on WebGPU, rendered off screen and read back
@@ -27,8 +30,10 @@ import type { Page } from 'playwright'
 import { createServer } from 'vite'
 
 import { CATALOG } from '../../../packages/kit/src/catalog.ts'
+import { shard } from './affected.ts'
 import { SHOTS } from './shots.ts'
 import type { ShotCheck } from './shots.ts'
+import { affectedSince } from './since.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const outDir = `${root}.lab/captures/`
@@ -51,14 +56,72 @@ function backendFor(exhibit: string, check?: ShotCheck): string {
     return offscreen(exhibit, check) ? '&offscreen=1' : '&gl=1'
 }
 const backend = backendFor('')
-const onlyAt = process.argv.indexOf('--only')
-const only = onlyAt === -1 ? '' : (process.argv[onlyAt + 1] ?? '')
-const shots = SHOTS.filter((check) => check.exhibit.includes(only))
+/** The value after a flag, or '' if the flag is absent. */
+function option(flag: string): string {
+    const at = process.argv.indexOf(flag)
+    return at === -1 ? '' : (process.argv[at + 1] ?? '')
+}
+const only = option('--only')
+const since = option('--since')
+let shots = SHOTS.filter((check) => check.exhibit.includes(only))
 // The gallery search check goes by the name "gallery-search", as if it were one more exhibit.
-const searchGallery = 'gallery-search'.includes(only)
+let searchGallery = 'gallery-search'.includes(only)
 if (shots.length === 0 && !searchGallery) {
     console.error(`No exhibit id contains "${only}".`)
     process.exit(1)
+}
+if (since !== '') {
+    // Only the exhibits that the changes since that ref can reach (D86).
+    const affected = await affectedSince(root, since, [...new Set(SHOTS.map((check) => check.exhibit))])
+    const { exhibits } = affected
+    if (exhibits !== 'all') {
+        shots = shots.filter((check) => exhibits.has(check.exhibit))
+        searchGallery &&= affected.gallery
+    }
+    // On stderr, so that --list prints names and nothing else.
+    console.error(`Since ${since}: ${exhibits === 'all' ? 'every exhibit' : `${exhibits.size} exhibit(s)`}.`)
+    for (const reason of affected.reasons) {
+        console.error(`     ${reason}`)
+    }
+}
+/**
+ * Roughly how long a shot of the slow exhibits takes on a hosted runner (a software renderer, 2026-12-05); the
+ * rest take about 8 s. Only for splitting the work evenly with --shard: a wrong number makes one group slower.
+ */
+const SLOW_SECONDS_A_SHOT: Readonly<Record<string, number>> = {
+    'fewer-pixels': 70,
+    horizon: 65,
+    swarm: 55,
+    blocks: 50,
+    'the-tour': 45,
+    'many-lights': 35,
+    bounce: 35,
+    'draw-call-tax': 30,
+    'far-enough': 25,
+    'no-engine': 25,
+    siege: 20,
+}
+const [shardIndex = 1, shardCount = 1] = (option('--shard') || '1/1').split('/').map(Number)
+if (!(shardIndex >= 1 && shardIndex <= shardCount)) {
+    console.error('--shard takes "2/4": the second of four groups.')
+    process.exit(1)
+}
+if (shardCount > 1) {
+    const ids = [...new Set(shots.map((check) => check.exhibit))]
+    const weightOf = (id: string): number =>
+        shots.filter((check) => check.exhibit === id).length * (SLOW_SECONDS_A_SHOT[id] ?? 8)
+    const mine = new Set(shard(ids, weightOf, shardCount)[shardIndex - 1])
+    shots = shots.filter((check) => mine.has(check.exhibit))
+    searchGallery &&= shardIndex === 1
+}
+if (process.argv.includes('--list')) {
+    const names = [...new Set(shots.map((check) => check.exhibit)), ...(searchGallery ? ['gallery-search'] : [])]
+    console.log(names.join('\n'))
+    process.exit(0)
+}
+if (shots.length === 0 && !searchGallery) {
+    console.log('Nothing to capture: no change reaches an exhibit.')
+    process.exit(0)
 }
 
 interface View {

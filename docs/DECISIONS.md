@@ -3277,3 +3277,46 @@ is numbered with Streaming, where its entry is. Gallery search drops punctuation
 
 **Reopen when.** An exhibit has to go into the middle of a section, or a section splits (the Rays track becoming a wing
 of its own, D80): both are a renumbering of prose only, and worth doing rather than leaving a gap.
+
+## D86. A pull request captures the exhibits it can reach, and the capture runs in six jobs
+
+**Context.** The `capture` job ran every shot, one after another, on every pull request: 382 shots and 48 lifecycle
+checks took 81 minutes on a hosted runner on 2026-12-05, beside a `verify` job of 50 seconds. A change to one exhibit
+waited for the other 47, and a change to a document waited for all 48. Five exhibits (E7.1, E3.5, E5.4, E5.3, E2.6) were
+a third of the time.
+
+**Decision.**
+
+1. `npm run capture -- --since <ref>` captures only the exhibits that the changes since `<ref>` can reach
+   (`tools/capture/src/affected.ts`, with tests). Reach is read from the imports as text: an exhibit's own folder; a
+   shared file its code imports, by the names it asks of a package's `index.ts`, type-only imports left out; and
+   everything, for a file the app's boot, the bake or the harness loads, or a file the selection does not recognize.
+   `shots.ts`, the catalog and the lockfile are compared with the base entry by entry.
+2. `--shard n/m` splits the exhibits into `m` groups of about equal time. CI runs six, side by side.
+3. A pull request runs both; a push to `main` runs every shot, in the same six jobs. So everything is still captured for
+   every change, after the merge at the latest.
+
+Measured against the log of that 81-minute run: the six groups come to between 12.7 and 14.1 minutes each. Of the last
+fourteen merges, four would have captured nothing, one four exhibits, one twelve, and eight everything.
+
+**Why.** The shots of an exhibit that a change cannot reach say nothing about the change. Reading imports is cheap (a
+tenth of a second, no build) and errs toward running: an import it misreads takes a whole index, and an unknown file
+takes everything. Splitting is needed as well because a change to `mount.ts` or the renderer really does reach every
+exhibit, and a software renderer does not get faster by sharing a machine.
+
+**Alternatives.**
+
+- _Only split._ Every pull request still pays for 48 exhibits, six times over in runner minutes.
+- _A smoke set on pull requests_ (each exhibit's first shot). A third of the time, but it is the break-it and Lens shots
+  that catch a wrong counter, and which shots matter would be a guess.
+- _Select by package dependencies._ Every exhibit depends on `core` and `gfx`, so nearly every change selects all.
+- _Several pages at once in one job._ The software renderer already uses the runner's cores, and the pass times in the
+  log would mean less.
+
+**Cost.** The selection is a text reader, not a compiler: it relies on the conventions the lint holds (named exports,
+one index a package, `.ts` in relative imports). A dependency that is not an import is invisible to it: a baked file, a
+query string. The bake is covered by treating all of its code as reaching everything; the rest is caught on `main`. The
+table of slow exhibits in `capture.ts` goes stale, and all that costs is one group running longer.
+
+**Reopen when.** A break reaches `main` that the pull request's capture skipped; or the job becomes blocking, and "a
+push to `main` runs everything" is too late to find out.
