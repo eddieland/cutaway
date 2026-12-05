@@ -272,6 +272,50 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'out by hand beside the engine that normally hides them.',
     ),
     entry(
+        'E70',
+        'one-ray',
+        'One Ray',
+        'frame',
+        'basic',
+        'A picture can be made by asking one question for every pixel: what is the nearest thing along this line?',
+    ),
+    entry(
+        'E71',
+        'twenty-questions',
+        'Twenty Questions',
+        'frame',
+        'basic',
+        'A ray does not ask every box. It asks a tree of boxes, and a box it misses rules out everything inside: ' +
+            "E03's hierarchy, asked by a ray instead of by a frustum.",
+    ),
+    entry(
+        'E72',
+        'line-of-sight',
+        'Line of Sight',
+        'frame',
+        'basic',
+        'A shadow is a second question, asked from where the first ray landed: can the light be seen from here?',
+    ),
+    entry(
+        'E73',
+        'a-thousand-guesses',
+        'A Thousand Guesses',
+        'frame',
+        'basic',
+        'Light reaches a point from every direction, which is too many to ask. A path tracer asks one at random at ' +
+            'each bounce and averages the answers: the picture starts as noise, and the noise halves each time the ' +
+            'samples quadruple.',
+    ),
+    entry(
+        'E74',
+        'yesterdays-samples',
+        "Yesterday's Samples",
+        'frame',
+        'basic',
+        'A moving picture cannot wait for 256 samples. Find where each pixel was a frame ago and keep its average, ' +
+            'if it is still the same surface.',
+    ),
+    entry(
         'E50',
         'seed',
         'Seed',

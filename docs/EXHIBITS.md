@@ -432,6 +432,87 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Done when.** The two halves agree to the pixel in a capture, and on the phone the line can be dragged across a town
   that does not change.
 
+#### E70 One Ray · `basic`
+
+- **Teaches.** A picture can be made by asking one question for every pixel: what is the nearest thing along this line?
+- **Hook.** The square of E33's town, as the boxes its light bake sees, draws itself in squares the size of a thumb that
+  halve until they are pixels. "Rays this frame 921,600."
+- **Reveal.** Freeze and fly out, as in E02. The camera stays behind with a small screen held in front of it. A ray
+  leaves the eye through each square of that screen and stops where it lands, in the color it found. Drag on the inset
+  and one ray lights up, with every box it was tested against.
+- **Break it.** "Nearest wins" off: the last box tested wins, and the square draws inside out. It is the depth test,
+  seen from the other side.
+- **Play.** Pixel size. Rays this frame follows the finger from under a hundred to a million.
+- **Build.** `technique.ts`: a ray from a pixel, a ray against a box, keep the nearest. The same loop in the fragment
+  stage over a data texture of the square's few dozen boxes. Tests a ray is every box, which is the number E71 is for.
+  This and the four after it are Track R, Rays, in [ROADMAP.md](./ROADMAP.md): its five rules, and the ray budget that
+  sizes each trace (D80).
+- **Done when.** The reveal makes sense with captions hidden, and the phone holds 60 fps with a ray for every pixel.
+
+#### E71 Twenty Questions · `basic`
+
+- **Teaches.** A ray does not ask every box. It asks a tree of boxes, and a box it misses rules out everything inside:
+  E03's hierarchy, asked by a ray instead of by a frustum.
+- **Hook.** E02's town of 50,000 objects, as boxes, drawn by rays. The HUD reads "tests a ray ?? of 50,000", and the ??
+  is the human's to predict.
+- **Reveal.** The Lens is a heat map of tests a pixel: cool sky, hot along the roof lines where a ray grazes box after
+  box. For the observer one ray's walk is drawn in E03's colors: a box it entered yellow, a box it missed red, the box
+  it hit green.
+- **Break it.** Every box for every ray, on one strip of the screen so the phone survives.
+- **Play.** The town's size, from a thousand objects to a hundred thousand, beside a number that hardly moves; and leaf
+  size.
+- **Build.** One more number a node, where to go on a miss, turns E03's tree into a list with shortcuts that script and
+  shader walk the same way, with no stack.
+- **Done when.** Tests a ray stays in the tens from a thousand objects to a hundred thousand, on the phone, and the walk
+  drawn in the world can be followed box by box.
+
+#### E72 Line of Sight · `basic`
+
+- **Teaches.** A shadow is a second question, asked from where the first ray landed: can the light be seen from here?
+- **Hook.** The town at dusk with shadows that are sharp where a wall meets the ground and soft far from it.
+- **Reveal.** From every hit a second line runs towards the sun: solid where it arrives, orange and dashed where
+  something is in the way. Orange is already "rejected by occlusion".
+- **Break it.** No second ray: a town lit like a diagram. A second switch starts the ray exactly on the surface, and the
+  surface shadows itself in speckles.
+- **Play.** The sun's size: a wider sun, softer shadows, more grain from the same rays. Shadow rays a pixel.
+- **Build.** The walk, stopping at the first thing hit, since any hit answers the question; a point on the sun's disk
+  from the hash. For contrast, E33's shadow map (D71) across a wipe.
+- **Done when.** The soft edge reads at four shadow rays a pixel on the phone, and both switches show their failure.
+
+#### E73 A Thousand Guesses · `basic`
+
+- **Teaches.** Light reaches a point from every direction, which is too many to ask. A path tracer asks one at random at
+  each bounce and averages the answers: the picture starts as noise, and the noise halves each time the samples
+  quadruple.
+- **Hook.** E33's square at dusk comes out of grain, the wall's red spreading on the paving as "samples a pixel" climbs
+  through 1, 4, 16, 64, 256.
+- **Reveal.** Tap a pixel in the observer's view and its last 64 paths stand in the world, each a bent line in the color
+  of the light it brought back. Most end in the sky. A few touch the sunlit wall and come back red.
+- **Break it.** Keep only the last guess: the picture never settles. A second switch, no bounces, is E33's own: every
+  shadow flat black.
+- **Play.** Bounces, none to four. Hold still and the noise number falls; move and it starts again, which is the failure
+  E74 answers.
+- **Build.** `technique.ts`: one path. Hit, ask the sun as E72 does, choose a direction from the hash, go again. The
+  average is two half-float targets, new into old. "Noise" is the difference between the odd samples' picture and the
+  even samples', which needs no finished picture to compare with and which a headless test can hold to its halving.
+- **Done when.** At the size the ray budget allows (D80), the red reads within a second of standing still on the phone,
+  and the noise number halves between 64 samples and 256.
+
+#### E74 Yesterday's Samples · `basic`
+
+- **Teaches.** A moving picture cannot wait for 256 samples. Find where each pixel was a frame ago and keep its average,
+  if it is still the same surface.
+- **Hook.** Walk the path traced square at one sample a pixel a frame, and it holds together.
+- **Reveal.** The Lens shows the age of every pixel's history on the heat ramp. Young pixels trail behind each edge the
+  camera passes.
+- **Break it.** Reuse off: one raw sample a pixel. A second switch keeps history without asking whether it is the same
+  surface, and E33's sliding wall leaves a ghost.
+- **Play.** How much of the old average to keep: smooth and late, or quick and grainy.
+- **Build.** Last frame's view and projection, and a history target that keeps each pixel's distance and normal to
+  compare. three's `TemporalReprojectNode` and `TRAANode` are read, not used.
+- **Done when.** A walk across the square shows no grain at walking pace at 60 fps on the phone, and both failures can
+  be made and mended with a thumb.
+
 ### Worlds
 
 How games build places out of rules instead of files. Some of these teach a rendering technique and some teach a content
@@ -439,11 +520,11 @@ or design technique; D17 says why both belong. Every generator is a pure functio
 headless, and is tested on counts.
 
 E50 to E58, with E15 as their finale, are the first set, and they are built. E80 to E89 are a second set, planned in
-D74. All are built (D77, D79) but E87, which waits for spike SW3. Each starts from a place the first set already makes
-(E50's scatter, E51's island, E54's dungeon, E57's hill, E15's world with no edge) and asks what a game needs from it
-next: room between the trees, water that reaches the sea, a level that can be finished, light, things larger than a
-chunk, a save. A line that begins _Checked first_ gives numbers from a throwaway script run against the generators
-already in the repository, in Node; every other number in the second set is a target.
+D74. All are built (D77, D79, D81). Each starts from a place the first set already makes (E50's scatter, E51's island,
+E54's dungeon, E57's hill, E15's world with no edge) and asks what a game needs from it next: room between the trees,
+water that reaches the sea, a level that can be finished, light, things larger than a chunk, a save. A line that begins
+_Checked first_ gives numbers from a throwaway script run against the generators already in the repository, in Node;
+every other number in the second set is a target.
 
 #### E50 Seed · `basic`
 

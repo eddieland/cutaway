@@ -91,3 +91,16 @@ test('apply sets what a query names, notifies once per change and ignores the re
     assert.equal(store.text('bounds'), 'box')
     assert.deepEqual(changed, ['cull', 'bounds'])
 })
+
+test('text is carried as written, and anything unsafe or too long falls back to the default', () => {
+    const save: ParamDef = { kind: 'text', id: 'save', value: '', maxLength: 8 }
+    assert.equal(decodeParam(save, 'AQ-_z0'), 'AQ-_z0')
+    assert.equal(decodeParam(save, 'a b'), '')
+    assert.equal(decodeParam(save, 'a&b=1'), '')
+    assert.equal(decodeParam(save, '123456789'), '')
+    const store = new ParamStore('save=AQID')
+    store.register(save)
+    assert.equal(store.text('save'), 'AQID')
+    store.setQuiet('save', 'BBBB')
+    assert.equal(store.toQuery(), 'save=BBBB')
+})

@@ -219,6 +219,7 @@ export {
     VOXEL_FACE_TOP,
     blockAt,
     blockUvAt,
+    applyEdits,
     fillChunk,
     paddedIndex,
     surfaceHeight,

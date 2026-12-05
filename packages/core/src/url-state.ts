@@ -31,7 +31,17 @@ export interface VectorDef {
     /** Decimal places kept in the URL. */
     readonly digits: number
 }
-export type ParamDef = NumberDef | BoolDef | ChoiceDef | VectorDef
+/**
+ * Free text the page writes itself, such as E87's save: letters, digits, "-" and "_" only, so it needs no
+ * escaping in a link. Anything else, or anything longer than `maxLength`, falls back to the default.
+ */
+export interface TextDef {
+    readonly kind: 'text'
+    readonly id: string
+    readonly value: string
+    readonly maxLength: number
+}
+export type ParamDef = NumberDef | BoolDef | ChoiceDef | VectorDef | TextDef
 export type ParamValue = number | boolean | string | readonly number[]
 
 function snap(def: NumberDef, raw: number): number {
@@ -58,6 +68,9 @@ export function decodeParam(def: ParamDef, raw: string | null): ParamValue {
     if (def.kind === 'choice') {
         return def.options.includes(raw) ? raw : def.value
     }
+    if (def.kind === 'text') {
+        return raw.length <= def.maxLength && /^[\w-]*$/u.test(raw) ? raw : def.value
+    }
     const parts = raw.split('_').map(Number)
     const ok = parts.length === def.value.length && parts.every((n) => Number.isFinite(n))
     return ok ? parts : def.value
@@ -70,7 +83,7 @@ export function encodeParam(def: ParamDef, value: ParamValue): string {
     if (def.kind === 'bool') {
         return value === true ? '1' : '0'
     }
-    if (def.kind === 'choice') {
+    if (def.kind === 'choice' || def.kind === 'text') {
         return typeof value === 'string' ? value : def.value
     }
     const list = typeof value === 'object' ? value : def.value
@@ -138,7 +151,7 @@ export class ParamStore {
     text(id: string): string {
         const value = this.get(id)
         if (typeof value !== 'string') {
-            throw new TypeError(`URL parameter "${id}" is not a choice`)
+            throw new TypeError(`URL parameter "${id}" is not a choice or text`)
         }
         return value
     }

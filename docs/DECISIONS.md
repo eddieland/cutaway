@@ -3003,3 +3003,97 @@ E88's brush was not tried.
 
 **Reopen when.** E87 is designed; the phone says a brush stroke misses its 5 ms; or a third exhibit wants surface nets
 or the cube sphere's cells for something else.
+
+## D80. Track R is accepted, and its rays are budgeted from the iPhone's warm number
+
+**Status.** Decided by the human on 2026-12-05: Track R, Rays, is accepted as proposed. The budget and the trace sizes
+below are an agent's working of the track's own arithmetic from spike SR2, as the human asked. The track stays `basic`,
+since SR1 passed on both backends.
+
+**Decision.**
+
+- _The rate._ R is 185,000 rays a millisecond: SR2's warm run on the iPhone (184,374, after the exhibits were measured),
+  the slowest of its three and the one a visitor's phone is in. The run after the soak was faster (262,269), so heat
+  does not lower it.
+- _The share._ G is 4 ms of the frame for rays, the track's own figure. The frame is 16.7 ms hard and 12 on average, the
+  timed GPU frames of whole exhibits are a few milliseconds (D64), and a traced exhibit draws little else.
+- _The budget._ R times G: 740,000 rays a frame. It is `RAYS_PER_FRAME` in `core/ray-budget.ts`, and `traceSize` there
+  turns it into a trace target for a canvas: as many pixels as the budget allows at an exhibit's rays a pixel, in the
+  canvas's shape, and never more than the canvas has.
+- _What that gives each exhibit._ The iPhone's canvas is 880 by 1,532, which is 1,348,160 pixels.
+
+| Exhibit                | Rays a pixel a frame                    | Pixels traced a frame | On the iPhone, portrait | Of each side |
+| ---------------------- | --------------------------------------- | --------------------- | ----------------------- | ------------ |
+| E70 One Ray            | 1                                       | 740,000               | 652 by 1,135            | 0.74         |
+| E71 Twenty Questions   | 1                                       | 740,000               | 652 by 1,135            | 0.74         |
+| E72 Line of Sight      | 1 and 4 towards the sun: 5              | 148,000               | 291 by 507              | 0.33         |
+| E72, one shadow ray    | 2                                       | 370,000               | 461 by 802              | 0.52         |
+| E73 A Thousand Guesses | 4 (first hit, sun, one bounce, the sun) | 185,000               | 326 by 567              | 0.37         |
+
+On a desktop canvas of 960 by 540, 518,400 pixels, E70 and E71 trace every pixel and E72 at four shadow rays traces 513
+by 288.
+
+- _The size is a ceiling, and it is what gives way_ (the track's first rule). SR2 timed first rays, which leave the
+  camera together. Shadow rays start from scattered points and bounce rays go anywhere; nobody has timed those. So an
+  exhibit shows its rays this frame and its trace size on the HUD, the human reads the GPU time beside them on the
+  phone, and the budget, one number, is what changes if the phone says so.
+- _A capture does not use the phone's budget._ D78's sizes stand: a shot of first rays traces 480 by 270 and a path
+  traced one 240 by 135, by `budget=` in the shot's URL, because the software renderer walks about 1.3 million rays a
+  second.
+- _The exhibits join "The frame"._ The track asked whether they are a wing of their own. That is a decision of the kind
+  D17 records, and the human has not made it; until they do, E70 to E74 stand in the wing where E33 and E60 went, and
+  their catalog entries are in EXHIBITS.md there.
+
+**Why 185,000 and not 262,000.** A visitor arrives with a warm phone from the gallery and other exhibits, which is what
+the warm run measures. A budget from the fastest run would be missed by a phone in its ordinary state.
+
+**Alternatives.**
+
+- _Size the target from the canvas and let the governor shrink it._ The governor (E32) reacts to frames that were
+  already slow. A tracer's cost is known before the frame: rays times the rate. Sizing from the budget means the first
+  frame is in budget, and rule 2 means most frames trace nothing at all.
+- _A larger share, 8 ms._ It doubles every size above, and leaves no room if scattered rays are half as fast. The budget
+  can be raised when the phone has timed E72 and E73.
+- _Accumulate E72's shadow rays over frames,_ one a pixel a frame, at a larger size. That is E73's lesson, and the
+  track's fifth rule keeps it there.
+
+**Reopen when.** The device pass has timed E72's shadow rays or E73's bounces; the human makes Rays a wing; or a second
+phone joins the plan (D68).
+
+## D81. E87 Only What Changed as built: a tap between steps, a save in the link, and no pool wrapper yet
+
+**Decision.**
+
+- _Digs happen between steps._ Spike SW3 said one thumb takes turns: all 29 digs on the iPhone were made with the stick
+  let go. So E87 has one input scheme: the stick steers, and a tap on the world digs or places where it lands. There is
+  no second touch area, no dig button, and nothing that needs the walk and the tap at once. The first tap also ends the
+  autopilot.
+- _The save is three variable-length integers an edit, in the link._ Edits are sorted by x, then z, then y, and each is
+  stored as its steps from the one before, the block's kind in the low three bits of the last number, after one byte for
+  the version. 120 blocks of tunnel are 362 bytes, the catalog's own figure. The link carries it as `save=`, in
+  base64url, through a new `text` kind of URL parameter in `core/url-state.ts` (letters, digits, `-` and `_` only, with
+  a longest length). Past 2,000 characters the save is no longer written into the address bar.
+- _A chunk is made again outside the streamer._ `ChunkStreamer` makes a chunk once. E87 asks the workers for an edited
+  chunk directly and swaps its meshes within one frame, so no hole shows; the streamer is unchanged.
+- _The terrain update moves the roughness from 0.5 to 0.6._ `generateColumn` in `core` takes the roughness as one more
+  argument. At 0.52, which is nearer the catalog's "small change", one column in ten moves and the failure cannot be
+  seen.
+- _`applyEdits` moved to `core/voxel.ts`_ from E52, now that E87 lays edits over a generated column.
+- _No pool wrapper in `kit`._ D77 named E87 as the moment to make one of E15's and E86's worker plumbing. It is a third
+  copy instead. The three requests are now known (nothing; two numbers; a number and a list of edits), and the wrapper
+  they want is about sixty lines generic over the request. It was left because this session's headline was Track R, and
+  moving two measured exhibits onto new plumbing wants its own pull request and its own capture run.
+
+**Alternatives.**
+
+- _A dig button, or a second thumb's half of the screen._ What SW3 was run to rule in or out. The phone said neither is
+  needed, and the human said not to build one.
+- _A linear key for each block, stored as one difference._ One number an edit instead of three, but x and z each need
+  about 21 bits to reach a few thousand kilometers, so scattered edits cost five bytes and more, and the arithmetic
+  passes 32 bits.
+- _Teach the streamer to refresh a live chunk._ The right home if a second exhibit edits a streamed world. One user does
+  not justify a new state in a class four exhibits depend on (rule 10).
+- _Store the save in `localStorage`._ Nothing to copy, and nothing to send: the brief's point is the link.
+
+**Reopen when.** The phone shows a tap's swap on the frame-time strip; a second exhibit edits a streamed world; or the
+`kit` wrapper is made, which should be before a fourth generated world.

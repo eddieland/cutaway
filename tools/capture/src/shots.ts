@@ -1136,6 +1136,36 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [0, 0], headlineOf: [5, 12], asked: [25, 25] },
     },
     {
+        exhibit: '87-only-what-changed',
+        shot: 'hook',
+        thumb: true,
+        // A world opened from a link: 147 edits, 446 bytes, 595 characters, in three chunks.
+        expect: {
+            headline: [446, 446],
+            edits: [147, 147],
+            linkChars: [595, 595],
+            fits: [1, 1],
+            inPlace: [100, 100],
+            touched: [3, 3],
+        },
+        phone: { headline: [446, 446], edits: [147, 147], fits: [1, 1] },
+    },
+    { exhibit: '87-only-what-changed', shot: 'lens', expect: { headline: [446, 446], edits: [147, 147] } },
+    // Break it: the same edits as whole chunks, 65,536 bytes each. No link holds that.
+    {
+        exhibit: '87-only-what-changed',
+        shot: 'whole',
+        expect: { headline: [196_608, 196_608], edits: [147, 147], touched: [3, 3], fits: [0, 0] },
+    },
+    // The second switch: after the terrain update, some edits are no longer where they were made.
+    {
+        exhibit: '87-only-what-changed',
+        shot: 'update',
+        // 69 of the demo's 147 edits are in columns whose ground the update did not move.
+        expect: { headline: [446, 446], edits: [147, 147], inPlace: [47, 47] },
+    },
+    { exhibit: '87-only-what-changed', shot: 'empty', expect: { headline: [1, 1], edits: [0, 0], fits: [1, 1] } },
+    {
         exhibit: '85-torchlight',
         shot: 'hook',
         thumb: true,
