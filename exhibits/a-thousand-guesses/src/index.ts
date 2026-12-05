@@ -98,6 +98,9 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     // Rays a frame the trace may spend (D80). A capture's software renderer is given fewer (D78).
     ctx.params.register({ kind: 'number', id: 'budget', value: RAYS_PER_FRAME, min: 1, max: 4_000_000, step: 1 })
     const budgetRays = ctx.params.number('budget')
+    // The device pass's state, `moving`: the camera turns this fast, in radians a second, so every frame traces.
+    ctx.params.register({ kind: 'number', id: 'turn', value: 0, min: -1, max: 1, step: 0.01 })
+    const turnRadPerS = ctx.params.number('turn')
     // Guesses a pixel at which tracing stops. A capture stops early, at a number it can check.
     const settledAt = hero ? HERO_SAMPLES : SETTLED_SAMPLES
     ctx.params.register({ kind: 'number', id: 'until', value: settledAt, min: 1, max: SETTLED_SAMPLES, step: 1 })
@@ -313,6 +316,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 observer.update(intents, dtS)
                 observer.apply(gfx.cameras.observer)
             } else {
+                player.yawRad += turnRadPerS * dtS
                 player.update(intents, dtS)
                 player.apply(cull)
             }
@@ -507,6 +511,9 @@ export const exhibit = defineExhibit({
         webgpu: { query: 'until=16&budget=129600', frames: 12 },
         // Track rule 3: a walk given too few steps is cut off, counted and hatched.
         cut: { query: 'steps=24&until=4&budget=129600', frames: 12 },
+        // The device pass's state: the camera turns, so every frame traces, at the budget's own size (D80).
+        // No capture holds it: it never settles.
+        moving: { query: 'turn=0.1', frames: 12 },
     },
     clip: {
         query: 'budget=32400',

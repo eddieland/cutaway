@@ -278,6 +278,18 @@ interface Mounted {
  */
 const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] = [{ id: 'flow', shot: 'gpu' }]
 
+/**
+ * States measured beside a traced exhibit's first shot, on any tier. The first shot is the picture settled, which
+ * traces nothing (Track R, rule 2); in `moving` the camera turns, every frame traces, and the trace is the size the
+ * ray budget gives this device.
+ */
+const TRACED_STATES: readonly { readonly id: string; readonly shot: string }[] = [
+    { id: 'one-ray', shot: 'moving' },
+    { id: 'twenty-questions', shot: 'moving' },
+    { id: 'line-of-sight', shot: 'moving' },
+    { id: 'a-thousand-guesses', shot: 'moving' },
+]
+
 async function mountForPass(
     env: PassEnv,
     meta: ExhibitMeta,
@@ -523,10 +535,16 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
                   waiting(meta.id) &&
                   (needs === null || meta.needs === needs),
           )
-    const computeStates =
-        probesOnly || pendingOnly || env.gfx.tier !== 'full'
+    const tracedStates =
+        probesOnly || needs === 'full'
             ? []
-            : COMPUTE_STATES.filter((s) => matchesOnly(s.id, only))
+            : TRACED_STATES.filter((s) => s.id in REGISTRY && matchesOnly(s.id, only) && waiting(s.id))
+    const computeStates = [
+        ...(probesOnly || pendingOnly || env.gfx.tier !== 'full'
+            ? []
+            : COMPUTE_STATES.filter((s) => matchesOnly(s.id, only))),
+        ...tracedStates,
+    ]
     // The guided steps belong to the pending spikes, so a pass of everything is still one tap and no questions.
     const guidedSteps =
         pendingOnly && query.get('guide') !== '0'
@@ -630,7 +648,7 @@ export async function runDevicePass(env: PassEnv): Promise<void> {
             warmS,
             measureS,
             (phase, s) => {
-                const text = `${exhibits.length + index + 1} of ${measured} · ${meta.number} on the GPU · ${phase}`
+                const text = `${exhibits.length + index + 1} of ${measured} · ${meta.number} ${state.shot} · ${phase}`
                 screen.setStatus(text, (doneS + s) / totalS)
             },
             state.shot,
