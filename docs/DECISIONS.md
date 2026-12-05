@@ -3097,3 +3097,41 @@ phone joins the plan (D68).
 
 **Reopen when.** The phone shows a tap's swap on the frame-time strip; a second exhibit edits a streamed world; or the
 `kit` wrapper is made, which should be before a fourth generated world.
+
+## D82. One tracer for E71 and E72, checked on both backends, and the observer's view is traced too
+
+**Status.** An agent's decision, made while building E71 and E72 on 2026-12-05.
+
+**Why.** E70 asks every box and keeps its own small shader. E71 walks E03's tree with miss links, and E72 sends a second
+ray from each hit towards the sun: the same walk, started somewhere else and stopped at anything. Track R's fourth rule
+wants one reference in script that a capture compares the shader with pixel by pixel, and its fifth wants `core` and
+`gfx` to get each piece from the exhibit that first needs it. E71 and E72 were built one after the other on one branch.
+
+**Decision.**
+
+- **One reference and one shader.** `core/ray-light.ts` traces a pixel: the first walk, the wall it landed on, and up to
+  eight rays to hashed points of a square sun, with the tests, the walks cut off and what a capture needs to compare.
+  `gfx/ray-town.tsl.ts` is the same arithmetic in the fragment stage, in the same order. E71 sets the rays to the sun to
+  0; E72 sets them. `walkRay` gained an optional log of the nodes it asked and what each answered, which the observer
+  draws. Each exhibit's `technique.ts` is still its own plain version for a learner, held to `core` by a test.
+- **The sun is a square, not a disk.** A point of it is the sun's direction plus two hashed offsets along two fixed
+  directions: sums and products only, which script and shader round alike. A disk needs a square root or a sine, and
+  those are where two backends may differ in the last bit.
+- **A capture runs the check on WebGPU as well as WebGL 2** (a `webgpu` shot for each): 0 pixels differ on both.
+- **The observer's view is a second trace,** `overview` in `gfx/trace-view.ts`, on a backdrop behind the debug lines.
+  The camera's own screen stays in the world as a small rectangle with its picture on it. No triangle of the town is
+  drawn in either view.
+- **A traced target is shown with v turned over,** as `ScaledFrame` does: a target's first row is its top.
+
+**Alternatives.**
+
+- _A shader for each exhibit._ Rule 5 read strictly. E72's would be E71's plus forty lines, and two copies of a walk
+  that must match script bit for bit are two places to break.
+- _Draw the town with triangles for the observer,_ as E70 does with 26 boxes. For 50,000 objects that is E02's break-it
+  state as the backdrop of a reveal, and for E72 the shadows would be missing from the view that explains them.
+- _A disk for the sun._ What the roadmap says. Kept back for the reason above; from the ground a square and a disk of
+  the same width give the same soft edge.
+
+**Reopen when.** The phone's check (`budget` and the HUD's "pixels unlike script" in a capture, or SR1 run again) shows
+the two rays to the sun disagreeing where the first ray does not; or E73 needs directions over a hemisphere, which is
+when a square root has to be faced anyway.

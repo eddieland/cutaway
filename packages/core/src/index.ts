@@ -423,6 +423,9 @@ export {
     type TraceMode,
     type TracedPixel,
     type WalkHit,
+    WALK_ENTERED,
+    WALK_HIT,
+    WALK_MISSED,
 } from './ray-walk.ts'
 export {
     CUBE_FACES,
@@ -435,4 +438,14 @@ export {
     quadArea,
     type AreaSpread,
 } from './cube-sphere.ts'
+export {
+    MAX_SHADOW_RAYS,
+    createLitPixel,
+    duskColor,
+    duskSky,
+    sunSettings,
+    traceLit,
+    type LitPixel,
+    type SunSettings,
+} from './ray-light.ts'
 export { RAYS_PER_FRAME, RAYS_PER_MS, RAY_SHARE_MS, traceSize, type TraceSize } from './ray-budget.ts'

@@ -810,7 +810,8 @@ budget is one number, and it is what changes when the phone has timed them.
 
 - [x] **E70 One Ray** (S). Built: 26 boxes of E33's square, a ray a traced pixel, checked against script pixel by pixel
       in every capture.
-- [ ] **E71 Twenty Questions** (M). After E70. E03's tree gains one number a node: where to go on a miss.
+- [x] **E71 Twenty Questions** (M). Built: 50,001 boxes, about 75 tests a ray, and the walk checked against script on
+      both backends (D82).
 - [ ] **E72 Line of Sight** (M). After E71.
 - [ ] **Every probe live** (M). After E72. Phase 10's open item, "Bake on the GPU": E33's gather as walks in the
       fragment stage, every probe each frame instead of four in script, and the stale probes of its second failure mode

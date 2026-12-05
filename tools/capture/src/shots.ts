@@ -1150,6 +1150,30 @@ export const SHOTS: readonly ShotCheck[] = [
     { exhibit: '70-one-ray', shot: 'broken', expect: { lastRays: [129_600, 129_600], disagree: [0, 0] } },
     { exhibit: '70-one-ray', shot: 'brokenObserver', expect: { lastRays: [20 * 12, 20 * 12], disagree: [0, 0] } },
     {
+        exhibit: '71-twenty-questions',
+        shot: 'hook',
+        thumb: true,
+        // 50,000 objects and the ground. A ray asks about a hundred boxes, the shader's count and box are script's
+        // for every pixel (track rule 4), no walk is cut off, and at rest nothing is traced (rule 2).
+        expect: { headline: [60, 130], boxes: [50_001, 50_001], rays: [0, 0], cutOff: [0, 0], disagree: [0, 0] },
+        phone: { headline: [60, 130], rays: [0, 0], disagree: [0, 0] },
+    },
+    { exhibit: '71-twenty-questions', shot: 'heat', expect: { headline: [60, 130], disagree: [0, 0] } },
+    { exhibit: '71-twenty-questions', shot: 'observer', expect: { headline: [60, 130], disagree: [0, 0] } },
+    // Break it: in the strip every one of 10,001 boxes is asked, and the picture is the same.
+    { exhibit: '71-twenty-questions', shot: 'broken', expect: { strip: [10_001, 10_001], disagree: [0, 0] } },
+    // A hundred times the objects, about twice the tests.
+    { exhibit: '71-twenty-questions', shot: 'small', expect: { headline: [25, 70], boxes: [1001, 1001] } },
+    { exhibit: '71-twenty-questions', shot: 'large', expect: { headline: [60, 140], boxes: [100_001, 100_001] } },
+    {
+        exhibit: '71-twenty-questions',
+        shot: 'webgpu',
+        webgpu: true,
+        expect: { headline: [60, 130], disagree: [0, 0] },
+    },
+    // Rule 3: at 48 steps some walks are cut off, counted, and still agree with script.
+    { exhibit: '71-twenty-questions', shot: 'cut', expect: { cutOff: [20, 576], disagree: [0, 0] } },
+    {
         exhibit: '87-only-what-changed',
         shot: 'hook',
         thumb: true,

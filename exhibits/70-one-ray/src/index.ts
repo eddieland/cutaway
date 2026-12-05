@@ -1,9 +1,8 @@
 import { Vector3 } from 'three'
-import type { PerspectiveCamera } from 'three'
 
 import { PALETTE, RAYS_PER_FRAME, traceSize } from '@cutaway/core'
 import type { RayCamera, TraceSize } from '@cutaway/core'
-import { OrbitRig, TraceFrame, buildDuskTown, fetchProbeManifest } from '@cutaway/gfx'
+import { OrbitRig, TraceFrame, buildDuskTown, fetchProbeManifest, rayCameraOf } from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
@@ -43,21 +42,6 @@ function toHex(color: Float32Array): number {
 /** A point on the camera's screen, one coordinate of it: (su, sv) runs -1 to 1 across and up. */
 function onScreen(camera: RayCamera, k: 0 | 1 | 2, su: number, sv: number): number {
     return camera.eye[k] + SCREEN_M * (camera.forward[k] + camera.right[k] * su + camera.up[k] * sv)
-}
-
-/** The camera as the rays take it: an eye and three vectors, rounded as a shader holds them. */
-function rayCameraOf(camera: PerspectiveCamera, widthPx: number, heightPx: number): RayCamera {
-    const m = camera.matrixWorld.elements
-    const tan = Math.tan((camera.fov * Math.PI) / 360)
-    const wide = tan * camera.aspect
-    return {
-        widthPx,
-        heightPx,
-        eye: [f(m[12]), f(m[13]), f(m[14])],
-        forward: [f(-m[8]), f(-m[9]), f(-m[10])],
-        right: [f(m[0] * wide), f(m[1] * wide), f(m[2] * wide)],
-        up: [f(m[4] * tan), f(m[5] * tan), f(m[6] * tan)],
-    }
 }
 
 async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {

@@ -163,7 +163,8 @@ export function createOneRayMaterial(boxes: DataTexture, count: number): OneRayM
 export function createScreenMaterial(picture: Texture): MeshBasicNodeMaterial {
     const material = new MeshBasicNodeMaterial()
     material.name = 'e70-screen'
-    const stored = texture(picture, uv()).rgb
+    // A target's first row is its top one, so v is turned over, as `ScaledFrame` does.
+    const stored = texture(picture, uv().flipY()).rgb
     material.colorNode = vec4(stored.mul(stored), 1)
     material.fog = false
     return material
