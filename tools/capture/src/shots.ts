@@ -426,6 +426,40 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: '03-divide-the-world', shot: 'coarse', expect: { headline: [6000, 40_000], boxes: [10, 300] } },
     { exhibit: '03-divide-the-world', shot: 'lens', expect: { boxes: [20, 560] } },
+    // E08: every screen is drawn by script, so the counters are script's own and the same on any screen shape.
+    {
+        exhibit: '08-from-scratch',
+        shot: 'hall',
+        thumb: true,
+        // Five rooms' work added up; nothing is broken, so nothing is wrong.
+        expect: { headline: [15_000, 32_000], tris: [250, 450], wrong: [0, 0], drawCalls: [12, 24] },
+        phone: { headline: [15_000, 32_000], wrong: [0, 0], drawCalls: [12, 24] },
+    },
+    // 2D: sprites are copied, so no corner is landed and no triangle filled.
+    {
+        exhibit: '08-from-scratch',
+        shot: 'pixels',
+        expect: { headline: [5000, 12_000], vertices: [0, 0], tris: [0, 0] },
+    },
+    { exhibit: '08-from-scratch', shot: 'layers', expect: { vertices: [0, 0], wrong: [0, 0], drawCalls: [18, 26] } },
+    { exhibit: '08-from-scratch', shot: 'pixelsBroken', expect: { wrong: [100, 1500], tris: [0, 0] } },
+    // 3D, stopped at 150 triangles sent: fewer filled than the whole model's.
+    { exhibit: '08-from-scratch', shot: 'triangles', expect: { vertices: [548, 548], tris: [30, 120], wrong: [0, 0] } },
+    { exhibit: '08-from-scratch', shot: 'depth', expect: { vertices: [548, 548], tris: [140, 200], wrong: [0, 0] } },
+    { exhibit: '08-from-scratch', shot: 'trianglesBroken', expect: { tris: [140, 200], wrong: [10, 1500] } },
+    // The picture script hands over crosses every frame; the model crosses only when the card may not keep it.
+    { exhibit: '08-from-scratch', shot: 'hardware', expect: { headline: [24, 24], bytes: [12_288, 12_288] } },
+    { exhibit: '08-from-scratch', shot: 'hardwareBroken', expect: { bytes: [60_000, 200_000] } },
+    // The normal program works out no light; the default one, with blending off, lights every pixel it colors.
+    { exhibit: '08-from-scratch', shot: 'shaders', expect: { lit: [0, 0], tris: [140, 200], wrong: [0, 0] } },
+    { exhibit: '08-from-scratch', shot: 'shadersBroken', expect: { lit: [1500, 3500], wrong: [400, 3000] } },
+    // Fifty years, as where the light sum is done: nowhere, nowhere, per triangle, per vertex, per pixel.
+    { exhibit: '08-from-scratch', shot: 'lines', expect: { tris: [0, 0], lit: [0, 0], vertices: [548, 548] } },
+    { exhibit: '08-from-scratch', shot: 'sprites', expect: { tris: [0, 0], lit: [0, 0], vertices: [0, 0] } },
+    { exhibit: '08-from-scratch', shot: 'flat', expect: { lit: [374, 374], tris: [140, 200] } },
+    { exhibit: '08-from-scratch', shot: 'vertexLit', expect: { lit: [548, 548], wrong: [0, 0] } },
+    { exhibit: '08-from-scratch', shot: 'pixelLit', expect: { lit: [4000, 9000], wrong: [0, 0] } },
+    { exhibit: '08-from-scratch', shot: 'erasBroken', expect: { lit: [548, 548], wrong: [60, 1500] } },
     {
         exhibit: '01-draw-call-tax',
         shot: 'hook',
