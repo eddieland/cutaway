@@ -2,15 +2,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-import { CATALOG, WINGS } from './catalog.ts'
+import { CATALOG, WINGS, currentId } from './catalog.ts'
 
 const doc = readFileSync(new URL('../../../docs/EXHIBITS.md', import.meta.url), 'utf8')
 
 /** The document as one line, since its prose is wrapped at 120 columns and a quoted sentence may span a break. */
 const prose = doc.replaceAll(/\s+/gu, ' ')
 
-/** Headings look like "#### E02 The Frozen Frustum · `basic` · signature exhibit". */
-const headings = [...doc.matchAll(/^#### (E\d\d) (.+?) · `(basic|full)`(?: preferred)?(?: · (.+))?$/gmu)]
+/** Headings look like "#### E2.2 The Frozen Frustum · `basic` · signature exhibit". */
+const headings = [...doc.matchAll(/^#### (E\d+\.\d+) (.+?) · `(basic|full)`(?: preferred)?(?: · (.+))?$/gmu)]
 
 test('every exhibit in the document has a catalog entry, in order', () => {
     assert.deepEqual(
@@ -42,4 +42,26 @@ test('ids are unique and every wing is used', () => {
             wing.id,
         )
     }
+})
+
+test('numbers count the wings, and the exhibits in each wing, from 1 with no gaps', () => {
+    const expected: string[] = []
+    for (const [wingAt, wing] of WINGS.entries()) {
+        const count = CATALOG.filter((item) => item.wing === wing.id).length
+        for (let place = 1; place <= count; place++) {
+            expected.push(`E${wingAt + 1}.${place}`)
+        }
+    }
+    assert.deepEqual(
+        CATALOG.map((item) => item.number),
+        expected,
+    )
+})
+
+test('an id is a slug with no number, and an old numbered id still finds it', () => {
+    for (const item of CATALOG) {
+        assert.match(item.id, /^[a-z]+(?:-[a-z]+)*$/u)
+    }
+    assert.equal(currentId('02-frozen-frustum'), 'frozen-frustum')
+    assert.equal(currentId('frozen-frustum'), 'frozen-frustum')
 })

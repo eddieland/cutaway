@@ -20,7 +20,7 @@ export interface ChunkMeshesOptions {
     readonly materialFor?: (district: number) => Material
     /**
      * Chunks that are the same file may share their geometry: give the same key for each. A world that wraps
-     * shows one tile again and again towards the horizon (E14), and the GPU need hold it only once. Leave it
+     * shows one tile again and again towards the horizon (E3.5), and the GPU need hold it only once. Leave it
      * out and every chunk has geometry of its own.
      */
     readonly shareKey?: (cx: number, cz: number) => number
@@ -266,7 +266,7 @@ export class ChunkMeshes implements ChunkSink<DecodedChunk> {
 /**
  * A ground quad that follows the camera. Dispose its geometry and material when done. With `patternFadeM`, the
  * street pattern fades to a flat color between those two distances from the camera: for a ground seen to the
- * horizon (E14).
+ * horizon (E3.5).
  */
 export function createWorldGround(
     stage: StageUniforms,

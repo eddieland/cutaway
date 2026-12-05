@@ -45,7 +45,7 @@ function between(value: Node<'float'>, from: number, to: number): Node<'float'> 
  * is a bright line. Inside the Lens each cell takes a color from its distance to the gate, with a contour
  * every eight steps, and an arrow that points the way an agent standing there will walk.
  *
- * E21 Flow taught it; E41 Siege plays on it.
+ * E4.2 Flow taught it; E7.2 Siege plays on it.
  */
 export function createFlowGroundMaterial(
     stage: StageUniforms,

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@cutaway/exhibit-15-infinite": "*",
+    "@cutaway/exhibit-infinite": "*",
     "@cutaway/stream": "*"
   }
 }

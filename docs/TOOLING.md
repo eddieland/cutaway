@@ -309,10 +309,10 @@ The app is the only package with scripts of its own:
     },
     "dependencies": {
         "@cutaway/core": "*",
-        "@cutaway/exhibit-00-hello-xray": "*",
-        "@cutaway/exhibit-02-frozen-frustum": "*",
-        "@cutaway/exhibit-12-the-conveyor": "*",
-        "@cutaway/exhibit-13-hitch-hunter": "*",
+        "@cutaway/exhibit-hello-xray": "*",
+        "@cutaway/exhibit-frozen-frustum": "*",
+        "@cutaway/exhibit-the-conveyor": "*",
+        "@cutaway/exhibit-hitch-hunter": "*",
         "@cutaway/gfx": "*",
         "@cutaway/kit": "*",
         "@cutaway/shell": "*",
@@ -417,7 +417,7 @@ export function installDeviceBridge(): void {
 | `npm run bake`       | Write the kit, its LOD chains, the crowd, the chunked world and its tile tree into `apps/lab/public/baked/`   |
 | `npm run capture`    | Bake, then headless screenshots and checks into `.lab/captures/`                                              |
 | `npm run pass-check` | Bake, then the device pass driven headless: probes on WebGPU, the page on WebGL 2, `full` exhibits off screen |
-| `npm run clips`      | Bake, then film every exhibit's clip into `apps/lab/public/clips/` (committed); `-- --only 07` for one        |
+| `npm run clips`      | Bake, then film every exhibit's clip into `apps/lab/public/clips/` (committed); `-- --only meshlets` for one  |
 | `npm run og`         | Draw the link-preview card and the iOS icon into `apps/lab/public/` (committed)                               |
 | `npm run check`      | Format check, lint with type check, unit tests. The pre-commit gate                                           |
 | `npm run verify`     | `check` plus a production build. The CI gate                                                                  |
@@ -429,8 +429,8 @@ export function installDeviceBridge(): void {
 Agents get terser linter output with `npx oxlint --type-aware --type-check -f agent`.
 
 Three tools are run directly, after a bake: `node tools/journeys/src/report.ts` prints the simulated-journey tables kept
-in E12's notes, `node tools/journeys/src/infinite.ts` prints the one in E15's, and `node tools/spike-s3/src/node.ts` (or
-`browser.ts`, for a Chromium worker) reruns the payload-format benchmark of D20.
+in E3.3's notes, `node tools/journeys/src/infinite.ts` prints the one in E3.6's, and `node tools/spike-s3/src/node.ts`
+(or `browser.ts`, for a Chromium worker) reruns the payload-format benchmark of D20.
 
 To pass a flag to Vite, run it in the app's folder (`cd apps/lab && npx vite --port 5173`). `npm run dev -- --port 5173`
 goes through two layers of `npm run`, and Vite receives `5173` as its root directory.
@@ -509,7 +509,7 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   for `window.cutawayProbe.ready`, saves a screenshot and the counters to `.lab/captures/`, and checks each counter
   against a range. It then opens each exhibit, goes back to the gallery, and fails if the kit's leak check warned.
 - The run also drives the gallery's search at both viewports: `/` must focus it, `lod` must narrow the cards and include
-  E06, a query with no match must show the empty state, and its button must bring every card back. The screenshots are
+  E2.6, a query with no match must show the empty state, and its button must bring every card back. The screenshots are
   `gallery-search.png` and `gallery-search-phone.png`.
 - The same check then drives the gallery's section navigator: it must be hidden over the hero, mark exactly one section
   as the one being read, scroll to the wing whose entry is clicked and close, and close on Escape. The screenshots are
@@ -519,12 +519,12 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   shape.
 - A check may say `samePixelsAs`: the shot's scene must match an earlier shot's, with at most so many pixels differing
   by more than a tolerance. The log line gives both the count of pixels that are not exactly equal and the count over
-  the tolerance, and a picture of where they are is written beside the screenshots (D30). E53 and E01 use it to show
+  the tolerance, and a picture of where they are is written beside the screenshots (D30). E6.4 and E2.1 use it to show
   that a technique changed the counters and not the picture.
 - A check may list `pictures`: the exhibit's own off-screen targets, which it hands over through `shotPictures()` when
   the frame is held (D73). Each is saved as `<exhibit>-<shot>.<name>.png` and must not be blank, and a listed picture
-  that does not arrive fails the shot. E60 hands over `three` and `raw`: the town as three drew it and as the raw WebGPU
-  pass did.
+  that does not arrive fails the shot. E5.5 hands over `three` and `raw`: the town as three drew it and as the raw
+  WebGPU pass did.
 - Every shot also fails on a blank canvas. The harness screenshots the canvas without the interface, shrinks it to 32×32
   in the page, and requires the brightest and darkest pixels to differ by at least 16 of 255. A lost device or a scene
   that drew nothing is one flat color.
@@ -532,7 +532,7 @@ are added. three's WebGL 2 backend renders correctly in the same browser. So:
   scene first draws, and a screenshot must never catch it halfway.
 - Each line of output carries the frame's draw calls and triangles from `renderer.info.render`, as the HUD shows them,
   and the measured contrast.
-- `npm run capture -- --only 02` runs only the exhibits whose id contains `02`.
+- `npm run capture -- --only frustum` runs only the exhibits whose id contains `frustum`.
 - `npm run capture -- --only gallery` runs only the gallery search check.
 - `npm run capture -- --thumbs` also rewrites the gallery thumbnails in `apps/lab/public/thumbs/`, which are committed.
 - `npm run capture -- --webgpu` uses the WebGPU backend, for a machine with a real GPU.
@@ -587,9 +587,9 @@ What it does, in order, and how long it takes:
 | Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute. Pass, fail or error | 2 s   |
 | Rays (SR1, SR2)     | Track R's spikes, with the probes and needing no compute: three walks in the fragment stage against script, on this backend and on WebGL 2; then a million rays, timed            | 5 s   |
 | Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured, every pass timed. Thirty exhibits                                                                             | 7 min |
-| Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E21's `gpu`                                                                                   | 15 s  |
+| Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E4.2's `gpu`                                                                                  | 15 s  |
 | Rays again (SR2)    | The million rays once the exhibits are measured, and once more after the soak                                                                                                     | 2 s   |
-| Soak (S0)           | E12 playing itself for five minutes; the first and last half minute compared                                                                                                      | 5 min |
+| Soak (S0)           | E3.3 playing itself for five minutes; the first and last half minute compared                                                                                                     | 5 min |
 | Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                               |       |
 
 About thirteen minutes in all. The screen is asked to stay on; the tab must stay in front.
@@ -607,10 +607,11 @@ Where the Markdown goes. It is laid out by destination:
 
 Then run `npm run fmt`, which wraps the pasted lines.
 
-Switches, all optional: `?pass=probes` runs the facts and the probes only, in a second; `&only=21` measures the exhibits
-whose id contains `21`, and `&only=07,31,60` those whose id contains any item of the list; `&warm=3&measure=10` are the
-seconds per exhibit; `&soak=600&soakx=14` are the soak's seconds (0 for none) and exhibit; `&device=Pixel+8` names the
-device; `&auto=1` starts without the tap. On the dev server the whole report is also appended to `.lab/device.ndjson`.
+Switches, all optional: `?pass=probes` runs the facts and the probes only, in a second; `&only=flow` measures the
+exhibits whose id contains `flow`, and `&only=meshlets,lights,engine` those whose id contains any item of the list;
+`&warm=3&measure=10` are the seconds per exhibit; `&soak=600&soakx=horizon` are the soak's seconds (0 for none) and
+exhibit; `&device=Pixel+8` names the device; `&auto=1` starts without the tap. On the dev server the whole report is
+also appended to `.lab/device.ndjson`.
 
 **Only what still waits for a phone: `/?pass&pending=1`.** The build reads the repository when it starts
 (`pendingPhoneJobs` in `apps/lab/vite.config.ts`) and writes two lists into the page: the exhibits whose `NOTES.md` has
@@ -618,10 +619,10 @@ no row from a device pass in its Measurements table (a row whose notes begin "De
 the roadmap has not ticked. With `&pending=1` the pass measures only those exhibits, and it begins with a guided step
 for each pending spike that needs a hand:
 
-| Spike | Opens                               | Asks, by tap                                                        |
-| ----- | ----------------------------------- | ------------------------------------------------------------------- |
-| SW3   | E15 with `dig=1`: a tap marks a dig | Can the steering thumb dig without stopping the walk; did taps land |
-| SW1   | E52                                 | Did each hole appear within a frame or two                          |
+| Spike | Opens                                | Asks, by tap                                                        |
+| ----- | ------------------------------------ | ------------------------------------------------------------------- |
+| SW3   | E3.6 with `dig=1`: a tap marks a dig | Can the steering thumb dig without stopping the walk; did taps land |
+| SW1   | E6.3                                 | Did each hole appear within a frame or two                          |
 
 A guided step shows a card at the top of the screen over the live exhibit, with one Done button, then each question with
 Yes and No. The answers, the seconds spent, how long the exhibit took to arrive and its counters at the end go into the
@@ -639,7 +640,7 @@ soak runs, and the Markdown is produced (in `.lab/captures/pass-*.md`, with a sc
 A fourth run is `&pending=1` with a thumb: Playwright taps the canvas, Done and an answer to each question, and the run
 must record a dig and measure something. `npm run pass-check -- --pending` runs that one alone, in half a minute. The
 whole check takes about six minutes on a machine with a GPU's worth of cores; on a slow software renderer the third run
-can report "content had not all arrived after 60 s" for an exhibit measured straight after E05, whose frames the GPU is
+can report "content had not all arrived after 60 s" for an exhibit measured straight after E2.5, whose frames the GPU is
 still working through.
 
 ## The phone loop

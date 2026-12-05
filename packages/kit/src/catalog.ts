@@ -5,9 +5,9 @@
 export type Wing = 'foundations' | 'culling' | 'streaming' | 'scale' | 'frame' | 'worlds' | 'capstone'
 
 export interface ExhibitMeta {
-    /** Folder and URL id: "02-frozen-frustum". */
+    /** Folder and URL id: "frozen-frustum". It never carries the number, so renumbering renames nothing (D85). */
     readonly id: string
-    /** Catalog number: "E02". */
+    /** Catalog number, "E2.2": the wing's place in `WINGS`, then the exhibit's place in its wing, both from 1. */
     readonly number: string
     readonly title: string
     readonly wing: Wing
@@ -41,12 +41,12 @@ function entry(
     teaches: string,
     note = '',
 ): ExhibitMeta {
-    return { id: `${number.slice(1)}-${slug}`, number, title, wing, needs, teaches, note }
+    return { id: slug, number, title, wing, needs, teaches, note }
 }
 
 export const CATALOG: readonly ExhibitMeta[] = [
     entry(
-        'E00',
+        'E1.1',
         'hello-xray',
         'Hello, X-ray',
         'foundations',
@@ -54,7 +54,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'How to read every other exhibit: the Lens, the observer, the HUD, the break-it switch.',
     ),
     entry(
-        'E01',
+        'E2.1',
         'draw-call-tax',
         'The Draw Call Tax',
         'culling',
@@ -62,7 +62,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Every draw call costs CPU time no matter how little it draws. Instancing draws many copies in one call.',
     ),
     entry(
-        'E02',
+        'E2.2',
         'frozen-frustum',
         'The Frozen Frustum',
         'culling',
@@ -71,7 +71,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'signature exhibit',
     ),
     entry(
-        'E03',
+        'E2.3',
         'divide-the-world',
         'Divide the World',
         'culling',
@@ -80,7 +80,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'exists.',
     ),
     entry(
-        'E04',
+        'E2.4',
         'the-sieve',
         'The Sieve',
         'culling',
@@ -89,7 +89,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             "the draw's instance count itself. CPU cost stops depending on how many objects exist.",
     ),
     entry(
-        'E05',
+        'E2.5',
         'hide-and-seek',
         'Hide and Seek',
         'culling',
@@ -98,7 +98,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'of depth images makes the test cheap. It is also one frame out of date, and that has consequences.',
     ),
     entry(
-        'E06',
+        'E2.6',
         'far-enough',
         'Far Enough',
         'culling',
@@ -107,7 +107,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'cross-fading hide the switch.',
     ),
     entry(
-        'E07',
+        'E2.7',
         'meshlets',
         'Meshlets',
         'culling',
@@ -117,7 +117,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E10',
+        'E3.1',
         'first-frame',
         'First Frame',
         'streaming',
@@ -125,7 +125,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Startup is the first streaming problem. What has to arrive before the first pixel, and in what order?',
     ),
     entry(
-        'E11',
+        'E3.2',
         'sharpen-on-approach',
         'Sharpen on Approach',
         'streaming',
@@ -134,7 +134,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'screen, and stay inside a memory budget.',
     ),
     entry(
-        'E12',
+        'E3.3',
         'the-conveyor',
         'The Conveyor',
         'streaming',
@@ -144,7 +144,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'signature exhibit',
     ),
     entry(
-        'E13',
+        'E3.4',
         'hitch-hunter',
         'Hitch Hunter',
         'streaming',
@@ -154,7 +154,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'them.',
     ),
     entry(
-        'E14',
+        'E3.5',
         'horizon',
         'Horizon',
         'streaming',
@@ -163,7 +163,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'you approach. The idea behind planet-scale map and city viewers.',
     ),
     entry(
-        'E15',
+        'E3.6',
         'infinite',
         'Infinite',
         'streaming',
@@ -173,7 +173,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'finale of the Worlds wing',
     ),
     entry(
-        'E16',
+        'E3.7',
         'second-visit',
         'Second Visit',
         'streaming',
@@ -183,7 +183,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'side quest',
     ),
     entry(
-        'E20',
+        'E4.1',
         'swarm',
         'Swarm',
         'scale',
@@ -192,7 +192,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'the draw reads it without the CPU touching it.',
     ),
     entry(
-        'E21',
+        'E4.2',
         'flow',
         'Flow',
         'scale',
@@ -200,7 +200,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Flow-field pathfinding: solve the path problem once for the map, not once per agent.',
     ),
     entry(
-        'E22',
+        'E4.3',
         'crowd',
         'Crowd',
         'scale',
@@ -209,7 +209,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'its own frame.',
     ),
     entry(
-        'E23',
+        'E4.4',
         'neighbors',
         'Neighbors',
         'scale',
@@ -218,7 +218,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E24',
+        'E4.5',
         'let-it-settle',
         'Let It Settle',
         'scale',
@@ -227,7 +227,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             "neighbor's, changed in the last tick; the rest of the table costs nothing.",
     ),
     entry(
-        'E30',
+        'E5.1',
         'where-the-milliseconds-go',
         'Where the Milliseconds Go',
         'frame',
@@ -235,7 +235,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'A frame is a sequence of passes, each with a cost, and the GPU can time them.',
     ),
     entry(
-        'E31',
+        'E5.2',
         'many-lights',
         'Many Lights',
         'frame',
@@ -245,7 +245,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E32',
+        'E5.3',
         'fewer-pixels',
         'Fewer Pixels',
         'frame',
@@ -254,7 +254,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'than desktops: heat.',
     ),
     entry(
-        'E33',
+        'E5.4',
         'bounce',
         'Bounce',
         'frame',
@@ -263,7 +263,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'harmonics, and blended between the eight probes round each pixel.',
     ),
     entry(
-        'E60',
+        'E5.5',
         'no-engine',
         'No Engine',
         'frame',
@@ -272,7 +272,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'out by hand beside the engine that normally hides them.',
     ),
     entry(
-        'E70',
+        'E5.6',
         'one-ray',
         'One Ray',
         'frame',
@@ -280,16 +280,16 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'A picture can be made by asking one question for every pixel: what is the nearest thing along this line?',
     ),
     entry(
-        'E71',
+        'E5.7',
         'twenty-questions',
         'Twenty Questions',
         'frame',
         'basic',
         'A ray does not ask every box. It asks a tree of boxes, and a box it misses rules out everything inside: ' +
-            "E03's hierarchy, asked by a ray instead of by a frustum.",
+            "E2.3's hierarchy, asked by a ray instead of by a frustum.",
     ),
     entry(
-        'E72',
+        'E5.8',
         'line-of-sight',
         'Line of Sight',
         'frame',
@@ -297,7 +297,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'A shadow is a second question, asked from where the first ray landed: can the light be seen from here?',
     ),
     entry(
-        'E73',
+        'E5.9',
         'a-thousand-guesses',
         'A Thousand Guesses',
         'frame',
@@ -307,7 +307,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'samples quadruple.',
     ),
     entry(
-        'E74',
+        'E5.10',
         'yesterdays-samples',
         "Yesterday's Samples",
         'frame',
@@ -316,7 +316,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'if it is still the same surface.',
     ),
     entry(
-        'E50',
+        'E6.1',
         'seed',
         'Seed',
         'worlds',
@@ -325,7 +325,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'identically.',
     ),
     entry(
-        'E51',
+        'E6.2',
         'octaves',
         'Octaves',
         'worlds',
@@ -333,7 +333,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Noise is smoothed randomness, and terrain is several layers of it added at different scales.',
     ),
     entry(
-        'E52',
+        'E6.3',
         'blocks',
         'Blocks',
         'worlds',
@@ -342,7 +342,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'never built.',
     ),
     entry(
-        'E53',
+        'E6.4',
         'bigger-quads',
         'Bigger Quads',
         'worlds',
@@ -350,7 +350,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Greedy meshing: neighboring faces that look the same merge into one large rectangle.',
     ),
     entry(
-        'E54',
+        'E6.5',
         'rooms',
         'Rooms',
         'worlds',
@@ -359,7 +359,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'rooms so every one can be reached.',
     ),
     entry(
-        'E55',
+        'E6.6',
         'doorways',
         'Doorways',
         'worlds',
@@ -368,7 +368,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'and follow the doors.',
     ),
     entry(
-        'E56',
+        'E6.7',
         'tiles-that-fit',
         'Tiles That Fit',
         'worlds',
@@ -378,7 +378,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E57',
+        'E6.8',
         'caves',
         'Caves',
         'worlds',
@@ -388,7 +388,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E58',
+        'E6.9',
         'biomes',
         'Biomes',
         'worlds',
@@ -398,7 +398,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E80',
+        'E6.10',
         'elbow-room',
         'Elbow Room',
         'worlds',
@@ -408,7 +408,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'outranks every rival within reach.',
     ),
     entry(
-        'E81',
+        'E6.11',
         'downhill',
         'Downhill',
         'worlds',
@@ -417,7 +417,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.',
     ),
     entry(
-        'E82',
+        'E6.12',
         'switchbacks',
         'Switchbacks',
         'worlds',
@@ -426,7 +426,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'zigzag up hillsides; make road that exists cheap to travel and separate roads merge into a network.',
     ),
     entry(
-        'E83',
+        'E6.13',
         'keys-before-locks',
         'Keys Before Locks',
         'worlds',
@@ -435,7 +435,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'goes somewhere the player can already reach, so the level can always be finished.',
     ),
     entry(
-        'E84',
+        'E6.14',
         'a-thousand-dungeons',
         'A Thousand Dungeons',
         'worlds',
@@ -444,7 +444,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'at the spread, and test each one: what fails is made again.',
     ),
     entry(
-        'E85',
+        'E6.15',
         'torchlight',
         'Torchlight',
         'worlds',
@@ -453,7 +453,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'through the air. Placing or removing a light redoes only the cells it can reach.',
     ),
     entry(
-        'E86',
+        'E6.16',
         'bigger-than-a-chunk',
         'Bigger Than a Chunk',
         'worlds',
@@ -462,7 +462,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'decided on a coarser grid that every chunk it touches can ask.',
     ),
     entry(
-        'E87',
+        'E6.17',
         'only-what-changed',
         'Only What Changed',
         'worlds',
@@ -471,7 +471,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'the rest. The price is that the function can never change again.',
     ),
     entry(
-        'E88',
+        'E6.18',
         'round-the-corners',
         'Round the Corners',
         'worlds',
@@ -481,7 +481,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E89',
+        'E6.19',
         'small-planet',
         'Small Planet',
         'worlds',
@@ -491,7 +491,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
-        'E40',
+        'E7.1',
         'the-tour',
         'The Tour',
         'capstone',
@@ -500,7 +500,7 @@ export const CATALOG: readonly ExhibitMeta[] = [
             'through it with commentary. Pause anywhere and pull out the Lens.',
     ),
     entry(
-        'E41',
+        'E7.2',
         'siege',
         'Siege',
         'capstone',
@@ -510,6 +510,14 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'optional',
     ),
 ]
+
+/**
+ * Ids were "02-frozen-frustum" until D85, and links of that shape are out in the world. The id such a link means
+ * now, or the id unchanged.
+ */
+export function currentId(id: string): string {
+    return id.replace(/^\d\d-/u, '')
+}
 
 export function catalogEntry(id: string): ExhibitMeta {
     const found = CATALOG.find((item) => item.id === id)

@@ -2,7 +2,7 @@ import '@cutaway/shell/style.css'
 import type { CapabilityTier, ProbeResult } from '@cutaway/core'
 import { RayRateProbe, createGfx, loadArtKit, runGpuProbes, runWalkProbes, warmArtKit } from '@cutaway/gfx'
 import type { ArtKit, Gfx } from '@cutaway/gfx'
-import { CATALOG, WINGS, mountExhibit } from '@cutaway/kit'
+import { CATALOG, WINGS, currentId, mountExhibit } from '@cutaway/kit'
 import type { MountedExhibit } from '@cutaway/kit'
 import {
     copyText,
@@ -335,7 +335,24 @@ async function rayProbes(device: Gfx): Promise<ProbeResult[]> {
     return results
 }
 
+/** A link from before D85 names its exhibit with a number in front. Rewrite it in place, keeping everything else. */
+function adoptOldLink(): void {
+    const query = new URLSearchParams(location.search)
+    let changed = false
+    for (const key of ['x', 'hero']) {
+        const id = query.get(key)
+        if (id !== null && currentId(id) !== id) {
+            query.set(key, currentId(id))
+            changed = true
+        }
+    }
+    if (changed) {
+        history.replaceState(null, '', `${location.pathname}?${query.toString()}`)
+    }
+}
+
 async function boot(): Promise<void> {
+    adoptOldLink()
     const query = new URLSearchParams(location.search)
     // ?tier=none and ?tier=basic let a capable device preview what a lesser one sees.
     const tierOverride = query.get('tier')

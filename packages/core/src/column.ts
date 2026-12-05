@@ -1,12 +1,12 @@
 /**
- * One column of the voxel world, generated and written out ready for the GPU. E15 Infinite is the exhibit that
- * teaches it; it moved here when E86 Bigger Than a Chunk became the second to generate columns.
+ * One column of the voxel world, generated and written out ready for the GPU. E3.6 Infinite is the exhibit that
+ * teaches it; it moved here when E6.16 Bigger Than a Chunk became the second to generate columns.
  */
 import { FLOATS_PER_VERTEX } from './baked.ts'
 import { QUAD_STRIDE, QuadList, greedyQuads, writeQuadCorners } from './greedy.ts'
 import { BLOCK_UV, CHUNK, PADDED, TERRAIN_GAIN, VOXEL_FACES, blockUvAt, fillChunk } from './voxel.ts'
 
-/** Voxel chunks stacked in one column (E52's world is two chunks tall). */
+/** Voxel chunks stacked in one column (E6.3's world is two chunks tall). */
 export const COLUMN_CHUNKS = 2
 /** Quads in one upload slice. A slice is one mesh, uploaded in one go (D24). */
 export const SLICE_QUADS = 512
@@ -23,7 +23,7 @@ export function createColumnScratch(): ColumnScratch {
 }
 
 /**
- * What a caller may add to a chunk's blocks after the terrain is in and before the surface is found: E86's
+ * What a caller may add to a chunk's blocks after the terrain is in and before the surface is found: E6.16's
  * structures. It is given the padded blocks of voxel chunk (cx, cy, cz), border included, and must write the
  * border as well, from the same function of position, or the chunk's edge faces will be wrong.
  */
@@ -38,11 +38,11 @@ export const COLUMN_HEADER_INTS = 5
  * but the seed and where the chunk is.
  *
  * This is the whole Worlds wing in one function. The blocks come from the terrain function
- * (E50's hash, E51's octaves, E52's `fillChunk`). The surface is found and merged into
- * rectangles (E52, then E53's `greedyQuads`). The rectangles are written out as vertices, cut
+ * (E6.1's hash, E6.2's octaves, E6.3's `fillChunk`). The surface is found and merged into
+ * rectangles (E6.3, then E6.4's `greedyQuads`). The rectangles are written out as vertices, cut
  * into slices small enough to upload inside a frame's budget.
  *
- * `gain` is the terrain's roughness, one constant of the function. E87 changes it to show what a generator
+ * `gain` is the terrain's roughness, one constant of the function. E6.17 changes it to show what a generator
  * update does to a save.
  *
  * It needs nothing from the neighboring chunks, because `fillChunk` computes the border from
@@ -132,7 +132,7 @@ export function columnSliceBytes(quads: number): number {
     return quads * 4 * FLOATS_PER_VERTEX * 4 + quads * 6 * 2
 }
 
-/** How many faces a column had before merging: what E52 would have drawn. Read from its header. */
+/** How many faces a column had before merging: what E6.3 would have drawn. Read from its header. */
 export function columnFaces(bytes: ArrayBuffer): number {
     return new Int32Array(bytes, 0, COLUMN_HEADER_INTS)[3] ?? 0
 }

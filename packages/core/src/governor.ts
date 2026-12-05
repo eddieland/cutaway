@@ -1,12 +1,12 @@
 /**
  * Resolution governor: trades pixels for frame time. When frames run long it lowers the
  * device pixel ratio a notch; when they have been comfortable for a while it tries a notch
- * higher, and backs off for longer each time that attempt fails. E32 explains it on screen.
+ * higher, and backs off for longer each time that attempt fails. E5.3 explains it on screen.
  *
  * Pure logic. Feed it one frame time per frame; it never reads a clock.
  */
 export class ResolutionGovernor {
-    /** The floor. An exhibit may move it (E32 lowers it below 1, so a plain screen has room to scale too). */
+    /** The floor. An exhibit may move it (E5.3 lowers it below 1, so a plain screen has room to scale too). */
     minRatio: number
     readonly maxRatio: number
     readonly budgetMs: number

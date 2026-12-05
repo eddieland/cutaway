@@ -1,7 +1,7 @@
 /**
  * Should this chunk be drawn? A deliberately crude view test, for exhibits whose lesson is
  * elsewhere: a chunk is drawn when its center is within `viewM` and inside a cone around
- * the view direction, widened by the chunk's own half-diagonal. (E02 does this properly,
+ * the view direction, widened by the chunk's own half-diagonal. (E2.2 does this properly,
  * per object, with six planes.)
  *
  * `(dxM, dzM)` is the chunk center relative to the camera; `(dirX, dirZ)` a unit vector.

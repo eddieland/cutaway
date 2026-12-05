@@ -2,7 +2,7 @@
 
 Eight color (diffuse) maps from [Poly Haven](https://polyhaven.com), each 2,048 by 2,048 pixels, baseline JPEG,
 dedicated to the public domain under CC0 1.0 (see `LICENSE.txt` and <https://polyhaven.com/license>). The files are
-unmodified. E11 Sharpen on Approach streams them; `tools/bake` turns each into a KTX2 file with a full mip chain
+unmodified. E3.2 Sharpen on Approach streams them; `tools/bake` turns each into a KTX2 file with a full mip chain
 (decision D40).
 
 They were fetched on 2026-12-01 from the zuujis-cc0 mirrors on GitHub (`github.com/zuujis-cc0/polyhaven-textures-*`),

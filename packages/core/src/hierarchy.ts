@@ -1,10 +1,10 @@
 import { BOX_INSIDE, BOX_OUTSIDE, boxInFrustum, classifyBox, frustumCorners } from './frustum.ts'
 
 /**
- * Spatial hierarchies for culling: a uniform grid and a bounding-volume hierarchy. E03 Divide
+ * Spatial hierarchies for culling: a uniform grid and a bounding-volume hierarchy. E2.3 Divide
  * the World is the exhibit that teaches them.
  *
- * E02 tests every object against the frustum, every frame: the cost follows how many objects
+ * E2.2 tests every object against the frustum, every frame: the cost follows how many objects
  * *exist*. Both structures here group objects that are near each other and give each group a
  * box around all of it. Then one test of the group's box can settle the whole group:
  *
@@ -85,7 +85,7 @@ function takeAll(
     return at + room
 }
 
-/** Test each object of a stretch of `order` by itself, as E02 does, and keep the survivors. */
+/** Test each object of a stretch of `order` by itself, as E2.2 does, and keep the survivors. */
 function testEach(
     order: Uint32Array,
     first: number,

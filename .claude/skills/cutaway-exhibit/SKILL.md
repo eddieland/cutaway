@@ -13,14 +13,14 @@ An exhibit teaches one rendering technique by making it visible inside the scene
 switched off and measured on screen, it is a tech demo and is not finished.
 
 Read first, in this order: the exhibit's entry in `docs/EXHIBITS.md`, `docs/ARCHITECTURE.md` ("What an exhibit is", "The
-X-ray kit", "Performance budgets"), then an existing exhibit. `exhibits/00-hello-xray` is the smallest complete one;
-`exhibits/02-frozen-frustum` is the fullest.
+X-ray kit", "Performance budgets"), then an existing exhibit. `exhibits/hello-xray` is the smallest complete one;
+`exhibits/frozen-frustum` is the fullest.
 
 ## Where files go
 
 ```text
-exhibits/NN-short-name/
-├─ package.json          name "@cutaway/exhibit-NN-short-name"; copy 00-hello-xray's
+exhibits/short-name/
+├─ package.json          name "@cutaway/exhibit-short-name"; copy hello-xray's
 ├─ NOTES.md              brief at the top (template in docs/EXHIBITS.md), then the notes template
 └─ src/
    ├─ index.ts           defineExhibit({ meta, shots, lensDefault, mount }); wiring only
@@ -37,7 +37,9 @@ Wiring outside the folder, all of it required:
 1. `apps/lab/src/registry.ts`: one lazy import line.
 2. `apps/lab/package.json`: the exhibit as a dependency (`"*"`), then `npm install` to link the workspace.
 3. `packages/kit/src/catalog.ts`: the entry already exists for every exhibit in EXHIBITS.md; a test keeps the two in
-   step. Use `catalogEntry("NN-short-name")`.
+   step. Use `catalogEntry("short-name")`. The id is the short name alone. The number (`E2.2`) is the section's, then
+   the exhibit's place in it; a new exhibit goes at the end of its section in both files and takes the next number
+   (D85). Never put the number in a folder, package, id or object name.
 4. `tools/capture/src/shots.ts`: one check per shot, with counter ranges.
 5. `docs/ROADMAP.md`: tick the item when the exhibit is done.
 
@@ -76,7 +78,7 @@ Rules that make it a lesson:
 - **Use the shared color language** in `docs/EXHIBITS.md` through `PALETTE` from `@cutaway/core`: green is drawn, red
   wire is rejected by the frustum, and so on. Never invent a color for a meaning that has one, and never let color be
   the only signal: pair it with solid, wire or hatched.
-- **Show the failure modes**: pop-in, false positives, latency. E02 hatches sphere-test false positives yellow and
+- **Show the failure modes**: pop-in, false positives, latency. E2.2 hatches sphere-test false positives yellow and
   counts them.
 - **three's own version of the technique is off.** `frustumCulled = false` on every object; no `LOD`, no `BatchedMesh`
   culling, no `InstancedMesh` where batching is the lesson.
@@ -97,7 +99,7 @@ import type { MeshBasicNodeMaterial } from 'three/webgpu'
 export function addGround(scene: Scene, geometry: BufferGeometry, material: MeshBasicNodeMaterial): Mesh {
     const ground = new Mesh(geometry, material)
     // every object gets a name: scene dumps and inspectors read it
-    ground.name = 'e99-ground'
+    ground.name = 'short-name-ground'
     // culling is ours
     ground.frustumCulled = false
     // static
@@ -113,7 +115,7 @@ export function addGround(scene: Scene, geometry: BufferGeometry, material: Mesh
   every exhibit shares one light rig, fog and Lens.
 - `dispose()` removes and disposes everything `mount()` created. kit compares `renderer.info.memory` before and after
   and warns with the exhibit's name.
-- A portrait phone sees a narrow slice. Scale camera distance and field of view by `gfx.aspect`, as E00 does.
+- A portrait phone sees a narrow slice. Scale camera distance and field of view by `gfx.aspect`, as E1.1 does.
 
 ## Phone budget
 
@@ -142,7 +144,7 @@ A shot is a named, reproducible state: a query string and a frame count, declare
 `tools/capture/src/shots.ts`.
 
 ```ts
-// exhibits/NN-short-name/src/index.ts
+// exhibits/short-name/src/index.ts
 shots: {
   // first shot: also captured at the phone viewport
   hook: { query: "lens=off", frames: 12 },
@@ -154,14 +156,14 @@ shots: {
 ```ts
 // tools/capture/src/shots.ts
 {
-  exhibit: "NN-short-name",
+  exhibit: "short-name",
   shot: "hook",
   thumb: true,
   expect: { headline: [1500, 9000], drawCalls: [10, 22] },
   // portrait sees less
   phone: { headline: [400, 4000], drawCalls: [10, 22] },
 },
-{ exhibit: "NN-short-name", shot: "broken", expect: { headline: [50_000, 50_000] } },
+{ exhibit: "short-name", shot: "broken", expect: { headline: [50_000, 50_000] } },
 ```
 
 - At minimum: the hook, the reveal, and the break-it state, with ranges that would fail if the technique stopped
@@ -178,13 +180,13 @@ Run these and read the output; do not report from memory.
 ```sh
 npm run check                     # format, lint + types, unit tests
 npm run verify                    # check + production build
-npm run capture -- --only NN      # this exhibit: desktop and phone screenshots, counters, leak check
+npm run capture -- --only short-name   # this exhibit: desktop and phone screenshots, counters, leak check
 npm run capture                   # everything, before the PR
 ```
 
 Then:
 
-1. **Look at the screenshots.** Open `.lab/captures/NN-short-name-*.png` with the Read tool, desktop and phone. Is the
+1. **Look at the screenshots.** Open `.lab/captures/short-name-*.png` with the Read tool, desktop and phone. Is the
    technique visible? Does the HUD fit in portrait? Is anything clipped, black, or drawn over the controls?
 2. Capture printed `ok` for every shot: canvas not blank, no console warnings or errors, counters in range,
    `dispose leaves nothing behind`.

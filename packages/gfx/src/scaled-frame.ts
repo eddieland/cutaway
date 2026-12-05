@@ -6,7 +6,7 @@ import { createScaledFrameMaterial } from './scaled-frame.tsl.ts'
 import type { StageUniforms } from './stage.tsl.ts'
 
 /**
- * A frame drawn at some other resolution than the canvas's, for comparing the two side by side (E32).
+ * A frame drawn at some other resolution than the canvas's, for comparing the two side by side (E5.3).
  *
  * The resolution governor normally changes the canvas's own drawing buffer, and the browser scales that up to
  * the page. One canvas has one resolution, though, so to show native and scaled pixels in the same picture the

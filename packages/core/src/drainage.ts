@@ -1,6 +1,6 @@
 /**
- * Drainage: where rain goes on a grid of heights, and how much of it passes through each cell. E81 Downhill is
- * the exhibit that teaches it, and E82 Switchbacks prices a road by the rivers it finds.
+ * Drainage: where rain goes on a grid of heights, and how much of it passes through each cell. E6.11 Downhill is
+ * the exhibit that teaches it, and E6.12 Switchbacks prices a road by the rivers it finds.
  *
  * Let it rain evenly: one unit of water on every cell of land. Each cell hands all the water it has to one
  * neighbor, the lowest of the eight round it. Count what arrives. A cell that a hundred others drain through is
@@ -20,12 +20,12 @@
  * That is called a priority flood, and it gives step 1 something for nothing: the cell a hollow's floor was
  * reached from is the way out, so even a flat lake knows which way it drains.
  *
- * Heights live in flat arrays, one number a cell, row by row, as E51's do.
+ * Heights live in flat arrays, one number a cell, row by row, as E6.2's do.
  */
 import { MinHeap } from './heap.ts'
 import { fractalNoise2 } from './noise.ts'
 
-/** Cells along one side of the grid, and the meters between them: E51's. */
+/** Cells along one side of the grid, and the meters between them: E6.2's. */
 export const ISLAND_SIDE = 129
 export const ISLAND_CELLS = ISLAND_SIDE * ISLAND_SIDE
 /** A receiver of -1: the cell hands its water to nobody. */
@@ -36,7 +36,7 @@ const NEIGHBOR_Z = [0, 0, 1, -1, 1, -1, 1, -1] as const
 /** How far it is to each neighbor: the four beside, then the four diagonal. */
 const NEIGHBOR_M = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2] as const
 
-/** E51's terrain at its defaults: six octaves, the first 64 m wide and 9 m tall, each next half of both. */
+/** E6.2's terrain at its defaults: six octaves, the first 64 m wide and 9 m tall, each next half of both. */
 export function fillIslandHeights(seed: number, out: Float32Array): void {
     for (let z = 0; z < ISLAND_SIDE; z++) {
         for (let x = 0; x < ISLAND_SIDE; x++) {

@@ -1,5 +1,5 @@
 /**
- * Stand-ins for the tile tree (E14 Horizon): one per tile of every level above the chunks themselves.
+ * Stand-ins for the tile tree (E3.5 Horizon): one per tile of every level above the chunks themselves.
  * `packages/core/src/hlod.ts` describes the tree; this file makes the two kinds of stand-in it names.
  *
  * A recipe stand-in is the tile's own objects, thinned out. Each keeps its place and is drawn at the simplest

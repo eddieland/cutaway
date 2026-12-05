@@ -6,8 +6,8 @@ import { createWalkHit, walkRay } from './ray-walk.ts'
 import type { RayCamera, RayTree } from './ray-walk.ts'
 
 /**
- * One path of a path tracer (docs/ROADMAP.md, Track R, E73). A ray leaves the camera and lands; from there one ray
- * asks the sun, as E72's do, and one more leaves in a direction chosen by a hash, lands somewhere else, and asks
+ * One path of a path tracer (docs/ROADMAP.md, Track R, E5.9). A ray leaves the camera and lands; from there one ray
+ * asks the sun, as E5.8's do, and one more leaves in a direction chosen by a hash, lands somewhere else, and asks
  * again. What the path brings back is one guess at the light reaching the pixel. This is the reference in script;
  * `gfx/ray-path.tsl.ts` is the same path in the fragment stage, and a capture counts the pixels where the two
  * landed on different boxes.
@@ -19,7 +19,7 @@ export const PATH_MAX_BOUNCES = 4
 export const GUESS_SIDE = 64
 /**
  * Light is multiplied by this before it is shown. A matte surface sends back its color's share of what arrives
- * spread over a hemisphere, which divides by pi; this puts a sunlit wall back where E72 shows it.
+ * spread over a hemisphere, which divides by pi; this puts a sunlit wall back where E5.8 shows it.
  */
 export const PATH_EXPOSURE = Math.PI
 
@@ -83,7 +83,7 @@ const normal = new Float32Array(3)
 const start = new Float32Array(3)
 const through = new Float32Array(3)
 
-/** The sky along a direction: the horizon's color level, the zenith's straight up. As the probes of E33 see it. */
+/** The sky along a direction: the horizon's color level, the zenith's straight up. As the probes of E5.4 see it. */
 function sky(dx: number, dy: number, dz: number, channel: number): number {
     const { zenith, horizon } = BOUNCE_LIGHT
     const up = Math.sqrt(Math.max(0, dy / Math.hypot(dx, dy, dz)))

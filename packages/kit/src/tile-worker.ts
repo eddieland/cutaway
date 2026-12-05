@@ -1,7 +1,7 @@
 /**
  * The tile worker's entry point. It turns a tile's file into vertices, whatever the tile's level:
  *
- *   chunk, recipe   a recipe, expanded against the kit and its LOD levels (`expandChunk`, as E12's decode
+ *   chunk, recipe   a recipe, expanded against the kit and its LOD levels (`expandChunk`, as E3.3's decode
  *                   worker does), with ambient occlusion baked so near and far tiles are shaded alike.
  *   mesh            geometry already, copied out of the file.
  *

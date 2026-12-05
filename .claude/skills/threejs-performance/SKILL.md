@@ -42,7 +42,7 @@ Time CPU work with the frame-budget meter from `@cutaway/core` and show it on th
 One visible mesh is one draw. The count multiplies with every extra view (observer, inset) and every overlay drawn over
 the same objects (Lens wire, ghosts).
 
-- Many copies of a model: one draw through the slot list (`InstanceSet`), not one mesh each. E00's break-it switch is
+- Many copies of a model: one draw through the slot list (`InstanceSet`), not one mesh each. E1.1's break-it switch is
   exactly "one mesh each".
 - Debug lines, boxes and frusta: `DebugDraw` batches each of its three layers into one draw. Do not add a `LineSegments`
   per box.

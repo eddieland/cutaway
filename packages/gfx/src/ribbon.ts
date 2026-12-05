@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh } from 'three'
 import type { Material } from 'three'
 
 /**
- * A flat strip of quads laid over ground: a river (E81), a road (E82). Six vertices a segment, each with a `flow`
+ * A flat strip of quads laid over ground: a river (E6.11), a road (E6.12). Six vertices a segment, each with a `flow`
  * number that the ribbon's material may animate along. Made once with room for `capacity` segments.
  */
 export class Ribbon {

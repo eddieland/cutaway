@@ -7,7 +7,7 @@ import { scatterTown } from './town.ts'
  * (docs/ROADMAP.md, Track R; SR1 and SR2). The same walk is written in TSL in `gfx/ray-walk.tsl.ts`, and a spike
  * counts the pixels where the two disagree.
  *
- * E03's tree gains one number a node: where to go when the ray misses it. With the nodes laid out parent first, then
+ * E2.3's tree gains one number a node: where to go when the ray misses it. With the nodes laid out parent first, then
  * everything under its left child, then everything under its right, a hit means "go to the next node" and a miss
  * means "skip to `miss`", so the walk is one loop over a list with shortcuts.
  *
@@ -24,7 +24,7 @@ export interface RayTree {
     readonly box: Int32Array
 }
 
-/** Build E03's tree with one object a leaf, and lay its nodes out in the order a walk visits them. */
+/** Build E2.3's tree with one object a leaf, and lay its nodes out in the order a walk visits them. */
 export function buildRayTree(min: Float32Array, max: Float32Array, count: number): RayTree {
     const center = new Float32Array(count * 3)
     const half = new Float32Array(count * 3)
@@ -376,7 +376,7 @@ export interface RayBoxes {
 const KIND_HALF_M = [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.5, 0.06, 0.3, 0.35, 0.08, 0.25, 0.15, 0.2, 0.1, 0.1]
 const KIND_HEIGHT_M = [2, 2.4, 2.8, 3.2, 3.6, 4, 4.4, 5, 3, 1.6, 0.3, 0.5, 0.25, 0.3, 0.3, 0.4, 0.2, 0.25]
 
-/** E02's town of `count` objects as boxes, with one more for the ground: its last. */
+/** E2.2's town of `count` objects as boxes, with one more for the ground: its last. */
 export function rayTown(seed: number, count: number): RayBoxes {
     const town = scatterTown(seed, count)
     const min = new Float32Array((count + 1) * 3)

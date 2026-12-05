@@ -19,7 +19,7 @@ function spawnTileWorker(): PoolWorker<ToTileWorker> {
 }
 
 /**
- * E12's worker pool, with tiles of any level as its jobs. One pool serves every level's streamer, so the
+ * E3.3's worker pool, with tiles of any level as its jobs. One pool serves every level's streamer, so the
  * levels share the workers as they share the network.
  */
 export function createTilePool(size: number, init: Omit<TileInitMessage, 'type'>): TilePool {

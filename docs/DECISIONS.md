@@ -216,7 +216,7 @@ holds a _slot list_ of instance indices. Each model is one draw whose Nth instan
 shorter list and uploads 4 bytes per object; nothing else changes per frame.
 
 **Why.** It is the same shape as the GPU-driven path in ARCHITECTURE (the vertex stage finds its transform through an
-index), so E04 replaces "the CPU writes the list" with "a compute pass writes the list" and little else. It works on
+index), so E2.4 replaces "the CPU writes the list" with "a compute pass writes the list" and little else. It works on
 both tiers: vertex-stage `textureLoad` exists in WebGL 2 and WebGPU. And it uses no instanced vertex buffers, which the
 risks table says to avoid on iOS.
 
@@ -224,7 +224,7 @@ risks table says to avoid on iOS.
 
 - _`InstancedMesh` with a compacted `instanceMatrix`._ The obvious three way. Rewrites 64 bytes per visible object per
   frame and relies on instanced vertex buffers.
-- _Storage buffers (`instancedArray`)._ The natural WebGPU form, and where E04 goes. On the WebGL 2 backend three
+- _Storage buffers (`instancedArray`)._ The natural WebGPU form, and where E2.4 goes. On the WebGL 2 backend three
   emulates them, which is one more thing that could differ between tiers for a `basic` exhibit.
 
 **Cost.** Two texture fetches per vertex for the transform. Not measured on a phone.
@@ -311,13 +311,13 @@ reader is about 150 lines and only accepts what the kit uses.
 
 ## D17. Scope widens to how games build worlds
 
-**Decision.** Cutaway teaches real-time graphics and game techniques, not only rendering. A Worlds wing (E50 to E58,
-with E15 as its finale) covers procedural generation: seeded placement, noise terrain, voxel worlds, generated dungeons.
-Exhibits there may teach a content or design technique, as long as they keep the five beats.
+**Decision.** Cutaway teaches real-time graphics and game techniques, not only rendering. A Worlds wing (E6.1 to E6.9,
+with E3.6 as its finale) covers procedural generation: seeded placement, noise terrain, voxel worlds, generated
+dungeons. Exhibits there may teach a content or design technique, as long as they keep the five beats.
 
 **Why.** The human asked for it, on 2026-11-30, and said drifting toward game design is the intent. It was already half
-true: E21 Flow is pathfinding and E41 Siege is a playable slice. The wing also pays rendering back: voxel meshing (E52,
-E53) and portal culling (E55) are rendering techniques that need a generated world to stand on.
+true: E4.2 Flow is pathfinding and E7.2 Siege is a playable slice. The wing also pays rendering back: voxel meshing
+(E6.3, E6.4) and portal culling (E6.6) are rendering techniques that need a generated world to stand on.
 
 **What stays fixed.** One idea per exhibit, a break-it switch, a number on screen, determinism (D9), headless logic with
 tests on counts. A generator that cannot be switched off or shown is a tech demo, not an exhibit.
@@ -328,7 +328,7 @@ instead of a copy of an existing game's.
 
 **Alternatives.**
 
-- Keep generation as the single side quest E15. Too small for what the human wants to learn.
+- Keep generation as the single side quest E3.6. Too small for what the human wants to learn.
 - A separate project. Would throw away the shell, the X-ray kit and the learning loop, which are the expensive parts.
 
 **Reopen when.** The wing's exhibits stop fitting the five beats, or the track starves the numbered phases.
@@ -454,8 +454,8 @@ chunk, off the main thread. GLB adds nothing a recipe lacks, costs a 249 kB work
 smaller than the plain geometry binary.
 
 **What it changes downstream.** With files this small the network is bound by latency, not bandwidth, on any realistic
-link. That is why E12's concurrency switch behaves as it does (D21), and why decode would be too cheap to demonstrate in
-E13 without the occlusion bake (D23).
+link. That is why E3.3's concurrency switch behaves as it does (D21), and why decode would be too cheap to demonstrate
+in E3.4 without the occlusion bake (D23).
 
 **Cost.** A chunk can only contain kit models. Terrain, or anything unique to one place, needs a geometry section added
 to the chunk layout.
@@ -468,17 +468,17 @@ to the chunk layout.
 
 **Decision.** The simulated transport gives every request a latency, then bytes at a rate shared equally by all
 transferring requests, and a seeded chance of failing part-way. Presets: 4G is 165 ms and 1,125 kB/s; 3G is 560 ms and
-200 kB/s; slow 3G is 2,000 ms and 50 kB/s. E12 keeps the cap at six, the per-host limit of HTTP/1.1.
+200 kB/s; slow 3G is 2,000 ms and 50 kB/s. E3.3 keeps the cap at six, the per-host limit of HTTP/1.1.
 
 **Where the presets come from.** They are modeled on Chrome DevTools' throttling presets as the agent remembers them.
 They were not checked against DevTools, and they are nominal: use them to compare settings, not as claims about a
 network.
 
-**Finding.** The catalog says of E12's third break-it switch: "No concurrency cap: everything arrives late." The journey
-simulations say that is true only when bandwidth is the limit. With chunk recipes (D20) it never is on the presets: each
-request is one round trip, so six at a time is the bottleneck, and removing the cap makes every preset _better_ (slow 3G
-at 8 m/s: 2,743 hole-ticks with the cap, 0 without). On a link thin enough to be bandwidth-bound (6 kB/s) the catalog's
-sentence holds: 2,172 hole-ticks with the cap, 23,822 without. Both are asserted in
+**Finding.** The catalog says of E3.3's third break-it switch: "No concurrency cap: everything arrives late." The
+journey simulations say that is true only when bandwidth is the limit. With chunk recipes (D20) it never is on the
+presets: each request is one round trip, so six at a time is the bottleneck, and removing the cap makes every preset
+_better_ (slow 3G at 8 m/s: 2,743 hole-ticks with the cap, 0 without). On a link thin enough to be bandwidth-bound (6
+kB/s) the catalog's sentence holds: 2,172 hole-ticks with the cap, 23,822 without. Both are asserted in
 `packages/stream/src/journey.test.ts`.
 
 **What was done.** The switch does what its label says, the bandwidth slider goes down to 4 kB/s so the regime where the
@@ -500,8 +500,9 @@ disagrees with the model.
 
 ## D22. The streamed world is 32 by 32 chunks and wraps
 
-**Decision.** The world E12 and E13 share is 32 x 32 chunks of 24 m (768 m across), generated per chunk from a seed, and
-it wraps at its edges. Chunk coordinates are unbounded integers; the catalog maps them onto the baked world modulo 32.
+**Decision.** The world E3.3 and E3.4 share is 32 x 32 chunks of 24 m (768 m across), generated per chunk from a seed,
+and it wraps at its edges. Chunk coordinates are unbounded integers; the catalog maps them onto the baked world
+modulo 32.
 
 **Why wrap.** "Five minutes without reaching an edge" at the top speed of 40 m/s is 12 km. A world that size is 250,000
 chunks. Wrapping gives travel without end from 1,024 chunk files (443 kB) and a 19 kB manifest, and it needs nothing
@@ -515,7 +516,7 @@ at 40 m/s. A viewer flying straight will recognize a block. The districts make t
 onto a library of chunk files, which never repeats as a whole but loses the districts and stops being "a world that was
 baked".
 
-**Reopen when.** The repeat is noticed in practice, or E15 Infinite arrives and generates chunks at run time from the
+**Reopen when.** The repeat is noticed in practice, or E3.6 Infinite arrives and generates chunks at run time from the
 same generator.
 
 ---
@@ -530,14 +531,14 @@ The result is stored as the length of the vertex normal, so the vertex layout do
 
 1. The stage has no shadow maps, and merged low-poly geometry with no contact shading floats. Baked occlusion grounds
    buildings and darkens the gaps between them, at no cost per frame.
-2. Without it, decoding a chunk takes 0.3 ms (D20) and E13's first lesson, "decode belongs in a worker", could not be
+2. Without it, decoding a chunk takes 0.3 ms (D20) and E3.4's first lesson, "decode belongs in a worker", could not be
    shown: moving 0.3 ms onto the main thread hitches nothing. With the bake a typical chunk is 6.4 ms in a worker in
    desktop Chromium, which is a real stage of work with a real reason to be off the main thread.
 
 **Cost.** Chunks arrive later by the decode time (a typical chunk, 6 ms here; unknown on a phone, probably several times
 that). Self-occlusion is ignored: an object is shaded by the ground and its neighbors, not by its own overhangs.
 
-**Alternative.** Leave decode cheap and accept that E13 has two demonstrable causes, not three. That is the choice if
+**Alternative.** Leave decode cheap and accept that E3.4 has two demonstrable causes, not three. That is the choice if
 the phones show the bake making chunks arrive late.
 
 **Reopen when.** The phone column of D20 shows the bake costing more than about 30 ms a chunk, or a real shadow
@@ -547,7 +548,7 @@ technique arrives.
 
 ## D24. Uploads are forced, timed, and sliced by mesh
 
-**Decision.** A decoded chunk is cut by the worker into parts of at most 8,192 vertices (16,384 in E12). Each part
+**Decision.** A decoded chunk is cut by the worker into parts of at most 8,192 vertices (16,384 in E3.3). Each part
 becomes its own geometry and mesh, and is uploaded by `GeometryUploader`: it draws the geometry's first triangle into a
 1 x 1 off-screen target with a trivial material, which makes three create the vertex and index buffers there and then.
 The streamer uploads parts nearest first until the frame's upload budget is spent, and always at least one.
@@ -567,17 +568,17 @@ budget" needs. The vertices are interleaved in one buffer, so one draw uploads p
   culling off anyway.
 - _The raw device._ Not needed.
 
-**Cost.** One mesh, and so one draw call, per part: a chunk is one to three draws. E12's observer view shows every live
+**Cost.** One mesh, and so one draw call, per part: a chunk is one to three draws. E3.3's observer view shows every live
 chunk in two views and reaches 140 to 190 draw calls, around the budget of 150. An extra, empty render pass per slice.
 Meshes are pooled and reused, because three keeps a render object per mesh for as long as the mesh exists. And three
 keeps the CPU copy of each buffer, so memory in use is about twice what the budget counts.
 
 **Not verified.** Everything above was run on the WebGL 2 backend on a software renderer (D13), where one slice costs 5
-to 13 ms: more than E13's whole 4 ms allowance. On a real GPU it should be a small fraction of that. It has not been
+to 13 ms: more than E3.4's whole 4 ms allowance. On a real GPU it should be a small fraction of that. It has not been
 measured on one, and it has not run on the WebGPU backend at all.
 
 **Related.** A pipeline's compile time cannot be forced or timed the same way: three compiles inside its render call.
-E13 infers it as the render call's excess on a frame that draws a material for the first time. Warm-up is three's own
+E3.4 infers it as the render call's excess on a frame that draws a material for the first time. Warm-up is three's own
 `compileAsync`.
 
 **Reopen when.** A phone shows one slice over budget (make parts smaller, or move to pooled buffers), or the draw-call
@@ -587,11 +588,11 @@ count in the observer view hurts.
 
 ## D25. Geometry we generate is colored from the kit's palette, not built from kit pieces
 
-**Decision.** Noise terrain (E51), voxel blocks (E52) and dungeon walls and floors (E54, E55) are meshes we build, with
-their UVs pointed at swatches of the kit's one palette texture. `KIT_SWATCH` in `core` names the swatches. Kit pieces
-furnish them: a town on the terrain, boxes and benches in the rooms.
+**Decision.** Noise terrain (E6.2), voxel blocks (E6.3) and dungeon walls and floors (E6.5, E6.6) are meshes we build,
+with their UVs pointed at swatches of the kit's one palette texture. `KIT_SWATCH` in `core` names the swatches. Kit
+pieces furnish them: a town on the terrain, boxes and benches in the rooms.
 
-**Why.** The catalog says of E54 "walls and floors are kit pieces". The kit is a city kit (D15): it has no wall, floor
+**Why.** The catalog says of E6.5 "walls and floors are kit pieces". The kit is a city kit (D15): it has no wall, floor
 or terrain piece. D17 already allows voxel terrain "colored from the kit's palette"; this applies the same rule to
 everything else the Worlds wing has to generate, so it sits beside the kit's own models under the same light.
 
@@ -611,7 +612,7 @@ the table has to be redone.
 
 ## D26. A dungeon is one mesh drawn by index list, and its corridors are straight by construction
 
-**Decision.** Two choices that E55 forced on E54.
+**Decision.** Two choices that E6.6 forced on E6.5.
 
 1. The dungeon is a single mesh. Its triangles are grouped by cell (room or corridor), and culling copies the visible
    cells' runs of indices into a dynamic index buffer when the visible set changes (`DungeonView` in `gfx`).
@@ -642,12 +643,12 @@ a software renderer only.
 ## D27. Voxel chunks are meshed in the worker pool, with no main-thread path (spike SW1 reworded)
 
 **Question.** The roadmap had spike SW1 ask how long one 32-cubed chunk takes to mesh on the main thread of a phone, "to
-decide whether E52 can ship before the worker pool exists". The pool was built in Phase 3, before E52.
+decide whether E6.3 can ship before the worker pool exists". The pool was built in Phase 3, before E6.3.
 
-**Decision.** E52 meshes every chunk in workers and has no code that meshes on the main thread. `stream`'s decode pool
+**Decision.** E6.3 meshes every chunk in workers and has no code that meshes on the main thread. `stream`'s decode pool
 became a general `WorkerPool` (a queue, one job per worker, cancellation, transferable results); decoding is one job
-type on it and E52's meshing is another, with its own worker file inside the exhibit. SW1 now asks whether a main-thread
-fallback is ever needed, and its phone measurement is still open.
+type on it and E6.3's meshing is another, with its own worker file inside the exhibit. SW1 now asks whether a
+main-thread fallback is ever needed, and its phone measurement is still open.
 
 **Why.** A chunk takes 2 to 6 ms to fill and mesh on the agent's machine, and phones are several times slower: on the
 main thread that is a missed frame per chunk, 128 times over at load and once per edit. A worker makes the question of
@@ -660,12 +661,12 @@ from the terrain function), so the job is a few numbers in and four buffers out.
 - _A separate pool class for meshing._ Less change to `stream`, and two copies of the queue and cancellation logic.
 
 **Cost.** An edit shows a frame or two late, when the worker replies. A browser where module workers do not start shows
-nothing. The mesher runs from an exhibit's own worker file, so E15 will have to move it to a package to reuse it.
+nothing. The mesher runs from an exhibit's own worker file, so E3.6 will have to move it to a package to reuse it.
 
 **On the phone.** SW1 came back from the iPhone on 2026-12-04: four cores, 128 chunks meshed in workers, the last in
 about a millisecond, and each of 54 edits seen within a frame or two. No fallback is needed, and the decision stands.
 
-**Reopen when.** A phone's workers fail to start or fall behind, or E53 and E15 need the mesher outside this exhibit.
+**Reopen when.** A phone's workers fail to start or fall behind, or E6.4 and E3.6 need the mesher outside this exhibit.
 
 ---
 
@@ -674,36 +675,36 @@ about a millisecond, and each of 54 edits seen within a frame or two. No fallbac
 Answers the "reopen when" of D27.
 
 **Decision.** `packages/core/src/voxel.ts` holds the block world: the terrain function, the block kinds and their
-colors, and `fillChunk`. It moved out of E52's `technique.ts` when E53 needed the same chunks. The greedy mesher,
-`packages/core/src/greedy.ts`, was written there from the start, not in E53's `technique.ts`, because E15 was built in
-the same change and meshes every chunk with it. Each exhibit still has its own worker file: E52's builds faces, E53's
-builds quads with the data its Lens outline needs, E15's builds whole columns in upload slices.
+colors, and `fillChunk`. It moved out of E6.3's `technique.ts` when E6.4 needed the same chunks. The greedy mesher,
+`packages/core/src/greedy.ts`, was written there from the start, not in E6.4's `technique.ts`, because E3.6 was built in
+the same change and meshes every chunk with it. Each exhibit still has its own worker file: E6.3's builds faces, E6.4's
+builds quads with the data its Lens outline needs, E3.6's builds whole columns in upload slices.
 
 **Why.** Exhibits do not import each other, so anything two of them share goes down a layer (AGENTS.md). It is the same
-move E02's plane tests made when E55 arrived, and the exhibit's `technique.ts` keeps what is its own and points at the
+move E2.2's plane tests made when E6.6 arrived, and the exhibit's `technique.ts` keeps what is its own and points at the
 rest.
 
 **Alternatives.**
 
 - _One shared voxel worker in `stream`._ One worker file for three exhibits. The three want different outputs (faces
   with edits, quads with outline data, columns in slices), so it would be one worker with three modes.
-- _Write the mesher in E53 and move it when E15 lands._ The letter of "move it when a second exhibit needs it", and a
+- _Write the mesher in E6.4 and move it when E3.6 lands._ The letter of "move it when a second exhibit needs it", and a
   file written to be moved a commit later.
 
-**Cost.** E52's and E53's `technique.ts` are no longer the whole page: each opens by sending the reader to `core`. And
+**Cost.** E6.3's and E6.4's `technique.ts` are no longer the whole page: each opens by sending the reader to `core`. And
 `core` code may not use `!` on typed-array reads, so the shared half reads a little heavier than the exhibit half.
 
-**Also decided here.** The terrain gained patches of moss, so that flat ground is not one block kind and E53's "merge
-across colors" has something to show. E52's face counts did not change.
+**Also decided here.** The terrain gained patches of moss, so that flat ground is not one block kind and E6.4's "merge
+across colors" has something to show. E6.3's face counts did not change.
 
-**Reopen when.** A voxel exhibit needs something the shared chunk cannot hold: caves (E57) want a density field, not a
+**Reopen when.** A voxel exhibit needs something the shared chunk cannot hold: caves (E6.8) want a density field, not a
 height.
 
 ---
 
 ## D29. A generated world streams through a generator transport, in a frame around a movable origin
 
-**Decision.** Three choices that E15 Infinite forced.
+**Decision.** Three choices that E3.6 Infinite forced.
 
 1. The generator is a `Transport` (`packages/stream/src/generator.ts`). Its `fetch` reads a chunk's coordinates out of
    the URL and returns the generated bytes. A transport may declare `generates`, and the streamer then counts its bytes
@@ -721,7 +722,7 @@ origin, which tore: three r187 multiplies the view and model matrices on the GPU
 **Alternatives.**
 
 - _A new "source" interface for the streamer, with fetch-and-decode as one implementation and generate as another._
-  Cleaner types, and a rewrite of the class E12 and E13 are tested against.
+  Cleaner types, and a rewrite of the class E3.3 and E3.4 are tested against.
 - _`renderer.highPrecision = true`._ three's own answer: it multiplies the two matrices on the CPU. It is a setting of
   the shared renderer, it changes every exhibit's shaders, and world positions in the fragment stage (fog, the island
   fade) would still be 32-bit.
@@ -745,13 +746,13 @@ the journeys show the edge (one worker at 200 ms a chunk fails at 40 m/s).
 shot's, with at most so many pixels differing by more than a tolerance. The harness logs both the count of pixels that
 are not exactly equal and the count over the tolerance, and writes a picture of where they are.
 
-**Why.** E53's catalog entry is done "when the two meshes are pixel-identical in a capture". The comparison showed they
+**Why.** E6.4's catalog entry is done "when the two meshes are pixel-identical in a capture". The comparison showed they
 are not: 2,057 of 518,400 pixels differ visibly between the merged mesh and one quad per face, single pixels along
 edges, while the same mesh drawn twice differs by none. That is greedy meshing's T-junction cracks, counted. The check
 asserts the picture stays the same but for that many pixels.
 
-**Alternative.** Hold E53 to zero differing pixels, by adding vertices at T-junctions. It would give back a good part of
-what merging saves, to hide an artifact the exhibit is meant to show.
+**Alternative.** Hold E6.4 to zero differing pixels, by adding vertices at T-junctions. It would give back a good part
+of what merging saves, to hide an artifact the exhibit is meant to show.
 
 **Cost.** The catalog's sentence is not met as written. Nothing in EXHIBITS.md was reworded; the proposal is "the two
 meshes differ only by T-junction cracks, counted in a capture".
@@ -760,9 +761,9 @@ meshes differ only by T-junction cracks, counted in a capture".
 
 ---
 
-## D31. E10's staged load is a recorded replay of the real files' sizes
+## D31. E3.1's staged load is a recorded replay of the real files' sizes
 
-**Decision.** Four choices in E10 First Frame.
+**Decision.** Four choices in E3.1 First Frame.
 
 1. The load the viewer watches is a replay. A loader (`StagedLoad`) runs to the end on the simulated transport when a
    setting changes; the exhibit plays the record back on the simulation clock.
@@ -780,7 +781,7 @@ numbers should be its own. (3) is the catalog's question read literally: "what h
 
 **Alternatives.**
 
-- _Throttle the real fetches._ What E12 does, with the simulated transport in front of the real one. The page's script
+- _Throttle the real fetches._ What E3.3 does, with the simulated transport in front of the real one. The page's script
   cannot be fetched again by itself, and the cache would answer the rest.
 - _Read sizes from the browser's resource timing._ True for one visit; different in development, in production and with
   a warm cache, so no capture could assert on it.
@@ -795,19 +796,19 @@ measured on a phone and disagrees with the model.
 
 ---
 
-## D32. E03 culls through a list of visible objects, and the slot list is only as long as what can be seen
+## D32. E2.3 culls through a list of visible objects, and the slot list is only as long as what can be seen
 
-**Decision.** Three choices in E03 Divide the World.
+**Decision.** Three choices in E2.3 Divide the World.
 
 1. `cullGrid` and `cullBvh` write the numbers of the visible objects to a list, in the order they are found. A counting
    sort by kind then packs them into the slot list, one stretch per model.
-2. `InstanceSet` takes a `slotCapacity`. E03's is 65,536 for 500,000 objects.
+2. `InstanceSet` takes a `slotCapacity`. E2.3's is 65,536 for 500,000 objects.
 3. Both structures are in one file, `core/hierarchy.ts`, built on the same three-way test and the same "order" list
    where a group is a contiguous stretch.
 
-**Why.** (1) E02 keeps each model's objects in one run and culls run by run, which works because it visits every object.
-A hierarchy visits regions, and a region holds every kind. Sorting what survives costs time in proportion to what is
-visible, which is the point of the exhibit. (2) The slot list is a texture uploaded whole every frame. Sized for
+**Why.** (1) E2.2 keeps each model's objects in one run and culls run by run, which works because it visits every
+object. A hierarchy visits regions, and a region holds every kind. Sorting what survives costs time in proportion to
+what is visible, which is the point of the exhibit. (2) The slot list is a texture uploaded whole every frame. Sized for
 everything that exists it would be 2 MB a frame to say which 7,000 objects to draw. (3) The two are the same idea with
 different groups, and reading them side by side is the lesson of the "grid or tree" switch.
 
@@ -859,9 +860,9 @@ first; until then the script is a 404 on the deployed site.
 
 ---
 
-## D34. E01 draws the same instances in pieces, and plots the tax in the world
+## D34. E2.1 draws the same instances in pieces, and plots the tax in the world
 
-**Decision.** Two choices in E01 The Draw Call Tax.
+**Decision.** Two choices in E2.1 The Draw Call Tax.
 
 1. The comparison path is `InstanceSet.setPerDraw`: the run of one model is drawn by several meshes, each given its own
    stretch of the slot list, up to a cap of 1,700 pieces a model. Nothing else about the draw changes.
@@ -873,7 +874,7 @@ shader, the same textures, the same triangles. Cutting one instanced draw into p
 
 **Alternatives.**
 
-- _One ordinary mesh per object, each with its own matrix._ What "no instancing" usually means, and what E00's break-it
+- _One ordinary mesh per object, each with its own matrix._ What "no instancing" usually means, and what E1.1's break-it
   switch does for 56 objects. For 20,000 it also changes the shader and how transforms reach the GPU, so the line would
   measure more than calls.
 - _A plot widget in `shell`,_ beside the seismograph. Easier to read on a small screen; not in the world.
@@ -929,7 +930,7 @@ a boxy building at 70 to 160 triangles, and a box says the same thing in ten.
 
 **The result.** 63 levels below the 21 originals, 8,894 triangles against the kit's 10,338, 597 kB against 606 kB. The
 tallest chain is six levels (a taxi: 1,256, 628, 314, 156, 68, 39, 10). The per-model table is printed by `npm run bake`
-and kept in E06's notes.
+and kept in E2.6's notes.
 
 **Alternatives.**
 
@@ -954,7 +955,7 @@ switching visibly at one pixel of error.
 
 ## D36. LOD selection: one pixel of error, in CSS pixels, stepped up at once and down with room to spare
 
-**Decision.** Six choices in `core/lod.ts`, `gfx/lod.ts` and E06 Far Enough.
+**Decision.** Six choices in `core/lod.ts`, `gfx/lod.ts` and E2.6 Far Enough.
 
 1. A level is chosen by its error projected to pixels, and a pixel means a CSS pixel: the canvas's height as the page
    sees it, not its drawing buffer.
@@ -964,8 +965,8 @@ switching visibly at one pixel of error.
    noise pattern, with the threshold carried in the top byte of the object's entry in the slot list.
 4. A level is one instanced draw per kind (D12 again): choosing a level is writing an object's number into a different
    stretch of the slot list, which is twice as long as the object count so that a fading object can be listed twice.
-5. A chain may end in nothing at all, with the object's size as that level's error. E06's chains do.
-6. E06's world is the town of E02, 50,000 objects, and its flight starts at a building's front.
+5. A chain may end in nothing at all, with the object's size as that level's error. E2.6's chains do.
+6. E2.6's world is the town of E2.2, 50,000 objects, and its flight starts at a building's front.
 
 **Why.** (1) The governor changes the drawing buffer under every exhibit. If the error were in device pixels, every step
 of the governor would re-choose every level. It also keeps the counts the same on every screen of one shape, which the
@@ -982,10 +983,10 @@ for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
 **Cost.**
 
 - The selection visits every object every frame. 2 to 4 ms here is most of the script budget (5 ms) before a phone has
-  been asked. E03's hierarchy is the fix if it is needed: objects in a far cell share a level.
+  been asked. E2.3's hierarchy is the fix if it is needed: objects in a far cell share a level.
 - Leaving small objects out is the one place the picture is knowingly changed by more than a level's error: a thing half
   a pixel across still tints its pixel. At a kilometer the town with and without the technique is the same speckle to
-  the eye and not the same pixels: see E06's notes for the count.
+  the eye and not the same pixels: see E2.6's notes for the count.
 - On a phone, one CSS pixel is two or three device pixels, so "one pixel" is a looser promise there than on a desktop.
 - While an object fades it is drawn twice. A fast flight has a few hundred objects fading at once.
 
@@ -1003,13 +1004,13 @@ for 50,000 objects takes 2 to 4 ms in headless Chromium on the agent's machine.
 
 ---
 
-## D37. E14 reuses E12's world
+## D37. E3.5 reuses E3.3's world
 
 **Question.** Does Horizon need a larger world than the Conveyor's 32 by 32 chunks?
 
-**Decision.** No. E14 draws the same 1,024 chunks, and reaches the horizon the same way E12 travels for ever: the world
-wraps (D22). Past its own edge the walk down the tree starts again from another copy of the top tile, and at the default
-view distance of three kilometers about sixty copies of the whole world are in view at once, each one mesh.
+**Decision.** No. E3.5 draws the same 1,024 chunks, and reaches the horizon the same way E3.3 travels for ever: the
+world wraps (D22). Past its own edge the walk down the tree starts again from another copy of the top tile, and at the
+default view distance of three kilometers about sixty copies of the whole world are in view at once, each one mesh.
 
 **Why.**
 
@@ -1020,7 +1021,7 @@ view distance of three kilometers about sixty copies of the whole world are in v
 - _The lesson does not need it._ What the exhibit teaches is that a tile and its stand-in are interchangeable beyond a
   distance. Whether the far tile is a different place or the same place again changes nothing in the technique, and the
   walk, the errors and the loading are exercised to a depth of six either way.
-- _Sharing._ The chunk files, the decode worker's expander and the ground are E12's, so the two exhibits show the same
+- _Sharing._ The chunk files, the decode worker's expander and the ground are E3.3's, so the two exhibits show the same
   place with and without stand-ins, which is the comparison the break-it switch makes.
 
 **Cost.** From 90 m up the repeat is there to be seen: the same pattern of districts every 768 m. A world that was
@@ -1029,7 +1030,7 @@ met: the world is flat (D38).
 
 **Alternatives.**
 
-- _A 64 by 64 or 128 by 128 world baked for E14 alone._ The honest horizon. 4 or 16 times the bytes and the bake time,
+- _A 64 by 64 or 128 by 128 world baked for E3.5 alone._ The honest horizon. 4 or 16 times the bytes and the bake time,
   and a second world for the capture and the cache to carry.
 - _An island with an edge, falling off into the dark stage as the dioramas do._ No repeat, and a horizon 400 m away.
 
@@ -1040,9 +1041,9 @@ exhibit's too.
 
 ## D38. The tile tree: a streamer per level, recipes near, blocks far
 
-**Decision.** Eight choices in the tile tree (`core/hlod.ts`, `tools/bake/src/hlod.ts`) and E14 Horizon.
+**Decision.** Eight choices in the tile tree (`core/hlod.ts`, `tools/bake/src/hlod.ts`) and E3.5 Horizon.
 
-1. The tree is a quadtree whose leaves are E12's chunks: six levels, tiles of 24 m to 768 m, each level's target error
+1. The tree is a quadtree whose leaves are E3.3's chunks: six levels, tiles of 24 m to 768 m, each level's target error
    twice the one below (0.2 m at level 1, 3.2 m at the top).
 2. Each level is loaded by a `ChunkStreamer` of its own. A level is a grid of square tiles, which is what the streamer
    schedules; it is given that level's tile size and a load radius worked out from the error rule. `stream` did not
@@ -1057,11 +1058,11 @@ exhibit's too.
    the GPU. The memory budget rations levels 0 to 2, shared out each frame by what each has to hold, and leaves the 21
    coarse tiles alone.
 7. The "peak" is a height slider, opening at 40 m.
-8. The allowed error opens at four pixels, where E06 allows one.
+8. The allowed error opens at four pixels, where E2.6 allows one.
 
 **Why.**
 
-- (2) is the catalog's "loading goes through E12's scheduler", taken literally. The alternative was to teach the
+- (2) is the catalog's "loading goes through E3.3's scheduler", taken literally. The alternative was to teach the
   streamer about trees.
 - (3) and (4) follow from what was measured. At an error of 0.2 to 0.4 m a building is still itself, simplified: D35's
   chains do that, and a recipe costs 8 bytes an object where a mesh costs kilobytes. From about 0.8 m a building is a
@@ -1094,7 +1095,7 @@ The whole bake, kit and world and tree, takes under two seconds and writes 7.6 M
 
 **Cost.**
 
-- A tile swaps for its children in one frame. E06's cross-fade is not applied to tiles: both would have to be drawn and
+- A tile swaps for its children in one frame. E2.6's cross-fade is not applied to tiles: both would have to be drawn and
   dithered, and the tiles of two levels do not share a material instance. The swap is within the allowed error and is
   still a pop, most of all where recipes give way to blocks at about 190 m.
 - The mesh levels are flat-topped blocks in two colors a building. From above, a far district is a field of colored
@@ -1114,8 +1115,8 @@ copy of every vertex buffer (D24), so real use is about twice the "memory" count
 
 - _Meshes at every level, made with meshopt from the merged chunks._ One kind of stand-in. About 20 MB for level 1
   alone, and at the coarse end the problem above.
-- _One streamer that understands the tree._ Loads exactly the children of split tiles. A rewrite of the class E12, E13
-  and E15 are tested against.
+- _One streamer that understands the tree._ Loads exactly the children of split tiles. A rewrite of the class E3.3, E3.4
+  and E3.6 are tested against.
 - _Load the top three levels whole at start and stream only the rest._ 21 files, 0.7 MB: simpler, and it would be honest
   to say so. Kept in the streamers so that every level shows its lifecycle in the observer's view.
 
@@ -1123,14 +1124,14 @@ copy of every vertex buffer (D24), so real use is about twice the "memory" count
 
 ---
 
-## D39. The governor lives in `core`, and E32's Lens draws the scene twice
+## D39. The governor lives in `core`, and E5.3's Lens draws the scene twice
 
-**Decision.** Four choices in E32 Fewer Pixels.
+**Decision.** Four choices in E5.3 Fewer Pixels.
 
 1. `ResolutionGovernor` moved from `gfx` to `core`. It is the same class; `kit` still owns the one instance per mounted
    exhibit, and now hands it to the exhibit as `gfx.resolution.governor`.
-2. E32 lowers the governor's floor to half the CSS resolution. Everywhere else it stays at 1.
-3. E32's Lens compares resolutions, and that takes two renders: the scene at the governor's resolution into an
+2. E5.3 lowers the governor's floor to half the CSS resolution. Everywhere else it stays at 1.
+3. E5.3's Lens compares resolutions, and that takes two renders: the scene at the governor's resolution into an
    off-screen target, the scene again on the canvas at the device's resolution, and the first stretched over the second
    wherever the Lens is not (`ScaledFrame` in `gfx`). While it compares, the scene's materials are told the Lens is
    away.
@@ -1147,8 +1148,8 @@ fast GPU idle and a slow one pinned, so the load looks for the edge of whatever 
 
 **Cost.** With the Lens out the frame costs more than either resolution alone, the draw-call and triangle counters
 double, and the governor, which only sees frame times, will lower the resolution further because of it. Dynamic
-resolution by resizing the canvas reallocates the drawing buffer at every step; E32 shows the steps and does not measure
-what one costs.
+resolution by resizing the canvas reallocates the drawing buffer at every step; E5.3 shows the steps and does not
+measure what one costs.
 
 **Not verified.** Anything that depends on a real frame time. A capture runs at seconds a frame on a software renderer
 with the governor switched off, so no capture shows the resolution move: the shots name a pixel ratio and photograph it.
@@ -1159,8 +1160,8 @@ resize takes there, and whether the fog is in fact the frame's cost on a tile-ba
 **Alternatives.**
 
 - _A render-target scale instead of a canvas resize, always._ What most engines do: the interface stays sharp and no
-  buffer is reallocated. It is a change to every exhibit's frame, and E32 is there to explain the governor as it is.
-- _The plot as a widget beside the canvas,_ like E13's seismograph. Easier to read on a phone; not in the world (D34).
+  buffer is reallocated. It is a change to every exhibit's frame, and E5.3 is there to explain the governor as it is.
+- _The plot as a widget beside the canvas,_ like E3.4's seismograph. Easier to read on a phone; not in the world (D34).
 - _A "simulated slow device" switch_ feeding the governor a modeled frame time, so that every screen breathes. The plot
   would then show a number that is not the frame's.
 
@@ -1170,12 +1171,12 @@ resize takes there, and whether the fog is in fact the frame's cost on a tile-ba
 
 ## D40. KTX2 textures from what three and Node already ship
 
-Decided on 2026-12-01: the human accepted the proposal below for E11, with the memory bar labeled "uncompressed". It was
-first written as a proposal because the bake's KTX2 half was left out of Phase 5: encoding "needs the Khronos `ktx`
+Decided on 2026-12-01: the human accepted the proposal below for E3.2, with the memory bar labeled "uncompressed". It
+was first written as a proposal because the bake's KTX2 half was left out of Phase 5: encoding "needs the Khronos `ktx`
 command-line tool" (ARCHITECTURE), and nothing may be installed without asking. The proposal is kept as it was written;
 "As built" at the end says what changed on the way.
 
-**Question.** Can the bake write KTX2 files with what is already installed, well enough for E11 Sharpen on Approach?
+**Question.** Can the bake write KTX2 files with what is already installed, well enough for E3.2 Sharpen on Approach?
 
 **What is installed.** Checked in `node_modules/three` (r187) and Node 26 on 2026-12-01.
 
@@ -1189,11 +1190,11 @@ command-line tool" (ARCHITECTURE), and nothing may be installed without asking. 
 
 **Proposal.** The bake reads CC0 PNG sources with the small reader it already has for the palette
 (`tools/bake/src/png.ts`: inflate, then undo the five scanline filters), builds the mip chain by box filter, compresses
-each level with Zstandard, and writes one KTX2 file per texture with `ktx-parse`. At run time E11 reads the file's
+each level with Zstandard, and writes one KTX2 file per texture with `ktx-parse`. At run time E3.2 reads the file's
 header and level index with one Range request, then fetches levels by Range, smallest first, and decompresses each in a
 worker with `zstddec`.
 
-**What that keeps of E11.** The whole streaming lesson: a level index, levels fetched by HTTP range, wanted level from
+**What that keeps of E3.2.** The whole streaming lesson: a level index, levels fetched by HTTP range, wanted level from
 screen coverage, an LRU over levels, a memory bar and its budget. Spike S6 is unchanged.
 
 **What it gives up.** The textures are RGBA8 on the GPU: four bytes a texel where a Basis file transcodes to one (ETC2,
@@ -1208,12 +1209,12 @@ loses nothing; as a lesson in _compressed_ textures it is not one.
   and committing baked output is against rule 7.
 - _A Basis encoder compiled to WebAssembly, as a dev dependency._ Runs anywhere Node does. A new dependency (rule 1).
 - _Skip KTX2: one PNG per mip level,_ fetched whole. Nothing to write. No level index and no range requests, which are
-  two of E11's four ideas.
+  two of E3.2's four ideas.
 
 **Not checked.** That `ktx-parse`'s `write` and `KTX2Loader`'s raw path agree on a file with Zstandard levels: no file
 was written. That the host honors Range (S6). How long `zstddec` takes on a phone for a 2,048-pixel level.
 
-**To decide.** Accept this for E11, with the memory bar labeled "uncompressed"; or approve one of the encoders.
+**To decide.** Accept this for E3.2, with the memory bar labeled "uncompressed"; or approve one of the encoders.
 _Accepted._
 
 **As built** (`tools/bake/src/ktx2.ts`, `packages/core/src/ktx2.ts`).
@@ -1233,7 +1234,7 @@ _Accepted._
   three's writer puts the smallest level first, so the tail of tiny levels is one contiguous range.
 - _What was checked._ A test writes a file, finds every level through our own index reader, and decompresses each with
   Node's Zstandard and with the `zstddec` three ships for the browser: both give the pixels that went in, and three's
-  `read` agrees on every level's place. `KTX2Loader`'s raw path itself was not run, because E11 does not use it: E11
+  `read` agrees on every level's place. `KTX2Loader`'s raw path itself was not run, because E3.2 does not use it: E3.2
   reads the index and fetches levels itself, which is the lesson.
 - _Size._ Eight 2,048-pixel textures: 15 MB of JPEG become 80 MB of KTX2 (5.7 to 14.2 MB each); each is 21.3 MB in
   memory with every level. Made in 13 seconds; the bake keeps them under a directory named after a hash of the sources
@@ -1261,7 +1262,7 @@ _Accepted._
    and both the buffer and the pixels read back and compared with what the CPU knows the answer to be. Each reports
    pass, fail (ran, wrong answer) or error (threw), and skipped on a backend with no compute.
 6. The probes run at boot, before anything is drawn.
-7. The soak (spike S0) is E12 opened as a visitor finds it, traveling by itself, for five minutes; the first and last
+7. The soak (spike S0) is E3.3 opened as a visitor finds it, traveling by itself, for five minutes; the first and last
    half minute are compared, with a median per minute between.
 8. The run so far is kept in `localStorage` after every exhibit. If the tab dies in the soak, the next visit to `/?pass`
    offers the interrupted run, and "did not finish" is the soak's answer.
@@ -1301,11 +1302,11 @@ measured cold and the last hot, so rows are not comparable across the list witho
 
 ---
 
-## D42. E21 Flow is CPU-first: script steps the agents, and the compute pass follows
+## D42. E4.2 Flow is CPU-first: script steps the agents, and the compute pass follows
 
-**Decision.** Six choices in the `sim` package and E21 Flow.
+**Decision.** Six choices in the `sim` package and E4.2 Flow.
 
-1. Agents are stepped in script, on the main thread, and E21 is a `basic` exhibit. The compute pass the catalog
+1. Agents are stepped in script, on the main thread, and E4.2 is a `basic` exhibit. The compute pass the catalog
    describes is built in Phase 4, after S4 has run on phones, and becomes this exhibit's GPU comparison: the same field,
    the same crowd, the step moved to the GPU and the count raised.
 2. The default is 20,000 agents; the slider goes to the catalog's 50,000.
@@ -1330,7 +1331,7 @@ single file; with it, it pours.
 - Counting distance in straight steps makes agents walk diagonally until level with the gate, then straight: the crowd
   arrives with a denser rail along each edge of the gate, and a block inside the band casts a long wake. A Euclidean
   field (fast marching, or a few sweeps) would fan in smoothly and would not be a flood a learner can follow.
-- The density lean is not avoidance. Agents overlap. Finding real neighbors is E23.
+- The density lean is not avoidance. Agents overlap. Finding real neighbors is E4.4.
 - 20,000 is a guess about phones until the device pass says otherwise.
 
 **Alternatives.**
@@ -1356,7 +1357,7 @@ use in personal, educational and commercial projects"; crediting the author is a
 
 **Why this one.** D15 noted the city kit has no characters. This is the same author's work, so it sits beside the kit:
 flat colors from one small palette texture, the same proportions. One file holds a rigged mesh of 5,288 triangles, 41
-joints and 95 clips, including a walk, a run, a hit, a death and a spawn, which is what E41 needs. Every part of it is
+joints and 95 clips, including a walk, a run, a hit, a death and a spawn, which is what E7.2 needs. Every part of it is
 skinned, which the same author's Adventurers pack is not: a knight's helmet, cape and sword there are rigid meshes
 parented to bones, and a bake would have to treat them as a second case. And a skeleton is what a siege wants.
 
@@ -1377,7 +1378,7 @@ same skeleton. Its texture is inside the file; the bake copies the PNG's bytes o
 ## D44. The crowd: a half-float table of bone matrices, two bones a vertex, and `basic`
 
 **Decision.** Seven choices in the crowd's bake (`tools/bake/src/crowd.ts`), its format (`core/crowd.ts`), its draw
-(`gfx/crowd.ts`) and E22 Crowd.
+(`gfx/crowd.ts`) and E4.3 Crowd.
 
 1. What is baked is bone matrices, not vertices: a table with a row per frame of animation and, per bone, the top three
    rows of the matrix that carries a vertex from the bind pose to the posed one.
@@ -1387,7 +1388,7 @@ same skeleton. Its texture is inside the file; the bake copies the PNG's bytes o
    triangle takes one color.
 5. Twelve clips are baked, at the 30 keys a second they were authored with, and a character is on exactly one frame of
    one clip: no blending in time or between clips.
-6. E22 is `basic`, and so is the crowd draw. 3,000 characters by default, 10,000 on the slider.
+6. E4.3 is `basic`, and so is the crowd draw. 3,000 characters by default, 10,000 on the slider.
 7. The break-it switch draws three's `SkinnedMesh`, with bone matrices copied from the same bake.
 
 **Why.** (1) is the catalog's "bake the skeleton's poses into a texture": 20 bones are 60 texels a frame whatever the
@@ -1415,14 +1416,14 @@ skinning, and its switch shows what three's skinning costs.
 - _Float32, or four bones._ More bytes or more reads for nothing visible at this size.
 - _Interpolate between two frames._ Twice the reads, to hide stepping that cannot be seen at speed.
 
-**Reopen when.** A phone cannot hold 3,000 (give the crowd E06's levels of detail first), or an exhibit needs a
+**Reopen when.** A phone cannot hold 3,000 (give the crowd E2.6's levels of detail first), or an exhibit needs a
 character to change clip smoothly.
 
 ---
 
-## D45. E41 Siege: the path is the weapon, the rules are in `sim`, and the board is two chunks
+## D45. E7.2 Siege: the path is the weapon, the rules are in `sim`, and the board is two chunks
 
-**Decision.** Six choices in `sim/siege.ts` and E41 Siege.
+**Decision.** Six choices in `sim/siege.ts` and E7.2 Siege.
 
 1. Siege was built with Phase 6, ahead of the capstone phase it is listed under, and on the `basic` tier.
 2. Its lesson is that a tower is a wall: building re-solves the flow field, and a longer path past the same towers is
@@ -1432,12 +1433,12 @@ character to change clip smoothly.
    seal the gate, and one fixed step. A whole game is a function of its seed and the cells tapped.
 4. A tower aims by cell. Agents are listed per cell each tick by a counting sort; a tower picks the fullest cell in
    range and hits it and the eight round it.
-5. The board is 24 by 12 cells of 2 m: two chunks of E12's world by one, standing where those chunks would be, with the
-   city streamed all round by E12's own streamer.
+5. The board is 24 by 12 cells of 2 m: two chunks of E3.3's world by one, standing where those chunks would be, with the
+   city streamed all round by E3.3's own streamer.
 6. A hands-free player ships with the rules. It plays the front page, the captures and the device pass, and is the
    tests' "sensible strategy".
 
-**Why.** (1) It needed E21 and E22 and nothing from Phase 4, and the brief for this work asked for it. (2) The brief
+**Why.** (1) It needed E4.2 and E4.3 and nothing from Phase 4, and the brief for this work asked for it. (2) The brief
 left the lesson open. The candidates were this, "aim by cell, not by crowd" and "a game is a headless simulation".
 Aiming by cell changes a counter and not the frame time at this size; the headless simulation cannot be seen. A path
 that doubles under your finger can, and its absence loses the game. D17 allows a design technique as a lesson. (3) is
@@ -1449,8 +1450,8 @@ itself in a hook, and the balance needed a player that could be run a thousand t
 (10,000 agents) with 52 of 100 lives in 138 seconds of play; with twelve towers it loses in wave 3; with towers that are
 not walls it loses in wave 4.
 
-**Moved on the way.** `FlowGround`, the field drawn as the ground, went from E21's folder to `gfx` when Siege became its
-second user. `gfx` now depends on `sim`, which the layer rule allows (headless packages below, browser above).
+**Moved on the way.** `FlowGround`, the field drawn as the ground, went from E4.2's folder to `gfx` when Siege became
+its second user. `gfx` now depends on `sim`, which the layer rule allows (headless packages below, browser above).
 
 **Cost.** One tower and no upgrades: it is a slice. The streamed city is scenery, with its network made instant, and the
 two chunks under the board are fetched and never drawn. At most about 1,400 are on the board at once, not thousands.
@@ -1461,7 +1462,7 @@ Whether a thumb can place a tower where it means to on a real phone is untested.
 - _Play in the city's streets,_ with buildings as the maze. The most literal "Conveyor's world". Streets are two cells
   wide, buildings hide the crowd from any camera a phone can use, and the board's walls would depend on the kit's
   bounding boxes, which the headless rules cannot load.
-- _An open stage, as E21 has._ Simpler, and nothing of E12 in it.
+- _An open stage, as E4.2 has._ Simpler, and nothing of E3.3 in it.
 
 **Reopen when.** Phase 8 builds the one continuous world (the siege should then happen in it), or play on a phone shows
 the cells are still too small.
@@ -1490,10 +1491,10 @@ matters: a compressed answer to a Range request would be a range of the compress
 **What was not asked.** The `.ktx2` files themselves. A preview deployment is behind Vercel Authentication (every
 request is redirected to a sign-in), so the files this branch bakes could not be fetched from here before it is merged.
 Nothing in the answers above depends on the file's type, and none of the files above is of a type Vercel compresses, but
-the 14 MB files are larger than anything tested. The first visit to E11 on the live site answers it: the HUD counts
+the 14 MB files are larger than anything tested. The first visit to E3.2 on the live site answers it: the HUD counts
 requests whose range was ignored.
 
-**What E11 does with it.** One request for a file's first 1 KB (header and level index), then one request per level,
+**What E3.2 does with it.** One request for a file's first 1 KB (header and level index), then one request per level,
 smallest first, except the tail of levels at 64 pixels and below, which three's writer stores together and is one
 request. If a server answers a Range request with the whole file (a 200), the transport cuts out the slice it asked for,
 so the exhibit still works, and counts it.
@@ -1507,7 +1508,7 @@ fallback, not needed.
 
 ## D47. Texture streaming: a level at a time by range, a texture rebuilt per level, and a simulated device limit
 
-**Decision.** Seven choices in `stream/textures.ts`, `gfx/texture-levels.ts` and E11 Sharpen on Approach.
+**Decision.** Seven choices in `stream/textures.ts`, `gfx/texture-levels.ts` and E3.2 Sharpen on Approach.
 
 1. A texture arrives in three kinds of request: its first kilobyte (header and level index), its tail (every level of 64
    texels and fewer, stored together, about 22 kB decoded) in one range, then one level per request, each twice the size
@@ -1531,7 +1532,7 @@ something on every panel at once; after that a level is the natural unit, since 
 the decision to fetch it is made one step at a time. (2) It is what the GPU itself does per pixel, so the level fetched
 is the level that would be sampled; the nearest point is conservative. (3) Caching unneeded levels makes turning back
 free, and "only drop for something more important" stops two textures of equal weight taking memory from each other in
-turns. The dry run before dropping is the same rule E12's memory budget follows: never free room that then goes unused.
+turns. The dry run before dropping is the same rule E3.3's memory budget follows: never free room that then goes unused.
 (4) Neither WebGPU nor WebGL 2 has sparse or partially resident textures, and three cannot grow a texture's mip count in
 place: a new texture is the only way to add a finer level. Re-uploading the coarse levels costs about a third more than
 the new level alone. (6) Letting a phone really run out of memory kills the tab, which teaches nothing. 96 MB is under
@@ -1545,7 +1546,7 @@ it wants; with streaming off, four whole files (85 MB) and the out-of-memory on 
 The dev server and Vercel both answer 206 (D46).
 
 **Cost.** A level 0 is a 4 to 10 MB download and a 16 MB upload in one frame; on a phone that upload is a hitch, which
-E13's tools could show. The memory counted is uncompressed RGBA8 (D40). The decoded levels are also held in script
+E3.4's tools could show. The memory counted is uncompressed RGBA8 (D40). The decoded levels are also held in script
 memory, to rebuild from, so the page holds each byte twice.
 
 **Alternatives.**
@@ -1561,9 +1562,9 @@ becomes available (D40), which quarters the memory.
 
 ---
 
-## D48. E56 Tiles That Fit: a solver in `core`, rules that reach round corners, and backtracking as the break-it
+## D48. E6.7 Tiles That Fit: a solver in `core`, rules that reach round corners, and backtracking as the break-it
 
-**Decision.** Six choices in `core/wfc.ts` and E56.
+**Decision.** Six choices in `core/wfc.ts` and E6.7.
 
 1. The solver is in `core`, beside the other generators (dungeon, voxels, town scatter). Options are a 32-bit mask a
    cell, so a tile set has at most 32 tiles; every change goes on a trail, and a backtrack undoes the trail to the last
@@ -1587,7 +1588,7 @@ propagation there is no wave function collapse left to watch; contradictions and
 worth showing. (6) Measured: at random leaves four times the holes, and with backtracking it thrashes. It is the
 lesson's second half, "place the most constrained cell first", made visible.
 
-**Measured** (Node, seeds 1 to 200, 20 by 20): see the table in `exhibits/56-tiles-that-fit/NOTES.md`. With backtracking
+**Measured** (Node, seeds 1 to 200, 20 by 20): see the table in `exhibits/tiles-that-fit/NOTES.md`. With backtracking
 and fewest options first, no town has a hole and a solve takes about 1 ms.
 
 **Cost.** Backtracking is chronological: it undoes the most recent decision, which is not always the one at fault. A
@@ -1598,7 +1599,7 @@ Choosing at random with backtracking on can take seconds at full speed, in fresh
 
 - _Restart on every contradiction, with no backtracking._ What many implementations do. Simple, and the town vanishes
   each time, which shows nothing about where it failed.
-- _The solver in the exhibit._ The brief asked for a package, and a later exhibit (E58's regions, a dungeon's rooms)
+- _The solver in the exhibit._ The brief asked for a package, and a later exhibit (E6.9's regions, a dungeon's rooms)
   could use it.
 
 **Reopen when.** A tile set needs more than 32 tiles (masks of two words), or a phone shows the solve at full speed over
@@ -1606,9 +1607,9 @@ the script budget.
 
 ---
 
-## D49. E57 Caves: one diorama, rebuilt on the main thread, and a cut that shows the field
+## D49. E6.8 Caves: one diorama, rebuilt on the main thread, and a cut that shows the field
 
-**Decision.** Four choices in E57.
+**Decision.** Four choices in E6.8.
 
 1. The world is one diorama of 64 by 48 by 64 blocks, not a streamed world, cut open on every side.
 2. Density, blocks, the two counts and eight chunk meshes are rebuilt on the main thread when a control changes. The
@@ -1618,26 +1619,26 @@ the script budget.
 4. 3D value noise joined `core` (`valueNoise3`, `fractalNoise3`), beside the 2D noise it extends.
 
 **Why.** (1) The lesson is a shape, not a distance: a diorama shows caves where its sides cut through them, and needs
-none of E15's streaming. (2) A change is a deliberate act, a slider let go, not a frame-by-frame cost, and E52's worker
-pool would add a protocol and a second copy of the world to an exhibit whose idea is one formula. It costs 70 to 120 ms
-a change in headless Chromium. (3) Contours on darkened geometry is the shared language's look for a generator field; a
-cut shows the field where a caption could only describe it, and leaving air open lets the cave behind the cut be seen.
-(4) The rule in AGENTS: shared math goes to `core` when it is the same kind of thing as what is there.
+none of E3.6's streaming. (2) A change is a deliberate act, a slider let go, not a frame-by-frame cost, and E6.3's
+worker pool would add a protocol and a second copy of the world to an exhibit whose idea is one formula. It costs 70 to
+120 ms a change in headless Chromium. (3) Contours on darkened geometry is the shared language's look for a generator
+field; a cut shows the field where a caption could only describe it, and leaving air open lets the cave behind the cut
+be seen. (4) The rule in AGENTS: shared math goes to `core` when it is the same kind of thing as what is there.
 
 **Cost.** A phone may take several hundred milliseconds per change, a visible pause on a slider. The diorama's cut sides
 are flat walls of rock, which read as a cake more than a hill.
 
-**Alternatives.** _Mesh in E52's worker pool._ No pause, more code; the first thing to do if the device pass shows the
+**Alternatives.** _Mesh in E6.3's worker pool._ No pause, more code; the first thing to do if the device pass shows the
 pause. _Marching cubes for a smooth surface._ The usual partner of density fields, and a second idea; blocks keep it
-beside E52 and E53.
+beside E6.3 and E6.4.
 
 **Reopen when.** A phone's rebuild is over about 200 ms.
 
 ---
 
-## D50. E58 Biomes: weights from distance in climate, one recipe mixed, and the seam as the number
+## D50. E6.9 Biomes: weights from distance in climate, one recipe mixed, and the seam as the number
 
-**Decision.** Three choices in E58.
+**Decision.** Three choices in E6.9.
 
 1. A biome is a point in (temperature, moisture). Every point of land weighs every biome by
    `exp(-(d² - d²nearest) / blend²)`, normalized: the nearest always weighs most, and `blend` is how far into the
@@ -1660,13 +1661,13 @@ small square; a streamed world would want the weights cut off below a share.
 **Alternatives.** _Voronoi regions with a blend band of fixed width in meters._ The more common game answer, and two
 ideas (cells, then bands). _Blending in the shader only._ Smooths color and nothing else: the cliffs would stay.
 
-**Reopen when.** The biomes move into a streamed world (E15), where blending must be the same in every chunk.
+**Reopen when.** The biomes move into a streamed world (E3.6), where blending must be the same in every chunk.
 
 ---
 
-## D51. E24 Let It Settle: grains counted per cell, moves decided together, and sleeping as the break-it
+## D51. E4.5 Let It Settle: grains counted per cell, moves decided together, and sleeping as the break-it
 
-**Decision.** Four choices in E24, the kinetic sand table.
+**Decision.** Four choices in E4.5, the kinetic sand table.
 
 1. Sand is a grid of 2.5 mm cells, each holding a whole number of grains: a sandpile model. Grains move between cells;
    no grain is tracked as a body of its own.
@@ -1683,17 +1684,17 @@ the order cells are visited in, which is what lets a test prove that sleeping ch
 compare pictures. One move in and one out per cell makes the sum of height squared fall with every move, so every
 avalanche ends. (3) A sand table is nearly all still, so the active set is a band a few hundred cells wide; the switch
 moves the headline 230-fold and leaves the picture alone, which separates cost from result more cleanly than any other
-break-it in the gallery. (4) Grids on the CPU are where E21 started too, and the active set is clearest as a list in
-script; WebGL 2 reads textures in the vertex stage (E22).
+break-it in the gallery. (4) Grids on the CPU are where E4.2 started too, and the active set is clearest as a list in
+script; WebGL 2 reads textures in the vertex stage (E4.3).
 
 **Cost.** Every frame copies all 147,456 cells into the texture and uploads 295 kB, whatever is awake. Sand moves one
 cell per tick in an avalanche, so a slump takes most of a second to cross the table. Sliding is to one neighbor per
 tick, which leaves faint eight-way facets on steep slopes.
 
 **Alternatives.** _Particles with a spatial hash._ Looser and splashier, and twenty thousand grains at most on a phone:
-too coarse to carve a groove, and its own exhibit (E23 is the GPU hash). _A compute pass over the bed._ Every cell every
-tick is cheap on a GPU, so the sleeping lesson would be lost; it is the natural Phase 4 comparison. _Visit cells in
-order and apply moves at once._ Simpler and settles faster, but the answer depends on the order, so sleeping and the
+too coarse to carve a groove, and its own exhibit (E4.4 is the GPU hash). _A compute pass over the bed._ Every cell
+every tick is cheap on a GPU, so the sleeping lesson would be lost; it is the natural Phase 4 comparison. _Visit cells
+in order and apply moves at once._ Simpler and settles faster, but the answer depends on the order, so sleeping and the
 full check would disagree and the switch could not be shown to be free. _Copy only the changed cells to the texture._
 Cheaper per frame, and the first thing to do if the device pass shows the copy.
 
@@ -1719,25 +1720,25 @@ Answers D13's "Reopen when Phase 4 starts".
    off screen on WebGPU. `--offscreen` runs everything that way. The device pass check gains a third run that measures
    the `full` exhibits off screen.
 
-**What was run.** On the agents' cloud machine (no GPU, SwiftShader), first E00, then every shot of every exhibit up to
-E52 with `--offscreen`: 53 shots passed with the counters the WebGL 2 run gives, including E02's 5.3 million triangles
-and E12's and E13's streamed world. (The run was stopped at E52 by an unrelated mistake: the registry was edited while
-it ran.) E00's screenshots match the WebGL 2 ones by eye. E20, the first `full` exhibit, captures this way in about a
-minute a shot at half a million particles.
+**What was run.** On the agents' cloud machine (no GPU, SwiftShader), first E1.1, then every shot of every exhibit up to
+E6.3 with `--offscreen`: 53 shots passed with the counters the WebGL 2 run gives, including E2.2's 5.3 million triangles
+and E3.3's and E3.4's streamed world. (The run was stopped at E6.3 by an unrelated mistake: the registry was edited
+while it ran.) E1.1's screenshots match the WebGL 2 ones by eye. E4.1, the first `full` exhibit, captures this way in
+about a minute a shot at half a million particles.
 
 **One difference found.** With an output target, three's manual `clear()` clears the whole intermediate target and
-re-runs the output pass, which wiped the main view when the frozen inset was drawn: E00's observer shot came out black
+re-runs the output pass, which wiped the main view when the frozen inset was drawn: E1.1's observer shot came out black
 but for the inset. Off screen, `mount` skips that clear; the scene's color background clears the inset's pass anyway.
 Whether the same clear misbehaves on a presented WebGPU canvas could not be checked here.
 
 **Why.** D41 had already found that the software adapter renders into a target and reads it back without losing the
 device, so the only question was whether three would send a whole frame there. `setOutputRenderTarget` does that with no
-change to any exhibit: the render-target swaps exhibits make (the uploader, E32's scaled frame) save and restore "no
+change to any exhibit: the render-target swaps exhibits make (the uploader, E5.3's scaled frame) save and restore "no
 target", which off screen means the output target.
 
 **Cost.** A held frame is read back once, a few milliseconds. The capture proves what is drawn, through three's WebGPU
 path, on a software adapter; it proves nothing about speed, and nothing about presenting, which is the part a phone
-adds. Software compute is slow: E20's million-particle state took over three minutes and is not a shot.
+adds. Software compute is slow: E4.1's million-particle state took over three minutes and is not a shot.
 
 **Alternatives.**
 
@@ -1748,15 +1749,15 @@ adds. Software compute is slow: E20's million-particle state took over three min
 - _Wrapping every `renderer.render` in the exhibits with a target._ Every exhibit would carry capture code.
 
 **On CI.** The same mode works on a GitHub-hosted `ubuntu-latest` runner: in the non-blocking `capture` job on this
-branch's pull request, all of E20's off-screen shots passed, at about 75 s a shot.
+branch's pull request, all of E4.1's off-screen shots passed, at about 75 s a shot.
 
 **Reopen when.** A CI runner presents a WebGPU canvas, or an exhibit needs something only a presented canvas has.
 
 ---
 
-## D53. GPU culling: the indirect count is the atomic counter, kinds interleave, and E04 checks itself
+## D53. GPU culling: the indirect count is the atomic counter, kinds interleave, and E2.4 checks itself
 
-**Decision.** Five choices in `gfx/gpu-cull.ts`, `gfx/gpu-cull.tsl.ts` and E04.
+**Decision.** Five choices in `gfx/gpu-cull.ts`, `gfx/gpu-cull.tsl.ts` and E2.4.
 
 1. Per instance, a bounding sphere (16 bytes, all the cull pass reads) and a transform (position and scale, 16 bytes) in
    two storage buffers; a `u32` survival flag; and a visible-index list as long as the capacity.
@@ -1767,7 +1768,7 @@ branch's pull request, all of E20's off-screen shots passed, at about 75 s a sho
    kind, each from its own offset into one arguments buffer, each a copy of the model's geometry (`setIndirect` belongs
    to the geometry, and disposing a geometry that shares the kit's attributes would free the kit's buffers).
 4. The vertex stage reads the list and the transforms as read-only storage buffers, not as instanced attributes.
-5. The CPU path writes the same list and arguments and uploads them (`writeFromCpu`), so E04's break-it switch changes
+5. The CPU path writes the same list and arguments and uploads them (`writeFromCpu`), so E2.4's break-it switch changes
    only who writes the list. A device-pass probe and the exhibit itself compare the GPU's answer with core's
    `sphereInFrustum`.
 
@@ -1779,14 +1780,14 @@ before it.
 
 **What was run.** On the software adapter: the probe culls 200,000 seeded spheres in three kinds against a fixed camera
 and reads the lists back; the GPU kept 34,325 and so did the CPU, as the same set, each object in its own kind's list.
-E04's captures compare the read-back count with a CPU count for the same planes in every shot: zero difference at a
+E2.4's captures compare the read-back count with a CPU count for the same planes in every shot: zero difference at a
 million.
 
 **Found on the way.** three r187 does not count indirect draws in `renderer.info` at all, neither the call nor its
 triangles. An exhibit that draws indirectly reports its own counts.
 
 **Cost.** The list is sized for the capacity in every kind's stretch: 4 MB at a million, a third of it ever used. The
-count read back for the HUD is a frame or two late. Spheres are loose round flat models, as in E02.
+count read back for the HUD is a frame or two late. Spheres are loose round flat models, as in E2.2.
 
 **Alternatives.**
 
@@ -1797,7 +1798,7 @@ count read back for the HUD is a frame or two late. Spheres are loose round flat
 - _One draw for all kinds_ through a merged mesh. One indirect draw, and every object pays for the biggest model's
   vertices.
 
-**Reopen when.** S4 fails on a phone with this layout (try the probes' separate counter), or E05 needs the arguments
+**Reopen when.** S4 fails on a phone with this layout (try the probes' separate counter), or E2.5 needs the arguments
 written after a second test.
 
 ---
@@ -1823,8 +1824,8 @@ of the six levels with a CPU build of the same picture: no difference. It runs i
    cases. It makes the test a little more cautious, never wrong.
 
 **Why not the alternatives.** The raw device was not needed. Occlusion queries answer one object at a time, a frame or
-more late, through the CPU: the opposite of the GPU-driven path, and three's API for them is per object. They are E05's
-catalog "contrast" and are left out of the build (see E05's notes).
+more late, through the CPU: the opposite of the GPU-driven path, and three's API for them is per object. They are E2.5's
+catalog "contrast" and are left out of the build (see E2.5's notes).
 
 **Cost.** Level 0 is half the drawing buffer: on a phone at pixel ratio 2, 390 x 844 texels, 1.3 MB with the rest. One
 dispatch per level, about eleven, every frame.
@@ -1833,13 +1834,13 @@ dispatch per level, about eleven, every frame.
 
 ---
 
-## D55. E05 draws its own frame twice, and the off-screen capture waits for the GPU
+## D55. E2.5 draws its own frame twice, and the off-screen capture waits for the GPU
 
-**Decision.** Four choices in E05, `gfx` and `kit`.
+**Decision.** Four choices in E2.5, `gfx` and `kit`.
 
-1. E05 renders the city itself, inside `frame()`, into a target of its own with a depth texture: the first phase's list,
-   the pyramid from that depth, the second phase's cull, the second phase's list over the first. kit's render then shows
-   the target with one quad and draws the X-ray over it.
+1. E2.5 renders the city itself, inside `frame()`, into a target of its own with a depth texture: the first phase's
+   list, the pyramid from that depth, the second phase's cull, the second phase's list over the first. kit's render then
+   shows the target with one quad and draws the X-ray over it.
 2. One-phase is the same machinery with the test moved before the first render and projected with last frame's camera
    into last frame's pyramid. A last pass, in every mode, counts what is visible this frame but was not drawn: the
    pop-in, as a number.
@@ -1852,12 +1853,12 @@ dispatch per level, about eleven, every frame.
 between them, so the exhibit owns its frame. (2) A pop-in that lasts one frame cannot be seen in a still, and is hard to
 see at all; a counter of objects drawn a frame late shows it in a capture and on a phone. (3) Occlusion queries are a
 second technique, and S5 made them unnecessary as a fallback. (4) A presented canvas makes the page wait when the GPU
-falls behind. A target that is never presented does not, so on the software adapter, at 1.6 s of GPU work a frame, E05's
-page queued frames far faster than they were done, and a read-back waited behind all of them; its first capture never
-finished. With the wait, each E05 shot takes about 20 s. A measurement must not wait: at several seconds of software GPU
-work a frame, E20 and E21's GPU state then measured no frames in pass-check's short window, where running on measures
-main-thread frames, which is all pass-check asks of it. A visit must wait too: on the hosted CI runner, the leak check's
-unthrottled visit to E20 left so much queued GPU work that the next page did not load within 30 s.
+falls behind. A target that is never presented does not, so on the software adapter, at 1.6 s of GPU work a frame,
+E2.5's page queued frames far faster than they were done, and a read-back waited behind all of them; its first capture
+never finished. With the wait, each E2.5 shot takes about 20 s. A measurement must not wait: at several seconds of
+software GPU work a frame, E4.1 and E4.2's GPU state then measured no frames in pass-check's short window, where running
+on measures main-thread frames, which is all pass-check asks of it. A visit must wait too: on the hosted CI runner, the
+leak check's unthrottled visit to E4.1 left so much queued GPU work that the next page did not load within 30 s.
 
 **Cost.** Two renders a frame, each of three indirect draws plus the ground. The depth target is the drawing buffer's
 size and the pyramid and kernels are rebuilt whenever it changes, which the resolution governor makes happen now and
@@ -1869,12 +1870,12 @@ between two renders of its scene.
 
 ---
 
-## D56. E21's compute step: the field stays on the CPU, the step moves, and E21 stays `basic`
+## D56. E4.2's compute step: the field stays on the CPU, the step moves, and E4.2 stays `basic`
 
 D42 promised this, "when S4 passes on both phones". It was built before the phones ran S4, at the human's request for
 Phase 4; the device pass now runs S4's probes and measures this path, so the phones answer both at once.
 
-**Decision.** Five choices in E21.
+**Decision.** Five choices in E4.2.
 
 1. The flood-fill solve stays in script, sliced over ticks as before. Its finished field, and the walls, are packed into
    one `u32` a cell and uploaded when they change: a few kilobytes, now and then.
@@ -1882,10 +1883,10 @@ Phase 4; the device pass now runs S4's probes and measures this path, so the pho
    `stepAgents` as a kernel, line for line, the density lean included. The crowd is drawn from the step's buffers.
 3. Arrivals, and agents standing where a wall was just built, reappear in the spawn columns at a place hashed on the
    GPU. Walking into a wall is not counted on the GPU.
-4. E21 stays a `basic` exhibit. "Agents stepped by" appears only on a `full` device; the slider's top is 200,000 there
+4. E4.2 stays a `basic` exhibit. "Agents stepped by" appears only on a `full` device; the slider's top is 200,000 there
    and 50,000 elsewhere, and the script never steps more than 50,000: the rest wait, as with the field off.
 5. The capture runs this state as a shot of its own on WebGPU off screen (`webgpu: true` in `shots.ts`), and the device
-   pass measures it as a second E21 row on a `full` device.
+   pass measures it as a second E4.2 row on a `full` device.
 
 **Why.** (1) The solve is the lesson's other half and is cheap (a whole map is 1.5 ms in Node); moving it would make the
 ripple a different thing. A breadth-first flood is also a poor fit for a GPU. (2) is the catalog's "agents advance in a
@@ -1901,7 +1902,7 @@ by eye. `packField` and the hand-over in both directions are tested headless.
 **Cost.** The two paths agree on the rule, not to the bit. Switching from GPU to script reads two buffers back, a frame
 or two. "Walked into a wall" reads 0 on the GPU path.
 
-**Reopen when.** The solve itself becomes the cost (a much larger map), or E23 needs neighbors on the GPU.
+**Reopen when.** The solve itself becomes the cost (a much larger map), or E4.4 needs neighbors on the GPU.
 
 ---
 
@@ -1920,9 +1921,9 @@ or two. "Walked into a wall" reads 0 on the GPU path.
    on the main thread instead, and the ledger's `source` says `cpu`. Every place that shows a number says which: the
    HUD's breakdown title, the probe (`passSource`), the device pass's Markdown.
 4. Kit labels its own renders (`view.passLabel`, "scene" by default, and "inset", "scaled", "present"); exhibits label
-   theirs (`ctx.gfx.passes`). E04, E05, E20 and E21 label their compute and their own renders. Tapping the frame meter
-   opens the breakdown (`ms=1` in the URL); the capture prints it for every shot; the device pass reports p50 and p95
-   per pass per exhibit.
+   theirs (`ctx.gfx.passes`). E2.4, E2.5, E4.1 and E4.2 label their compute and their own renders. Tapping the frame
+   meter opens the breakdown (`ms=1` in the URL); the capture prints it for every shot; the device pass reports p50 and
+   p95 per pass per exhibit.
 
 **Found on the way.** three ends a pass's id with `info.frame`, which only its own animation loop advances. Kit runs its
 own `requestAnimationFrame`, so every frame's ids were the same and later frames overwrote earlier ones in the pool's
@@ -1935,7 +1936,7 @@ change to three. The CPU fallback is the honest second best: it measures what th
 nobody reads it as GPU time.
 
 **What was run.** Headless Chromium's software WebGPU adapter offers `timestamp-query`, so every off-screen capture
-exercises the GPU path end to end: E04 reports its cull apart from its draw, E30 its four passes. WebGL 2 captures
+exercises the GPU path end to end: E2.4 reports its cull apart from its draw, E5.1 its four passes. WebGL 2 captures
 report CPU times. The ledger's tests cover settling, ordering, dropped frames, the label limit and percentiles.
 
 **Cost.** It reads two private fields of three's pool (`queryOffsets`, `timestamps`) through type guards: a three
@@ -1947,21 +1948,21 @@ once. Answers are a frame or two late. One label's passes are summed; nested lab
 - _Our own query set on the raw device._ WebGPU writes timestamps only at a pass's start and end, through its
   descriptor, and three builds the descriptors inside `render()`; a second set would need three's encoders.
 - _Matching passes by their order in the frame_ (the n-th render call is the shadow pass). Breaks as soon as an exhibit
-  draws conditionally, which E30 exists to do.
+  draws conditionally, which E5.1 exists to do.
 - _Patching three's backend_ to label at allocation time. Equivalent, and it replaces a method rather than reading
   state.
 
 **On the phone.** The iPhone 18 Pro Max's device pass (2026-12-02) filled the Passes table from timestamp queries for
-every exhibit: per-pass medians from 0.03 ms (E40's cull) to 6.4 ms (E32's scene). The headless check had only ever seen
-GPU answers in captures, where the page waits for the GPU; the phone answers in time without waiting.
+every exhibit: per-pass medians from 0.03 ms (E7.1's cull) to 6.4 ms (E5.3's scene). The headless check had only ever
+seen GPU answers in captures, where the page waits for the GPU; the phone answers in time without waiting.
 
 **Reopen when.** three exposes per-pass timings itself, or a three upgrade changes the pool's fields.
 
 ---
 
-## D58. E30 draws its own passes, and the exploded view spaces them by time
+## D58. E5.1 draws its own passes, and the exploded view spaces them by time
 
-**Decision.** Three choices in E30.
+**Decision.** Three choices in E5.1.
 
 1. Its own shadow map and post-processing, not three's. Both of three's run inside one `renderer.render`, where their
    passes cannot be labeled apart (D57). The shadow pass is a depth render from the sun into a 1,024-texel map (512 to
@@ -1996,37 +1997,37 @@ lesson of its own.
 
 ## D59. The capstone: one city, a crowd culled on the GPU against it, and the tour as the gallery's hero
 
-**Decision.** Six choices in E40 and the packages under it.
+**Decision.** Six choices in E7.1 and the packages under it.
 
-1. **The world is E14's tile tree over E12's streamer**, moved down a layer for its second user: the walk to
-   `core/tile-select.ts`, the wiring and the per-frame refine to `kit/horizon-world.ts`. E14 calls the same code and its
-   captures give the same counters as before the move.
-2. **The population is E22's crowd on E21's flow field**, over the streets of an 8 x 8 chunk district: the walkable
+1. **The world is E3.5's tile tree over E3.3's streamer**, moved down a layer for its second user: the walk to
+   `core/tile-select.ts`, the wiring and the per-frame refine to `kit/horizon-world.ts`. E3.5 calls the same code and
+   its captures give the same counters as before the move.
+2. **The population is E4.3's crowd on E4.2's flow field**, over the streets of an 8 x 8 chunk district: the walkable
    cells follow from the world generator's street numbers, so nothing new is baked. The field is solved once; the agents
    step in script.
 3. **What is culled is the crowd.** The city arrives as merged chunk meshes, which per-object culling cannot act on; the
-   crowd is 10,000 separate objects. `GpuCuller` gains a routed mode: each walker is tested against the frustum (E04),
-   then measured in pixels (E06's rule, in the kernel), then against the city's depth pyramid (E05's test, moved into
+   crowd is 10,000 separate objects. `GpuCuller` gains a routed mode: each walker is tested against the frustum (E2.4),
+   then measured in pixels (E2.6's rule, in the kernel), then against the city's depth pyramid (E2.5's test, moved into
    `gfx`), and joins one of three indirect draws: skeleton, box, or occlusion's ghosts. Each rejection is counted by
    reason.
 4. **One phase of occlusion, occluders first.** The city is drawn whatever happens, so it is drawn first, its depth
-   becomes the pyramid, and the crowd is tested against this frame's city. E05's two phases exist because its occluders
+   becomes the pyramid, and the crowd is tested against this frame's city. E2.5's two phases exist because its occluders
    are themselves culled; these are not.
 5. **Every system has a switch**, and each switch removes only its own system: Streaming (streamers not ticked),
-   Stand-ins (E14's break-it), Frustum, Occlusion and Detail (uniforms the kernel reads), Flow field (a field that
+   Stand-ins (E3.5's break-it), Frustum, Occlusion and Detail (uniforms the kernel reads), Flow field (a field that
    points straight at the square), Pose table (every walker on its first frame).
-6. **The tour is the gallery's hero where the device has the `full` tier**, and E02 where it does not. The hero's live
+6. **The tour is the gallery's hero where the device has the `full` tier**, and E2.2 where it does not. The hero's live
    sentence is chosen with it.
 
 **Why.** (1) and (2) are the brief's "wire the existing systems together; don't rebuild them". (3) is where GPU culling
 has work to do in this world, and the crowd is the one population large enough to need it. (4) is the cheaper honest
-answer for static occluders: nothing pops in, and the "frame late" counter E05 teaches has nothing to count. (6): the
+answer for static occluders: nothing pops in, and the "frame late" counter E2.5 teaches has nothing to count. (6): the
 roadmap's done-when is a stranger impressed in ten seconds on one link; the tour plays itself.
 
-**Costs.** E06's hysteresis and cross-fade do not survive the move to a stateless kernel: a walker can flicker between
+**Costs.** E2.6's hysteresis and cross-fade do not survive the move to a stateless kernel: a walker can flicker between
 skeleton and box at the switch distance. The observer view draws the city twice (262 draws on the desktop capture); the
-tour itself stays near 80. 10,000 walkers are stepped in script; E21's GPU step was not moved down. The crowd is drawn
-into the capstone's own target, so the X-ray's debug lines are drawn over it without depth, as in E05.
+tour itself stays near 80. 10,000 walkers are stepped in script; E4.2's GPU step was not moved down. The crowd is drawn
+into the capstone's own target, so the X-ray's debug lines are drawn over it without depth, as in E2.5.
 
 **Alternatives.**
 
@@ -2034,8 +2035,8 @@ into the capstone's own target, so the X-ray's debug lines are drawn over it wit
   each chunk as instances, and the culler would need per-chunk blocks that stream in and out. A real engine does this;
   it is the next step if the capstone needs more to cull.
 - _Import the exhibits it composes directly_ (exhibits importing exhibits is not forbidden by the lint). It would couple
-  E40 to five exhibits' internals; AGENTS.md's rule is to move reusable code down a layer.
-- _E05's two-phase test against last frame's pyramid._ More code and a frame of latency, for occluders that are never
+  E7.1 to five exhibits' internals; AGENTS.md's rule is to move reusable code down a layer.
+- _E2.5's two-phase test against last frame's pyramid._ More code and a frame of latency, for occluders that are never
   hidden.
 
 **On the phone.** The iPhone 18 Pro Max (2026-12-02), paused in chapter 1: 60 fps, 0 long frames, script p50 4.0 and p95
@@ -2075,15 +2076,15 @@ _Its account of the encoder, under "Found on the way", is corrected by D75._
 ships with the browser. Chromium ships WebCodecs with an H.264 encoder; the MP4 box format is small enough to write.
 H.264 Baseline is the one codec every phone decodes in hardware, including older iPhones.
 
-**Found on the way.** The encoder in Playwright's Chromium holds its own quality: E02's film came out at 422 kB whether
+**Found on the way.** The encoder in Playwright's Chromium holds its own quality: E2.2's film came out at 422 kB whether
 asked for 320, 200 or 180 kbit/s, it refused the `quantizer` bit-rate mode for AVC, and with no bit rate at all it made
 4.4 MB. So size comes from what is filmed, not from a setting: 24 frames a second instead of 30, one key frame, and
-clips no longer than they need to be. Dense views cost most: E40's city is about 640 kB, E00's single building about 130
-kB.
+clips no longer than they need to be. Dense views cost most: E7.1's city is about 640 kB, E1.1's single building about
+130 kB.
 
 **As built.** 32 clips, one per live exhibit, 6 to 8 seconds at 640 by 360: 7.5 MB in all (7,540,390 bytes), from 110 kB
-(E57) to 640 kB (E40), 236 kB on average. A visitor downloads only the films that play: on a phone, the one card in the
-middle of the screen at a time.
+(E6.8) to 640 kB (E7.1), 236 kB on average. A visitor downloads only the films that play: on a phone, the one card in
+the middle of the screen at a time.
 
 **Cost.** The films are committed binaries, refilmed by hand when a hook changes (the harness took about forty minutes
 for all of them). Reproducible in what the simulation does; where content arrives from workers (the streaming wing), the
@@ -2110,8 +2111,8 @@ encoder honors a bit rate, or a clip needs sound.
 
 1. What Cutaway is, in two sentences.
 2. Each wing opens with its best exhibit's film, large, a line on what the wing is about, and a link to its written
-   piece. The films chosen: E00, E02, E14, E21, E30, E15 for Worlds (its finale) and E41 for the Capstone (the tour is
-   already the hero on a device that can run it). While a search is typed the wings' films step aside.
+   piece. The films chosen: E1.1, E2.2, E3.5, E4.2, E5.1, E3.6 for Worlds (its finale) and E7.2 for the Capstone (the
+   tour is already the hero on a device that can run it). While a search is typed the wings' films step aside.
 3. "How this was made": agents write the code under one rulebook, a human predicts and measures on phones, and the
    capture harness checks every change headless; with four figures from the iPhone's device pass and their source.
 
@@ -2136,9 +2137,9 @@ page design of their own.
 
 ---
 
-## D62. E07 Meshlets: a baked moon, three cluster sizes, one cull pass into three lists, and vertex pulling
+## D62. E2.7 Meshlets: a baked moon, three cluster sizes, one cull pass into three lists, and vertex pulling
 
-**Decision.** Five choices in E07 and the bake.
+**Decision.** Five choices in E2.7 and the bake.
 
 1. **The model is made, not loaded.** The kit has nothing large or detailed; the catalog's "one enormous, detailed
    model" is a moon: an icosphere subdivided seven times (327,680 triangles, 163,842 vertices), lifted by `core`'s 3D
@@ -2155,7 +2156,7 @@ page design of their own.
 4. **One cull pass, three lists, three indirect draws.** One thread per cluster sorts it into drawn, outside the
    frustum, or facing away, each list counted straight into its own indirect draw's instance count (D53's pattern). The
    two ghost lists are drawn through everything, under the Lens and for the observer, in the shared colors: red for the
-   frustum, blue for facing away, E52's color for a face that cannot be seen. Hatched, not wire: the first capture drew
+   frustum, blue for facing away, E6.3's color for a face that cannot be seen. Hatched, not wire: the first capture drew
    wire along every triangle's edges, and at a pixel or two a triangle that is solid blue.
 5. **Vertex pulling.** An instance per surviving cluster, `maxTriangles * 3` vertices each; the vertex stage reads its
    triangle's three corners from the cluster's tables (the triangle bytes as u32 words), so each vertex also knows its
@@ -2163,7 +2164,7 @@ page design of their own.
    the padding, counted on the HUD.
 
 **Why.** (1) and (2): the catalog asks for the clusterizer at bake time, and a model from a seed costs no download of
-source art. (4) is E04's pattern again, with nothing new to explain except what the test is. (5) keeps the moon's
+source art. (4) is E2.4's pattern again, with nothing new to explain except what the test is. (5) keeps the moon's
 vertices and the clusters' tables as they were baked, with no index buffer rebuilt per frame.
 
 **Found on the way.** meshoptimizer's cutoff is the sine of the widest angle between a triangle's normal and the axis (0
@@ -2191,9 +2192,9 @@ roadmap gives the clusters a hierarchy (D64, direction C).
 
 ---
 
-## D63. E31 Many Lights: three's clustered lighting addon, read back and checked, not rewritten
+## D63. E5.2 Many Lights: three's clustered lighting addon, read back and checked, not rewritten
 
-**Decision.** E31 is the one exhibit that explains three's implementation instead of replacing it, as the catalog
+**Decision.** E5.2 is the one exhibit that explains three's implementation instead of replacing it, as the catalog
 allows. Four choices.
 
 1. **The lighting is r187's `ClusteredLighting` addon** (`examples/jsm/lighting/` and
@@ -2240,7 +2241,7 @@ per-pixel loop.
 ## D64. Decided: after the main line, light that bounces, with no engine beside it
 
 **Status.** Decided by the human on 2026-12-03: the recommendation is accepted. Direction B is the next phase and
-Direction A a short track beside it; both are Phase 10 in the roadmap, where E33 Bounce and E60 No Engine are built.
+Direction A a short track beside it; both are Phase 10 in the roadmap, where E5.4 Bounce and E5.5 No Engine are built.
 Direction C is not chosen and stays in the parking lot. The text below is the proposal as it was written, at the human's
 request, at the end of Phase 8.
 
@@ -2248,10 +2249,10 @@ request, at the end of Phase 8.
 (an iPhone 18 Pro Max, 2026-12-02) says three things that shape what comes next:
 
 - **The GPU has room; the main thread does not.** Every exhibit holds 60 fps, and the GPU frames that were timed are a
-  few milliseconds (E40's whole city about 3.7 ms). Script is the budget at its line: E06 at p95 6.0 ms, E40 at 5.0.
+  few milliseconds (E7.1's whole city about 3.7 ms). Script is the budget at its line: E2.6 at p95 6.0 ms, E7.1 at 5.0.
   Work that moves to the GPU is cheap on this phone; work added to script is not.
-- **Full-screen passes are the expensive GPU work.** E30's bloom costs three times its scene (D58), and E32's fog scene
-  is the largest single pass anywhere (6.4 ms). Fill rate, not triangles or draw calls, is what a phone pays for.
+- **Full-screen passes are the expensive GPU work.** E5.1's bloom costs three times its scene (D58), and E5.3's fog
+  scene is the largest single pass anywhere (6.4 ms). Fill rate, not triangles or draw calls, is what a phone pays for.
 - **Compute, indirect draws and timestamp queries all work on iOS** (S1, S4, S5, D57). The GPU-driven path the plan
   feared for is open.
 
@@ -2263,13 +2264,13 @@ physics beyond need, and WebXR. Three directions are drawn from it; the rest are
 
 ### Direction A: Without the engine
 
-- **Headline exhibit.** _E60 No Engine_: E02's town drawn twice, once by three and once in about six hundred lines of
+- **Headline exhibit.** _E5.5 No Engine_: E2.2's town drawn twice, once by three and once in about six hundred lines of
   raw WebGPU on `renderer.backend.device` (D1's escape hatch), side by side, the same frame. The Lens labels every
   pipeline, bind group and buffer the raw version creates, and a counter shows the commands encoded per frame by each.
 - **What it would teach.** What a renderer is: pipelines and their state, bind groups, buffers, a command encoder, a
-  submit. Why pipeline creation is the hitch E13 hunts, and why three caches what it caches. Two follow-ons fit: render
+  submit. Why pipeline creation is the hitch E3.4 hunts, and why three caches what it caches. Two follow-ons fit: render
   bundles (record the town's commands once, replay them every frame: the CPU cost of a frame falls to nearly nothing)
-  and a pipeline cache exhibit that shows E13's compile hitch at the API's level.
+  and a pipeline cache exhibit that shows E3.4's compile hitch at the API's level.
 - **What it costs.** M. One exhibit and a small raw-WebGPU helper inside it (no new package until a second exhibit needs
   one, AGENTS.md rule 10). `full` only: there is no WebGL 2 version to fall back on.
 - **What it depends on.** D1's escape hatch staying open in three (it is r187's `backend.device`); the iOS WebGPU risks
@@ -2278,34 +2279,34 @@ physics beyond need, and WebXR. Three directions are drawn from it; the rest are
 
 ### Direction B: Light that bounces
 
-- **Headline exhibit.** _E33 Bounce_: the town at dusk, lit only by the sky and the sun, with color bleeding from a red
+- **Headline exhibit.** _E5.4 Bounce_: the town at dusk, lit only by the sky and the sun, with color bleeding from a red
   wall onto the street beside it. The Lens shows the probes: a grid of small spheres, each painted with the light it
   holds; break it and the bounce is gone, and every shadow is flat black.
 - **What it would teach.** Global illumination the cheap way: light gathered at a grid of points ahead of time (or a few
   probes a frame on the GPU), stored as spherical harmonics, blended between the eight probes round a pixel. And its
   failure modes, in the gallery's habit of showing them: light leaking through thin walls, and probes that go stale when
-  something moves. E31's clustered lights are the direct light that probes complement.
+  something moves. E5.2's clustered lights are the direct light that probes complement.
 - **What it costs.** L. Spherical harmonics and the blend in `core`, tested headless; a bake step that gathers light, on
   the CPU in Node first (slow but simple) and on the GPU later; a lit material path beside the stage's own `lit()`.
-  three r187 ships a `LightProbeGrid` addon; by rule 4 the probes are ours, and the addon is a reference, as E31 was.
+  three r187 ships a `LightProbeGrid` addon; by rule 4 the probes are ours, and the addon is a reference, as E5.2 was.
 - **What it depends on.** The art kit's palette as albedo (D15); the bake pipeline (D20); the phone's GPU headroom,
   which the pass says is there; nothing new from three.
 
 ### Direction C: Detail without limit
 
-- **Headline exhibit.** _E17 Clipmap_: sixteen kilometers of terrain to the horizon on a phone, its heights in nested
+- **Headline exhibit.** _E3.8 Clipmap_: sixteen kilometers of terrain to the horizon on a phone, its heights in nested
   rings of texture around the viewer, each ring half the detail of the one inside it, and its color from a virtual
   texture whose page table the Lens shows: which pages are resident, which were asked for this frame, which are on the
   way.
 - **What it would teach.** Streaming driven by what the screen asks for, not by distance: a feedback pass writes which
   pages each pixel needed, the CPU reads it back and requests them, and a page table points the shader at what has
-  arrived. Clipmaps as the terrain's version of E14's tile tree. A follow-on: E07's clusters given a hierarchy, so the
+  arrived. Clipmaps as the terrain's version of E3.5's tile tree. A follow-on: E2.7's clusters given a hierarchy, so the
   moon is drawn at the detail each part of the screen needs, which is the rest of what virtual geometry means.
 - **What it costs.** L to XL. A feedback pass and its read-back; a page table and partial texture updates in three
-  (`copyTextureToTexture`, which E11 has not needed); new bake output for the terrain's pages; a second streamer kind in
-  `stream`. It is the direction with the most code in script, which is the budget the phone is tightest on.
-- **What it depends on.** Range requests (D46, answered yes); E11's level-at-a-time streaming (D47); E14's tile tree
-  (D38); E07's clusters (D62). It builds on the gallery's two strongest wings.
+  (`copyTextureToTexture`, which E3.2 has not needed); new bake output for the terrain's pages; a second streamer kind
+  in `stream`. It is the direction with the most code in script, which is the budget the phone is tightest on.
+- **What it depends on.** Range requests (D46, answered yes); E3.2's level-at-a-time streaming (D47); E3.5's tile tree
+  (D38); E2.7's clusters (D62). It builds on the gallery's two strongest wings.
 
 ### Said no to, for now
 
@@ -2314,7 +2315,7 @@ physics beyond need, and WebXR. Three directions are drawn from it; the rest are
   one exhibit that shares nothing with the rest. Reopen if a CC0 capture of a small scene turns up.
 - **Audio.** A good side quest (spatial sound that streams with the chunks), not a direction. It teaches little about
   drawing, and the device pass cannot measure it.
-- **Physics beyond need.** E24 already teaches the idea physics engines turn on (sleeping), and the rest is a library's
+- **Physics beyond need.** E4.5 already teaches the idea physics engines turn on (sleeping), and the rest is a library's
   job.
 - **WebXR.** iOS has no WebXR in Safari, so the primary audience cannot run it, and no one here can measure a headset.
 
@@ -2333,7 +2334,7 @@ strongest wings, but it spends the budget the phone is shortest of; it should fo
 each title, the "Draft" beside the wing's name on the page and on the gallery's link to it are gone, and the wing's name
 and the link's label are the ordinary ink color instead of the flag yellow. The "For you" boxes are gone too: twenty-one
 were worked out from the notes before #27 merged, and of the last ten, three became a plain sentence a reader needs
-(that E40's walker flicker is unchecked on a phone, and the open choices in D21 and D58) and seven, which only told the
+(that E7.1's walker flicker is unchecked on a phone, and the open choices in D21 and D58) and seven, which only told the
 owner what to try on a phone, were removed. The Markdown reader no longer has a gap kind of quote, and the page no
 longer has its dashed yellow style. The human asked for both after D61 was merged.
 
@@ -2395,7 +2396,7 @@ than it has room for, there is a gap above the button.
 tags (type, site name, address, title, description, and a 1200 by 630 card with its size and alt text), and
 `twitter:card`, with every address absolute and naming <https://cutaway.eddie.land>. The title and description are the
 same words as the page's own. As the route changes, `createPageMeta` in shell rewrites the title, the description, the
-canonical link and the matching Open Graph tags: an exhibit is "E02 The Frozen Frustum · Cutaway" with the catalog's
+canonical link and the matching Open Graph tags: an exhibit is "E2.2 The Frozen Frustum · Cutaway" with the catalog's
 `teaches` line, a written piece takes its own heading, and the gallery goes back to what the file said. The canonical
 address keeps only `?x=` or `?read=`, so a link with a Lens, a tier or a seed in it is the same page. The build writes
 `sitemap.xml` from the catalog, and `robots.txt` names it. `npm run og` draws the card and the iOS home-screen icon.
@@ -2408,13 +2409,13 @@ gallery's values from it and never repeats them.
 
 - _A preview of its own for each exhibit._ Preview crawlers run no script, and the site is one file whose routes are
   query strings, so every link previews as the gallery. A card per exhibit needs an address per exhibit that the host
-  can answer with its own HTML: paths (`/x/02-frozen-frustum/`) written at build time, or a function at the edge. That
+  can answer with its own HTML: paths (`/x/frozen-frustum/`) written at build time, or a function at the edge. That
   changes the routing (D11's static host, `base: './'`) and was not asked for.
 - _Separate `twitter:title`, `twitter:description` and `twitter:image`._ X falls back to the Open Graph ones; repeating
   them is three more places to keep in step.
 - _A web app manifest._ Nothing installs the site yet; the touch icon covers a home-screen bookmark.
 
-**Cost.** Two committed pictures (about 145 KB, fetched only by crawlers and by iOS), and a card that shows E02's
+**Cost.** Two committed pictures (about 145 KB, fetched only by crawlers and by iOS), and a card that shows E2.2's
 thumbnail as it was when `npm run og` last ran.
 
 **Not verified.** How the card looks in any real client (iMessage, Slack, X, LinkedIn), which needs the deployed site,
@@ -2458,7 +2459,7 @@ and send back the Markdown.
 
 ## D69. A light probe holds two bands of spherical harmonics: twelve floats
 
-**Decision.** E33's probes store bands 0 and 1 (four coefficients a color channel, twelve floats a probe), in
+**Decision.** E5.4's probes store bands 0 and 1 (four coefficients a color channel, twelve floats a probe), in
 `core/sh.ts`. On the GPU that is three RGBA texels a probe, so a pixel's eight probes are 24 exact texture reads.
 
 **Why.** A matte surface blurs away nearly everything above band 1, and the lesson is the bounce, not the basis. Twelve
@@ -2481,7 +2482,7 @@ many, in which case packing the twelve floats into two texels at lower precision
 
 ## D70. The light bake traces boxes on the CPU, in Node, on every build; probes see only what they can see
 
-**Decision.** `tools/bake/src/probes.ts` gathers E33's probes with `core/probe-gather.ts`: 192 rays a probe against
+**Decision.** `tools/bake/src/probes.ts` gathers E5.4's probes with `core/probe-gather.ts`: 192 rays a probe against
 every object's bounding box in one color (the kit's palette averaged over the model, D15), a shadow ray to the sun from
 each surface hit, two passes so that the sun's light bounces twice. It runs on every bake, for three spacings:
 
@@ -2508,7 +2509,7 @@ wall and the honest one to show: centered on a row instead, the leak nearly vani
 
 **Alternatives.**
 
-- _Trace the real triangles._ A bounding-volume hierarchy over the kit's meshes; E03 has one. More code, a slower bake,
+- _Trace the real triangles._ A bounding-volume hierarchy over the kit's meshes; E2.3 has one. More code, a slower bake,
   and no visible difference at two meters a probe.
 - _Bake on the GPU._ D64 names it as the later step. It would make every probe live every frame, and would need a scene
   the GPU can trace or rasterize six ways a probe; nothing here needs it yet.
@@ -2522,11 +2523,11 @@ or an exhibit needs probes in a scene that boxes do not describe.
 
 ---
 
-## D71. E33 runs on the `basic` tier, with its own shadow map drawn only when the wall moves
+## D71. E5.4 runs on the `basic` tier, with its own shadow map drawn only when the wall moves
 
-**Decision.** E33 needs nothing a WebGL 2 device lacks: two data textures, texture reads, and a depth target. It is
+**Decision.** E5.4 needs nothing a WebGL 2 device lacks: two data textures, texture reads, and a depth target. It is
 `basic`, and its captures run on WebGL 2 with one shot repeated on WebGPU. The sun's shadows are a shadow map of the
-exhibit's own (2048 texels square, four taps blended), as E30's are; three's lights and shadows are not used. The sun
+exhibit's own (2048 texels square, four taps blended), as E5.1's are; three's lights and shadows are not used. The sun
 does not move, so the shadow pass is drawn only on a frame where the wall has.
 
 **Why.** Phones without WebGPU are still most phones. The two backends differ in clip depth (0 to 1, or -1 to 1) and in
@@ -2544,20 +2545,20 @@ the WebGPU shot and the WebGL shot come out the same picture.
 
 ---
 
-## D72. E60's raw WebGPU pass draws into a texture three made, and three puts the two pictures side by side
+## D72. E5.5's raw WebGPU pass draws into a texture three made, and three puts the two pictures side by side
 
-**Decision.** E60 No Engine draws E02's town twice a frame. three draws it into a render target; the exhibit's own
-renderer (`exhibits/60-no-engine/src/raw.ts`, WGSL in `raw.wgsl.ts`) draws it with `renderer.backend.device` into the
-GPU texture behind a second render target, which it gets from three's backend (`backend.get(texture).texture`: D1's
-escape hatch, and the one place the exhibit reaches past three's API). Kit's own render is then one full-screen quad:
-three's picture left of a line, the raw picture right of it. The raw side borrows three things from three: the device,
-that texture, and the art kit's palette texture.
+**Decision.** E5.5 No Engine draws E2.2's town twice a frame. three draws it into a render target; the exhibit's own
+renderer (`exhibits/no-engine/src/raw.ts`, WGSL in `raw.wgsl.ts`) draws it with `renderer.backend.device` into the GPU
+texture behind a second render target, which it gets from three's backend (`backend.get(texture).texture`: D1's escape
+hatch, and the one place the exhibit reaches past three's API). Kit's own render is then one full-screen quad: three's
+picture left of a line, the raw picture right of it. The raw side borrows three things from three: the device, that
+texture, and the art kit's palette texture.
 
 Every town draw is an indexed indirect draw whose own numbers come from a uniform buffer at a dynamic offset. So the
 commands of a frame never change, only two buffers do, and the same commands can be recorded once into a render bundle
 and replayed: Bundle is a Play control, and roadmap step "render bundles" is this exhibit's, not a separate one.
 
-E60 joins "The frame" wing as the next free number after the Worlds track's fifties.
+E5.5 joins "The frame" wing. (It was E60 when this was written, the next free ten after the Worlds wing's; D85.)
 
 **Why.** It is the same path on a screen and in a capture, so what the headless run checks is what a phone runs. And it
 makes the exhibit's own check possible: both pictures are textures, so they can be read back and compared. In the
@@ -2572,7 +2573,7 @@ captures they differ on about 400 of 518,400 pixels (by more than 3 levels of 25
 - _Share three's depth and draw both into one target._ The halves would occlude each other; side by side wants two
   pictures.
 
-**What it costs.** Three full-screen color targets where E02 has one, two of them multisampled: fill rate, which the
+**What it costs.** Three full-screen color targets where E2.2 has one, two of them multisampled: fill rate, which the
 device pass says is what this phone pays for. And the type library this repository checks against declares WebGPU's
 interfaces but not its constant tables (`GPUBufferUsage` and the rest), so `raw.ts` spells out the handful of flag
 values it uses, from the specification.
@@ -2587,22 +2588,22 @@ the textures); or a second exhibit wants raw WebGPU, when the helper moves to `g
 **Decision.** `ExhibitInstance` gains `shotPictures()`: when a capture holds its frame, kit asks the exhibit for named
 pictures (RGBA bytes read back from its own targets) and paints each into a hidden canvas; the harness saves each as
 `<exhibit>-<shot>.<name>.png`, fails the shot if one is blank, and fails it if a picture that `shots.ts` lists under
-`pictures` was not handed over. E60 hands over `three` and `raw`.
+`pictures` was not handed over. E5.5 hands over `three` and `raw`.
 
-**Why.** D52's read-back sees kit's output target and nothing else. E60's raw pass never draws there: it draws into a
+**Why.** D52's read-back sees kit's output target and nothing else. E5.5's raw pass never draws there: it draws into a
 texture, and the screenshot shows only the half right of the line. D64 named this gap.
 
 **Alternatives.**
 
-- _Compare in the harness only._ E60 also counts the differing pixels itself, in the HUD, because that number is part of
-  what it shows; the saved pictures are for whoever has to look.
+- _Compare in the harness only._ E5.5 also counts the differing pixels itself, in the HUD, because that number is part
+  of what it shows; the saved pictures are for whoever has to look.
 - _Let the harness reach into the page for a target._ The exhibit knows what its targets are; the harness should not.
 
 **Reopen when.** A second exhibit needs it and the shape does not fit.
 
 ---
 
-## D74. The Worlds wing gets a second set, E80 to E89
+## D74. The Worlds wing gets a second set, E6.10 to E6.19
 
 **Status.** Growing the wing is the human's decision: on 2026-12-03 they said the Worlds exhibits were the ones they
 liked, and asked for more to be planned, novel ones. Which ten, and in what order, is an agent's proposal, and nothing
@@ -2610,29 +2611,29 @@ is built. The human strikes, reorders or replaces entries; an entry is settled w
 
 **Decision.** Ten exhibits join the catalog in the Worlds wing, eight on the main line and two as stretch. Their entries
 are in EXHIBITS.md, and their order and spikes are in ROADMAP.md under Track W2. No brief is written yet. The first
-Worlds plan left one for E50, but an exhibit's folder is now how the build's sitemap knows an exhibit is built, so a
+Worlds plan left one for E6.1, but an exhibit's folder is now how the build's sitemap knows an exhibit is built, so a
 brief arrives with its build.
 
-| Exhibit                         | Starts from       | The idea                                                       | The mistake its break-it shows                             |
-| ------------------------------- | ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
-| E80 Elbow Room                  | E50's scatter     | Spacing that is still a function of position                   | Clumps; a park that has moved when you come back           |
-| E81 Downhill                    | E51's island      | Rivers as counts down a drainage graph, once hollows are full  | Rivers that end in a dip                                   |
-| E82 Switchbacks                 | E81's island      | A road is the cheapest path over a priced field                | Roads straight over a cliff; a road for every pair         |
-| E83 Keys Before Locks           | E54's dungeon     | Locks where there is no way round, keys in what is open        | A key behind its own door; a lock that can be walked round |
-| E84 A Thousand Dungeons         | E54's generator   | Tune a generator on everything it makes, and test each result  | Levels nobody looked at                                    |
-| E85 Torchlight                  | E57's hill        | Light is a flood fill that redoes only what a change can reach | Relighting the world; light left behind by a removed torch |
-| E86 Bigger Than a Chunk         | E15's world       | What is larger than a chunk is decided on a coarser grid       | Buildings sliced at chunk edges                            |
-| E87 Only What Changed           | E15 and E52       | A save is the difference from the function                     | A megabyte save; a save broken by a generator update       |
-| E88 Round the Corners (stretch) | E57's density     | Surface nets: one vertex in every cell the surface crosses     | Stairs                                                     |
-| E89 Small Planet (stretch)      | `core`'s 3D noise | A sphere from a cube's six faces, with the noise asked in 3D   | A seam, and pinched poles                                  |
+| Exhibit                           | Starts from       | The idea                                                       | The mistake its break-it shows                             |
+| --------------------------------- | ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| E6.10 Elbow Room                  | E6.1's scatter    | Spacing that is still a function of position                   | Clumps; a park that has moved when you come back           |
+| E6.11 Downhill                    | E6.2's island     | Rivers as counts down a drainage graph, once hollows are full  | Rivers that end in a dip                                   |
+| E6.12 Switchbacks                 | E6.11's island    | A road is the cheapest path over a priced field                | Roads straight over a cliff; a road for every pair         |
+| E6.13 Keys Before Locks           | E6.5's dungeon    | Locks where there is no way round, keys in what is open        | A key behind its own door; a lock that can be walked round |
+| E6.14 A Thousand Dungeons         | E6.5's generator  | Tune a generator on everything it makes, and test each result  | Levels nobody looked at                                    |
+| E6.15 Torchlight                  | E6.8's hill       | Light is a flood fill that redoes only what a change can reach | Relighting the world; light left behind by a removed torch |
+| E6.16 Bigger Than a Chunk         | E3.6's world      | What is larger than a chunk is decided on a coarser grid       | Buildings sliced at chunk edges                            |
+| E6.17 Only What Changed           | E3.6 and E6.3     | A save is the difference from the function                     | A megabyte save; a save broken by a generator update       |
+| E6.18 Round the Corners (stretch) | E6.8's density    | Surface nets: one vertex in every cell the surface crosses     | Stairs                                                     |
+| E6.19 Small Planet (stretch)      | `core`'s 3D noise | A sphere from a cube's six faces, with the noise asked in 3D   | A seam, and pinched poles                                  |
 
 **What "novel" was taken to mean.** The word was the brief, so it was given three tests.
 
-1. _Not a retelling._ No entry teaches what E50 to E58 teach with a new coat. Three of the parking lot's four Worlds
+1. _Not a retelling._ No entry teaches what E6.1 to E6.9 teach with a new coat. Three of the parking lot's four Worlds
    candidates are here, each changed by this test. Poisson-disk scattering is done one point after another, so it breaks
-   E50's promise that a place can be made again from any direction; E80 teaches the version that keeps the promise.
-   Marching cubes needs a table of 256 cases that no learner can read in a `technique.ts`; surface nets (E88) needs
-   none. "A save as a delta" (E87) gains the failure that makes it a lesson: a generator that changed under the save.
+   E6.1's promise that a place can be made again from any direction; E6.10 teaches the version that keeps the promise.
+   Marching cubes needs a table of 256 cases that no learner can read in a `technique.ts`; surface nets (E6.18) needs
+   none. "A save as a delta" (E6.17) gains the failure that makes it a lesson: a generator that changed under the save.
 2. _A mistake that has shipped._ Each break-it is one that real generators have made in public: a key behind its own
    door, a building cut at a chunk edge, a glow left behind by a torch that is gone, a river that stops in a field, a
    save spoiled by an update. That such things are seldom shown interactively is the agent's recollection. No survey of
@@ -2640,74 +2641,74 @@ brief arrives with its build.
    topics.
 3. _No new world._ Each starts from a generator that is built and tested, so the build is the idea and not its setting.
 
-**Why these, in three groups.** Land (E80 to E82) takes E51's island from noise to a place with rivers and roads. Levels
-(E83, E84) are the two content-design techniques, the direction D17 said was the intent: E54 proved every room can be
-reached, E83 asks in what order, and E84 asks about a thousand levels at once, which is how this repository already
-tests its generators. A voxel world to live in (E85 to E87) is what E15 lacks to be a place: light, landmarks, and a way
-to keep what you did there.
+**Why these, in three groups.** Land (E6.10 to E6.12) takes E6.2's island from noise to a place with rivers and roads.
+Levels (E6.13, E6.14) are the two content-design techniques, the direction D17 said was the intent: E6.5 proved every
+room can be reached, E6.13 asks in what order, and E6.14 asks about a thousand levels at once, which is how this
+repository already tests its generators. A voxel world to live in (E6.15 to E6.17) is what E3.6 lacks to be a place:
+light, landmarks, and a way to keep what you did there.
 
 **What was run first.** Throwaway scripts in Node against the committed generators (`core/hash.ts`, `core/dungeon.ts`,
-and E51's and E57's `technique.ts`), to find out whether each break-it has a number worth showing before the plan leaned
-on it. The scripts are not kept; each exhibit's tests replace them. Node 26 on the agent's machine: no browser, no
-phone.
+and E6.2's and E6.8's `technique.ts`), to find out whether each break-it has a number worth showing before the plan
+leaned on it. The scripts are not kept; each exhibit's tests replace them. Node 26 on the agent's machine: no browser,
+no phone.
 
-| For | Asked                                                | Answer                                                                                                                                                                                                                                            |
-| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E80 | Does ranking candidates give spacing, and how dense? | 256 by 256 cells, one candidate each, radius 2 m, seeds 1 to 3. Kept after passes 1, 2 and 3: about 10,900, 15,800 and 16,700. Closest kept pair 2.000 m. A plain threshold at the same count: closest pair 3 to 8 cm, 77% with a neighbor inside |
-| E81 | Do hollows strand enough water to see?               | E51's defaults, seeds 1 to 6. By steepest descent 25% to 75% of land cells reach the sea or the grid's edge; all of them after a priority flood, which raised 99 to 1,540 cells and took 5 to 17 ms                                               |
-| E83 | How often do keys placed anywhere strand the player? | E54's defaults, 1,000 seeds, 3 locks: 660 stuck (824 at loop chance 0, 417 at 0.5), and none with the rule at any loop chance tried. Locks that found a bridge, of 3: 3.00, 2.40, 1.35 and 0.01 at loop chance 0, 0.25, 0.5 and 1                 |
-| E84 | Is a thousand dungeons cheap, and is there a spread? | 1,024 with their graphs in 34 ms, 28 ms of it generation. Dead ends 0 to 8 a dungeon, most often 3; the farthest room 4 to 12 corridors away, most often 6; loops 0 to 7                                                                          |
-| E85 | How much of the hill does one torch touch?           | E57's default hill, 200 torches on cave floors. At level 15 a median of 859 cells lit and at most 2,542, of 196,608; at level 8 a median of 201. One of twelve removed: 757 cells change                                                          |
-| E87 | How large is a save that holds only the edits?       | 120 edits: 362 bytes as a tunnel, 570 scattered over 400 m, and the same 570 when moved 300 km from the start                                                                                                                                     |
+| For   | Asked                                                | Answer                                                                                                                                                                                                                                            |
+| ----- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E6.10 | Does ranking candidates give spacing, and how dense? | 256 by 256 cells, one candidate each, radius 2 m, seeds 1 to 3. Kept after passes 1, 2 and 3: about 10,900, 15,800 and 16,700. Closest kept pair 2.000 m. A plain threshold at the same count: closest pair 3 to 8 cm, 77% with a neighbor inside |
+| E6.11 | Do hollows strand enough water to see?               | E6.2's defaults, seeds 1 to 6. By steepest descent 25% to 75% of land cells reach the sea or the grid's edge; all of them after a priority flood, which raised 99 to 1,540 cells and took 5 to 17 ms                                              |
+| E6.13 | How often do keys placed anywhere strand the player? | E6.5's defaults, 1,000 seeds, 3 locks: 660 stuck (824 at loop chance 0, 417 at 0.5), and none with the rule at any loop chance tried. Locks that found a bridge, of 3: 3.00, 2.40, 1.35 and 0.01 at loop chance 0, 0.25, 0.5 and 1                |
+| E6.14 | Is a thousand dungeons cheap, and is there a spread? | 1,024 with their graphs in 34 ms, 28 ms of it generation. Dead ends 0 to 8 a dungeon, most often 3; the farthest room 4 to 12 corridors away, most often 6; loops 0 to 7                                                                          |
+| E6.15 | How much of the hill does one torch touch?           | E6.8's default hill, 200 torches on cave floors. At level 15 a median of 859 cells lit and at most 2,542, of 196,608; at level 8 a median of 201. One of twelve removed: 757 cells change                                                         |
+| E6.17 | How large is a save that holds only the edits?       | 120 edits: 362 bytes as a tunnel, 570 scattered over 400 m, and the same 570 when moved 300 km from the start                                                                                                                                     |
 
-One answer changed the plan. E83's first rule put its locks on corridors of the route from the entrance to the far room.
-At E54's default loop chance at least one of the three can be walked round in 806 dungeons of 1,000, so the rule became
-bridges, the corridors whose closing cuts the far room off, and what that costs is in the exhibit: with loops there are
-fewer places a lock can go. Locking every corridor of a cut with one key would place all three; it is a second idea, and
-is left out.
+One answer changed the plan. E6.13's first rule put its locks on corridors of the route from the entrance to the far
+room. At E6.5's default loop chance at least one of the three can be walked round in 806 dungeons of 1,000, so the rule
+became bridges, the corridors whose closing cuts the far room off, and what that costs is in the exhibit: with loops
+there are fewer places a lock can go. Locking every corridor of a cut with one key would place all three; it is a second
+idea, and is left out.
 
-Not run: E82, E86, E88, E89, and E80's dart method. Their numbers in EXHIBITS.md are targets.
+Not run: E6.12, E6.16, E6.18, E6.19, and E6.10's dart method. Their numbers in EXHIBITS.md are targets.
 
-**Numbers.** The set takes the eighties, E80 to E89. The fifties have one number left, E60 is No Engine, and E70 to E78
-are held for the Rays track the roadmap proposes. Phase 10 and that track both reached `main` while this plan was being
-written, and the set was renumbered each time: it was drafted as the ten numbers after E58.
+**Numbers.** The set is E6.10 to E6.19. When this was written it took the eighties, E80 to E89: the fifties had one
+number left, 60 was No Engine, and the seventies were held for the Rays track the roadmap proposes. Phase 10 and that
+track both reached `main` while this plan was being written, and the set was renumbered each time. D85 ended that.
 
 **Cost.**
 
 - The gallery gains ten "Coming soon" cards where it has two, all in one wing, until they are built. The catalog test
   makes a card of everything in EXHIBITS.md, as it did when the wing was first planned.
 - Every one is `basic`, and nearly all of the work is script, the budget the phone is shortest of (D64). Each entry says
-  where its work runs: once per change, sliced over frames, or in the worker pool. Only E85's lantern adds work to every
-  frame, which is why E85's "done when" is a script number.
+  where its work runs: once per change, sliced over frames, or in the worker pool. Only E6.15's lantern adds work to
+  every frame, which is why E6.15's "done when" is a script number.
 - Phase 9, also proposed, argues that a guess, an early break-it and a goal should reach the exhibits that exist before
   any new one, and that an exhibit built first is built to the watch-only template and reworked. This plan does not
   answer that. If Phase 9 is accepted first, these ten are built to its template; if not, they join the rework.
 - The shared visual language will need rows nobody has agreed: a light level, a key and its lock, a block the player
   changed. They are proposed in each brief when the exhibit is built, and they wait on the four questions Phase 9 leaves
   with the human.
-- E88 is a third look for the wing. D17 allows flat-shaded blocks; faceted rock needs a line in EXHIBITS' art direction
-  before it is built.
+- E6.18 is a third look for the wing. D17 allows flat-shaded blocks; faceted rock needs a line in EXHIBITS' art
+  direction before it is built.
 - Ten more Predictions and Explanations for the human, on top of those open for the exhibits already built.
 
 **Alternatives.** Considered and left out; the roadmap's parking lot lists them.
 
-- _Hydraulic erosion by raindrops._ The best hook left out. E24 already shows the slumping half of erosion; this half is
-  a simulation over the whole island and not a function of position, it takes seconds of script to look right, and E81
-  teaches what a river is in one pass. The first to bring back, after E81.
-- _Streets grown by rule, or traced through a field of directions._ The second is the prettiest thing considered. E82
+- _Hydraulic erosion by raindrops._ The best hook left out. E4.5 already shows the slumping half of erosion; this half
+  is a simulation over the whole island and not a function of position, it takes seconds of script to look right, and
+  E6.11 teaches what a river is in one pass. The first to bring back, after E6.11.
+- _Streets grown by rule, or traced through a field of directions._ The second is the prettiest thing considered. E6.12
   gets a network from one cost rule and a search `sim` already has the shape of; either street method is several times
   the code, for a town the kit's own grid city already supplies.
 - _A shape grammar for buildings._ Buildings are what the kit is. Generated ones would stand beside it as a third look.
-- _Trees by L-system or space colonization._ The kit has no tree and E01 made do with bushes, so this fills a real gap.
+- _Trees by L-system or space colonization._ The kit has no tree and E2.1 made do with bushes, so this fills a real gap.
   It is also new geometry, and no break-it was found for it that is more than "fewer branches".
 - _Ambient occlusion for blocks._ Small and exact (three neighbors a corner), and it costs greedy meshing some of its
-  merges, which is a good trade to show. Left out because E85 is the stronger lighting lesson and D23 already bakes
+  merges, which is a good trade to show. Left out because E6.15 is the stronger lighting lesson and D23 already bakes
   occlusion.
-- _Chunks stored as a palette and runs._ A memory lesson for E15. E87 is the storage lesson with a break-it a visitor
+- _Chunks stored as a palette and runs._ A memory lesson for E3.6. E6.17 is the storage lesson with a break-it a visitor
   can cause.
 - _Tectonic plates._ They explain mountain ranges, which noise cannot make. Few games use them, and it is a simulation
   more than a technique.
-- _A second finale that combines the set,_ as E15 closed the first. E86 and E87 both extend E15's world, which is
+- _A second finale that combines the set,_ as E3.6 closed the first. E6.16 and E6.17 both extend E3.6's world, which is
   combination enough, and Phase 8 built the gallery's capstone. Nothing is planned for the sake of a later exhibit (rule
   10).
 - _The plan as a proposal in this file only,_ with no catalog entries, as D64 was until it was decided. D64 offered
@@ -2737,25 +2738,25 @@ Phase 9 is accepted and changes what an exhibit's lesson holds; or the phone sho
 - _Stretched._ A wing's film plays up to 616 CSS pixels wide: 1,232 device pixels on a 2x laptop, 1,044 on a phone at
   3x. It was playing the card's film, 640 pixels wide, at up to 1.9 times its size. The still under it is 960 by 540, so
   the picture lost sharpness at the moment it began to move.
-- _Coarse._ `ffmpeg -debug qp` on the committed films: in E02's and E14's, 95% of macroblocks are at quantizer 42, of
-  H.264's 51. In E00's a third are: every frame from the one where the Lens opens, at 2.5 s, to the next beat at 5 s.
+- _Coarse._ `ffmpeg -debug qp` on the committed films: in E2.2's and E3.5's, 95% of macroblocks are at quantizer 42, of
+  H.264's 51. In E1.1's a third are: every frame from the one where the Lens opens, at 2.5 s, to the next beat at 5 s.
 
 **What D60 got wrong.** D60 says the encoder "holds its own quality" and that size cannot be set. It does follow a bit
-rate, inside a band of quantizers, and the band is what was missed. Asked for 30 Mbit/s, E00 comes out at 12.5 on
-average; asked for 150 kbit/s, E02 comes out at 42. So:
+rate, inside a band of quantizers, and the band is what was missed. Asked for 30 Mbit/s, E1.1 comes out at 12.5 on
+average; asked for 150 kbit/s, E2.2 comes out at 42. So:
 
-- A dense film needs more than 150 kbit/s even at 42 (E02 at 640 by 360: 398 kbit/s). It sits at the ceiling and is as
+- A dense film needs more than 150 kbit/s even at 42 (E2.2 at 640 by 360: 398 kbit/s). It sits at the ceiling and is as
   large as that makes it, whatever is asked below it: the "422 kB whether asked for 320, 200 or 180 kbit/s" of D60.
-- A sparse film is held to the rate. E00's card film is 131,927 bytes, which is 150 kbit/s for 7 s to the kilobyte. It
+- A sparse film is held to the rate. E1.1's card film is 131,927 bytes, which is 150 kbit/s for 7 s to the kilobyte. It
   pays for each beat: the frame where the Lens opens is large, and the rate control spends the seconds after it at 42 to
   pay it back, so the reveal is the worst-looking part of the film. Asking for more softens this and does not cure it:
-  E00 at 1280 by 720 and 800 kbit/s averaged 31, and still had 35 frames at 41 or 42 after that beat.
+  E1.1 at 1280 by 720 and 800 kbit/s averaged 31, and still had 35 frames at 41 or 42 after that beat.
 
-With `contentHint: 'detail'` the band is 26 to 35 (asked for 30 Mbit/s, E00 averages 26.0). A bit rate below what a film
-needs at 35 therefore gives 35 in every frame: one quality from the first frame to the last, and a size that follows the
-picture. That is what the wings' films ask for, with the same 150 kbit/s.
+With `contentHint: 'detail'` the band is 26 to 35 (asked for 30 Mbit/s, E1.1 averages 26.0). A bit rate below what a
+film needs at 35 therefore gives 35 in every frame: one quality from the first frame to the last, and a size that
+follows the picture. That is what the wings' films ask for, with the same 150 kbit/s.
 
-**Measured.** E02, the densest of the seven. The first row is the committed card film; the others are encoded from one
+**Measured.** E2.2, the densest of the seven. The first row is the committed card film; the others are encoded from one
 set of 168 frames, without the caption:
 
 | Picture                        | Hint     | Quantizer | Size     |
@@ -2767,28 +2768,28 @@ set of 168 frames, without the caption:
 | 960 by 540, scaled from 1280   | `detail` | 35        | 1,555 kB |
 
 Side by side at the size the wing shows them, the last row is cleaner than 1280 by 720 at 42: lines hold where the
-larger picture smears them. Scaling down is worth 44% of the bytes for E02 and E41 and 31% for E00, because an averaged
-edge is cheaper to encode than a hard one, and it looks better.
+larger picture smears them. Scaling down is worth 44% of the bytes for E2.2 and E7.2 and 31% for E1.1, because an
+averaged edge is cheaper to encode than a hard one, and it looks better.
 
 **As built.** Seven films, every frame of each at quantizer 35: 7,074,111 bytes in all, where the same seven as cards
 are 1,789,229. Filming them took six minutes.
 
 | Wing        | Exhibit | Card's film | Wing's film |
 | ----------- | ------- | ----------- | ----------- |
-| Foundations | E00     | 129 kB      | 303 kB      |
-| Culling     | E02     | 342 kB      | 1,624 kB    |
-| Streaming   | E14     | 396 kB      | 1,633 kB    |
-| Scale       | E21     | 259 kB      | 1,189 kB    |
-| Frame       | E30     | 238 kB      | 654 kB      |
-| Worlds      | E15     | 132 kB      | 406 kB      |
-| Capstone    | E41     | 251 kB      | 1,100 kB    |
+| Foundations | E1.1    | 129 kB      | 303 kB      |
+| Culling     | E2.2    | 342 kB      | 1,624 kB    |
+| Streaming   | E3.5    | 396 kB      | 1,633 kB    |
+| Scale       | E4.2    | 259 kB      | 1,189 kB    |
+| Frame       | E5.1    | 238 kB      | 654 kB      |
+| Worlds      | E3.6    | 132 kB      | 406 kB      |
+| Capstone    | E7.2    | 251 kB      | 1,100 kB    |
 
 A visitor downloads a wing's film only when it plays: under the pointer with a mouse, or in the middle of a touch
 screen, where reduced motion or Save-Data stops it (D60).
 
 **Cost.** 7.1 MB more of committed films, and two to five times the bytes for a visitor who watches a wing's film: 1.6
-MB for E02's or E14's. A wing's exhibit is filmed twice, and a wing given a different exhibit needs its film made
-(`-- --wings`). Lines in a wing's film are thinner than in the card's, as they are on any 2x screen. And E30's headline
+MB for E2.2's or E3.5's. A wing's exhibit is filmed twice, and a wing given a different exhibit needs its film made
+(`-- --wings`). Lines in a wing's film are thinner than in the card's, as they are on any 2x screen. And E5.1's headline
 is a time, so its two films disagree: the software renderer takes 75,113 GPU microseconds to draw the card's frame and
 280,452 to draw the wing's, four times the pixels. Neither is a phone's number.
 
@@ -2797,13 +2798,13 @@ hint would cure it at a cost in bytes that has not been measured.
 
 **Alternatives.**
 
-- _1280 by 720 with the hint._ The best picture, at 2.6 times the bytes: 4.1 MB for E02.
-- _1280 by 720 as the cards are encoded._ A quarter smaller than what was built (1,137 kB for E02), and at 42: the
+- _1280 by 720 with the hint._ The best picture, at 2.6 times the bytes: 4.1 MB for E2.2.
+- _1280 by 720 as the cards are encoded._ A quarter smaller than what was built (1,137 kB for E2.2), and at 42: the
   larger picture smears the lines that the smaller one keeps.
 - _A higher bit rate and no hint._ The quantizer swings between the twenties and 42 around every beat, as above.
 - _The `quantizer` bit-rate mode,_ a constant chosen by us. Chromium's software H.264 encoder still refuses it.
-- _No bit rate._ A constant 26: 2.3 MB for E00 at 1280 by 720.
-- _Main or High profile._ Accepted, and written into the stream, but E02 came out within 1% of Baseline's size.
+- _No bit rate._ A constant 26: 2.3 MB for E1.1 at 1280 by 720.
+- _Main or High profile._ Accepted, and written into the stream, but E2.2 came out within 1% of Baseline's size.
 - _ffmpeg's x264._ Better at every size, and not a dependency, for D60's reasons.
 
 **Reopen when.** The cards' films look coarse too, or the wings' films cost too much of a phone's data, or Chromium's
@@ -2813,10 +2814,10 @@ encoder takes a quantizer for H.264.
 
 ## D76. Spike SW2: a light level reaches the pixel through one 3D texture, read at the fragment's own cell
 
-**Decision.** E85's levels are a `Data3DTexture`, one byte a cell (64 by 64 by 48, 196,608 bytes), read in the fragment
-shader with `texture3DLoad` at the air cell half a block in front of the face. A solid cell's byte is 255, so the same
-texture tells the Lens's cut where the rock is. A changed light costs the picture one pack of the levels and one upload.
-No mesh is built again, and E53's greedy quads stay merged.
+**Decision.** E6.15's levels are a `Data3DTexture`, one byte a cell (64 by 64 by 48, 196,608 bytes), read in the
+fragment shader with `texture3DLoad` at the air cell half a block in front of the face. A solid cell's byte is 255, so
+the same texture tells the Lens's cut where the rock is. A changed light costs the picture one pack of the levels and
+one upload. No mesh is built again, and E6.4's greedy quads stay merged.
 
 **What was run.** A throwaway script drove the exhibit in headless Chromium for 25 s on each backend, the lantern
 stepping four times a second, and timed both ways on the same hill (seed 1). Chromium's timer is coarsened to 0.1 ms.
@@ -2839,9 +2840,9 @@ The agent's cloud machine, software renderers: none of this is a phone's number.
   border every few steps.
 
 **Why.** The numbers, and three things they do not show. A vertex's level is shared by a whole merged quad, so the
-vertex way must either stop merging faces of different light, which undoes E53 wherever a torch stands, or be wrong. The
-texture way keeps the light out of the mesher altogether, so a flood can be shown a ring a tick with nothing rebuilt.
-And the cut under the Lens needs the levels of air that has no face.
+vertex way must either stop merging faces of different light, which undoes E6.4 wherever a torch stands, or be wrong.
+The texture way keeps the light out of the mesher altogether, so a flood can be shown a ring a tick with nothing
+rebuilt. And the cut under the Lens needs the levels of air that has no face.
 
 **Cost.** One more texture and one dependent read a fragment. The whole texture is sent for any change, 192 kB, though a
 torch changes about a thousand of its bytes; three r187 has no partial update for a 3D texture that both backends take.
@@ -2851,57 +2852,57 @@ only the box the change reached. Light is flat across a cell, which is the lesso
 **Alternatives.**
 
 - _Vertex colors, re-meshed._ Measured above. It is what a world too large for one texture would do, chunk by chunk in
-  E15's workers; that is E87's or a later exhibit's problem, not this one's.
+  E3.6's workers; that is E6.17's or a later exhibit's problem, not this one's.
 - _A 2D texture laid out as an atlas of layers._ What WebGL 1 would need. Both backends here have 3D textures.
 - _Linear filtering,_ for smooth light. It reads rock's 255 into the air beside it unless the solid mark moves to a
   second channel, and smooth light hides the steps the exhibit is about.
 
 **Reopen when.** The device pass shows the pack or the upload on the phone's frame-time strip, or a voxel world with no
-edge (E15, E86, E87) wants light.
+edge (E3.6, E6.16, E6.17) wants light.
 
 ## D77. The second Worlds set as built: what moved down a layer, and where the briefs were not followed
 
-**Decision.** E80 to E86 are built in the order the roadmap's Track W2 gives them, except that E82 was built straight
-after E81, whose rivers it prices. Each exhibit's own choices are in its `NOTES.md`, under "Things the brief did not
-say". The ones that reach past one exhibit are here.
+**Decision.** E6.10 to E6.16 are built in the order the roadmap's Track W2 gives them, except that E6.12 was built
+straight after E6.11, whose rivers it prices. Each exhibit's own choices are in its `NOTES.md`, under "Things the brief
+did not say". The ones that reach past one exhibit are here.
 
 **Moved down a layer, each when a second exhibit needed it.**
 
-- `core`: block light (`block-light.ts`) and E57's hill (`hill.ts`) for E85; a binary min-heap (`heap.ts`) for E81 and
-  E82; the island's heights and drainage (`drainage.ts`) when E82 needed E81's rivers; E83's level design
-  (`level-design.ts`) when E84 measured it; E15's `generateColumn` (`column.ts`) when E86 built in it, with one new
+- `core`: block light (`block-light.ts`) and E6.8's hill (`hill.ts`) for E6.15; a binary min-heap (`heap.ts`) for E6.11
+  and E6.12; the island's heights and drainage (`drainage.ts`) when E6.12 needed E6.11's rivers; E6.13's level design
+  (`level-design.ts`) when E6.14 measured it; E3.6's `generateColumn` (`column.ts`) when E6.16 built in it, with one new
   argument, a function called between the terrain and the mesher. One block kind was added, `MASONRY`.
 - `stream`: `parseColumn`, the reader of what `generateColumn` writes. It returns the streamer's own chunk type, which
   `core` cannot name.
 - `gfx`: `screenRay` (a pick ray from a tap), `Ribbon`, `HeightTerrain` and `LakeSurface`, and the island's water and
-  ribbon materials, shared by E81 and E82.
+  ribbon materials, shared by E6.11 and E6.12.
 
-**Not moved.** E86's worker plumbing is a second copy of E15's, about 250 lines, with the structures' settings added to
-the request. Two users would justify one generic pool wrapper in `kit`; it was left because E87 is the third and will
-say what the request has to carry (edits), which two cannot.
+**Not moved.** E6.16's worker plumbing is a second copy of E3.6's, about 250 lines, with the structures' settings added
+to the request. Two users would justify one generic pool wrapper in `kit`; it was left because E6.17 is the third and
+will say what the request has to carry (edits), which two cannot.
 
 **Where a brief's number or rule did not hold.**
 
-- _E82, "steepest stretch under 10%"._ The road's steepest five-step stretch is 16% on seed 1, against 48% with the
+- _E6.12, "steepest stretch under 10%"._ The road's steepest five-step stretch is 16% on seed 1, against 48% with the
   slope free. A hard limit was tried at 10% and 15% and made worse roads: the search then takes any detour, however
   long, to avoid one steep step. The price stayed a price. The search runs on ground averaged over three cells, because
   single cells of the raw terrain are rougher than any road is.
-- _E82, lengths._ The island is 129 cells; roads are hundreds of meters, not kilometers, and sharing roads saves a
+- _E6.12, lengths._ The island is 129 cells; roads are hundreds of meters, not kilometers, and sharing roads saves a
   quarter of the length, not "several times".
-- _E84, instancing._ One mesh of 1,024 quads with two positions a corner, not 1,024 instances. Still one draw.
-- _E85, the torches are not in the link._ A link carries the seed, the controls and the camera; torches placed by hand
+- _E6.14, instancing._ One mesh of 1,024 quads with two positions a corner, not 1,024 instances. Still one draw.
+- _E6.15, the torches are not in the link._ A link carries the seed, the controls and the camera; torches placed by hand
   are lost on reload. A list of cells in the URL was left until someone wants to share a lit cave.
-- _E86, the count._ "Cut 0 of 7" counts the structures with a chunk loaded now, not a fixed 212, and a longer viaduct
+- _E6.16, the count._ "Cut 0 of 7" counts the structures with a chunk loaded now, not a fixed 212, and a longer viaduct
   does not measurably slow the generator (3.3 ms a column with or without, in Node).
 
 **Alternatives.**
 
 - _Leave the shared code in the first exhibit and import it from the second._ Exhibits do not import exhibits: each is
   one lazy chunk, and a learner reading one should not need another's folder.
-- _Move E86's plumbing to `kit` now._ See above.
+- _Move E6.16's plumbing to `kit` now._ See above.
 
-**Reopen when.** E87 is designed: it is the third generated world, and the first whose chunks are not a pure function of
-position.
+**Reopen when.** E6.17 is designed: it is the third generated world, and the first whose chunks are not a pure function
+of position.
 
 ## D78. The Rays track's spikes, the agent's half: where the walk lives, and what a capture may spend
 
@@ -2910,20 +2911,20 @@ built, and nothing here accepts the track.
 
 **Decision.**
 
-- _The walk is in `core` and `gfx` now, ahead of E71._ The track's fifth rule gives each piece to the exhibit that first
-  needs it. The spikes need the walk first: SR2 is a probe in `gfx/probes.ts` and SR1 a page, and both have to compare
-  the shader with script. So `core/ray-walk.ts` holds the tree with a miss link (E03's `buildBvh` with one object a
-  leaf, laid out parent first), the walk, and the three things traced for a pixel; `gfx/ray-walk.tsl.ts` holds the same
-  in TSL. If the track is refused they go, with their two probes.
+- _The walk is in `core` and `gfx` now, ahead of E5.7._ The track's fifth rule gives each piece to the exhibit that
+  first needs it. The spikes need the walk first: SR2 is a probe in `gfx/probes.ts` and SR1 a page, and both have to
+  compare the shader with script. So `core/ray-walk.ts` holds the tree with a miss link (E2.3's `buildBvh` with one
+  object a leaf, laid out parent first), the walk, and the three things traced for a pixel; `gfx/ray-walk.tsl.ts` holds
+  the same in TSL. If the track is refused they go, with their two probes.
 - _Script rounds as the shader does._ Every sum and product in the script walk goes through `Math.fround`, in the
   shader's order, and neither side normalizes a direction. That is why the count of disagreeing pixels is 0 and not "a
   few at the edges": what is left to disagree is the GPU's arithmetic, which is what a phone is being asked about.
 - _SR1 rides in the device pass._ The page exists, as the roadmap asked, but the pass runs the same probes, and on a
   WebGPU device it makes a second, WebGL 2 renderer on a canvas of its own for them, so one visit fills both phone
   columns.
-- _SR2's town is E02's placement with nominal boxes._ The probes run before the art kit loads, and in `?pass=probes` it
+- _SR2's town is E2.2's placement with nominal boxes._ The probes run before the art kit loads, and in `?pass=probes` it
   never loads. Each kind gets a rough half-width and height in `ray-walk.ts`. The walk's cost follows the town's shape,
-  which this keeps; it is not the kit's own boxes, and E71 should use those.
+  which this keeps; it is not the kit's own boxes, and E5.7 should use those.
 - _SR3: what a capture may spend._ A shot of a path traced exhibit traces 240 by 135 at 8 samples a pixel (`spp=8` in
   its URL); a shot of first rays only, 480 by 270; a clip, 240 by 135 at one sample a frame, accumulated.
 
@@ -2951,57 +2952,57 @@ agree with script on all 57,600 pixels on WebGPU and on WebGL 2, and compile in 
 in 3.8 to 5.4 ms by the GPU's clock, 184,000 to 262,000 rays a millisecond, about 150 times the software adapter. The
 track is still proposed; the numbers are in ROADMAP.md under Track R.
 
-**Reopen when.** The track is accepted or refused, or E71 is built and brings the kit's own boxes.
+**Reopen when.** The track is accepted or refused, or E5.7 is built and brings the kit's own boxes.
 
-## D79. The Worlds wing's stretch pair as built: E88's surface nets and E89's planet, and the wing's second look
+## D79. The Worlds wing's stretch pair as built: E6.18's surface nets and E6.19's planet, and the wing's second look
 
-**Decision.** E88 Round the Corners and E89 Small Planet are built. E87 Only What Changed is not: spike SW3 has no
-answer, and the roadmap puts E87 after it. The wing has a second look, faceted rock, written into EXHIBITS' art
+**Decision.** E6.18 Round the Corners and E6.19 Small Planet are built. E6.17 Only What Changed is not: spike SW3 has no
+answer, and the roadmap puts E6.17 after it. The wing has a second look, faceted rock, written into EXHIBITS' art
 direction beside the blocks of D17: flat-shaded triangles, one palette color each, for a surface that is not made of
 blocks.
 
 **Moved down a layer.** `core/cube-sphere.ts`: the cube-to-sphere mapping, the flat map's, and the area measure. It is
-there from the start because the build asked for the mapping and its two properties to be tested in `core`. E88's
+there from the start because the build asked for the mapping and its two properties to be tested in `core`. E6.18's
 surface nets stay in the exhibit: nothing else uses them.
 
 **Where the briefs were not followed, and what was measured instead.**
 
-- _E89, the flat map's ratio._ The catalog said the largest cell to the smallest goes "from about 1.4 to 1 to hundreds
+- _E6.19, the flat map's ratio._ The catalog said the largest cell to the smallest goes "from about 1.4 to 1 to hundreds
   to 1". With the cube planet's 13,824 cells, as 192 by 72, the flat map measures 46 to 1. The cube measures 1.39 with
   the grid lines spaced by angle and 4.97 spaced by distance, as the catalog expected. The exhibit shows what was
   measured, as a percentage (139, 497, 4,584), because the HUD's headline is a whole number.
-- _E89, the seam's own number._ "No height differs across the seam" became a counter as well as a test: the largest step
-  in ground height between grid points that are in the same place. It is exactly 0 for the cube, because `core` makes a
-  shared edge's points the same to the last bit from both faces: the edge parameter is `(2i - n) / n`, which is exactly
-  negated when counted from the other end, and the three squares under the square root are added smallest first, so
-  their order does not depend on the face.
-- _E88, the gap._ The catalog's "worst gap to the true surface, a tenth of a block to half a block" is a mean in the
+- _E6.19, the seam's own number._ "No height differs across the seam" became a counter as well as a test: the largest
+  step in ground height between grid points that are in the same place. It is exactly 0 for the cube, because `core`
+  makes a shared edge's points the same to the last bit from both faces: the edge parameter is `(2i - n) / n`, which is
+  exactly negated when counted from the other end, and the three squares under the square root are added smallest first,
+  so their order does not depend on the face.
+- _E6.18, the gap._ The catalog's "worst gap to the true surface, a tenth of a block to half a block" is a mean in the
   exhibit, 0.012 to 0.32: the worst is set by a few cells where the field is nearly flat and reads over a block with the
   vertices slid or not.
-- _E88, the closed-mesh test._ "Every edge is shared by two triangles" is false of surface nets on a field with thin
+- _E6.18, the closed-mesh test._ "Every edge is shared by two triangles" is false of surface nets on a field with thin
   walls: a cell crossed twice has one vertex for both sheets, and four quads share an edge there. The test asserts that
   no edge is open, and that a ball has no such edges.
-- _E88, the count._ About 30,000 vertices at the default seed, where the catalog guessed 41,000. Against E53: 59,632
+- _E6.18, the count._ About 30,000 vertices at the default seed, where the catalog guessed 41,000. Against E6.4: 59,632
   triangles smooth, 25,092 as greedy blocks, 64,988 as unmerged blocks.
 
 **Alternatives.**
 
-- _Six faces sharing one vertex buffer (E89)._ The brief's words. Each face has to turn on its own hinge to unfold, and
-  flat shading wants three vertices a triangle anyway; shared arithmetic gives the same guarantee and is what a test can
-  hold.
-- _Marching cubes (E88)._ Sharper where two sheets pass through one cell, at the price of a table of 256 cases that
+- _Six faces sharing one vertex buffer (E6.19)._ The brief's words. Each face has to turn on its own hinge to unfold,
+  and flat shading wants three vertices a triangle anyway; shared arithmetic gives the same guarantee and is what a test
+  can hold.
+- _Marching cubes (E6.18)._ Sharper where two sheets pass through one cell, at the price of a table of 256 cases that
   `technique.ts` could not explain on its page. The catalog had already chosen.
-- _One mesh for the hill (E88)._ Simpler, and every brush stroke would mesh 200,000 cells: 40 to 50 ms here. Chunks of
+- _One mesh for the hill (E6.18)._ Simpler, and every brush stroke would mesh 200,000 cells: 40 to 50 ms here. Chunks of
   16 keep a stroke to eight chunks, about a millisecond each here.
 - _Smooth normals (the second look)._ Shared vertices and averaged normals would read as a different game from the
   blocks. Facets keep the wing in one material.
 
 **On the phone.** SW3 was answered on the iPhone on 2026-12-04: yes, one thumb can steer and dig with the walk stopping
 only for a moment, and the digs landed where aimed. The counter adds what the answer does not: all 29 digs were made
-with the stick let go, so steering and digging take turns. E87 can start. E88 and E89 held 60 fps there, untouched;
-E88's brush was not tried.
+with the stick let go, so steering and digging take turns. E6.17 can start. E6.18 and E6.19 held 60 fps there,
+untouched; E6.18's brush was not tried.
 
-**Reopen when.** E87 is designed; the phone says a brush stroke misses its 5 ms; or a third exhibit wants surface nets
+**Reopen when.** E6.17 is designed; the phone says a brush stroke misses its 5 ms; or a third exhibit wants surface nets
 or the cube sphere's cells for something else.
 
 ## D80. Track R is accepted, and its rays are budgeted from the iPhone's warm number
@@ -3022,16 +3023,16 @@ since SR1 passed on both backends.
   canvas's shape, and never more than the canvas has.
 - _What that gives each exhibit._ The iPhone's canvas is 880 by 1,532, which is 1,348,160 pixels.
 
-| Exhibit                | Rays a pixel a frame                    | Pixels traced a frame | On the iPhone, portrait | Of each side |
-| ---------------------- | --------------------------------------- | --------------------- | ----------------------- | ------------ |
-| E70 One Ray            | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
-| E71 Twenty Questions   | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
-| E72 Line of Sight      | 1 and 4 towards the sun: 5              | 148,000               | 291 by 507              | 0.33         |
-| E72, one shadow ray    | 2                                       | 370,000               | 461 by 802              | 0.52         |
-| E73 A Thousand Guesses | 4 (first hit, sun, one bounce, the sun) | 185,000               | 325 by 567              | 0.37         |
+| Exhibit                 | Rays a pixel a frame                    | Pixels traced a frame | On the iPhone, portrait | Of each side |
+| ----------------------- | --------------------------------------- | --------------------- | ----------------------- | ------------ |
+| E5.6 One Ray            | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
+| E5.7 Twenty Questions   | 1                                       | 740,000               | 651 by 1,135            | 0.74         |
+| E5.8 Line of Sight      | 1 and 4 towards the sun: 5              | 148,000               | 291 by 507              | 0.33         |
+| E5.8, one shadow ray    | 2                                       | 370,000               | 461 by 802              | 0.52         |
+| E5.9 A Thousand Guesses | 4 (first hit, sun, one bounce, the sun) | 185,000               | 325 by 567              | 0.37         |
 
-On a desktop canvas of 960 by 540, 518,400 pixels, E70 and E71 trace every pixel and E72 at four shadow rays traces 512
-by 288.
+On a desktop canvas of 960 by 540, 518,400 pixels, E5.6 and E5.7 trace every pixel and E5.8 at four shadow rays traces
+512 by 288.
 
 - _The size is a ceiling, and it is what gives way_ (the track's first rule). SR2 timed first rays, which leave the
   camera together. Shadow rays start from scattered points and bounce rays go anywhere; nobody has timed those. So an
@@ -3041,48 +3042,48 @@ by 288.
   traced one 240 by 135, by `budget=` in the shot's URL, because the software renderer walks about 1.3 million rays a
   second.
 - _The exhibits join "The frame"._ The track asked whether they are a wing of their own. That is a decision of the kind
-  D17 records, and the human has not made it; until they do, E70 to E74 stand in the wing where E33 and E60 went, and
-  their catalog entries are in EXHIBITS.md there.
+  D17 records, and the human has not made it; until they do, E5.6 to E5.10 stand in the wing where E5.4 and E5.5 went,
+  and their catalog entries are in EXHIBITS.md there.
 
 **Why 185,000 and not 262,000.** A visitor arrives with a warm phone from the gallery and other exhibits, which is what
 the warm run measures. A budget from the fastest run would be missed by a phone in its ordinary state.
 
 **Alternatives.**
 
-- _Size the target from the canvas and let the governor shrink it._ The governor (E32) reacts to frames that were
+- _Size the target from the canvas and let the governor shrink it._ The governor (E5.3) reacts to frames that were
   already slow. A tracer's cost is known before the frame: rays times the rate. Sizing from the budget means the first
   frame is in budget, and rule 2 means most frames trace nothing at all.
 - _A larger share, 8 ms._ It doubles every size above, and leaves no room if scattered rays are half as fast. The budget
-  can be raised when the phone has timed E72 and E73.
-- _Accumulate E72's shadow rays over frames,_ one a pixel a frame, at a larger size. That is E73's lesson, and the
+  can be raised when the phone has timed E5.8 and E5.9.
+- _Accumulate E5.8's shadow rays over frames,_ one a pixel a frame, at a larger size. That is E5.9's lesson, and the
   track's fifth rule keeps it there.
 
-**Reopen when.** The device pass has timed E72's shadow rays or E73's bounces; the human makes Rays a wing; or a second
-phone joins the plan (D68).
+**Reopen when.** The device pass has timed E5.8's shadow rays or E5.9's bounces; the human makes Rays a wing; or a
+second phone joins the plan (D68).
 
-## D81. E87 Only What Changed as built: a tap between steps, a save in the link, and no pool wrapper yet
+## D81. E6.17 Only What Changed as built: a tap between steps, a save in the link, and no pool wrapper yet
 
 **Decision.**
 
 - _Digs happen between steps._ Spike SW3 said one thumb takes turns: all 29 digs on the iPhone were made with the stick
-  let go. So E87 has one input scheme: the stick steers, and a tap on the world digs or places where it lands. There is
-  no second touch area, no dig button, and nothing that needs the walk and the tap at once. The first tap also ends the
-  autopilot.
+  let go. So E6.17 has one input scheme: the stick steers, and a tap on the world digs or places where it lands. There
+  is no second touch area, no dig button, and nothing that needs the walk and the tap at once. The first tap also ends
+  the autopilot.
 - _The save is three variable-length integers an edit, in the link._ Edits are sorted by x, then z, then y, and each is
   stored as its steps from the one before, the block's kind in the low three bits of the last number, after one byte for
   the version. 120 blocks of tunnel are 362 bytes, the catalog's own figure. The link carries it as `save=`, in
   base64url, through a new `text` kind of URL parameter in `core/url-state.ts` (letters, digits, `-` and `_` only, with
   a longest length). Past 2,000 characters the save is no longer written into the address bar.
-- _A chunk is made again outside the streamer._ `ChunkStreamer` makes a chunk once. E87 asks the workers for an edited
+- _A chunk is made again outside the streamer._ `ChunkStreamer` makes a chunk once. E6.17 asks the workers for an edited
   chunk directly and swaps its meshes within one frame, so no hole shows; the streamer is unchanged.
 - _The terrain update moves the roughness from 0.5 to 0.6._ `generateColumn` in `core` takes the roughness as one more
   argument. At 0.52, which is nearer the catalog's "small change", one column in ten moves and the failure cannot be
   seen.
-- _`applyEdits` moved to `core/voxel.ts`_ from E52, now that E87 lays edits over a generated column.
-- _No pool wrapper in `kit`._ D77 named E87 as the moment to make one of E15's and E86's worker plumbing. It is a third
-  copy instead. The three requests are now known (nothing; two numbers; a number and a list of edits), and the wrapper
-  they want is about sixty lines generic over the request. It was left because this session's headline was Track R, and
-  moving two measured exhibits onto new plumbing wants its own pull request and its own capture run.
+- _`applyEdits` moved to `core/voxel.ts`_ from E6.3, now that E6.17 lays edits over a generated column.
+- _No pool wrapper in `kit`._ D77 named E6.17 as the moment to make one of E3.6's and E6.16's worker plumbing. It is a
+  third copy instead. The three requests are now known (nothing; two numbers; a number and a list of edits), and the
+  wrapper they want is about sixty lines generic over the request. It was left because this session's headline was Track
+  R, and moving two measured exhibits onto new plumbing wants its own pull request and its own capture run.
 
 **Alternatives.**
 
@@ -3098,22 +3099,23 @@ phone joins the plan (D68).
 **Reopen when.** The phone shows a tap's swap on the frame-time strip; a second exhibit edits a streamed world; or the
 `kit` wrapper is made, which should be before a fourth generated world.
 
-## D82. One tracer for E71 and E72, checked on both backends, and the observer's view is traced too
+## D82. One tracer for E5.7 and E5.8, checked on both backends, and the observer's view is traced too
 
-**Status.** An agent's decision, made while building E71 and E72 on 2026-12-05.
+**Status.** An agent's decision, made while building E5.7 and E5.8 on 2026-12-05.
 
-**Why.** E70 asks every box and keeps its own small shader. E71 walks E03's tree with miss links, and E72 sends a second
-ray from each hit towards the sun: the same walk, started somewhere else and stopped at anything. Track R's fourth rule
-wants one reference in script that a capture compares the shader with pixel by pixel, and its fifth wants `core` and
-`gfx` to get each piece from the exhibit that first needs it. E71 and E72 were built one after the other on one branch.
+**Why.** E5.6 asks every box and keeps its own small shader. E5.7 walks E2.3's tree with miss links, and E5.8 sends a
+second ray from each hit towards the sun: the same walk, started somewhere else and stopped at anything. Track R's
+fourth rule wants one reference in script that a capture compares the shader with pixel by pixel, and its fifth wants
+`core` and `gfx` to get each piece from the exhibit that first needs it. E5.7 and E5.8 were built one after the other on
+one branch.
 
 **Decision.**
 
 - **One reference and one shader.** `core/ray-light.ts` traces a pixel: the first walk, the wall it landed on, and up to
   eight rays to hashed points of a square sun, with the tests, the walks cut off and what a capture needs to compare.
-  `gfx/ray-town.tsl.ts` is the same arithmetic in the fragment stage, in the same order. E71 sets the rays to the sun to
-  0; E72 sets them. `walkRay` gained an optional log of the nodes it asked and what each answered, which the observer
-  draws. Each exhibit's `technique.ts` is still its own plain version for a learner, held to `core` by a test.
+  `gfx/ray-town.tsl.ts` is the same arithmetic in the fragment stage, in the same order. E5.7 sets the rays to the sun
+  to 0; E5.8 sets them. `walkRay` gained an optional log of the nodes it asked and what each answered, which the
+  observer draws. Each exhibit's `technique.ts` is still its own plain version for a learner, held to `core` by a test.
 - **The sun is a square, not a disk.** A point of it is the sun's direction plus two hashed offsets along two fixed
   directions: sums and products only, which script and shader round alike. A disk needs a square root or a sine, and
   those are where two backends may differ in the last bit.
@@ -3125,26 +3127,27 @@ wants one reference in script that a capture compares the shader with pixel by p
 
 **Alternatives.**
 
-- _A shader for each exhibit._ Rule 5 read strictly. E72's would be E71's plus forty lines, and two copies of a walk
+- _A shader for each exhibit._ Rule 5 read strictly. E5.8's would be E5.7's plus forty lines, and two copies of a walk
   that must match script bit for bit are two places to break.
-- _Draw the town with triangles for the observer,_ as E70 does with 26 boxes. For 50,000 objects that is E02's break-it
-  state as the backdrop of a reveal, and for E72 the shadows would be missing from the view that explains them.
+- _Draw the town with triangles for the observer,_ as E5.6 does with 26 boxes. For 50,000 objects that is E2.2's
+  break-it state as the backdrop of a reveal, and for E5.8 the shadows would be missing from the view that explains
+  them.
 - _A disk for the sun._ What the roadmap says. Kept back for the reason above; from the ground a square and a disk of
   the same width give the same soft edge.
 
 **Reopen when.** The phone's check (`budget` and the HUD's "pixels unlike script" in a capture, or SR1 run again) shows
-the two rays to the sun disagreeing where the first ray does not; or E73 needs directions over a hemisphere, which is
+the two rays to the sun disagreeing where the first ray does not; or E5.9 needs directions over a hemisphere, which is
 when a square root has to be faced anyway.
 
 ## D83. Every probe live: the gather as four draws, the wall beside the tree, and script's bake as the check
 
-**Context.** Track R's item after E72, and Phase 10's open one: E33's gather on the GPU, so that its second failure
+**Context.** Track R's item after E5.8, and Phase 10's open one: E5.4's gather on the GPU, so that its second failure
 (probes holding old light after the wall moves) is gone as fast as the wall moves. Script gathers four probes a frame.
 The track is `basic` (D80), so there is no compute stage to do it in.
 
 **Decision.**
 
-- **A switch in E33, "Every probe live", off by default.** Off, E33 is the exhibit it was: the baked probes, the stale
+- **A switch in E5.4, "Every probe live", off by default.** Off, E5.4 is the exhibit it was: the baked probes, the stale
   set, four probes a frame in script. On, `gfx/live-probes.ts` gathers every probe of the grid on show in the frame the
   wall moves, and none in a frame it does not (rule 2: "rays cast this frame" is 0 at rest).
 - **Four draws, because a fragment writes one texel.** Script adds each ray into its probe's twelve floats and 64 view
@@ -3160,13 +3163,14 @@ The track is `basic` (D80), so there is no compute stage to do it in.
   HUD's readings and a return to script start from what the screen shows.
 - **The check is script's bake.** In a capture the whole two-pass bake is run again in script for where the wall is, and
   every probe compared: 0 of 1,080 further off than 0.005 on WebGL 2 and on WebGPU (the furthest measured is 0.004; the
-  targets are half floats and the sums run in another order, so this is a tolerance, not bit for bit as E70 to E72 are).
+  targets are half floats and the sums run in another order, so this is a tolerance, not bit for bit as E5.6 to E5.8
+  are).
 
 **Alternatives.**
 
 - _A compute stage,_ which adds a ray into its probe directly. `full` only; the track is `basic`.
 - _The wall in the tree, rebuilt or refitted each frame._ Rebuilding 1,500 boxes in script is small (not measured), but
-  the texture upload is the cost E33's notes already flag, and one moving box does not need it.
+  the texture upload is the cost E5.4's notes already flag, and one moving box does not need it.
 - _Gather a share of the probes each frame,_ nearest the wall first, as script does. It keeps a stale set, and the point
   of the switch is that there is none.
 - _One pass, reading last frame's probes for the bounce._ Cheaper by a draw and converges over frames, but the light
@@ -3181,11 +3185,11 @@ town reaches it, or the check would fail.
 **Reopen when.** The phone says four draws in a frame the wall moves break the frame (then: a share of the probes a
 frame, or one pass); or a second box has to move.
 
-## D84. E73 A Thousand Guesses as built: a table of directions, two averages, and the noise between them
+## D84. E5.9 A Thousand Guesses as built: a table of directions, two averages, and the noise between them
 
-**Context.** E73 is the first exhibit whose rays go where a random number sends them, and rule 4 of Track R still asks
+**Context.** E5.9 is the first exhibit whose rays go where a random number sends them, and rule 4 of Track R still asks
 that the paths drawn in the world for a pixel are that pixel's paths, checked by a capture. D82 put off the square root:
-"E73 needs directions over a hemisphere, which is when a square root has to be faced".
+"E5.9 needs directions over a hemisphere, which is when a square root has to be faced".
 
 **Decision.**
 
@@ -3201,9 +3205,9 @@ that the paths drawn in the world for a pixel are that pixel's paths, checked by
   targets written new into old. Shown, they are one picture. Their mean difference in shown brightness, over a 64 by 64
   grid of pixels read back from the GPU, is the HUD's noise number: it needs no finished picture, and a headless test
   holds it to halving from 16 guesses to 64 and from 64 to 256.
-- **The light is E33's:** a matte surface sends back its color times what arrives, over pi; the sun and the sky are
+- **The light is E5.4's:** a matte surface sends back its color times what arrives, over pi; the sun and the sky are
   `BOUNCE_LIGHT`; a path that leaves the town ends with the sky's color. The picture is shown at an exposure of pi,
-  which puts a sunlit wall where E72 shows it.
+  which puts a sunlit wall where E5.8 shows it.
 - **It stops** at 1,024 guesses a pixel (rule 2), and starts again when the view or a control changes.
 
 **Alternatives.**
@@ -3220,3 +3224,56 @@ that the paths drawn in the world for a pixel are that pixel's paths, checked by
 
 **Reopen when.** 4,096 directions show as a pattern in a settled picture; or the phone's rays a millisecond for
 scattered rays is far under SR2's number for first rays, in which case the budget (D80) wants a second number.
+
+## D85. Exhibits are numbered by section, and an id is a name with no number
+
+**Context.** Numbers were two digits with a ten held for each wing: E00, E01 to E07, E10 to E16. The tens ran out. The
+frame's exhibits were E30 to E33, then E60, then E70 to E74; the Worlds wing was E50 to E58 and E80 to E89; D74's set
+was renumbered twice while it was being planned. And the number was in every folder, package name, link, clip and object
+name (`exhibits/02-frozen-frustum`, `?x=02-frozen-frustum`, `e02-frustum-volume`), so it could not move.
+
+**Decision.**
+
+1. A number is the section's place in the catalog, then the exhibit's place in the section, both from 1: **E2.2**. The
+   sections are the wings in `WINGS`' order: 1 Foundations, 2 Culling, 3 Streaming, 4 Scale, 5 The frame, 6 Worlds, 7
+   Capstone. A new exhibit takes the next number at the end of its section. A test in `kit` holds the catalog to it: no
+   gap, no number out of order.
+2. The number is a label: the catalog, the gallery, and prose. Nothing else carries it. An id is the short name alone
+   (`frozen-frustum`), and the folder, the package (`@cutaway/exhibit-frozen-frustum`), the link (`?x=frozen-frustum`),
+   the clip, the thumbnail and the prefix of an exhibit's object names all follow the id.
+3. A link from before this (`?x=02-frozen-frustum`, `?hero=`) is rewritten in place when the page loads, by dropping the
+   two digits (`currentId` in `kit`).
+4. `--only` and `&only=` still match a piece of the id, which is now a word: `--only frustum`.
+5. The numbers in this log, the roadmap, the notes and the research reports were rewritten to the new ones, so that a
+   reference still finds its exhibit. Planned exhibits moved with their sections: E17 is E3.8, E75 to E78 are E5.11 to
+   E5.14. Where an old entry's point was the old number itself (D74's "Numbers"), it says so.
+
+| Was        | Is             | Section     |
+| ---------- | -------------- | ----------- |
+| E00        | E1.1           | Foundations |
+| E01 to E07 | E2.1 to E2.7   | Culling     |
+| E10 to E16 | E3.1 to E3.7   | Streaming   |
+| E20 to E24 | E4.1 to E4.5   | Scale       |
+| E30 to E33 | E5.1 to E5.4   | The frame   |
+| E60        | E5.5           | The frame   |
+| E70 to E74 | E5.6 to E5.10  | The frame   |
+| E50 to E58 | E6.1 to E6.9   | Worlds      |
+| E80 to E89 | E6.10 to E6.19 | Worlds      |
+| E40, E41   | E7.1, E7.2     | Capstone    |
+
+**Why.** (1) A section can grow without borrowing another's numbers, and a number says where an exhibit sits. (2) is
+what makes (1) cheap: the next renumbering, if there is one, edits the catalog and prose and renames no file.
+
+**Alternatives.**
+
+- _The number in the id_ (`2.2-frozen-frustum`). Visible in the tree, but `6.10` sorts before `6.2`, and every reorder
+  renames folders, packages and links again.
+- _New numbers on screen, old ids underneath._ The smallest change, and `60-no-engine` would be exhibit 5.5 for good.
+- _No E, as in "2.2"._ In prose "2.2's town" reads as a measurement and cannot be searched for.
+
+**Cost.** Folders sort by name, not by section; the catalog is the order. A link shared before this costs one
+`replaceState`. Clip and thumbnail files were renamed, not filmed again. E3.6 Infinite is the Worlds wing's finale and
+is numbered with Streaming, where its entry is. Gallery search drops punctuation, so "e51" finds both E5.1 and E5.10.
+
+**Reopen when.** An exhibit has to go into the middle of a section, or a section splits (the Rays track becoming a wing
+of its own, D80): both are a renumbering of prose only, and worth doing rather than leaving a gap.

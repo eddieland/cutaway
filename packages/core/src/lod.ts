@@ -1,7 +1,7 @@
 /**
  * Level of detail: which version of an object to draw, decided by how wrong it would look.
  *
- * This is the page to read for E06 Far Enough. Each object has a chain of levels, level 0 the full model and
+ * This is the page to read for E2.6 Far Enough. Each object has a chain of levels, level 0 the full model and
  * each next one simpler. Baked beside every level is its *error*: the furthest its surface strays from the
  * original's, as a distance (tools/bake/src/lod.ts). At run time that distance is turned into pixels:
  *

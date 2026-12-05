@@ -7,7 +7,7 @@ export interface PageMeta {
     /** Without the site's name; it is added here. */
     readonly title: string
     readonly description: string
-    /** The query that names this page and nothing else, such as `?x=02-frozen-frustum`. */
+    /** The query that names this page and nothing else, such as `?x=frozen-frustum`. */
     readonly search: string
 }
 

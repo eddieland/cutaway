@@ -1,6 +1,6 @@
 /**
  * Spherical harmonics, the first two bands: a way to store "how much light arrives from each direction" in four
- * numbers per color channel. E33 Bounce is the exhibit that teaches them.
+ * numbers per color channel. E5.4 Bounce is the exhibit that teaches them.
  *
  * Light arriving at a point is a function on a sphere: a color for every direction. Storing that function exactly
  * would take a picture per point. Spherical harmonics store its low frequencies instead, the way the first few terms

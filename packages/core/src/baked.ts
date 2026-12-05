@@ -21,7 +21,7 @@
  * A recipe is not geometry. The decoder expands it against the mesh table into vertices in
  * exactly the mesh table's vertex layout, so one format describes both ends.
  *
- * A third layout arrived with the tile tree (E14): a tile mesh, for a stand-in that is geometry of its own and
+ * A third layout arrived with the tile tree (E3.5): a tile mesh, for a stand-in that is geometry of its own and
  * not a list of kit models. It is a recipe too, of a simpler kind: a list of rectangles on a grid.
  *
  *     u32 magic "CWT1"   u16 span (cells along a side)   u16 colorCount   f32 cellM   f32 stepM
@@ -32,7 +32,7 @@
  * Kind 0 is a top: cells i to i + a by j to j + b, at height `high` steps. Kinds 1 to 4 are walls facing +x,
  * -x, +z and -z: along the edge of line i, from cell j to j + a, from `low` steps up to `high`.
  *
- * A baked grid of light probes (E33) has a layout of its own, in `probe-file.ts`.
+ * A baked grid of light probes (E5.4) has a layout of its own, in `probe-file.ts`.
  */
 
 export const FLOATS_PER_VERTEX = 8
@@ -493,7 +493,7 @@ export function expandedSize(
     return { vertices, indices, bytes: vertices * FLOATS_PER_VERTEX * 4 + indices * 2 }
 }
 
-// ----- E07's clusters (tools/bake/src/meshlets.ts writes them) -----
+// ----- E2.7's clusters (tools/bake/src/meshlets.ts writes them) -----
 
 export interface MeshletSizeEntry {
     /** The most triangles a cluster of this set holds. */

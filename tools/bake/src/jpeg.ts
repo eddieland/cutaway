@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import type { Picture } from './png.ts'
 
 /**
- * A small baseline JPEG decoder, for the CC0 photographs E11 streams (D40). Node has no image decoder and the bake
+ * A small baseline JPEG decoder, for the CC0 photographs E3.2 streams (D40). Node has no image decoder and the bake
  * may not add a dependency, so this reads what those files are: baseline (sequential, Huffman-coded) JPEG with one
  * or three components, any sampling factors, eight-bit samples, restart intervals allowed. A progressive or
  * arithmetic-coded file is an error, so a new texture cannot be silently misread.

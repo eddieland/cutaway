@@ -58,12 +58,12 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | Room or region, unreachable      | Red hatched outline                                                |
 | Simulation cell awake            | Green hatched; solid green where something moved this tick         |
 | Simulation cell asleep           | No overlay                                                         |
-| Cluster facing away (E07)        | Blue hatched ghost: a voxel face's color, hatched as it is dense   |
-| Lights in a cell (E31)           | The heat ramp run the other way: deep red is one light, white many |
-| Light probe, up to date (E33)    | A ball painted with the light it holds                             |
-| Light probe, stale (E33)         | The same ball with a yellow rim                                    |
+| Cluster facing away (E2.7)       | Blue hatched ghost: a voxel face's color, hatched as it is dense   |
+| Lights in a cell (E5.2)          | The heat ramp run the other way: deep red is one light, white many |
+| Light probe, up to date (E5.4)   | A ball painted with the light it holds                             |
+| Light probe, stale (E5.4)        | The same ball with a yellow rim                                    |
 | Light probe inside geometry      | A smaller ball, red and hatched                                    |
-| One draw call (E60)              | A color of its own for each draw, tinting what it drew             |
+| One draw call (E5.5)             | A color of its own for each draw, tinting what it drew             |
 
 Color is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for
 color-blind viewers and on a phone in sunlight.
@@ -73,12 +73,12 @@ color-blind viewers and on a phone in sunlight.
 - One CC0 low-poly kit for everything.
 - The Worlds wing may also draw voxel terrain. Blocks are flat-shaded and colored from the kit's palette, with no
   per-block textures, so they sit beside the kit and look like nobody else's game (D17).
-- The Worlds wing has a second look beside the blocks: faceted rock. A surface that is not made of blocks (E88's surface
-  nets, E89's planet) is drawn as flat-shaded facets, one normal and one palette color a triangle, with no smoothing
-  across edges and no textures, so it reads as cut from the same material as the blocks (D79). Blocks are for an exhibit
-  whose world is a grid of blocks, which is every other voxel exhibit in the wing, E15 included; facets are for an
-  exhibit whose lesson is the surface between the samples or a shape no block grid fits. No exhibit mixes the two except
-  to compare them, as E88's break-it does.
+- The Worlds wing has a second look beside the blocks: faceted rock. A surface that is not made of blocks (E6.18's
+  surface nets, E6.19's planet) is drawn as flat-shaded facets, one normal and one palette color a triangle, with no
+  smoothing across edges and no textures, so it reads as cut from the same material as the blocks (D79). Blocks are for
+  an exhibit whose world is a grid of blocks, which is every other voxel exhibit in the wing, E3.6 included; facets are
+  for an exhibit whose lesson is the surface between the samples or a shape no block grid fits. No exhibit mixes the two
+  except to compare them, as E6.18's break-it does.
 - Dioramas on a dark stage: a lit island of world, falling off into fog. It looks deliberate, hides the edges, and is
   cheap to draw.
 - One light rig: a warm key light, a cool sky fill, distance fog.
@@ -108,20 +108,26 @@ An exhibit is done when all of these are true.
 
 Each entry names the capability tier it needs: `basic` runs almost anywhere, `full` needs WebGPU with compute.
 
+An exhibit's number is its section's, then its place in the section, both counted from 1: E2.2 is the second exhibit of
+the second section. A new exhibit takes the next number at the end of its section, so a section's numbers never have a
+gap and no other section's move. The number is a label and nothing else: folders, packages and links use the exhibit's
+short name (`frozen-frustum`), so they stay put if an exhibit is ever renumbered (D85).
+
 ### Foundations
 
-#### E00 Hello, X-ray · `basic`
+#### E1.1 Hello, X-ray · `basic`
 
 - **Teaches.** How to read every other exhibit: the Lens, the observer, the HUD, the break-it switch.
 - **Hook.** A small island turns slowly. Drag a finger across it and a circle of wireframe, bounding boxes and labels
   follows.
 - **Reveal.** Tap the observer button. The view pulls back and your own camera is now an object in the scene.
-- **Break it.** Draw the island as separate objects instead of one batch; the draw-call counter jumps. A preview of E01.
+- **Break it.** Draw the island as separate objects instead of one batch; the draw-call counter jumps. A preview of
+  E2.1.
 - **Done when.** Every kit tool works on the phone and state survives a round trip through the URL.
 
 ### Culling
 
-#### E01 The Draw Call Tax · `basic`
+#### E2.1 The Draw Call Tax · `basic`
 
 - **Teaches.** Every draw call costs CPU time no matter how little it draws. Instancing draws many copies in one call.
 - **Hook.** A forest of 20,000 swaying trees, smooth. The HUD reads "draw calls: 3".
@@ -131,7 +137,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** Instance buffers in `gfx`; a many-meshes path purely for comparison.
 - **Done when.** The plot shows the linear cost on the phone.
 
-#### E02 The Frozen Frustum · `basic` · signature exhibit
+#### E2.2 The Frozen Frustum · `basic` · signature exhibit
 
 - **Teaches.** Frustum culling: six plane tests against a bounding volume decide whether an object is submitted at all.
 - **Hook.** Walk through a dense town of 50,000 objects at 60 fps. The HUD reads "drawn 3,912 of 50,000".
@@ -145,7 +151,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   typed arrays with no allocation. three's own culling is switched off.
 - **Done when.** 50,000 tests cost 2 ms or less on the reference phone, and the reveal makes sense with captions hidden.
 
-#### E03 Divide the World · `basic`
+#### E2.3 Divide the World · `basic`
 
 - **Teaches.** A spatial hierarchy rejects whole regions with one test, so the cost follows what is visible, not what
   exists.
@@ -157,20 +163,20 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Build.** Grid and hierarchy in `core`, built in a worker at load; traversal with whole-in and whole-out shortcuts.
 - **Done when.** Half a million static objects cull in 1 ms or less.
 
-#### E04 The Sieve · `full`
+#### E2.4 The Sieve · `full`
 
 - **Teaches.** GPU-driven rendering. A compute shader tests every instance, packs the survivors together, and writes the
   draw's instance count itself. CPU cost stops depending on how many objects exist.
 - **Hook.** A counter: 1,000,000 objects. A phone. 60 fps.
 - **Reveal.** A strip along the screen edge shows the instance buffer as pixels, lit where an instance survived. Pan and
   the pattern flows. Freeze and the observer work here too.
-- **Break it.** Switch to the CPU path from E02. A live plot of CPU time against object count shows two lines, one
+- **Break it.** Switch to the CPU path from E2.2. A live plot of CPU time against object count shows two lines, one
   climbing and one flat. Drag the count and watch them part.
 - **Build.** The layout in [ARCHITECTURE.md](./ARCHITECTURE.md): storage buffers, cull pass, atomic-counter compaction,
   indirect arguments. Depends on spike S4.
 - **Done when.** CPU time per frame stays flat from 10,000 objects to the maximum.
 
-#### E05 Hide and Seek · `full`
+#### E2.5 Hide and Seek · `full`
 
 - **Teaches.** Occlusion culling: objects inside the frustum but behind something else need not be drawn. A pyramid of
   depth images makes the test cheap. It is also one frame out of date, and that has consequences.
@@ -185,7 +191,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Done when.** The drawn count tracks what is really visible, and the latency artifact can be shown and fixed on
   demand.
 
-#### E06 Far Enough · `basic`
+#### E2.6 Far Enough · `basic`
 
 - **Teaches.** Level of detail: choose a mesh by its error in screen pixels, not by distance. Hysteresis and
   cross-fading hide the switch.
@@ -202,7 +208,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   front. "Millions to thousands" is 5.3 million to 28 thousand, and it gets there because each chain ends in nothing at
   all: an object smaller than the allowed error is not drawn. See D36 in [DECISIONS.md](./DECISIONS.md).
 
-#### E07 Meshlets · `full` · stretch
+#### E2.7 Meshlets · `full` · stretch
 
 - **Teaches.** Cut one huge mesh into small clusters and cull each on its own, by frustum and by which way it faces. The
   idea underneath modern virtual-geometry systems.
@@ -216,7 +222,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 
 ### Streaming
 
-#### E10 First Frame · `basic`
+#### E3.1 First Frame · `basic`
 
 - **Teaches.** Startup is the first streaming problem. What has to arrive before the first pixel, and in what order?
 - **Hook.** A "replay at 3G" button. The scene assembles in stages: gray blocks, then shapes, then color, then light.
@@ -228,7 +234,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   exhibit's own code split into stages.
 - **Done when.** First frame is inside budget at simulated 4G and the staged load is identical for a given seed.
 
-#### E11 Sharpen on Approach · `basic`
+#### E3.2 Sharpen on Approach · `basic`
 
 - **Teaches.** Texture streaming: load small mip levels first, fetch sharper ones only for surfaces that are large on
   screen, and stay inside a memory budget.
@@ -245,7 +251,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   uncompressed: four times what a phone's ETC2 or ASTC would hold. The memory bar is a gauge under each photograph, with
   the total against the budget as the headline, and the simulated device limit is 96 MB (D47).
 
-#### E12 The Conveyor · `basic` · signature exhibit
+#### E3.3 The Conveyor · `basic` · signature exhibit
 
 - **Teaches.** World streaming: load what you are about to need, keep what you might return to, drop the rest. And the
   scheduling rules that make it feel seamless.
@@ -262,7 +268,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - _Build note._ The third break-it switch behaves as described only on a link thin enough to be bandwidth-bound. See D21
   in [DECISIONS.md](./DECISIONS.md), which proposes a rewording.
 
-#### E13 Hitch Hunter · `basic`
+#### E3.4 Hitch Hunter · `basic`
 
 - **Teaches.** The enemy of streaming is the single slow frame. Where hitches come from (decoding on the main thread,
   uploading too much at once, compiling a pipeline on first use) and the budget discipline that removes them.
@@ -276,7 +282,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - _Build note._ A flag stands at the chunk whose arrival cost the frame, not where the camera was: that is where you
   will see it. Decode is heavy enough to demonstrate only because the worker also bakes ambient occlusion (D23).
 
-#### E14 Horizon · `basic`
+#### E3.5 Horizon · `basic`
 
 - **Teaches.** Hierarchical LOD: a distant region is one merged, simplified stand-in that splits into its children as
   you approach. The idea behind planet-scale map and city viewers.
@@ -284,30 +290,30 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Reveal.** The observer shows the tree of tiles, each labeled with its screen-space error, splitting and merging as
   you move.
 - **Break it.** No stand-ins. Choose between a short view distance and a dead frame rate.
-- **Build.** The bake merges and simplifies per tree node; the runtime refines by error; loading goes through E12's
+- **Build.** The bake merges and simplifies per tree node; the runtime refines by error; loading goes through E3.3's
   scheduler.
-- _Build note._ The world is E12's, which is flat and wraps: the "peak" is a height slider, and the horizon is made of
+- _Build note._ The world is E3.3's, which is flat and wraps: the "peak" is a height slider, and the horizon is made of
   copies of the coarsest tile. A stand-in is a thinned-out recipe near the camera and a mesh of blocks further out, not
   the output of a mesh simplifier. See D37 and D38 in [DECISIONS.md](./DECISIONS.md).
 
-#### E15 Infinite · `basic` · finale of the Worlds wing
+#### E3.6 Infinite · `basic` · finale of the Worlds wing
 
 - **Teaches.** Streaming is scheduling and budgets, whatever the source. Chunks here are generated in a worker instead
   of downloaded, through the same scheduler.
-- **Hook.** The voxel world from E52 and E53, with no edge. Travel as far as you like; "bytes downloaded" stays at 0.
-- **Reveal.** E12's observer view from above, with one new lifecycle color: generating instead of fetching.
-- **Break it.** Generate on the main thread. E13's red flags come back.
-- **Build.** A generator transport for `stream` that runs E51's terrain and E53's mesher in the worker pool. Needs
+- **Hook.** The voxel world from E6.3 and E6.4, with no edge. Travel as far as you like; "bytes downloaded" stays at 0.
+- **Reveal.** E3.3's observer view from above, with one new lifecycle color: generating instead of fetching.
+- **Break it.** Generate on the main thread. E3.4's red flags come back.
+- **Build.** A generator transport for `stream` that runs E6.2's terrain and E6.4's mesher in the worker pool. Needs
   Phase 3.
 
-#### E16 Second Visit · `basic` · side quest
+#### E3.7 Second Visit · `basic` · side quest
 
 - **Teaches.** Caching. With cache storage and a service worker the second load is instant and works offline. Cache hits
   arrive as a green flash.
 
 ### Scale
 
-#### E20 Swarm · `full`
+#### E4.1 Swarm · `full`
 
 - **Teaches.** Compute shader basics: data lives in GPU buffers, a compute pass updates all of it in parallel, and the
   draw reads it without the CPU touching it.
@@ -318,7 +324,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   collapses.
 - **Build.** `instancedArray` buffers, a `Fn(...).compute()` pass, touch position as a uniform.
 
-#### E21 Flow · `basic`
+#### E4.2 Flow · `basic`
 
 - **Teaches.** Flow-field pathfinding: solve the path problem once for the map, not once per agent.
 - **Hook.** 50,000 agents pour toward a goal. Tap to drop a wall and the crowd parts around it.
@@ -330,7 +336,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   slider. Phase 4 added the compute pass as a choice where the device has compute, with the count raised to 200,000 and
   the script kept as the comparison (D42, D56)._
 
-#### E22 Crowd · `basic`
+#### E4.3 Crowd · `basic`
 
 - **Teaches.** Animating thousands of characters: bake the skeleton's poses into a texture and let each instance read
   its own frame.
@@ -341,11 +347,11 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   `basic` tier: the vertex stage reads the table with `textureLoad`, which WebGL 2 has. 3,000 characters by default
   (D44). The panel that shows the texture is a wall in the world (D34)._
 
-#### E23 Neighbors · `full` · stretch
+#### E4.4 Neighbors · `full` · stretch
 
 - **Teaches.** A spatial hash built on the GPU, so each agent can find and avoid the ones near it.
 
-#### E24 Let It Settle · `basic`
+#### E4.5 Let It Settle · `basic`
 
 - **Teaches.** Sleeping: simulate only what can still move. A cell of sand is checked only when its height, or a
   neighbor's, changed in the last tick; the rest of the table costs nothing.
@@ -365,7 +371,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 
 ### The frame
 
-#### E30 Where the Milliseconds Go · `full` preferred
+#### E5.1 Where the Milliseconds Go · `full` preferred
 
 - **Teaches.** A frame is a sequence of passes, each with a cost, and the GPU can time them.
 - **Hook.** Tap "explode". The frame separates into floating layers, one per pass, each labeled with its milliseconds.
@@ -376,7 +382,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   gap behind it is its GPU time. The break-it switch times the frame as a whole. See D57 and D58 in
   [DECISIONS.md](./DECISIONS.md).
 
-#### E31 Many Lights · `full` · stretch
+#### E5.2 Many Lights · `full` · stretch
 
 - **Teaches.** Clustered lighting: sort lights into a 3D grid so each pixel considers only the few near it. The Lens
   shows the grid as a heat map of lights per cell.
@@ -387,7 +393,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   and puts the addon's per-cell count under the Lens as a heat map. Break it is the same addon as one cell. See D63 in
   [DECISIONS.md](./DECISIONS.md).
 
-#### E32 Fewer Pixels · `basic`
+#### E5.3 Fewer Pixels · `basic`
 
 - **Teaches.** Dynamic resolution: when a frame is too slow, draw fewer pixels and scale up. Why phones need it more
   than desktops: heat.
@@ -397,7 +403,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - _Build note._ The load is fog: sheets of blended pixels, so that the frame's cost is its pixel count. The Lens's
   comparison draws the scene twice. See D39 in [DECISIONS.md](./DECISIONS.md).
 
-#### E33 Bounce · `basic`
+#### E5.4 Bounce · `basic`
 
 - **Teaches.** Global illumination the cheap way: light gathered ahead of time at a grid of points, stored as spherical
   harmonics, and blended between the eight probes round each pixel.
@@ -415,11 +421,11 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Done when.** The red reads as bounced light with captions hidden, and both failure modes can be made and fixed on
   the phone.
 
-#### E60 No Engine · `full`
+#### E5.5 No Engine · `full`
 
 - **Teaches.** What a renderer is underneath: pipelines, bind groups, buffers, a command encoder and a submit, written
   out by hand beside the engine that normally hides them.
-- **Hook.** E02's town with a line down the screen: three draws the left of it, a few hundred lines of raw WebGPU on
+- **Hook.** E2.2's town with a line down the screen: three draws the left of it, a few hundred lines of raw WebGPU on
   three's own device draw the right, in the same frame, without a seam.
 - **Reveal.** Under the Lens every draw call on the raw side has its own color, and the HUD lists every pipeline, bind
   group and buffer the raw side made, by its label, with the commands that used each this frame, beside three's command
@@ -432,41 +438,41 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Done when.** The two halves agree to the pixel in a capture, and on the phone the line can be dragged across a town
   that does not change.
 
-#### E70 One Ray · `basic`
+#### E5.6 One Ray · `basic`
 
 - **Teaches.** A picture can be made by asking one question for every pixel: what is the nearest thing along this line?
-- **Hook.** The square of E33's town, as the boxes its light bake sees, draws itself in squares the size of a thumb that
-  halve until they are pixels. "Rays this frame 921,600."
-- **Reveal.** Freeze and fly out, as in E02. The camera stays behind with a small screen held in front of it. A ray
+- **Hook.** The square of E5.4's town, as the boxes its light bake sees, draws itself in squares the size of a thumb
+  that halve until they are pixels. "Rays this frame 921,600."
+- **Reveal.** Freeze and fly out, as in E2.2. The camera stays behind with a small screen held in front of it. A ray
   leaves the eye through each square of that screen and stops where it lands, in the color it found. Drag on the inset
   and one ray lights up, with every box it was tested against.
 - **Break it.** "Nearest wins" off: the last box tested wins, and the square draws inside out. It is the depth test,
   seen from the other side.
 - **Play.** Pixel size. Rays this frame follows the finger from under a hundred to a million.
 - **Build.** `technique.ts`: a ray from a pixel, a ray against a box, keep the nearest. The same loop in the fragment
-  stage over a data texture of the square's few dozen boxes. Tests a ray is every box, which is the number E71 is for.
+  stage over a data texture of the square's few dozen boxes. Tests a ray is every box, which is the number E5.7 is for.
   This and the four after it are Track R, Rays, in [ROADMAP.md](./ROADMAP.md): its five rules, and the ray budget that
   sizes each trace (D80).
 - **Done when.** The reveal makes sense with captions hidden, and the phone holds 60 fps with a ray for every pixel.
 
-#### E71 Twenty Questions · `basic`
+#### E5.7 Twenty Questions · `basic`
 
 - **Teaches.** A ray does not ask every box. It asks a tree of boxes, and a box it misses rules out everything inside:
-  E03's hierarchy, asked by a ray instead of by a frustum.
-- **Hook.** E02's town of 50,000 objects, as boxes, drawn by rays. The HUD reads "tests a ray ?? of 50,000", and the ??
+  E2.3's hierarchy, asked by a ray instead of by a frustum.
+- **Hook.** E2.2's town of 50,000 objects, as boxes, drawn by rays. The HUD reads "tests a ray ?? of 50,000", and the ??
   is the human's to predict.
 - **Reveal.** The Lens is a heat map of tests a pixel: cool sky, hot along the roof lines where a ray grazes box after
-  box. For the observer one ray's walk is drawn in E03's colors: a box it entered yellow, a box it missed red, the box
+  box. For the observer one ray's walk is drawn in E2.3's colors: a box it entered yellow, a box it missed red, the box
   it hit green.
 - **Break it.** Every box for every ray, on one strip of the screen so the phone survives.
 - **Play.** The town's size, from a thousand objects to a hundred thousand, beside a number that hardly moves; and leaf
   size.
-- **Build.** One more number a node, where to go on a miss, turns E03's tree into a list with shortcuts that script and
+- **Build.** One more number a node, where to go on a miss, turns E2.3's tree into a list with shortcuts that script and
   shader walk the same way, with no stack.
 - **Done when.** Tests a ray stays in the tens from a thousand objects to a hundred thousand, on the phone, and the walk
   drawn in the world can be followed box by box.
 
-#### E72 Line of Sight · `basic`
+#### E5.8 Line of Sight · `basic`
 
 - **Teaches.** A shadow is a second question, asked from where the first ray landed: can the light be seen from here?
 - **Hook.** The town at dusk with shadows that are sharp where a wall meets the ground and soft far from it.
@@ -476,29 +482,29 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
   surface shadows itself in speckles.
 - **Play.** The sun's size: a wider sun, softer shadows, more grain from the same rays. Shadow rays a pixel.
 - **Build.** The walk, stopping at the first thing hit, since any hit answers the question; a point on the sun's disk
-  from the hash. For contrast, E33's shadow map (D71) across a wipe.
+  from the hash. For contrast, E5.4's shadow map (D71) across a wipe.
 - **Done when.** The soft edge reads at four shadow rays a pixel on the phone, and both switches show their failure.
 
-#### E73 A Thousand Guesses · `basic`
+#### E5.9 A Thousand Guesses · `basic`
 
 - **Teaches.** Light reaches a point from every direction, which is too many to ask. A path tracer asks one at random at
   each bounce and averages the answers: the picture starts as noise, and the noise halves each time the samples
   quadruple.
-- **Hook.** E33's square at dusk comes out of grain, the wall's red spreading on the paving as "samples a pixel" climbs
+- **Hook.** E5.4's square at dusk comes out of grain, the wall's red spreading on the paving as "samples a pixel" climbs
   through 1, 4, 16, 64, 256.
 - **Reveal.** Tap a pixel in the observer's view and its last 64 paths stand in the world, each a bent line in the color
   of the light it brought back. Most end in the sky. A few touch the sunlit wall and come back red.
-- **Break it.** Keep only the last guess: the picture never settles. A second switch, no bounces, is E33's own: every
+- **Break it.** Keep only the last guess: the picture never settles. A second switch, no bounces, is E5.4's own: every
   shadow flat black.
 - **Play.** Bounces, none to four. Hold still and the noise number falls; move and it starts again, which is the failure
-  E74 answers.
-- **Build.** `technique.ts`: one path. Hit, ask the sun as E72 does, choose a direction from the hash, go again. The
+  E5.10 answers.
+- **Build.** `technique.ts`: one path. Hit, ask the sun as E5.8 does, choose a direction from the hash, go again. The
   average is two half-float targets, new into old. "Noise" is the difference between the odd samples' picture and the
   even samples', which needs no finished picture to compare with and which a headless test can hold to its halving.
 - **Done when.** At the size the ray budget allows (D80), the red reads within a second of standing still on the phone,
   and the noise number halves between 64 samples and 256.
 
-#### E74 Yesterday's Samples · `basic`
+#### E5.10 Yesterday's Samples · `basic`
 
 - **Teaches.** A moving picture cannot wait for 256 samples. Find where each pixel was a frame ago and keep its average,
   if it is still the same surface.
@@ -506,7 +512,7 @@ Each entry names the capability tier it needs: `basic` runs almost anywhere, `fu
 - **Reveal.** The Lens shows the age of every pixel's history on the heat ramp. Young pixels trail behind each edge the
   camera passes.
 - **Break it.** Reuse off: one raw sample a pixel. A second switch keeps history without asking whether it is the same
-  surface, and E33's sliding wall leaves a ghost.
+  surface, and E5.4's sliding wall leaves a ghost.
 - **Play.** How much of the old average to keep: smooth and late, or quick and grainy.
 - **Build.** Last frame's view and projection, and a history target that keeps each pixel's distance and normal to
   compare. three's `TemporalReprojectNode` and `TRAANode` are read, not used.
@@ -519,14 +525,14 @@ How games build places out of rules instead of files. Some of these teach a rend
 or design technique; D17 says why both belong. Every generator is a pure function of a seed and a position, runs
 headless, and is tested on counts.
 
-E50 to E58, with E15 as their finale, are the first set, and they are built. E80 to E89 are a second set, planned in
-D74. All are built (D77, D79, D81). Each starts from a place the first set already makes (E50's scatter, E51's island,
-E54's dungeon, E57's hill, E15's world with no edge) and asks what a game needs from it next: room between the trees,
-water that reaches the sea, a level that can be finished, light, things larger than a chunk, a save. A line that begins
-_Checked first_ gives numbers from a throwaway script run against the generators already in the repository, in Node;
-every other number in the second set is a target.
+E6.1 to E6.9, with E3.6 as their finale, are the first set, and they are built. E6.10 to E6.19 are a second set, planned
+in D74. All are built (D77, D79, D81). Each starts from a place the first set already makes (E6.1's scatter, E6.2's
+island, E6.5's dungeon, E6.8's hill, E3.6's world with no edge) and asks what a game needs from it next: room between
+the trees, water that reaches the sea, a level that can be finished, light, things larger than a chunk, a save. A line
+that begins _Checked first_ gives numbers from a throwaway script run against the generators already in the repository,
+in Node; every other number in the second set is a target.
 
-#### E50 Seed · `basic`
+#### E6.1 Seed · `basic`
 
 - **Teaches.** A world can be a function of seed and position. Nothing is stored, and any place can be made again,
   identically.
@@ -537,10 +543,10 @@ every other number in the second set is a target.
   different. A "matches first visit" counter falls from 100%.
 - **Play.** Seed; density.
 - **Build.** `technique.ts`: an integer hash of (seed, x, z), a float from a hash, and placement by threshold. No noise
-  yet; that is E51.
+  yet; that is E6.2.
 - **Done when.** Any cell regenerates bit-identically in any visiting order, and the break-it switch visibly fails that.
 
-#### E51 Octaves · `basic`
+#### E6.2 Octaves · `basic`
 
 - **Teaches.** Noise is smoothed randomness, and terrain is several layers of it added at different scales.
 - **Hook.** Rolling hills and coastline under the town, re-forming as the seed slides.
@@ -548,11 +554,11 @@ every other number in the second set is a target.
   strength. Push them together and they sum to the terrain.
 - **Break it.** One octave: smooth, lifeless blobs. A second switch replaces smoothing with raw hash per vertex: static.
 - **Play.** Octave count, roughness, sea level.
-- **Build.** Value noise on E50's hash, octave summing, a height-field mesh. The scatter reads the same field for slope
+- **Build.** Value noise on E6.1's hash, octave summing, a height-field mesh. The scatter reads the same field for slope
   and height rules.
 - **Done when.** The exploded view makes sense with captions hidden.
 
-#### E52 Blocks · `basic`
+#### E6.3 Blocks · `basic`
 
 - **Teaches.** A world of cubes is drawn as its surface. A face between two solid blocks is never seen, so it is never
   built.
@@ -561,23 +567,23 @@ every other number in the second set is a target.
 - **Break it.** One whole cube per block, on a small region only, so the phone survives. The triangle counter shows the
   ratio.
 - **Play.** Dig and place with a tap; the affected chunk's face count follows the finger.
-- **Build.** Chunks of 32 cubed in typed arrays, filled from E51's field; a mesher that emits a face only where solid
+- **Build.** Chunks of 32 cubed in typed arrays, filled from E6.2's field; a mesher that emits a face only where solid
   meets air, including across chunk borders; re-mesh one chunk on edit.
 - **Done when.** Editing a block re-meshes inside the script budget on the reference phone.
 
-#### E53 Bigger Quads · `basic`
+#### E6.4 Bigger Quads · `basic`
 
 - **Teaches.** Greedy meshing: neighboring faces that look the same merge into one large rectangle.
 - **Hook.** The same landscape. Its triangle count drops by most of itself and the picture does not change.
 - **Reveal.** The Lens outlines every quad. Flat ground that was a grid of squares becomes a handful of big rectangles.
-- **Break it.** Greedy off: E52's mesh. Side-by-side triangle counts.
+- **Break it.** Greedy off: E6.3's mesh. Side-by-side triangle counts.
 - **Play.** Merge across colors or not, which shows what "looks the same" has to mean; noise roughness, since rough
   ground merges badly.
 - **Build.** A greedy pass per slice and direction over a face mask. The failure mode on show: tiny cracks at
   T-junctions, and why flat shading hides them.
 - **Done when.** The two meshes are pixel-identical in a capture and the counts differ by the expected factor.
 
-#### E54 Rooms · `basic`
+#### E6.5 Rooms · `basic`
 
 - **Teaches.** A level is a graph first and geometry second. Split space, put a room in each leaf, then join the rooms
   so every one can be reached.
@@ -591,20 +597,20 @@ every other number in the second set is a target.
   to prove reachability. Walls and floors are kit pieces.
 - **Done when.** A thousand seeds in a test all produce fully reachable layouts.
 
-#### E55 Doorways · `basic`
+#### E6.6 Doorways · `basic`
 
 - **Teaches.** Portal culling: indoors, you can only see another room through a chain of doors, so start in your room
   and follow the doors.
-- **Hook.** Walk E54's dungeon. "Rooms drawn 3 of 60".
-- **Reveal.** Freeze and fly out, as in E02. From each door the frustum narrows to the door's outline and carries on
+- **Hook.** Walk E6.5's dungeon. "Rooms drawn 3 of 60".
+- **Reveal.** Freeze and fly out, as in E2.2. From each door the frustum narrows to the door's outline and carries on
   into the next room; the chain of shrinking pyramids is the whole algorithm.
 - **Break it.** Frustum culling only: every room in the wedge is drawn through solid walls.
 - **Play.** Open and close doors with a tap; a closed door ends the chain.
-- **Build.** Rooms and portals from E54's graph; recursive traversal that clips the frustum to each portal's screen
-  rectangle. Reuses E02's plane tests.
+- **Build.** Rooms and portals from E6.5's graph; recursive traversal that clips the frustum to each portal's screen
+  rectangle. Reuses E2.2's plane tests.
 - **Done when.** The drawn count matches the rooms actually visible, and never drops a visible one.
 
-#### E56 Tiles That Fit · `basic` · stretch
+#### E6.7 Tiles That Fit · `basic` · stretch
 
 - **Teaches.** Wave function collapse: give each tile rules about its neighbors, then place the most constrained cell
   first and spread the consequences.
@@ -616,7 +622,7 @@ every other number in the second set is a target.
 - _Build note._ The break-it switch was "no propagation"; the brief for the build asked for backtracking instead, since
   without propagation there is no wave function collapse left to watch. The solver is in `core` (D48).
 
-#### E57 Caves · `basic` · stretch
+#### E6.8 Caves · `basic` · stretch
 
 - **Teaches.** Three-dimensional noise as density: solid where it is above a threshold. Overhangs and caves that a
   height field cannot make.
@@ -625,7 +631,7 @@ every other number in the second set is a target.
 - **Break it.** 2D noise: one height per column, and "blocks over air" falls to 0.
 - **Play.** Threshold; noise scale.
 
-#### E58 Biomes · `basic` · stretch
+#### E6.9 Biomes · `basic` · stretch
 
 - **Teaches.** Two slow noise fields, temperature and moisture, choose a region's rules; blending at the borders is the
   hard part.
@@ -634,23 +640,23 @@ every other number in the second set is a target.
 - **Break it.** No blending: every border becomes a cliff. "Worst seam" goes from about 1 m to about 9 m.
 - **Play.** Blend width.
 
-#### E80 Elbow Room · `basic`
+#### E6.10 Elbow Room · `basic`
 
 - **Teaches.** Natural scatter keeps its distance: no two things stand closer than a radius. It can still be a function
   of seed and position, if every cell proposes one point and a point stays only where it outranks every rival within
   reach.
 - **Hook.** A park the size of a town: 16,000 bushes, benches and lamps, evenly crowded like a planted wood, no two
-  touching. Walk through it and it arrives around you, as E50's island did. The HUD reads "closest pair 2.0 m · matches
+  touching. Walk through it and it arrives around you, as E6.1's island did. The HUD reads "closest pair 2.0 m · matches
   first visit 100%".
 - **Reveal.** The Lens draws every candidate's disk. The kept ones are solid and no two overlap. The ones that lost are
   violet ghosts, each with a line to the rival that outranked it.
-- **Break it.** Spacing off: E50's plain threshold on the same hashes. Clumps and bare patches; three in four have a
+- **Break it.** Spacing off: E6.1's plain threshold on the same hashes. Clumps and bare patches; three in four have a
   neighbor inside the radius, and the closest pair falls from 2 m to a few centimeters. A second switch swaps in the
   textbook cure, darts thrown one at a time in the order you arrive: the spacing holds, but walk away and come back and
-  the park has moved, which is E50's failure again.
+  the park has moved, which is E6.1's failure again.
 - **Play.** The radius. Passes, 1 to 3: each pass lets the candidates that lost to a loser try again, which fills the
   gaps, and each makes a cell depend on cells further away.
-- **Build.** `technique.ts`: a jittered candidate and a rank per cell from E50's hash; `survives` looks only at the
+- **Build.** `technique.ts`: a jittered candidate and a rank per cell from E6.1's hash; `survives` looks only at the
   cells within the radius; a later pass repeats it among the candidates no kept point excludes. Headless tests on
   counts: no kept pair under the radius in a thousand seeds; any cell is the same in any visiting order; the count kept
   after each pass; the dart method fails the order test.
@@ -660,11 +666,11 @@ every other number in the second set is a target.
   16,700, and no pair is closer than the radius. The plain threshold at the same count leaves 77% with a neighbor inside
   it and a closest pair of 3 to 8 cm (D74). The dart method was not run.
 
-#### E81 Downhill · `basic`
+#### E6.11 Downhill · `basic`
 
 - **Teaches.** A river is counted, not drawn. Every cell hands its rain to its lowest neighbor, and where enough has
   gathered there is a river. Hollows have to be filled to the brim first, or the water never arrives.
-- **Hook.** E51's island with rivers on it: threads start under the peaks, join like veins and reach the coast, and
+- **Hook.** E6.2's island with rivers on it: threads start under the peaks, join like veins and reach the coast, and
   lakes sit in the dips. Slide the seed and the rivers find new beds. The HUD reads "land draining to the sea 7,692 of
   7,692".
 - **Reveal.** The Lens turns the land into a blueprint of arrows, one a cell, each pointing at the neighbor its water
@@ -672,46 +678,46 @@ every other number in the second set is a target.
   everything upstream of your finger lights up, which is its catchment.
 - **Break it.** Fill hollows off. Rivers stop dead in every dip, the basins that never reach the sea are hatched red,
   and the headline falls to somewhere between a quarter and three quarters of the land.
-- **Play.** How much rain makes a river (the count a cell must carry); E51's sea level.
-- **Build.** `technique.ts`, over E51's heights: a priority flood from the coast inward that raises each hollow to the
+- **Play.** How much rain makes a river (the count a cell must carry); E6.2's sea level.
+- **Build.** `technique.ts`, over E6.2's heights: a priority flood from the coast inward that raises each hollow to the
   level it spills at; one downhill neighbor per cell; then the cells visited once from high to low, each adding its
   count to its receiver. The failure mode on show: water has eight directions on a grid, so long reaches run dead
   straight or at 45 degrees. Tests on counts: after the flood every land cell's path ends at the sea; the counts
   arriving at the coast add up to the land; no path loops; with the flood skipped some cells are stranded.
 - **Done when.** Every seed on the slider drains completely, and the tap's path can be followed by eye from the finger
   to the coast.
-- _Checked first._ Six seeds of E51's default island: without the flood 25% to 75% of the land reaches the sea, and with
-  it all of it does. The flood takes 5 to 17 ms and raises 99 to 1,540 cells into lakes. River cells, those with a
+- _Checked first._ Six seeds of E6.2's default island: without the flood 25% to 75% of the land reaches the sea, and
+  with it all of it does. The flood takes 5 to 17 ms and raises 99 to 1,540 cells into lakes. River cells, those with a
   hundred or more cells upstream, number 45 to 108 an island before the flood and 170 to 555 after (D74).
 
-#### E82 Switchbacks · `basic`
+#### E6.12 Switchbacks · `basic`
 
 - **Teaches.** A road is the cheapest path, not the shortest. Put a price on slope and roads wind up valleys and zigzag
   up hillsides; make road that exists cheap to travel and separate roads merge into a network.
-- **Hook.** Villages on E81's island, joined one road at a time. Each road feels its way along a valley, crosses the
+- **Hook.** Villages on E6.11's island, joined one road at a time. Each road feels its way along a valley, crosses the
   river once and climbs in zigzags. Tap level ground to found another village and watch its road find the network. The
   HUD reads "steepest stretch 9% · road built 3.1 km".
-- **Reveal.** The Lens shows the search: the cost so far spreads from the new village as a ripple of contours, E21's
+- **Reveal.** The Lens shows the search: the cost so far spreads from the new village as a ripple of contours, E4.2's
   ripple with hills in it, and the cheapest path is drawn bold when the ripple meets a road.
 - **Break it.** Slope is free. Every road is a straight line over whatever is in the way, and "steepest stretch" goes
   from under 10% to a cliff. A second switch, no discount for road already built, gives every pair of villages a road of
   its own and several times the length.
 - **Play.** The price of slope; the discount on road already built.
 - **Build.** `technique.ts`: a cheapest-path search over the terrain grid, with a heap as `sim`'s A\* has and step costs
-  that vary: distance times a price that grows with the grade, a toll on E81's river cells, a discount on road cells.
+  that vary: distance times a price that grows with the grade, a toll on E6.11's river cells, a discount on road cells.
   Sliced over ticks so the ripple can be seen. A road is a ribbon laid on the ground (D25). Tests on counts: the path's
   cost equals a brute-force search's on small grids; with slope priced high no step is over the limit where a way under
   it exists; the same seed and villages give the same roads.
 - **Done when.** The steepest stretch of any road at the default price is one a cart could climb, and a new village
   joins the network within a second.
 
-#### E83 Keys Before Locks · `basic`
+#### E6.13 Keys Before Locks · `basic`
 
 - **Teaches.** A level's order is designed on its graph. A lock goes on a corridor with no way round it, and its key
   goes somewhere the player can already reach, so the level can always be finished.
-- **Hook.** E54's dungeon with three locked doors and three keys, each pair marked with its own shape. An explorer walks
-  in, fetches each key in turn, opens each door and reaches the far room. Tap for another dungeon. The HUD reads "can be
-  finished: 1,000 of 1,000 dungeons".
+- **Hook.** E6.5's dungeon with three locked doors and three keys, each pair marked with its own shape. An explorer
+  walks in, fetches each key in turn, opens each door and reaches the far room. Tap for another dungeon. The HUD reads
+  "can be finished: 1,000 of 1,000 dungeons".
 - **Reveal.** The Lens flattens the dungeon to its graph: rooms as points, banded by how many keys it takes to stand in
   them, each lock on its corridor, a dashed line from each key to its lock. The bands nest, and that nesting is the
   order of play.
@@ -719,7 +725,7 @@ every other number in the second set is a target.
   explorer stops at a door with nothing left to fetch, the rooms beyond are hatched red, and the headline falls to about
   a third. A second switch puts locks on any corridor of the route: where the dungeon has loops most can be walked
   round, and the explorer does.
-- **Play.** Locks, 1 to 3. E54's loop chance, which is a design choice here too: more loops, fewer corridors that can
+- **Play.** Locks, 1 to 3. E6.5's loop chance, which is a design choice here too: more loops, fewer corridors that can
   hold a lock.
 - **Build.** `technique.ts`, over `core`'s dungeon: find the corridors whose closing cuts the far room off (bridges),
   lock some of them in order, and put key k among the rooms that key k−1 opened. A solver walks every (room, keys held)
@@ -727,39 +733,39 @@ every other number in the second set is a target.
   loop chance; each key can be reached before its lock; with keys anywhere a known share cannot.
 - **Done when.** The explorer finishes every dungeon the sliders can make, and the break-it switch strands it within a
   few taps of New.
-- _Checked first._ A thousand of E54's dungeons at its defaults: none stuck with the rule, and 660 stuck with keys
+- _Checked first._ A thousand of E6.5's dungeons at its defaults: none stuck with the rule, and 660 stuck with keys
   anywhere (824 with no loops). With locks on any corridors of the route, at least one can be walked round in 806.
   Bridges run short as loops rise: 2.4 of 3 locks find a place on average at the default loop chance, and 1.35 at 0.5
   (D74).
 
-#### E84 A Thousand Dungeons · `basic`
+#### E6.14 A Thousand Dungeons · `basic`
 
 - **Teaches.** A generator is tuned by looking at everything it makes, not at one result. Measure every level, look at
   the spread, and test each one: what fails is made again.
-- **Hook.** A floor of 1,024 dungeon plans, seeds 1 to 1,024, all drawn at once. Drag E54's loop slider and every one of
-  them changes together.
+- **Hook.** A floor of 1,024 dungeon plans, seeds 1 to 1,024, all drawn at once. Drag E6.5's loop slider and every one
+  of them changes together.
 - **Reveal.** Sort. The plans slide into a chart that stands in the world: dead ends across, the walk to the farthest
   room up, each plan a tile in its bin. The odd ones are at the edges; tap one and it opens full size, with its seed.
 - **Break it.** Test off. The plans that fail the test (the far room too near) stay on the floor, hatched red: "unfit 70
   of 1,024". With the test on, each is made again from the next seed until it passes, and "made again" counts what that
   cost.
-- **Play.** E54's sliders, which move the whole cloud; how far the far room must be, which moves the line the cloud is
+- **Play.** E6.5's sliders, which move the whole cloud; how far the far room must be, which moves the line the cloud is
   cut by.
 - **Build.** `core`'s generator run 1,024 times, sliced over frames; each plan a square of texels in one data texture,
-  drawn as 1,024 instanced quads in one call; the measures read off each plan's graph, with E83's solver as one of them.
-  Tests on counts: the measures on hand-made layouts; every unfit plan is replaced within a bounded number of tries at
-  the default settings; the same settings give the same floor.
+  drawn as 1,024 instanced quads in one call; the measures read off each plan's graph, with E6.13's solver as one of
+  them. Tests on counts: the measures on hand-made layouts; every unfit plan is replaced within a bounded number of
+  tries at the default settings; the same settings give the same floor.
 - **Done when.** A slider's effect on a thousand levels can be read at a glance, and the floor redraws within a few
   frames of the slider moving.
-- _Checked first._ 1,024 of E54's dungeons, with their graphs, take 34 ms. At the defaults a dungeon has 0 to 8 dead
+- _Checked first._ 1,024 of E6.5's dungeons, with their graphs, take 34 ms. At the defaults a dungeon has 0 to 8 dead
   ends (most often 3) and its farthest room is 4 to 12 corridors away (most often 6); 70 have it under 6 away and 20
   have no dead end (D74).
 
-#### E85 Torchlight · `basic`
+#### E6.15 Torchlight · `basic`
 
 - **Teaches.** Block light is a flood fill: a torch's cell holds 15, and each cell passes one less to its neighbors
   through the air. Placing or removing a light redoes only the cells it can reach.
-- **Hook.** E57's hill at night. Tap a cave wall to place a torch: light pours along the tunnel, round the corner, and
+- **Hook.** E6.8's hill at night. Tap a cave wall to place a torch: light pours along the tunnel, round the corner, and
   fades over fifteen blocks. A lantern rides a loop through the caves with its pool of light moving round it. The HUD
   reads "cells relit 859 of 196,608".
 - **Reveal.** The Lens writes each lit floor block's level on it and tints the air by level. Single-step the clock and a
@@ -777,17 +783,17 @@ every other number in the second set is a target.
   removing, the levels equal a flood from nothing, cell for cell; the cleared-cell removal fails that.
 - **Done when.** A torch placed or taken costs under a millisecond of script on the reference phone, and the lantern's
   loop never shows on the frame-time strip.
-- _Checked first._ In E57's default hill a torch at 15 lights a median of 859 cells and at most 2,542 of 196,608; in
+- _Checked first._ In E6.8's default hill a torch at 15 lights a median of 859 cells and at most 2,542 of 196,608; in
   open air it would be 4,089. Taking one of twelve torches away changes 757 cells, and clearing only its own cell leaves
   756 of them lit (D74).
 
-#### E86 Bigger Than a Chunk · `basic`
+#### E6.16 Bigger Than a Chunk · `basic`
 
 - **Teaches.** Chunks are made alone and in any order, so anything larger than one (a tower, a wall, a viaduct) is
   decided on a coarser grid that every chunk it touches can ask.
-- **Hook.** E15's world with things built in it: towers, walled keeps, and viaducts that stride across five chunks and
+- **Hook.** E3.6's world with things built in it: towers, walled keeps, and viaducts that stride across five chunks and
   are whole from whichever side you arrive. The HUD reads "structures cut at a chunk edge 0 of 212".
-- **Reveal.** The Observer, E12's view from above: the coarse grid of regions, each structure's anchor and the box it
+- **Reveal.** The Observer, E3.3's view from above: the coarse grid of regions, each structure's anchor and the box it
   fills. As a chunk generates, lime, lines flash to the nine regions it asks, and the structures that answer "I reach
   you" light up.
 - **Break it.** Build on arrival: a structure is built by the chunk that holds its anchor and by no other. Everything
@@ -797,16 +803,17 @@ every other number in the second set is a target.
 - **Build.** `technique.ts`: `anchorOf(seed, region)` hashes a region to a structure, its place, heading, size and a
   seed of its own; `reaching(cx, cz)` lists the structures whose boxes overlap a chunk; each structure is itself a
   function of position, written into whichever chunk asks, and stands on `surfaceHeight` at its anchor, so every chunk
-  agrees how high it is. It runs inside E15's generator in the worker pool. Tests on counts: for every structure, the
+  agrees how high it is. It runs inside E3.6's generator in the worker pool. Tests on counts: for every structure, the
   blocks its chunks wrote add up to the structure made whole, none missing and none twice; no box is larger than the
   ring asked; a chunk is the same bytes whatever was generated before it; build on arrival fails the first.
-- **Done when.** No structure is cut at any travel speed, and a chunk costs no more than a tenth over E15's to generate.
+- **Done when.** No structure is cut at any travel speed, and a chunk costs no more than a tenth over E3.6's to
+  generate.
 
-#### E87 Only What Changed · `basic`
+#### E6.17 Only What Changed · `basic`
 
 - **Teaches.** A generated world needs no save file, only the list of what the player changed; the function supplies the
   rest. The price is that the function can never change again.
-- **Hook.** E15's world with E52's dig and place. Tunnel into a hill, build a tower, walk a kilometer and do it again.
+- **Hook.** E3.6's world with E6.3's dig and place. Tunnel into a hill, build a tower, walk a kilometer and do it again.
   The HUD reads "save 362 bytes". Copy the link and open it somewhere else: all of it is there.
 - **Reveal.** The Lens darkens everything the function made and leaves only your blocks lit: placed ones solid, dug ones
   as wire ghosts. A strip along the screen's edge shows the save byte by byte, a few more with every tap.
@@ -817,20 +824,20 @@ every other number in the second set is a target.
 - **Play.** Dig and place. Put a block back as it was and the save shrinks, since an edit that equals the function's
   answer is not an edit.
 - **Build.** Edits sorted by position and stored as differences in variable-length integers, the block's kind in the low
-  bits, carried in the URL beside the seed. E52's `applyEdits` lays them over the generator's chunk in the worker. Tests
-  on counts: decoding what was encoded gives the same world, block for block; an edit equal to the generated block
+  bits, carried in the URL beside the seed. E6.3's `applyEdits` lays them over the generator's chunk in the worker.
+  Tests on counts: decoding what was encoded gives the same world, block for block; an edit equal to the generated block
   stores nothing; the size follows the number of edits and not how far apart they are.
 - **Done when.** A link reproduces, on another device, a world someone built in, and a hundred edits fit in a link short
   enough to send.
 - _Checked first._ 120 edits cost 362 bytes as a tunnel and 570 scattered over 400 m, and the same 300 km from the
   start: 3 to 5 bytes an edit, 480 to 760 characters of link (D74).
 
-#### E88 Round the Corners · `basic` · stretch
+#### E6.18 Round the Corners · `basic` · stretch
 
 - **Teaches.** A density field holds a surface between its samples. Surface nets put one vertex in every cell the
   surface crosses and slide it to the middle of the crossings, and blocks become slopes.
-- **Hook.** E57's hill once more, as faceted rock instead of cubes: the same ledges, arch and caves. Drag a thumb across
-  it and a tunnel follows. The HUD reads "vertices 41,000, one per crossed cell".
+- **Hook.** E6.8's hill once more, as faceted rock instead of cubes: the same ledges, arch and caves. Drag a thumb
+  across it and a tunnel follows. The HUD reads "vertices 41,000, one per crossed cell".
 - **Reveal.** A wipe Lens. On its side are the grid's cells that straddle the surface, each with its eight corners
   marked solid or empty (filled and hollow dots) and its one vertex inside.
 - **Break it.** Vertices at cell centers: the surface snaps back to stairs, and "worst gap to the true surface" goes
@@ -844,7 +851,7 @@ every other number in the second set is a target.
   is shared by two triangles; one vertex per crossed cell; centered vertices fail the tolerance.
 - **Done when.** A stroke of the thumb is meshed again inside the script budget on the reference phone.
 
-#### E89 Small Planet · `basic` · stretch
+#### E6.19 Small Planet · `basic` · stretch
 
 - **Teaches.** A flat map will not wrap a ball. Build the ball from the six faces of a cube and ask three-dimensional
   noise at each point of its surface: no seam, no pinched pole.
@@ -852,31 +859,31 @@ every other number in the second set is a target.
   all the way round. Slide the seed for another.
 - **Reveal.** Unfold. The planet opens into a cube and the cube into a cross of six squares; fold it back and the grid
   lines show how each square bulges to fit. The Lens colors each cell by its area.
-- **Break it.** Wrap a flat map: one sheet of E51's noise rolled up by latitude and longitude. A seam runs from pole to
+- **Break it.** Wrap a flat map: one sheet of E6.2's noise rolled up by latitude and longitude. A seam runs from pole to
   pole where the sheet's edges do not match, the poles pinch into stars, and "largest cell to smallest" goes from about
   1.4 to 1 to hundreds to 1.
 - **Play.** Seed. Even cells on or off (the cube's grid lines spaced by angle instead of by distance), which shows what
   the first fix leaves behind: about 5 to 1.
 - **Build.** A point on a cube face, normalized onto the sphere; `core`'s `fractalNoise3` asked there; six face meshes
-  that share their edge vertices; E51's colors by height. Tests on counts: vertices along a shared edge are the same
+  that share their edge vertices; E6.2's colors by height. Tests on counts: vertices along a shared edge are the same
   from both faces, so there are no cracks; each mapping's area ratio is inside its bound; no height differs across the
   seam.
 - **Done when.** No seam can be found by eye or with the Lens at any seed.
 
 ### Capstone
 
-#### E40 The Tour · `full`
+#### E7.1 The Tour · `full`
 
 One continuous world with streaming, GPU culling, LOD and crowds all running, and a guided flight through it with
 commentary. Pause anywhere and pull out the Lens.
 
-- _Build note._ The world is E14's tile tree over E12's streamer; its people are 10,000 of E22's walkers on E21's flow
-  field over the city's streets, culled on the GPU against the frustum (E04), by size and level (E06's rule) and against
-  the city's own depth (E05's test). Every system has its own switch. Eight chapters, each linking to the exhibit that
-  taught it; E30's exploded frame is one of the instruments. It is the gallery's hero on a `full` device. See D59 in
-  [DECISIONS.md](./DECISIONS.md) and "Composition" in its notes.
+- _Build note._ The world is E3.5's tile tree over E3.3's streamer; its people are 10,000 of E4.3's walkers on E4.2's
+  flow field over the city's streets, culled on the GPU against the frustum (E2.4), by size and level (E2.6's rule) and
+  against the city's own depth (E2.5's test). Every system has its own switch. Eight chapters, each linking to the
+  exhibit that taught it; E5.1's exploded frame is one of the instruments. It is the gallery's hero on a `full` device.
+  See D59 in [DECISIONS.md](./DECISIONS.md) and "Composition" in its notes.
 
-#### E41 Siege · `basic` · optional
+#### E7.2 Siege · `basic` · optional
 
 A small playable tower-defense slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` and run headless.
 
@@ -884,11 +891,11 @@ A small playable tower-defense slice built from Flow, Crowd and the Conveyor. It
   same towers is more time under fire.
 - **Hook.** Ten thousand skeletons come through a square of the Conveyor's city in five waves, weaving between the
   towers you tap into place.
-- **Reveal.** The Lens shows E21's map under the battle, the path from entrance to gate as one line, and each tower's
+- **Reveal.** The Lens shows E4.2's map under the battle, the path from entrance to gate as one line, and each tower's
   reach.
 - **Break it.** Towers stop being walls. The crowd walks straight through, the path snaps back to 23 steps, and the game
   that was being won is lost.
-- **Build.** Rules in `sim`, tested by playing whole games headless; ground from E21, crowd from E22, city from E12.
+- **Build.** Rules in `sim`, tested by playing whole games headless; ground from E4.2, crowd from E4.3, city from E3.3.
   _Built on the `basic` tier (D45)._
 
 ---
@@ -900,7 +907,7 @@ A small playable tower-defense slice built from Flow, Crowd and the Conveyor. It
 Written before the build, at the top of the exhibit's `NOTES.md`.
 
 ```markdown
-# E?? Title
+# E?.? Title
 
 Teaches: one sentence. Needs: basic | full
 

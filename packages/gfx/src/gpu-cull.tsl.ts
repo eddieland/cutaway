@@ -119,8 +119,8 @@ export const ROUTE_DRAWN = 3
  * Routing, for the capstone: every instance is one object, and the cull decides which draw it joins.
  *
  *   levelErrorsM   the error in meters of each level of the model, finest first. A survivor joins the coarsest
- *                  level whose error, projected to pixels, is within `allowedPx` (E06's rule, `core/lod.ts`); one
- *                  smaller than `allowedPx` altogether is dropped, as E06 drops what is tiny.
+ *                  level whose error, projected to pixels, is within `allowedPx` (E2.6's rule, `core/lod.ts`); one
+ *                  smaller than `allowedPx` altogether is dropped, as E2.6 drops what is tiny.
  *   ghosts         occlusion's rejects go to one more draw after the levels, so they can be shown.
  */
 export interface GpuCullRouting {
@@ -143,8 +143,8 @@ export function createRouteUniforms() {
 export type RouteUniforms = ReturnType<typeof createRouteUniforms>
 
 /**
- * The routed cull kernel, one thread per instance: the frustum (E04), then size and level (E06), then the depth
- * pyramid (E05), each counted. Built for one pyramid shape; null builds it without the occlusion test.
+ * The routed cull kernel, one thread per instance: the frustum (E2.4), then size and level (E2.6), then the depth
+ * pyramid (E2.5), each counted. Built for one pyramid shape; null builds it without the occlusion test.
  */
 export function createRoutedCull(
     buffers: GpuCullBuffers,
