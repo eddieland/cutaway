@@ -1217,6 +1217,45 @@ export const SHOTS: readonly ShotCheck[] = [
     // Rule 3: at 24 steps walks are cut off, counted, and still agree with script.
     { exhibit: '72-line-of-sight', shot: 'cut', expect: { cutOff: [20, 5000], disagree: [0, 0] } },
     {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'hook',
+        thumb: true,
+        // 64 guesses a pixel, then nothing is traced (track rule 2). The two averages are within a percent of
+        // each other, and the first path of every pixel landed where script's did (rule 4).
+        expect: { headline: [64, 64], rays: [0, 0], perPixel: [4, 4], noise: [0.3, 0.8], disagree: [0, 0] },
+        phone: { headline: [64, 64], noise: [0.25, 0.9], disagree: [0, 0] },
+    },
+    // Four guesses: about four times the noise of 64.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'grain',
+        expect: { headline: [4, 4], noise: [1.3, 3], disagree: [0, 0] },
+    },
+    // The reveal: some of the chosen pixel's 64 paths found the sunlit red wall.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'observer',
+        expect: { headline: [64, 64], red: [2, 40], disagree: [0, 0] },
+    },
+    // Break it: after 16 guesses with only the last kept, the noise is still a single guess's.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'last',
+        expect: { headline: [16, 16], noise: [1.5, 5], disagree: [0, 0] },
+    },
+    // No bounces: two rays a guess, and no path comes back red.
+    { exhibit: '73-a-thousand-guesses', shot: 'direct', expect: { perPixel: [2, 2], red: [0, 0], disagree: [0, 0] } },
+    { exhibit: '73-a-thousand-guesses', shot: 'far', expect: { perPixel: [10, 10], disagree: [0, 0] } },
+    // 16 guesses averaged, on the other backend: under half the noise `last` has at 16.
+    {
+        exhibit: '73-a-thousand-guesses',
+        shot: 'webgpu',
+        webgpu: true,
+        expect: { perPixel: [4, 4], noise: [0.5, 1.4], disagree: [0, 0] },
+    },
+    // Rule 3: at 24 steps walks are cut off, counted, and still agree with script.
+    { exhibit: '73-a-thousand-guesses', shot: 'cut', expect: { cutOff: [20, 100], disagree: [0, 0] } },
+    {
         exhibit: '87-only-what-changed',
         shot: 'hook',
         thumb: true,

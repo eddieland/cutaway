@@ -3180,3 +3180,43 @@ town reaches it, or the check would fail.
 
 **Reopen when.** The phone says four draws in a frame the wall moves break the frame (then: a share of the probes a
 frame, or one pass); or a second box has to move.
+
+## D84. E73 A Thousand Guesses as built: a table of directions, two averages, and the noise between them
+
+**Context.** E73 is the first exhibit whose rays go where a random number sends them, and rule 4 of Track R still asks
+that the paths drawn in the world for a pixel are that pixel's paths, checked by a capture. D82 put off the square root:
+"E73 needs directions over a hemisphere, which is when a square root has to be faced".
+
+**Decision.**
+
+- **A path leaves a surface in one of 4,096 directions read from a table.** `createGuesses` in `core/ray-path.ts` works
+  the usual formula out once (a point spread evenly on a disk, lifted onto the dome: more directions near the normal, in
+  proportion to the cosine) for 64 by 64 pairs, and script and shader read the same 32-bit floats. Every wall is a
+  box's, so turning the table's +z onto the wall is a choice of which number goes where. The hash of the pixel, the
+  guess's number and the bounce picks the entry. The paths agree to the bit: a capture compares the first two landings
+  of every pixel's first path, and 0 differ on WebGL 2 and on WebGPU.
+- **The light is not compared bit for bit.** It is summed in 32-bit floats and kept in half floats; script sums in 64.
+  The check is on where the paths went.
+- **Two averages, the even-numbered guesses and the odd-numbered** (`gfx/path-tracer.ts`), each a pair of half-float
+  targets written new into old. Shown, they are one picture. Their mean difference in shown brightness, over a 64 by 64
+  grid of pixels read back from the GPU, is the HUD's noise number: it needs no finished picture, and a headless test
+  holds it to halving from 16 guesses to 64 and from 64 to 256.
+- **The light is E33's:** a matte surface sends back its color times what arrives, over pi; the sun and the sky are
+  `BOUNCE_LIGHT`; a path that leaves the town ends with the sky's color. The picture is shown at an exposure of pi,
+  which puts a sunlit wall where E72 shows it.
+- **It stops** at 1,024 guesses a pixel (rule 2), and starts again when the view or a control changes.
+
+**Alternatives.**
+
+- _The formula at each bounce, in the shader and in script._ A sine, a cosine and a square root, each allowed to differ
+  in the last bit between script, WebGL 2 and WebGPU; a path that grazes a box's edge then lands elsewhere, and the
+  check becomes "nearly all pixels agree".
+- _A direction with no formula at all,_ such as the normal plus a hashed point in a cube. Exact, but not weighted by the
+  cosine, so every guess would need a weight that has the square root in it, and `technique.ts` would be about that.
+- _One average, and noise against a long reference render._ The brief's own choice was two averages; a reference would
+  cost a second of tracing nobody sees.
+- _Jitter the first ray inside its pixel_ for smooth edges. Then each guess of a pixel lands somewhere else first, and
+  the reveal's fan of paths has no one place to start from.
+
+**Reopen when.** 4,096 directions show as a pattern in a settled picture; or the phone's rays a millisecond for
+scattered rays is far under SR2's number for first rays, in which case the budget (D80) wants a second number.

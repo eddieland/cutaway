@@ -90,8 +90,52 @@ export function createLitPixel(): LitPixel {
 const scratch = createWalkHit()
 
 /** A hash as the shader turns it into a number from -1 to 1. */
-function signed(hash: number): number {
+export function signed(hash: number): number {
     return f(f(f(f(hash) * f(1 / 4294967296)) * 2) - 1)
+}
+
+/**
+ * Where a ray landed and the wall it landed on: the wall of node `node`'s box that the point is nearest to. Writes
+ * the wall's normal, and the point moved `offsetM` off the wall, which is where the next ray starts.
+ */
+export function landOn(
+    tree: RayTree,
+    node: number,
+    ox: number,
+    oy: number,
+    oz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    t: number,
+    offsetM: number,
+    normal: Float32Array,
+    start: Float32Array,
+): void {
+    const b = node * 6
+    const point = [f(ox + f(dx * t)), f(oy + f(dy * t)), f(oz + f(dz * t))]
+    let nearest = Infinity
+    let axis = 0
+    let sign = 1
+    for (let a = 0; a < 3; a++) {
+        const toMin = Math.abs(f((point[a] ?? 0) - (tree.bounds[b + a] ?? 0)))
+        const toMax = Math.abs(f((point[a] ?? 0) - (tree.bounds[b + 3 + a] ?? 0)))
+        if (toMin < nearest) {
+            nearest = toMin
+            axis = a
+            sign = -1
+        }
+        if (toMax < nearest) {
+            nearest = toMax
+            axis = a
+            sign = 1
+        }
+    }
+    for (let a = 0; a < 3; a++) {
+        const n = a === axis ? sign : 0
+        normal[a] = n
+        start[a] = f((point[a] ?? 0) + f(n * offsetM))
+    }
 }
 
 /**
@@ -127,31 +171,7 @@ export function traceLit(
     }
     out.box = tree.box[scratch.node] ?? -1
 
-    // Where the ray landed, and the wall it landed on: the one the point is nearest to.
-    const b = scratch.node * 6
-    const point = [f(eye[0] + f(dx * scratch.t)), f(eye[1] + f(dy * scratch.t)), f(eye[2] + f(dz * scratch.t))]
-    let nearest = Infinity
-    let axis = 0
-    let sign = 1
-    for (let a = 0; a < 3; a++) {
-        const toMin = Math.abs(f((point[a] ?? 0) - (tree.bounds[b + a] ?? 0)))
-        const toMax = Math.abs(f((point[a] ?? 0) - (tree.bounds[b + 3 + a] ?? 0)))
-        if (toMin < nearest) {
-            nearest = toMin
-            axis = a
-            sign = -1
-        }
-        if (toMax < nearest) {
-            nearest = toMax
-            axis = a
-            sign = 1
-        }
-    }
-    for (let a = 0; a < 3; a++) {
-        const n = a === axis ? sign : 0
-        out.normal[a] = n
-        out.start[a] = f((point[a] ?? 0) + f(n * settings.offsetM))
-    }
+    landOn(tree, scratch.node, eye[0], eye[1], eye[2], dx, dy, dz, scratch.t, settings.offsetM, out.normal, out.start)
 
     // The second question, asked `shadowRays` times: from here, can this point of the sun be seen?
     const { sun, across, along } = settings

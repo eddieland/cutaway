@@ -8,7 +8,8 @@ import { createRayTownMaterial } from './ray-town.tsl.ts'
 import type { RayTownMaterial } from './ray-town.tsl.ts'
 
 /** Both textures are this wide: 512 nodes a row, 1024 boxes a row. */
-const WIDTH_PX = 1024
+export const RAY_TOWN_WIDTH_PX = 1024
+const WIDTH_PX = RAY_TOWN_WIDTH_PX
 
 /** Boxes to trace: xyz per box for each corner, and linear RGB per box. */
 export interface TownBoxes {
@@ -77,7 +78,9 @@ function floatTexture(name: string, data: Float32Array, heightPx: number): DataT
 export class RayTown {
     readonly tree: RayTree
     readonly rays: RayTownMaterial
-    readonly #textures: DataTexture[]
+    /** The tree and the boxes' colors as float textures, `RAY_TOWN_WIDTH_PX` wide, for another material to walk. */
+    readonly treeTexture: DataTexture
+    readonly colorTexture: DataTexture
 
     constructor(name: string, boxes: TownBoxes, settings: SunSettings, withStrip: boolean) {
         this.tree = buildRayTree(boxes.min, boxes.max, boxes.count)
@@ -89,7 +92,8 @@ export class RayTown {
         }
         const tree = floatTexture(`${name}-tree`, packed.data, packed.heightPx)
         const color = floatTexture(`${name}-colors`, colors, colorRows)
-        this.#textures = [tree, color]
+        this.treeTexture = tree
+        this.colorTexture = color
         this.rays = createRayTownMaterial(tree, color, WIDTH_PX, this.tree.nodeCount, settings, withStrip)
         this.rays.material.name = `${name}-rays`
         this.rays.setSun(settings)
@@ -101,8 +105,7 @@ export class RayTown {
 
     dispose(): void {
         this.rays.material.dispose()
-        for (const texture of this.#textures) {
-            texture.dispose()
-        }
+        this.treeTexture.dispose()
+        this.colorTexture.dispose()
     }
 }

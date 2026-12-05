@@ -32,7 +32,7 @@ import type { RayCamera, SunSettings } from '@cutaway/core'
 import { swatch } from './stage.tsl.ts'
 
 /** `core/hash.ts`'s scramble, bit for bit. */
-function scramble(value: Node<'uint'>): Node<'uint'> {
+export function scramble(value: Node<'uint'>): Node<'uint'> {
     const h = value.toVar()
     h.assign(h.bitXor(h.shiftRight(uint(16))))
     h.assign(h.mul(uint(0x85ebca6b)))
@@ -43,7 +43,7 @@ function scramble(value: Node<'uint'>): Node<'uint'> {
 }
 
 /** A hash as a number from -1 to 1, as `core/ray-light.ts` makes it. */
-function signed(hash: Node<'uint'>): Node<'float'> {
+export function signed(hash: Node<'uint'>): Node<'float'> {
     return hash
         .toFloat()
         .mul(1 / 4294967296)
@@ -52,7 +52,7 @@ function signed(hash: Node<'uint'>): Node<'float'> {
 }
 
 /** Bright light squeezed into the screen's range, as the script does it. */
-function squeeze(light: Node<'vec3'>): Node<'vec3'> {
+export function squeeze(light: Node<'vec3'>): Node<'vec3'> {
     return light.div(light.add(1))
 }
 

@@ -820,7 +820,9 @@ budget is one number, and it is what changes when the phone has timed them.
       probe's 192 walks and their rays to the sun in the frame the wall moves and none in a frame it does not; a capture
       holds all 1,080 probes to script's bake on both backends. _Needs the phone: what the four draws cost while the
       wall moves, at 2 m and at 1.5 m._
-- [ ] **E73 A Thousand Guesses** (M). After E72 and SR2, which sets its trace size.
+- [x] **E73 A Thousand Guesses** (M). Built: E33's square path traced, 325 by 567 on the iPhone at one bounce, two
+      averages of half floats and the difference between them as the noise number, one pixel's last 64 paths standing in
+      the town, and the check on both backends (D84).
 - [ ] **E33 against the truth** (S). After E73. A wipe Lens in E33 or E73: the probes' light on one side, the traced
       light on the other, over the same boxes.
 - [ ] **E74 Yesterday's Samples** (M). After E73.
