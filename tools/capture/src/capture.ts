@@ -306,7 +306,9 @@ async function explainFailure(page: Page, name: string, warnings: readonly strin
     // The browser's own stderr, where a GPU process that dies says why. Playwright writes it to the file DEBUG_FILE
     // names when DEBUG is pw:browser, which CI sets. The page's console is in it too: left out, it is reported above.
     const logged = await readFile(process.env['DEBUG_FILE'] ?? '', 'utf8').catch(() => '')
-    const stderr = logged.split('\n').filter((line) => line.includes('[err]') && !/:CONSOLE:|dbus|GL Driver Message/u.test(line))
+    const stderr = logged
+        .split('\n')
+        .filter((line) => line.includes('[err]') && !/:CONSOLE:|dbus|GL Driver Message/u.test(line))
     for (const line of stderr.slice(-12)) {
         failures.push(`${name}: the browser logged: ${line.slice(0, 300)}`)
     }
