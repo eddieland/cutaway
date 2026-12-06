@@ -214,10 +214,22 @@ const server = await createServer({
 await server.listen()
 const origin = 'http://127.0.0.1:5199/'
 
-// The GPU watchdog ends a GPU process that spends too long in one draw, which is right for a hung driver and wrong
-// for a software renderer on a slow machine: on a hosted runner E5.4's live gather, every ray of every probe in one
-// draw, lost its WebGL context to it, and the shot then waited for a read-back that could not come.
-const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--disable-gpu-watchdog'] })
+// The browser's own log is kept, since a GPU process that dies says why there and nowhere else. The page's console
+// is in it too, and is left out: a failed check already reports that.
+const browserLog: string[] = []
+const browser = await chromium.launch({
+    args: ['--enable-unsafe-webgpu', '--enable-logging=stderr'],
+    // oxlint-disable-next-line typescript/no-deprecated -- tracing, its successor, does not carry the browser's stderr
+    logger: {
+        isEnabled: (name) => name === 'browser',
+        log: (_name, _severity, message) => {
+            const text = String(message)
+            if (text.includes('[err]') && !text.includes(':CONSOLE:') && !text.includes('dbus')) {
+                browserLog.push(`${new Date().toISOString().slice(11, 19)} ${text.slice(0, 300)}`)
+            }
+        },
+    },
+})
 const failures: string[] = []
 const results: ResultEntry[] = []
 /** Note how one job went: the failures it added since `before`, and how long it took. */
@@ -306,7 +318,11 @@ async function explainFailure(page: Page, name: string, warnings: readonly strin
     for (const line of reports.trim().split('\n').slice(-4)) {
         failures.push(`${name}: reported: ${line.slice(0, 400)}`)
     }
+    for (const line of browserLog.slice(-12)) {
+        failures.push(`${name}: the browser logged: ${line}`)
+    }
     failures.push(
+        `${name}: explained at ${new Date().toISOString().slice(11, 19)}`,
         `${name}: animation frames in 5 s: ${framesIn5S} (-1 if the page did not answer in 30 s)`,
         `${name}: the page fetched ${reached}`,
         `${name}: the page shows: ${(shows ?? '').replaceAll(/\s+/gu, ' ').slice(0, 600)}`,
