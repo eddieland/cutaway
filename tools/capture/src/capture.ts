@@ -214,7 +214,10 @@ const server = await createServer({
 await server.listen()
 const origin = 'http://127.0.0.1:5199/'
 
-const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu'] })
+// The GPU watchdog ends a GPU process that spends too long in one draw, which is right for a hung driver and wrong
+// for a software renderer on a slow machine: on a hosted runner E5.4's live gather, every ray of every probe in one
+// draw, lost its WebGL context to it, and the shot then waited for a read-back that could not come.
+const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--disable-gpu-watchdog'] })
 const failures: string[] = []
 const results: ResultEntry[] = []
 /** Note how one job went: the failures it added since `before`, and how long it took. */
