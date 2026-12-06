@@ -226,6 +226,23 @@ if (wantThumbs) {
     await mkdir(thumbDir, { recursive: true })
 }
 
+/**
+ * What draws WebGL 2 in this browser: the software renderer differs between machines, and a shot that is quick on
+ * one can crawl on another, so the log says which this was.
+ */
+async function glRenderer(): Promise<string> {
+    const page = await browser.newPage()
+    const name = await page.evaluate(() => {
+        const gl = document.createElement('canvas').getContext('webgl2')
+        const info = gl?.getExtension('WEBGL_debug_renderer_info')
+        const renderer: unknown = gl?.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
+        return typeof renderer === 'string' ? renderer : 'no WebGL 2'
+    })
+    await page.close()
+    return name
+}
+console.log(`WebGL 2 is drawn by: ${await glRenderer()}`)
+
 async function newPage(warnings: string[], view: View = DESKTOP): Promise<Page> {
     // A capture holds a frame: nothing on the page is caught halfway through a fade.
     const page = await browser.newPage({ ...view.context, reducedMotion: 'reduce' })
@@ -251,7 +268,28 @@ async function explainFailure(page: Page, name: string, warnings: readonly strin
         .first()
         .textContent({ timeout: 10_000 })
         .catch((error: unknown) => `nothing: ${String(error).slice(0, 100)}`)
-    failures.push(`${name}: the page shows: ${(shows ?? '').replaceAll(/\s+/gu, ' ').slice(0, 600)}`)
+    // Whether the page still draws frames at all, or is stuck inside one.
+    const framesIn5S = await Promise.race([
+        page.evaluate(
+            () =>
+                new Promise<number>((resolve) => {
+                    let count = 0
+                    const tick = (): void => {
+                        count += 1
+                        requestAnimationFrame(tick)
+                    }
+                    requestAnimationFrame(tick)
+                    setTimeout(() => resolve(count), 5000)
+                }),
+        ),
+        new Promise<number>((resolve) => {
+            setTimeout(() => resolve(-1), 30_000)
+        }),
+    ]).catch(() => -1)
+    failures.push(
+        `${name}: animation frames in 5 s: ${framesIn5S} (-1 if the page did not answer in 30 s)`,
+        `${name}: the page shows: ${(shows ?? '').replaceAll(/\s+/gu, ' ').slice(0, 600)}`,
+    )
     await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
 }
 
