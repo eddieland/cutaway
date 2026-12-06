@@ -23,7 +23,7 @@
  * `offscreen=1`: the renderer draws into an off-screen target, never presents, and the held frame is read back
  * and painted into a 2D canvas for the screenshot (D52). The counters are the same either way.
  */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { chromium } from 'playwright'
@@ -292,9 +292,17 @@ async function explainFailure(page: Page, name: string, warnings: readonly strin
             const fetched = performance.getEntriesByType('resource').map((entry) => entry.name.split('/').at(-1))
             const arriving = document.querySelector('canvas.cw-canvas')?.classList.contains('is-arriving')
             const last = fetched.slice(-8).join(' ')
-            return `${fetched.length} files, the last ${last}; first frame drawn: ${arriving !== true}`
+            // Asking a canvas for the kind of context it already has returns that context.
+            const lost = document.querySelector('canvas')?.getContext('webgl2')?.isContextLost()
+            const drew = `first frame drawn: ${arriving !== true}; WebGL context lost: ${lost}`
+            return `${fetched.length} files, the last ${last}; ${drew}`
         })
         .catch((error: unknown) => `unknown: ${String(error).slice(0, 100)}`)
+    // What the page reported to the dev server (errors, rejections, warnings), which the console does not always show.
+    const reports = await readFile(`${root}.lab/device.ndjson`, 'utf8').catch(() => '')
+    for (const line of reports.trim().split('\n').slice(-4)) {
+        failures.push(`${name}: reported: ${line.slice(0, 400)}`)
+    }
     failures.push(
         `${name}: animation frames in 5 s: ${framesIn5S} (-1 if the page did not answer in 30 s)`,
         `${name}: the page fetched ${reached}`,
