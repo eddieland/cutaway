@@ -140,6 +140,12 @@ const SLOW_SECONDS_A_SHOT: Readonly<Record<string, number>> = {
 }
 /** What --plan aims a slice at. Setting up a job costs about 90 s, so much shorter slices are mostly setup. */
 const SLICE_SECONDS = 240
+/**
+ * How long a shot may take to say it is ready. It is a wait for a software renderer, not a measure: E5.3's locked
+ * shot, 12 frames of 96 layers of fog at full size, took 146 s on one hosted runner and was still drawing, every
+ * core busy, at 180 s on two slower ones.
+ */
+const READY_TIMEOUT_MS = 360_000
 
 /**
  * The shot whose picture this one is compared with, followed to its end: the two must run in one slice, the
@@ -474,7 +480,7 @@ for (const { check, view } of jobs) {
         const handle = await page.waitForFunction(
             () => (globalThis.cutawayProbe?.ready === true ? globalThis.cutawayProbe : null),
             null,
-            { timeout: 180_000 },
+            { timeout: READY_TIMEOUT_MS },
         )
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         const probe = await handle.jsonValue()

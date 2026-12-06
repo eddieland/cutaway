@@ -3357,3 +3357,32 @@ spread over jobs, so its screenshots are only together in the merged artifact.
 
 **Reopen when.** The slowest shot is most of a slice (then the shots, not the split, are what to fix); or runner minutes
 start to cost, which argues for fewer, longer slices.
+
+## D88. Every probe live: the probes' light on a ray's surface is a draw of its own
+
+**Context.** D83 gathered in four draws, and the fourth did two things in one loop: for each of a probe's 192 rays it
+blended the eight probes round the surface the ray met (24 reads of the light, 8 samples of the view distances), and
+added the ray into the probe. The `bounce-live` shot never passed on a hosted runner, on `main` or on a pull request,
+and passed on every machine it was written on. The runner's browser is the one Playwright pins, Chromium 153; the others
+had 158. On 153 the software renderer's GPU process grew by about 75 MB a second while it built that shader, reached 13
+GB and was ended; the page saw a lost WebGL context and waited for a read-back that could not come. Two of the eight
+probes in the loop built; eight did not. Sampling the view distances at a set level, and adding up into shader
+variables, changed nothing.
+
+**Decision.** The blend is stage 4, a draw of its own into a target laid out as stage 1's is, one texel a ray: the light
+the probes of stage 2 send to the surface that ray met. Stage 5, D83's fourth, reads that texel where it used to blend.
+No shader now holds the blend inside the loop. Five draws in a frame the wall moves; the work is the same reads, done
+once a ray as before.
+
+**Alternatives rejected.**
+
+- _A newer Playwright, for a newer Chromium._ It moves the capture's browser for every exhibit to hide what one shader
+  does on a browser people still have, and nothing says which later build is the first that is free of it.
+- _Skip the shot on WebGL 2._ The shot is the check that the GPU's gather agrees with script's bake (rule 6).
+- _Fewer rays or fewer probes in the loop._ That changes the answer, and the check would rightly fail.
+
+**Cost.** One more half-float target, 192 texels by the number of probes, and one more draw in a frame the wall moves.
+The stored light passes through a half float once more than before; all 1,080 probes still agree with script's bake on
+both backends, on Chromium 153 and 158.
+
+**Reopen when.** The phone says the fifth draw is what breaks the frame.
