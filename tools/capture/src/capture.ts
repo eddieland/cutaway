@@ -23,6 +23,7 @@
  * `offscreen=1`: the renderer draws into an off-screen target, never presents, and the held frame is read back
  * and painted into a 2D canvas for the screenshot (D52). The counters are the same either way.
  */
+import { spawnSync } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
@@ -256,6 +257,28 @@ async function newPage(warnings: string[], view: View = DESKTOP): Promise<Page> 
 }
 
 /**
+ * While a check runs long, say every half minute what the browser's GPU process is doing: its CPU seconds so far,
+ * its memory and its threads. A software renderer that is slow keeps adding CPU seconds, one that is stuck does not,
+ * and one that is about to be killed for memory shows it. Returns what stops the watch.
+ */
+function watchSlow(name: string): () => void {
+    const startedMs = performance.now()
+    const timer = setInterval(() => {
+        try {
+            const rows = spawnSync('ps', ['-eo', 'cputimes,rss,nlwp,args'], { encoding: 'utf8' }).stdout
+            const gpu = rows.split('\n').find((row) => row.includes('--type=gpu-process'))
+            const [cpuS = '?', rssKb = '0', threads = '?'] = (gpu ?? '').trim().split(/\s+/u)
+            const seconds = Math.round((performance.now() - startedMs) / 1000)
+            const memoryMb = Math.round(Number(rssKb) / 1024)
+            console.log(`     ${name} at ${seconds} s: GPU process ${cpuS} CPU s, ${memoryMb} MB, ${threads} threads`)
+        } catch {
+            // Where there is no `ps` there is nothing to read, and a watch must not end the run it watches.
+        }
+    }, 30_000)
+    return () => clearInterval(timer)
+}
+
+/**
  * A check that threw, usually a shot that never got ready: add what the page said and what it shows, which are the
  * only clues there are. The page may be stuck, so each look at it gives up after a while.
  */
@@ -443,6 +466,7 @@ for (const { check, view } of jobs) {
     // oxlint-disable-next-line no-await-in-loop -- sequential by design, see above
     const page = await newPage(warnings, view)
     const extra = check.query === undefined ? '' : `&${check.query}`
+    const stopWatching = watchSlow(name)
     try {
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
         await page.goto(`${origin}?x=${check.exhibit}&shot=${check.shot}${backendFor(check.exhibit, check)}${extra}`)
@@ -536,6 +560,7 @@ for (const { check, view } of jobs) {
         await explainFailure(page, name, warnings)
         console.log(`FAIL ${name}`)
     }
+    stopWatching()
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
     await page.close()
     record(name, before, startedMs)
