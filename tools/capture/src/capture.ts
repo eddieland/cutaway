@@ -214,22 +214,7 @@ const server = await createServer({
 await server.listen()
 const origin = 'http://127.0.0.1:5199/'
 
-// The browser's own log is kept, since a GPU process that dies says why there and nowhere else. The page's console
-// is in it too, and is left out: a failed check already reports that.
-const browserLog: string[] = []
-const browser = await chromium.launch({
-    args: ['--enable-unsafe-webgpu', '--enable-logging=stderr'],
-    // oxlint-disable-next-line typescript/no-deprecated -- tracing, its successor, does not carry the browser's stderr
-    logger: {
-        isEnabled: (name) => name === 'browser',
-        log: (_name, _severity, message) => {
-            const text = String(message)
-            if (text.includes('[err]') && !text.includes(':CONSOLE:') && !text.includes('dbus')) {
-                browserLog.push(`${new Date().toISOString().slice(11, 19)} ${text.slice(0, 300)}`)
-            }
-        },
-    },
-})
+const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-logging=stderr'] })
 const failures: string[] = []
 const results: ResultEntry[] = []
 /** Note how one job went: the failures it added since `before`, and how long it took. */
@@ -318,8 +303,12 @@ async function explainFailure(page: Page, name: string, warnings: readonly strin
     for (const line of reports.trim().split('\n').slice(-4)) {
         failures.push(`${name}: reported: ${line.slice(0, 400)}`)
     }
-    for (const line of browserLog.slice(-12)) {
-        failures.push(`${name}: the browser logged: ${line}`)
+    // The browser's own stderr, where a GPU process that dies says why. Playwright writes it to the file DEBUG_FILE
+    // names when DEBUG is pw:browser, which CI sets. The page's console is in it too: left out, it is reported above.
+    const logged = await readFile(process.env['DEBUG_FILE'] ?? '', 'utf8').catch(() => '')
+    const stderr = logged.split('\n').filter((line) => line.includes('[err]') && !/:CONSOLE:|dbus|GL Driver Message/u.test(line))
+    for (const line of stderr.slice(-12)) {
+        failures.push(`${name}: the browser logged: ${line.slice(0, 300)}`)
     }
     failures.push(
         `${name}: explained at ${new Date().toISOString().slice(11, 19)}`,
