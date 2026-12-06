@@ -449,6 +449,12 @@ for (const { check, view } of jobs) {
         }
     } catch (error) {
         failures.push(`${name}: ${String(error).slice(0, 300)}`)
+        // A shot that never got ready: what the page said and what it shows are the only clues there are.
+        for (const text of warnings.slice(0, 8)) {
+            failures.push(`${name}: console: ${text.slice(0, 300)}`)
+        }
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => undefined)
         console.log(`FAIL ${name}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
@@ -503,6 +509,12 @@ for (const { kind, view } of jobs) {
         console.log(`ok   ${name}`)
     } catch (error) {
         failures.push(`${name}: ${String(error).slice(0, 300)}`)
+        // A shot that never got ready: what the page said and what it shows are the only clues there are.
+        for (const text of warnings.slice(0, 8)) {
+            failures.push(`${name}: console: ${text.slice(0, 300)}`)
+        }
+        // oxlint-disable-next-line no-await-in-loop -- sequential by design
+        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => undefined)
         console.log(`FAIL ${name}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
