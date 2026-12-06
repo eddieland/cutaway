@@ -454,7 +454,7 @@ for (const { check, view } of jobs) {
             failures.push(`${name}: console: ${text.slice(0, 300)}`)
         }
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => undefined)
+        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
         console.log(`FAIL ${name}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
@@ -514,7 +514,7 @@ for (const { kind, view } of jobs) {
             failures.push(`${name}: console: ${text.slice(0, 300)}`)
         }
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => undefined)
+        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
         console.log(`FAIL ${name}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
