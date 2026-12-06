@@ -286,8 +286,18 @@ async function explainFailure(page: Page, name: string, warnings: readonly strin
             setTimeout(() => resolve(-1), 30_000)
         }),
     ]).catch(() => -1)
+    // How far the page got: the last files it fetched, and whether its canvas has drawn a first frame.
+    const reached = await page
+        .evaluate(() => {
+            const fetched = performance.getEntriesByType('resource').map((entry) => entry.name.split('/').at(-1))
+            const arriving = document.querySelector('canvas.cw-canvas')?.classList.contains('is-arriving')
+            const last = fetched.slice(-8).join(' ')
+            return `${fetched.length} files, the last ${last}; first frame drawn: ${arriving !== true}`
+        })
+        .catch((error: unknown) => `unknown: ${String(error).slice(0, 100)}`)
     failures.push(
         `${name}: animation frames in 5 s: ${framesIn5S} (-1 if the page did not answer in 30 s)`,
+        `${name}: the page fetched ${reached}`,
         `${name}: the page shows: ${(shows ?? '').replaceAll(/\s+/gu, ' ').slice(0, 600)}`,
     )
     await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
