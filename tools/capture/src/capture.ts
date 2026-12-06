@@ -239,6 +239,23 @@ async function newPage(warnings: string[], view: View = DESKTOP): Promise<Page> 
 }
 
 /**
+ * A check that threw, usually a shot that never got ready: add what the page said and what it shows, which are the
+ * only clues there are. The page may be stuck, so each look at it gives up after a while.
+ */
+async function explainFailure(page: Page, name: string, warnings: readonly string[]): Promise<void> {
+    for (const text of warnings.slice(0, 8)) {
+        failures.push(`${name}: console: ${text.slice(0, 300)}`)
+    }
+    const shows = await page
+        .locator('.cw-ui')
+        .first()
+        .textContent({ timeout: 10_000 })
+        .catch((error: unknown) => `nothing: ${String(error).slice(0, 100)}`)
+    failures.push(`${name}: the page shows: ${(shows ?? '').replaceAll(/\s+/gu, ' ').slice(0, 600)}`)
+    await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
+}
+
+/**
  * How much the picture varies. A canvas that rendered nothing is one flat color, and so is
  * one that lost its device. The browser decodes the PNG, so no image library is needed.
  */
@@ -449,12 +466,8 @@ for (const { check, view } of jobs) {
         }
     } catch (error) {
         failures.push(`${name}: ${String(error).slice(0, 300)}`)
-        // A shot that never got ready: what the page said and what it shows are the only clues there are.
-        for (const text of warnings.slice(0, 8)) {
-            failures.push(`${name}: console: ${text.slice(0, 300)}`)
-        }
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
+        await explainFailure(page, name, warnings)
         console.log(`FAIL ${name}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
@@ -509,12 +522,8 @@ for (const { kind, view } of jobs) {
         console.log(`ok   ${name}`)
     } catch (error) {
         failures.push(`${name}: ${String(error).slice(0, 300)}`)
-        // A shot that never got ready: what the page said and what it shows are the only clues there are.
-        for (const text of warnings.slice(0, 8)) {
-            failures.push(`${name}: console: ${text.slice(0, 300)}`)
-        }
         // oxlint-disable-next-line no-await-in-loop -- sequential by design
-        await page.screenshot({ path: `${outDir}${name}-failed.png`, timeout: 20_000 }).catch(() => null)
+        await explainFailure(page, name, warnings)
         console.log(`FAIL ${name}`)
     }
     // oxlint-disable-next-line no-await-in-loop -- sequential by design
