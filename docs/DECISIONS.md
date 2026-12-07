@@ -3386,3 +3386,46 @@ The stored light passes through a half float once more than before; all 1,080 pr
 both backends, on Chromium 153 and 158.
 
 **Reopen when.** The phone says the fifth draw is what breaks the frame.
+
+## D89. E1.2 From Scratch: five games in one hall, each with its world beside its screen
+
+**Context.** Every exhibit so far assumes the visitor knows what a triangle, a draw call and a shader are. The ask was
+for the missing first room of the gallery: computer graphics from nothing, for someone who writes software. A first
+build was a hall of five rooms on the pieces of a renderer (pixels, triangles, hardware, shaders, eras). The human
+judged the content right and the vibe wrong, and named what was missing: the software side. What is a game engine doing
+when it shows you a 2D platformer, an isometric game, a 2.5D game, a block world, a big 3D shooter?
+
+**Decision.**
+
+- **One exhibit, five games, one bay each.** Each game asks the same three questions every frame (what is on screen, in
+  what order, what crosses to the card) and answers them its own way: a camera rectangle and back-to-front layers; a
+  diamond window and column plus row; a frustum test and no sorting at all; chunks of faces that touch air, remade only
+  when they change; distance, frustum and occlusion tests, a simpler shape for far people, and a frame in passes. The
+  contrast between bays is the lesson, so the one-idea rule is broken on purpose, as E7.1 does.
+- **The world stands on a plinth in front of its screen**, made of the very boxes the game holds, lit by the hall's
+  lamps. What the engine skipped this frame loses its color and is hatched in the shared color of the reason. The game's
+  camera is drawn over it. A conveyor from the plinth to a box under the screen carries a crate for each request to the
+  card and a big yellow crate for each upload.
+- **Slow motion instead of a break-it switch.** Taking one frame apart in the engine's order shows what a switch could
+  only assert: the depth pass before color in the shooter, the diagonals of the isometric town, the posts in the 2.5D
+  street that stay in front although drawn first. The human said the switch, the Lens and the counter strip need not be
+  forced here; the HUD stays, as numbers that move.
+- **Every screen is still drawn by script** (`technique.ts`), so what is taught is never three's version of it (rule 4).
+  The 3D games add one thing to it, cutting a triangle at the near plane (`raster.ts`), because a game's camera walks up
+  to walls. The shooter's occlusion test draws the walls into a 32 by 24 depth picture with the same function, which is
+  how engines that test on the CPU do it.
+- **Generic games, original art.** The block world is a block world, not any one game's; sprites are written out as
+  letters in the source.
+
+**Alternatives.**
+
+- _Keep the five rooms and add a sixth for engines._ The rooms teach the machine; the games teach why the machine is
+  used the way it is, and the human found the second the more interesting.
+- _One machine walked through as a set (desk, conveyor, hall of workers)._ Pitched; kept as the conveyor and the box
+  under each screen. A full set would cost a camera on rails and leave less of each game on screen.
+- _Draw the games with three and show the engine beside them._ Cheaper, and then a visitor cannot watch a frame be made
+  in order.
+
+**Reopen when.** The phone's script time over the 5 ms budget (each game costs 0.2 to 1.5 ms a frame in Node on the
+build machine, and the visited bay draws every frame with one other in turn): then the bays not visited draw less often,
+or the pictures shrink.

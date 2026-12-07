@@ -125,6 +125,25 @@ short name (`frozen-frustum`), so they stay put if an exhibit is ever renumbered
   E2.1.
 - **Done when.** Every kit tool works on the phone and state survives a round trip through the URL.
 
+#### E1.2 From Scratch · `basic`
+
+- **Teaches.** What a game engine does every frame before the graphics card colors a pixel, and why the answer is
+  different for every kind of game: what is on screen, in what order it is handed over, and what has to cross to the
+  card. For someone who writes software and has never drawn a triangle.
+- **Hook.** A gallery at night with five bays, each running a game on its wall: a 2D platformer, an isometric town, a
+  2.5D side-on street, a block world and a 3D shooter. In front of each screen, on a plinth, is the world the game is
+  drawn from, as the engine holds it; a conveyor between them carries every request the engine sends the card.
+- **Reveal.** Walk into a bay: what the engine skipped this frame loses its color on the plinth, hatched in the color of
+  the reason (off screen, hidden behind a wall, too far). Slow motion takes one frame apart: the screen fills in the
+  order the engine hands things over, and the thing being drawn lights up on the plinth.
+- **Break it.** None: the five games are each other's contrast (D89).
+- **Play.** Which game, and slow motion.
+- **Build.** Each game is a page of plain script with its world, a step of play, the engine's decisions and its drawing,
+  all on `technique.ts`, a small renderer in script that copies sprites and fills triangles. Every screen is drawn by
+  it; the hall is drawn by the graphics card.
+- **Done when.** A visitor with no graphics background can say why a platformer draws back to front, why an isometric
+  game is built on a grid, and why a shooter draws less than its world holds; and the five screens play on the phone.
+
 ### Culling
 
 #### E2.1 The Draw Call Tax · `basic`

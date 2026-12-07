@@ -50,6 +50,43 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { objects: [56, 56], drawCalls: [57, 70] },
     },
     { exhibit: 'hello-xray', shot: 'observer', expect: { drawCalls: [20, 40] } },
+    // E1.2: every screen is drawn by script, so the counters are the games' own and the same on any screen shape.
+    {
+        exhibit: 'from-scratch',
+        shot: 'hall',
+        thumb: true,
+        // Five games added up: most of every world is skipped, and the shooter hides a few things behind walls.
+        expect: {
+            headline: [200, 600],
+            offScreen: [500, 900],
+            hidden: [1, 12],
+            requests: [40, 200],
+            drawCalls: [10, 20],
+        },
+        phone: {
+            headline: [200, 600],
+            offScreen: [500, 900],
+            hidden: [1, 12],
+            requests: [40, 200],
+            drawCalls: [10, 20],
+        },
+    },
+    // 2D: one request a layer, whatever is on screen; only the columns in the window are drawn.
+    { exhibit: 'from-scratch', shot: 'platformer', expect: { headline: [40, 90], requests: [4, 4], hidden: [0, 0] } },
+    // Isometric: everything in one request, the order inside it.
+    { exhibit: 'from-scratch', shot: 'isometric', expect: { headline: [150, 300], requests: [1, 1], tooFar: [0, 0] } },
+    // 2.5D: one request a thing drawn, so the two numbers match.
+    { exhibit: 'from-scratch', shot: 'sideOn', expect: { headline: [25, 90], requests: [25, 90], hidden: [0, 0] } },
+    // Blocks: a request a chunk in view, of sixteen.
+    { exhibit: 'from-scratch', shot: 'blocks', expect: { headline: [4, 14], requests: [4, 14], offScreen: [2, 12] } },
+    // The shooter skips things for every reason, and draws what is left twice.
+    {
+        exhibit: 'from-scratch',
+        shot: 'shooter',
+        expect: { headline: [6, 30], hidden: [1, 12], tooFar: [1, 20], requests: [14, 64] },
+    },
+    { exhibit: 'from-scratch', shot: 'isometricSlow', expect: { headline: [150, 300], requests: [1, 1] } },
+    { exhibit: 'from-scratch', shot: 'shooterSlow', expect: { headline: [6, 30], hidden: [1, 12] } },
     {
         exhibit: 'frozen-frustum',
         shot: 'hook',
