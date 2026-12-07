@@ -28,6 +28,7 @@
     "@cutaway/exhibit-fewer-pixels": "*",
     "@cutaway/exhibit-first-frame": "*",
     "@cutaway/exhibit-flow": "*",
+    "@cutaway/exhibit-from-scratch": "*",
     "@cutaway/exhibit-frozen-frustum": "*",
     "@cutaway/exhibit-hello-xray": "*",
     "@cutaway/exhibit-hide-and-seek": "*",
