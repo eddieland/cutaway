@@ -68,9 +68,28 @@ function lamp(
 }
 
 /**
- * The gallery's surfaces and its light. Every bay is lit the same way, so the light is worked out for one bay and
- * a point is first folded into that bay: two lamps overhead (one on the plinth, one washing the wall), the glow of
- * the screen itself, and a little light from everywhere. The floor is boards, polished enough to show the screens
+ * The light that reaches a point of the hall on a surface facing `n`: the bay's two lamps overhead (one on the
+ * plinth, one washing the wall), the glow of its screen, and a little light from everywhere. Every bay is lit the
+ * same way, so the point is first folded into one bay. The worlds on the plinths are lit by this too.
+ */
+export function lightArriving(world: Node<'vec3'>, n: Node<'vec3'>): Node<'vec3'> {
+    const p = vec3(fold(world.x), world.y, world.z)
+    const onPlinth = lamp(p, n, vec3(0, STAND.heightM, STAND.z), 0.95, 0.8, 46)
+    const onWall = lamp(p, n, vec3(0, SCREEN.centerY + 0.6, WALL.z), 0.93, 0.74, 22)
+    const toScreen = vec3(0, SCREEN.centerY, SCREEN.z).sub(p)
+    const screenAway = length(toScreen)
+    const screenDirection = toScreen.div(screenAway)
+    // A screen shines forwards only, and most straight ahead.
+    const glow = max(dot(n, screenDirection), 0)
+        .mul(max(screenDirection.z.negate(), 0))
+        .mul(5)
+        .div(screenAway.mul(screenAway).add(1))
+    const everywhere = mix(vec3(0.035, 0.03, 0.028), vec3(0.05, 0.058, 0.075), n.y.mul(0.5).add(0.5))
+    return WARM.mul(onPlinth.add(onWall)).add(COOL.mul(glow)).add(everywhere)
+}
+
+/**
+ * The gallery's surfaces and its light (`lightArriving`). The floor is boards, polished enough to show the screens
  * in it; that reflection is a ray from the eye bounced off the floor and tested against the screen's rectangle.
  * No shadow maps: the dark under the plinth is drawn where it is known to be.
  */
@@ -89,19 +108,6 @@ export function createHallMaterial(stage: StageUniforms): MeshBasicNodeMaterial 
     const wood = mix(vec3(0.085, 0.052, 0.032), vec3(0.17, 0.11, 0.07), scatter(board)).mul(mix(0.35, 1, seam))
     const paint = mix(attribute('color', 'vec3'), wood, isFloor)
 
-    // ----- The light that arrives -----
-    const onPlinth = lamp(p, n, vec3(0, STAND.heightM, STAND.z), 0.95, 0.8, 46)
-    const onWall = lamp(p, n, vec3(0, SCREEN.centerY + 0.6, WALL.z), 0.93, 0.74, 22)
-    const toScreen = vec3(0, SCREEN.centerY, SCREEN.z).sub(p)
-    const screenAway = length(toScreen)
-    const screenDirection = toScreen.div(screenAway)
-    // A screen shines forwards only, and most straight ahead.
-    const glow = max(dot(n, screenDirection), 0)
-        .mul(max(screenDirection.z.negate(), 0))
-        .mul(5)
-        .div(screenAway.mul(screenAway).add(1))
-    const everywhere = mix(vec3(0.035, 0.03, 0.028), vec3(0.05, 0.058, 0.075), n.y.mul(0.5).add(0.5))
-
     // ----- The dark where light cannot get: round the plinth's foot, and where the wall meets the floor -----
     const fromPlinth = vec2(abs(p.x), abs(p.z.sub(STAND.z))).sub(STAND.halfM)
     const outside = length(max(fromPlinth, 0))
@@ -109,7 +115,7 @@ export function createHallMaterial(stage: StageUniforms): MeshBasicNodeMaterial 
     const atWall = mix(0.55, 1, smoothstep(0, 0.7, positionWorld.z.sub(WALL.z)))
     const hidden = mix(float(1), atFoot.mul(atWall), isFloor)
 
-    const arriving = WARM.mul(onPlinth.add(onWall)).add(COOL.mul(glow)).add(everywhere).mul(hidden)
+    const arriving = lightArriving(positionWorld, n).mul(hidden)
     const matte = paint.mul(arriving)
 
     // ----- The polish: the screen seen in the floor -----
