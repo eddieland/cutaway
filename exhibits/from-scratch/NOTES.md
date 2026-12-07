@@ -1,57 +1,59 @@
 # E1.2 From Scratch
 
-Teaches: a picture is a grid of numbers, and all of computer graphics is deciding them: copy them (2D), land triangles
-on them and fill between (3D), or hand a graphics card a small program to run for every one. Needs: basic
+Teaches: what a game engine does every frame before the graphics card colors a pixel, and why the answer is different
+for every kind of game: what is on screen, in what order it is handed over, and what has to cross to the card. Needs:
+basic
 
-For someone who writes software and has never drawn a triangle. It is a hall of five rooms, and so breaks the one-idea
+For someone who writes software and has never drawn a triangle. Five games side by side, and so it breaks the one-idea
 rule on purpose (D89).
 
 ## Beats
 
-- Hook: a gallery at night (boarded floor, spotlit plinths, benches) with five lit screens of large pixels, each showing
-  the same small model another way. Every screen is drawn by script (`technique.ts`); the hall and the model on each
-  stand are drawn by the graphics card.
-- Reveal, a room at a time (the Room control walks them; the gallery's front page walks them by itself):
-    1. **Pixels.** A street scrolls by, made of copied sprites. The Lens splits each pixel into its red, green and blue;
-       "Pull the layers apart" lifts the three sheets of sprites off the wall.
-    2. **Triangles.** The eye, its film and the model stand in front of the screen. "Triangles drawn" stops the frame
-       partway; the Lens shows the depth each pixel keeps.
-    3. **Hardware.** One program on two screens: script colors a few pixels a step, the graphics card all of them every
-       frame. On the floor, what crosses from one to the other, in bytes.
-    4. **Shaders.** Pick the pixel program (color, normal, light, bands), switch on a corner program that sways the
-       model, and tap any pixel to see what it was handed (its three corners' shares) and what it returned.
-    5. **Eras.** The same model as 1979 (lines), 1985 (sprites), 1992 (flat triangles), 1996 (light per vertex) and 2001
-       (light per pixel) could draw it. The "light sums" counter is the fifty years: 0, 0, one a triangle, one a vertex,
-       one a pixel.
-- Break it: one Technique switch; each room says what it takes away, and "pixels wrong" counts the damage against the
-  picture the technique would have drawn. Pixels: back-to-front order. Triangles: the depth test. Hardware: keeping the
-  model in the card's memory (the bytes counter jumps instead). Shaders: blending between corners. Eras:
-  perspective-correct textures.
-- Play: pixels across, sprites, triangles drawn, script workers, pixel program, corner program, year.
-- Captions (max five a room): first drafts in `src/lesson.ts`, swapped as the visitor changes room.
+- Hook: a gallery at night (boarded floor, spotlit plinths, benches) with five bays. In each, a game plays on the wall,
+  drawn a pixel at a time by script (`technique.ts`). On the plinth in front stands the world it is drawn from, made of
+  the boxes the game holds, with the game's camera drawn over it. A conveyor between them carries a crate for each
+  request to the card. The hall is drawn by the graphics card.
+- Reveal, a bay at a time (the Game control walks them; the gallery's front page walks them by itself):
+    1. **2D platformer.** A grid of tile numbers. The window is sixteen columns; the rest is never looked at. Four
+       requests a frame (backdrop, hills, tiles, sprites), back to front, because the last copy wins. The hills slide at
+       half the camera's speed on the plinth too.
+    2. **Isometric.** The same grid corner-on. Everything is one request; the order inside it is column plus row,
+       farthest first, with the walker slotted in among the trees.
+    3. **2.5D side-on.** A real 3D street played along one line. Jumping only looks at what touches the line. One
+       frustum test and one request a thing, in no order: the depth buffer decides.
+    4. **Block world.** A grid of block numbers in sixteen chunks. Only faces touching air are made. The walker digs a
+       block now and then; that chunk alone is remade and sent (a yellow crate, and the chunk glows on the plinth).
+       Nearest chunks first, so that far pixels fail the depth test early.
+    5. **3D shooter.** Too far (violet), off screen (red), behind a wall in a 32 by 24 depth picture (orange). Far
+       people are drawn as one box, near ones with arms and legs. Then a depth pass, a color pass grouped by material,
+       the sky where nothing was drawn, and a finishing pass.
+- Slow motion: one frame taken apart. The screen fills in the engine's order, the thing being drawn lights up on the
+  plinth, what is still to come is gray, and the conveyor crawls.
+- Break it: none (D89). Play: which game, slow motion.
+- Captions (five a game): first drafts in `src/lesson.ts`, swapped as the visitor changes bay.
 
 ## Technique
 
-`technique.ts` is a renderer in about 340 lines of script with no three in it: `copySprite` (all of 2D), `drawLine`,
-`project` (a point through a camera matrix onto the picture) and `fillTriangle` (edge functions, the top-left rule, the
-depth test, blending by each corner's share, perspective correction, then a call to the pixel program). Everything on a
-screen in the hall is drawn by those four. `mesh.ts` runs them over a model, `programs.ts` holds the pixel programs, and
-`eras.ts` the five historical ways of using them. The same programs are written again as shaders (`specimen.tsl.ts`,
-`ball.tsl.ts`) for the graphics card's copy of the model.
+`technique.ts` is a renderer in about 340 lines of script with no three in it: `copySprite` (all of 2D), `project` and
+`fillTriangle` (edge functions, the top-left rule, the depth test, blending, perspective correction). Every screen is
+drawn by it. `game.ts` is what the five games share: the world as boxes, a fate for each thing, a draw list, a report.
+`raster.ts` adds what the 3D games need: an eye with its frustum planes, cutting at the near plane, a box and a face.
+Each game is one file (`platformer.ts`, `isometric.ts`, `side-on.ts`, `blocks.ts`, `shooter.ts`): its world, a step of
+play, `plan` (the engine's decisions) and `draw`. `bay.ts` puts a game on a wall and a plinth.
 
-Each room points on to the exhibit that takes its idea further: E5.3, E2.2, E5.5, E5.1 and E5.6.
+Each bay points on to the exhibit that takes its decision further: E2.1, E2.3, E2.2, E6.3 and E2.5.
 
 ## Targets
 
-Draw calls under 30. Script's renderer is the cost: the visited room draws every frame and one other room in turn.
-Measured in Node on the build machine (not a phone): 0.3 ms a frame for the lines era, 1.2 ms for flat triangles, 1.0 ms
-for light per vertex and 2.3 ms for light per pixel, each at 160 by 120 with a model of 368 triangles. The budget for
-script is 5 ms a frame on the phone, which only the phone can confirm.
+Draw calls under 30 (the capture shows 14). Script is the cost: the visited bay plans and draws every frame, and one
+other bay in turn. Measured in Node on the build machine (not a phone), plan and draw at 128 by 96, averaged over 300
+warm frames: platformer 0.24 ms, isometric 0.40 ms, 2.5D 0.90 ms, block world 1.11 ms, shooter 1.46 ms. Turning the
+picture into bytes for the screen and copying the plinth's boxes come on top. The budget for script is 5 ms a frame on
+the phone, which only the phone can confirm.
 
 ## Spikes
 
-None listed. One question came up while building: can script read the kit's palette texture, so that its colors match
-the card's? Yes: `readPalette` draws the texture into a 64 by 64 target once and reads it back, on both backends.
+None listed.
 
 ## Prediction (before building)
 
@@ -59,12 +61,12 @@ _For the human._
 
 ## Measurements
 
-| Device                      | Headline number       | CPU ms | GPU ms | Notes                                                                           |
-| --------------------------- | --------------------- | ------ | ------ | ------------------------------------------------------------------------------- |
-| Headless Chromium, software | 23,131 pixels colored | n/a    | n/a    | Shot `hall`, WebGL 2. 12 draw calls, 2,097 triangles. Counts only, not a timing |
+| Device                      | Headline number    | CPU ms | GPU ms | Notes                                                                          |
+| --------------------------- | ------------------ | ------ | ------ | ------------------------------------------------------------------------------ |
+| Headless Chromium, software | 353 of 1,043 drawn | n/a    | n/a    | Shot `hall`, WebGL 2. 14 draw calls, 40,319 triangles. Counts only, no timings |
 
-Break-it counters from the capture run: pixels wrong 284 (Pixels), 50 (Triangles), 1,201 (Shaders), 273 (Eras); bytes to
-the card 12,288 to 111,024 (Hardware).
+Per bay, from the capture run (drawn of things, requests to the card): platformer 63 of 166, 4; isometric 215 of 656, 1;
+2.5D 49 of 157, 49; block world 10 of 16, 10; shooter 16 of 48 with 3 hidden and 4 too far, 34.
 
 ## What surprised me
 

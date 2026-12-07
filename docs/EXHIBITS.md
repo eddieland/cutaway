@@ -127,20 +127,22 @@ short name (`frozen-frustum`), so they stay put if an exhibit is ever renumbered
 
 #### E1.2 From Scratch · `basic`
 
-- **Teaches.** A picture is a grid of numbers, and all of computer graphics is deciding them: copy them (2D), land
-  triangles on them and fill between (3D), or hand a graphics card a small program to run for every one.
-- **Hook.** A dark hall with five lit screens, each a few thousand large pixels, each showing the same small model
-  another way. Every screen is drawn by one page of script; the hall is drawn by the graphics card.
-- **Reveal.** Walk into a room and its machine comes apart: the layers of a 2D picture pulled off the wall, a triangle
-  followed from the model through the eye's film to its pixels, one pixel's run of a shader opened up.
-- **Break it.** One Technique switch, and each room says what it takes away: back-to-front order, the depth test,
-  keeping the model in the card's memory, blending between corners, perspective-correct textures.
-- **Play.** Pixels across, sprites, triangles drawn, script workers, which pixel program runs, the year.
-- **Build.** A renderer in script (`technique.ts`: copy a sprite, draw a line, project a point, fill a triangle) that
-  draws every screen; the same programs as shaders for the model on each stand. For someone who writes software and has
-  never drawn a triangle; it is a museum of five rooms and so breaks the one-idea rule on purpose (D89).
-- **Done when.** A visitor with no graphics background can say what a vertex, a fragment shader and a depth buffer are
-  for, and every room's switch moves a counter on the phone.
+- **Teaches.** What a game engine does every frame before the graphics card colors a pixel, and why the answer is
+  different for every kind of game: what is on screen, in what order it is handed over, and what has to cross to the
+  card. For someone who writes software and has never drawn a triangle.
+- **Hook.** A gallery at night with five bays, each running a game on its wall: a 2D platformer, an isometric town, a
+  2.5D side-on street, a block world and a 3D shooter. In front of each screen, on a plinth, is the world the game is
+  drawn from, as the engine holds it; a conveyor between them carries every request the engine sends the card.
+- **Reveal.** Walk into a bay: what the engine skipped this frame loses its color on the plinth, hatched in the color of
+  the reason (off screen, hidden behind a wall, too far). Slow motion takes one frame apart: the screen fills in the
+  order the engine hands things over, and the thing being drawn lights up on the plinth.
+- **Break it.** None: the five games are each other's contrast (D89).
+- **Play.** Which game, and slow motion.
+- **Build.** Each game is a page of plain script with its world, a step of play, the engine's decisions and its drawing,
+  all on `technique.ts`, a small renderer in script that copies sprites and fills triangles. Every screen is drawn by
+  it; the hall is drawn by the graphics card.
+- **Done when.** A visitor with no graphics background can say why a platformer draws back to front, why an isometric
+  game is built on a grid, and why a shooter draws less than its world holds; and the five screens play on the phone.
 
 ### Culling
 

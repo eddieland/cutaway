@@ -59,8 +59,9 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'From Scratch',
         'foundations',
         'basic',
-        'A picture is a grid of numbers, and all of computer graphics is deciding them: copy them (2D), land ' +
-            'triangles on them and fill between (3D), or hand a graphics card a small program to run for every one.',
+        'What a game engine does every frame before the graphics card colors a pixel, and why the answer is ' +
+            'different for every kind of game: what is on screen, in what order it is handed over, and what has to ' +
+            'cross to the card.',
     ),
     entry(
         'E2.1',

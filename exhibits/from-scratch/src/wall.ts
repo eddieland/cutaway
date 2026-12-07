@@ -12,7 +12,6 @@ import type { PerspectiveCamera } from 'three'
 
 import type { StageUniforms } from '@cutaway/gfx'
 
-import { toByte } from './programs.ts'
 import type { Picture } from './technique.ts'
 import { createWallMaterial } from './wall.tsl.ts'
 import type { WallMaterial } from './wall.tsl.ts'
@@ -145,4 +144,16 @@ export class PixelWall {
         this.#material.material.dispose()
         this.#texture.dispose()
     }
+}
+
+/** Linear light to the byte a screen is sent: the sRGB curve, from a table. */
+const BYTE_OF = new Uint8Array(4097)
+for (let i = 0; i <= 4096; i++) {
+    const linear = i / 4096
+    const encoded = linear <= 0.003_130_8 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055
+    BYTE_OF[i] = Math.round(encoded * 255)
+}
+
+function toByte(linear: number): number {
+    return BYTE_OF[Math.round(Math.min(1, Math.max(0, linear)) * 4096)] ?? 0
 }

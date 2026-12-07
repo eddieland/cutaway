@@ -50,40 +50,43 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { objects: [56, 56], drawCalls: [57, 70] },
     },
     { exhibit: 'hello-xray', shot: 'observer', expect: { drawCalls: [20, 40] } },
-    // E1.2: every screen is drawn by script, so the counters are script's own and the same on any screen shape.
+    // E1.2: every screen is drawn by script, so the counters are the games' own and the same on any screen shape.
     {
         exhibit: 'from-scratch',
         shot: 'hall',
         thumb: true,
-        // Five rooms' work added up; nothing is broken, so nothing is wrong.
-        expect: { headline: [15_000, 32_000], tris: [250, 450], wrong: [0, 0], drawCalls: [9, 20] },
-        phone: { headline: [15_000, 32_000], wrong: [0, 0], drawCalls: [9, 20] },
+        // Five games added up: most of every world is skipped, and the shooter hides a few things behind walls.
+        expect: {
+            headline: [200, 600],
+            offScreen: [500, 900],
+            hidden: [1, 12],
+            requests: [40, 200],
+            drawCalls: [10, 20],
+        },
+        phone: {
+            headline: [200, 600],
+            offScreen: [500, 900],
+            hidden: [1, 12],
+            requests: [40, 200],
+            drawCalls: [10, 20],
+        },
     },
-    // 2D: sprites are copied, so no corner is landed and no triangle filled.
+    // 2D: one request a layer, whatever is on screen; only the columns in the window are drawn.
+    { exhibit: 'from-scratch', shot: 'platformer', expect: { headline: [40, 90], requests: [4, 4], hidden: [0, 0] } },
+    // Isometric: everything in one request, the order inside it.
+    { exhibit: 'from-scratch', shot: 'isometric', expect: { headline: [150, 300], requests: [1, 1], tooFar: [0, 0] } },
+    // 2.5D: one request a thing drawn, so the two numbers match.
+    { exhibit: 'from-scratch', shot: 'sideOn', expect: { headline: [25, 90], requests: [25, 90], hidden: [0, 0] } },
+    // Blocks: a request a chunk in view, of sixteen.
+    { exhibit: 'from-scratch', shot: 'blocks', expect: { headline: [4, 14], requests: [4, 14], offScreen: [2, 12] } },
+    // The shooter skips things for every reason, and draws what is left twice.
     {
         exhibit: 'from-scratch',
-        shot: 'pixels',
-        expect: { headline: [5000, 12_000], vertices: [0, 0], tris: [0, 0] },
+        shot: 'shooter',
+        expect: { headline: [6, 30], hidden: [1, 12], tooFar: [1, 20], requests: [14, 64] },
     },
-    { exhibit: 'from-scratch', shot: 'layers', expect: { vertices: [0, 0], wrong: [0, 0], drawCalls: [13, 20] } },
-    { exhibit: 'from-scratch', shot: 'pixelsBroken', expect: { wrong: [100, 1500], tris: [0, 0] } },
-    // 3D, stopped at 150 triangles sent: fewer filled than the whole model's.
-    { exhibit: 'from-scratch', shot: 'triangles', expect: { vertices: [548, 548], tris: [30, 120], wrong: [0, 0] } },
-    { exhibit: 'from-scratch', shot: 'depth', expect: { vertices: [548, 548], tris: [140, 200], wrong: [0, 0] } },
-    { exhibit: 'from-scratch', shot: 'trianglesBroken', expect: { tris: [140, 200], wrong: [10, 1500] } },
-    // The picture script hands over crosses every frame; the model crosses only when the card may not keep it.
-    { exhibit: 'from-scratch', shot: 'hardware', expect: { headline: [24, 24], bytes: [12_288, 12_288] } },
-    { exhibit: 'from-scratch', shot: 'hardwareBroken', expect: { bytes: [60_000, 200_000] } },
-    // The normal program works out no light; the default one, with blending off, lights every pixel it colors.
-    { exhibit: 'from-scratch', shot: 'shaders', expect: { lit: [0, 0], tris: [140, 200], wrong: [0, 0] } },
-    { exhibit: 'from-scratch', shot: 'shadersBroken', expect: { lit: [1500, 3500], wrong: [400, 3000] } },
-    // Fifty years, as where the light sum is done: nowhere, nowhere, per triangle, per vertex, per pixel.
-    { exhibit: 'from-scratch', shot: 'lines', expect: { tris: [0, 0], lit: [0, 0], vertices: [548, 548] } },
-    { exhibit: 'from-scratch', shot: 'sprites', expect: { tris: [0, 0], lit: [0, 0], vertices: [0, 0] } },
-    { exhibit: 'from-scratch', shot: 'flat', expect: { lit: [374, 374], tris: [140, 200] } },
-    { exhibit: 'from-scratch', shot: 'vertexLit', expect: { lit: [548, 548], wrong: [0, 0] } },
-    { exhibit: 'from-scratch', shot: 'pixelLit', expect: { lit: [4000, 9000], wrong: [0, 0] } },
-    { exhibit: 'from-scratch', shot: 'erasBroken', expect: { lit: [548, 548], wrong: [60, 1500] } },
+    { exhibit: 'from-scratch', shot: 'isometricSlow', expect: { headline: [150, 300], requests: [1, 1] } },
+    { exhibit: 'from-scratch', shot: 'shooterSlow', expect: { headline: [6, 30], hidden: [1, 12] } },
     {
         exhibit: 'frozen-frustum',
         shot: 'hook',

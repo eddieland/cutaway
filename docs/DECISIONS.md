@@ -3387,45 +3387,45 @@ both backends, on Chromium 153 and 158.
 
 **Reopen when.** The phone says the fifth draw is what breaks the frame.
 
-## D89. E1.2 From Scratch: one exhibit of five rooms, with a renderer in script behind every screen
+## D89. E1.2 From Scratch: five games in one hall, each with its world beside its screen
 
 **Context.** Every exhibit so far assumes the visitor knows what a triangle, a draw call and a shader are. The ask was
-for the missing first room of the gallery: computer graphics from nothing, for someone who writes software, covering 2D
-against 3D, what the hardware does, how shaders work and how it all got here. That is five ideas, and the exhibit
-template allows one.
+for the missing first room of the gallery: computer graphics from nothing, for someone who writes software. A first
+build was a hall of five rooms on the pieces of a renderer (pixels, triangles, hardware, shaders, eras). The human
+judged the content right and the vibe wrong, and named what was missing: the software side. What is a game engine doing
+when it shows you a 2D platformer, an isometric game, a 2.5D game, a block world, a big 3D shooter?
 
 **Decision.**
 
-- **One exhibit, five rooms, and it breaks the one-idea rule on purpose.** The rooms share one model, one hall and one
-  claim (a picture is numbers, and here are the ways to decide them), and each is only clear next to the one before: the
-  depth test answers the question that sprites' ordering leaves open. A Room control walks them, the captions are
-  swapped per room (still five at most at a time), and each room names the exhibit that goes further.
-- **Every screen in the hall is drawn by script.** `technique.ts` is a small renderer on plain arrays: copy a sprite,
-  draw a line, project a point, fill a triangle. Its picture is uploaded as a texture of large pixels. The graphics card
-  draws the hall and the same model on a stand, with the same programs written as shaders. So the thing taught is never
-  three's version of it (rule 4), and the visitor can stop it partway, open one pixel, or switch a step off.
-- **One break-it switch, Technique, whose meaning is the room's**: order, the depth test, keeping the model in the card,
-  blending, perspective-correct textures. The phone's action bar fits two exhibit controls, and five switches would not.
-  "Pixels wrong" counts what it broke, by drawing the unbroken picture aside and comparing; Hardware moves the bytes
-  counter instead.
-- **Script reads the kit's colors from the palette texture** (`readPalette`), drawn once into a small target and read
-  back, so that script's model and the card's are the same colors without a second copy of the palette.
-- **The eras are where the light sum is done**, not a history of products: lines (1979), sprites (1985), flat triangles
-  (1992), light per vertex (1996), light per pixel (2001), each at a quarter of a picture size of its day. The years are
-  when each reached living rooms and arcades.
-- **The hall is a gallery, not the kit's town.** Boards, a dark wall, white plinths, benches and a lamp rail, as one
-  merged mesh, with the light worked out in its material for one bay and repeated: two lamps a bay, the screen's own
-  glow, and the screens seen in the polished floor by bouncing the eye's ray off it. No shadow maps and no second
-  render, so it costs one draw on a phone. The human asked for more realism, and said this exhibit need not look like
-  the others.
+- **One exhibit, five games, one bay each.** Each game asks the same three questions every frame (what is on screen, in
+  what order, what crosses to the card) and answers them its own way: a camera rectangle and back-to-front layers; a
+  diamond window and column plus row; a frustum test and no sorting at all; chunks of faces that touch air, remade only
+  when they change; distance, frustum and occlusion tests, a simpler shape for far people, and a frame in passes. The
+  contrast between bays is the lesson, so the one-idea rule is broken on purpose, as E7.1 does.
+- **The world stands on a plinth in front of its screen**, made of the very boxes the game holds, lit by the hall's
+  lamps. What the engine skipped this frame loses its color and is hatched in the shared color of the reason. The game's
+  camera is drawn over it. A conveyor from the plinth to a box under the screen carries a crate for each request to the
+  card and a big yellow crate for each upload.
+- **Slow motion instead of a break-it switch.** Taking one frame apart in the engine's order shows what a switch could
+  only assert: the depth pass before color in the shooter, the diagonals of the isometric town, the posts in the 2.5D
+  street that stay in front although drawn first. The human said the switch, the Lens and the counter strip need not be
+  forced here; the HUD stays, as numbers that move.
+- **Every screen is still drawn by script** (`technique.ts`), so what is taught is never three's version of it (rule 4).
+  The 3D games add one thing to it, cutting a triangle at the near plane (`raster.ts`), because a game's camera walks up
+  to walls. The shooter's occlusion test draws the walls into a 32 by 24 depth picture with the same function, which is
+  how engines that test on the CPU do it.
+- **Generic games, original art.** The block world is a block world, not any one game's; sprites are written out as
+  letters in the source.
 
 **Alternatives.**
 
-- _Five exhibits, one a room._ Each fits the template, but the gallery has no way to say "do these in order", and the
-  rooms lean on each other. E7.1 is the precedent for an exhibit that is a walk.
-- _Screens drawn by the graphics card with shaders that imitate each era._ Cheaper per frame, and a lie: the claim that
-  a renderer is a page of code is only believable if the page is what is running.
-- _A switch per room._ Clearer names, no room on the phone's bar.
+- _Keep the five rooms and add a sixth for engines._ The rooms teach the machine; the games teach why the machine is
+  used the way it is, and the human found the second the more interesting.
+- _One machine walked through as a set (desk, conveyor, hall of workers)._ Pitched; kept as the conveyor and the box
+  under each screen. A full set would cost a camera on rails and leave less of each game on screen.
+- _Draw the games with three and show the engine beside them._ Cheaper, and then a visitor cannot watch a frame be made
+  in order.
 
-**Reopen when.** The phone's script time with the Eras room on light per pixel is over the 5 ms budget (then the room
-not being visited stops drawing, or the pictures shrink); or the human finds that one room wants to be its own exhibit.
+**Reopen when.** The phone's script time over the 5 ms budget (each game costs 0.2 to 1.5 ms a frame in Node on the
+build machine, and the visited bay draws every frame with one other in turn): then the bays not visited draw less often,
+or the pictures shrink.
