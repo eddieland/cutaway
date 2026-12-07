@@ -28,11 +28,90 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
-  # Spike S2 follow-up: find out whether a hosted runner can run the capture tests.
-  # Non-blocking until it has passed a few times; then drop continue-on-error.
-  capture:
+  # The capture tests, in three steps (D86, D87): plan how many slices the work is worth, run the slices side by
+  # side, and merge them into one answer. A pull request captures only the exhibits its changes can reach, and a
+  # push to main captures them all.
+  #
+  # Spike S2 follow-up: find out whether a hosted runner can run the capture tests. Non-blocking until `capture`
+  # has passed a few times; then drop its continue-on-error.
+  capture-plan:
+    runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      slices: ${{ steps.plan.outputs.slices }}
+    env:
+      # The checkout of a pull request is its merge into main, so the first parent is main as it stands.
+      SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      # The most jobs to run side by side: this is the number to raise for more hardware.
+      MAX_SLICES: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - id: plan
+        run: |
+          count="$(node tools/capture/src/capture.ts --since "$SINCE" --plan "$MAX_SLICES")"
+          {
+            echo "count=$count"
+            echo "slices=$(jq -cn --argjson count "$count" '[range(1; $count + 1)]')"
+          } >> "$GITHUB_OUTPUT"
+
+  capture-slice:
+    needs: capture-plan
+    if: needs.capture-plan.outputs.count != '0'
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: ${{ fromJSON(needs.capture-plan.outputs.slices) }}
+    env:
+      SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      SHARD: ${{ matrix.slice }}/${{ needs.capture-plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Playwright writes the browser's stderr to DEBUG_FILE; a failed check prints its last lines.
+      - run: npm run capture -- --since "$SINCE" --shard "$SHARD"
+        env:
+          DEBUG: pw:browser
+          DEBUG_FILE: ${{ runner.temp }}/browser.log
+      # Kept a day: the merged `captures` artifact below is the one to open.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: captures-slice-${{ matrix.slice }}
+          path: .lab/captures/
+          include-hidden-files: true
+          retention-days: 1
+
+  # One answer for the whole capture: every slice's screenshots in one artifact, one report, and a failure if any
+  # check failed or any slice is missing.
+  capture:
+    needs: [capture-plan, capture-slice]
+    if: always() && needs.capture-plan.result == 'success'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read # to download the slices' artifacts
+    env:
+      COUNT: ${{ needs.capture-plan.outputs.count }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,14 +119,14 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run bake
-      - run: npm run capture
+      - if: env.COUNT != '0'
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'captures-slice-*' --dir slices
+          mkdir captures
+          mv slices/*/* captures/
+      - run: node tools/capture/src/merge.ts "$COUNT" captures
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && env.COUNT != '0'
         with:
           name: captures
-          path: .lab/captures/
-          include-hidden-files: true
+          path: captures/

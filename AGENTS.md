@@ -55,7 +55,9 @@ You cannot see the canvas. `npm run capture` is your eyes: it opens every shot i
 viewport and each exhibit's first shot at a phone viewport, fails on a blank canvas, a console warning or error, or a
 counter out of range, and prints draw calls and triangles from `renderer.info`. Run it after any change to a scene or to
 `gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at them. `npm run capture -- --only frustum`
-runs one exhibit. It runs on the WebGL 2 backend with a software renderer, so it proves what is drawn, never how fast.
+runs one exhibit, and `npm run capture -- --since origin/main` runs the exhibits your changes can reach, which is what
+CI runs on a pull request. It runs on the WebGL 2 backend with a software renderer, so it proves what is drawn, never
+how fast.
 
 ## Workflow
 

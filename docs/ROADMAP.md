@@ -816,10 +816,10 @@ budget is one number, and it is what changes when the phone has timed them.
       both backends (D82).
 - [x] **E5.8 Line of Sight** (M). Built: the dusk town with ray traced shadows, 291 by 507 on the iPhone at four rays to
       the sun, the camera and its rays as objects in the town, and the check on both backends (D82).
-- [x] **Every probe live** (M). Built: a switch in E5.4 (D83). The gather is four draws in the fragment stage, every
-      probe's 192 walks and their rays to the sun in the frame the wall moves and none in a frame it does not; a capture
-      holds all 1,080 probes to script's bake on both backends. _Needs the phone: what the four draws cost while the
-      wall moves, at 2 m and at 1.5 m._
+- [x] **Every probe live** (M). Built: a switch in E5.4 (D83). The gather is five draws in the fragment stage (D88),
+      every probe's 192 walks and their rays to the sun in the frame the wall moves and none in a frame it does not; a
+      capture holds all 1,080 probes to script's bake on both backends. _Needs the phone: what the five draws cost while
+      the wall moves, at 2 m and at 1.5 m._
 - [x] **E5.9 A Thousand Guesses** (M). Built: E5.4's square path traced, 325 by 567 on the iPhone at one bounce, two
       averages of half floats and the difference between them as the noise number, one pixel's last 64 paths standing in
       the town, and the check on both backends (D84).

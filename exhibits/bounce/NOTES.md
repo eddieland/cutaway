@@ -45,11 +45,12 @@ eight probes: 24 exact reads of the light and 8 filtered samples of the view dis
 shadow map drawn each frame.
 
 **Every probe live** (a switch, off by default; Track R, D83): the same gather done on the GPU, for every probe at once,
-in the frame the wall moves (`gfx/live-probes.ts`, `gfx/live-probes.tsl.ts`). Four draws: every ray of every probe
+in the frame the wall moves (`gfx/live-probes.ts`, `gfx/live-probes.tsl.ts`). Five draws: every ray of every probe
 walked through a tree of the town's boxes and its answer kept in one texel; each probe's light from the sun alone, added
-up from its rays; its view distances; and the light again with the first answer arriving on every surface. No probe is
-ever stale, so "probes holding old light" stays 0 with Relight off, and "rays cast this frame" is the gather's bound
-(probes by 192 by 2) in a frame the wall moved and 0 in a frame it did not.
+up from its rays; its view distances; the light those probes send to the surface each ray met, a texel a ray again; and
+the light once more with that arriving on every surface (D88 says why the fourth is a draw of its own). No probe is ever
+stale, so "probes holding old light" stays 0 with Relight off, and "rays cast this frame" is the gather's bound (probes
+by 192 by 2) in a frame the wall moved and 0 in a frame it did not.
 
 What three feature is switched off: three's `LightProbeGrid` addon, its light probes and its shadow maps are not used.
 The probes, their bake and their blend are ours (rule 4); the addon was read as a reference, as E5.2's was. Nothing here
@@ -91,6 +92,11 @@ _For the human._
 None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-04);
 the device checklist is still open. The wall was not moved, so the relight (four probes a frame in script) and the two
 whole-texture uploads were not measured: `rays 0, relightMs 0`.
+
+Chromium 153's software renderer (SwiftShader behind ANGLE, which is what a capture draws with) could not build the live
+gather while the blend of eight probes sat inside the loop over a probe's 192 rays: its GPU process grew past 13 GB and
+was ended, the page lost its WebGL context, and the read-back never came. Chromium 158 built the same shader in about
+240 MB. The blend is a draw of its own since D88, and both build it.
 
 Every probe live has not been on a phone. To measure there: the wall sliding with the switch on, at 2 m and at 1.5 m
 (the `probes` pass in the HUD's strip, and whether the frame holds), and that the red glow follows the wall with no

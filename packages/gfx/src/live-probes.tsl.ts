@@ -39,7 +39,7 @@ const RAY_BEGAN_INSIDE = 1
 const RAY_SHADED = 2
 const RAY_SUNLIT = 3
 
-/** What the four stages are built from. */
+/** What the five stages are built from. */
 export interface LiveProbeInputs {
     readonly field: ProbeField
     /** The town that stands still, as a tree (`packRayTree`), and one texel a box of its colors. */
@@ -74,7 +74,9 @@ export interface LiveProbeMaterials {
     readonly direct: MeshBasicNodeMaterial
     /** Stage 3: a probe's view distances from its rays. */
     readonly depth: MeshBasicNodeMaterial
-    /** Stage 4: the light again, each surface now lit by the sun and by stage 2's probes. The bake's second pass. */
+    /** Stage 4: one texel a ray again. The light stage 2's probes send to the surface the ray met. */
+    readonly arriving: MeshBasicNodeMaterial
+    /** Stage 5: the light again, each surface now lit by the sun and by stage 4. The bake's second pass. */
     readonly bounced: MeshBasicNodeMaterial
 }
 
@@ -100,14 +102,15 @@ const pixel = (widthPx: Node<'float'> | number, heightPx: Node<'float'> | number
  * round: first every ray of every probe is walked and what it met is stored, one texel a ray; then each texel of
  * the probes' textures reads its probe's rays back and adds up its own share.
  *
- * `rays`, `direct` and `depth` are textures the stages hand to one another; the caller makes them and draws the
- * stages in order.
+ * `rays`, `direct`, `depth` and `arriving` are textures the stages hand to one another; the caller makes them and
+ * draws the stages in order.
  */
 export function createLiveProbeMaterials(
     inputs: LiveProbeInputs,
     rays: Texture,
     direct: Texture,
     depth: Texture,
+    arriving: Texture,
 ): LiveProbeMaterials {
     const { field, light, rayCount } = inputs
     const { origin, size, spacingM } = field.uniforms
@@ -212,19 +215,12 @@ export function createLiveProbeMaterials(
             radiance.assign(sky)
         }).ElseIf(flag.greaterThan(RAY_BEGAN_INSIDE + 0.5), () => {
             const normal = wallNormal(stored.z).toVar()
-            const arriving = vec3(0, 0, 0).toVar()
+            const lit = vec3(0, 0, 0).toVar()
             If(flag.greaterThan(RAY_SHADED + 0.5), () => {
-                arriving.assign(vec3(...light.sunColor).mul(max(normal.dot(sun), 0)))
+                lit.assign(vec3(...light.sunColor).mul(max(normal.dot(sun), 0)))
             })
             if (bounce) {
-                const point = probePosition(probe).add(direction.mul(stored.x))
-                const source = {
-                    lightNode: texture(direct),
-                    depthNode: texture(depth),
-                    capacity: field.capacity,
-                    uniforms: { origin, size, spacingM, visibility: uniform(1) },
-                }
-                arriving.addAssign(probeIrradiance(source, point, normal))
+                lit.addAssign(textureLoad(arriving, ivec2(ray, probe)).xyz)
             }
             const box = stored.y.toInt()
             const own = select(
@@ -233,12 +229,36 @@ export function createLiveProbeMaterials(
                 textureLoad(inputs.colors, ivec2(box.mod(int(inputs.widthPx)), box.div(int(inputs.widthPx)))).xyz,
             )
             // A matte surface sends back its color's share of what arrives, spread over the hemisphere.
-            radiance.assign(own.mul(arriving).div(Math.PI))
+            radiance.assign(own.mul(lit).div(Math.PI))
         })
         return { radiance, direction, distance: stored.x, began: flag.sub(RAY_BEGAN_INSIDE).abs().lessThan(0.5) }
     }
 
-    /** Stages 2 and 4: three texels a probe, its twelve floats: `shAddSample` over the probe's rays. */
+    // ----- Stage 4: the probes' light on what each ray met -----
+    // A draw of its own, a texel a ray, and not a step inside stage 5's loop over a probe's rays. The blend of eight
+    // probes is 24 reads of the light, and 192 rays of it in one loop is a shader the software renderer of
+    // Chromium 153 never finishes building: its GPU process took all the memory there was and was ended.
+    const arrivingMaterial = new MeshBasicNodeMaterial()
+    arrivingMaterial.name = 'live-probes-arriving'
+    arrivingMaterial.fog = false
+    arrivingMaterial.fragmentNode = Fn(() => {
+        const at = pixel(rayCount, count)
+        const stored = textureLoad(rays, ivec2(at.x, at.y)).toVar()
+        const bounced = vec3(0, 0, 0).toVar()
+        If(stored.w.greaterThan(RAY_BEGAN_INSIDE + 0.5), () => {
+            const point = probePosition(at.y).add(directionOf(at.x).mul(stored.x))
+            const source = {
+                lightNode: texture(direct),
+                depthNode: texture(depth),
+                capacity: field.capacity,
+                uniforms: { origin, size, spacingM, visibility: uniform(1) },
+            }
+            bounced.assign(probeIrradiance(source, point, wallNormal(stored.z)))
+        })
+        return vec4(bounced, 1)
+    })()
+
+    /** Stages 2 and 5: three texels a probe, its twelve floats: `shAddSample` over the probe's rays. */
     const lightMaterial = (name: string, bounce: boolean): MeshBasicNodeMaterial => {
         const material = new MeshBasicNodeMaterial()
         material.name = name
@@ -316,6 +336,7 @@ export function createLiveProbeMaterials(
         rays: raysMaterial,
         direct: lightMaterial('live-probes-direct', false),
         depth: depthMaterial,
+        arriving: arrivingMaterial,
         bounced: lightMaterial('live-probes-bounced', true),
     }
 }

@@ -49,7 +49,7 @@ function halfTarget(name: string, widthPx: number, heightPx: number, smooth: boo
  * Every probe of a grid gathered on the GPU, all of them at once (docs/ROADMAP.md, Track R, "every probe live").
  * `gather` walks every ray of every probe in the fragment stage and adds them up into two targets laid out exactly
  * as a `ProbeField`'s textures are; `ProbeField.show` then points every material at them. It is the bake's two
- * passes: light from the sun alone, then once more with that light arriving on every surface.
+ * passes: light from the sun alone, then once more with that light arriving on every surface. Five draws in all.
  *
  * `town` is everything that stands still. The one box that moves is handed over each time, and tested beside the
  * tree.
@@ -61,6 +61,7 @@ export class LiveProbes {
     readonly #rays: RenderTarget
     readonly #direct: RenderTarget
     readonly #depth: RenderTarget
+    readonly #arriving: RenderTarget
     readonly #light: RenderTarget
     readonly #scene = new Scene()
     readonly #camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -114,6 +115,7 @@ export class LiveProbes {
         const depthRows = Math.ceil(field.capacity / PROBE_DEPTH_PER_ROW)
         this.#rays = halfTarget('live-probes-rays', rays.count, 1, false)
         this.#direct = halfTarget('live-probes-direct', PROBE_SH_PER_ROW * 3, lightRows, false)
+        this.#arriving = halfTarget('live-probes-arriving', rays.count, 1, false)
         this.#light = halfTarget('live-probes-light', PROBE_SH_PER_ROW * 3, lightRows, false)
         this.#depth = halfTarget('live-probes-depth', PROBE_DEPTH_PER_ROW * PROBE_TILE, depthRows * PROBE_TILE, true)
         this.#materials = createLiveProbeMaterials(
@@ -132,6 +134,7 @@ export class LiveProbes {
             this.#rays.texture,
             this.#direct.texture,
             this.#depth.texture,
+            this.#arriving.texture,
         )
         this.#quad = new Mesh(this.#geometry, this.#materials.rays)
         this.#quad.name = 'live-probes-quad'
@@ -157,12 +160,14 @@ export class LiveProbes {
         if (this.#count !== count) {
             this.#count = count
             this.#rays.setSize(this.#rayCount, count)
+            this.#arriving.setSize(this.#rayCount, count)
         }
         this.#materials.uniforms.count.value = count
         const previous = renderer.getRenderTarget()
         this.#draw(renderer, this.#materials.rays, this.#rays)
         this.#draw(renderer, this.#materials.direct, this.#direct)
         this.#draw(renderer, this.#materials.depth, this.#depth)
+        this.#draw(renderer, this.#materials.arriving, this.#arriving)
         this.#draw(renderer, this.#materials.bounced, this.#light)
         renderer.setRenderTarget(previous)
         this.#field.show(this.#light.texture, this.#depth.texture)
@@ -221,14 +226,14 @@ export class LiveProbes {
 
     dispose(): void {
         this.#field.show(null, null)
-        for (const target of [this.#rays, this.#direct, this.#depth, this.#light]) {
+        for (const target of [this.#rays, this.#direct, this.#depth, this.#arriving, this.#light]) {
             target.dispose()
         }
         for (const texture of this.#textures) {
             texture.dispose()
         }
-        const { rays, direct, depth, bounced } = this.#materials
-        for (const material of [rays, direct, depth, bounced]) {
+        const { rays, direct, depth, arriving, bounced } = this.#materials
+        for (const material of [rays, direct, depth, arriving, bounced]) {
             material.dispose()
         }
         this.#geometry.dispose()

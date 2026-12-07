@@ -3277,3 +3277,112 @@ is numbered with Streaming, where its entry is. Gallery search drops punctuation
 
 **Reopen when.** An exhibit has to go into the middle of a section, or a section splits (the Rays track becoming a wing
 of its own, D80): both are a renumbering of prose only, and worth doing rather than leaving a gap.
+
+## D86. A pull request captures the exhibits it can reach, and the capture runs in six jobs
+
+**Context.** The `capture` job ran every shot, one after another, on every pull request: 265 shots, 48 of them again on
+a phone, and 48 lifecycle checks took 81 minutes on a hosted runner on 2026-12-05, beside a `verify` job of 50 seconds.
+A change to one exhibit waited for the other 47, and a change to a document waited for all 48. Five exhibits (E7.1,
+E3.5, E5.4, E5.3, E2.6) were a third of the time.
+
+**Decision.**
+
+1. `npm run capture -- --since <ref>` captures only the exhibits that the changes since `<ref>` can reach
+   (`tools/capture/src/affected.ts`, with tests). Reach is read from the imports as text: an exhibit's own folder; a
+   shared file its code imports, by the names it asks of a package's `index.ts`, type-only imports left out; and
+   everything, for a file the app's boot, the bake or the harness loads, or a file the selection does not recognize.
+   `shots.ts`, the catalog and the lockfile are compared with the base entry by entry.
+2. `--shard n/m` splits the exhibits into `m` groups of about equal time. CI runs six, side by side.
+3. A pull request runs both; a push to `main` runs every shot, in the same six jobs. So everything is still captured for
+   every change, after the merge at the latest.
+
+Measured against the log of that 81-minute run: the six groups come to between 12.7 and 14.1 minutes each. Of the last
+fourteen merges, four would have captured nothing, one four exhibits, one twelve, and eight everything.
+
+**Why.** The shots of an exhibit that a change cannot reach say nothing about the change. Reading imports is cheap (a
+tenth of a second, no build) and errs toward running: an import it misreads takes a whole index, and an unknown file
+takes everything. Splitting is needed as well because a change to `mount.ts` or the renderer really does reach every
+exhibit, and a software renderer does not get faster by sharing a machine.
+
+**Alternatives.**
+
+- _Only split._ Every pull request still pays for 48 exhibits, six times over in runner minutes.
+- _A smoke set on pull requests_ (each exhibit's first shot). A third of the time, but it is the break-it and Lens shots
+  that catch a wrong counter, and which shots matter would be a guess.
+- _Select by package dependencies._ Every exhibit depends on `core` and `gfx`, so nearly every change selects all.
+- _Several pages at once in one job._ The software renderer already uses the runner's cores, and the pass times in the
+  log would mean less.
+
+**Cost.** The selection is a text reader, not a compiler: it relies on the conventions the lint holds (named exports,
+one index a package, `.ts` in relative imports). A dependency that is not an import is invisible to it: a baked file, a
+query string. The bake is covered by treating all of its code as reaching everything; the rest is caught on `main`. The
+table of slow exhibits in `capture.ts` goes stale, and all that costs is one group running longer.
+
+**Reopen when.** A break reaches `main` that the pull request's capture skipped; or the job becomes blocking, and "a
+push to `main` runs everything" is too late to find out.
+
+## D87. The capture is planned, run in slices by shot, and merged
+
+**Context.** D86 split the capture into six jobs by exhibit. Its first run took 20 minutes, not the 14 estimated: one
+job drew E4.1's four shots at 95 s each. Splitting by exhibit also put a floor under the time, the slowest exhibit (nine
+minutes for E7.1), so more runners could not help; a change to a document still started six jobs to find nothing to do;
+and the result was six artifacts and six checks to read.
+
+**Decision.** Three jobs.
+
+1. **Plan.** `capture --plan <most>` prints how many slices the selected work is worth: its estimated time over four
+   minutes a slice, at most `<most>`. CI passes `MAX_SLICES`, 16, and starts that many jobs: none for a document, one
+   for a small exhibit, sixteen for everything.
+2. **Slices.** `--shard n/m` now splits by shot. A shot keeps its phone run, and a shot compared with an earlier one
+   keeps that one; each exhibit's lifecycle check and the gallery check are pieces of their own. Each slice writes
+   `slice-n-of-m.json`: every check's name, seconds and problems.
+3. **Merge.** `tools/capture/src/merge.ts` reads the slices' files and gives one answer: every problem, minutes a slice,
+   the slowest checks. A slice that left no file is a failure, as is a check that ran twice. The `capture` job puts the
+   report on the run's summary page and every screenshot in one `captures` artifact.
+
+**Why.** By shot, the floor is the slowest single shot (about three minutes), so runners turn into time until then. The
+plan makes the cost follow the change. The merge is what makes many slices safe to read: without it "no red job" could
+mean a job that never ran, and `capture` is one check to make required when the job stops being non-blocking.
+
+**Alternatives.**
+
+- _A fixed matrix of sixteen._ No plan job, and sixteen runners install a browser for a one-line change.
+- _Merge artifacts only, no report._ Then nothing checks that every slice ran.
+- _Balance from measured times._ The merge prints them; feeding them back needs a file that every run rewrites. The
+  table of slow exhibits in `capture.ts` is corrected by hand from the report instead.
+
+**Cost.** Every slice pays about 90 s to install and bake before its first shot, so sixteen slices spend about 24
+runner-minutes on setup. Screenshots are uploaded twice (the slices' artifacts are kept a day). An exhibit's shots are
+spread over jobs, so its screenshots are only together in the merged artifact.
+
+**Reopen when.** The slowest shot is most of a slice (then the shots, not the split, are what to fix); or runner minutes
+start to cost, which argues for fewer, longer slices.
+
+## D88. Every probe live: the probes' light on a ray's surface is a draw of its own
+
+**Context.** D83 gathered in four draws, and the fourth did two things in one loop: for each of a probe's 192 rays it
+blended the eight probes round the surface the ray met (24 reads of the light, 8 samples of the view distances), and
+added the ray into the probe. The `bounce-live` shot never passed on a hosted runner, on `main` or on a pull request,
+and passed on every machine it was written on. The runner's browser is the one Playwright pins, Chromium 153; the others
+had 158. On 153 the software renderer's GPU process grew by about 75 MB a second while it built that shader, reached 13
+GB and was ended; the page saw a lost WebGL context and waited for a read-back that could not come. Two of the eight
+probes in the loop built; eight did not. Sampling the view distances at a set level, and adding up into shader
+variables, changed nothing.
+
+**Decision.** The blend is stage 4, a draw of its own into a target laid out as stage 1's is, one texel a ray: the light
+the probes of stage 2 send to the surface that ray met. Stage 5, D83's fourth, reads that texel where it used to blend.
+No shader now holds the blend inside the loop. Five draws in a frame the wall moves; the work is the same reads, done
+once a ray as before.
+
+**Alternatives rejected.**
+
+- _A newer Playwright, for a newer Chromium._ It moves the capture's browser for every exhibit to hide what one shader
+  does on a browser people still have, and nothing says which later build is the first that is free of it.
+- _Skip the shot on WebGL 2._ The shot is the check that the GPU's gather agrees with script's bake (rule 6).
+- _Fewer rays or fewer probes in the loop._ That changes the answer, and the check would rightly fail.
+
+**Cost.** One more half-float target, 192 texels by the number of probes, and one more draw in a frame the wall moves.
+The stored light passes through a half float once more than before; all 1,080 probes still agree with script's bake on
+both backends, on Chromium 153 and 158.
+
+**Reopen when.** The phone says the fifth draw is what breaks the frame.

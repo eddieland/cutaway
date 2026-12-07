@@ -181,7 +181,7 @@ Run these and read the output; do not report from memory.
 npm run check                     # format, lint + types, unit tests
 npm run verify                    # check + production build
 npm run capture -- --only short-name   # this exhibit: desktop and phone screenshots, counters, leak check
-npm run capture                   # everything, before the PR
+npm run capture -- --since origin/main   # every exhibit your changes can reach, before the PR
 ```
 
 Then:
