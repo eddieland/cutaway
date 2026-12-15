@@ -271,6 +271,9 @@ export const exhibit = defineExhibit({
         close: { query: 'dist=34&cone=0', frames: 12 },
         // Play: the smallest clusters, which fit the silhouette better and pad more.
         small: { query: 'size=32', frames: 12 },
+        // The largest: 3,363 clusters, not a multiple of the 64 threads a workgroup holds, so the pass starts 29
+        // threads that are no cluster. three's shader returns for those; the counts agree only while it does.
+        padded: { query: 'size=124', frames: 12 },
     },
     clip: {
         query: 'lens=off',

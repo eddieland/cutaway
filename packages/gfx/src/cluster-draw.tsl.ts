@@ -29,13 +29,14 @@ const LISTS = 3
 export const CLUSTER_DRAW_ARGS = 4
 
 /**
- * A mesh cut into clusters, as the bake writes it (D62). The draw reads three of a cluster's four words; what the
- * test reads (bounds, errors) is not here: it belongs to the exhibit whose test it is.
+ * A mesh cut into clusters, as the bake writes it (D62). The draw reads three of a cluster's four words and hands
+ * the caller the fourth; what the test reads (bounds, errors) is not here: it belongs to the exhibit whose test it is.
  */
 export interface ClusterTables {
     /**
      * Four u32 per cluster. Word 0: where its vertices start in `vertices`. Word 1: where its triangles start, in
-     * bytes. Word 3: how many triangles it has. Word 2 is never read here, and means what the caller's bake says.
+     * bytes. Word 3: how many triangles it has. Word 2 means what the caller's bake says: the draw reads it only to
+     * hand it to the caller's material (`pullTriangle`'s `word2`).
      */
     readonly clusters: Uint32Array
     /** Every cluster's vertices, one run each: u32 indices into the model's positions. */
@@ -81,17 +82,27 @@ export function createClusterDraw(positions: Float32Array, tables: ClusterTables
     })().compute(1)
 
     /**
+     * For the caller's kernel: how many triangles this thread's cluster has. A kernel that counts triangles of its
+     * own reads the table through this, the view `append` reads it through, and so adds no storage binding.
+     */
+    const triangles = clusterRead.element(instanceIndex.mul(4).add(3))
+
+    /**
      * For the caller's kernel, inside its `Fn`, where a thread is a cluster: this thread's cluster takes the next
      * place in `list`. The counter that hands out places is that list's draw's instance count, and atomicAdd returns
      * what it was before: this cluster's place. A cluster whose thread never calls this is in no list, and nothing
      * is drawn for it.
+     *
+     * three runs whole workgroups of 64 threads, so unless `count` is a multiple of 64 the last workgroup has
+     * threads that are no cluster. They never get here: the shader three writes for a compute pass returns at
+     * once for a thread past the pass's count (r187's ComputeNode, as long as the kernel has no workgroup barrier).
      */
     const append = (list: Node<'uint'>): void => {
         const into = list.toVar()
         const place = atomicAdd(argsAtomic.element(into.mul(CLUSTER_DRAW_ARGS).add(1)), uint(1))
         listWrite.element(into.mul(uint(count)).add(place)).assign(instanceIndex)
         If(into.equal(uint(CLUSTER_LIST_DRAWN)), () => {
-            atomicAdd(statsAtomic.element(0), clusterRead.element(instanceIndex.mul(4).add(3)))
+            atomicAdd(statsAtomic.element(0), triangles)
         })
     }
 
@@ -109,8 +120,17 @@ export function createClusterDraw(positions: Float32Array, tables: ClusterTables
         stats,
         reset,
         append,
+        triangles,
         dispose() {
             reset.dispose()
+            // The buffers are the draw's own: nothing else frees their GPU memory.
+            positionBuffer.dispose()
+            clusterBuffer.dispose()
+            vertexBuffer.dispose()
+            triangleBuffer.dispose()
+            lists.dispose()
+            args.dispose()
+            stats.dispose()
         },
     }
 }
@@ -120,8 +140,9 @@ export type ClusterDraw = ReturnType<typeof createClusterDraw>
 /**
  * Vertex pulling for one list: instance N of the draw is the Nth cluster in the list, vertex V is corner V % 3 of
  * its triangle V / 3. Past the cluster's own triangles every corner lands on one point: a degenerate triangle,
- * which the rasterizer drops. Returns the corner's position, the triangle's flat normal and the cluster's number,
- * all in the vertex stage: a material passes what its fragments need through `varying`.
+ * which the rasterizer drops. Returns the corner's position, the triangle's flat normal, the cluster's number and
+ * the cluster's word 2 (the caller's own, read through the binding the other three words already use), all in the
+ * vertex stage: a material passes what its fragments need through `varying`.
  *
  * The position is the model's own, so the mesh that draws it stays at the origin.
  */
@@ -137,6 +158,7 @@ export function pullTriangle(draw: ClusterDraw, list: number) {
     const vertexOffset = clusterRead.element(cluster.mul(4)).toVar()
     const byteOffset = clusterRead.element(cluster.mul(4).add(1)).toVar()
     const triangles = clusterRead.element(cluster.mul(4).add(3)).toVar()
+    const word2 = clusterRead.element(cluster.mul(4).add(2))
     const triangle = vertexIndex.div(uint(3)).toVar()
     const corner = vertexIndex.mod(uint(3)).toVar()
     const real = triangle.lessThan(triangles).toVar()
@@ -162,7 +184,7 @@ export function pullTriangle(draw: ClusterDraw, list: number) {
     const mine = select(corner.equal(uint(0)), a, select(corner.equal(uint(1)), b, c))
     const position = select(real, mine, a)
     const normal = normalize(cross(b.sub(a), c.sub(a)))
-    return { position, normal, cluster }
+    return { position, normal, cluster, word2 }
 }
 
 /**

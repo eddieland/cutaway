@@ -373,6 +373,168 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { clusters: [10_240, 10_240], headline: [100_000, 230_000], disagree: [0, 0] },
     },
     {
+        exhibit: 'meshlets',
+        shot: 'padded',
+        // 3,363 clusters is 52 workgroups and 35 threads: the 29 threads past the last cluster must count nothing,
+        // which three's own shader sees to (r187).
+        expect: { clusters: [3363, 3363], headline: [100_000, 230_000], disagree: [0, 0] },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'hook',
+        // From the hill: a level for each part draws an eighth of what one level for the island would, and one
+        // model of the whole island, judged from the nearest ground, would draw all of it. The GPU's counts are
+        // technique.ts's, and what is in its three lists is one surface. 17,617 clusters leave 47 threads past
+        // the last one. The camera is still and the counts are exact on this adapter (21,412 and 164,989; 12,903
+        // and 97,199 on the phone, whose hill is 54 m off): the ranges leave a few parts in a hundred for a pose
+        // retuned on purpose.
+        expect: {
+            headlineOf: [524_288, 524_288],
+            headline: [20_500, 22_300],
+            oneLevel: [160_000, 170_000],
+            chain: [524_288, 524_288],
+            levels: [7, 7],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+        phone: {
+            headlineOf: [524_288, 524_288],
+            headline: [12_350, 13_450],
+            oneLevel: [93_800, 100_600],
+            chain: [524_288, 524_288],
+            levels: [7, 7],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'frozen',
+        // The reveal: the observer over the frozen camera. Freezing changes no count: the camera that chooses is
+        // where it was, and the two ghost lists are drawn for the observer alone.
+        expect: {
+            headline: [20_500, 22_300],
+            oneLevel: [160_000, 170_000],
+            levels: [7, 7],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'broken',
+        // Break it, frozen: one level for the island, the one its nearest ground needs. What is drawn is that
+        // number (164,989, both), and a whole level is still one surface.
+        expect: {
+            headline: [163_500, 166_500],
+            oneLevel: [163_500, 166_500],
+            levels: [1, 1],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'plain',
+        // The island as a visitor sees it, with no Lens: shaded from its heights.
+        expect: {
+            headline: [20_500, 22_300],
+            levels: [7, 7],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'same',
+        // One level for the island, and nearly the same picture: the shading is read from the heights, not from
+        // the triangles. Eight times the triangles move the surface by under a pixel, which shows where a
+        // ridge stands against further ground and along the contour lines: 11,757 of 518,400 pixels differ by
+        // more than 2 of 255 on the software renderer.
+        expect: {
+            headline: [163_500, 166_500],
+            levels: [1, 1],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+        samePixelsAs: { shot: 'plain', atMost: 13_000, tolerance: 2 },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'coarse',
+        // Eight pixels allowed: a coarser cut (7,658 triangles), and still one surface.
+        expect: {
+            headline: [7300, 8000],
+            oneLevel: [84_000, 90_000],
+            levels: [7, 7],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'torn',
+        // The second break, at the same eight pixels: each cluster judged by its own sphere. 526 answer
+        // differently from their group, the lists no longer make one surface (956 open edges), and fewer
+        // triangles are drawn than `coarse` draws: the two headline ranges do not meet.
+        expect: {
+            headline: [1600, 1750],
+            outOfStep: [500, 550],
+            openEdges: [900, 1010],
+            levels: [8, 8],
+            swaps: [0, 0],
+            disagree: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'far',
+        // The far end of the distance, 378 m on this canvas: here one model of the whole island draws less than
+        // the clusters do (2,048 against 2,869), and the two ranges do not meet, so this fails if that stops
+        // being so.
+        expect: {
+            headline: [2750, 2990],
+            chain: [2048, 2048],
+            oneLevel: [7700, 8400],
+            levels: [3, 3],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
+        exhibit: 'near-and-far',
+        shot: 'near',
+        // 16 px allowed from the nearest and lowest the camera goes: 18 clusters are in the cut because their
+        // error is under the near plane's floor, not because of how far off they are. No other shot stands where
+        // that half of the rule decides anything; with it taken out of the kernel, this one reads disagree 6.
+        expect: {
+            headline: [6600, 7170],
+            chain: [16_384, 16_384],
+            oneLevel: [24_700, 26_800],
+            levels: [7, 7],
+            outOfStep: [0, 0],
+            swaps: [0, 0],
+            disagree: [0, 0],
+            openEdges: [0, 0],
+        },
+    },
+    {
         exhibit: 'first-frame',
         shot: 'hook',
         thumb: true,

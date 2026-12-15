@@ -64,6 +64,7 @@ The Lens, the observer view and debug draw all use these, so a viewer learns the
 | Light probe, stale (E5.4)        | The same ball with a yellow rim                                    |
 | Light probe inside geometry      | A smaller ball, red and hatched                                    |
 | One draw call (E5.5)             | A color of its own for each draw, tinting what it drew             |
+| A hole where a surface tore      | Red, hatched, showing through from under the surface (E2.8)        |
 
 Color is never the only signal. Pair it with line style or pattern (solid, wire, hatched) so the views work for
 color-blind viewers and on a phone in sunlight.
@@ -219,6 +220,30 @@ short name (`frozen-frustum`), so they stay put if an exhibit is ever renumbered
   triangles. One compute pass sorts every cluster into drawn, outside the frustum or facing away, each list counted
   straight into its own indirect draw; the vertex stage pulls each triangle from the cluster's tables. Culled clusters
   are drawn as hatched ghosts under the Lens and for the observer. See D62 in [DECISIONS.md](./DECISIONS.md).
+
+#### E2.8 Near and Far · `full`
+
+- **Teaches.** Virtual geometry: one mesh drawn at many levels of detail at once, each part as fine as its distance
+  needs, with no seam where two levels meet. It pays when one view holds near and far; seen whole from far off, a plain
+  LOD chain does as well.
+- **Hook.** From a low hill you look across an island that is one mesh of 524,288 triangles, the ground below you and
+  the far shore in the same frame. Under the Lens the triangles really drawn are tinted by level, and the bands of color
+  hold still on the screen while hills slide through them. About one triangle in forty is drawn.
+- **Reveal.** Freeze. The observer rises behind the camera that chooses: a wedge of the island runs from white at the
+  camera to red at the far shore, several levels of one mesh with no seam, and the rest is hatched.
+- **Break it.** "Level per part" off draws the whole island at the one level its nearest ground needs, as E2.6 draws one
+  object: the count is several times higher. "Groups switch together" off judges each cluster alone: neighbors disagree
+  and the surface tears.
+- **Play.** The camera's distance and the allowed error in pixels. Back away until the whole island is in view and a
+  plain LOD chain draws as few triangles as the hierarchy does.
+- **Build.** A hierarchy of clusters made at bake time: group neighboring clusters, simplify each group with its border
+  locked, cut it into clusters again, level after level, measuring every group's error against the ground. A compute
+  pass that draws a cluster when its own error fits the allowed pixels and its parent's does not, with E2.7's culling
+  and E2.7's drawing.
+- _Build note._ The island is baked into 17,617 clusters in 14 levels. One compute pass, a thread per cluster, asks the
+  rule in `technique.ts` and then E2.7's frustum and cone tests, and counts what survives straight into E2.7's indirect
+  draws; the same pass counts what one level for the whole island would draw. A capture reads the GPU's lists back and
+  counts their open edges: none, until "Groups switch together" is off. See D89 in [DECISIONS.md](./DECISIONS.md).
 
 ### Streaming
 

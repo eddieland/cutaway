@@ -3386,3 +3386,67 @@ The stored light passes through a half float once more than before; all 1,080 pr
 both backends, on Chromium 153 and 158.
 
 **Reopen when.** The phone says the fifth draw is what breaks the frame.
+
+## D89. E2.8 Near and Far as built: an island, groups of eight, a measured error, and a rule with no walk
+
+**Context.** The human asked for an exhibit of virtual geometry and what it buys over LOD (2026-12-14). E2.7 has
+clusters and E2.6 has a chain of levels; neither has a hierarchy. A spike asked first whether one can be baked with what
+is installed (the meshoptimizer clusterizer and simplifier in three r187's addons, which have no `partitionClusters`)
+and whether its cut is free of cracks: yes to both, with our own grouping, over 1,664 cuts on five models. Three critics
+then read the brief before a scene existed, and two refuters went at the bake after it was written. What each changed is
+below, because most of this decision is what they found.
+
+**Decision.**
+
+- **The model is an island, not E2.7's moon.** 512 by 512 cells of 0.3 m, 524,288 triangles, 153.6 m across, seen from a
+  low hill. From its orbit the whole moon is at nearly one distance: the cut holds two levels there, and a chain made in
+  one piece draws fewer triangles (5,120 against 14,486 in the spike). On the island one view runs from the ground under
+  the camera to the far shore, five to seven levels in a frame. And a heightfield's error can be measured exactly.
+- **Groups of about eight clusters, chosen again at every level, with only the vertices a group shares with another
+  group locked.** A lock array, not the simplifier's `LockBorder`, which would also lock the island's rim at full detail
+  all the way up. Groups of four fell short of half in 159 of 4,552 groups, and the island seen whole drew twice the
+  triangles (21,525 against 9,959). A group that sheds under 15% waits for the next level's grouping; a result that
+  folds over a neighbor is refused (`tools/bake/src/cluster-groups.ts`; tested, not proven).
+- **An error is measured, and it is a bound.** The simplifier's own figure, summed up the levels, came out under the
+  truth at the first two levels and at over twice it at the root. The bake now holds every cluster against the island
+  itself: no point of the ground under it, at a vertex or between vertices, is further from its triangles than its group
+  records (`tools/bake/src/heightfield-error.ts`). The first version measured at vertices only, and a refuter found the
+  cut 1.32 px off for 1 px allowed from the exhibit's own default pose on a phone. It also found that a group whose
+  error equaled an error it consumed could, in 32-bit floats, fit while the cluster beneath it did not: one patch drawn
+  twice. So a measured error is raised 8 floats for the rule's own rounding, and a group is kept 12 floats above what it
+  consumed, in error and in radius. A second refuter could not break either.
+- **The rule is asked of each cluster by itself, with no tree to walk and no state kept:** draw it when its own group's
+  error fits from here and its parent group's does not, in 32-bit floats in `technique.ts` and in the compute pass, both
+  questions through one copy of the shader's code. The proof on a device is a count: the open edges in the GPU's own
+  lists.
+- **E2.6's rule is the baseline, twice.** The break-it switch draws one level for the whole island. A HUD row gives what
+  a plain LOD chain of the island would draw: 14 levels simplified in one piece, baked as a table of counts and errors
+  measured with the same ruler, never drawn.
+- **One file, gzipped by the bake** (4.8 MB of 10.6), because the host sends a binary file as it is stored (D46), and
+  inflated by the browser's own `DecompressionStream`.
+- **E2.7's drawing moved into gfx** (`cluster-draw.ts`, `cluster-draw.tsl.ts`) when it got its second user.
+- **The title is "Near and Far".** The brief's first title was "The Cut"; a critic reading as a stranger could not say
+  what was cut. It is the human's to change back. The id `near-and-far` was taken from it, and the folder, the package
+  and the link follow the id (D85).
+- **The far end of the distance follows the canvas's height:** 0.7 m for each CSS pixel of it, and never nearer than
+  half again past the whole island in view. The last caption asks the visitor to back away until one simpler model of
+  the whole island draws no more than the clusters do, and an error is judged in pixels of the canvas's height, so a
+  taller canvas has to back away further. By the screen's shape alone, the first build's rule, the step could not be
+  finished at 1,920 by 1,080 from any of 24 sides. Counted in Node on the baked island (`far-end.test.ts`): at 0.5 m a
+  pixel the clusters are ahead again at the far end from 12 sides of 24 at 1,080 px of height; at 0.7 the model has
+  caught up at the far end from every side on 28 canvases, and on 304 more.
+- **A phone held upright stands 54 m back and looks down 15 degrees;** a landscape screen stands 25 m back. Nearer and
+  steeper (41.8 m and 18.9 degrees at 390 by 844) the far shore fitted the frame, and a third of the way round one
+  level's color held 91% of the island's pixels on the Lens's side. From 54 m the most is 65%, and at each of 48 yaws
+  two colors or more hold 8% each.
+- **In the lesson a tear is mended by the visitor, not by a clock.** The fourth gate is met when "Groups switch
+  together" has been switched off and on again. On a phone the switch is in the sheet, which covers the ground, and the
+  first build's six seconds were over before the sheet was closed.
+
+**Cost.** A 4.8 MB download before the first frame. 19 storage reads for every corner of every pulled triangle. The far
+end is a number counted on this island, held by a test that bakes it (about seven seconds of the unit tests), and it has
+to be counted again if the bake changes.
+
+**Reopen when.** The device pass counts an open edge on a phone's GPU with "Groups switch together" on; or a swap can be
+seen at 1 px of allowed error; or the frozen view with "Level per part" off, 638,528 pulled triangles on a phone, is
+more than a phone can draw.

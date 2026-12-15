@@ -73,6 +73,8 @@ export function createClusterCull(draw: ClusterDraw, bounds: Float32Array) {
         kernel,
         dispose() {
             kernel.dispose()
+            // The bounds are this test's own buffer: gfx's draw frees only what it made.
+            boundsBuffer.dispose()
         },
     }
 }
