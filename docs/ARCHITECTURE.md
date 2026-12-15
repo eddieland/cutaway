@@ -382,8 +382,9 @@ exhibits that share the streamed world.
   its LOD levels), a chunk recipe (D20), and a tile mesh, which is a list of rectangles (D38).
 - **Runtime decoders** ship with three: the meshopt decoder, the Basis texture transcoder, and `zstddec`, which E3.2
   uses to decompress one KTX2 level at a time.
-- **Bake-time tools.** Mesh simplification uses the meshopt build bundled in three's addons (D35); clustering will use
-  the one beside it. KTX2 textures are written with three's `ktx-parse` and Node's Zstandard: RGBA8 levels, each
+- **Bake-time tools.** Mesh simplification uses the meshopt build bundled in three's addons (D35); clustering uses the
+  one beside it (E2.7's moon, D62), and E2.8's hierarchy of clusters uses both, with its own grouping and its own
+  measure of error (D89). KTX2 textures are written with three's `ktx-parse` and Node's Zstandard: RGBA8 levels, each
   compressed alone, from JPEG sources read by a small decoder in the bake (D40). There is no Basis encoder.
 
 Low-poly packs usually color everything from one tiny palette texture. That is good for the frame budget and useless for

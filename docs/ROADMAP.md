@@ -298,6 +298,13 @@ between the two paths in one exhibit shows it. **Share point 3.**
       bake time into clusters of 32, 64 or 124 with meshopt's clusterizer; one compute pass culls them by frustum and
       normal cone into three indirect draws. From outside, 2,856 of 5,120 clusters face away and 144,896 triangles are
       drawn; the GPU agrees with the CPU (D62)._
+- [x] **E2.8 Near and Far.** _Built on request (2026-12-14), outside the plan; nothing is measured on a phone, and the
+      device pass and the human's Prediction and Explanation are open. Virtual geometry: E2.7's clusters given a
+      hierarchy. A seeded island of 524,288 triangles is baked into 17,617 clusters in 14 levels, each group's error
+      measured against the island; one compute pass asks every cluster whether its own error fits and its parent's does
+      not, and draws five to seven levels in one frame with no seam. From the hill on a phone's canvas 12,903 triangles
+      are drawn, against 97,199 at one level for the whole island; seen whole from far off, one simpler model does as
+      well, and the last step says so (D89)._
 
 **Done when.** E3.5 shows the whole world to the horizon on a phone, inside the frame and memory budgets.
 
