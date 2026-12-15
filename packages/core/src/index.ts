@@ -185,6 +185,7 @@ export {
     CUT_PARENT_SPHERE,
     isCutManifest,
     parseCutIsland,
+    type CutChainEntry,
     type CutIsland,
     type CutLevelEntry,
     type CutManifest,

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { isCutManifest, parseCutIsland } from '@cutaway/core'
+import { CUT_BOUNDS_STRIDE, CUT_CLUSTER_STRIDE, isCutManifest, parseCutIsland } from '@cutaway/core'
 
 import { buildClusterHierarchy } from './cluster-hierarchy.ts'
 import { bakeCut } from './cut.ts'
 import { ISLAND_CELL_M, islandMesh } from './island.ts'
+import { bakePlainChain } from './plain-chain.ts'
 
 // A small island, 48 cells a side: 4,608 triangles.
 const CELLS = 48
@@ -60,4 +61,20 @@ test('the manifest says what the file holds, and survives JSON', () => {
     const read: unknown = JSON.parse(text)
     assert.ok(isCutManifest(read))
     assert.deepEqual(read, manifest)
+})
+
+test('the manifest carries the same island as a plain LOD chain, as numbers only', async () => {
+    assert.deepEqual(manifest.chain, await bakePlainChain(islandMesh(CELLS)))
+    assert.deepEqual(manifest.chain[0], { triangles: manifest.triangleCount, errorM: 0 })
+    assert.ok(manifest.chain.length > 1)
+    // The chain's levels are in no file: there is still one, and it is the five runs and nothing after them.
+    assert.deepEqual([...files.keys()], [manifest.file])
+    const perCluster = (CUT_CLUSTER_STRIDE + CUT_BOUNDS_STRIDE) * 4
+    assert.equal(
+        manifest.bytes,
+        manifest.vertexCount * 12 +
+            manifest.clusterCount * perCluster +
+            manifest.vertexRefs * 4 +
+            manifest.triangleBytes,
+    )
 })

@@ -24,6 +24,7 @@ import {
 } from '@cutaway/core'
 
 import { MAX_TRIANGLES, buildClusterHierarchy } from './cluster-hierarchy.ts'
+import { createHeightfieldRuler } from './heightfield-error.ts'
 import { ISLAND_CELL_M, islandHeight, islandMesh } from './island.ts'
 
 // A small island: the same code as the baked one, 96 cells a side (18,432 triangles, 28.8 m across) instead of 512.
@@ -152,9 +153,10 @@ function selectCut(
     )
 }
 
-// Eyes from 0.2 m above the ground to 2 km up, over the island and beyond its shore, on a phone held upright.
+// Eyes from 0.2 m above the ground to 2 km up, over the island and beyond its shore, on a phone held upright, at
+// every stop of the exhibit's slider for the allowed error.
 const PX_PER_RADIAN = pixelsPerRadian(844, (50 * Math.PI) / 180)
-const ALLOWED_PX = [0.5, 1, 2, 4]
+const ALLOWED_PX = [0.25, 0.5, 1, 2, 4, 8, 16]
 const height = islandHeight(SIZE_M)
 const rng = createRng(11)
 const eyes = Array.from({ length: 48 }, () => {
@@ -276,8 +278,8 @@ for (const [name, rounding] of [
                 }
             }
         }
-        // And the eyes do their job: every level is drawn somewhere, half the cuts join three levels (an island
-        // this small has room for no more), and from far enough away the cut is the root alone.
+        // And the eyes do their job: every level is drawn somewhere, more than half the cuts join three levels or
+        // four (an island this small has room for no more), and from far enough away the cut is the root alone.
         assert.equal(levelsSeen.size, levels.length)
         assert.ok(mixed >= (eyes.length * ALLOWED_PX.length) / 2, `${mixed} cuts of three levels`)
         assert.equal(fewest, levels.at(-1)?.triangles)
@@ -293,6 +295,69 @@ test('every whole level is a surface too', () => {
     }
 })
 
+/**
+ * How far over its own figures the hierarchy may be when it is measured. A cluster's error is what the simplifier
+ * reported for each step, summed (the header of `cluster-hierarchy.ts`), and that report is an estimate. For the
+ * first step it is under the truth: on this island level 1 records 3.5 cm and the ruler finds 5.0, 1.42 times as
+ * much. From level 2 up the sum more than covers it (0.8 times at level 2, about a half at the coarse levels). So
+ * the allowed error is not an upper bound. The worst cut here is 1.46 times over its allowance, at a quarter of a
+ * pixel, and 23 of the 336 cuts are over theirs, none of them at 8 or 16 px. One and a half is the tightest round
+ * figure that holds.
+ */
+const MEASURED_OVER_RECORDED = 1.5
+
+/** The triangles of some clusters as one list of indices: the surface the ruler measures. */
+function surfaceOf(ids: readonly number[]): Uint32Array {
+    return new Uint32Array(ids.flatMap((c) => corners[c] ?? []))
+}
+
+test('measured, a whole level is off by at most one and a half times the error it records', () => {
+    const measure = createHeightfieldRuler(mesh.positions)
+    const over: number[] = []
+    for (const [l, level] of levels.entries()) {
+        const drawn = all.filter((c) => word(c, CUT_CLUSTER_LEVEL) <= l && l < lane(c, CUT_PARENT_LEVEL))
+        const measuredM = measure(surfaceOf(drawn))
+        assert.equal(measuredM > 0, l > 0, `level ${l} is off by ${measuredM} m`)
+        const limitM = level.errorM * MEASURED_OVER_RECORDED
+        assert.ok(measuredM <= limitM, `level ${l} records ${level.errorM} m and is off by ${measuredM} m`)
+        if (measuredM > level.errorM) {
+            over.push(l)
+        }
+    }
+    // Only the first step's figure is under what it cost. If this fails because no level is over any more, the
+    // bake has begun to record true bounds: bring MEASURED_OVER_RECORDED down to 1.
+    assert.deepEqual(over, [1])
+})
+
+test('measured, a cut is off by at most one and a half times the allowed error, from any eye', () => {
+    const measure = createHeightfieldRuler(mesh.positions)
+    const p = mesh.positions
+    // Per vertex: the pixels that a meter of error there takes up on the eye's screen. As in the rule, nothing is
+    // judged from nearer than `CUT_NEAR_M`.
+    const pxPerM = new Float32Array(vertexCount)
+    let worst = 0
+    for (const eye of eyes) {
+        for (let v = 0; v < vertexCount; v++) {
+            const awayM = Math.hypot(
+                (p[v * 3] ?? 0) - (eye[0] ?? 0),
+                (p[v * 3 + 1] ?? 0) - (eye[1] ?? 0),
+                (p[v * 3 + 2] ?? 0) - (eye[2] ?? 0),
+            )
+            pxPerM[v] = PX_PER_RADIAN / Math.max(awayM, CUT_NEAR_M)
+        }
+        for (const allowedPx of ALLOWED_PX) {
+            // The largest error anywhere on the island as this eye sees it, in pixels: the distance from each of
+            // the island's vertices to the cut's surface, over that vertex's distance from the eye.
+            const px = measure(surfaceOf(selectCut(eye, PX_PER_RADIAN / allowedPx, f64)), pxPerM)
+            const from = eye.map((x) => x.toFixed(2)).join(', ')
+            assert.ok(px <= allowedPx * MEASURED_OVER_RECORDED, `${px} px for ${allowedPx} allowed, from ${from}`)
+            worst = Math.max(worst, px / allowedPx)
+        }
+    }
+    // And the figure is not slack: some cut is over what it was allowed. See MEASURED_OVER_RECORDED if this fails.
+    assert.ok(worst > 1, `the worst cut is at ${worst} of its allowance`)
+})
+
 test('judged by its own tight sphere, a cluster disagrees with its neighbors and the surface tears', () => {
     // The exhibit's break-it switch: the same rule and the same errors, but each cluster measures from the sphere
     // round its own triangles. Clusters of one group no longer give one answer.
@@ -305,7 +370,8 @@ test('judged by its own tight sphere, a cluster disagrees with its neighbors and
             torn += found.open > 0 ? 1 : 0
         }
     }
-    assert.ok(open > 0 && torn > eyes.length, `${open} open edges in ${torn} of ${eyes.length * 4} cuts`)
+    const cuts = eyes.length * ALLOWED_PX.length
+    assert.ok(open > 0 && torn > eyes.length, `${open} open edges in ${torn} of ${cuts} cuts`)
 })
 
 test('the cone never culls a cluster that has a triangle facing the camera, at any level', () => {

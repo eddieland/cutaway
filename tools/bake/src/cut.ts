@@ -3,7 +3,9 @@
  * (`cluster-hierarchy.ts`).
  *
  * Files, beside the other baked assets:
- *   cut.json               the manifest: counts, the lengths of the runs, and each level's clusters and error
+ *   cut.json               the manifest: counts, the lengths of the runs, each level's clusters and error, and
+ *                          the same island as a plain LOD chain, a table of triangles and measured error that the
+ *                          exhibit compares itself with (`plain-chain.ts`). The chain's geometry is not kept.
  *   cut-<hash>/island.bin  five runs end to end, stored as one gzip stream:
  *                          positions three f32 per vertex, in meters; every level indexes them
  *                          clusters  four u32 each: vertex offset, triangle byte offset, level, triangle count
@@ -28,6 +30,7 @@ import type { CutManifest } from '@cutaway/core'
 
 import { MAX_TRIANGLES, buildClusterHierarchy } from './cluster-hierarchy.ts'
 import { ISLAND_CELLS, ISLAND_CELL_M, islandMesh } from './island.ts'
+import { bakePlainChain } from './plain-chain.ts'
 
 const CUT_FILE = 'island.bin'
 /** zlib's most thorough setting. The island is baked once a build and downloaded by every visitor. */
@@ -64,6 +67,7 @@ export async function bakeCut(
         bytes: bytes.length,
         wireBytes: wire.length,
         levels: hierarchy.levels,
+        chain: await bakePlainChain(mesh),
     }
     return { manifest, files: new Map([[CUT_FILE, wire]]) }
 }

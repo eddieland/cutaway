@@ -158,7 +158,8 @@ await writeFile(`${outDir}cut.json`, JSON.stringify(cut.manifest))
 console.log(
     `cut: an island of ${cut.manifest.triangleCount} triangles; ${cut.manifest.clusterCount} clusters in ` +
         `${cut.manifest.levels.length} levels, ${(cut.manifest.bytes / 1024).toFixed(0)} kB, ` +
-        `${(cut.manifest.wireBytes / 1024).toFixed(0)} kB gzipped`,
+        `${(cut.manifest.wireBytes / 1024).toFixed(0)} kB gzipped; as a plain chain, ` +
+        `${cut.manifest.chain.length} levels down to ${cut.manifest.chain.at(-1)?.triangles ?? 0} triangles`,
 )
 
 // ----- E5.4's light probes: gathered on the CPU, a grid per spacing (D69) -----

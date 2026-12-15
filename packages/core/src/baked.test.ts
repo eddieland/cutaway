@@ -201,6 +201,10 @@ const cutManifest: CutManifest = {
         { clusters: 1, triangles: 1, errorM: 0 },
         { clusters: 1, triangles: 1, errorM: 0.25 },
     ],
+    chain: [
+        { triangles: 1, errorM: 0 },
+        { triangles: 1, errorM: 0.5 },
+    ],
 }
 
 test('a cut island is read in place: five runs, in the order and at the sizes the manifest gives', () => {
@@ -246,4 +250,18 @@ test('a cut manifest of another version, another encoding or with a field missin
     assert.ok(!isCutManifest({ ...cutManifest, levels: [{ clusters: 1, triangles: 1 }] }))
     assert.ok(!isCutManifest({ ...cutManifest, levels: undefined }))
     assert.ok(!isCutManifest(null))
+})
+
+test('a cut manifest without the plain chain it is compared with, or with a bad entry in it, is refused', () => {
+    // The manifest of the bake before the chain was added: it has every other field.
+    const { chain, ...before } = cutManifest
+    assert.ok(!isCutManifest(before))
+    assert.ok(isCutManifest({ ...before, chain }))
+    assert.ok(isCutManifest({ ...cutManifest, chain: [] }), 'an empty list is still a list')
+    assert.ok(!isCutManifest({ ...cutManifest, chain: { triangles: 1, errorM: 0 } }))
+    assert.ok(!isCutManifest({ ...cutManifest, chain: [{ triangles: 1 }] }))
+    assert.ok(!isCutManifest({ ...cutManifest, chain: [{ triangles: 1, errorM: '0' }] }))
+    assert.ok(!isCutManifest({ ...cutManifest, chain: [{ triangles: 1, errorM: 0 }, null] }))
+    // And the two lists do not stand in for each other: a chain entry has no clusters, so it is no level.
+    assert.ok(!isCutManifest({ ...cutManifest, levels: cutManifest.chain }))
 })

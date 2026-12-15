@@ -29,8 +29,16 @@
  *
  * Errors add up. E2.6's chain (D35) made every level from the original, so the simplifier's figure was the level's
  * error. Here a level is made from the level below, and the simplifier measures that one step. So a group's error
- * is the largest error among the clusters it consumed plus its own step: a bound on the distance to the original,
- * and never less than the error of anything beneath it.
+ * is the largest error among the clusters it consumed plus its own step: never less than the error of anything
+ * beneath it.
+ *
+ * That error is an estimate, not a bound, because the simplifier's figure for a step is one. Measured against the
+ * island (`heightfield-error.ts`), the first two levels are further off than they record: level 1 by 2.2 cm for 1.9
+ * recorded and level 2 by 6.4 for 5.1, and one cluster of level 1 by 1.4 cm for 0.8. From level 3 up the sum is
+ * well over the truth: 20 cm measured at level 5 for 29 recorded, 3.9 m at the root for 9.1. So where a cut draws
+ * its first two levels it can be further off than it was allowed: over 48 eyes on the island, 1.27 px at worst for
+ * 1 allowed and 0.37 for a quarter, and never over from 2 px up. The tests hold a small island to one and a half
+ * times its allowance.
  *
  * Spheres nest. The run-time rule judges a group's error from the nearest point of its sphere, and a group's sphere
  * holds the spheres of the clusters it consumed, so it is never further from the eye than they are. An error that

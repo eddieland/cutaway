@@ -595,7 +595,12 @@ export const CUT_CONE = 4
 export const CUT_OWN_SPHERE = 8
 /** Center and radius of the group that consumed the cluster. It contains the own sphere. */
 export const CUT_PARENT_SPHERE = 12
-/** How far the cluster's surface may be from the original mesh's, in meters. 0 at level 0. */
+/**
+ * How far the cluster's surface is from the original mesh's, in meters, as the simplifier estimated it step by step.
+ * 0 at level 0. It is not a bound: measured, a cluster of the first two levels can be further off than this (one
+ * of the island's by 1.4 cm for 0.8), and the coarse ones are off by about half of it. The numbers are in the
+ * header of `tools/bake/src/cluster-hierarchy.ts`.
+ */
 export const CUT_OWN_ERROR = 16
 /** The same for the clusters that replace it one step coarser: never less than its own. */
 export const CUT_PARENT_ERROR = 17
@@ -626,9 +631,24 @@ export interface CutLevelEntry {
     /** Triangles in those clusters. */
     readonly triangles: number
     /**
-     * The most the island may be off by, in meters, when all of it is drawn at this level: the largest own error
-     * among the clusters with `level <= L < parentLevel`. It never falls from one level to the next, so the list is
-     * a chain of errors as `pickLevel` wants it.
+     * How far off the island is, in meters, when all of it is drawn at this level, as the bake estimated it: the
+     * largest own error among the clusters with `level <= L < parentLevel`. It never falls from one level to the
+     * next, so the list is a chain of errors as `pickLevel` wants it. It is the simplifier's figure, summed, and not
+     * a measurement: see `CUT_OWN_ERROR`. The errors in `chain` below are measured.
+     */
+    readonly errorM: number
+}
+
+/**
+ * One level of the island as a plain LOD chain: the whole mesh simplified in one piece, each level from the one
+ * before (`tools/bake/src/plain-chain.ts`). Nothing draws these levels and the file does not hold them. The table is
+ * what E2.8 measures its hierarchy against: what E2.6's rule would draw of this island.
+ */
+export interface CutChainEntry {
+    readonly triangles: number
+    /**
+     * How far the level's surface is from the island's, in meters, measured: the largest distance from a vertex of
+     * the island to the level. 0 for the first entry, which is the island, and never falling after it.
      */
     readonly errorM: number
 }
@@ -661,11 +681,26 @@ export interface CutManifest {
     /** The file's size as stored and sent. */
     readonly wireBytes: number
     readonly levels: readonly CutLevelEntry[]
+    /** The same island as a plain LOD chain, for comparison: numbers only, finest first. */
+    readonly chain: readonly CutChainEntry[]
+}
+
+/** A list of objects that each have a number under every one of `fields`. */
+function isListOfNumbers(list: unknown, fields: readonly string[]): boolean {
+    return (
+        Array.isArray(list) &&
+        list.every(
+            (entry: unknown) =>
+                typeof entry === 'object' &&
+                entry !== null &&
+                fields.every((k) => typeof Reflect.get(entry, k) === 'number'),
+        )
+    )
 }
 
 /** Is this a manifest this version of the code can read? A manifest of another version is not. */
 export function isCutManifest(value: unknown): value is CutManifest {
-    if (typeof value !== 'object' || value === null || !('levels' in value) || !Array.isArray(value.levels)) {
+    if (typeof value !== 'object' || value === null) {
         return false
     }
     const strings = ['dir', 'file'] as const
@@ -680,20 +715,13 @@ export function isCutManifest(value: unknown): value is CutManifest {
         'bytes',
         'wireBytes',
     ] as const
-    if (
-        Reflect.get(value, 'version') !== 1 ||
-        Reflect.get(value, 'encoding') !== 'gzip' ||
-        !strings.every((k) => typeof Reflect.get(value, k) === 'string') ||
-        !numbers.every((k) => typeof Reflect.get(value, k) === 'number')
-    ) {
-        return false
-    }
-    const fields = ['clusters', 'triangles', 'errorM'] as const
-    return value.levels.every(
-        (level: unknown) =>
-            typeof level === 'object' &&
-            level !== null &&
-            fields.every((k) => typeof Reflect.get(level, k) === 'number'),
+    return (
+        Reflect.get(value, 'version') === 1 &&
+        Reflect.get(value, 'encoding') === 'gzip' &&
+        strings.every((k) => typeof Reflect.get(value, k) === 'string') &&
+        numbers.every((k) => typeof Reflect.get(value, k) === 'number') &&
+        isListOfNumbers(Reflect.get(value, 'levels'), ['clusters', 'triangles', 'errorM']) &&
+        isListOfNumbers(Reflect.get(value, 'chain'), ['triangles', 'errorM'])
     )
 }
 

@@ -15,8 +15,8 @@ draws fewer triangles. Needs: full
   near).
 - Reveal: Freeze. The camera that chooses stays where it was and the observer rises behind it, looking the way it looks.
   The island below is hatched (the clusters the frozen camera culled, as in E2.7) except a wedge that runs from white at
-  the camera through yellow and orange to red at the far shore: six levels of one mesh, and no seam. The inset shows
-  what the frozen camera draws.
+  the camera through yellow and orange to red at the far shore: five to seven levels of one mesh, and no seam. The inset
+  shows what the frozen camera draws.
 - Break it: "Level per part" off. The whole island is drawn at one level, as E2.6 draws one object: the level its rule
   picks for the nearest ground. Frozen, the wedge turns one color, white, all the way to the far shore; the inset does
   not change, because the shading is read from the heights and not from the triangles; the count is about five times
@@ -47,8 +47,13 @@ from the eye, is within the allowed pixels and its parent's is not. A group's cl
 the same question of the same numbers, so exactly one side of every group is drawn, and because a group's border never
 moved, the two sides of every border fit: no crack. The GPU runs the rule in a compute pass, one thread per cluster, in
 the same pass as E2.7's frustum and cone tests, and counts survivors into an indirect draw (E2.4's pattern, D53); the
-vertex stage pulls each triangle from the cluster's tables, as E2.7 does (the drawing is shared, in gfx). The two
-questions go through one piece of shader code, so a compiler cannot round them differently.
+vertex stage pulls each triangle from the cluster's tables, as E2.7 does (the drawing is shared, in gfx). Both questions
+run the same shader function on the same numbers, so a group's clusters and the clusters made from it agree with each
+other even where a GPU rounds differently from the script. Where it does, a whole group flips together: the count
+changes and no edge opens. The proof is not the arithmetic but a count: the open edges in the GPU's own lists, read
+back, which a capture checks and the device pass should.
+
+The allowed error is in CSS pixels, as in E2.6 and E3.5: at a pixel ratio of 2, one pixel of error is two drawn pixels.
 
 The rule keeps no state: no hysteresis and no cross-fade, E2.6's two remedies for popping. A swap moves the surface by
 under the allowed error and the shading does not come from the triangles, so nothing hides a swap and, at a pixel,
