@@ -207,6 +207,8 @@ Clusters, and that times 64, counted in Node with `technique.ts` at the same pos
   reached forward or by a link keeps what the visitor or the link set.
 - **Where the observer stands** (`observerStand` in `pose.ts`): at the hill, 356 m back and aimed 39 m ahead and 30 m to
   the right at 390 by 844, 304 m back at 960 by 540, 253 m back at 844 by 390. Seen only in pictures made off screen.
+  The card's film has no interface over it, so its wedge has the frame: where the film freezes, 191 m back at 640 by
+  360, where a phone on its side of that size stands 466 m back.
 - **Disposal.** gfx's draw frees its seven buffers and the exhibit its three: a storage buffer belongs to no geometry,
   and nothing else would. Leaving the exhibit leaves no storage buffer, geometry or texture in `renderer.info.memory`.
 - **A tear at 1 px is small:** from the hill at 390 by 844 with the Lens off, 2.6% of the canvas's pixels are the holes'

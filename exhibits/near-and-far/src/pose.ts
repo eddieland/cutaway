@@ -123,6 +123,10 @@ export interface ObserverStand {
  * distance is whatever puts the wedge's two ends on those rows, or fits its width into that band if that is
  * further.
  *
+ * A fourth way is not kit's. `bare` is a canvas with none of that over it, which is how the card's film is made:
+ * all that lies on a film is its label at the top left and its number at the bottom right, so the wedge has the
+ * whole width between the two.
+ *
  * `behindM` is how far behind the island's center the frozen camera stands, along the ground. A camera further
  * back than the island is wide is left off the bottom of the screen: the island stays large enough to read.
  */
@@ -133,6 +137,7 @@ export function observerStand(
     yawRad: number,
     sizeM: number,
     stand: ObserverStand,
+    bare = false,
 ): void {
     // kit's own rules for where it puts the second view (mount.ts, layoutInset): docked at the left on a wide
     // screen and growing with it, at the right edge otherwise, and smaller on a screen this short.
@@ -144,7 +149,15 @@ export function observerStand(
     let bottomPx = 194
     let leftPx = 20
     let rightPx = widthPx * 0.64 - 20
-    if (wide) {
+    if (bare) {
+        // Measured in the page that encodes a film (tools/capture, clips.ts), which lays both out from the frame's
+        // corners in CSS pixels: the label ends 52 px from the top, and the number's digits start 72 px from the
+        // bottom. The wedge's two ends keep 12 px clear of those, and its sides 20 px clear of the frame's.
+        topPx = 64
+        bottomPx = 84
+        leftPx = 20
+        rightPx = widthPx - 20
+    } else if (wide) {
         // Under the frame-time graph and over the caption, between the second view and the docked controls,
         // which take 332 px at the right.
         const insetScale = Math.max(0.24, Math.min(0.4, (heightPx - 450) / heightPx))

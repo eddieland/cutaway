@@ -246,3 +246,69 @@ test('on a phone on its side the wedge fills the gap between the counters and th
         }
     }
 })
+
+/** The frames a film's observer stands for: the card's, and a larger one with as little over it. */
+const BARE = [
+    [640, 360],
+    [960, 540],
+] as const
+/** As the page opens, where the card's film freezes after turning for a while, and square to the island twice. */
+const FILM_YAWS_RAD = [0.6, 0.9, 0, Math.PI / 2]
+
+test('with no interface the wedge has the frame, between the label of a film and its number', () => {
+    const stand: ObserverStand = { distanceM: 0, aheadM: 0, asideM: 0 }
+    for (const [widthPx, heightPx] of BARE) {
+        const aspect = widthPx / heightPx
+        const behindM = hillDistanceM(aspect) * Math.cos(HILL_PITCH_RAD)
+        for (const yawRad of FILM_YAWS_RAD) {
+            observerStand(widthPx, heightPx, behindM, yawRad, SIZE_M, stand, true)
+            const at = `${widthPx} by ${heightPx} at yaw ${yawRad}`
+            const reachM = (SIZE_M / 2) * (Math.abs(Math.sin(yawRad)) + Math.abs(Math.cos(yawRad)))
+            const halfM = Math.min(reachM, (behindM + reachM) * Math.tan((50 * Math.PI) / 360) * aspect)
+            const left = onScreen(stand, widthPx, heightPx, reachM, -halfM)
+            const right = onScreen(stand, widthPx, heightPx, reachM, halfM)
+            const tip = onScreen(stand, widthPx, heightPx, -behindM, 0)
+            // The page that encodes a film draws its label down to y = 52, and its number's digits from 72 px
+            // above the bottom edge: the far shore is 12 px under the one, the camera 12 px over the other.
+            assert.ok(Math.abs(left.y - 64) < 1, `${at}: far shore's row ${left.y}`)
+            assert.ok(Math.abs(tip.y - (heightPx - 84)) < 1, `${at}: camera's row ${tip.y}`)
+            // Nothing stands to either side, so the wedge is in the middle and clear of both edges.
+            assert.ok(Math.abs(tip.x - widthPx / 2) < 1, `${at}: camera at x = ${tip.x}`)
+            assert.ok(left.x > 20 && right.x < widthPx - 20, `${at}: ${left.x} to ${right.x}`)
+        }
+    }
+})
+
+test('with no interface the island is at least twice as wide on the screen as with one', () => {
+    const stand: ObserverStand = { distanceM: 0, aheadM: 0, asideM: 0 }
+    /** From the island's leftmost corner on the screen to its rightmost, in CSS pixels. */
+    const islandPx = (widthPx: number, heightPx: number, yawRad: number): number => {
+        let leftPx = Infinity
+        let rightPx = -Infinity
+        for (const [x, z] of [
+            [-1, -1],
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+        ] as const) {
+            // The heading is (-sin, -cos) of the yaw, and its right is (cos, -sin).
+            const alongM = (SIZE_M / 2) * (-x * Math.sin(yawRad) - z * Math.cos(yawRad))
+            const acrossM = (SIZE_M / 2) * (x * Math.cos(yawRad) - z * Math.sin(yawRad))
+            const corner = onScreen(stand, widthPx, heightPx, alongM, acrossM)
+            leftPx = Math.min(leftPx, corner.x)
+            rightPx = Math.max(rightPx, corner.x)
+        }
+        return rightPx - leftPx
+    }
+    for (const [widthPx, heightPx] of BARE) {
+        const behindM = hillDistanceM(widthPx / heightPx) * Math.cos(HILL_PITCH_RAD)
+        for (const yawRad of FILM_YAWS_RAD) {
+            // The same canvas as a page: 640 by 360 is a phone on its side to kit, 960 by 540 a wide screen.
+            observerStand(widthPx, heightPx, behindM, yawRad, SIZE_M, stand)
+            const pagePx = islandPx(widthPx, heightPx, yawRad)
+            observerStand(widthPx, heightPx, behindM, yawRad, SIZE_M, stand, true)
+            const barePx = islandPx(widthPx, heightPx, yawRad)
+            assert.ok(barePx >= pagePx * 2, `${widthPx} by ${heightPx} at yaw ${yawRad}: ${pagePx} to ${barePx}`)
+        }
+    }
+})

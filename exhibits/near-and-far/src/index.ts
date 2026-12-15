@@ -146,11 +146,13 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
      * The observer rises behind the frozen camera and looks down along its heading, so the wedge it draws runs up
      * the screen: near ground at the bottom, far shore at the top, as the camera itself sees them. Where that is
      * depends on the screen, so the stand is taken on Freeze and again when a frozen screen is resized or turned.
+     * In hero mode kit puts nothing over the canvas, which is how this exhibit's film is made: there the wedge has
+     * the frame.
      */
     const standObserver = (): void => {
         const widthPx = gfx.aspect * gfx.heightPx
         const behindM = orbit.distanceM * Math.cos(orbit.pitchRad)
-        observerStand(widthPx, gfx.heightPx, behindM, orbit.yawRad, manifest.sizeM, stand)
+        observerStand(widthPx, gfx.heightPx, behindM, orbit.yawRad, manifest.sizeM, stand, ctx.mode === 'hero')
         // The camera stands at (sin, cos) of its yaw from the center and looks back at it: its heading is
         // (-sin, -cos), and to the right of that is (cos, -sin).
         const sin = Math.sin(orbit.yawRad)
@@ -492,12 +494,13 @@ export const exhibit = defineExhibit({
     // The card's film: the hook as the page opens, the reveal, then break it. A film is made in hero mode, where
     // the Lens is a circle unless a wipe is asked for, and where the camera turns as it does on the page. The
     // first beat changes nothing: the Lens is on from the first frame, and its colors want a name. Frozen, the
-    // Lens has nothing to tint, so its line goes too.
+    // Lens has nothing to tint, so its line goes too. Freeze comes at 2 s: the glide takes the next second, and
+    // the picture it ends on, the wedge in its levels, is the one to read before the last beat turns it white.
     clip: {
         query: 'lens=wipe',
         beats: [
             { atS: 0, query: '', label: 'Lens: redder is coarser' },
-            { atS: 2.5, query: 'freeze=1&lens=off', label: 'Freeze, fly out' },
+            { atS: 2, query: 'freeze=1&lens=off', label: 'Freeze, fly out' },
             { atS: 5, query: 'part=0', label: 'Level per part off' },
         ],
         seconds: 7,
