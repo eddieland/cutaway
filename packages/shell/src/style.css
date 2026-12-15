@@ -604,9 +604,11 @@ button {
     background: rgba(143, 211, 255, 0.2);
 }
 
+/* A switch that is on is tinted, and the tint lies on the pill's dark glass, not in place of it: over pale ground a
+   tint alone leaves the white label on white. The same for both states of a break-it switch, below. */
 .cw-pill.is-on {
     border-color: var(--ink);
-    background: rgba(143, 211, 255, 0.16);
+    background: linear-gradient(rgba(143, 211, 255, 0.16), rgba(143, 211, 255, 0.16)), var(--glass-strong);
 }
 
 .cw-pill.is-on .cw-pill-state {
@@ -616,7 +618,7 @@ button {
 /* The break-it switch: healthy when on, loudly broken when off. Hatched as well as red. */
 .cw-pill.is-breakit.is-on {
     border-color: var(--drawn);
-    background: rgba(61, 220, 132, 0.12);
+    background: linear-gradient(rgba(61, 220, 132, 0.12), rgba(61, 220, 132, 0.12)), var(--glass-strong);
 }
 
 .cw-pill.is-breakit.is-on .cw-pill-state {
@@ -625,7 +627,9 @@ button {
 
 .cw-pill.is-breakit:not(.is-on) {
     border-color: var(--rejected);
-    background: repeating-linear-gradient(135deg, rgba(255, 77, 94, 0.3) 0 6px, rgba(255, 77, 94, 0.12) 6px 12px);
+    background:
+        repeating-linear-gradient(135deg, rgba(255, 77, 94, 0.3) 0 6px, rgba(255, 77, 94, 0.12) 6px 12px),
+        var(--glass-strong);
 }
 
 .cw-pill.is-breakit:not(.is-on) .cw-pill-state {
@@ -867,6 +871,14 @@ button {
     /* A mouse has WASD; the stick would only be in the way. */
     .cw-stick {
         display: none;
+    }
+}
+
+/* On an upright phone the open sheet lies where the stick is, and the stick is drawn after it: a thumb on the right
+   end of a slider would turn the camera and leave the slider where it was. While the sheet is open, no stick. */
+@media (max-width: 899px) and (min-height: 481px) {
+    .cw-dock:has(.cw-sheet.is-open) ~ .cw-stick {
+        visibility: hidden;
     }
 }
 
