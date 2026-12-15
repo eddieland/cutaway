@@ -1,6 +1,6 @@
 /**
- * E2.8 Near and Far, the bake half: one mesh as a hierarchy of clusters, so that each part of it can be drawn at its own
- * level of detail and the parts still meet without a seam (D89).
+ * E2.8 Near and Far, the bake half: one mesh as a hierarchy of clusters, so that each part of it can be drawn at its
+ * own level of detail and the parts still meet without a seam (D89).
  *
  * E2.7 stops at clusters: a mesh cut into pieces of at most 64 triangles. Here those are level 0, and each level
  * above is made from the one below:
