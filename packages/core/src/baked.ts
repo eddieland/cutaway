@@ -568,3 +568,165 @@ export function parseMeshletSet(buffer: ArrayBuffer, entry: MeshletSizeEntry): M
         triangleWords: new Uint32Array(buffer, verticesEnd, entry.triangleBytes / 4),
     }
 }
+
+// ----- E2.8's island: a hierarchy of clusters (tools/bake/src/cluster-hierarchy.ts writes it) -----
+
+/** u32 words per cluster in the cluster table. E2.7's four, so its vertex pulling draws these clusters unchanged. */
+export const CUT_CLUSTER_STRIDE = 4
+/** Word 0: where the cluster's vertices start in the run of vertex references. */
+export const CUT_CLUSTER_VERTEX_OFFSET = 0
+/** Word 1: where its triangles start in the triangle bytes. In bytes, three to a triangle. */
+export const CUT_CLUSTER_TRIANGLE_OFFSET = 1
+/** Word 2: its level, 0 for the mesh as it was modeled. (E2.7 keeps a vertex count here that nothing reads.) */
+export const CUT_CLUSTER_LEVEL = 2
+/** Word 3: how many triangles it has. */
+export const CUT_CLUSTER_TRIANGLES = 3
+
+/**
+ * f32 per cluster in the bounds table: five lanes of four, so that a shader reads the table as vec4s. The offsets
+ * below are in floats from the cluster's first; a lane's number is its offset divided by four.
+ */
+export const CUT_BOUNDS_STRIDE = 20
+/** Center x, y, z and radius of the tight sphere round the cluster's own triangles: for the frustum test. */
+export const CUT_CULL_SPHERE = 0
+/** Axis x, y, z and cutoff of the cone that holds every triangle's normal, as E2.7 stores it: for the cone test. */
+export const CUT_CONE = 4
+/** Center and radius of the group the cluster was made from. Every cluster made from that group has the same. */
+export const CUT_OWN_SPHERE = 8
+/** Center and radius of the group that consumed the cluster. It contains the own sphere. */
+export const CUT_PARENT_SPHERE = 12
+/** How far the cluster's surface may be from the original mesh's, in meters. 0 at level 0. */
+export const CUT_OWN_ERROR = 16
+/** The same for the clusters that replace it one step coarser: never less than its own. */
+export const CUT_PARENT_ERROR = 17
+/** The level again, as a float, beside the errors a shader reads with it. */
+export const CUT_LEVEL = 18
+/** The level of the clusters that replace it. Not always the next: a group that would not simplify waits a level. */
+export const CUT_PARENT_LEVEL = 19
+
+/**
+ * The parent error of a cluster nothing consumed, the root: an error no camera is far enough away to accept. It is
+ * large and finite on purpose. A shader multiplies it by a few thousand and squares it, which a 32-bit float still
+ * holds, and WGSL lets a compiler assume no value is infinite.
+ */
+export const CUT_NO_PARENT_ERROR_M = 1e9
+/** The parent level of the root: above any level a hierarchy has. */
+export const CUT_NO_PARENT_LEVEL = 255
+/**
+ * The nearest an error is ever judged from, in meters: the camera's near plane. An eye inside a group's sphere is
+ * at no distance from it, and without a floor nothing there would ever be fine enough. The rule that uses it is in
+ * E2.8's `technique.ts`: with `m = errorM * pixelsPerRadian / allowedPx`, the distance at which the error is exactly
+ * the allowed pixels, a group fits when `m <= CUT_NEAR_M || (m + radius) ** 2 <= |center - eye| ** 2`.
+ */
+export const CUT_NEAR_M = 0.5
+
+export interface CutLevelEntry {
+    /** Clusters made at this level. A level's clusters are stored together, level 0's first. */
+    readonly clusters: number
+    /** Triangles in those clusters. */
+    readonly triangles: number
+    /**
+     * The most the island may be off by, in meters, when all of it is drawn at this level: the largest own error
+     * among the clusters with `level <= L < parentLevel`. It never falls from one level to the next, so the list is
+     * a chain of errors as `pickLevel` wants it.
+     */
+    readonly errorM: number
+}
+
+export interface CutManifest {
+    readonly version: 1
+    /** Where the file is, under the baked directory. Named after a hash of its content, so it is cached for ever. */
+    readonly dir: string
+    readonly file: string
+    /**
+     * The file is one gzip stream, to be inflated before it is parsed (`DecompressionStream` in a browser). Its name
+     * does not say so, and no server is to add a `Content-Encoding` for it: the host compresses no binary file (D46).
+     */
+    readonly encoding: 'gzip'
+    /** The island's side, in meters: a square centered on the origin. */
+    readonly sizeM: number
+    readonly vertexCount: number
+    /** Triangles in the mesh as modeled, which is level 0. */
+    readonly triangleCount: number
+    /** Clusters of every level together. */
+    readonly clusterCount: number
+    /** The most triangles a cluster holds: what an instance of the draw is padded to. */
+    readonly maxTriangles: number
+    /** Length of the run of cluster vertices (u32 indices into the positions). */
+    readonly vertexRefs: number
+    /** Length of the run of triangle bytes, padded to a multiple of four. */
+    readonly triangleBytes: number
+    /** The file's size once inflated. */
+    readonly bytes: number
+    /** The file's size as stored and sent. */
+    readonly wireBytes: number
+    readonly levels: readonly CutLevelEntry[]
+}
+
+/** Is this a manifest this version of the code can read? A manifest of another version is not. */
+export function isCutManifest(value: unknown): value is CutManifest {
+    if (typeof value !== 'object' || value === null || !('levels' in value) || !Array.isArray(value.levels)) {
+        return false
+    }
+    const strings = ['dir', 'file'] as const
+    const numbers = [
+        'sizeM',
+        'vertexCount',
+        'triangleCount',
+        'clusterCount',
+        'maxTriangles',
+        'vertexRefs',
+        'triangleBytes',
+        'bytes',
+        'wireBytes',
+    ] as const
+    if (
+        Reflect.get(value, 'version') !== 1 ||
+        Reflect.get(value, 'encoding') !== 'gzip' ||
+        !strings.every((k) => typeof Reflect.get(value, k) === 'string') ||
+        !numbers.every((k) => typeof Reflect.get(value, k) === 'number')
+    ) {
+        return false
+    }
+    const fields = ['clusters', 'triangles', 'errorM'] as const
+    return value.levels.every(
+        (level: unknown) =>
+            typeof level === 'object' &&
+            level !== null &&
+            fields.every((k) => typeof Reflect.get(level, k) === 'number'),
+    )
+}
+
+/** The island's file, inflated, as views on its buffer: the five runs the bake wrote, in order. */
+export interface CutIsland {
+    /** Three f32 per vertex, in meters. Every level indexes these: simplifying never makes a vertex. */
+    readonly positions: Float32Array
+    /** `CUT_CLUSTER_STRIDE` u32 per cluster: vertex offset, triangle byte offset, level, triangle count. */
+    readonly clusters: Uint32Array
+    /** `CUT_BOUNDS_STRIDE` f32 per cluster, laid out as the `CUT_` offsets above say. */
+    readonly bounds: Float32Array
+    /** The clusters' vertices, as indices into `positions`. */
+    readonly vertices: Uint32Array
+    /** The triangle bytes as u32 words, little-endian: byte i is in word i / 4, shifted by 8 * (i % 4). */
+    readonly triangleWords: Uint32Array
+}
+
+/** `buffer` is the file after inflating, not as fetched. */
+export function parseCutIsland(buffer: ArrayBuffer, manifest: CutManifest): CutIsland {
+    const n = manifest.clusterCount
+    const positionsEnd = manifest.vertexCount * 12
+    const clustersEnd = positionsEnd + n * CUT_CLUSTER_STRIDE * 4
+    const boundsEnd = clustersEnd + n * CUT_BOUNDS_STRIDE * 4
+    const verticesEnd = boundsEnd + manifest.vertexRefs * 4
+    const bytes = verticesEnd + manifest.triangleBytes
+    if (buffer.byteLength !== bytes) {
+        throw new Error(`cut file is ${buffer.byteLength} bytes inflated, the manifest says ${bytes}`)
+    }
+    return {
+        positions: new Float32Array(buffer, 0, manifest.vertexCount * 3),
+        clusters: new Uint32Array(buffer, positionsEnd, n * CUT_CLUSTER_STRIDE),
+        bounds: new Float32Array(buffer, clustersEnd, n * CUT_BOUNDS_STRIDE),
+        vertices: new Uint32Array(buffer, boundsEnd, manifest.vertexRefs),
+        triangleWords: new Uint32Array(buffer, verticesEnd, manifest.triangleBytes / 4),
+    }
+}

@@ -9,6 +9,7 @@
  *   hlod.json, hlod-<hash>/      the tile tree over that world: a stand-in per tile of every level
  *   textures.json, textures-<hash>/  large CC0 photographs as KTX2 files with full mip chains (D40), for E3.2
  *   meshlets.json, meshlets-<hash>/  E2.7's moon and its clusters at three sizes (tools/bake/src/meshlets.ts, D62)
+ *   cut.json, cut-<hash>/            E2.8's island as a hierarchy of clusters, gzipped (tools/bake/src/cut.ts, D89)
  *   probes.json, probes-<hash>/      E5.4's light probes at three spacings (tools/bake/src/probes.ts, D69)
  *
  *   node tools/bake/src/bake.ts
@@ -37,6 +38,7 @@ import type { ChunkContent, HlodLevelManifest, HlodManifest, KitLodManifest, Tex
 
 import { Palette } from './color.ts'
 import { CROWD_CLIPS, CROWD_TRIANGLES, bakeCrowd } from './crowd.ts'
+import { bakeCut } from './cut.ts'
 import { loadFlatMesh } from './gltf.ts'
 import { bakeRecipeTile, coarsen, meshTile, rasterizeWorld, standInColors } from './hlod.ts'
 import type { BakedTile, HeightGrid, HlodSource } from './hlod.ts'
@@ -145,6 +147,19 @@ const clusterSizes = meshlets.manifest.sizes
     .map((size) => `of ${size.maxTriangles}: ${size.clusterCount}, ${(size.bytes / 1024).toFixed(0)} kB`)
     .join('; ')
 console.log(`meshlets: a moon of ${meshlets.manifest.triangleCount} triangles; clusters ${clusterSizes}`)
+
+// ----- E2.8's island: clusters in a hierarchy, every level in one gzipped file (D89) -----
+const cut = await bakeCut()
+const staleCut = (await readdir(outDir)).filter((entry) => entry.startsWith('cut-'))
+await Promise.all(staleCut.map((entry) => rm(`${outDir}${entry}`, { recursive: true })))
+await mkdir(`${outDir}${cut.manifest.dir}`)
+await Promise.all([...cut.files].map(([name, bytes]) => writeFile(`${outDir}${cut.manifest.dir}${name}`, bytes)))
+await writeFile(`${outDir}cut.json`, JSON.stringify(cut.manifest))
+console.log(
+    `cut: an island of ${cut.manifest.triangleCount} triangles; ${cut.manifest.clusterCount} clusters in ` +
+        `${cut.manifest.levels.length} levels, ${(cut.manifest.bytes / 1024).toFixed(0)} kB, ` +
+        `${(cut.manifest.wireBytes / 1024).toFixed(0)} kB gzipped`,
+)
 
 // ----- E5.4's light probes: gathered on the CPU, a grid per spacing (D69) -----
 const probes = bakeBounceProbes(meshes, names, palette)
