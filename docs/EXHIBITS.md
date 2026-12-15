@@ -228,9 +228,9 @@ short name (`frozen-frustum`), so they stay put if an exhibit is ever renumbered
   LOD chain does as well.
 - **Hook.** From a low hill you look across an island that is one mesh of 524,288 triangles, the ground below you and
   the far shore in the same frame. Under the Lens the triangles really drawn are tinted by level, and the bands of color
-  hold still on the screen while hills slide through them. About one triangle in forty is drawn.
-- **Reveal.** Freeze. The observer rises behind the camera that chooses: a wedge of the island runs from white at the
-  camera to red at the far shore, several levels of one mesh with no seam, and the rest is hatched.
+  hold still on the screen while hills slide through them. About one triangle in forty is drawn on a phone.
+- **Reveal.** Freeze. The observer rises behind the camera that chooses: a wedge of the island runs from the palest at
+  the camera to red at the far shore, several levels of one mesh with no seam, and the rest is hatched.
 - **Break it.** "Level per part" off draws the whole island at the one level its nearest ground needs, as E2.6 draws one
   object: the count is several times higher. "Groups switch together" off judges each cluster alone: neighbors disagree
   and the surface tears.

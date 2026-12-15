@@ -302,7 +302,7 @@ between the two paths in one exhibit shows it. **Share point 3.**
       device pass and the human's Prediction and Explanation are open. Virtual geometry: E2.7's clusters given a
       hierarchy. A seeded island of 524,288 triangles is baked into 17,617 clusters in 14 levels, each group's error
       measured against the island; one compute pass asks every cluster whether its own error fits and its parent's does
-      not, and draws five to seven levels in one frame with no seam. From the hill on a phone's canvas 12,903 triangles
+      not, and draws five to eight levels in one frame with no seam. From the hill on a phone's canvas 12,903 triangles
       are drawn, against 97,199 at one level for the whole island; seen whole from far off, one simpler model does as
       well, and the last step says so (D89)._
 
@@ -1429,8 +1429,8 @@ out; and for each exhibit built after it, the break-it costs the phone something
   shadow-map bias exhibit), and virtual texturing's page machine again. Epic: "designed to be used with Nanite". The
   cache alone is a counter E5.4 could show today, and needs no track.
 - **Geometry streamed by cluster page** (park). Already taught: its three break-its are E3.1's, E3.5's and E3.2's. What
-  is new is that the cut does the asking, which is one counter in E2.8 ("in memory N of M") if a count in Node shows
-  that a view touches a small share of the pages.
+  is new is that the cut does the asking, which would be one counter in E2.8 ("in memory N of M") if a count in Node
+  shows that a view touches a small share of the pages.
 - **Occlusion for each cluster** (park). Already taught: E2.5's test at E2.7's grain, and both of its switches are
   E2.5's. A switch in E2.7 at most.
 - **Rasterizing small triangles in compute** (park). Cost, and nothing to see: the picture is the same by design, the

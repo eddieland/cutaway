@@ -2178,7 +2178,7 @@ clusters face away, none are outside the view, 144,896 of 327,680 triangles are 
 `technique.ts` for the same camera. Culling off draws all 327,680.
 
 **Cost.** Three storage reads a vertex, and a vertex stage that runs for every padded corner. `full` only. three's
-`renderer.info` does not count indirect draws (D52's note), so the HUD counts triangles itself.
+`renderer.info` does not count indirect draws (D53's note), so the HUD counts triangles itself.
 
 **Alternatives.**
 
@@ -3401,11 +3401,11 @@ below, because most of this decision is what they found.
 - **The model is an island, not E2.7's moon.** 512 by 512 cells of 0.3 m, 524,288 triangles, 153.6 m across, seen from a
   low hill. From its orbit the whole moon is at nearly one distance: the cut holds two levels there, and a chain made in
   one piece draws fewer triangles (5,120 against 14,486 in the spike). On the island one view runs from the ground under
-  the camera to the far shore, five to seven levels in a frame. And a heightfield's error can be measured exactly.
+  the camera to the far shore, five to eight levels in a frame. And a heightfield's error can be measured exactly.
 - **Groups of about eight clusters, chosen again at every level, with only the vertices a group shares with another
   group locked.** A lock array, not the simplifier's `LockBorder`, which would also lock the island's rim at full detail
   all the way up. Groups of four fell short of half in 159 of 4,552 groups, and the island seen whole drew twice the
-  triangles (21,525 against 9,959). A group that sheds under 15% waits for the next level's grouping; a result that
+  triangles (21,525 against 10,080). A group that sheds under 15% waits for the next level's grouping; a result that
   folds over a neighbor is refused (`tools/bake/src/cluster-groups.ts`; tested, not proven).
 - **An error is measured, and it is a bound.** The simplifier's own figure, summed up the levels, came out under the
   truth at the first two levels and at over twice it at the root. The bake now holds every cluster against the island
@@ -3432,9 +3432,9 @@ below, because most of this decision is what they found.
   half again past the whole island in view. The last caption asks the visitor to back away until one simpler model of
   the whole island draws no more than the clusters do, and an error is judged in pixels of the canvas's height, so a
   taller canvas has to back away further. By the screen's shape alone, the first build's rule, the step could not be
-  finished at 1,920 by 1,080 from any of 24 sides. Counted in Node on the baked island (`far-end.test.ts`): at 0.5 m a
-  pixel the clusters are ahead again at the far end from 12 sides of 24 at 1,080 px of height; at 0.7 the model has
-  caught up at the far end from every side on 28 canvases, and on 304 more.
+  finished at 1,920 by 1,080 from any of 24 sides. Counted in Node on the baked island, and held for six screens by
+  `far-end.test.ts`: at 0.5 m a pixel the clusters are ahead again at the far end from 12 sides of 24 at 1,080 px of
+  height; at 0.7 the model has caught up at the far end from every side on 28 canvases, and on 304 more.
 - **A phone held upright stands 54 m back and looks down 15 degrees;** a landscape screen stands 25 m back. Nearer and
   steeper (41.8 m and 18.9 degrees at 390 by 844) the far shore fitted the frame, and a third of the way round one
   level's color held 91% of the island's pixels on the Lens's side. From 54 m the most is 65%, and at each of 48 yaws
@@ -3472,9 +3472,12 @@ below, because most of this decision is what they found.
   software rasterizer for triangles the size of a pixel, culling against last frame's depth, a visibility buffer. Track
   M in the roadmap proposes exhibits for some of these.
 - That it wins everywhere. Seen whole from far off, one simpler model of the island draws no more than the clusters do
-  (2,048 against 2,673 at the far end on a phone), and the last caption sends the visitor there. At 4 px and coarser the
-  cut can draw more triangles than one level would, from far off or from above, where both counts are small (at worst
-  1,816 against 124). At 1 px from the hill it never does.
+  (2,048 against 2,673 at the far end on a phone), and the last caption sends the visitor there. At every allowed error
+  but 1 px the cut can draw more triangles than one level would: in more than half of the poses counted at 8 px and
+  coarser, from far off or from above, where both counts are small (3,468 against 124 at 16 px, looking down from 110 m
+  on a 960 by 540 canvas), and now and then at 2 px and finer (2,673 against 2,000 at 2 px from 283 m; 16,337 against
+  15,146 at a quarter of a pixel from 24.5 m on a phone). At 1 px it did in no pose counted: 360 yaws from the hill, and
+  420 poses over the whole distance, on each of three canvases.
 - An error that is exact. It is a bound from above, and loose where errors are centimeters (a group records up to 1.52
   times the furthest distance found), so the cut is finer than it was asked to be: asked for 1 px, it measured 0.79 px
   at worst on a phone, from the hill the brief began with.
@@ -3492,30 +3495,39 @@ below, because most of this decision is what they found.
 - An `Fn` without a layout is pasted in at every call. With a layout it is one shader function, and its body may read
   only its inputs and constants: a uniform read inside it drew correctly on the first visit and failed on the second
   ("struct member nodeUniform0 not found"). The shaders skill said otherwise and is corrected.
-- `compileAsync` makes pipelines for the canvas's own format unless a render target is set, and a capture's off-screen
-  output is one: every pipeline was made twice. The exhibit sets the target aside for the compile. gfx's `Uploader.warm`
-  has the same miss, left as it is.
+- `compileAsync` makes pipelines for the target a frame is drawn into, unless a render target is set, and a capture's
+  off-screen output is one: every pipeline was made twice. The exhibit sets the target aside for the compile. gfx's
+  `Uploader.warm` has the same miss, left as it is.
 - A storage buffer belongs to no geometry, so nothing frees it but the code that made it. gfx's cluster draw and E2.7's
   bounds were never freed; both are now. Measured the same way and left: on each visit the-sieve leaves 4 storage
-  buffers and an indirect one (40 MB), hide-and-seek 8 and 2 (13 MB), swarm 2 (32 MB). kit's leak check counts
-  geometries and textures, and does not see them.
+  buffers and an indirect one (40 MB), hide-and-seek 8 and 2 (13 MB), swarm 2 (32 MB), and the-tour, which is also the
+  gallery's hero, 5 and 1 (1 MB). kit's leak check counts geometries and textures, and does not see them.
 - E2.7's frozen camera keeps turning: its counts change while frozen. Left as it is.
-- Under an indirect draw kit's own "draw calls" and "triangles" rows read 1, below a headline of thousands (D52's note;
-  E2.7 has it too). Left as it is.
+- Under an indirect draw kit's own "draw calls" and "triangles" rows read 1, below a headline of thousands (3 and 2 when
+  frozen, 2 and 3 when torn; D53's note; E2.7 has it too). Left as it is.
+- Leaving while an exhibit mounts cancels nothing. The context's abort signal is aborted by the dispose of a finished
+  mount, and the app disposes a mount it no longer wants only once it has resolved (`apps/lab/src/main.ts`, kit's
+  `mount.ts`): the island's download, its inflate, the upload and the compile all run for a view already left. A
+  reviewer saw the abandoned compile log three's pipeline errors when the leave came within 60 ms of the entry, on the
+  software adapter. Left as it is: the abort is kit's and the app's.
 - Two faults in the shell that this lesson ran into, fixed for every exhibit: a pill that is on lost its dark glass, so
   its label could not be read over pale ground; and on an upright phone the stick lay over the open sheet and took the
   touches meant for the right end of its sliders.
 
-**What was run.** Headless Chromium's software WebGPU adapter, off screen (D52): ten shots at 960 by 540 and the hook at
-390 by 844. In every one the GPU's counts are `technique.ts`'s for the same camera, and the open edges in the GPU's own
-lists are 0 except in the shot that tears the surface on purpose. From the hill: 21,412 of 524,288 triangles on the
+**What was run.** Headless Chromium's software WebGPU adapter, off screen (D52): nine shots at 960 by 540 and the hook
+at 390 by 844. In every one the GPU's counts are `technique.ts`'s for the same camera, and the open edges in the GPU's
+own lists are 0 except in the shot that tears the surface on purpose. From the hill: 21,412 of 524,288 triangles on the
 desktop canvas and 12,903 on the phone's, against 164,989 and 97,199 with "Level per part" off. In Node, no open edge in
 419,706 cuts with groups switching together. The device pass driven headless passes. Nothing has run on a phone or on
 any real GPU: frame times, and whether a GPU's rounding ever moves a count, are the device pass's to say.
 
 **Cost.** A 4.8 MB download before the first frame, and 10.6 MB held in memory. Every cluster is asked every frame. 19
-storage reads for every corner of every pulled triangle. The far end is a number counted on this island, held by a test
-that bakes it (about seven seconds of the unit tests), and it has to be counted again if the bake changes.
+values read from storage for every corner of every pulled triangle, 20 with the level's tint, which three r187 writes as
+27 to 32 loads: the corner's own vertex is read twice, the two offsets twice, and the level once for each color of the
+ramp it is held against. Whether a phone's compiler folds them is not known. The far end is a number counted on this
+island, held by a test that bakes it (about six seconds of the unit tests), and it has to be counted again if the bake
+changes. That test and `technique.test.ts` import `tools/bake/src` by relative path, the first exhibit to reach into a
+tool, and no lint rule covers it.
 
 **Reopen when.** The device pass counts an open edge on a phone's GPU with "Groups switch together" on; or a swap can be
 seen at 1 px of allowed error; or the frozen view with "Level per part" off, 638,528 pulled triangles on a phone, is

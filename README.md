@@ -67,7 +67,7 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
   and by which way each cluster faces; **E5.2 Many Lights** explains three's own clustered lighting addon by reading its
   cell lists back and showing them as a heat map.
 - **E2.8 Near and Far** is virtual geometry: an island of 524,288 triangles baked into a hierarchy of clusters and drawn
-  at five to seven levels of detail in one frame, with no seam where two levels meet, beside what one level for the
+  at five to eight levels of detail in one frame, with no seam where two levels meet, beside what one level for the
   whole island would cost. It has not been measured on a phone yet.
 - **E7.1 The Tour** is the capstone: one city that streams to the horizon as a tile tree, with ten thousand walkers on a
   flow field, culled on the GPU by view, size and the city's own depth, and a guided flight through it in eight
