@@ -12,8 +12,9 @@
  *   its own:      the error of the group it was made from, and that group's bounding sphere
  *   its parent's: the error of the group that consumed it, and that group's sphere
  *
- * An error is a distance in meters: how far the simplified surface is from the island as it was modeled, measured
- * by the bake at every vertex the island has. The rule is asked of every cluster by itself, with no tree to walk:
+ * An error is a distance in meters: no point of the island as it was modeled, at a vertex or between vertices, is
+ * further than that from the simplified surface. The bake measures it. The rule is asked of every cluster by
+ * itself, with no tree to walk:
  *
  *   draw a cluster when its own error is small enough from here, and its parent's is not
  *

@@ -7,17 +7,18 @@
  * pixels at the nearest ground. Counting that needs no geometry, only each level's triangles and error. So that
  * table is all this makes: the manifest carries it, and the exhibit feeds it to core's `pickLevel`.
  *
- * Each level's error is measured (`heightfield-error.ts`): the largest distance from a vertex of the island to the
- * level's surface. The simplifier's own figure is not used at all. Summed along the chain it is 20 times under the
- * measured error at half the triangles and 3 times under at an eighth, and nearly twice over it at the coarse end.
+ * Each level's error is measured (`heightfield-error.ts`): no point of the island's ground, at a vertex or between
+ * vertices, is further than that from the level's surface. The simplifier's own figure is not used at all. Summed
+ * along the chain it is 25 times under the measured error at half the triangles and 3 times under at an eighth, and
+ * nearly twice over it at the coarse end.
  *
  * Three choices, each made so that the baseline is as good as a careful bake would make it:
  *
  *   - Every level is made from the one before. D35 made each from the original, because it stored the simplifier's
  *     figure and those figures add up along a chain. A measured error does not care how the level was made, and on
- *     the island the chained levels are the better ones where the comparison is decided: from a sixteenth of the
- *     triangles down they are off by 8% to 36% less than the same sizes made from the original (20 cm against 30
- *     at 4,095 triangles), in a sixth of the time. At a quarter and an eighth they are worse, by about a quarter.
+ *     the island the chained levels are the better ones where the comparison is decided: from an eighth of the
+ *     triangles down they are off by 7% to 37% less than the same sizes made from the original (22 cm against 30
+ *     at 4,095 triangles), and simplifying takes under a quarter of the time. At a quarter they are worse, by 15%.
  *   - Nothing is locked, the rim least of all: locked, its 2,048 edges would be in every level. It is simplified
  *     like the rest, and on the island it still never pulls back from a vertex (the ruler would count it if it did).
  *   - The chain goes on until a level is about one cluster's worth of triangles, which is where the hierarchy ends

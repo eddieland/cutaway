@@ -596,14 +596,18 @@ export const CUT_OWN_SPHERE = 8
 /** Center and radius of the group that consumed the cluster. It contains the own sphere. */
 export const CUT_PARENT_SPHERE = 12
 /**
- * How far the cluster's surface is from the island as it was modeled, in meters, measured by the bake: no vertex of
- * the island that the cluster passes over is further than this from the cluster's triangles. 0 at level 0. One
- * number for all the clusters made from one group: the largest among them, or the largest among the clusters the
- * group consumed if that is more. It is a bound at the island's vertices and says nothing of the ground between
- * them; the header of `tools/bake/src/cluster-hierarchy.ts` says what the bound rests on.
+ * How far the cluster's surface is from the island as it was modeled, in meters, measured by the bake: no point of
+ * the island's ground that the cluster passes over, at a vertex or between vertices, is further than this from the
+ * cluster's triangles. 0 at level 0. One number for all the clusters made from one group: the largest among them,
+ * or a hair over the largest among the clusters the group consumed if that is more. It is a bound from above, and
+ * the header of `tools/bake/src/cluster-hierarchy.ts` says what it rests on.
  */
 export const CUT_OWN_ERROR = 16
-/** The same for the group that consumed it, whose clusters replace it one step coarser: never less than its own. */
+/**
+ * The same for the group that consumed it, whose clusters replace it one step coarser. Never less than its own, and
+ * over it by a few 32-bit floats at the least unless its own is 0: the rule asks about the two apart, in 32 bits,
+ * and without that margin could find that the parent fits and the cluster does not.
+ */
 export const CUT_PARENT_ERROR = 17
 /** The level again, as a float, beside the errors a shader reads with it. */
 export const CUT_LEVEL = 18
@@ -634,9 +638,9 @@ export interface CutLevelEntry {
     /**
      * How far off the island is at most, in meters, when all of it is drawn at this level: the largest own error
      * among the clusters with `level <= L < parentLevel`. It never falls from one level to the next, so the list is
-     * a chain of errors as `pickLevel` wants it. Measured at the island's vertices, as `CUT_OWN_ERROR` is and as
-     * the errors in `chain` below are; each cluster against its own triangles, so the level measured as one surface
-     * can be a little under it.
+     * a chain of errors as `pickLevel` wants it. Measured on all of the island's ground, as `CUT_OWN_ERROR` is and
+     * as the errors in `chain` below are; each cluster against its own triangles, so the level measured as one
+     * surface can be a little under it.
      */
     readonly errorM: number
 }
@@ -649,8 +653,8 @@ export interface CutLevelEntry {
 export interface CutChainEntry {
     readonly triangles: number
     /**
-     * How far the level's surface is from the island's, in meters, measured: the largest distance from a vertex of
-     * the island to the level. 0 for the first entry, which is the island, and never falling after it.
+     * How far the level's surface is from the island's, in meters, measured: no point of the island's ground is
+     * further than this from the level. 0 for the first entry, which is the island, and never falling after it.
      */
     readonly errorM: number
 }

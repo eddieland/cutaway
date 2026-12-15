@@ -31,35 +31,39 @@
  * for one step, from the level below, and it is an estimate: summed up the levels it came out under the truth at
  * the island's first two levels and at more than twice the truth at its root. So it is not read. When a group has
  * made its clusters, each of them is held against the island itself, level 0, with a ruler
- * (`heightfield-error.ts`): how far from the cluster's triangles is the furthest vertex of the island that the
- * cluster passes over? The group's error is the largest of those answers, or the largest error among the clusters
- * it consumed if that is more: never less than the error of anything beneath it.
+ * (`heightfield-error.ts`): the island's own ground under the cluster, all of it and not only its vertices, is no
+ * further from the cluster's triangles than the ruler says. The group's error is the largest of those answers, or
+ * a hair over the largest error among the clusters it consumed if that is more (the hair is below): never less
+ * than the error of anything beneath it. On the island 2,331 of the 2,443 groups record their own measure and 112
+ * what they consumed.
  *
  * Each cluster against its own triangles, and not the group's four as one surface, because the four are not always
  * drawn together. They have one group behind them, but the next level sorts them into groups anew, and one can be
- * replaced while the one beside it stays. A vertex at the border between them may be nearest to the other's
- * triangles, and the other may not be there. On the island the two measures differ in 110 of 2,442 groups, by up
- * to 48%.
+ * replaced while the one beside it stays. Ground at the border between them may be nearest to the other's
+ * triangles, and the other may not be there. On the island it matters once: measured as one surface, one group of
+ * the 2,443 comes out 6% nearer than its worst cluster does alone.
  *
- * That makes the allowed error a bound, at the island's vertices. Take any eye, any allowance, and a vertex of the
- * island under a cluster of the cut. The cluster is drawn, so its group fits: its error, seen from the nearest
- * point of its sphere, is within the allowance. The vertex is no further from the cluster than that error, and no
- * nearer to the eye than the sphere, which holds it (below). So the surface that is drawn is within the allowed
- * pixels of that vertex. Three things keep it from being off by a hair:
+ * That makes the allowed error a bound, on all of the island's ground. Take any eye, any allowance, and a point of
+ * the island's surface under a cluster of the cut, a vertex or not. The cluster is drawn, so its group fits: its
+ * error, seen from the nearest point of its sphere, is within the allowance. The point is no further from the
+ * cluster than that error, and no nearer to the eye than the sphere, which holds it (below). So the surface that is
+ * drawn is within the allowed pixels of that point. Three things keep it from being off by a hair:
  *
  *   - The file stores 32-bit floats, and an error is rounded up to one, never down.
  *   - The rule runs in 32-bit floats too and rounds at every step, which can pass a group a hair early. A measured
  *     error and the reach of a sphere are raised by more than that hair (`RULE_ROUNDING_STEPS`).
- *   - A vertex on the border of two clusters is under both, and each is measured there against its own triangles:
+ *   - Ground on the border of two clusters is under both, and each is measured there against its own triangles:
  *     whichever is drawn answers for it.
  *
- * Two things it does not say:
+ * Three things it does not say:
  *
- *   - Anything about the ground between the vertices. The island's own triangles are flat there and a simplified
- *     surface can differ from them without differing at any vertex. Measured between them, a cut of the island
- *     allowed a quarter of a pixel was off by 0.30; the ruler's header has the numbers.
- *   - Anything about a vertex that no cluster of the cut passes over. There is none while every group's clusters
- *     pass over every vertex that the clusters it consumed did, and that is so for each of the island's 2,442
+ *   - How much nearer than the allowance the surface is. The ruler's figure is a bound from above, and where a
+ *     group is off by centimeters it can be well over what the group really keeps to: the ruler's header says why
+ *     and has the numbers. So a cut can be finer than its allowance asks for; it is never coarser.
+ *   - Anything from the drawn surface's side. Every point of the island is that near the surface; a point of the
+ *     surface may be further than that from the island.
+ *   - Anything about ground that no cluster of the cut passes over. There is none while every group's clusters
+ *     pass over every vertex that the clusters it consumed did, and that is so for each of the island's 2,443
  *     groups. It is a fact about this island and not a rule the bake keeps: a group's border is locked, but the
  *     island's rim is not and could pull back, and a surface that lies folded over a neighbor's ground can be
  *     simplified off it. On another island (200 cells, seed 1) one group leaves two vertices bare that way.
@@ -68,12 +72,20 @@
  * and a group's sphere holds the spheres of the clusters it consumed, so it is never further from the eye than they
  * are. An error that never shrinks, seen from a distance that never grows: going up the levels a group only gets
  * worse on screen. So there is one place on the way up where the error first becomes too large, and the cut runs
- * just under it. A sphere that falls short of one member by a rounding error can break that, and then a patch is
- * drawn twice, or not at all. So the radius is rounded up, in the 32-bit floats the file stores, until every member
- * is inside. The bound above needs one thing more of the sphere: every vertex the group's clusters pass over is
- * inside it. Nesting nearly gives that, and not quite, because level 0's spheres are meshoptimizer's and can come
- * micrometers short of their own vertices. So the radius is also made to reach the furthest of those vertices. On
- * the island that changes no radius: nesting had already made every sphere large enough.
+ * just under it.
+ *
+ * That is so in exact arithmetic, and the rule is not asked in exact arithmetic. It asks about a group and about a
+ * cluster the group consumed in two questions, in 32-bit floats, and rounds each on its own. Give a group exactly
+ * the error of a cluster it consumed, or a sphere that holds that cluster's sphere with nothing to spare, and there
+ * are eyes from which the rule finds that the group fits and the cluster does not: both are drawn, one patch of
+ * ground twice, and where the two meet their neighbors the cut is open. So a group is kept above what it consumed
+ * by more than the rule can round away: its error that many floats over the largest error beneath it, and its
+ * radius that many over what holds every member's sphere (`ORDER_ROUNDING_STEPS`, which has the sum).
+ *
+ * The bound above needs one thing more of the sphere: all the ground the group's clusters pass over is inside it.
+ * Nesting nearly gives that, and not quite, because level 0's spheres are meshoptimizer's and can come micrometers
+ * short of their own vertices. So the radius is also made to reach the furthest point of that ground. On the
+ * island that changes no radius: nesting had already made every sphere large enough.
  *
  * Eight to a group, not four. A locked vertex cannot be removed, and a small group is mostly border. In the spike,
  * groups of four fell short of half in 159 of the island's 4,552 groups, and the island seen whole drew twice the
@@ -156,10 +168,33 @@ const NO_ATTRIBUTES = new Float32Array(0)
  * millionth of the length.
  */
 const RULE_ROUNDING_STEPS = 8
+/**
+ * How many 32-bit floats a group's error is kept above the largest error it consumed, and its radius above what
+ * holding its members' spheres needs: enough that the rule, asked in 32-bit floats, never finds that a group fits
+ * and a group beneath it does not.
+ *
+ * In exact arithmetic it could not: the error beneath is no larger and its sphere is inside. But the rule asks the
+ * two questions apart and rounds each. With u for 2^-24, the most a rounding changes a number by, as a part of it:
+ * the left side of the rule's comparison, the square of error times scale plus radius, takes three roundings once
+ * the error times the scale is there, and the right side, the squared distance, five. So a group can pass with its
+ * true left side over its true right by a factor of up to (1 + u)^5 / (1 - u)^3, and the one beneath can be refused
+ * with its own under by as much. Between the two questions that is ((1 + u) / (1 - u))^8 in the squares, the fourth
+ * power in the lengths: a little over 1 + 8u. The error times the scale is rounded too, once for each of the two,
+ * which makes it the fifth power for the errors: a little over 1 + 10u.
+ *
+ * So the order holds, whatever the eye and the scale, once a group's error is that fifth power over the error
+ * beneath, and its radius that fourth power over the distance between the two centers plus the radius beneath. Both
+ * are needed: tried on pairs with one margin and not the other, either alone still fails. One float up is at least
+ * one part in 2^24 more, so eleven floats would do for the error and nine for the radius. Twelve for both leave
+ * room, and are a millionth and a half of the length. (A group that fits because its error is small from anywhere,
+ * the rule's first line, needs none of this: an error beneath it is no larger, rounded or not.)
+ */
+const ORDER_ROUNDING_STEPS = 12
 
 /**
- * The mesh has to be a heightfield on a square grid, row by row, as `islandMesh` makes it: the errors are measured
- * with a ruler that needs one (`heightfield-error.ts`), and the island is the only mesh this bakes.
+ * The mesh has to be a heightfield on a square grid, row by row, with its cells cut as `islandMesh` cuts them: the
+ * errors are measured with a ruler that needs both (`heightfield-error.ts`), and the island is the only mesh this
+ * bakes.
  */
 export interface SourceMesh {
     readonly positions: Float32Array
@@ -275,17 +310,22 @@ function roundedUp(valueM: number): number {
     return nearest < valueM ? nextFloat32(nearest) : nearest
 }
 
-/** A measured length as the rule is given it: rounded up, then raised by what the rule's rounding can take back. */
-function raised(valueM: number): number {
+/** The 32-bit float `steps` floats above the one a length rounds up to. */
+function floatsAbove(valueM: number, steps: number): number {
     let stored = roundedUp(valueM)
-    for (let step = 0; step < RULE_ROUNDING_STEPS; step++) {
+    for (let step = 0; step < steps; step++) {
         stored = nextFloat32(stored)
     }
     return stored
 }
 
+/** A measured length as the rule is given it: rounded up, then raised by what the rule's rounding can take back. */
+function raised(valueM: number): number {
+    return floatsAbove(valueM, RULE_ROUNDING_STEPS)
+}
+
 /**
- * A group's error and sphere: from the clusters it consumes, and from the island's vertices under the clusters it
+ * A group's error and sphere: from the clusters it consumes, and from the island's ground under the clusters it
  * made of them.
  */
 function recordGroup(
@@ -300,12 +340,16 @@ function recordGroup(
     const { centerX: x, centerY: y, centerZ: z } = sphere
     // meshoptimizer works in f32 and its sphere can come out a few micrometers short of a member. Grow the radius
     // to the furthest point of any member.
-    let neededM = sphere.radius
+    let nestingM = sphere.radius
     for (const { own } of members) {
-        neededM = Math.max(neededM, Math.hypot(own.x - x, own.y - y, own.z - z) + own.radius)
+        nestingM = Math.max(nestingM, Math.hypot(own.x - x, own.y - y, own.z - z) + own.radius)
     }
-    // Never less than the error of anything beneath it.
+    // Holding the members is not enough: the rule has to find it so after its own rounding.
+    let radius = floatsAbove(nestingM, ORDER_ROUNDING_STEPS)
+    // Never less than the error of anything beneath it, and for the same reason over it by a margin. A member with
+    // no error, at level 0, fits from anywhere and needs none.
     const worstM = Math.max(...members.map(({ own }) => own.errorM))
+    let errorM = worstM > 0 ? floatsAbove(worstM, ORDER_ROUNDING_STEPS) : 0
     // A step so far under that error that it would not reach it even raised changes nothing, and the ruler is told
     // not to look at it twice. Raising adds under a millionth; this is two millionths under.
     const idleM = worstM * (1 - 2e-6)
@@ -313,12 +357,14 @@ function recordGroup(
     for (const { corners } of made) {
         const under = measure(corners, stepM, x, y, z)
         stepM = under.errorM
-        // The rule takes every vertex under the group to be inside this sphere. They are inside the members'
+        // The rule takes all the ground under the group to be inside this sphere. It is inside the members'
         // spheres as a rule, but only as a rule: level 0's are meshoptimizer's and can be micrometers short.
-        neededM = Math.max(neededM, raised(under.reachM))
+        radius = Math.max(radius, raised(under.reachM))
     }
-    const errorM = stepM > idleM ? Math.max(worstM, raised(stepM)) : worstM
-    return { errorM, x, y, z, radius: roundedUp(neededM), level }
+    if (stepM > idleM) {
+        errorM = Math.max(errorM, raised(stepM))
+    }
+    return { errorM, x, y, z, radius, level }
 }
 
 /** Per level: the clusters made at it, their triangles, and the largest error on the surface drawn at that level. */
