@@ -24,6 +24,7 @@ import {
 } from '@cutaway/core'
 
 import { MAX_TRIANGLES, buildClusterHierarchy } from './cluster-hierarchy.ts'
+import { pointTriangleDistance } from './distance.ts'
 import { createHeightfieldRuler } from './heightfield-error.ts'
 import { ISLAND_CELL_M, islandHeight, islandMesh } from './island.ts'
 
@@ -123,18 +124,30 @@ const f64: Rounding = (value) => value
  * The run-time rule, in the form the exhibit's `technique.ts` and its shader use. `reachM` is the distance at which
  * the error is exactly the allowed pixels, `errorM * pixelsPerRadian / allowedPx`; a group fits when the nearest
  * point of its sphere is at least that far away, and nothing is judged from nearer than `CUT_NEAR_M`. Squared, so
- * there is no square root for a GPU and JavaScript to round differently.
+ * there is no square root for a GPU and JavaScript to round differently. `sphere` is x, y, z and radius.
  */
-function fits(c: number, error: number, sphere: number, eye: readonly number[], pxScale: number, r: Rounding): boolean {
-    const reachM = r(lane(c, error) * pxScale)
+function fitsIn(
+    errorM: number,
+    sphere: ArrayLike<number>,
+    eye: readonly number[],
+    pxScale: number,
+    r: Rounding,
+): boolean {
+    const reachM = r(errorM * pxScale)
     if (reachM <= CUT_NEAR_M) {
         return true
     }
-    const dx = r(lane(c, sphere) - (eye[0] ?? 0))
-    const dy = r(lane(c, sphere + 1) - (eye[1] ?? 0))
-    const dz = r(lane(c, sphere + 2) - (eye[2] ?? 0))
-    const outer = r(reachM + lane(c, sphere + 3))
+    const dx = r((sphere[0] ?? 0) - (eye[0] ?? 0))
+    const dy = r((sphere[1] ?? 0) - (eye[1] ?? 0))
+    const dz = r((sphere[2] ?? 0) - (eye[2] ?? 0))
+    const outer = r(reachM + (sphere[3] ?? 0))
     return r(outer * outer) <= r(r(r(dx * dx) + r(dy * dy)) + r(dz * dz))
+}
+
+/** The rule asked of cluster c: `error` and `sphere` are the lanes to read. */
+function fits(c: number, error: number, sphere: number, eye: readonly number[], pxScale: number, r: Rounding): boolean {
+    const at = c * CUT_BOUNDS_STRIDE + sphere
+    return fitsIn(lane(c, error), hierarchy.bounds.subarray(at, at + 4), eye, pxScale, r)
 }
 
 /** A cluster is in the cut when its own group's error fits and its parent's does not. */
@@ -295,67 +308,307 @@ test('every whole level is a surface too', () => {
     }
 })
 
+// ---------------------------------------------------------------------------------------------------------------
+// The errors, measured again here with nothing of the bake's ruler: every vertex of the island that a cluster passes
+// over, against every triangle of that cluster.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** A vertex's column and row on the grid. */
+const column = (v: number): number => v % SIDE
+const row = (v: number): number => Math.floor(v / SIDE)
+
+/** Which way the path from vertex `from` to vertex `to` and on to grid point (i, j) turns: 0 for straight on. */
+const turn = (from: number, to: number, i: number, j: number): number =>
+    (column(to) - column(from)) * (j - row(from)) - (i - column(from)) * (row(to) - row(from))
+
 /**
- * How far over its own figures the hierarchy may be when it is measured. A cluster's error is what the simplifier
- * reported for each step, summed (the header of `cluster-hierarchy.ts`), and that report is an estimate. For the
- * first step it is under the truth: on this island level 1 records 3.5 cm and the ruler finds 5.0, 1.42 times as
- * much. From level 2 up the sum more than covers it (0.8 times at level 2, about a half at the coarse levels). So
- * the allowed error is not an upper bound. The worst cut here is 1.46 times over its allowance, at a quarter of a
- * pixel, and 23 of the 336 cuts are over theirs, none of them at 8 or 16 px. One and a half is the tightest round
- * figure that holds.
+ * The vertices of the island that cluster c passes over, its border included, each once. Decided in whole numbers:
+ * under a triangle, the paths along its three edges to a grid point never turn both ways. A triangle standing on
+ * edge, three vertices in a row, has nothing under it.
  */
-const MEASURED_OVER_RECORDED = 1.5
+function verticesUnder(c: number): number[] {
+    const found = new Set<number>()
+    const list = corners[c] ?? []
+    for (let t = 0; t < list.length; t += 3) {
+        const [a = 0, b = 0, cc = 0] = list.slice(t, t + 3)
+        if (turn(a, b, column(cc), row(cc)) === 0) {
+            continue
+        }
+        for (let j = Math.min(row(a), row(b), row(cc)); j <= Math.max(row(a), row(b), row(cc)); j++) {
+            for (
+                let i = Math.min(column(a), column(b), column(cc));
+                i <= Math.max(column(a), column(b), column(cc));
+                i++
+            ) {
+                const turns = [turn(a, b, i, j), turn(b, cc, i, j), turn(cc, a, i, j)]
+                if (turns.every((side) => side >= 0) || turns.every((side) => side <= 0)) {
+                    found.add(j * SIDE + i)
+                }
+            }
+        }
+    }
+    return [...found]
+}
+const under = all.map((c) => verticesUnder(c))
+
+/** How far vertex v is from the nearest point of cluster c's own triangles, in meters: every triangle is tried. */
+function awayM(v: number, c: number): number {
+    const p = mesh.positions
+    const at = (index: number): number => p[index] ?? 0
+    const list = corners[c] ?? []
+    let nearestM = Infinity
+    for (let t = 0; t < list.length; t += 3) {
+        const [a = 0, b = 0, cc = 0] = list.slice(t, t + 3).map((corner) => corner * 3)
+        nearestM = Math.min(
+            nearestM,
+            pointTriangleDistance(
+                at(v * 3),
+                at(v * 3 + 1),
+                at(v * 3 + 2),
+                at(a),
+                at(a + 1),
+                at(a + 2),
+                at(b),
+                at(b + 1),
+                at(b + 2),
+                at(cc),
+                at(cc + 1),
+                at(cc + 2),
+            ),
+        )
+    }
+    return nearestM
+}
+
+/**
+ * The groups, read back from the lanes. A group is one record shared by the clusters it made, as their own, and by
+ * the clusters it consumed, as their parent's: so the clusters with one sphere and level in those lanes are one
+ * group's.
+ */
+interface Group {
+    readonly made: number[]
+    readonly consumed: number[]
+}
+const groups = new Map<string, Group>()
+function groupOf(c: number, sphere: number, level: number): Group {
+    const key = `${[0, 1, 2, 3].map((k) => lane(c, sphere + k)).join(' ')} at ${lane(c, level)}`
+    const group = groups.get(key) ?? { made: [], consumed: [] }
+    groups.set(key, group)
+    return group
+}
+for (const c of all) {
+    if (lane(c, CUT_LEVEL) > 0) {
+        groupOf(c, CUT_OWN_SPHERE, CUT_LEVEL).made.push(c)
+    }
+    if (lane(c, CUT_PARENT_LEVEL) !== CUT_NO_PARENT_LEVEL) {
+        groupOf(c, CUT_PARENT_SPHERE, CUT_PARENT_LEVEL).consumed.push(c)
+    }
+}
+
+/**
+ * How many 32-bit floats the bake raises a record above the float it rounds up to (`RULE_ROUNDING_STEPS` in
+ * `cluster-hierarchy.ts`), and the same rounding and raising done here another way: through the float's bits in a
+ * typed array.
+ */
+const RAISED_BY = 8
+const bitsOfFloat = new Uint32Array(1)
+const floatOfBits = new Float32Array(bitsOfFloat.buffer)
+/** The 32-bit float at or above a length, and then `steps` floats above that. */
+function floatsAbove(valueM: number, steps: number): number {
+    // Rounded to the nearest float, which may be the one below.
+    floatOfBits[0] = valueM
+    bitsOfFloat[0] = (bitsOfFloat[0] ?? 0) + (Math.fround(valueM) < valueM ? 1 : 0) + steps
+    return floatOfBits[0]
+}
+const raised = (valueM: number): number => floatsAbove(valueM, RAISED_BY)
+
+test('a group has one record: the clusters it made carry it as their own and those it consumed as their parent', () => {
+    // Every group made something out of something, and every cluster above level 0 was made by one.
+    assert.ok(groups.size > 50, `${groups.size} groups`)
+    let made = 0
+    for (const group of groups.values()) {
+        assert.ok(group.made.length > 0 && group.consumed.length > group.made.length)
+        made += group.made.length
+        const errorM = lane(group.made[0] ?? 0, CUT_OWN_ERROR)
+        assert.ok(group.made.every((c) => lane(c, CUT_OWN_ERROR) === errorM))
+        assert.ok(group.consumed.every((c) => lane(c, CUT_PARENT_ERROR) === errorM))
+    }
+    assert.equal(made, clusterCount - (levels[0]?.clusters ?? 0))
+})
+
+test("a group's error is measured: the furthest a vertex is from the cluster over it, or what it consumed", () => {
+    let measuredGroups = 0
+    for (const group of groups.values()) {
+        // The group's own step: each cluster it made, against the vertices of the island that cluster passes over.
+        let stepM = 0
+        for (const c of group.made) {
+            for (const v of under[c] ?? []) {
+                stepM = Math.max(stepM, awayM(v, c))
+            }
+        }
+        const recordedM = lane(group.made[0] ?? 0, CUT_OWN_ERROR)
+        const beneathM = Math.max(...group.consumed.map((c) => lane(c, CUT_OWN_ERROR)))
+        // Never under the measure, and never under anything beneath it.
+        assert.ok(recordedM >= stepM && recordedM >= beneathM)
+        // And not a float more than that: where the group's own step is the larger, the record is the measure,
+        // raised as the bake raises it. Anything else here, and somebody has made a bound hold by padding it.
+        const stepRaisedM = stepM > 0 ? raised(stepM) : 0
+        assert.equal(recordedM, Math.max(stepRaisedM, beneathM))
+        measuredGroups += stepRaisedM > beneathM ? 1 : 0
+    }
+    // The step is the larger in most groups, so most records are measures and not something handed up.
+    assert.ok(measuredGroups > groups.size * 0.75, `${measuredGroups} of ${groups.size} groups record their own step`)
+})
+
+test("every vertex under a group is inside the group's sphere, as stored, with the rule's rounding to spare", () => {
+    const p = mesh.positions
+    let asked = 0
+    for (const group of groups.values()) {
+        const first = group.made[0] ?? 0
+        for (const c of group.made) {
+            for (const v of under[c] ?? []) {
+                const dx = (p[v * 3] ?? 0) - lane(first, CUT_OWN_SPHERE)
+                const dy = (p[v * 3 + 1] ?? 0) - lane(first, CUT_OWN_SPHERE + 1)
+                const dz = (p[v * 3 + 2] ?? 0) - lane(first, CUT_OWN_SPHERE + 2)
+                // oxlint-disable-next-line unicorn/prefer-modern-math-apis -- the bake's sum: hypot rounds another way
+                const toCenterM = Math.sqrt(dx * dx + dy * dy + dz * dz)
+                assert.ok(raised(toCenterM) <= lane(first, CUT_OWN_SPHERE + 3), `cluster ${c}, vertex ${v}`)
+                asked += 1
+            }
+        }
+    }
+    assert.ok(asked > vertexCount * (levels.length - 1))
+})
+
+test('every whole level and every cut passes over every vertex of the island', () => {
+    // What the errors are measured at is the vertices a cluster passes over. So the allowed error covers a vertex
+    // only if some cluster of the cut is over it: the rim, which is not locked, must not have pulled back.
+    const seen = new Uint32Array(vertexCount)
+    let stamp = 0
+    const covered = (ids: readonly number[]): number => {
+        stamp += 1
+        let count = 0
+        for (const c of ids) {
+            for (const v of under[c] ?? []) {
+                count += seen[v] === stamp ? 0 : 1
+                seen[v] = stamp
+            }
+        }
+        return count
+    }
+    for (const l of levels.keys()) {
+        const drawn = all.filter((c) => word(c, CUT_CLUSTER_LEVEL) <= l && l < lane(c, CUT_PARENT_LEVEL))
+        assert.equal(covered(drawn), vertexCount, `level ${l}`)
+    }
+    for (const eye of eyes) {
+        for (const allowedPx of ALLOWED_PX) {
+            assert.equal(covered(selectCut(eye, PX_PER_RADIAN / allowedPx, f64)), vertexCount)
+        }
+    }
+})
 
 /** The triangles of some clusters as one list of indices: the surface the ruler measures. */
 function surfaceOf(ids: readonly number[]): Uint32Array {
     return new Uint32Array(ids.flatMap((c) => corners[c] ?? []))
 }
 
-test('measured, a whole level is off by at most one and a half times the error it records', () => {
+test('measured as one surface, no whole level is off by more than the error it records', () => {
     const measure = createHeightfieldRuler(mesh.positions)
-    const over: number[] = []
     for (const [l, level] of levels.entries()) {
         const drawn = all.filter((c) => word(c, CUT_CLUSTER_LEVEL) <= l && l < lane(c, CUT_PARENT_LEVEL))
+        // The bake's own ruler for a whole surface, the one the plain chain's levels are measured with.
         const measuredM = measure(surfaceOf(drawn))
         assert.equal(measuredM > 0, l > 0, `level ${l} is off by ${measuredM} m`)
-        const limitM = level.errorM * MEASURED_OVER_RECORDED
-        assert.ok(measuredM <= limitM, `level ${l} records ${level.errorM} m and is off by ${measuredM} m`)
-        if (measuredM > level.errorM) {
-            over.push(l)
-        }
+        assert.ok(measuredM <= level.errorM, `level ${l} records ${level.errorM} m and is off by ${measuredM} m`)
+        // Nor is the record far over it. It may be a little: a cluster is measured against its own triangles, and
+        // a vertex at its border can be nearer to the cluster beside it.
+        assert.ok(level.errorM <= measuredM * 1.01, `level ${l} records ${level.errorM} m for ${measuredM} m`)
     }
-    // Only the first step's figure is under what it cost. If this fails because no level is over any more, the
-    // bake has begun to record true bounds: bring MEASURED_OVER_RECORDED down to 1.
-    assert.deepEqual(over, [1])
 })
 
-test('measured, a cut is off by at most one and a half times the allowed error, from any eye', () => {
-    const measure = createHeightfieldRuler(mesh.positions)
-    const p = mesh.positions
-    // Per vertex: the pixels that a meter of error there takes up on the eye's screen. As in the rule, nothing is
-    // judged from nearer than `CUT_NEAR_M`.
-    const pxPerM = new Float32Array(vertexCount)
-    let worst = 0
-    for (const eye of eyes) {
-        for (let v = 0; v < vertexCount; v++) {
-            const awayM = Math.hypot(
-                (p[v * 3] ?? 0) - (eye[0] ?? 0),
-                (p[v * 3 + 1] ?? 0) - (eye[1] ?? 0),
-                (p[v * 3 + 2] ?? 0) - (eye[2] ?? 0),
-            )
-            pxPerM[v] = PX_PER_RADIAN / Math.max(awayM, CUT_NEAR_M)
+for (const [name, rounding] of [
+    ['64-bit', f64],
+    ['32-bit', Math.fround],
+] as const) {
+    test(`measured, no cut is off by more than the allowed error, from any eye, in ${name} arithmetic`, () => {
+        const measure = createHeightfieldRuler(mesh.positions)
+        const p = mesh.positions
+        // Per vertex: the pixels that a meter of error there takes up on the eye's screen. As in the rule, nothing
+        // is judged from nearer than `CUT_NEAR_M`. In 64 bits, so that nothing is rounded between the distance
+        // and the pixels.
+        const pxPerM = new Float64Array(vertexCount)
+        let nearest = 0
+        for (const eye of eyes) {
+            // The eye is where the rule saw it: a shader's is in 32 bits.
+            const [x = 0, y = 0, z = 0] = eye.map((coordinate) => rounding(coordinate))
+            for (let v = 0; v < vertexCount; v++) {
+                const awayFromEyeM = Math.hypot((p[v * 3] ?? 0) - x, (p[v * 3 + 1] ?? 0) - y, (p[v * 3 + 2] ?? 0) - z)
+                pxPerM[v] = PX_PER_RADIAN / Math.max(awayFromEyeM, CUT_NEAR_M)
+            }
+            for (const allowedPx of ALLOWED_PX) {
+                // The largest error anywhere on the island as this eye sees it, in pixels: the distance from each
+                // of the island's vertices to the cut's surface, over that vertex's distance from the eye.
+                const px = measure(surfaceOf(selectCut(eye, PX_PER_RADIAN / allowedPx, rounding)), pxPerM)
+                const from = eye.map((coordinate) => coordinate.toFixed(2)).join(', ')
+                assert.ok(px <= allowedPx, `${px} px for ${allowedPx} allowed, from ${from}`)
+                nearest = Math.max(nearest, px / allowedPx)
+            }
         }
-        for (const allowedPx of ALLOWED_PX) {
-            // The largest error anywhere on the island as this eye sees it, in pixels: the distance from each of
-            // the island's vertices to the cut's surface, over that vertex's distance from the eye.
-            const px = measure(surfaceOf(selectCut(eye, PX_PER_RADIAN / allowedPx, f64)), pxPerM)
-            const from = eye.map((x) => x.toFixed(2)).join(', ')
-            assert.ok(px <= allowedPx * MEASURED_OVER_RECORDED, `${px} px for ${allowedPx} allowed, from ${from}`)
-            worst = Math.max(worst, px / allowedPx)
+        // And the allowance is not kept by staying far under it: some cut comes within a tenth of its own.
+        assert.ok(nearest > 0.9, `the nearest any cut comes to its allowance is ${nearest} of it`)
+    })
+}
+
+test('asked in 32 bits the rule passes a group a hair early, and never one whose record was raised', () => {
+    // Why a record is raised at all. The rule rounds at every step, so it can find that a group fits when, worked
+    // out exactly, its error times the scale plus its radius is a hair over the distance to the eye. Here are
+    // groups whose true error and reach are known, seen from eyes set a few floats either side of that edge, and
+    // asked about twice: stored rounded up and no more, and stored as the bake stores them.
+    const edge = createRng(29)
+    const part = 2 ** -24
+    let early = 0
+    let earliest = 0
+    let fitting = 0
+    for (let trial = 0; trial < 200_000; trial++) {
+        const center = [(edge.next() - 0.5) * 150, edge.next() * 14, (edge.next() - 0.5) * 150].map((coordinate) =>
+            Math.fround(coordinate),
+        )
+        const [x = 0, y = 0, z = 0] = center
+        const errorM = 0.005 * 2000 ** edge.next()
+        const reachM = 0.5 + edge.next() ** 2 * 120
+        const pxScale = PX_PER_RADIAN / (ALLOWED_PX[trial % ALLOWED_PX.length] ?? 1)
+        // Exactly: the nearest the eye may come to the center before the error is over the allowed pixels.
+        const edgeM = errorM * pxScale + reachM
+        const tilt = edge.next() * Math.PI
+        const around = edge.next() * Math.PI * 2
+        const fromCenterM = edgeM * (1 + (edge.next() * 28 - 8) * part)
+        const eye = [
+            x + Math.sin(tilt) * Math.cos(around) * fromCenterM,
+            y + Math.cos(tilt) * fromCenterM,
+            z + Math.sin(tilt) * Math.sin(around) * fromCenterM,
+        ].map((coordinate) => Math.fround(coordinate))
+        const [eyeX = 0, eyeY = 0, eyeZ = 0] = eye
+        const over = edgeM / Math.hypot(x - eyeX, y - eyeY, z - eyeZ) - 1
+        if (errorM * pxScale <= CUT_NEAR_M * 1.01) {
+            // Judged from the near plane, where no sphere is asked.
+            continue
+        }
+        const roundedUp = Float32Array.of(x, y, z, floatsAbove(reachM, 0))
+        if (over > 0 && fitsIn(floatsAbove(errorM, 0), roundedUp, eye, Math.fround(pxScale), Math.fround)) {
+            early += 1
+            earliest = Math.max(earliest, over)
+        }
+        const stored = Float32Array.of(x, y, z, raised(reachM))
+        if (fitsIn(raised(errorM), stored, eye, Math.fround(pxScale), Math.fround)) {
+            fitting += 1
+            assert.ok(over <= 0, `trial ${trial}: it fits, and is ${over / part} parts in 2^24 over`)
         }
     }
-    // And the figure is not slack: some cut is over what it was allowed. See MEASURED_OVER_RECORDED if this fails.
-    assert.ok(worst > 1, `the worst cut is at ${worst} of its allowance`)
+    // Rounded up and no more, the rule is early, by more than one part in 2^24 and by under the six that its
+    // arithmetic allows at the very worst. A record is raised by eight floats, each at least one such part of it.
+    assert.ok(early > 500, `${early} groups passed early`)
+    assert.ok(earliest > part && earliest < 6 * part, `${earliest / part} parts in 2^24 early at most`)
+    assert.ok(fitting > 50_000, `${fitting} groups fit as stored`)
 })
 
 test('judged by its own tight sphere, a cluster disagrees with its neighbors and the surface tears', () => {

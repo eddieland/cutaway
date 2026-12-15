@@ -27,25 +27,53 @@
  * would also lock the island's rim, which borders nothing and should simplify like the rest. Groups are made anew
  * at every level, so a border locked at one level lies inside a group at the next and is free to go.
  *
- * Errors add up. E2.6's chain (D35) made every level from the original, so the simplifier's figure was the level's
- * error. Here a level is made from the level below, and the simplifier measures that one step. So a group's error
- * is the largest error among the clusters it consumed plus its own step: never less than the error of anything
- * beneath it.
+ * Errors are measured. E2.6's chain (D35) stores the simplifier's own figure for a level. Here that figure would be
+ * for one step, from the level below, and it is an estimate: summed up the levels it came out under the truth at
+ * the island's first two levels and at more than twice the truth at its root. So it is not read. When a group has
+ * made its clusters, each of them is held against the island itself, level 0, with a ruler
+ * (`heightfield-error.ts`): how far from the cluster's triangles is the furthest vertex of the island that the
+ * cluster passes over? The group's error is the largest of those answers, or the largest error among the clusters
+ * it consumed if that is more: never less than the error of anything beneath it.
  *
- * That error is an estimate, not a bound, because the simplifier's figure for a step is one. Measured against the
- * island (`heightfield-error.ts`), the first two levels are further off than they record: level 1 by 2.2 cm for 1.9
- * recorded and level 2 by 6.4 for 5.1, and one cluster of level 1 by 1.4 cm for 0.8. From level 3 up the sum is
- * well over the truth: 20 cm measured at level 5 for 29 recorded, 3.9 m at the root for 9.1. So where a cut draws
- * its first two levels it can be further off than it was allowed: over 48 eyes on the island, 1.27 px at worst for
- * 1 allowed and 0.37 for a quarter, and never over from 2 px up. The tests hold a small island to one and a half
- * times its allowance.
+ * Each cluster against its own triangles, and not the group's four as one surface, because the four are not always
+ * drawn together. They have one group behind them, but the next level sorts them into groups anew, and one can be
+ * replaced while the one beside it stays. A vertex at the border between them may be nearest to the other's
+ * triangles, and the other may not be there. On the island the two measures differ in 110 of 2,442 groups, by up
+ * to 48%.
  *
- * Spheres nest. The run-time rule judges a group's error from the nearest point of its sphere, and a group's sphere
- * holds the spheres of the clusters it consumed, so it is never further from the eye than they are. An error that
- * never shrinks, seen from a distance that never grows: going up the levels a group only gets worse on screen. So
- * there is one place on the way up where the error first becomes too large, and the cut runs just under it. A
- * sphere that falls short of one member by a rounding error can break that, and then a patch is drawn twice, or
- * not at all. So the radius is rounded up, in the 32-bit floats the file stores, until every member is inside.
+ * That makes the allowed error a bound, at the island's vertices. Take any eye, any allowance, and a vertex of the
+ * island under a cluster of the cut. The cluster is drawn, so its group fits: its error, seen from the nearest
+ * point of its sphere, is within the allowance. The vertex is no further from the cluster than that error, and no
+ * nearer to the eye than the sphere, which holds it (below). So the surface that is drawn is within the allowed
+ * pixels of that vertex. Three things keep it from being off by a hair:
+ *
+ *   - The file stores 32-bit floats, and an error is rounded up to one, never down.
+ *   - The rule runs in 32-bit floats too and rounds at every step, which can pass a group a hair early. A measured
+ *     error and the reach of a sphere are raised by more than that hair (`RULE_ROUNDING_STEPS`).
+ *   - A vertex on the border of two clusters is under both, and each is measured there against its own triangles:
+ *     whichever is drawn answers for it.
+ *
+ * Two things it does not say:
+ *
+ *   - Anything about the ground between the vertices. The island's own triangles are flat there and a simplified
+ *     surface can differ from them without differing at any vertex. Measured between them, a cut of the island
+ *     allowed a quarter of a pixel was off by 0.30; the ruler's header has the numbers.
+ *   - Anything about a vertex that no cluster of the cut passes over. There is none while every group's clusters
+ *     pass over every vertex that the clusters it consumed did, and that is so for each of the island's 2,442
+ *     groups. It is a fact about this island and not a rule the bake keeps: a group's border is locked, but the
+ *     island's rim is not and could pull back, and a surface that lies folded over a neighbor's ground can be
+ *     simplified off it. On another island (200 cells, seed 1) one group leaves two vertices bare that way.
+ *
+ * Spheres nest, and hold the ground. The run-time rule judges a group's error from the nearest point of its sphere,
+ * and a group's sphere holds the spheres of the clusters it consumed, so it is never further from the eye than they
+ * are. An error that never shrinks, seen from a distance that never grows: going up the levels a group only gets
+ * worse on screen. So there is one place on the way up where the error first becomes too large, and the cut runs
+ * just under it. A sphere that falls short of one member by a rounding error can break that, and then a patch is
+ * drawn twice, or not at all. So the radius is rounded up, in the 32-bit floats the file stores, until every member
+ * is inside. The bound above needs one thing more of the sphere: every vertex the group's clusters pass over is
+ * inside it. Nesting nearly gives that, and not quite, because level 0's spheres are meshoptimizer's and can come
+ * micrometers short of their own vertices. So the radius is also made to reach the furthest of those vertices. On
+ * the island that changes no radius: nesting had already made every sphere large enough.
  *
  * Eight to a group, not four. A locked vertex cannot be removed, and a small group is mostly border. In the spike,
  * groups of four fell short of half in 159 of the island's 4,552 groups, and the island seen whole drew twice the
@@ -92,6 +120,8 @@ import {
 import type { CutLevelEntry } from '@cutaway/core'
 
 import { EdgeTable, createGroupMerger, folds, groupNeighbors, withoutFlaps } from './cluster-groups.ts'
+import { createPatchRuler } from './heightfield-error.ts'
+import type { PatchRuler } from './heightfield-error.ts'
 
 /** E2.7's default cluster: 64 triangles on 64 vertices at most, so its vertex pulling draws these unchanged. */
 export const MAX_TRIANGLES = 64
@@ -110,10 +140,27 @@ const GROUP_MIN = 5
 const GROUP_MAX = 12
 /** A group that keeps more than this share of its triangles is stuck. */
 const STUCK_SHARE = 0.85
-/** No limit on the simplifier's error: a group goes to half, and what that cost is recorded, not capped. */
+/** No limit on the simplifier's error: a group goes to half, and what that cost is measured, not capped. */
 const ANY_ERROR = 1e9
 const NO_ATTRIBUTES = new Float32Array(0)
+/**
+ * How many 32-bit floats a measured error, and the reach of a group's sphere, are raised above the float they round
+ * up to, to pay for the rule's own rounding.
+ *
+ * The rule (`fits`, in the exhibit's `technique.ts`) runs in 32-bit floats, as a shader does, and rounds at every
+ * step: the scale, the error times the scale, that plus the radius, and the square; on the other side three
+ * differences, their squares and two sums. Each rounding is half a float's step at most. Worked through, the rule
+ * can take a group as fitting when its error times the scale, plus its radius, is over the distance by up to six
+ * parts in 2^24, and one step of a float is at least one such part of it. (Tried on 200,000 groups set at that
+ * edge, it was early by two parts at most.) Seven steps would pay for six parts; eight leave room, and are under a
+ * millionth of the length.
+ */
+const RULE_ROUNDING_STEPS = 8
 
+/**
+ * The mesh has to be a heightfield on a square grid, row by row, as `islandMesh` makes it: the errors are measured
+ * with a ruler that needs one (`heightfield-error.ts`), and the island is the only mesh this bakes.
+ */
 export interface SourceMesh {
     readonly positions: Float32Array
     readonly indices: Uint32Array
@@ -142,15 +189,19 @@ interface GroupRecord {
     readonly level: number
 }
 
-interface Cluster {
+/** A cluster's triangles and tight bounds: all of it but the two records, which need the triangles first. */
+interface Piece {
     /** At most 64 indices into the mesh's positions. */
     readonly vertices: Uint32Array
     /** Three u8 per triangle, into `vertices`. */
     readonly triangles: Uint8Array
-    /** The same triangles as indices into the mesh's positions: what the grouping and the merging read. */
+    /** The same triangles as indices into the mesh's positions: what the grouping, the merging and the ruler read. */
     readonly corners: Uint32Array
     /** The tight sphere and the normal cone. */
     readonly cull: MeshletBounds
+}
+
+interface Cluster extends Piece {
     readonly own: GroupRecord
     /** Null until a group consumes it, and for the root always. */
     parent: GroupRecord | null
@@ -158,14 +209,9 @@ interface Cluster {
 
 /**
  * Cut triangles into clusters, the same call at every level. `toMesh` turns the indices used here into the mesh's
- * (null when they already are), and `madeBy` is the group whose triangles these are (null at level 0).
+ * (null when they already are).
  */
-function cutIntoClusters(
-    indices: Uint32Array,
-    positions: Float32Array,
-    toMesh: Uint32Array | null,
-    madeBy: GroupRecord | null,
-): Cluster[] {
+function cutIntoClusters(indices: Uint32Array, positions: Float32Array, toMesh: Uint32Array | null): Piece[] {
     const built = MeshoptClusterizer.buildMeshletsSpatial(
         indices,
         positions,
@@ -181,18 +227,20 @@ function cutIntoClusters(
             .slice(vertexOffset, vertexOffset + vertexCount)
             .map((v) => (toMesh === null ? v : (toMesh[v] ?? 0)))
         const triangles = built.triangles.slice(byteOffset, byteOffset + triangleCount * 3)
-        // Nothing was simplified to make level 0: no error, and a cluster's own tight sphere stands in for a group's.
-        const own = madeBy ?? {
-            errorM: 0,
-            x: cull.centerX,
-            y: cull.centerY,
-            z: cull.centerZ,
-            radius: cull.radius,
-            level: 0,
-        }
         const corners = new Uint32Array(triangles).map((corner) => vertices[corner] ?? 0)
-        return { vertices, triangles, corners, cull, own, parent: null }
+        return { vertices, triangles, corners, cull }
     })
+}
+
+/** A piece as a cluster of the group that made it. Nothing has consumed it yet. */
+function asCluster(piece: Piece, own: GroupRecord): Cluster {
+    return { ...piece, own, parent: null }
+}
+
+/** Level 0. Nothing was simplified to make it: no error, and a cluster's own tight sphere stands in for a group's. */
+function asModeled(piece: Piece): Cluster {
+    const { centerX: x, centerY: y, centerZ: z, radius } = piece.cull
+    return asCluster(piece, { errorM: 0, x, y, z, radius, level: 0 })
 }
 
 /** 1 for every vertex that clusters of two different groups use: the borders, which simplifying must not touch. */
@@ -221,25 +269,56 @@ function nextFloat32(value: number): number {
     return floatBits.getFloat32(0)
 }
 
-/** A group's error and sphere, from the clusters it consumes and what simplifying them cost. */
-function recordGroup(members: readonly Cluster[], stepErrorM: number, level: number): GroupRecord {
+/** The 32-bit float at or above a length. The file stores 32-bit floats, and nothing in it may come out short. */
+function roundedUp(valueM: number): number {
+    const nearest = Math.fround(valueM)
+    return nearest < valueM ? nextFloat32(nearest) : nearest
+}
+
+/** A measured length as the rule is given it: rounded up, then raised by what the rule's rounding can take back. */
+function raised(valueM: number): number {
+    let stored = roundedUp(valueM)
+    for (let step = 0; step < RULE_ROUNDING_STEPS; step++) {
+        stored = nextFloat32(stored)
+    }
+    return stored
+}
+
+/**
+ * A group's error and sphere: from the clusters it consumes, and from the island's vertices under the clusters it
+ * made of them.
+ */
+function recordGroup(
+    members: readonly Cluster[],
+    made: readonly Piece[],
+    measure: PatchRuler,
+    level: number,
+): GroupRecord {
     const centers = new Float32Array(members.flatMap(({ own }) => [own.x, own.y, own.z]))
     const radii = new Float32Array(members.map(({ own }) => own.radius))
     const sphere = MeshoptClusterizer.computeSphereBounds(centers, 3, radii, 1)
+    const { centerX: x, centerY: y, centerZ: z } = sphere
     // meshoptimizer works in f32 and its sphere can come out a few micrometers short of a member. Grow the radius
-    // to the furthest point of any member, then to the next f32 at or above it: the file stores f32.
+    // to the furthest point of any member.
     let neededM = sphere.radius
     for (const { own } of members) {
-        const toCenterM = Math.hypot(own.x - sphere.centerX, own.y - sphere.centerY, own.z - sphere.centerZ)
-        neededM = Math.max(neededM, toCenterM + own.radius)
+        neededM = Math.max(neededM, Math.hypot(own.x - x, own.y - y, own.z - z) + own.radius)
     }
-    let radius = Math.fround(neededM)
-    while (radius < neededM) {
-        radius = nextFloat32(radius)
-    }
+    // Never less than the error of anything beneath it.
     const worstM = Math.max(...members.map(({ own }) => own.errorM))
-    const errorM = Math.fround(worstM + stepErrorM)
-    return { errorM, x: sphere.centerX, y: sphere.centerY, z: sphere.centerZ, radius, level }
+    // A step so far under that error that it would not reach it even raised changes nothing, and the ruler is told
+    // not to look at it twice. Raising adds under a millionth; this is two millionths under.
+    const idleM = worstM * (1 - 2e-6)
+    let stepM = idleM
+    for (const { corners } of made) {
+        const under = measure(corners, stepM, x, y, z)
+        stepM = under.errorM
+        // The rule takes every vertex under the group to be inside this sphere. They are inside the members'
+        // spheres as a rule, but only as a rule: level 0's are meshoptimizer's and can be micrometers short.
+        neededM = Math.max(neededM, raised(under.reachM))
+    }
+    const errorM = stepM > idleM ? Math.max(worstM, raised(stepM)) : worstM
+    return { errorM, x, y, z, radius: roundedUp(neededM), level }
 }
 
 /** Per level: the clusters made at it, their triangles, and the largest error on the surface drawn at that level. */
@@ -310,7 +389,8 @@ export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHi
     await Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.ready])
     const merge = createGroupMerger(mesh.positions)
     const edges = new EdgeTable(mesh.indices.length / 3)
-    const levels = [cutIntoClusters(mesh.indices, mesh.positions, null, null)]
+    const measure = createPatchRuler(mesh.positions)
+    const levels = [cutIntoClusters(mesh.indices, mesh.positions, null).map((piece) => asModeled(piece))]
     // The clusters no group has consumed yet. Together they cover the mesh exactly once.
     let surface = levels[0] ?? []
     // A level's number has to stay under the one that marks the root. No mesh comes near: the island has 14 levels.
@@ -323,10 +403,10 @@ export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHi
             const lock = Uint8Array.from(group.toMesh, (v) => shared[v] ?? 0)
             // Half the group's triangles, as a count of indices.
             const half = Math.floor(group.indices.length / 6) * 3
-            // `ErrorAbsolute`: the error in meters, not as a share of the group's size. Never `Prune`, which deletes
-            // small pieces (it left open edges on the spike's moon), nor `Regularize`, whose errors are so much
-            // larger that the island drew three to eleven times the triangles.
-            const [result, stepErrorM] = MeshoptSimplifier.simplifyWithAttributes(
+            // No flags. Never `Prune`, which deletes small pieces (it left open edges on the spike's moon), nor
+            // `Regularize`, whose errors are so much larger that the island drew three to eleven times the
+            // triangles. The simplifier's own figure for the step is not read: the result is measured below.
+            const [result] = MeshoptSimplifier.simplifyWithAttributes(
                 group.indices,
                 group.positions,
                 3,
@@ -336,7 +416,7 @@ export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHi
                 lock,
                 half,
                 ANY_ERROR,
-                ['ErrorAbsolute'],
+                [],
             )
             const simplified = withoutFlaps(result, lock.length)
             const stuck = simplified.length === 0 || simplified.length > group.indices.length * STUCK_SHARE
@@ -345,11 +425,12 @@ export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHi
                 continue
             }
             // One record for the whole group: the parent of all it consumed and the own of all it made.
-            const record = recordGroup(members, stepErrorM, levels.length)
+            const pieces = cutIntoClusters(simplified, group.positions, group.toMesh)
+            const record = recordGroup(members, pieces, measure, levels.length)
             for (const member of members) {
                 member.parent = record
             }
-            made.push(...cutIntoClusters(simplified, group.positions, group.toMesh, record))
+            made.push(...pieces.map((piece) => asCluster(piece, record)))
         }
         if (made.length === 0) {
             // Nothing would simplify. What is left stays as several roots, which is still a surface.

@@ -4,8 +4,9 @@
  *
  * Files, beside the other baked assets:
  *   cut.json               the manifest: counts, the lengths of the runs, each level's clusters and error, and
- *                          the same island as a plain LOD chain, a table of triangles and measured error that the
- *                          exhibit compares itself with (`plain-chain.ts`). The chain's geometry is not kept.
+ *                          the same island as a plain LOD chain, a table of triangles and error that the exhibit
+ *                          compares itself with (`plain-chain.ts`). The chain's geometry is not kept. Both sets of
+ *                          errors are measured against the island, with one ruler (`heightfield-error.ts`).
  *   cut-<hash>/island.bin  five runs end to end, stored as one gzip stream:
  *                          positions three f32 per vertex, in meters; every level indexes them
  *                          clusters  four u32 each: vertex offset, triangle byte offset, level, triangle count

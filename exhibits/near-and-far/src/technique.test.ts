@@ -582,7 +582,7 @@ test('from the ground the cut draws less than half of what one level does; from 
         most = Math.max(most, counts.triangles / counts.oneLevelTriangles)
     }
     assert.ok(more >= 4, `the cut draws more than one level from ${more} of ${ABOVE.length} heights`)
-    assert.ok(most > 2 && most < 4, `at worst ${most.toFixed(2)} times as much`)
+    assert.ok(most > 3 && most < 5, `at worst ${most.toFixed(2)} times as much`)
 })
 
 // ---------------------------------------------------------------------------------------------------------------
