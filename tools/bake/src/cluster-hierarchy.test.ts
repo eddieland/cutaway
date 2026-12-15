@@ -23,7 +23,7 @@ import {
     pixelsPerRadian,
 } from '@cutaway/core'
 
-import { MAX_TRIANGLES, buildClusterHierarchy } from './cluster-hierarchy.ts'
+import { MAX_TRIANGLES, buildClusterHierarchy, countBare, groupRadius } from './cluster-hierarchy.ts'
 import { createHeightfieldRuler } from './heightfield-error.ts'
 import type { Weigh } from './heightfield-error.ts'
 import { ISLAND_CELL_M, islandHeight, islandMesh } from './island.ts'
@@ -529,6 +529,28 @@ test("all the ground under a group is inside the group's sphere, as stored, with
     assert.ok(asked > vertexCount * (levels.length - 1))
 })
 
+test("a group's sphere reaches the furthest ground under its clusters, where its members' spheres do not", () => {
+    // In a build the members' spheres hold that ground with room to spare, nearly always: no island built here has
+    // a group where they do not, and the test above passes without the reach being asked for at all. So the case
+    // is made by hand. Holding the members' spheres takes 12.5 m, and the ground reaches 20 micrometers further:
+    // level 0's spheres are meshoptimizer's, and can come that short of their own vertices. What the group is kept
+    // above its members by, twelve floats, is 11 micrometers at this length and does not reach it.
+    const nestingM = 12.5
+    const keptAboveM = floatsAbove(nestingM, KEPT_ABOVE_BY)
+    const reachM = nestingM + 20e-6
+    assert.ok(keptAboveM < reachM)
+    // The radius is the ground's reach then, raised as a measured length is: the same demand the test above makes.
+    assert.equal(groupRadius(nestingM, reachM), raised(reachM))
+    // Ground the members' spheres hold changes nothing, however near their edge it is.
+    assert.equal(groupRadius(nestingM, 3), keptAboveM)
+    assert.equal(groupRadius(nestingM, nestingM), keptAboveM)
+    // The two margins meet four floats past the members' spheres: ground that reaches there, raised by its eight,
+    // is at the twelve the group is kept above them by. A float further, and it is the ground that sets the radius.
+    const meetingM = floatsAbove(nestingM, KEPT_ABOVE_BY - RAISED_BY)
+    assert.equal(groupRadius(nestingM, meetingM), keptAboveM)
+    assert.equal(groupRadius(nestingM, floatsAbove(meetingM, 1)), floatsAbove(keptAboveM, 1))
+})
+
 /** Twice the area of cluster c seen from above, in cells: what it covers of the grid, less what it covers twice. */
 function areaOnGrid(c: number): number {
     const list = corners[c] ?? []
@@ -572,6 +594,45 @@ test('every whole level and every cut passes over all of the island, every verte
             assert.equal(area(cut), 2 * CELLS * CELLS)
         }
     }
+})
+
+test('the build counts the vertices its groups leave bare: none here, three on an island that has them', async () => {
+    // Why every cut passes over every vertex, in the test above: no group passes over less than it consumed. The
+    // count again, from the finished tables and with this file's own idea of what is under a cluster.
+    let bare = 0
+    for (const group of groups.values()) {
+        const kept = new Set(group.made.flatMap((c) => under[c] ?? []))
+        const had = new Set(group.consumed.flatMap((c) => under[c] ?? []))
+        assert.ok(kept.size > 0 && had.size > 0)
+        bare += [...had].filter((v) => !kept.has(v)).length
+    }
+    assert.equal(bare, 0)
+    assert.equal(hierarchy.bareVertices, 0)
+    // It is so of this island and not of every one. With 160 cells and seed 15, a cluster of level 5 lies folded
+    // over three vertices that the cluster beside it passes over too (17964 to 17966), and the group of level 6
+    // that consumes it simplifies the fold away. The build goes on and says so; refusing the island is the bake's
+    // business (`cut.ts`).
+    const folded = await buildClusterHierarchy(islandMesh(160, ISLAND_CELL_M, 15))
+    assert.equal(folded.bareVertices, 3)
+    assert.equal(folded.levels.at(-1)?.clusters, 1)
+})
+
+/** A cluster as the count of bare vertices sees it: the island's vertices it is over. */
+function clusterOver(...vertices: number[]): { ground: Uint32Array } {
+    return { ground: Uint32Array.from(vertices) }
+}
+
+test('a vertex is bare once in a group, however many of the clusters it consumed pass over it', () => {
+    // On the island above the three bare vertices are each under one of the clusters their group consumed, so the
+    // case is made by hand. Two clusters consumed, over vertices 1 2 3 and 3 4 5, and one made of them, over 1 2
+    // and 5: vertex 3 was under both and is under nothing now, and vertex 4 was under one.
+    const marks = new Uint32Array(8)
+    const consumed = [clusterOver(1, 2, 3), clusterOver(3, 4, 5)]
+    assert.equal(countBare(consumed, [clusterOver(1, 2, 5)], marks, 1), 2)
+    // The next group has the next mark, and nothing of the last one's is left in its way: vertex 3 is bare again,
+    // and vertices 1 and 2, which the last group's clusters were over, are not under this one's.
+    assert.equal(countBare([clusterOver(1, 2, 3)], [clusterOver(6)], marks, 2), 3)
+    assert.equal(countBare([clusterOver(1, 2, 3)], [clusterOver(3, 1), clusterOver(2)], marks, 3), 0)
 })
 
 /** The triangles of some clusters as one list of indices: the surface the ruler measures. */

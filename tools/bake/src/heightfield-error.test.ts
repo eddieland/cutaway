@@ -409,6 +409,27 @@ test('the reach is to the furthest point of the ground under the patch, which ne
     assert.equal(patchErrorM(spike, corner), 4)
 })
 
+/** A list of vertices in rising order, to compare with another whatever order either came in. */
+function rising(vertices: Iterable<number>): number[] {
+    return [...vertices].toSorted((a, b) => a - b)
+}
+
+test("a patch's vertices are the island's under any of its triangles, border included, each once", () => {
+    // Whatever the ground does: here it is flat, and nothing is measured as off.
+    const measure = createPatchRuler(grid(5, () => 0))
+    assert.deepEqual(rising(measure(CORNER, 0, 0, 0, 0).vertices), [0, 1, 2, 5, 6, 10])
+    // The other half of that square shares the long edge, vertices 2, 6 and 10. As one patch they are listed once.
+    const otherHalf = new Uint32Array([2, 10, 12])
+    assert.deepEqual(rising(measure(otherHalf, 0, 0, 0, 0).vertices), [2, 6, 7, 10, 11, 12])
+    const square = measure(new Uint32Array([...CORNER, ...otherHalf]), 0, 0, 0, 0).vertices
+    assert.deepEqual(rising(square), [0, 1, 2, 5, 6, 7, 10, 11, 12])
+    // A triangle standing on edge passes over nothing, its own three vertices included.
+    assert.deepEqual([...measure(new Uint32Array([0, 2, 4]), 0, 0, 0, 0).vertices], [])
+    // A list is the caller's: the ruler's next patch, with vertices of its own to list, does not write over it.
+    assert.deepEqual(rising(measure(otherHalf, 0, 0, 0, 0).vertices), [2, 6, 7, 10, 11, 12])
+    assert.deepEqual(rising(square), [0, 1, 2, 5, 6, 7, 10, 11, 12])
+})
+
 /**
  * A patch the slow way (`testing.ts`): every flat piece of the ground under each of its triangles, against every
  * triangle of the patch, for the one that keeps nearest to all of the piece. Also what the triangle above alone
@@ -432,6 +453,7 @@ function everyPieceUnder(slow: SlowGround, patch: Uint32Array): { errorM: number
 test('on patches of a simplified island it finds what trying every piece of ground finds, the slow way', async () => {
     await MeshoptSimplifier.ready
     const mesh = islandMesh(24)
+    const side = Math.round(Math.sqrt(mesh.positions.length / 3))
     const measure = createPatchRuler(mesh.positions)
     const slow = createSlowGround(mesh)
     let patches = 0
@@ -448,7 +470,18 @@ test('on patches of a simplified island it finds what trying every piece of grou
             assert.ok(Math.abs(found.reachM - reachM) < ROUNDING_M)
             // Known beforehand or not, an error is the same error; and a larger one known beforehand stands.
             assert.equal(measure(patch, found.errorM / 2, 1, 2, 0).errorM, found.errorM)
-            assert.equal(measure(patch, found.errorM + 1, 1, 2, 0).errorM, found.errorM + 1)
+            const known = measure(patch, found.errorM + 1, 1, 2, 0)
+            assert.equal(known.errorM, found.errorM + 1)
+            // The vertices under the patch, by a test of each vertex against each triangle that is not the
+            // ruler's. They are the same list when an error known beforehand leaves no ground to measure.
+            const under = Array.from({ length: side * side }, (_, v) => v).filter((v) =>
+                Array.from({ length: patch.length / 3 }, (_, t) => patch.subarray(t * 3, t * 3 + 3)).some(
+                    ([a = 0, b = 0, c = 0]) => isUnder(side, a, b, c, v),
+                ),
+            )
+            assert.equal(new Set(found.vertices).size, found.vertices.length, 'each once')
+            assert.deepEqual(rising(found.vertices), under)
+            assert.deepEqual(known.vertices, found.vertices)
             patches += 1
             furthestM = Math.max(furthestM, errorM)
             byAnother += errorM < aboveM - 0.001 ? 1 : 0

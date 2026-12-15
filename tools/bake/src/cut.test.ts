@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { CUT_BOUNDS_STRIDE, CUT_CLUSTER_STRIDE, isCutManifest, parseCutIsland } from '@cutaway/core'
 
 import { buildClusterHierarchy } from './cluster-hierarchy.ts'
-import { bakeCut } from './cut.ts'
+import { bakeCut, packCut } from './cut.ts'
 import { ISLAND_CELL_M, islandMesh } from './island.ts'
 import { bakePlainChain } from './plain-chain.ts'
 
@@ -45,6 +45,19 @@ test('the file round-trips: inflated and parsed, it is the island and its hierar
     assert.equal(island.bounds.buffer, buffer, 'views, not copies')
     // Handing over the file as fetched, still compressed, is caught by its size.
     assert.throws(() => parseCutIsland(new Uint8Array(wire).buffer, manifest), /bytes inflated/u)
+})
+
+test('an island whose hierarchy left ground bare is refused, and the refusal says what to change', async () => {
+    const mesh = islandMesh(CELLS)
+    const hierarchy = await buildClusterHierarchy(mesh)
+    // This island has none, and is packed: the same file `bakeCut` made of it.
+    assert.equal(hierarchy.bareVertices, 0)
+    assert.deepEqual((await packCut(mesh, hierarchy, CELLS)).manifest, manifest)
+    // No island this small leaves a vertex bare with the seed the bake uses (`cluster-hierarchy.test.ts` builds
+    // one that does, with another seed), so the count is put in by hand. Nothing else about the hierarchy differs.
+    const refused = packCut(mesh, { ...hierarchy, bareVertices: 2 }, CELLS)
+    await assert.rejects(refused, /^Error: The island of 48 cells a side is not baked: .* leaves 2 of the island's/u)
+    await assert.rejects(refused, /bake another island\. Change ISLAND_SEED or ISLAND_CELLS in .*island\.ts/u)
 })
 
 test('the manifest says what the file holds, and survives JSON', () => {

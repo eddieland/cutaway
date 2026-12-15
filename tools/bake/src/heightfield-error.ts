@@ -49,7 +49,8 @@
  *     is kept because a ruler that skipped them would report a missing shore as no error at all.
  *   - `createPatchRuler` measures a patch, a cluster of the hierarchy: a few triangles, only the ground under
  *     them, and only they may answer for it. A patch has neighbors, and they may not be drawn when it is. It also
- *     says how far that ground reaches from a point, which a sphere that has to hold it needs to know.
+ *     says how far that ground reaches from a point, which a sphere that has to hold it needs to know, and which of
+ *     the island's vertices are in it, which is how the hierarchy finds ground that a group has left bare.
  *
  * Three shortcuts, none of which changes an answer. The point of a triangle straight above or below a point of the
  * ground is no nearer than the nearest, so that vertical gap is the most the distance can be, and it costs one
@@ -658,6 +659,11 @@ export interface PatchMeasure {
     readonly errorM: number
     /** How far the furthest point of that ground is from the point that was asked with, in meters. */
     readonly reachM: number
+    /**
+     * The island's vertices in that ground: every one a triangle of the patch passes over, the patch's border
+     * included, each once. A new list at every call, for the caller to keep.
+     */
+    readonly vertices: Uint32Array
 }
 
 /**
@@ -675,13 +681,45 @@ export type PatchRuler = (indices: Uint32Array, atLeastM: number, x: number, y: 
  * what stands over that ground, whatever is drawn next to it.
  *
  * The same pass also finds how far that ground reaches from a point. The ground is made of flat pieces, so the
- * furthest of their corners is the furthest of all of it.
+ * furthest of their corners is the furthest of all of it. And it lists the island's vertices in that ground, which
+ * laying a triangle over the grid has already sorted from the rest.
  *
- * Nothing here is the size of the grid: a patch costs what its own triangles cover.
+ * No call does work the size of the grid: a patch costs what its own triangles cover.
  */
 export function createPatchRuler(positions: Float32Array): PatchRuler {
     const side = gridSide(positions)
     const over = createOverlay()
+    /** Per vertex: the last patch it was listed for, so that a vertex two triangles share is listed once. */
+    const listedFor = new Uint32Array(side * side)
+    /** Patches are counted from 1: no vertex has been listed for patch 0. */
+    let patch = 0
+    /** The vertices under the patch being measured. It grows to hold the largest patch there has been. */
+    let under = new Uint32Array(256)
+
+    /** Adds to `under`, from `count` on, the vertices under the triangle that `lay` laid. The count after. */
+    const listUnder = (count: number): number => {
+        const { outside, firstI, firstJ, columns, rows } = over
+        if (count + columns * rows > under.length) {
+            // Room for every vertex of the rectangle, so that the loop below has nothing to check.
+            const grown = new Uint32Array((count + columns * rows) * 2)
+            grown.set(under)
+            under = grown
+        }
+        let listed = count
+        let at = 0
+        for (let j = firstJ; j < firstJ + rows; j++) {
+            const first = j * side + firstI
+            for (let v = first; v < first + columns; v++) {
+                if (outside[at] === 0 && listedFor[v] !== patch) {
+                    listedFor[v] = patch
+                    under[listed] = v
+                    listed += 1
+                }
+                at += 1
+            }
+        }
+        return listed
+    }
 
     /**
      * How near one triangle of the patch keeps to all of the piece: the triangle above it, or a nearer one of the
@@ -697,10 +735,14 @@ export function createPatchRuler(positions: Float32Array): PatchRuler {
 
     return (indices, atLeastM, x, y, z) => {
         Object.assign(over, { reaching: true, fromX: x, fromY: y, fromZ: z, pastGapM: atLeastM, pastReachSquared: 0 })
+        patch += 1
+        let listed = 0
         for (let t = 0; t < indices.length; t += 3) {
             if (!lay(positions, side, indices[t] ?? 0, indices[t + 1] ?? 0, indices[t + 2] ?? 0, over)) {
                 continue
             }
+            // Every vertex under the triangle, whatever `atLeastM` lets the measuring below skip.
+            listed = listUnder(listed)
             while (nextPiece(positions, side, over)) {
                 for (let k = 0; k < over.count; k++) {
                     const dx = (over.points[k * 3] ?? 0) - x
@@ -714,6 +756,6 @@ export function createPatchRuler(positions: Float32Array): PatchRuler {
                 }
             }
         }
-        return { errorM: over.pastGapM, reachM: Math.sqrt(over.pastReachSquared) }
+        return { errorM: over.pastGapM, reachM: Math.sqrt(over.pastReachSquared), vertices: under.slice(0, listed) }
     }
 }

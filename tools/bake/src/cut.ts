@@ -23,6 +23,10 @@
  *
  * The directory is named after a hash of the runs before they are compressed: the name should follow the content,
  * not the version of zlib that packed it.
+ *
+ * Not every island is written. The exhibit says that no point of the island is further from what is drawn than the
+ * allowed error, and that holds only where some cluster is over the ground. A hierarchy whose groups left a vertex
+ * of the island bare (`bareVertices`, in `cluster-hierarchy.ts`) is refused, with the way out in the message.
  */
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
@@ -30,19 +34,37 @@ import { gzipSync } from 'node:zlib'
 import type { CutManifest } from '@cutaway/core'
 
 import { MAX_TRIANGLES, buildClusterHierarchy } from './cluster-hierarchy.ts'
+import type { ClusterHierarchy } from './cluster-hierarchy.ts'
 import { ISLAND_CELLS, ISLAND_CELL_M, islandMesh } from './island.ts'
+import type { IslandMesh } from './island.ts'
 import { bakePlainChain } from './plain-chain.ts'
 
 const CUT_FILE = 'island.bin'
 /** zlib's most thorough setting. The island is baked once a build and downloaded by every visitor. */
 const GZIP_LEVEL = 9
 
-/** The file of the bake, by name, and the manifest that describes it. `cells` is the island's size, for tests. */
-export async function bakeCut(
-    cells = ISLAND_CELLS,
-): Promise<{ manifest: CutManifest; files: Map<string, Uint8Array> }> {
-    const mesh = islandMesh(cells)
-    const hierarchy = await buildClusterHierarchy(mesh)
+/** What the bake of the cut hands over: its file, by name, and the manifest that describes it. */
+interface BakedCut {
+    readonly manifest: CutManifest
+    readonly files: Map<string, Uint8Array>
+}
+
+/**
+ * An island of `cells` cells a side and the hierarchy built over it, as the file and its manifest. Apart from
+ * `bakeCut` so that a test can hand over a hierarchy that left ground bare, and see it refused.
+ */
+export async function packCut(mesh: IslandMesh, hierarchy: ClusterHierarchy, cells: number): Promise<BakedCut> {
+    const bare = hierarchy.bareVertices
+    if (bare > 0) {
+        throw new Error(
+            `The island of ${cells} cells a side is not baked: its cluster hierarchy leaves ${bare} of the ` +
+                "island's vertices bare. Some group made clusters that do not pass over ground the clusters it " +
+                'consumed did, so a cut may have no cluster over that ground, and the allowed error bounds only ' +
+                'ground that a cluster is over. This comes of the shape of the island and is not repaired in the ' +
+                'hierarchy: bake another island. Change ISLAND_SEED or ISLAND_CELLS in tools/bake/src/island.ts ' +
+                'and bake again.',
+        )
+    }
     const runs = [mesh.positions, hierarchy.clusters, hierarchy.bounds, hierarchy.vertices, hierarchy.triangles].map(
         (run) => new Uint8Array(run.buffer, run.byteOffset, run.byteLength),
     )
@@ -71,4 +93,10 @@ export async function bakeCut(
         chain: await bakePlainChain(mesh),
     }
     return { manifest, files: new Map([[CUT_FILE, wire]]) }
+}
+
+/** The file of the bake, by name, and the manifest that describes it. `cells` is the island's size, for tests. */
+export async function bakeCut(cells = ISLAND_CELLS): Promise<BakedCut> {
+    const mesh = islandMesh(cells)
+    return packCut(mesh, await buildClusterHierarchy(mesh), cells)
 }

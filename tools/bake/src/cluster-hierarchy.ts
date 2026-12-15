@@ -63,10 +63,13 @@
  *   - Anything from the drawn surface's side. Every point of the island is that near the surface; a point of the
  *     surface may be further than that from the island.
  *   - Anything about ground that no cluster of the cut passes over. There is none while every group's clusters
- *     pass over every vertex that the clusters it consumed did, and that is so for each of the island's 2,443
- *     groups. It is a fact about this island and not a rule the bake keeps: a group's border is locked, but the
- *     island's rim is not and could pull back, and a surface that lies folded over a neighbor's ground can be
- *     simplified off it. On another island (200 cells, seed 1) one group leaves two vertices bare that way.
+ *     pass over every vertex that the clusters it consumed did. Nothing in the build makes that so: a group's
+ *     border is locked, but the island's rim is not and could pull back, and a surface that lies folded over a
+ *     neighbor's ground can be simplified off it. On another island (200 cells, seed 1) one group leaves two
+ *     vertices bare that way. So it is counted: the build says how many vertices its groups left bare
+ *     (`bareVertices`), and the bake refuses to write an island with any (`cut.ts`). The island has none in its
+ *     2,443 groups. The count is of the island's vertices, and the ground between them is not looked at. And it
+ *     asks for more than the bound needs: at every level those two vertices are still under a neighbor's cluster.
  *
  * Spheres nest, and hold the ground. The run-time rule judges a group's error from the nearest point of its sphere,
  * and a group's sphere holds the spheres of the clusters it consumed, so it is never further from the eye than they
@@ -84,8 +87,8 @@
  *
  * The bound above needs one thing more of the sphere: all the ground the group's clusters pass over is inside it.
  * Nesting nearly gives that, and not quite, because level 0's spheres are meshoptimizer's and can come micrometers
- * short of their own vertices. So the radius is also made to reach the furthest point of that ground. On the
- * island that changes no radius: nesting had already made every sphere large enough.
+ * short of their own vertices. So the radius is also made to reach the furthest point of that ground
+ * (`groupRadius`). On the island that changes no radius: nesting had already made every sphere large enough.
  *
  * Eight to a group, not four. A locked vertex cannot be removed, and a small group is mostly border. In the spike,
  * groups of four fell short of half in 159 of the island's 4,552 groups, and the island seen whole drew twice the
@@ -211,6 +214,13 @@ export interface ClusterHierarchy {
     /** Three u8 per triangle, indices into the cluster's vertices; padded with zeros to a multiple of four bytes. */
     readonly triangles: Uint8Array
     readonly levels: readonly CutLevelEntry[]
+    /**
+     * Not in the file. How many of the island's vertices a group left bare, summed over the groups: under a cluster
+     * the group consumed, and under none of the clusters it made of them. The allowed error says nothing about
+     * ground that no cluster is over (the header), so this has to be 0 for an island that ships, and `cut.ts`
+     * refuses one where it is not. It is a count of vertices: ground between them is not looked at.
+     */
+    readonly bareVertices: number
 }
 
 /** One group's verdict on itself: the parent of the clusters it consumed, and the own of the clusters it made. */
@@ -236,7 +246,13 @@ interface Piece {
     readonly cull: MeshletBounds
 }
 
-interface Cluster extends Piece {
+/** A piece laid over the island: once it is known which of the island's vertices are under it. */
+interface LaidPiece extends Piece {
+    /** The island's vertices it passes over, its border included, each once: what a group must not leave bare. */
+    readonly ground: Uint32Array
+}
+
+interface Cluster extends LaidPiece {
     readonly own: GroupRecord
     /** Null until a group consumes it, and for the root always. */
     parent: GroupRecord | null
@@ -268,14 +284,17 @@ function cutIntoClusters(indices: Uint32Array, positions: Float32Array, toMesh: 
 }
 
 /** A piece as a cluster of the group that made it. Nothing has consumed it yet. */
-function asCluster(piece: Piece, own: GroupRecord): Cluster {
+function asCluster(piece: LaidPiece, own: GroupRecord): Cluster {
     return { ...piece, own, parent: null }
 }
 
-/** Level 0. Nothing was simplified to make it: no error, and a cluster's own tight sphere stands in for a group's. */
+/**
+ * Level 0. Nothing was simplified to make it: no error, and a cluster's own tight sphere stands in for a group's.
+ * Its triangles are the island's own, half a cell each, and pass over no vertex but their corners.
+ */
 function asModeled(piece: Piece): Cluster {
     const { centerX: x, centerY: y, centerZ: z, radius } = piece.cull
-    return asCluster(piece, { errorM: 0, x, y, z, radius, level: 0 })
+    return asCluster({ ...piece, ground: piece.vertices }, { errorM: 0, x, y, z, radius, level: 0 })
 }
 
 /** 1 for every vertex that clusters of two different groups use: the borders, which simplifying must not touch. */
@@ -325,15 +344,33 @@ function raised(valueM: number): number {
 }
 
 /**
+ * The radius of a group's sphere about its center. Two things are asked of the sphere, and each is given what the
+ * rule's rounding could take back:
+ *
+ *   - It holds every member's sphere, which takes `nestingM`. Holding them is not enough: the rule has to find it
+ *     so after its own rounding.
+ *   - It holds all the ground under the group's clusters, which reaches `reachM` from the center: the rule takes
+ *     that ground to be inside. It is inside the members' spheres as a rule, but only as a rule: level 0's are
+ *     meshoptimizer's and can be micrometers short.
+ *
+ * Apart from `recordGroup`, and exported, for the second: no island the tests build has a group whose ground
+ * reaches past its members' spheres and their margin, so a test asks this with one made by hand.
+ */
+export function groupRadius(nestingM: number, reachM: number): number {
+    return Math.max(floatsAbove(nestingM, ORDER_ROUNDING_STEPS), raised(reachM))
+}
+
+/**
  * A group's error and sphere: from the clusters it consumes, and from the island's ground under the clusters it
- * made of them.
+ * made of them. The ruler that measures that ground also says which of the island's vertices are in it, and the
+ * pieces come back with them: `laid`.
  */
 function recordGroup(
     members: readonly Cluster[],
     made: readonly Piece[],
     measure: PatchRuler,
     level: number,
-): GroupRecord {
+): { record: GroupRecord; laid: LaidPiece[] } {
     const centers = new Float32Array(members.flatMap(({ own }) => [own.x, own.y, own.z]))
     const radii = new Float32Array(members.map(({ own }) => own.radius))
     const sphere = MeshoptClusterizer.computeSphereBounds(centers, 3, radii, 1)
@@ -344,8 +381,6 @@ function recordGroup(
     for (const { own } of members) {
         nestingM = Math.max(nestingM, Math.hypot(own.x - x, own.y - y, own.z - z) + own.radius)
     }
-    // Holding the members is not enough: the rule has to find it so after its own rounding.
-    let radius = floatsAbove(nestingM, ORDER_ROUNDING_STEPS)
     // Never less than the error of anything beneath it, and for the same reason over it by a margin. A member with
     // no error, at level 0, fits from anywhere and needs none.
     const worstM = Math.max(...members.map(({ own }) => own.errorM))
@@ -354,17 +389,50 @@ function recordGroup(
     // not to look at it twice. Raising adds under a millionth; this is two millionths under.
     const idleM = worstM * (1 - 2e-6)
     let stepM = idleM
-    for (const { corners } of made) {
-        const under = measure(corners, stepM, x, y, z)
+    // How far the ground under the clusters made reaches from the center.
+    let reachM = 0
+    const laid: LaidPiece[] = []
+    for (const piece of made) {
+        const under = measure(piece.corners, stepM, x, y, z)
         stepM = under.errorM
-        // The rule takes all the ground under the group to be inside this sphere. It is inside the members'
-        // spheres as a rule, but only as a rule: level 0's are meshoptimizer's and can be micrometers short.
-        radius = Math.max(radius, raised(under.reachM))
+        reachM = Math.max(reachM, under.reachM)
+        laid.push({ ...piece, ground: under.vertices })
     }
     if (stepM > idleM) {
         errorM = Math.max(errorM, raised(stepM))
     }
-    return { errorM, x, y, z, radius, level }
+    return { record: { errorM, x, y, z, radius: groupRadius(nestingM, reachM), level }, laid }
+}
+
+/**
+ * How many of the island's vertices a group leaves bare: under a cluster it consumed, and under none of the clusters
+ * it made of them. `marks` is scratch, one per vertex, and `mark` a number that no group before was given.
+ *
+ * Exported for a test to ask with lists made by hand: on the islands the tests build, no vertex that is left bare
+ * is under two of the clusters consumed.
+ */
+export function countBare(
+    consumed: readonly Pick<LaidPiece, 'ground'>[],
+    made: readonly Pick<LaidPiece, 'ground'>[],
+    marks: Uint32Array,
+    mark: number,
+): number {
+    for (const { ground } of made) {
+        for (const v of ground) {
+            marks[v] = mark
+        }
+    }
+    let bare = 0
+    for (const { ground } of consumed) {
+        for (const v of ground) {
+            // Marked as it is counted: two of the clusters can pass over one vertex, and it is bare once.
+            if (marks[v] !== mark) {
+                marks[v] = mark
+                bare += 1
+            }
+        }
+    }
+    return bare
 }
 
 /** Per level: the clusters made at it, their triangles, and the largest error on the surface drawn at that level. */
@@ -389,7 +457,7 @@ function countLevels(clusters: readonly Cluster[]): CutLevelEntry[] {
 }
 
 /** The clusters as the file's tables, in the order they were made: level 0 first. */
-function pack(clusters: readonly Cluster[]): ClusterHierarchy {
+function pack(clusters: readonly Cluster[], bareVertices: number): ClusterHierarchy {
     const table = new Uint32Array(clusters.length * CUT_CLUSTER_STRIDE)
     const bounds = new Float32Array(clusters.length * CUT_BOUNDS_STRIDE)
     const vertices = new Uint32Array(clusters.reduce((sum, cluster) => sum + cluster.vertices.length, 0))
@@ -427,16 +495,24 @@ function pack(clusters: readonly Cluster[]): ClusterHierarchy {
         vertices,
         triangles,
         levels: countLevels(clusters),
+        bareVertices,
     }
 }
 
-/** Build the hierarchy over a mesh. The same mesh always gives the same tables. */
+/**
+ * Build the hierarchy over a mesh. The same mesh always gives the same tables. A mesh whose groups leave ground
+ * bare is built like any other, and the count says so: whether that is acceptable is the caller's to decide.
+ */
 export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHierarchy> {
     await Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.ready])
     const merge = createGroupMerger(mesh.positions)
     const edges = new EdgeTable(mesh.indices.length / 3)
     const measure = createPatchRuler(mesh.positions)
     const levels = [cutIntoClusters(mesh.indices, mesh.positions, null).map((piece) => asModeled(piece))]
+    /** Scratch for `countBare`: per vertex, the last group whose clusters it was found under. Groups count from 1. */
+    const lastGroup = new Uint32Array(mesh.positions.length / 3)
+    let groupCount = 0
+    let bareVertices = 0
     // The clusters no group has consumed yet. Together they cover the mesh exactly once.
     let surface = levels[0] ?? []
     // A level's number has to stay under the one that marks the root. No mesh comes near: the island has 14 levels.
@@ -472,11 +548,13 @@ export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHi
             }
             // One record for the whole group: the parent of all it consumed and the own of all it made.
             const pieces = cutIntoClusters(simplified, group.positions, group.toMesh)
-            const record = recordGroup(members, pieces, measure, levels.length)
+            const { record, laid } = recordGroup(members, pieces, measure, levels.length)
+            groupCount += 1
+            bareVertices += countBare(members, laid, lastGroup, groupCount)
             for (const member of members) {
                 member.parent = record
             }
-            made.push(...pieces.map((piece) => asCluster(piece, record)))
+            made.push(...laid.map((piece) => asCluster(piece, record)))
         }
         if (made.length === 0) {
             // Nothing would simplify. What is left stays as several roots, which is still a surface.
@@ -485,5 +563,5 @@ export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHi
         levels.push(made)
         surface = [...surface.filter((cluster) => cluster.parent === null), ...made]
     }
-    return pack(levels.flat())
+    return pack(levels.flat(), bareVertices)
 }
