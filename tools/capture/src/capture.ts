@@ -137,6 +137,7 @@ const SLOW_SECONDS_A_SHOT: Readonly<Record<string, number>> = {
     'far-enough': 25,
     'no-engine': 25,
     siege: 20,
+    'near-and-far': 20,
 }
 /** What --plan aims a slice at. Setting up a job costs about 90 s, so much shorter slices are mostly setup. */
 const SLICE_SECONDS = 240

@@ -2,12 +2,25 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
+    CUT_BOUNDS_STRIDE,
+    CUT_CLUSTER_STRIDE,
+    CUT_CONE,
+    CUT_CULL_SPHERE,
+    CUT_LEVEL,
+    CUT_NO_PARENT_ERROR_M,
+    CUT_OWN_ERROR,
+    CUT_OWN_SPHERE,
+    CUT_PARENT_ERROR,
+    CUT_PARENT_LEVEL,
+    CUT_PARENT_SPHERE,
     FLOATS_PER_VERTEX,
     TILE_QUAD_TOP,
     TILE_QUAD_WALLS,
     concatMeshTables,
     expandedSize,
+    isCutManifest,
     parseChunkRecipe,
+    parseCutIsland,
     parseMeshTable,
     parseTileMesh,
     tileMeshLiveBytes,
@@ -15,7 +28,7 @@ import {
     writeMeshTable,
     writeTileMesh,
 } from './baked.ts'
-import type { MeshTable } from './baked.ts'
+import type { CutManifest, MeshTable } from './baked.ts'
 
 function triangle(offset: number) {
     const vertices = new Float32Array(24)
@@ -167,4 +180,88 @@ test('a tile mesh expands each rectangle into a quad that faces the way its kind
 test('a tile mesh that will not fit in bytes is refused', () => {
     assert.throws(() => writeTileMesh({ span: 300, cellM: 1, stepM: 1, colors: [], quads: [] }))
     assert.throws(() => writeTileMesh({ span: 8, cellM: 1, stepM: 1, colors: [], quads: [0, 0, 0, 0, 0, 0, 256, 0] }))
+})
+
+/** A manifest for two clusters on three vertices: 36 + 32 + 160 + 24 + 8 bytes. */
+const cutManifest: CutManifest = {
+    version: 1,
+    dir: 'cut-00000000/',
+    file: 'island.bin',
+    encoding: 'gzip',
+    sizeM: 9,
+    vertexCount: 3,
+    triangleCount: 1,
+    clusterCount: 2,
+    maxTriangles: 64,
+    vertexRefs: 6,
+    triangleBytes: 8,
+    bytes: 260,
+    wireBytes: 99,
+    levels: [
+        { clusters: 1, triangles: 1, errorM: 0 },
+        { clusters: 1, triangles: 1, errorM: 0.25 },
+    ],
+    chain: [
+        { triangles: 1, errorM: 0 },
+        { triangles: 1, errorM: 0.5 },
+    ],
+}
+
+test('a cut island is read in place: five runs, in the order and at the sizes the manifest gives', () => {
+    const bytes = new Uint8Array(cutManifest.bytes).map((_, i) => i % 251)
+    const island = parseCutIsland(bytes.buffer, cutManifest)
+    assert.equal(island.positions.length, 9)
+    assert.equal(island.clusters.length, 2 * CUT_CLUSTER_STRIDE)
+    assert.equal(island.bounds.length, 2 * CUT_BOUNDS_STRIDE)
+    assert.equal(island.vertices.length, 6)
+    assert.equal(island.triangleWords.length, 2)
+    assert.deepEqual(
+        [island.positions, island.clusters, island.bounds, island.vertices, island.triangleWords].map(
+            (run) => run.byteOffset,
+        ),
+        [0, 36, 68, 228, 252],
+    )
+    assert.equal(island.triangleWords.byteOffset + island.triangleWords.byteLength, cutManifest.bytes)
+    // Byte i of the triangles is in word i / 4, shifted by 8 * (i % 4): byte 5 of the run is byte 257 of the file.
+    assert.equal(((island.triangleWords[1] ?? 0) >>> 8) & 255, 257 % 251)
+    assert.equal(island.clusters.buffer, bytes.buffer, 'views, not copies')
+    assert.throws(() => parseCutIsland(new ArrayBuffer(cutManifest.bytes - 4), cutManifest), /the manifest says 260/u)
+})
+
+test('the bounds of a cluster are five lanes of four floats, and the root error survives a shader', () => {
+    const lanes = [CUT_CULL_SPHERE, CUT_CONE, CUT_OWN_SPHERE, CUT_PARENT_SPHERE, CUT_OWN_ERROR]
+    assert.deepEqual(lanes, [0, 4, 8, 12, 16])
+    assert.deepEqual([CUT_PARENT_ERROR, CUT_LEVEL, CUT_PARENT_LEVEL], [17, 18, 19])
+    assert.equal(CUT_BOUNDS_STRIDE, lanes.length * 4)
+    // Stored exactly, and still finite after the most a shader does to it: times pixels per radian over a fraction
+    // of a pixel, plus a radius, squared, in 32-bit floats.
+    assert.equal(Math.fround(CUT_NO_PARENT_ERROR_M), CUT_NO_PARENT_ERROR_M)
+    assert.ok(Number.isFinite(Math.fround(Math.fround(CUT_NO_PARENT_ERROR_M * 1e5) ** 2)))
+})
+
+test('a cut manifest of another version, another encoding or with a field missing is refused', () => {
+    assert.ok(isCutManifest(cutManifest))
+    const text = JSON.stringify(cutManifest)
+    assert.ok(isCutManifest(JSON.parse(text)))
+    assert.ok(!isCutManifest({ ...cutManifest, version: 2 }))
+    assert.ok(!isCutManifest({ ...cutManifest, encoding: 'br' }))
+    assert.ok(!isCutManifest({ ...cutManifest, file: undefined }))
+    assert.ok(!isCutManifest({ ...cutManifest, vertexRefs: '6' }))
+    assert.ok(!isCutManifest({ ...cutManifest, levels: [{ clusters: 1, triangles: 1 }] }))
+    assert.ok(!isCutManifest({ ...cutManifest, levels: undefined }))
+    assert.ok(!isCutManifest(null))
+})
+
+test('a cut manifest without the plain chain it is compared with, or with a bad entry in it, is refused', () => {
+    // The manifest of the bake before the chain was added: it has every other field.
+    const { chain, ...before } = cutManifest
+    assert.ok(!isCutManifest(before))
+    assert.ok(isCutManifest({ ...before, chain }))
+    assert.ok(isCutManifest({ ...cutManifest, chain: [] }), 'an empty list is still a list')
+    assert.ok(!isCutManifest({ ...cutManifest, chain: { triangles: 1, errorM: 0 } }))
+    assert.ok(!isCutManifest({ ...cutManifest, chain: [{ triangles: 1 }] }))
+    assert.ok(!isCutManifest({ ...cutManifest, chain: [{ triangles: 1, errorM: '0' }] }))
+    assert.ok(!isCutManifest({ ...cutManifest, chain: [{ triangles: 1, errorM: 0 }, null] }))
+    // And the two lists do not stand in for each other: a chain entry has no clusters, so it is no level.
+    assert.ok(!isCutManifest({ ...cutManifest, levels: cutManifest.chain }))
 })

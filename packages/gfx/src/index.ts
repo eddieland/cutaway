@@ -28,6 +28,19 @@ export {
     type GpuCullRouting,
     type RouteUniforms,
 } from './gpu-cull.tsl.ts'
+export { createClusterListMesh } from './cluster-draw.ts'
+export {
+    CLUSTER_DRAW_ARGS,
+    CLUSTER_LISTS,
+    CLUSTER_LIST_DRAWN,
+    CLUSTER_LIST_FACING_AWAY,
+    CLUSTER_LIST_OUTSIDE,
+    createClusterDraw,
+    createClusterGhostMaterial,
+    pullTriangle,
+    type ClusterDraw,
+    type ClusterTables,
+} from './cluster-draw.tsl.ts'
 export { readAdapterFacts, type AdapterFacts } from './facts.ts'
 export { CrowdInstances, loadCrowdKit, type CrowdKit } from './crowd.ts'
 export {

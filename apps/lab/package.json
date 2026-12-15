@@ -39,6 +39,7 @@
     "@cutaway/exhibit-line-of-sight": "*",
     "@cutaway/exhibit-many-lights": "*",
     "@cutaway/exhibit-meshlets": "*",
+    "@cutaway/exhibit-near-and-far": "*",
     "@cutaway/exhibit-no-engine": "*",
     "@cutaway/exhibit-octaves": "*",
     "@cutaway/exhibit-one-ray": "*",

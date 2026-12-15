@@ -117,6 +117,16 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'stretch',
     ),
     entry(
+        'E2.8',
+        'near-and-far',
+        'Near and Far',
+        'culling',
+        'full',
+        'Virtual geometry: one mesh drawn at many levels of detail at once, each part as fine as its distance ' +
+            'needs, with no seam where two levels meet. It pays when one view holds near and far; seen whole from ' +
+            'far off, a plain LOD chain does as well.',
+    ),
+    entry(
         'E3.1',
         'first-frame',
         'First Frame',

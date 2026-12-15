@@ -74,6 +74,11 @@ None new: compute writing an indirect draw's count is S4, which passed on the iP
   or two a triangle, that was a solid blue disk. A hatch in the shared color reads as culled.
 - **Counting.** three does not count indirect draws, so the kit's "draw calls" and "triangles" read 1; the HUD counts
   its own triangles from the cull's atomic counter, read back a frame or two late.
+- **Where the drawing lives.** Since E2.8 draws clusters the same way, what does not depend on the test moved to gfx
+  (`cluster-draw.ts`, `cluster-draw.tsl.ts`): the storage buffers, the three lists and their indirect draws, the append
+  a kernel calls, vertex pulling and the ghost material. What is left in `meshlets.tsl.ts` is this exhibit's own: the
+  cull kernel with its bounds and uniforms, and the colored material. The move changed no counter and no pixel of the
+  seven captures outside the HUD's frame-time strip.
 
 ## For the device pass
 

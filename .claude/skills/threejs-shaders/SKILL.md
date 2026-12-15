@@ -90,10 +90,22 @@ function rotateY(v: Node<'vec3'>, yaw: Node<'float'>): Node<'vec3'> {
     return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)))
 }
 
-// Fn makes a real shader function. Needed for If, Loop, assign and discard.
+// Fn gives the body a stack of its own. Needed for If, Loop, assign and discard. Its code is still pasted in at
+// every call (r187).
 const stripes = Fn(([x]: [Node<'float'>]) => sin(x.mul(20)).mul(0.5).add(0.5))
+
+// With a layout as its second argument, Fn is written once as a real shader function and every call calls it.
+const stripesOnce = Fn(([x]: [Node<'float'>]) => sin(x.mul(20)).mul(0.5).add(0.5), {
+    name: 'stripesOnce',
+    type: 'float',
+    inputs: [{ name: 'x', type: 'float' }],
+})
 ```
 
+- A function with a layout is shared between shaders, so its body may read only its inputs and constants: no uniform,
+  attribute or buffer. Pass those in. Use one when two places must run the very same arithmetic (E2.8's `fits`: a group
+  and the clusters made from it must get the same answer), and check the generated code for one `fn` and its calls (see
+  "Debugging").
 - `.toVar()` stores a value in a local variable so it is computed once. Without it a node used three times is emitted
   three times.
 - `.toVarying()` computes in the vertex stage and interpolates to the fragment stage. Anything derived from

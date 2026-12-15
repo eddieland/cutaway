@@ -28,29 +28,33 @@ exhibit goes through four steps, and the first and last belong to the human.
 
 ## Phases at a glance
 
-| Phase | Name                 | Size | Ships                                                                  |
-| ----- | -------------------- | ---- | ---------------------------------------------------------------------- |
-| 0     | Bootstrap            | S    | A deployed page on the phone, every gate working                       |
-| 1     | Shell and X-ray kit  | L    | E1.1 Hello, X-ray                                                      |
-| 2     | Culling on the CPU   | M    | E2.1 The Draw Call Tax, E2.2 The Frozen Frustum, E2.3 Divide the World |
-| 3     | Streaming            | L    | E3.1 First Frame, E3.3 The Conveyor, E3.4 Hitch Hunter                 |
-| 4     | Onto the GPU         | L    | E4.1 Swarm, E2.4 The Sieve, E2.5 Hide and Seek                         |
-| 5     | Detail               | L    | E2.6 Far Enough, E3.2 Sharpen on Approach, E3.5 Horizon                |
-| 6     | Scale                | M–L  | E4.2 Flow, E4.3 Crowd                                                  |
-| 7     | The frame            | M    | E5.1 Where the Milliseconds Go, E5.3 Fewer Pixels                      |
-| 8     | Capstone             | L    | E7.1 The Tour                                                          |
-| 9     | The visitor's loop   | M    | Proposed: a guess, an early break-it, a goal, a watched minute         |
-| 10    | Light, and no engine | L    | E5.4 Bounce, E5.5 No Engine                                            |
-| W     | Worlds (a track)     | L    | E6.1 Seed to E6.6 Doorways, then E3.6 Infinite                         |
-| W2    | Worlds, second set   | L    | E6.10 Elbow Room to E6.19 Small Planet; E6.17 next, SW3 answered       |
+| Phase | Name                 | Size | Ships                                                                   |
+| ----- | -------------------- | ---- | ----------------------------------------------------------------------- |
+| 0     | Bootstrap            | S    | A deployed page on the phone, every gate working                        |
+| 1     | Shell and X-ray kit  | L    | E1.1 Hello, X-ray                                                       |
+| 2     | Culling on the CPU   | M    | E2.1 The Draw Call Tax, E2.2 The Frozen Frustum, E2.3 Divide the World  |
+| 3     | Streaming            | L    | E3.1 First Frame, E3.3 The Conveyor, E3.4 Hitch Hunter                  |
+| 4     | Onto the GPU         | L    | E4.1 Swarm, E2.4 The Sieve, E2.5 Hide and Seek                          |
+| 5     | Detail               | L    | E2.6 Far Enough, E3.2 Sharpen on Approach, E3.5 Horizon                 |
+| 6     | Scale                | M–L  | E4.2 Flow, E4.3 Crowd                                                   |
+| 7     | The frame            | M    | E5.1 Where the Milliseconds Go, E5.3 Fewer Pixels                       |
+| 8     | Capstone             | L    | E7.1 The Tour                                                           |
+| 9     | The visitor's loop   | M    | Proposed: a guess, an early break-it, a goal, a watched minute          |
+| 10    | Light, and no engine | L    | E5.4 Bounce, E5.5 No Engine                                             |
+| W     | Worlds (a track)     | L    | E6.1 Seed to E6.6 Doorways, then E3.6 Infinite                          |
+| W2    | Worlds, second set   | L    | E6.10 Elbow Room to E6.19 Small Planet; E6.17 next, SW3 answered        |
+| R     | Rays (a track)       | L    | E5.6 One Ray to E5.9 A Thousand Guesses; E5.10 Yesterday's Samples next |
 
 Why this order. Culling on the CPU comes first because it needs nothing but math and has the best first reveal.
 Streaming comes second because it is the other headline goal and it forces the headless architecture to prove itself.
 GPU work comes third, once CPU versions exist to compare against: the "break it" switch of every GPU exhibit is the CPU
 exhibit that came before it.
 
-A second track, R (Rays), is proposed and not accepted: a town drawn by rays, first ray traced and then path traced, in
-five exhibits. It is set out after Track W, and gets a row in the table when it is accepted.
+A second track, R (Rays), was accepted on 2026-12-05 (D80): a town drawn by rays, first ray traced and then path traced,
+in five exhibits. It is set out after Track W2.
+
+A third track, M (Modern techniques), is proposed and not accepted: six exhibits of techniques engines took up between
+about 2015 and 2026. It is set out after Track R, and gets a row in the table when it is accepted.
 
 ---
 
@@ -294,6 +298,13 @@ between the two paths in one exhibit shows it. **Share point 3.**
       bake time into clusters of 32, 64 or 124 with meshopt's clusterizer; one compute pass culls them by frustum and
       normal cone into three indirect draws. From outside, 2,856 of 5,120 clusters face away and 144,896 triangles are
       drawn; the GPU agrees with the CPU (D62)._
+- [x] **E2.8 Near and Far.** _Built on request (2026-12-14), outside the plan; nothing is measured on a phone, and the
+      device pass and the human's Prediction and Explanation are open. Virtual geometry: E2.7's clusters given a
+      hierarchy. A seeded island of 524,288 triangles is baked into 17,617 clusters in 14 levels, each group's error
+      measured against the island; one compute pass asks every cluster whether its own error fits and its parent's does
+      not, and draws five to eight levels in one frame with no seam. From the hill on a phone's canvas 12,903 triangles
+      are drawn, against 97,199 at one level for the whole island; seen whole from far off, one simpler model does as
+      well, and the last step says so (D89)._
 
 **Done when.** E3.5 shows the whole world to the horizon on a phone, inside the frame and memory budgets.
 
@@ -972,6 +983,554 @@ where that pixel's light came from.
    E5.4 and E5.5 went.
 4. Its place beside Phase 9. If Phase 9 is accepted first, these are built to its template, with a guess before each
    break-it; E5.7's and E5.9's headline numbers are good ones to guess.
+
+---
+
+## Track M. Modern techniques (L, proposed)
+
+**Status.** Proposed by an agent on 2026-12-15 and not accepted: nothing here is started, and no exhibit below has a
+number, a catalog entry or a folder. On 2026-12-14 the human asked for a virtual geometry exhibit and for "other
+exhibits showing 'modern' techniques like this". The first is E2.8 Near and Far, which is built in the same pull request
+as this proposal (D89); this track answers the second. Eighteen techniques that engines took up between about 2015 and
+2026 were each given a brief and then a skeptic's verdict: one came back build next, five later, ten park and two
+refuse. The proposal is written in the pull request that builds E2.8 and stands on what that adds: E2.8's entry,
+`gfx/cluster-draw` and D89. Accepting it takes a decision numbered after D89.
+
+**Goal.** The six that came back build next or later, in the order their conditions clear: fog lit in a grid shaped like
+the view, the edge collapse that makes E2.8's levels, a distance field asked for a shadow, the visibility buffer,
+temporal accumulation, and rays marched through the depth image. One principle ties some of them to virtual geometry,
+and it is Epic's own sentence about Nanite: the triangles drawn are "consistent and proportional to the number of
+pixels" (Epic's Nanite page for 5.5, read 2026-12-15). Shortened: cost follows the screen, not the scene. It holds
+outright for three of the six: the material run once a pixel, the screen used as the scene, and fog priced by a grid the
+shape of the view. Two are kin and no closer: a distance field is a second copy of the scene whose cost follows its own
+resolution, and temporal accumulation spreads a frame's cost over time. One is not tied to it at all: edge collapse is
+the step under E2.8, older than this generation (from memory, unchecked), and here because E2.8 stands on it. The
+techniques that hold the principle most exactly, where the frame asks for pages and a fixed pool answers (virtual
+texturing, virtual shadow maps, geometry streamed by page), are all left out, because here the asking is answered in
+script.
+
+**The case against.** Six things, the first from the verdicts themselves.
+
+- **The gallery's world is too light to need most of this.** These techniques make scenes affordable that are far
+  heavier than a phone can draw. The gallery's scenes are a matte low-poly kit on a phone whose GPU has room (D64). In
+  brief after brief the break-it moved a counter and nothing else. Drawing the town far side first should cost the
+  reference iPhone nothing extra, if its GPU shades "only the visible primitives" as Apple's page on tile-based deferred
+  rendering says (read 2026-12-15). Nobody has measured it (SM4), and this roadmap says the opposite under Phase 9: "a
+  pixel shaded and then covered was paid for twice". Four bounces against one changes E5.4's square by 0.8 to 1.8 of 255
+  on average (the skeptic ran `core`'s path tracer headless). The hardware already draws E2.7's 157,248 small triangles
+  in a 3.25 ms scene. Temporal upscaling saves no time on a town that is cheap to draw. The catalog's own rule is that
+  "nothing explains a technique faster than its absence", and an absence that costs nothing explains nothing.
+- **Engines keep most of this list off their phone renderers.** Godot's renderer table reads "Not supported" in its
+  Mobile column for volumetric fog, screen-space reflections, SSAO, SSIL, SDFGI, TAA and FSR 2. Unity's virtual
+  texturing "is not supported on platforms that use ARM architecture". Epic says virtual shadow maps without Nanite are
+  "likely not a good fit" (all three pages read 2026-12-15). Three of the six chosen are on Godot's list by name, and
+  the distance field is there as SDFGI.
+- **Phase 9 comes first by its own argument, and other work is open.** Phase 9 says an exhibit built before the
+  visitor's loop is built to the watch-only template and reworked. This proposal does not answer that. Also open: E2.8's
+  device pass, E5.10 and the device pass on the traced exhibits (Track R), the device passes on E5.4 and E5.5 and the
+  shadow-map bias exhibit (Phase 10), and the human's Prediction and Explanation on many built exhibits.
+- **Half of it is taught well elsewhere.** Temporal anti-aliasing, screen-space occlusion and reflection, and sphere
+  tracing have many good explanations (the agent's recollection; no survey was made). Track R's test applies to each:
+  what does the view from outside show that a diagram does not? Track R left out "ray marching a distance field" as "the
+  technique the report calls saturated", and this track asks for it back.
+- **Not all of it is of the generation asked about.** Edge collapse, sphere tracing and screen-space occlusion are older
+  than 2015 (from memory, unchecked). What is recent is where engines put them: levels generated at import (by default
+  in Godot; a checkbox in Unity's importer), a distance field as what Lumen's software ray tracing traces by default,
+  the screen as the first thing Lumen traces (the last two read on Epic's pages).
+- **One phone, a fast one (D68), and nothing here has run on it.** Every cost below is reasoned from a few of the device
+  pass's numbers: E5.1's half-size bloom at 1.9 ms, E5.3's fog at 6.4 ms (twelve sheets at pixel ratio 1, so 337,040
+  pixels), E5.4's 32 texture reads a pixel inside a 3.25 ms scene, E2.7's 0.04 ms cull of 5,120 clusters and its 3.25 ms
+  scene, and E5.2's 5.87 ms scene. Three of the six lean on something three r187 has by source and this repository has
+  never run.
+
+**What was checked, and what was not.**
+
+- Three sweeps of engine documentation and papers, and one of this repository, found more than thirty ideas. Those
+  already built, and those with nothing to show here, were dropped; the rest were merged into eighteen candidates. Each
+  got a brief, with every three r187 symbol it leans on found in `node_modules/three` by file and line, and each brief
+  got a skeptic's verdict, which read those citations again.
+- An engine or paper sentence in quotation marks below was found on its page on 2026-12-15 by the agent writing this,
+  unless it is marked otherwise. The pages are Epic's, Unity's, Godot's and Apple's documentation, arXiv, and the W3C's
+  WebGPU draft. "Unchecked" means from memory.
+- Not read by anyone in this work: Karis's 2021 Nanite talk, Burns and Hunt's 2013 visibility buffer paper, the first
+  ReSTIR paper, Sannikov's first radiance cascades paper, and Haar and Aaltonen's 2015 talk. Everything attributed to
+  them is from memory.
+- Run: the skeptic's headless runs of `core`'s path tracer for two briefs, and its probe of an integer render target's
+  clear on WebGL 2 in headless Chromium, which a checker ran again with the same result. Nothing else. No spike below
+  has been run, and nothing has been on a phone.
+- The six briefs below are the candidates' briefs with their verdicts' fixes applied. Shade Once is changed the most.
+  The facts in them were checked afterwards, as the next point says; the designs were not sent back to a skeptic.
+- The finished proposal was checked on 2026-12-15 by three checkers, each against its sources: 110 claims about this
+  repository, 42 about three r187 as installed, and 61 about what outside pages say. What they found wrong or loose is
+  corrected in the text as printed, each correction against the source its checker cited.
+- Still unverified: whatever is marked "unchecked", "from memory" or as a sweep's reading; the talks and papers listed
+  above; every cost, since nothing here has been timed on a phone; whatever three r187 has by source and has never run
+  in this repository, each named where it is used; and the designs.
+
+**Spikes.** Five. Four need the phone and fit one sitting of the device pass.
+
+- [ ] **Spike SM1, a 3D texture written by compute (phone).** For Light in the Air. Storage textures have never run in
+      this repository on any backend. One compute pass writes a 44 by 77 by 64 half-float `Storage3DTexture`, a second
+      reads it and writes another, and a fragment reads the result with filtering. Does it compile and run on the iPhone
+      and in the capture's off-screen WebGPU path (D52)? Does a read-back agree with script's column, cell for cell?
+      What do the two passes cost by timestamp query (D57)? three's `VXGIVolume` addon makes the same write and the same
+      filtered read, which is proof by source and no more. If SM1 fails, the route nobody has costed is the 64 slices
+      tiled into one 2D half-float target, which would be `basic`.
+- [ ] **Spike SM2, the collapse in Node (no phone).** For One Edge Fewer. Run the collapse that only ever keeps an
+      existing vertex on E2.8's island. How long does it take? A worker on a phone has seconds; if it is slow, the
+      sequence is baked and replayed. What is each level's error against the variant that places new vertices, and
+      against meshopt's simplifier at the same counts? Do loose boulders stall the chain the way D35 saw a building
+      stall at 366 of 1,333 triangles?
+- [ ] **Spike SM3, a march through a 3D texture (both backends, then the phone).** For Near Miss, and run before the
+      decision that exhibit needs is spent. A 32-step `Loop` of filtered `texture3D` reads from an R8 `Data3DTexture` in
+      a lit material's fragment stage. Filtered 3D reads have never run here: E6.15 reads its texture with
+      `texture3DLoad`. Does it compile, do both backends agree with script, and what does it cost on the canvas's
+      1,348,160 pixels?
+- [ ] **Spike SM4, is shading twice paid for on this phone? (phone)** For Shade Once, and for the parking lot's
+      "Overdraw and draw order". Two throwaway scenes, timed by the GPU's clock. E2.2's town with a material that adds
+      up 16 lamps, drawn far side first and then near side first. E2.7's moon at its hook's distance with the same
+      material, shaded as it is drawn and then shaded from an id target. Apple's page gives reason to expect no
+      difference in the town: the GPU shades "only the visible primitives". It does not speak of draw order. If the moon
+      shows none either, Shade Once is struck. The same spike proves the one capability the exhibit needs: an `r32uint`
+      render target with a flat integer output, read back and compared with script.
+- [ ] **Spike SM5, a march through the depth image (headless, then the phone).** For What the Camera Saw. Headless
+      first: on E5.4's square, can either use be seen? By the skeptic's run of `core`'s path tracer, the light a bounce
+      ray brings back is 1.1 of 255 at the median on the paving, and the sky the same march blocks is 3.6 of 255 on
+      average. Then the phone: 16 steps, one ray a pixel, at half size and at full size, by timestamp query, which sizes
+      the trace target as SR2 sized Track R's. The pass mark is set before the build: the march and its composite inside
+      the 4 ms that D80 gives to rays.
+- Half a Pixel Over has no spike of its own. E5.10's device pass is its spike: Track R's brief for E5.10 calls it the
+  machinery temporal anti-aliasing needs, which "would retire that entry's phone risk or confirm it".
+
+**Rules for the track.**
+
+1. **A switch must cost the phone something.** A break-it's counter counts work the device in the visitor's hand did,
+   and the HUD's GPU time moves with it (the number beside the frame-time strip and the per-pass breakdown, D57; the
+   strip itself draws frame and script time). Where only a model can be shown, the HUD says it is a model: WebGPU's only
+   queries are occlusion and timestamp (W3C draft of 16 November 2026, read), so nothing counts a shader's runs. A spike
+   that finds the switch free on the reference phone strikes the exhibit.
+2. **No new world** (D74's third test). Each starts from a scene that is built, or in E2.8's case is built in the same
+   pull request as this proposal: E5.4's square, E2.2's town, E2.7's moon, E2.8's island.
+3. **Nothing new in per-frame script.** The GPU has room and the main thread does not (D64). The work is in the bake, a
+   worker, a compute pass or the fragment stage. This rule is what leaves the page-table family out.
+4. **One unproven capability an exhibit, and its spike first.** A 3D storage texture, an integer render target, a
+   filtered 3D read in a loop: each is in three r187 by source and has never run here.
+5. **Full-screen work is a budget**, as rays are in Track R. A march or a sum goes into a target of its own size, and
+   that size is what gives way when a frame is slow.
+6. **three's own version is read, not used** (rule 4): `VXGIVolume`, `VolumetricLightingModel`,
+   `VisibilityBufferDrawingPipeline`, `TRAANode`, `TAAUNode`, `SSGINode`, `SSRNode`, `GTAONode`, and meshopt's
+   simplifier at run time.
+
+**Steps, in build order.** Each lists what it waits for. The order is the order in which each one's conditions clear,
+not a ranking. Titles are working titles; a number comes with an exhibit's catalog entry, the next at the end of its
+section (D85), and "Risks" below says when that is: when its spike passes.
+
+- [ ] **Light in the Air** (M to L, `full`, The frame). Waits for SM1. Verdict: build next.
+- [ ] **One Edge Fewer** (M, `basic`, Culling). Waits for E2.8 to land, and for SM2. Verdict: later.
+- [ ] **Near Miss** (M, `basic`, The frame, beside E5.7 and E5.8). Waits for SM3, then for a decision that reverses
+      Track R's "left out". Verdict: later.
+- [ ] **Shade Once** (M, `full`, The frame). Waits for E2.8 to land, and for SM4, which may strike it. Verdict: later.
+- [ ] **Half a Pixel Over** (M, `basic`, The frame). Waits for E5.10 to be built and for its device pass, and for a
+      decision that moves temporal anti-aliasing out of the parking lot. Verdict: later.
+- [ ] **What the Camera Saw** (M, `basic`, The frame). Waits for SM5, and for E5.10 to be built, for a picture that
+      holds while the camera moves. Verdict: later.
+
+The track is worth having at three stopping points. After Light in the Air: one exhibit, the only one the skeptic could
+not break, and 3D storage textures proven on the phone for whatever comes later. After Near Miss: three exhibits, none
+of which adds a line to per-frame script. After What the Camera Saw: the gallery has the two things Lumen's software
+tracing asks, the screen first and then a distance field, each shown from outside. Shade Once is outside those three on
+purpose, because SM4 may strike it. The verdicts support the shortest reading: accept the first exhibit and the five
+spikes, and decide the rest from what the spikes say.
+
+### The exhibits, as briefs
+
+Numbers in the hooks are targets, as in the catalog. Each brief ends with what the skeptic's verdict changed in it.
+
+#### Light in the Air · `full`
+
+- **Teaches.** Fog with light in it, worked out in a small grid: cut the camera's frustum into cells, light the fog once
+  in each cell, add each column up from front to back, and let every pixel read the answer at its own depth. The cost is
+  the grid's, whatever the size of the screen.
+- **Hook.** E5.4's square at dusk with air in it: shafts of low sun between the houses, a halo round each street light
+  (new light for this square: E5.4 is lit by the sun and the sky only, and the lamps round it are unlit models; E5.1's
+  town has them glowing), mist drifting along the street. "Fog samples 216,832."
+- **Reveal.** Freeze, E2.2's way. The frozen pyramid is no longer empty. One row and one column of its cells are drawn
+  as wire, short near the camera and long at the far end, each tinted with the light it holds, and outside the pyramid
+  there is no fog at all. E5.2 already shows a frustum cut into slices, so the new thing is the sum: single-step one
+  column and its cells add up from the camera outward, each dimming what is behind it, and the last value is what a
+  pixel reads.
+- **Break it.** "Light the grid" off: the fog is marched for every pixel instead, at three's own 25 steps a pixel, on
+  one strip of the screen so the phone survives. The picture does not change. The HUD's GPU time does, and "fog samples"
+  reads the rate for a whole screen: 33,704,000 on the iPhone's 1,348,160 pixels.
+- **Play.** Slices along the view, 16 to 128: at 16 every shaft is a stack of slabs, which is the grid's own flaw on
+  show. A street light to drag with a thumb.
+- **Build.** `technique.ts`: where cell (x, y, k) is in the world, with slice k at near times (far over near) to the
+  power k over N, so cells lengthen with distance; and one column added up front to back. Tests on counts: a column of
+  even fog matches the closed form within a tolerance, the cells tile the frustum with no gap, and the cell count does
+  not depend on the canvas. `gfx`: two compute passes. One thread a cell writes the fog's density and the light
+  scattered toward the camera (the sun through E5.4's shadow map, read as S5 read depth, and up to eight street lights
+  in a plain loop) into a 3D storage texture. One thread a column adds its cells up into a second. There is no new
+  full-screen pass: the stage's own fog term becomes one filtered read at the pixel's place and depth. The observer
+  draws a capped set of cells, never 64 blended sheets, which is the cost E5.3 measured. Left out: sorting lights into
+  cells, which is E5.2's idea. Also left out: a different sample point in each cell every frame, blended with the frame
+  before. That is how the engines hide the slabs, and it is E5.10's idea in a volume; add it after E5.10, and only if
+  slabs still show at 64 slices. Switched off: three's scene fog.
+- **Done when.** The two compute passes and the read hold 60 fps on the phone at pixel ratio 2, "fog samples" does not
+  change when the canvas does, and a stranger who has done E2.2 can say from the frozen pyramid where the fog was worked
+  out.
+- **Spike.** SM1.
+- **Ships in.** Unreal: volume textures "relatively low-resolution and aligned to the camera frustum", smoothed by "a
+  heavy temporal reprojection filter with a different sub-voxel jitter per frame", at "1 millisecond on PlayStation 4 at
+  High settings". Godot calls it a "froxel buffer" and supports it "only ... in the Forward+ renderer, not the Mobile or
+  Compatibility renderers". Unity HDRP's version is the sweep's reading, not read again here.
+- **After the verdict.** The temporal blend came out as a second idea. The observer's draw got a budget. The break-it's
+  denominator became three's 25 steps and not 64. The size went from M to M to L. The skeptic could not break the rest:
+  no script, no new full-screen pass, and compute over 217,000 cells on a phone where E2.7's cull takes 0.04 ms.
+
+#### One Edge Fewer · `basic`
+
+- **Teaches.** Where a chain of levels comes from when nobody models it: collapse the edge that changes the shape least
+  onto one of its own ends, again and again. No vertex is added or moved, so every level is a shorter list of triangles
+  over the same points, and each level carries the error it cost, in meters. That stored error is what lets E2.6 and
+  E2.8 choose a level by comparing pixels.
+- **Hook.** E2.8's island, 524,288 triangles. A band of light sweeps it from shore to shore and the facets behind the
+  band are larger; it sweeps again, and again. "Level 5: 16,384 triangles, error ?? m. Vertices added 0." The ?? is
+  SM2's to supply and the human's to predict.
+- **Reveal.** The Lens draws the current level's triangles as wire and every vertex of the original as a dot. Move the
+  level slider: the wire spans fewer dots, dots that fell out of use go hollow, and no dot moves. At the slow end of the
+  slider a step is one collapse: the next edge to go is lit, labeled with its error, and shrinks to one of its ends as
+  two triangles close. Wire is drawn only where triangles are a few pixels across, and hatching elsewhere, as E2.7
+  found.
+- **Break it.** "Cheapest first" off: at the same triangle count, edges are collapsed shortest first, with no measure of
+  what each one costs. Ridges and the shoreline cave in, and the level's error jumps. A second switch is the failure the
+  engines document: "Boulders" scatters loose rocks on the island, a collapse cannot remove a part, and the chain stalls
+  short of the count it was asked for.
+- **Play.** The level, with single collapses at the slow end. "Keep the mesh's own vertices" off: each collapse puts a
+  new vertex where the error is least, the dots drift off the originals, and every level needs a vertex buffer of its
+  own, with "bytes for the chain" beside it.
+- **Build.** `technique.ts`, plain typed arrays: a quadric for each vertex (the sum of squared distances to its
+  triangles' planes), a heap of edges keyed by the cheaper of the two end-point collapses (`core/heap.ts`), a refusal of
+  any collapse that flips a neighbor, and the live triangles appended to one index list each time the count halves. It
+  runs in a worker at load, or replays a baked sequence if SM2 says the worker is too slow; the main thread's share of a
+  frame is a draw range. The world is the island and not E2.7's moon, so the edge a visitor steps is the kind E2.8's
+  groups collapse. The tests hold its counts and errors against three's bundled meshopt simplifier, which is not called
+  at run time. three's `LOD` object is not used. D35's two findings are part of the lesson: "edge collapse cannot remove
+  a part", and "an error in meters does not see a missing face".
+- **Done when.** One collapse can be followed with captions hidden, "Cheapest first" off caves a ridge at the same
+  count, and a test holds the whole chain to less than one more copy of the index list.
+- **Spike.** SM2.
+- **Ships in.** Unity's Mesh LOD: "The generator doesn't add any new vertices. All LODs reuse the same vertex buffer";
+  "the maximum increase in size of the original index buffer is 100%"; and it may do badly on "meshes that consist of
+  many disconnected pieces". Godot makes levels on import with "the meshoptimizer library" and picks them by "a
+  screen-space metric". The algorithm is from the 1990s, and that Nanite builds its hierarchy by collapsing groups of
+  clusters with locked borders is from a talk; both are from memory, unchecked. E2.8's own bake does it that way, by its
+  notes.
+- **After the verdict.** The break-it was "keep the mesh's own vertices" off, which swaps one good rule for another and
+  breaks nothing on screen; it is now a Play toggle, and the break-it removes the one decision the technique makes. The
+  world moved from the moon to E2.8's island. The headline lost a level count that was off by one. The skeptic's
+  standing note: this supports E2.8 and is not of this generation, so judge it after E2.8 lands.
+
+#### Near Miss · `basic`
+
+- **Teaches.** Store, at every point of a coarse grid, the distance to the nearest surface. A ray can then jump that far
+  without testing anything.
+- **Hook.** E5.4's square, with a sun that crosses the sky in ten seconds (new here: E5.4's sun is fixed, D71, and its
+  probes are baked for it, so the bounce is gathered again or left out). Every shadow swings with it, soft at its far
+  end, with no grain and nothing drawn again. "Boxes tested 0. Steps a ray 11."
+- **Reveal.** The Lens cuts the square at a slice, as E6.8's does, and paints the field on the cut: contour lines on
+  darkened geometry, crowded against the walls and wide apart in the open. Freeze and fly out, tap the paving: that
+  pixel's ray to the sun stands in the world as a chain of bubbles, each as wide as the distance read where it begins,
+  large in open air and small where the ray skims a roof. A chain that shrinks to nothing has hit, and is orange and
+  dashed.
+- **Break it.** "Jump" off: ignore the distances and walk the ray a voxel at a time. "Steps a ray" goes from 11 to about
+  90, and the HUD's GPU time follows. The second switch is the failure that ships. A thin fence is baked into the field;
+  grow the voxel from the size that holds the fence to 1 m, and no sample falls inside it any more: its shadow thins and
+  goes. E5.4's light leaked through its wall for the same reason.
+- **Play.** The sun: where it stands, and how wide it is. The nearest a ray came to anything, over how far it had gone,
+  says how soft the shadow is, so a wider sun costs no more steps. Across a wipe, the two answers the gallery already
+  has to the same question: E5.8's four rays to the sun a pixel, with grain, and E5.4's shadow map, with none, which is
+  drawn again whenever the sun or a wall moves.
+- **Build.** `technique.ts`: the distance from a point to a box; the field as the least of those over the square's
+  boxes, sampled on a grid (about 160 by 32 by 160 at 0.25 m, one byte a voxel, under a megabyte; a target); and the
+  march: read the distance, step that far, stop after 32 steps or within a stated threshold of a surface, which a field
+  of unsigned bytes needs. The same loop in script draws the bubbles, and counts steps for the tapped pixel and for a
+  64-wide read-back, so "steps a ray" is a count and not only a time. Headless counts against `core/box-tracer.ts`,
+  which is exact: of 10,000 hashed rays, how many the march calls blocked that are not, and the reverse. GPU: an R8
+  `Data3DTexture`, filtered, read inside the town's own lit material, so three draws the first hit and only the shadow
+  is marched. E5.4's wall stands still here: a `Data3DTexture` has no partial upload of its own in three r187 (D76), the
+  one route by source, `renderer.copyTextureToTexture` with a box, has never run here, and a wall kept out of the field
+  as an exact box would never show the failure. three's `RaymarchingBox` helper
+  (`three/addons/tsl/utils/Raymarching.js`), which walks a box in equal steps and reads no distance, is read, not used.
+- **Done when.** The sun can be dragged at 60 fps on the phone, both failures can be made with a thumb, and the bubbles
+  teach more than the usual flat drawing of circles on a line. That last is Track R's own test: if they do not, stop
+  after the spike and say so.
+- **Spike.** SM3, then the decision.
+- **Ships in.** Unreal: the distance is stored "in a volume texture"; a ray can "safely skip through empty space" ("this
+  is sometimes called Sphere Tracing"); tracking the closest pass gives "an approximate cone intersection ... with no
+  extra cost"; thin surfaces "can only be represented with a negative texel inside the mesh"; and, of Lumen's software
+  ray tracing, "By default, Lumen traces only the merged Global Distance Field." Godot's SDFGI is a field that "will
+  automatically follow the camera when it moves"; this one is a fixed box round the square.
+- **After the verdict.** The failure switch could not happen as first written: the wall it was aimed at was the one
+  thing kept out of the texture. Softness moved from the lesson to Play, so the idea is one: the jump. The hook was
+  E5.8's sentence again; it is now a moving sun, which a shadow map must be redrawn for and a traced shadow must settle
+  after. Steps became a count. "11" and "about 90" are still targets.
+
+#### Shade Once · `full`
+
+- **Teaches.** The rasterizer only has to say whose pixel this is. Write that name, four bytes, and run the material
+  afterwards, once for each pixel, however small the triangles are.
+- **Hook.** E2.7's moon at the distance where its triangles are a pixel or two across, at night, under 8 drifting
+  colored lamps. "Material runs a pixel 1.00."
+- **Reveal.** The Lens shows what the first pass wrote: no light and no color, only a flat patch for each triangle,
+  colored from its number, as E2.7 colors its clusters. Freeze and fly out, as in E5.6: the camera stays behind holding
+  its screen. Tap a pixel on that screen and its number is read out, "cluster 3,104, triangle 41". A line runs from the
+  eye through the pixel to the one triangle it names, which lights up with its three corners marked and the three
+  weights that place the pixel between them. That lookup is the whole second pass.
+- **Break it.** "Shade as you draw": the material runs in the pass that draws the triangles, as E2.7's does today. What
+  should move is the scene pass's GPU time, by timestamp query. Beside it is script's count of the 2 by 2 blocks of
+  pixels that the frozen frame's triangles touch, labeled on the HUD as a model, since nothing on the device can count a
+  shader's runs. Whether the time moves on the phone is SM4's question, and the exhibit is not built if it does not. A
+  second switch shows what is given up: the id target cannot be multisampled, so with the technique on the moon's rim is
+  stair-stepped, and with it off it is smooth.
+- **Play.** Lamps in the material, 0 to 16. At 0 the old way wins, because finding the triangle again costs every pixel
+  its table reads whatever the material is. The slider has a crossing point, and finding it is the play. A third state
+  on the switch, "Depth first", draws depth alone and then shades only what matches it: the usual remedy for shading
+  hidden surfaces, and the honest rival.
+- **Build.** `technique.ts`: pack a cluster and a triangle into 32 bits and unpack them; resolve one pixel in script
+  (the id, the triangle's three corners from E2.7's tables, where the pixel's ray crosses it, three weights, a normal, a
+  color); and count the 2 by 2 blocks a list of triangles touches. Headless counts against a small moon rasterized in
+  script: ids that disagree 0, runs a pixel exactly 1. GPU: pass one is E2.7's pulled draw (`gfx/cluster-draw`) into an
+  `r32uint` target with depth and no multisampling, its only output a flat integer. Pass two is one quad that loads the
+  id, pulls the three corners from the same storage buffers and runs the material, a plain loop over a table of lamps.
+  The hook starts at 8 lamps because E5.2, a loop over each cell's lights, is the first exhibit on the phone with a
+  frame p95 over 17 ms (5.87 ms of GPU at p50). Empty pixels are found by depth and not by a clear color. three's
+  `VisibilityBufferDrawingPipeline` is the thing being taught: read, not used.
+- **Done when.** On the phone the scene's GPU time is lower from ids than shaded as drawn at the hook's lamp count, the
+  crossing point can be found with a thumb, and the tapped pixel's triangle agrees with script in every capture.
+- **Spike.** SM4, which decides whether this is built at all.
+- **Ships in.** Unreal's Nanite, by its consequences: it "runs in its own rendering pass that completely bypasses
+  traditional draw calls", and some attributes "will be evaluated three times per pixel". Epic's page never says
+  "visibility buffer"; that name for Nanite's output is from a 2021 talk, and the name's origin in a 2013 paper is from
+  memory too. Both unchecked.
+- **After the verdict.** The first brief stood in E2.2's town and broke it by drawing far side first. The skeptic called
+  that fatal on the one phone this project measures, for the reason in the case against: the switch would cost nothing,
+  and its counter would count runs that phone never made. This version moves to triangles a pixel wide, where shading as
+  you draw is said to run the material several times over in 2 by 2 blocks (from memory, unchecked, and unknown on a
+  tile-based GPU). It has no `basic` form, because E2.7's vertex pulling is `full`. WebGL 2 has a second obstacle: when
+  a pass clears color, three's fallback clears each color attachment with a float call that an integer target rejects
+  with a console warning (the skeptic's probe). By source the call is skipped when `renderer.autoClearColor` is false,
+  which nobody has run. This brief was written after the verdict: its facts were checked afterwards, and its design has
+  not been back to a skeptic.
+
+#### Half a Pixel Over · `basic`
+
+- **Teaches.** Nudge the camera by a different fraction of a pixel each frame and add the frames together. Each frame
+  then looks through a new place in every pixel, so frames that each drew one sample hold many between them. Draw fewer
+  pixels than the screen has and the same sum fills them in.
+- **Hook.** The dusk town drawn at half size each way, with a thumb-sized patch of it magnified from the first second:
+  every roof line is a staircase, and the water tower's legs crawl as the camera drifts. Then the edges settle. "Pixels
+  drawn 337,040 of 1,348,160. Frames to fill a pixel 4."
+- **Reveal.** Freeze and fly out, with E5.6's device: the camera stays behind holding its screen, and the magnified
+  patch stands in the town as a grid of large pixels. In each pixel sit the places the last frames looked through it,
+  one dot a frame, each in the color it found there. A roof edge runs through a pixel with some dots on the roof and the
+  rest on the sky, and the pixel's color is their mix. Single-step the clock and one more dot lands. In the walking view
+  the Lens is E5.10's: the age of each pixel's history on the heat ramp.
+- **Break it.** "Nudge" off: every frame looks through the same point of each pixel, the history adds the same sample to
+  itself, and the staircases are back. "Places seen by a pixel" falls to 1 and the cost does not change at all: the
+  frames were always being added, and they had nothing new to say.
+- **Play.** Pixels drawn, from all of them down to a quarter: "frames to fill a pixel" follows as 1, 2, 4. Offsets in
+  the pattern, 1 to 16. Shake the camera at a quarter and the picture falls back to the pixels it really drew, which is
+  the failure on show. The ghost behind something that moves is E5.10's second switch (E5.4's sliding wall) and stays
+  there.
+- **Build.** `technique.ts`: the sequence of sub-pixel offsets (Halton, bases 2 and 3, by frame number from the clock,
+  never from time); the two numbers that shift a projection matrix by an offset; and the blend, with the old color held
+  to the range of the nine new ones round it. Where a pixel was a frame ago is E5.10's function, reused. Tests on
+  counts: N offsets are N different places and cover the pixel evenly; a straight edge's coverage, summed over N nudged
+  samples, is within 1/N of the true area, and stays at 0 or 1 with the nudge off. `gfx`: the scene into a target of the
+  chosen size with no multisampling, then one full-screen pass that reads it, its depth and the history and writes the
+  new history: two half-float targets, swapped. The count of places seen since the pixel was last rejected is kept in
+  alpha, and that count is the headline: it reads 1 behind a moving edge and climbs. There is no motion-vector pass: the
+  town is still, and motion vectors are a second idea. three's `TRAANode`, `TAAUNode`, `TemporalReprojectNode` and
+  `velocity` are read, not used. The notes on `TRAANode` and `TAAUNode` say "MSAA must be disabled", and the canvas is
+  made with `antialias: true`, so the exhibit draws into a target of its own.
+- **Done when.** The nudge can be seen to matter in the magnified patch on the phone, and the HUD's per-pass breakdown
+  (D57) shows what the extra pass costs beside the scene, with a line on the HUD if it costs more. The town is cheap to
+  draw, so the claim is sharpness and not time.
+- **Spike.** None of its own: E5.10 and its device pass. The number to take from it is what a full-screen pass of about
+  eleven reads a pixel into a half-float target costs on the phone: in GPU milliseconds on WebGPU, and on WebGL 2 as a
+  change in frame time, because there the pass timer reads the main thread (D57).
+- **Ships in.** Unreal's Temporal Super Resolution, whose page gives the arithmetic for half size each way, "(50 /
+  100)^-2 = 4 frames to have at least one sample per pixel", and the failure, a picture that can look like "540p when
+  displaying at 1080p while movement is happening". Epic's upscalers page says TAAU, TSR, DLSS, FSR and XeSS "all work
+  the same with Unreal Engine": they "plug into the post-processing chain in the same location". Godot's TAA "can
+  exhibit ghosting artifacts behind moving objects", and its Mobile renderer has neither TAA nor FSR 2. Unity's versions
+  are the sweep's reading, not read again here.
+- **After the verdict.** The headline was "samples in each pixel 16", which the frame does not hold: at a quarter of the
+  pixels, sixteen samples in every screen pixel take 64 frames, not the third of a second the hook claimed. The ghost
+  switch went back to E5.10, which already has it. The hook magnifies from the first second, because a staircase at full
+  size cannot be seen at arm's length on this screen.
+
+#### What the Camera Saw · `basic`
+
+- **Teaches.** The picture you just drew, with its depth, is a small model of the scene. March a ray across it,
+  comparing the ray's depth with the picture's, and you learn what stands near a pixel with no tree, no bake and no
+  boxes asked. But the model is only a skin: nothing behind the first surface, and nothing off the screen.
+- **Hook.** E5.4's square at dusk, the camera still. Contact shadow gathers under the eaves and the red wall's glow
+  settles onto the paving over a second, as E5.9's picture settles. "Steps a ray 16. Boxes asked 0."
+- **Reveal.** Freeze and fly out. What the frozen camera saw stands in the world as a shell: only the faces it could
+  see, hanging in place, open behind, cut off at the screen's edges, torn where one building stood in front of another.
+  One pixel's rays are drawn through it: green where a ray sinks just behind the shell and takes that point's color, red
+  and dashed where it leaves the picture, orange and dashed where it passes behind something the camera saw only the
+  front of. Turn the frozen camera and let go: the shell sweeps as E2.2's wedge does, the red wall drops off its edge,
+  and the inset settles without the glow.
+- **Break it.** "Screen rays" off: every ray answers with the sky, which is also what a miss returns, and the square has
+  flat sky light and E5.4's black shadows. The failure needs no switch. It is the turn in the reveal, with "rays with no
+  answer" climbing as the wall leaves the view.
+- **Play.** Thickness, how deep the picture is taken to be behind each pixel: thin, and light leaks behind the lamp
+  posts; thick, and every post drags a dark halo. Steps a ray, 4 to 32: fewer steps jump clean over thin things.
+- **Build.** `technique.ts`: one ray against a depth image in plain arrays. Start from a pixel's point and normal, take
+  a direction from the hash, step across the picture, call it a hit when the ray is behind the picture by less than the
+  thickness, stop at the picture's edge, and count the three outcomes. Script runs it on a read-back of a small depth
+  image to draw the observer's rays and to check the shader pixel for pixel in a capture, as Track R does. GPU: the town
+  drawn once by three into a color target with a depth texture, as E5.1 already does on the phone. One quad pass at the
+  trace target's size loads depth, rebuilds the point, takes the normal from four depth reads, marches, and reads the
+  color at each hit. The result is added up while the view is still, in two half-float targets, new into old, as each of
+  E5.9's two averages is kept (`gfx/path-tracer.ts`). The shell is the frozen frame's depth as a grid pushed out along
+  the frozen camera's rays in the vertex stage, with cells that span a jump in depth dropped. One idea, three uses:
+  which of occlusion and bounce this exhibit draws is SM5's to say, and reflection belongs to the planned E5.13 Mirror,
+  which should then take this march as its contrast in place of three's `SSRNode`. Asking E5.4's probes on a miss is a
+  second idea and is left out.
+- **Done when.** The shell makes sense with captions hidden, turning the frozen camera puts the glow out, and the march
+  and its composite fit SM5's pass mark on the phone.
+- **Spike.** SM5. A picture that holds while the camera moves needs E5.10's reuse, so this waits for E5.10 or stays an
+  exhibit for a still camera.
+- **Ships in.** Unity HDRP: SSGI "uses the depth and color buffer of the screen to calculate diffuse light bounces",
+  with a Mixed mode that "uses ray marching to intersect on-screen geometry and uses ray tracing to intersect off-screen
+  geometry". Unreal: "Lumen features trace rays against the screen first ... before using a more reliable method if no
+  hit is found, or the ray passes behind a surface." Godot's Mobile renderer has no screen-space reflections, SSAO or
+  SSIL. The thickness trade is where a 2023 paper starts: horizon methods "cannot properly simulate light passing behind
+  thin surfaces" (arXiv 2301.11376).
+- **After the verdict.** The hook walked and turned, and one ray a pixel starts over at every move, so the hook now
+  stands still and the turn belongs to the frozen camera. The fallback to probes came out as a second idea. The
+  skeptic's measurement is the open risk: in this square the bounce a screen ray can find and the sky it can block are
+  both a few parts in 255. If neither reads on a phone, what is left is the shell as the contrast inside E5.13.
+
+**Done when.** On the phone, a visitor who has done E2.2 can freeze Light in the Air and say where the fog was worked
+out; and for each exhibit built after it, the break-it costs the phone something the HUD can show.
+
+**Left out, on purpose.** The other twelve candidates, each with its verdict.
+
+- **Virtual texturing** (park). Cost, and passed over before: D64 did not choose its direction, "the direction with the
+  most code in script", and nothing has changed that. The skeptic found one more script cost: three's only texture
+  read-back allocates on every call, against the zero-allocation budget. It is virtual geometry's nearest kin (Epic:
+  "similar goals for texture data that Nanite achieves with mesh data"), so its way back is named under "For the human
+  to decide".
+- **Virtual shadow maps** (park). Two ideas (pages on demand, and a cache), an unbuilt prerequisite (Phase 10's
+  shadow-map bias exhibit), and virtual texturing's page machine again. Epic: "designed to be used with Nanite". The
+  cache alone is a counter E5.4 could show today, and needs no track.
+- **Geometry streamed by cluster page** (park). Already taught: its three break-its are E3.1's, E3.5's and E3.2's. What
+  is new is that the cut does the asking, which would be one counter in E2.8 ("in memory N of M") if a count in Node
+  shows that a view touches a small share of the pages.
+- **Occlusion for each cluster** (park). Already taught: E2.5's test at E2.7's grain, and both of its switches are
+  E2.5's. A switch in E2.7 at most.
+- **Rasterizing small triangles in compute** (park). Cost, and nothing to see: the picture is the same by design, the
+  hardware path is already cheap on this phone, and it adds two passes the size of the screen. `full` only. Reopen if a
+  phone spike shows compute faster than the hardware at E2.7's hook.
+- **Clipmaps** (park). Passed over before, as half of D64's direction C; older than this generation (2004, from memory,
+  unchecked); and two of its beats retell E3.5. Sound and cheap, but nothing chosen stands on it, so it would be built
+  ahead of need (rule 10).
+- **Many lights by reservoir (ReSTIR; Unreal's MegaLights is the shipping relative)** (park). It waits on three unbuilt
+  Track R exhibits (E5.10, E5.12, E5.14) and on scattered rays, which nobody has timed on a phone. MegaLights, which
+  Epic calls "a stochastic direct lighting technique" and never a reservoir method, "requires hardware ray tracing",
+  which WebGPU does not have. Perhaps the second half of E5.12 Aim. Reopen when E5.10 is built and Track R's device pass
+  is run.
+- **Light cached on surfaces (Lumen's surface cache)** (park). Its switch cannot be seen in the world it would stand in:
+  the 0.8 to 1.8 of 255 above. It needs an enclosed place where the second bounce is most of the light, and that is a
+  new world.
+- **Radiance cascades** (park). Research: "leading implementations of RC either run in 2D or screenspace" (the abstract
+  of arXiv 2607.20384, a 2026 paper Sannikov co-wrote), and no page read here shows a game shipping it. Its own brief
+  doubts the idea fits a twelve-word caption. Its working title, Near and Far, is now E2.8's.
+- **Gaussian splats** (park). Refused before (D64), and two of the three reasons stand: no CC0 capture that fits the
+  kit, and no world shared with the rest. The third was the sort, and three r187 now ships a splat object that sorts in
+  compute (by source; never run here). Blended pixels many layers deep are what this phone pays most for. The sort is
+  better taught in the parked "Transparency sorting".
+- **Tile-based rendering, and the render graph** (refuse). Platform blocker: the tile order cannot be read from WebGPU,
+  the proof is a time on one phone, and the engines' fix, merging passes, cannot be done where there are no sub-passes.
+  Two Play controls in E5.1 at most, behind a spike.
+- **Data-oriented layout** (refuse). Named before, by the research report, among its weak fits (as "ECS layout"), and
+  nothing changed: its number is a time, and the count offered in its place is arithmetic on an assumed cache line. Not
+  a drawing technique.
+
+Dropped before the briefs, so that every idea the sweeps found is accounted for:
+
+- _Built already._ World streaming with stand-ins (E3.3, E3.5, E3.6, E6.16); instances and culling on the GPU, Forward+,
+  mip streaming and dynamic resolution (E2.4, E2.5, E5.2, E3.2, E5.3); meshlets (E2.7); probes that are believed only
+  about what they can see (E5.4).
+- _The platform has no such thing._ Mesh shaders and variable-rate shading: the W3C WebGPU draft of 16 November 2026 has
+  neither term.
+- _Not this gallery's kind of lesson._ Layered materials (Unreal's Substrate) and strand hair: an authoring system and a
+  product feature, with nothing to switch off in a flat-shaded town.
+- _Left off the eighteen for room, each better as an extension than an exhibit._ Adaptive probe volumes (E5.4), sparse
+  voxel octrees (the Worlds wing), order-independent transparency (after the parked "Transparency sorting"), projected
+  decals (the kit's first textures, so an art decision), fluids on a grid (older than the window; from memory,
+  unchecked), local exposure, neural texture compression (a dependency), implicit tiling for 3D Tiles (a caption in
+  E3.5), clouds, water, voxel cone tracing, and Nanite's assemblies (E2.1's instancing inside one mesh).
+- _Folded into a candidate above._ Cached shadow maps (virtual shadow maps), temporal anti-aliasing and checkerboard
+  rendering (Half a Pixel Over), hash-grid and surfel light caches (the surface cache), screen-space probes (radiance
+  cascades), the visibility bitmask (What the Camera Saw), GPU particle collision (Near Miss), sky lookup tables (Light
+  in the Air), voxels for aggregate geometry, as in Nanite's foliage (One Edge Fewer), software occlusion culling on the
+  CPU (occlusion for each cluster), and the render graph (tile-based rendering).
+
+**Risks.**
+
+- **The first exhibit is `full` only and leans on a capability never run here.** If SM1 fails on the phone or in the
+  capture, the track has no build-next exhibit. Compute is how this one works, not what it teaches. Two `basic` routes
+  exist by source: 64 slices drawn into a `RenderTarget3D`, which the brief rejected for its draw calls, and the tiled
+  one nobody has costed.
+- **Every cost is reasoned from a few numbers on one fast phone.** A slower phone, an Android phone and a WebGPU that is
+  not WebKit's are all unmeasured (D68). The capture runs on a software renderer and proves the picture, never the
+  speed.
+- **Two of the six wait on E5.10, which is not built.** If its device pass confirms the parking lot's "highest phone
+  risk", Half a Pixel Over falls and What the Camera Saw is left with a still camera.
+- **Shade Once may be struck by its own spike**, and then nothing here finishes E2.8's story on the shading side. The
+  finding would still be worth a line in the gallery: on this phone, a hidden opaque surface is free.
+- **Small signals.** What the Camera Saw has a few parts in 255 to show in the square it stands in. Near Miss's soft
+  edge and Half a Pixel Over's settling edges may not read on a small screen in daylight. Only the human can say.
+- **Half-float targets on a phone's WebGL 2** are still unmeasured (Track R's open risk). Half a Pixel Over and What the
+  Camera Saw both add frames into them.
+- **Storage buffers.** The default limit is 8 a stage, and E2.7's cull already binds five (the skeptic's count). Shade
+  Once's second pass reads E2.7's tables in the fragment stage; count before building.
+- **The rewrites.** Each brief was changed after its verdict. Its facts were checked afterwards; its design was not sent
+  back to a skeptic.
+- **What it adds to the human's side.** Six more Predictions and Explanations, new rows for the visual language that
+  nobody has agreed (a lit cell of air, a distance bubble, a pixel's id), and shafts of light, which go a step past the
+  art direction's "distance fog". To keep "Coming soon" cards out of the gallery, an exhibit gets its catalog entry when
+  its spike passes and not before.
+
+**For the human to decide.**
+
+1. Accept, change or refuse. The reading the verdicts support is the smallest: Light in the Air and the five spikes,
+   with the rest decided by what the spikes say.
+2. Where to stop: after Light in the Air, after Near Miss, or after What the Camera Saw.
+3. Whether Track R's "left out" line on ray marching a distance field is reversed for Near Miss. Track R's list gives no
+   rule for coming back, so this takes a decision of its own, as the parking lot asks of its entries; SM3 can run before
+   it.
+4. Whether One Edge Fewer belongs. It is not of this generation. It is here because E2.6 says its chain is "baked
+   offline" and nothing in the gallery says how, and because E2.8's levels are made this way. It shows the collapse
+   under E2.6's bake, not that bake: D35 made each kit level from the original, as a mesh of its own, ending in a box.
+   E2.8 keeps a number for a plain LOD chain of the island beside its headline and draws no such chain, so the thing
+   this exhibit explains will be counted there before it is shown here.
+5. What SM4 means for the parking lot's "Overdraw and draw order". The spike is that exhibit's too. If hidden opaque
+   surfaces are free on the phone, its lesson is blended overdraw (E5.3's fog), and by the one-idea rule it would come
+   before Shade Once.
+6. Whether to run virtual texturing's read-back spike in the same sitting: a small 8-bit target read back every frame on
+   the phone, for its delay in frames, its script time and its garbage. It is the one thing that can move virtual
+   geometry's nearest kin from parked to later. D64's own reopen clause, "Phase 10 is done", is not met.
+7. A wing. Five of the six land in "The frame", which Track R has already filled. E2.7, E2.8, One Edge Fewer and Shade
+   Once could be a wing of their own, and the parking lot says a new wing "is a decision of the kind D17 records".
+8. Its place beside Phase 9. If Phase 9 is accepted first, these are built to its template, with a guess before each
+   break-it. "Fog samples", "steps a ray" and "frames to fill a pixel" are good numbers to guess.
+9. A CC0 capture of a small scene for Gaussian splats. D64's reopen condition is one only the human can meet.
 
 ---
 
