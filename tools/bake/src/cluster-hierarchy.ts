@@ -92,7 +92,7 @@
  *
  * Eight to a group, not four. A locked vertex cannot be removed, and a small group is mostly border. In the spike,
  * groups of four fell short of half in 159 of the island's 4,552 groups, and the island seen whole drew twice the
- * triangles for the same allowed error (21,525 against 9,959). With eight no group falls short. A group left under
+ * triangles for the same allowed error (21,525 against 10,080). With eight no group falls short. A group left under
  * five joins a neighbor, up to twelve; groups of twelve and more were measured too, and were no better.
  *
  * A stuck group waits. A group that sheds under 15% of its triangles is left as it was, and its clusters go back
@@ -137,6 +137,7 @@ import type { CutLevelEntry } from '@cutaway/core'
 import { EdgeTable, createGroupMerger, folds, groupNeighbors, withoutFlaps } from './cluster-groups.ts'
 import { createPatchRuler } from './heightfield-error.ts'
 import type { PatchRuler } from './heightfield-error.ts'
+import type { IslandMesh } from './island.ts'
 
 /** E2.7's default cluster: 64 triangles on 64 vertices at most, so its vertex pulling draws these unchanged. */
 export const MAX_TRIANGLES = 64
@@ -193,16 +194,6 @@ const RULE_ROUNDING_STEPS = 8
  * the rule's first line, needs none of this: an error beneath it is no larger, rounded or not.)
  */
 const ORDER_ROUNDING_STEPS = 12
-
-/**
- * The mesh has to be a heightfield on a square grid, row by row, with its cells cut as `islandMesh` cuts them: the
- * errors are measured with a ruler that needs both (`heightfield-error.ts`), and the island is the only mesh this
- * bakes.
- */
-export interface SourceMesh {
-    readonly positions: Float32Array
-    readonly indices: Uint32Array
-}
 
 /** The hierarchy as the tables the file holds. Core's `CutIsland` and its `CUT_` constants say what is where. */
 export interface ClusterHierarchy {
@@ -502,8 +493,12 @@ function pack(clusters: readonly Cluster[], bareVertices: number): ClusterHierar
 /**
  * Build the hierarchy over a mesh. The same mesh always gives the same tables. A mesh whose groups leave ground
  * bare is built like any other, and the count says so: whether that is acceptable is the caller's to decide.
+ *
+ * The mesh has to be a heightfield on a square grid, row by row, with its cells cut as `islandMesh` cuts them: the
+ * errors are measured with a ruler that needs both (`heightfield-error.ts`), and the island is the only mesh this
+ * bakes.
  */
-export async function buildClusterHierarchy(mesh: SourceMesh): Promise<ClusterHierarchy> {
+export async function buildClusterHierarchy(mesh: IslandMesh): Promise<ClusterHierarchy> {
     await Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.ready])
     const merge = createGroupMerger(mesh.positions)
     const edges = new EdgeTable(mesh.indices.length / 3)

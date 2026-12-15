@@ -43,7 +43,6 @@ export interface Island {
     readonly draw: ClusterDraw
     /** The compute pass that fills them, its uniforms and its counters. */
     readonly cut: Cut
-    readonly group: Group
     /** Whether the Lens applies to the island: off while frozen (island.tsl.ts says why). */
     setLens: (on: boolean) => void
     /** Show what lies under the island: only while its surface can tear. */
@@ -161,7 +160,6 @@ export async function loadIsland(gfx: ExhibitGfx, assetsUrl: string, signal: Abo
         side,
         draw,
         cut,
-        group,
         setLens(on) {
             island.lens.value = on ? 1 : 0
         },

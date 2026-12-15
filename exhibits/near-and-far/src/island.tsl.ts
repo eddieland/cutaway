@@ -23,7 +23,7 @@ import { LOD_RAMP, PALETTE } from '@cutaway/core'
 import { CLUSTER_LIST_DRAWN, fogged, hatch, lensMask, lit, pullTriangle, swatch } from '@cutaway/gfx'
 import type { ClusterDraw, StageUniforms } from '@cutaway/gfx'
 
-import { HEIGHT_STEPS, NORMAL_SCALE, NORMAL_ZERO } from './heights.ts'
+import { HEIGHT_STEPS, NORMAL_SCALE, NORMAL_ZERO, heightTexturePerMeter } from './heights.ts'
 
 /** The island's heights as scene.ts uploads them (heights.ts packs the bytes), and what the bytes mean. */
 export interface IslandGround {
@@ -112,14 +112,8 @@ export function createIslandMaterial(stage: StageUniforms, draw: ClusterDraw, gr
     const world = varying(pulled.position)
 
     // ----- Shaded from the heights: one filtered lookup a pixel -----
-    const { side, sizeM } = ground
-    // Vertex i is the middle of texel i (heights.ts's heightTextureCoordinate).
-    const at = world.xz
-        .div(sizeM)
-        .add(0.5)
-        .mul(side)
-        .add(0.5)
-        .div(side + 1)
+    // The island's center is the picture's, and vertex i is the middle of texel i: heights.ts has the scale.
+    const at = world.xz.mul(heightTexturePerMeter(ground.sizeM, ground.side)).add(0.5)
     const texel = texture(ground.heights, at)
     const normalX = texel.r.mul(255).sub(NORMAL_ZERO).div(NORMAL_SCALE)
     const normalZ = texel.g.mul(255).sub(NORMAL_ZERO).div(NORMAL_SCALE)

@@ -31,6 +31,7 @@ export {
 export { createClusterListMesh } from './cluster-draw.ts'
 export {
     CLUSTER_DRAW_ARGS,
+    CLUSTER_LISTS,
     CLUSTER_LIST_DRAWN,
     CLUSTER_LIST_FACING_AWAY,
     CLUSTER_LIST_OUTSIDE,

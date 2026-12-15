@@ -6,7 +6,10 @@ export interface LessonStage {
     levelPerPart: () => boolean
     /** "Groups switch together". Off, with a level for each part, the surface is free to tear. */
     together: () => boolean
-    /** Triangles one simpler model of the whole island draws for this camera, and triangles the cut draws. */
+    /**
+     * Triangles one simpler model of the whole island draws for a camera, and triangles the cut draws for it: two
+     * counts of one frame. The second comes back from the GPU late, and the first has to be the one of its frame.
+     */
     chainTriangles: () => number
     drawnTriangles: () => number
     setFrozen: (on: boolean) => void
@@ -14,6 +17,8 @@ export interface LessonStage {
     setTogether: (on: boolean) => void
     setAllowedPx: (px: number) => void
     setLens: (mode: 'off' | 'wipe') => void
+    /** Put the camera back on the hill it starts from. */
+    toHill: () => void
 }
 
 /**
@@ -22,6 +27,10 @@ export interface LessonStage {
  *
  * A step sets the controls it needs when it becomes current, so each can be reached from a link or by stepping
  * back. The first sets nothing: it is current while the exhibit mounts, and would undo the link's own controls.
+ *
+ * A step reached by stepping back also undoes what the later steps staged or asked for, so that its caption is
+ * true again: the fourth leaves 8 px of error and no Lens, and the fifth sends the camera to the far end. Reached
+ * forward or by a link it leaves those alone: they are the visitor's, or the link's.
  */
 export function createLesson(stage: LessonStage): LessonStep[] {
     // What the visitor has done since the step arrived: its gate sets each, and its `enter` clears it.
@@ -29,6 +38,11 @@ export function createLesson(stage: LessonStage): LessonStep[] {
     let caughtUp = false
     // The step that was current before this one, as the steps' own `enter` record it.
     let cameFrom = 0
+    /** The fourth step's staging, taken back: a pixel of error, and the Lens that names the levels. */
+    const unstage = (): void => {
+        stage.setAllowedPx(1)
+        stage.setLens('wipe')
+    }
     return [
         {
             caption: 'Half a million triangles, one island. Freeze to see which are drawn.',
@@ -44,6 +58,7 @@ export function createLesson(stage: LessonStage): LessonStep[] {
                 // a link may freeze and choose one level in one go, and the lesson follows it.
                 if (cameFrom > 1) {
                     stage.setLevelPerPart(true)
+                    unstage()
                 }
                 cameFrom = 1
             },
@@ -51,6 +66,12 @@ export function createLesson(stage: LessonStage): LessonStep[] {
         {
             caption: 'White. The nearest ground sets the level, and the far shore pays.',
             enter() {
+                if (cameFrom > 2) {
+                    // "White" is the answer at a pixel of error and from the hill: at 8 px, or from where the
+                    // visitor went looking for a hole, the one level is a coarser one.
+                    unstage()
+                    stage.toHill()
+                }
                 stage.setFrozen(true)
                 stage.setLevelPerPart(false)
                 cameFrom = 2
@@ -62,7 +83,11 @@ export function createLesson(stage: LessonStage): LessonStep[] {
             // covers the ground: a gate that opened on a clock would mend the tear before it had been looked at.
             gate: {
                 get hint() {
-                    return tore ? 'Find a hole, then switch it on' : 'Controls, then Groups switch together'
+                    if (tore) {
+                        return 'Find a hole, then switch it on'
+                    }
+                    // One level for the whole island cannot tear, whatever the other switch says.
+                    return stage.levelPerPart() ? 'Controls, then Groups switch together' : 'Switch Level per part on'
                 },
                 done() {
                     // Only a cut judged part by part can tear; a whole level cannot.
@@ -74,6 +99,10 @@ export function createLesson(stage: LessonStage): LessonStep[] {
                 tore = false
                 stage.setLevelPerPart(true)
                 stage.setFrozen(false)
+                if (cameFrom > 3) {
+                    // Back from the far end, where the island is a speck and a hole in it cannot be found.
+                    stage.toHill()
+                }
                 // Coarse enough that the levels are few and large, and a tear between two of them is easy to find.
                 stage.setAllowedPx(8)
                 // Under the Lens a hole's red is lost among the coarse levels' reds.

@@ -25,7 +25,9 @@
  * its neighbors chose.
  *
  * This file is the rule on the CPU, one cluster at a time, to be read and to check the GPU against. The GPU runs
- * the same arithmetic in a compute pass, one thread per cluster.
+ * the same arithmetic in a compute pass, one thread per cluster. What the frame and the self-check ask of the
+ * island that is not the rule is beside it: how far the eye is from the ground (ground.ts), and whether what was
+ * chosen is one surface (open-edges.ts).
  *
  * A note on `!`: TypeScript cannot prove that a typed-array index is in range, so reads are marked with `!`. It
  * means "this index exists" and costs nothing at run time.
@@ -34,8 +36,6 @@ import {
     CUT_BOUNDS_STRIDE,
     CUT_CLUSTER_STRIDE,
     CUT_CLUSTER_TRIANGLES,
-    CUT_CLUSTER_TRIANGLE_OFFSET,
-    CUT_CLUSTER_VERTEX_OFFSET,
     CUT_CONE,
     CUT_CULL_SPHERE,
     CUT_LEVEL,
@@ -48,7 +48,6 @@ import {
     pickLevel,
     sphereInFrustum,
 } from '@cutaway/core'
-import type { CutIsland } from '@cutaway/core'
 
 // ---------------------------------------------------------------------------------------------------------------
 // The question: is this error small enough from here?
@@ -278,151 +277,4 @@ export function countClusters(
         }
     }
     return out
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// The ground. The island is a square grid of heights: `side` cells along each edge, vertex (i, j) at index
-// j * (side + 1) + i, y up, centered on the origin.
-// ---------------------------------------------------------------------------------------------------------------
-
-/** The coarse pass of `nearestGroundM` looks at every fourth vertex each way. */
-const COARSE = 4
-/** Its fine pass looks at every vertex this many cells either side of the best coarse one. */
-const FINE = 16
-
-/**
- * How far the eye is from the nearest ground: what `pickOneLevel` judges the whole island from. Two passes and no
- * allocation: every fourth vertex each way, then every vertex round the best of those.
- *
- * How good the answer is. It is the distance to a vertex, so it is never under the distance to the nearest one. It
- * is over when the coarse pass steps across the bump that is really nearest and settles somewhere else. On the
- * baked island, from 24,000 eyes, that was 4 eyes in 1,000, by 12 cm at worst, 1% of the distance; it cannot be
- * by more than a vertex is from the coarse vertex nearest it, 1.3 m there. The nearest vertex is itself further
- * than the nearest point of a triangle, by under cell² / (4 × distance) on level ground: 1.3 cm from 1.7 m above
- * 0.3 m cells, and less from higher up.
- */
-export function nearestGroundM(positions: Float32Array, side: number, eye: ArrayLike<number>): number {
-    const row = side + 1
-    const eyeX = eye[0]!
-    const eyeY = eye[1]!
-    const eyeZ = eye[2]!
-    let best = Infinity
-    let bestI = 0
-    let bestJ = 0
-    for (let j = 0; j <= side; j += COARSE) {
-        for (let i = 0; i <= side; i += COARSE) {
-            const at = (j * row + i) * 3
-            const squared =
-                (positions[at]! - eyeX) ** 2 + (positions[at + 1]! - eyeY) ** 2 + (positions[at + 2]! - eyeZ) ** 2
-            if (squared < best) {
-                best = squared
-                bestI = i
-                bestJ = j
-            }
-        }
-    }
-    const lastI = Math.min(side, bestI + FINE)
-    const lastJ = Math.min(side, bestJ + FINE)
-    for (let j = Math.max(0, bestJ - FINE); j <= lastJ; j++) {
-        for (let i = Math.max(0, bestI - FINE); i <= lastI; i++) {
-            const at = (j * row + i) * 3
-            const squared =
-                (positions[at]! - eyeX) ** 2 + (positions[at + 1]! - eyeY) ** 2 + (positions[at + 2]! - eyeZ) ** 2
-            best = Math.min(best, squared)
-        }
-    }
-    return Math.sqrt(best)
-}
-
-/**
- * The ground's height under a point, for a camera that must stay above it: the four heights of the cell the point
- * is over, blended by where it is in the cell. A point beyond the shore gets the height of the nearest shore. The
- * blend is not quite the triangles, which fold along each cell's diagonal: on the baked island it is within 5 cm.
- */
-export function groundHeightM(positions: Float32Array, side: number, x: number, z: number): number {
-    const row = side + 1
-    // Vertex (0, 0) is the corner with the least x and z, and vertex (side, 0) is the far end of its row.
-    const cellM = (positions[side * 3]! - positions[0]!) / side
-    const u = Math.min(side, Math.max(0, (x - positions[0]!) / cellM))
-    const v = Math.min(side, Math.max(0, (z - positions[2]!) / cellM))
-    const i = Math.min(side - 1, Math.floor(u))
-    const j = Math.min(side - 1, Math.floor(v))
-    const s = u - i
-    const t = v - j
-    const at = (j * row + i) * 3 + 1 // the y of vertex (i, j)
-    const near = positions[at]! * (1 - s) + positions[at + 3]! * s
-    const far = positions[at + row * 3]! * (1 - s) + positions[at + row * 3 + 3]! * s
-    return near * (1 - t) + far * t
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// The proof: is what was chosen one surface?
-// ---------------------------------------------------------------------------------------------------------------
-
-/**
- * How many edges of a set of clusters have a triangle on one side only, the island's rim not counted. 0 means the
- * clusters make one closed surface; an open edge is the lip of a hole, or of a patch drawn at two levels at once.
- * `cut` lists the clusters, in any order: every cluster that was chosen, drawn or culled.
- *
- * No level ever makes a vertex, so an edge is known by the two vertices it joins, whatever levels the triangles
- * on either side of it come from. Each edge gets a slot in a table, found by hashing those two numbers, and the
- * slot counts the triangles that use it.
- *
- * This is for a self-check and for when a switch changes, not for every frame: it allocates the table.
- */
-export function openEdges(island: CutIsland, side: number, cut: Uint32Array): number {
-    const { clusters, vertices, triangleWords } = island
-    let triangles = 0
-    for (const cluster of cut) {
-        triangles += clusters[cluster * CUT_CLUSTER_STRIDE + CUT_CLUSTER_TRIANGLES]!
-    }
-    // Three edges a triangle at most, and a table that is never more than three quarters full.
-    let slots = 1024
-    while (slots < triangles * 4) {
-        slots *= 2
-    }
-    const low = new Uint32Array(slots)
-    const high = new Uint32Array(slots)
-    const uses = new Uint8Array(slots)
-    const corner = [0, 0, 0]
-    for (const cluster of cut) {
-        const c = cluster * CUT_CLUSTER_STRIDE
-        const firstVertex = clusters[c + CUT_CLUSTER_VERTEX_OFFSET]!
-        const firstByte = clusters[c + CUT_CLUSTER_TRIANGLE_OFFSET]!
-        const count = clusters[c + CUT_CLUSTER_TRIANGLES]!
-        for (let t = 0; t < count; t++) {
-            // A corner is one byte, four bytes to a word: which of the cluster's own vertices it is.
-            for (let k = 0; k < 3; k++) {
-                const byte = firstByte + t * 3 + k
-                const local = (triangleWords[byte >> 2]! >>> ((byte & 3) * 8)) & 255
-                corner[k] = vertices[firstVertex + local]!
-            }
-            for (let k = 0; k < 3; k++) {
-                const a = Math.min(corner[k]!, corner[(k + 1) % 3]!)
-                const b = Math.max(corner[k]!, corner[(k + 1) % 3]!)
-                // Start at the edge's hash and walk on past slots that other edges hold.
-                let slot = (Math.imul(a, 0x9e3779b1) ^ Math.imul(b, 0x85ebca6b)) & (slots - 1)
-                while (uses[slot]! > 0 && (low[slot] !== a || high[slot] !== b)) {
-                    slot = (slot + 1) & (slots - 1)
-                }
-                low[slot] = a
-                high[slot] = b
-                uses[slot] = Math.min(2, uses[slot]! + 1) // twice or more is all the same here
-            }
-        }
-    }
-    const row = side + 1
-    const onRim = (vertex: number): boolean => {
-        const i = vertex % row
-        const j = Math.floor(vertex / row)
-        return i === 0 || j === 0 || i === side || j === side
-    }
-    let open = 0
-    for (let slot = 0; slot < slots; slot++) {
-        // An edge with one triangle is the island's rim when both its ends are on the rim; anywhere else it is open.
-        if (uses[slot] === 1 && !(onRim(low[slot]!) && onRim(high[slot]!))) {
-            open += 1
-        }
-    }
-    return open
 }

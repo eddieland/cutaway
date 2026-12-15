@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { HEIGHT_STEPS, NORMAL_SCALE, NORMAL_ZERO, heightTextureCoordinate, packHeights } from './heights.ts'
+import { HEIGHT_STEPS, NORMAL_SCALE, NORMAL_ZERO, heightTexturePerMeter, packHeights } from './heights.ts'
 import type { HeightTexels } from './heights.ts'
 
 const SIDE = 8
@@ -114,9 +114,13 @@ test("a slope's normal leans away from the rise, and the shore has one too", () 
 test('a vertex is the middle of its texel: the shore is half a texel in from the edge of the picture', () => {
     const sizeM = SIDE * CELL_M
     const texels = SIDE + 1
-    assert.equal(heightTextureCoordinate(0, sizeM, SIDE), 0.5)
-    assert.ok(Math.abs(heightTextureCoordinate(-sizeM / 2, sizeM, SIDE) - 0.5 / texels) < 1e-12)
-    assert.ok(Math.abs(heightTextureCoordinate(sizeM / 2, sizeM, SIDE) - (SIDE + 0.5) / texels) < 1e-12)
-    // Vertex 3 of 8, a cell and a half short of the center.
-    assert.ok(Math.abs(heightTextureCoordinate(-0.5, sizeM, SIDE) - 3.5 / texels) < 1e-12)
+    // The shader's own arithmetic (island.tsl.ts): the center is the picture's, and the scale is this function's.
+    const across = (meters: number): number => 0.5 + meters * heightTexturePerMeter(sizeM, SIDE)
+    for (let i = 0; i <= SIDE; i++) {
+        // Vertex i, as `grid` places it, lands on the middle of texel i.
+        assert.ok(Math.abs(across((i - SIDE / 2) * CELL_M) - (i + 0.5) / texels) < 1e-12, `vertex ${i}`)
+    }
+    // The two shores: half a texel from the picture's edges, not on them.
+    assert.ok(Math.abs(across(-sizeM / 2) - 0.5 / texels) < 1e-12)
+    assert.ok(Math.abs(across(sizeM / 2) - (1 - 0.5 / texels)) < 1e-12)
 })

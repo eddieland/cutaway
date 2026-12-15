@@ -28,6 +28,8 @@ import type { CutIsland } from '@cutaway/core'
 
 import { buildClusterHierarchy } from '../../../tools/bake/src/cluster-hierarchy.ts'
 import { ISLAND_CELL_M, islandMesh } from '../../../tools/bake/src/island.ts'
+import { groundHeightM, nearestGroundM } from './ground.ts'
+import { openEdges } from './open-edges.ts'
 import {
     DRAWN,
     FACING_AWAY,
@@ -39,11 +41,8 @@ import {
     cullVerdict,
     facesAway,
     fits,
-    groundHeightM,
     inCut,
-    nearestGroundM,
     onLevel,
-    openEdges,
     pickOneLevel,
 } from './technique.ts'
 import type { CutCounts, CutView } from './technique.ts'
@@ -540,9 +539,55 @@ test('and where the two would differ, the answer is the 32-bit one: each step is
     assert.equal(fits(multiplied, 4, 0, at(0, 2 ** 24 + 8192, 0), 4097), true)
     assert.equal(fits64(multiplied, 4, 0, at(0, 2 ** 24 + 8192, 0), 4097), false)
     // The scale: handed over as a double, it is rounded to the uniform a shader would read before anything else.
-    const scaled = judged([0, 0, 0, 0], 1)
-    assert.equal(fits(scaled, 4, 0, at(0, 0, 2 ** 24), 2 ** 24 + 1), true)
-    assert.equal(fits64(scaled, 4, 0, at(0, 0, 2 ** 24), 2 ** 24 + 1), false)
+    // 2^24 + 1 rounds to 2^24, and three times that is exactly the eye's distance. Three times the scale as it was
+    // handed over is 3 more, which is not a float and rounds up to 4 more: too far by one float.
+    const scaled = judged([0, 0, 0, 0], 3)
+    assert.equal(fits(scaled, 4, 0, at(0, 0, 3 * 2 ** 24), 2 ** 24 + 1), true)
+    assert.equal(fits64(scaled, 4, 0, at(0, 0, 3 * 2 ** 24), 2 ** 24 + 1), false)
+    assert.notEqual(Math.fround(3 * (2 ** 24 + 1)), 3 * Math.fround(2 ** 24 + 1), 'the rounding is what decides')
+})
+
+test('the three differences and their squares are each rounded, and summed x, y, z, as the shader does', () => {
+    // First each difference. From 1 to -24,000,000 is 24,000,001, which is not a float (they are 2 apart there)
+    // and rounds to 24,000,000. An error that has to be 24,000,002 m away is then too near, by one float. Against
+    // the difference as 64 bits hold it, the two squares round to the same float and it would fit.
+    assert.equal(Math.fround(24_000_002 ** 2), Math.fround(24_000_001 ** 2))
+    for (let axis = 0; axis < 3; axis++) {
+        const center = [0, 0, 0, 0]
+        const from = at(0, 0, 0)
+        center[axis] = 1
+        from[axis] = -24_000_000
+        assert.equal(fits(judged(center, 24_000_002), 4, 0, from, 1), false, `along axis ${axis}`)
+    }
+
+    // Floats near 6000 squared, 36,000,000, are 4 apart, and 1.25 squared is 1.5625: under half a step. Added to
+    // the first square one at a time, as the shader adds them, each is lost. Added to each other first, or all
+    // three summed before any rounding, they are 3.125 and carry the sum a step up, to 36,000,004.
+    const eye = at(6000, 1.25, 1.25)
+    // The reach is one float past 6000, and its square rounds to that very step: the nearest point of the sphere
+    // is too near for the shader's sum, and near enough for a sum made any other way.
+    const reach = 6000 + 2 ** -11
+    const sphere = judged([0, 0, 0, 2 ** -11], 6000)
+    assert.equal(Math.fround(reach), reach)
+    assert.equal(Math.fround(reach * reach), 36_000_004)
+    assert.equal(Math.fround(6000 ** 2 + 1.25 ** 2 + 1.25 ** 2), 36_000_004)
+    assert.equal(Math.fround(Math.fround(1.25 ** 2 + 1.25 ** 2) + 6000 ** 2), 36_000_004)
+    assert.equal(fits(sphere, 4, 0, eye, 1), false)
+    // The same numbers with the long difference along z: now the two small squares are added to each other first,
+    // and the sum does carry.
+    assert.equal(fits(sphere, 4, 0, at(1.25, 1.25, 6000), 1), true)
+
+    // And each square is rounded before it is added. 4099 squared is 16,801,801, half way between two floats, and
+    // rounds to 16,801,800. With 625 squared that is 17,192,425, half way again, and rounds to 17,192,424. The
+    // two squares summed before any rounding are 17,192,426, a float as it stands, and a reach of 4146.375 has a
+    // square that rounds to it: too near for the shader's sum, by one float. Whichever axis the 4099 is along.
+    assert.equal(Math.fround(4099 ** 2), 16_801_800)
+    assert.equal(Math.fround(4099 ** 2 + 625 ** 2), 17_192_426)
+    assert.equal(Math.fround(4146.375 ** 2), 17_192_426)
+    const tooNear = judged([0, 0, 0, 0], 4146.375)
+    for (const eyeAt of [at(4099, 625, 0), at(625, 4099, 0), at(0, 625, 4099)]) {
+        assert.equal(fits(tooNear, 4, 0, eyeAt, 1), false, `eye at ${eyeAt.join(', ')}`)
+    }
 })
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -630,7 +675,7 @@ test('the level is picked as E2.6 picks one, hysteresis and all, from any table 
 })
 
 // ---------------------------------------------------------------------------------------------------------------
-// The ground
+// The ground (ground.ts)
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The distance to the nearest vertex, by looking at every one. */

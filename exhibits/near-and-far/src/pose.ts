@@ -4,7 +4,7 @@
  * Headless numbers only; index.ts turns them into an orbit.
  */
 
-/** The camera's vertical field of view. The counts in NOTES.md were made at this. */
+/** The camera's vertical field of view. The counts in the exhibit's notes and in D89 were made at this. */
 export const FOV_DEG = 50
 /** The nearest the camera comes to the island's center. */
 export const NEAR_DISTANCE_M = 10
@@ -24,10 +24,10 @@ const PORTRAIT_ASPECT = 0.6
  * The hill: how far from the center the camera starts. A landscape screen stands 25 m off. A phone held upright
  * stands 54 m off, and a screen between the two shapes in proportion.
  *
- * The 54 m is this island's, found by counting (NOTES.md): from there the ground under the Lens is in three or four
- * levels' colors whichever way the camera faces, on a 390 by 844 screen and on a 440 by 766 one. From 42 m, where
- * the far shore fits the frame as well, a third of the way round the camera looks across one slope and nine tenths
- * of the Lens's side is a single color.
+ * The 54 m is this island's, found by counting (D89): from there, whichever way the camera faces on a 390 by 844
+ * screen, two colors or more each hold 8% of the island's pixels on the Lens's side and no one color holds more
+ * than 65%. From 42 m, where the far shore fits the frame as well, a third of the way round the camera looks across
+ * one slope and nine tenths of the Lens's side is a single color.
  */
 export function hillDistanceM(aspect: number): number {
     const upright = Math.min(1, Math.max(0, (1 - aspect) / (1 - PORTRAIT_ASPECT)))
@@ -50,7 +50,7 @@ export function wholeIslandDistanceM(sizeM: number, aspect: number): number {
  * allowed error is in pixels, so on a taller canvas every level holds to a greater distance, and so does the
  * distance at which one simpler model of the whole island draws no more than the clusters do.
  *
- * Counted on the baked island from 24 sides, on 28 canvases from 568 by 320 to 3,840 by 2,160 (NOTES.md). The model
+ * Counted on the baked island from 24 sides, on 28 canvases from 568 by 320 to 3,840 by 2,160 (D89). The model
  * first catches up, from every side, by 0.24 to 0.54 m a pixel. Then the clusters pull ahead again on some sides,
  * until the model steps down to 2,048 triangles: at half a meter a pixel a canvas 1,080 px tall has the clusters
  * ahead from 12 sides of the 24. At 0.7 m a pixel the model does as well from every side on every one of the 28,
@@ -67,6 +67,19 @@ const FAR_M_PER_PX = 0.7
  */
 export function farDistanceM(sizeM: number, aspect: number, heightPx: number): number {
     return Math.max(wholeIslandDistanceM(sizeM, aspect) * 1.5, FAR_M_PER_PX * heightPx)
+}
+
+/** The far plane of the camera that chooses is never nearer than this, as E2.7's. */
+const MIN_FAR_PLANE_M = 600
+
+/**
+ * The far plane of the camera that chooses: past the island's far corner from the far end of the "Distance"
+ * control, and from the camera itself where that stands further off than the far end. It can: a camera frozen at
+ * the far end stays where it is when the window is made smaller and the far end comes in. A far plane that followed
+ * the far end alone would then lie between that camera and the island, and nothing would be drawn.
+ */
+export function farPlaneM(sizeM: number, farEndM: number, cameraM: number): number {
+    return Math.max(MIN_FAR_PLANE_M, Math.ceil(Math.max(farEndM, cameraM) + sizeM))
 }
 
 /**

@@ -73,9 +73,13 @@ export function packHeights(positions: Float32Array, side: number): HeightTexels
 }
 
 /**
- * Where a point of the island is in the picture, along one axis: 0 at the picture's one edge and 1 at the other.
- * Vertex i is the middle of texel i, so the island's shore is half a texel in from the picture's edge.
+ * How far across the picture a meter of the island is, along one axis: the shader's scale from the world to the
+ * picture. The island's center is the picture's, at 0.5, so a point `meters` from the center is at 0.5 plus this
+ * many times `meters`.
+ *
+ * Vertex i is the middle of texel i. The island's `side` cells therefore span `side` of the picture's `side + 1`
+ * texels and not all of it: the shore is half a texel in from the picture's edge.
  */
-export function heightTextureCoordinate(meters: number, sizeM: number, side: number): number {
-    return ((meters / sizeM + 0.5) * side + 0.5) / (side + 1)
+export function heightTexturePerMeter(sizeM: number, side: number): number {
+    return side / (side + 1) / sizeM
 }

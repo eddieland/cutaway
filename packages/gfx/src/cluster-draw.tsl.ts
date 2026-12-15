@@ -24,7 +24,7 @@ import type { StageUniforms } from './stage.tsl.ts'
 export const CLUSTER_LIST_DRAWN = 0
 export const CLUSTER_LIST_OUTSIDE = 1
 export const CLUSTER_LIST_FACING_AWAY = 2
-const LISTS = 3
+export const CLUSTER_LISTS = 3
 /** u32s in one non-indexed indirect draw's arguments: vertexCount, instanceCount, firstVertex, firstInstance. */
 export const CLUSTER_DRAW_ARGS = 4
 
@@ -60,19 +60,22 @@ export function createClusterDraw(positions: Float32Array, tables: ClusterTables
     const clusterBuffer = new StorageBufferAttribute(tables.clusters, 1)
     const vertexBuffer = new StorageBufferAttribute(tables.vertices, 1)
     const triangleBuffer = new StorageBufferAttribute(tables.triangleWords, 1)
-    const lists = new StorageBufferAttribute(new Uint32Array(count * LISTS), 1)
-    const args = new IndirectStorageBufferAttribute(new Uint32Array(LISTS * CLUSTER_DRAW_ARGS), CLUSTER_DRAW_ARGS)
+    const lists = new StorageBufferAttribute(new Uint32Array(count * CLUSTER_LISTS), 1)
+    const args = new IndirectStorageBufferAttribute(
+        new Uint32Array(CLUSTER_LISTS * CLUSTER_DRAW_ARGS),
+        CLUSTER_DRAW_ARGS,
+    )
     // Real triangles in the drawn clusters, padding not counted: the headline, read back a frame late.
     const stats = new StorageBufferAttribute(new Uint32Array(1), 1)
 
-    const argsAtomic = storage(args, 'uint', LISTS * CLUSTER_DRAW_ARGS).toAtomic()
+    const argsAtomic = storage(args, 'uint', CLUSTER_LISTS * CLUSTER_DRAW_ARGS).toAtomic()
     const statsAtomic = storage(stats, 'uint', 1).toAtomic()
-    const listWrite = storage(lists, 'uint', count * LISTS)
+    const listWrite = storage(lists, 'uint', count * CLUSTER_LISTS)
     const clusterRead = storage(clusterBuffer, 'uint', count * 4).toReadOnly()
 
     // One thread: every list empty, and the parts of the arguments that never change.
     const reset: ComputeNode = Fn(() => {
-        for (let list = 0; list < LISTS; list++) {
+        for (let list = 0; list < CLUSTER_LISTS; list++) {
             atomicStore(argsAtomic.element(list * CLUSTER_DRAW_ARGS), uint(maxTriangles * 3))
             atomicStore(argsAtomic.element(list * CLUSTER_DRAW_ARGS + 1), uint(0))
             atomicStore(argsAtomic.element(list * CLUSTER_DRAW_ARGS + 2), uint(0))
@@ -148,7 +151,7 @@ export type ClusterDraw = ReturnType<typeof createClusterDraw>
  */
 export function pullTriangle(draw: ClusterDraw, list: number) {
     const { count } = draw
-    const listRead = storage(draw.lists, 'uint', count * LISTS).toReadOnly()
+    const listRead = storage(draw.lists, 'uint', count * CLUSTER_LISTS).toReadOnly()
     const clusterRead = storage(draw.clusterBuffer, 'uint', count * 4).toReadOnly()
     const vertexRead = storage(draw.vertexBuffer, 'uint', draw.vertexBuffer.count).toReadOnly()
     const triangleRead = storage(draw.triangleBuffer, 'uint', draw.triangleBuffer.count).toReadOnly()

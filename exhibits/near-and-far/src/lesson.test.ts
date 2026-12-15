@@ -16,6 +16,8 @@ function createStage() {
         lens: 'wipe',
         chain: 524_288,
         drawn: 0,
+        // How many times the lesson has put the camera back on the hill.
+        toHill: 0,
     }
     const stage: LessonStage = {
         frozen: () => state.frozen,
@@ -37,6 +39,9 @@ function createStage() {
         },
         setLens(mode) {
             state.lens = mode
+        },
+        toHill() {
+            state.toHill += 1
         },
     }
     return { state, stage }
@@ -209,4 +214,82 @@ test('before the GPU has answered, nothing drawn is not a simpler model doing as
     state.chain = 0
     state.drawn = 0
     assert.equal(lesson.gateOpen(), false)
+})
+
+test('stepping back undoes what the later steps staged, so the earlier captions are true again', () => {
+    const { state, stage } = createStage()
+    const lesson = new Lesson()
+    lesson.setSteps(createLesson(stage))
+    state.frozen = true
+    lesson.update()
+    state.perPart = false
+    lesson.update()
+    lesson.next()
+    assert.equal(lesson.index, 3)
+    assert.deepEqual([state.allowedPx, state.lens, state.toHill], [8, 'off', 0], 'forward, the camera is left alone')
+    // Back to "White": at 8 px the one level is a coarser one, and without the Lens no level has a color.
+    lesson.prev()
+    assert.equal(lesson.index, 2)
+    assert.deepEqual([state.frozen, state.perPart, state.allowedPx, state.lens], [true, false, 1, 'wipe'])
+    assert.equal(state.toHill, 1, 'and from where a hole was looked for it need not be white either')
+    // Straight back to the question, as a jump would: the same two are put back there too.
+    lesson.goTo(3)
+    lesson.goTo(1)
+    assert.deepEqual([state.perPart, state.allowedPx, state.lens], [true, 1, 'wipe'])
+    assert.equal(lesson.gateOpen(), false)
+})
+
+test('a link that sets the error or the Lens keeps them on the steps it walks through', () => {
+    const { state, stage } = createStage()
+    state.frozen = true
+    state.perPart = false
+    state.allowedPx = 8
+    state.lens = 'off'
+    const lesson = new Lesson()
+    lesson.setSteps(createLesson(stage))
+    for (let step = 0; step < 4; step++) {
+        lesson.update()
+    }
+    assert.equal(lesson.index, 2)
+    assert.deepEqual([state.allowedPx, state.lens, state.toHill], [8, 'off', 0])
+    // And a link straight to a step: nothing came before it to undo.
+    const second = createStage()
+    second.state.allowedPx = 4
+    second.state.lens = 'off'
+    new Lesson().setSteps(createLesson(second.stage), 2)
+    assert.deepEqual([second.state.allowedPx, second.state.lens, second.state.toHill], [4, 'off', 0])
+})
+
+test('back from the far end, the fourth step is on the hill again, where a hole can be found', () => {
+    const { state, stage } = createStage()
+    const lesson = new Lesson()
+    lesson.setSteps(createLesson(stage), 3)
+    assert.equal(state.toHill, 0, 'reached by a link, the camera stays where the link put it')
+    state.together = false
+    lesson.update()
+    state.together = true
+    lesson.update()
+    assert.equal(lesson.index, 4)
+    assert.equal(state.toHill, 0)
+    lesson.prev()
+    assert.equal(lesson.index, 3)
+    assert.equal(state.toHill, 1)
+})
+
+test('the fourth hint names the switch that is in the way: one level for the island cannot tear', () => {
+    const { state, stage } = createStage()
+    const lesson = new Lesson()
+    lesson.setSteps(createLesson(stage), 3)
+    assert.equal(lesson.current()?.gate?.hint, 'Controls, then Groups switch together')
+    state.perPart = false
+    state.together = false
+    lesson.update()
+    assert.equal(lesson.index, 3)
+    assert.equal(lesson.current()?.gate?.hint, 'Switch Level per part on')
+    state.perPart = true
+    lesson.update()
+    assert.equal(lesson.current()?.gate?.hint, 'Find a hole, then switch it on')
+    // Torn once, the step is waiting for the mend whichever way the first switch is now.
+    state.perPart = false
+    assert.equal(lesson.current()?.gate?.hint, 'Find a hole, then switch it on')
 })

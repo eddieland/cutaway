@@ -119,5 +119,3 @@ export function createSwapWindow(steps: number) {
         },
     }
 }
-
-export type SwapWindow = ReturnType<typeof createSwapWindow>

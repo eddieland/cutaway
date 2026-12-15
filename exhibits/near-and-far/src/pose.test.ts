@@ -10,6 +10,7 @@ import {
     OBSERVER_STAND_MAX_M,
     distanceAtStep,
     farDistanceM,
+    farPlaneM,
     hillDistanceM,
     observerStand,
     stepAtDistance,
@@ -79,6 +80,30 @@ test('the far end is 0.7 m a pixel of height, and never nearer than half again p
         assert.ok(farM >= heightPx * 0.7, `${widthPx} by ${heightPx}`)
         assert.ok(farM >= wholeIslandDistanceM(SIZE_M, widthPx / heightPx) * 1.5, `${widthPx} by ${heightPx}`)
     }
+})
+
+test('the far plane is past the island from the far end, and from a frozen camera left beyond a new far end', () => {
+    // The island's far corner is half its diagonal past its center.
+    const cornerM = SIZE_M * Math.SQRT1_2
+    for (const [widthPx, heightPx] of SCREENS) {
+        const farM = farDistanceM(SIZE_M, widthPx / heightPx, heightPx)
+        for (const cameraM of [NEAR_DISTANCE_M, hillDistanceM(widthPx / heightPx), farM]) {
+            assert.ok(farPlaneM(SIZE_M, farM, cameraM) >= farM + cornerM, `${widthPx} by ${heightPx}`)
+            // Wherever the camera is inside the far end, the far plane is the same: it does not move as the
+            // visitor does.
+            assert.equal(farPlaneM(SIZE_M, farM, cameraM), farPlaneM(SIZE_M, farM, farM))
+        }
+    }
+    // Never nearer than E2.7's, and 378 m and the island's side are under that.
+    assert.equal(farPlaneM(SIZE_M, farDistanceM(SIZE_M, DESKTOP, 540), 25), 600)
+    assert.equal(farPlaneM(SIZE_M, farDistanceM(SIZE_M, PHONE, 844), 54), 745)
+    // Frozen at the far end of a window 1,080 px tall, which is then made 540 px tall: the far end comes in from
+    // 756 m to 378 m and the camera stays. The same for a phone frozen upright at 591 m and turned on its side.
+    const shrunkM = farDistanceM(SIZE_M, DESKTOP, 540)
+    assert.ok(farPlaneM(SIZE_M, shrunkM, 756) >= 756 + cornerM)
+    const turnedM = farDistanceM(SIZE_M, 844 / 390, 390)
+    assert.ok(turnedM < 590.8)
+    assert.ok(farPlaneM(SIZE_M, turnedM, 590.8) >= 590.8 + cornerM)
 })
 
 test("the distance control runs from the nearest distance to the far end, and a step's distance finds the step", () => {

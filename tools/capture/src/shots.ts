@@ -382,6 +382,7 @@ export const SHOTS: readonly ShotCheck[] = [
     {
         exhibit: 'near-and-far',
         shot: 'hook',
+        thumb: true,
         // From the hill: a level for each part draws an eighth of what one level for the island would, and one
         // model of the whole island, judged from the nearest ground, would draw all of it. The GPU's counts are
         // technique.ts's, and what is in its three lists is one surface. 17,617 clusters leave 47 threads past
@@ -459,7 +460,7 @@ export const SHOTS: readonly ShotCheck[] = [
         shot: 'same',
         // One level for the island, and nearly the same picture: the shading is read from the heights, not from
         // the triangles. Eight times the triangles move the surface by under a pixel, which shows where a
-        // ridge stands against further ground and along the contour lines: 11,757 of 518,400 pixels differ by
+        // ridge stands against further ground and along the contour lines: 11,753 of 518,400 pixels differ by
         // more than 2 of 255 on the software renderer.
         expect: {
             headline: [163_500, 166_500],

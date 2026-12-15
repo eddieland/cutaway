@@ -1,7 +1,7 @@
 import { ReadbackBuffer } from 'three/webgpu'
 
 import { CUT_NEAR_M, PALETTE, extractPlanes, pixelsPerRadian } from '@cutaway/core'
-import { CLUSTER_DRAW_ARGS, OrbitRig } from '@cutaway/gfx'
+import { CLUSTER_DRAW_ARGS, CLUSTER_LISTS, OrbitRig } from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
@@ -16,7 +16,9 @@ import {
     disagreement,
     levelsDrawn,
 } from './counters.ts'
+import { groundHeightM, nearestGroundM } from './ground.ts'
 import { createLesson } from './lesson.ts'
+import { openEdges } from './open-edges.ts'
 import {
     DISTANCE_STEPS,
     FOV_DEG,
@@ -26,13 +28,14 @@ import {
     OBSERVER_PITCH_RAD,
     distanceAtStep,
     farDistanceM,
+    farPlaneM,
     hillDistanceM,
     observerStand,
     stepAtDistance,
 } from './pose.ts'
 import type { ObserverStand } from './pose.ts'
 import { loadIsland } from './scene.ts'
-import { HYSTERESIS, countClusters, groundHeightM, nearestGroundM, openEdges, pickOneLevel } from './technique.ts'
+import { HYSTERESIS, countClusters, pickOneLevel } from './technique.ts'
 import type { CutCounts, CutView } from './technique.ts'
 
 /** The "Allowed error" control's positions, in CSS pixels. The URL holds the position, as E2.6's does. */
@@ -42,9 +45,6 @@ const DEFAULT_ALLOWED_PX = 1
 const CHECKS = 4
 /** "Swapped in the last second" is over this many fixed steps of the clock. */
 const SWAP_STEPS = 60
-const LISTS = 3
-/** The choosing camera's far plane is never nearer than this, as E2.7's. */
-const MIN_FAR_M = 600
 /** How far the observer may pull back, at the least. */
 const OBSERVER_REACH_M = 900
 const FOV_RAD = (FOV_DEG * Math.PI) / 180
@@ -78,7 +78,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const chainErrorsM = Float32Array.from(manifest.chain, (level) => level.errorM)
 
     // The far end of the distance depends on the canvas's shape and on its height, so a window that is resized
-    // gets a new one (`frame` sees to it). The hill is where the camera starts, and is worked out once.
+    // gets a new one (`frame` sees to it). The hill is where the camera starts.
     let canvasAspect = gfx.aspect
     let canvasHeightPx = gfx.heightPx
     let farM = farDistanceM(manifest.sizeM, canvasAspect, canvasHeightPx)
@@ -130,12 +130,39 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     cull.fov = FOV_DEG
     // The rule's floor (`CUT_NEAR_M`) is this near plane: nothing is seen from nearer.
     cull.near = CUT_NEAR_M
-    /** The far plane: past the island's far corner from the far end of the distance. */
-    const reachFarEnd = (): void => {
-        cull.far = Math.max(MIN_FAR_M, Math.ceil(farM + manifest.sizeM))
-        cull.updateProjectionMatrix()
+    /**
+     * The far plane, kept past the island as the far end moves with the window and the camera with the visitor.
+     * Asked every frame, and it changes on few: a frozen camera stays where it stood when the far end comes in.
+     */
+    const reachIsland = (): void => {
+        const farPlane = farPlaneM(manifest.sizeM, farM, orbit.distanceM)
+        if (cull.far !== farPlane) {
+            cull.far = farPlane
+            cull.updateProjectionMatrix()
+        }
     }
-    reachFarEnd()
+    reachIsland()
+    /**
+     * The observer rises behind the frozen camera and looks down along its heading, so the wedge it draws runs up
+     * the screen: near ground at the bottom, far shore at the top, as the camera itself sees them. Where that is
+     * depends on the screen, so the stand is taken on Freeze and again when a frozen screen is resized or turned.
+     */
+    const standObserver = (): void => {
+        const widthPx = gfx.aspect * gfx.heightPx
+        const behindM = orbit.distanceM * Math.cos(orbit.pitchRad)
+        observerStand(widthPx, gfx.heightPx, behindM, orbit.yawRad, manifest.sizeM, stand)
+        // The camera stands at (sin, cos) of its yaw from the center and looks back at it: its heading is
+        // (-sin, -cos), and to the right of that is (cos, -sin).
+        const sin = Math.sin(orbit.yawRad)
+        const cos = Math.cos(orbit.yawRad)
+        // At the shore's height, not the hilltop's: the rows are worked out for points on the ground.
+        observer.target.set(-sin * stand.aheadM + cos * stand.asideM, 0, -cos * stand.aheadM - sin * stand.asideM)
+        observer.yawRad = orbit.yawRad
+        observer.pitchRad = OBSERVER_PITCH_RAD
+        // Room to pull back from wherever the stand is: a narrow band of free screen puts it far off.
+        observer.maxDistanceM = Math.max(OBSERVER_REACH_M, stand.distanceM * 1.5)
+        observer.distanceM = stand.distanceM
+    }
     gfx.view.insetCaption = 'what the frozen camera draws'
 
     // ----- HUD -----
@@ -188,6 +215,9 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     // -1: not compared yet.
     let disagree = -1
     let open = -1
+    // What the lesson's last gate reads, and the HUD shows: the headline, and one model's count of the same frame.
+    let drawnTriangles = 0
+    let chainTriangles = manifest.triangleCount
 
     /**
      * The self-check, on the frame just read back: the GPU's counters against technique.ts's counts, the lists'
@@ -198,7 +228,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         const entries = new Uint32Array(lists)
         let total = disagreement(gpu, cpu, cpuLevels)
         let length = 0
-        for (let list = 0; list < LISTS; list++) {
+        for (let list = 0; list < CLUSTER_LISTS; list++) {
             const inList = counts[list * CLUSTER_DRAW_ARGS + 1] ?? 0
             total += Math.abs(inList - (gpu[list] ?? 0))
             for (let place = 0; place < inList && length < chosen.length; place++) {
@@ -215,8 +245,13 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
      * One read-back at a time: the counters, into the one buffer kept for them. Each call copies its buffer as it
      * is now, before anything is awaited, so the three are of one frame. The lists and their counts are asked for
      * only by the self-check, and those two reads allocate.
+     *
+     * `oneModel` is what one model of the island would draw in the frame that asks. It needs no GPU, and it waits
+     * for the GPU's counts of that frame all the same: the two are shown side by side, and the lesson's last gate
+     * holds one against the other. A count of this frame against a count of an earlier one would let a jump of
+     * the distance read, for the frames in between, as the model having caught up.
      */
-    const readBack = async (check: boolean): Promise<void> => {
+    const readBack = async (check: boolean, oneModel: number): Promise<void> => {
         reading = true
         const counted = renderer.getArrayBufferAsync(cut.counters, readback)
         const listsRead = check ? renderer.getArrayBufferAsync(draw.lists) : null
@@ -226,6 +261,8 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         const args = argsRead === null ? null : await argsRead
         if (readback.buffer !== null) {
             gpu.set(new Uint32Array(readback.buffer))
+            drawnTriangles = gpu[COUNT_TRIANGLES] ?? 0
+            chainTriangles = oneModel
         }
         // The buffer cannot be read into again until its mapping is given back.
         readback.release()
@@ -242,8 +279,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     }
 
     // ----- The lesson: what its gates read, and what a step sets as it arrives -----
-    let drawnTriangles = 0
-    let chainTriangles = manifest.triangleCount
+    let wasFrozen = false
     ctx.lesson.setSteps(
         createLesson({
             frozen: () => freeze.value,
@@ -266,10 +302,17 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             setLens(mode) {
                 ctx.lens.mode.value = mode
             },
+            toHill() {
+                orbit.distanceM = hillDistanceM(canvasAspect)
+                // The control follows, or the next frame would take its old place for a move of the visitor's.
+                lastStep = stepAtDistance(orbit.distanceM, farM)
+                distance.value = lastStep
+                // A frozen camera that the lesson moves is looked at from a new stand.
+                wasFrozen = false
+            },
         }),
     )
 
-    let wasFrozen = false
     let frames = 0
     return {
         update(dtS) {
@@ -291,33 +334,18 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 canvasHeightPx = gfx.heightPx
                 farM = farDistanceM(manifest.sizeM, canvasAspect, canvasHeightPx)
                 orbit.maxDistanceM = farM
-                reachFarEnd()
                 lastStep = stepAtDistance(orbit.distanceM, farM)
                 // The control's steps mean new distances: it is put where the camera is, not obeyed.
                 distance.value = lastStep
+                if (frozen && wasFrozen) {
+                    // The free part of the screen is somewhere else now: the observer goes to where the wedge
+                    // lands in it, from where it is.
+                    standObserver()
+                    observer.glideFrom(gfx.cameras.observer)
+                }
             }
             if (frozen && !wasFrozen) {
-                // The observer rises behind the frozen camera and looks down along its heading, so the wedge it
-                // draws runs up the screen: near ground at the bottom, far shore at the top, as the camera
-                // itself sees them.
-                const widthPx = gfx.aspect * gfx.heightPx
-                const behindM = orbit.distanceM * Math.cos(orbit.pitchRad)
-                observerStand(widthPx, gfx.heightPx, behindM, orbit.yawRad, manifest.sizeM, stand)
-                // The camera stands at (sin, cos) of its yaw from the center and looks back at it: its heading
-                // is (-sin, -cos), and to the right of that is (cos, -sin).
-                const sin = Math.sin(orbit.yawRad)
-                const cos = Math.cos(orbit.yawRad)
-                // At the shore's height, not the hilltop's: the rows are worked out for points on the ground.
-                observer.target.set(
-                    -sin * stand.aheadM + cos * stand.asideM,
-                    0,
-                    -cos * stand.aheadM - sin * stand.asideM,
-                )
-                observer.yawRad = orbit.yawRad
-                observer.pitchRad = OBSERVER_PITCH_RAD
-                // Room to pull back from wherever the stand is: a narrow band of free screen puts it far off.
-                observer.maxDistanceM = Math.max(OBSERVER_REACH_M, stand.distanceM * 1.5)
-                observer.distanceM = stand.distanceM
+                standObserver()
                 observer.glideFrom(cull)
                 if (still) {
                     observer.settle()
@@ -352,6 +380,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             if (distance.value !== lastStep) {
                 distance.value = lastStep
             }
+            reachIsland()
             orbit.apply(cull)
             gfx.cameras.update()
             // No fog on the island itself: the far shore is the point. It starts past the furthest corner.
@@ -402,7 +431,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                     countClusters(tables.bounds, tables.clusters, draw.count, view, cpu)
                     countLevelTriangles(tables.bounds, tables.clusters, draw.count, view, cpuLevels)
                 }
-                void readBack(check)
+                void readBack(check, manifest.chain[chainLevel]?.triangles ?? 0)
             }
 
             // ----- X-ray: the frozen camera's frustum, seen from outside -----
@@ -410,9 +439,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
                 gfx.debugObserver.frustum(gfx.cameras.cullViewProjectionInverse, gfx.clipZeroToOne, PALETTE.frustum.hex)
             }
 
-            // ----- HUD: the GPU's own counts -----
-            drawnTriangles = gpu[COUNT_TRIANGLES] ?? 0
-            chainTriangles = manifest.chain[chainLevel]?.triangles ?? 0
+            // ----- HUD: the GPU's own counts, and the one model's count of the frame they are of -----
             trianglesHud.set(drawnTriangles, manifest.triangleCount)
             oneLevelHud.set(gpu[COUNT_ONE_LEVEL] ?? 0)
             chainHud.set(chainTriangles)
@@ -461,6 +488,19 @@ export const exhibit = defineExhibit({
         // are in the cut because their error is under the near plane's floor and not because of their distance.
         // No other shot stands where that clause decides anything, so only here does the self-check prove it.
         near: { query: 'lens=off&err=6&cam=0_8.24_0_0_0.26_25', frames: 12 },
+    },
+    // The card's film: the hook as the page opens, the reveal, then break it. A film is made in hero mode, where
+    // the Lens is a circle unless a wipe is asked for, and where the camera turns as it does on the page. The
+    // first beat changes nothing: the Lens is on from the first frame, and its colors want a name. Frozen, the
+    // Lens has nothing to tint, so its line goes too.
+    clip: {
+        query: 'lens=wipe',
+        beats: [
+            { atS: 0, query: '', label: 'Lens: redder is coarser' },
+            { atS: 2.5, query: 'freeze=1&lens=off', label: 'Freeze, fly out' },
+            { atS: 5, query: 'part=0', label: 'Level per part off' },
+        ],
+        seconds: 7,
     },
     lensDefault: 'wipe',
     mount,
