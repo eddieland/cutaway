@@ -1,12 +1,17 @@
 import { Group } from 'three'
 
 import { PALETTE, extractPlanes } from '@cutaway/core'
-import { OrbitRig } from '@cutaway/gfx'
+import {
+    CLUSTER_DRAW_ARGS,
+    CLUSTER_LIST_DRAWN,
+    CLUSTER_LIST_FACING_AWAY,
+    CLUSTER_LIST_OUTSIDE,
+    OrbitRig,
+} from '@cutaway/gfx'
 import { catalogEntry, defineExhibit } from '@cutaway/kit'
 import type { ExhibitContext, ExhibitInstance } from '@cutaway/kit'
 
 import { createLesson } from './lesson.ts'
-import { DRAW_ARGS, LIST_DRAWN, LIST_FACING_AWAY, LIST_OUTSIDE } from './meshlets.tsl.ts'
 import { loadMoon, loadMoonView } from './scene.ts'
 import type { MoonView } from './scene.ts'
 import { cullClusters } from './technique.ts'
@@ -128,17 +133,17 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const readBack = async (target: MoonView, expected: number): Promise<void> => {
         reading = true
         const [args, stats] = await Promise.all([
-            renderer.getArrayBufferAsync(target.gpu.args),
-            renderer.getArrayBufferAsync(target.gpu.stats),
+            renderer.getArrayBufferAsync(target.draw.args),
+            renderer.getArrayBufferAsync(target.draw.stats),
         ])
         reading = false
         if (ctx.signal.aborted || target !== view) {
             return
         }
         const counts = new Uint32Array(args)
-        lastGpu.drawn = counts[LIST_DRAWN * DRAW_ARGS + 1] ?? 0
-        lastGpu.outside = counts[LIST_OUTSIDE * DRAW_ARGS + 1] ?? 0
-        lastGpu.facingAway = counts[LIST_FACING_AWAY * DRAW_ARGS + 1] ?? 0
+        lastGpu.drawn = counts[CLUSTER_LIST_DRAWN * CLUSTER_DRAW_ARGS + 1] ?? 0
+        lastGpu.outside = counts[CLUSTER_LIST_OUTSIDE * CLUSTER_DRAW_ARGS + 1] ?? 0
+        lastGpu.facingAway = counts[CLUSTER_LIST_FACING_AWAY * CLUSTER_DRAW_ARGS + 1] ?? 0
         lastGpu.triangles = new Uint32Array(stats)[0] ?? 0
         lastGpu.frames += 1
         if (expected >= 0) {
@@ -198,7 +203,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             eye[2] = cull.position.z
             switches.frustum = culling.value
             switches.cone = culling.value && coneTest.value
-            const { uniforms } = current.gpu
+            const { uniforms } = current.cull
             uniforms.planes.forEach((plane, p) => {
                 plane.value.set(
                     planes[p * 4] ?? 0,
@@ -210,16 +215,16 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             uniforms.eye.value.set(eye[0], eye[1], eye[2])
             uniforms.tests.value.set(switches.frustum ? 1 : 0, switches.cone ? 1 : 0)
             gfx.passes.begin('cull')
-            void renderer.compute([current.gpu.reset, current.gpu.cull])
+            void renderer.compute([current.draw.reset, current.cull.kernel])
             gfx.passes.end()
             if (!reading) {
                 // In a capture, the CPU's answer for the same camera, to compare with what comes back.
                 // Only the first few: the device pass mounts in a shot's state too, and must measure the GPU path.
                 const check = checking && checks < CHECKS
                 checks += check ? 1 : 0
-                const { bounds, clusters, gpu } = current
+                const { bounds, clusters, draw } = current
                 const expected = check
-                    ? cullClusters(bounds, clusters, gpu.count, planes, eye, switches, cpu).drawn
+                    ? cullClusters(bounds, clusters, draw.count, planes, eye, switches, cpu).drawn
                     : -1
                 void readBack(current, expected)
             }
@@ -234,7 +239,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
             drawnHud.set(lastGpu.drawn)
             awayHud.set(lastGpu.facingAway)
             outsideHud.set(lastGpu.outside)
-            testedHud.set(current.gpu.count)
+            testedHud.set(current.draw.count)
             paddingHud.set(lastGpu.drawn * current.entry.maxTriangles - lastGpu.triangles)
             agreeHud?.set(disagree)
         },

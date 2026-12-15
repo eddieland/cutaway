@@ -1,26 +1,26 @@
-import { BufferAttribute, BufferGeometry, Mesh } from 'three'
 import type { Group } from 'three'
-import type { MeshBasicNodeMaterial } from 'three/webgpu'
 
-import { isMeshletManifest, parseMeshletSet } from '@cutaway/core'
+import { PALETTE, isMeshletManifest, parseMeshletSet } from '@cutaway/core'
 import type { MeshletManifest, MeshletSizeEntry } from '@cutaway/core'
+import {
+    CLUSTER_LIST_DRAWN,
+    CLUSTER_LIST_FACING_AWAY,
+    CLUSTER_LIST_OUTSIDE,
+    createClusterDraw,
+    createClusterGhostMaterial,
+    createClusterListMesh,
+} from '@cutaway/gfx'
+import type { ClusterDraw } from '@cutaway/gfx'
 import type { ExhibitGfx } from '@cutaway/kit'
 
-import {
-    DRAW_ARGS,
-    LIST_DRAWN,
-    LIST_FACING_AWAY,
-    LIST_OUTSIDE,
-    createClusterGpu,
-    createClusterMaterial,
-    createGhostMaterial,
-} from './meshlets.tsl.ts'
-import type { ClusterGpu } from './meshlets.tsl.ts'
+import { createClusterCull, createClusterMaterial } from './meshlets.tsl.ts'
+import type { ClusterCull } from './meshlets.tsl.ts'
 
-/** The moon, as one cluster size: its buffers and kernels, and the three indirect draws that read them. */
+/** The moon, as one cluster size: its buffers, its three indirect draws, and the kernel that sorts it into them. */
 export interface MoonView {
     readonly entry: MeshletSizeEntry
-    readonly gpu: ClusterGpu
+    readonly draw: ClusterDraw
+    readonly cull: ClusterCull
     /** The CPU's copy of the tables, for the self-check and the padding count. */
     readonly clusters: Uint32Array
     readonly bounds: Float32Array
@@ -62,34 +62,25 @@ export async function loadMoonView(
 ): Promise<MoonView> {
     const buffer = await fetchBytes(`${assetsUrl}${files.manifest.dir}${entry.file}`, signal)
     const set = parseMeshletSet(buffer, entry)
-    const gpu = createClusterGpu(files.positions, set, entry.maxTriangles)
-    const materials: MeshBasicNodeMaterial[] = [
-        createClusterMaterial(gfx.stage, gpu),
-        createGhostMaterial(gfx.stage, gpu, LIST_OUTSIDE),
-        createGhostMaterial(gfx.stage, gpu, LIST_FACING_AWAY),
+    const draw = createClusterDraw(files.positions, set, entry.maxTriangles)
+    const cull = createClusterCull(draw, set.bounds)
+    // The ghosts are in the shared colors: red outside the frustum, blue facing away (as a face hidden by its
+    // neighbor in E6.3).
+    const materials = [
+        createClusterMaterial(gfx.stage, draw),
+        createClusterGhostMaterial(gfx.stage, draw, CLUSTER_LIST_OUTSIDE, PALETTE.rejectedFrustum.hex),
+        createClusterGhostMaterial(gfx.stage, draw, CLUSTER_LIST_FACING_AWAY, PALETTE.faceHidden.hex),
+    ] as const
+    const meshes = [
+        createClusterListMesh(draw, CLUSTER_LIST_DRAWN, materials[0], 'meshlets-moon-clusters'),
+        createClusterListMesh(draw, CLUSTER_LIST_OUTSIDE, materials[1], 'meshlets-ghosts-outside'),
+        createClusterListMesh(draw, CLUSTER_LIST_FACING_AWAY, materials[2], 'meshlets-ghosts-facing-away'),
     ]
-    const names = ['meshlets-moon-clusters', 'meshlets-ghosts-outside', 'meshlets-ghosts-facing-away']
-    const meshes = [LIST_DRAWN, LIST_OUTSIDE, LIST_FACING_AWAY].map((list, i) => {
-        // The vertices are pulled from storage; this attribute only gives the draw its length. The real vertex and
-        // instance counts are in the indirect arguments the cull writes.
-        const geometry = new BufferGeometry()
-        geometry.name = `${names[i] ?? 'meshlets'}-draw`
-        geometry.setAttribute('position', new BufferAttribute(new Float32Array(entry.maxTriangles * 9), 3))
-        geometry.setIndirect(gpu.args, list * DRAW_ARGS * 4)
-        const mesh = new Mesh(geometry, materials[i])
-        mesh.name = names[i] ?? 'meshlets'
-        mesh.frustumCulled = false
-        mesh.matrixAutoUpdate = false
-        // Instanced, as far as three is concerned; the count that matters is the indirect one.
-        mesh.count = gpu.count
-        // Ghosts over the moon, which they are seen through.
-        mesh.renderOrder = list === LIST_DRAWN ? 0 : 5
-        return mesh
-    })
     group.add(...meshes)
     return {
         entry,
-        gpu,
+        draw,
+        cull,
         clusters: set.clusters,
         bounds: set.bounds,
         dispose() {
@@ -100,7 +91,8 @@ export async function loadMoonView(
             for (const material of materials) {
                 material.dispose()
             }
-            gpu.dispose()
+            draw.dispose()
+            cull.dispose()
         },
     }
 }
