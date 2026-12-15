@@ -1,5 +1,5 @@
 /**
- * E2.8 The Cut's model: an island, one mesh of 524,288 triangles, 153.6 m across with a vertex every 0.3 m.
+ * E2.8 Near and Far's model: an island, one mesh of 524,288 triangles, 153.6 m across with a vertex every 0.3 m.
  *
  * Why not E2.7's moon. A cluster hierarchy pays off when one view holds very different distances, and from the
  * moon's orbit everything is at nearly one distance. Standing on an island, the same mesh runs from the ground at

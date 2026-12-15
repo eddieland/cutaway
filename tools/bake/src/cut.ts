@@ -1,5 +1,5 @@
 /**
- * E2.8 The Cut's baked file: the island (`island.ts`) and the hierarchy of clusters over it
+ * E2.8 Near and Far's baked file: the island (`island.ts`) and the hierarchy of clusters over it
  * (`cluster-hierarchy.ts`).
  *
  * Files, beside the other baked assets:
