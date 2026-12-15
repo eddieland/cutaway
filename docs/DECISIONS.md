@@ -3503,6 +3503,12 @@ below, because most of this decision is what they found.
   buffers and an indirect one (40 MB), hide-and-seek 8 and 2 (13 MB), swarm 2 (32 MB), and the-tour, which is also the
   gallery's hero, 5 and 1 (1 MB). kit's leak check counts geometries and textures, and does not see them.
 - E2.7's frozen camera keeps turning: its counts change while frozen. Left as it is.
+- The Freeze glide never turns the camera on the way: it slides, then snaps to the observer's heading on the last frame.
+  `OrbitRig.apply` in gfx calls `camera.quaternion.slerpQuaternions(from, camera.quaternion, t)`, which in three r187 is
+  `this.copy(from).slerp(to, t)`; with `to` being `this`, the copy overwrites the target and the result is always the
+  starting heading. Every exhibit with a Freeze has it, and here the turn is 43 degrees, so in the card's film the
+  island leaves the frame for half a second. Left as it is: the fix is one line, it changes the glide in every exhibit,
+  and the committed films that show a glide would want filming again.
 - Under an indirect draw kit's own "draw calls" and "triangles" rows read 1, below a headline of thousands (3 and 2 when
   frozen, 2 and 3 when torn; D53's note; E2.7 has it too). Left as it is.
 - Leaving while an exhibit mounts cancels nothing. The context's abort signal is aborted by the dispose of a finished
