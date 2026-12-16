@@ -54,6 +54,16 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'How to read every other exhibit: the Lens, the observer, the HUD, the break-it switch.',
     ),
     entry(
+        'E1.2',
+        'from-scratch',
+        'From Scratch',
+        'foundations',
+        'basic',
+        'What a game engine does every frame before the graphics card colors a pixel, and why the answer is ' +
+            'different for every kind of game: what is on screen, in what order it is handed over, and what has to ' +
+            'cross to the card.',
+    ),
+    entry(
         'E2.1',
         'draw-call-tax',
         'The Draw Call Tax',
