@@ -130,3 +130,17 @@ jobs:
         with:
           name: captures
           path: captures/
+
+  # The rulesets require only this check. It passes when every job in `needs` passes. Add each new job to `needs`.
+  ci-passed:
+    if: ${{ always() }}
+    needs: [verify, capture-plan, capture]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<<"$NEEDS" >/dev/null
