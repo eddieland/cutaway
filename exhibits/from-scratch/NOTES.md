@@ -61,9 +61,10 @@ _For the human._
 
 ## Measurements
 
-| Device                      | Headline number    | CPU ms | GPU ms | Notes                                                                          |
-| --------------------------- | ------------------ | ------ | ------ | ------------------------------------------------------------------------------ |
-| Headless Chromium, software | 353 of 1,043 drawn | n/a    | n/a    | Shot `hall`, WebGL 2. 14 draw calls, 40,319 triangles. Counts only, no timings |
+| Device                      | Headline number           | CPU ms | GPU ms | Notes                                                                                                                                                                                                              |
+| --------------------------- | ------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headless Chromium, software | 353 of 1,043 drawn        | n/a    | n/a    | Shot `hall`, WebGL 2. 14 draw calls, 40,319 triangles. Counts only, no timings                                                                                                                                     |
+| iPhone                      | 384 of 1,043 things drawn | 2.0    | 1.1    | Device pass 2026-12-17, webgpu, shot `hall`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. offScreen 647, hidden 9, tooFar 3, requests 113, bytes 68,276, drawCalls 14, triangles 40,307 |
 
 Per bay, from the capture run (drawn of things, requests to the card): platformer 63 of 166, 4; isometric 215 of 656, 1;
 2.5D 49 of 157, 49; block world 10 of 16, 10; shooter 16 of 48 with 3 hidden and 4 too far, 34.
@@ -74,4 +75,5 @@ Per bay, from the capture run (drawn of things, requests to the card): platforme
 
 ## Device quirks found
 
-None recorded yet. Never run on a phone or on the WebGPU backend: captures run on WebGL 2 with a software renderer.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17),
+in the hall; the device checklist is still open. No bay was opened on the phone.

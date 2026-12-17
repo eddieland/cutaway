@@ -45,6 +45,7 @@ _For the human._
 | Device            | Headline number                | CPU ms | GPU ms | Notes                                                                                                                                                                                             |
 | ----------------- | ------------------------------ | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iPhone 18 Pro Max | 1.02 worst seam at a border, m | 1.0    | 1.1    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 35.0 ms; 1 long of 601. Pixel ratio 2.00. borders 323, biomes 5, bushes 341, buildMs 35, drawCalls 3, triangles 57,321 |
+| iPhone            | 1.02 worst seam at a border, m | 1.0    | 1.4    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 22.0 ms; 0 long of 601. Pixel ratio 2.00. borders 323, biomes 5, bushes 341, buildMs 42, drawCalls 3, triangles 57,321 |
 
 ## What surprised me
 

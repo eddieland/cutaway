@@ -150,8 +150,9 @@ Clusters, and that times 64, counted in Node with `technique.ts` at the same pos
 
 ## Measurements
 
-| Device | Headline number | CPU ms | GPU ms | Notes |
-| ------ | --------------- | ------ | ------ | ----- |
+| Device | Headline number                   | CPU ms | GPU ms | Notes                                                                                                                                                                                                                                   |
+| ------ | --------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone | 14,241 of 524,288 triangles drawn | 2.0    | 1.2    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 601. Pixel ratio 2.00. oneLevel 115,576, chain 524,288, levels 7, outOfStep 0, swaps 0, disagree 0, openEdges 0, drawCalls 1, triangles 1 |
 
 ## What surprised me
 
@@ -263,4 +264,7 @@ read-backs after the exhibit opens: open the link in the state to be checked, an
 
 ## Device quirks found
 
-None recorded yet.
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17);
+the device checklist is still open. From the hill it drew 14,241 triangles in 7 levels with 0 clusters unlike the CPU's
+and 0 open edges; the cut took 0.24 ms of GPU at p50 and the scene 0.99. Whether a swap can be seen was not judged:
+nobody was looking.

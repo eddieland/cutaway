@@ -3,7 +3,7 @@ import type { MadeSection } from '@cutaway/shell'
 
 /**
  * The words on the landing page under the hero. Numbers here are measurements, with their source beside them: the
- * device pass in docs/ARCHITECTURE.md ("Measured: iPhone 18 Pro Max"). Change them when a new pass changes them.
+ * device pass in docs/ARCHITECTURE.md ("Measured again: 2026-12-17"). Change them when a new pass changes them.
  */
 
 export const ABOUT =
@@ -82,12 +82,12 @@ export const MADE: MadeSection = {
         },
     ],
     figures: [
-        { value: '43 of 43', label: 'exhibits at 60 fps; frame p95 17 ms in all but E5.2 (20 ms)' },
+        { value: '50 of 50', label: 'exhibits at 60 fps; frame p95 17 ms in all but E5.2 (20 ms)' },
         { value: '6 ms', label: 'the most script in a frame, p95 (E2.6; the budget is 5)' },
         { value: '0.03 ms', label: 'of GPU to cull 8,000 walkers (E7.1)' },
         { value: '5 min', label: 'soak of E3.3 with no drift in frame time' },
     ],
     source:
-        'iPhone 18 Pro Max, iOS 27.2.1, Chrome 158, WebGPU at pixel ratio 2: the device passes of 2 and 4 ' +
-        'December 2026. It is the one phone measured, and a fast one: these numbers are not a floor.',
+        'iPhone 18 Pro Max, iOS 27.2.1, Chrome 159, WebGPU at pixel ratio 2: the device pass of 17 December ' +
+        '2026. It is the one phone measured, and a fast one: these numbers are not a floor.',
 }

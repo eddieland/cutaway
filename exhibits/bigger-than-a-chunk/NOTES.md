@@ -75,6 +75,7 @@ _For the human._
 | Headless Chromium, software renderer | 0 of 7                                | n/a    | n/a    | Shot `long`: viaducts to 10 chunks, 25 regions asked, 132 draws from above                                                                                                                                    |
 | Node 22, this container, one thread  | n/a                                   | 3.3    | n/a    | One column, mean of 768: E3.6's 3.29 and 3.42 ms; with structures 3.37 (ring 9), 3.11 (ring 25)                                                                                                               |
 | iPhone                               | 0 of 7 structures cut at a chunk edge | 1.0    | 0.8    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 30.0 ms; 1 long of 601. Pixel ratio 2.00. asked 9, spanning 5, generated 39, live 39, generateMs 2, drawCalls 32, triangles 18,815 |
+| iPhone                               | 0 of 7 structures cut at a chunk edge | 2.0    | 0.8    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 31.0 ms; 1 long of 601. Pixel ratio 2.00. asked 9, spanning 5, generated 39, live 39, generateMs 3, drawCalls 32, triangles 18,815 |
 
 ## What surprised me
 

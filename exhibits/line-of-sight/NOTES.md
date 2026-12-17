@@ -94,14 +94,23 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                            |
-| ------------------------------------ | --------------- | ------ | ------ | -------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: at rest; 648,000 rays, 5 a pixel, 0 unlike |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Shot `webgpu`: the same on the WebGPU backend, 0 pixels unlike script            |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Shot `unasked`: 1 ray a pixel, 518,400 rays (the whole canvas), 100% "reach" it  |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Shot `speckled`: 14% of rays reach the sun, against 51% from the same view       |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Shots `sharp` and `wide`: 2 and 9 rays a pixel, 0 unlike script; `cut`: 24 steps |
+| Device                               | Headline number         | CPU ms | GPU ms | Notes                                                                                                                                                                                                           |
+| ------------------------------------ | ----------------------- | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: at rest; 648,000 rays, 5 a pixel, 0 unlike                                                                                                                                |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Shot `webgpu`: the same on the WebGPU backend, 0 pixels unlike script                                                                                                                                           |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Shot `unasked`: 1 ray a pixel, 518,400 rays (the whole canvas), 100% "reach" it                                                                                                                                 |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Shot `speckled`: 14% of rays reach the sun, against 51% from the same view                                                                                                                                      |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Shots `sharp` and `wide`: 2 and 9 rays a pixel, 0 unlike script; `cut`: 24 steps                                                                                                                                |
+| iPhone                               | 0 rays this frame       | 1.0    | 0.5    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. lastRays 644,980, perPixel 5, sunSeen 57, cutOff 0, disagree 0, drawCalls 2, triangles 3   |
+| iPhone                               | 738,050 rays this frame | 3.0    | 4.5    | Device pass 2026-12-17, webgpu, shot `moving`. Frame p50 17.0, p95 17.0, max 31.0 ms; 1 long of 601. Pixel ratio 2.00. lastRays 738,050, perPixel 5, sunSeen 33, cutOff 0, disagree 0, drawCalls 2, triangles 3 |
 
 ## What surprised me
 
 ## Explanation, in my own words
+
+## Device quirks found
+
+None recorded yet. Measured on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17): 60 fps
+at rest and while tracing; the `moving` shot's 738,050 rays a frame, a first ray and four to the sun for each traced
+pixel, took 2.69 ms of GPU at p50 (3.11 at p95): about 274,000 rays a millisecond, inside the 4 ms the ray budget gives
+(D80). Whether 291 by 507 stretched over the canvas reads as a picture is still an eye's to say.

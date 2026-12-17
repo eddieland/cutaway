@@ -73,11 +73,20 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                 |
-| ------------------------------------ | --------------- | ------ | ------ | ------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: at rest; the picture took 129,600 rays, 26 each |
-| Headless Chromium, software renderer | 0               | n/a    | n/a    | Every shot: 0 pixels unlike script, at 480 by 270 and at 20 by 12                     |
+| Device                               | Headline number         | CPU ms | GPU ms | Notes                                                                                                                                                                                            |
+| ------------------------------------ | ----------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: at rest; the picture took 129,600 rays, 26 each                                                                                                            |
+| Headless Chromium, software renderer | 0                       | n/a    | n/a    | Every shot: 0 pixels unlike script, at 480 by 270 and at 20 by 12                                                                                                                                |
+| iPhone                               | 0 rays this frame       | 1.0    | 0.5    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 27.0 ms; 1 long of 601. Pixel ratio 2.00. lastRays 128,996, tests 26, still 792, disagree 0, drawCalls 2, triangles 3 |
+| iPhone                               | 739,211 rays this frame | 1.0    | 3.5    | Device pass 2026-12-17, webgpu, shot `moving`. Frame p50 17.0, p95 17.0, max 45.0 ms; 1 long of 603. Pixel ratio 2.00. lastRays 739,211, tests 26, still 0, disagree 0, drawCalls 2, triangles 3 |
 
 ## What surprised me
 
 ## Explanation, in my own words
+
+## Device quirks found
+
+None recorded yet. Measured on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17): 60 fps
+at rest and while tracing; the `moving` shot's 739,211 rays a frame, one for every traced pixel, took 1.56 ms of GPU at
+p50 (1.77 at p95): about 474,000 rays a millisecond into 26 boxes, inside the 4 ms the ray budget gives (D80). One frame
+of 45 ms in the ten seconds.

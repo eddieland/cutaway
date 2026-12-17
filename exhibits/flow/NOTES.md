@@ -97,6 +97,8 @@ state held 60 fps there with 200,000 agents.
 | Node 26, agent's machine     | 50,000 agents                               | 2.3    | n/a    | `stepAgents` alone, 160 x 100 map; 20,000 agents 1.1 ms; one whole solve of 16,000 cells 1.5 ms; one A\* search 0.15 ms and 663 cells visited                                                                                                    |
 | iPhone 18 Pro Max            | 20,000 of 20,000 agents finding their way   | 3.0    | 1.7    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 22.0 ms; 0 long of 601. Pixel ratio 2.00. pathCells 0, solveCells 5,615, simMs 1.61, gpuAgents 0, blocked 28, sealed 0, walls 145, drawCalls 5, triangles 84,643      |
 | iPhone 18 Pro Max            | 200,000 of 200,000 agents finding their way | 1.0    | 5.5    | Device pass 2026-12-02, webgpu, shot `gpu`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. pathCells 0, solveCells 5,615, simMs 0.06, gpuAgents 200,000, blocked 0, sealed 0, walls 145, drawCalls 5, triangles 804,643 |
+| iPhone                       | 20,000 of 20,000 agents finding their way   | 3.0    | 1.9    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. pathCells 0, solveCells 5,615, simMs 1.66, gpuAgents 0, blocked 29, sealed 0, walls 145, drawCalls 5, triangles 84,643      |
+| iPhone                       | 200,000 of 200,000 agents finding their way | 1.0    | 6.2    | Device pass 2026-12-17, webgpu, shot `gpu`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 603. Pixel ratio 2.00. pathCells 0, solveCells 5,615, simMs 0.40, gpuAgents 200,000, blocked 0, sealed 0, walls 145, drawCalls 5, triangles 804,643 |
 
 ## What surprised me
 

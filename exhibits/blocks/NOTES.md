@@ -86,6 +86,7 @@ _For the human._
 | Agent's cloud machine, Node 26       | 93,391 of 12,487,824 faces                          | 0.47 to fill a chunk, 2.8 to mesh it; worst chunk 6.2 | n/a    | Main-thread numbers from Node, for scale: in the exhibit this runs in a worker                                                                                                                                        |
 | Headless Chromium, WebGL 2, software | 93,391 of 12,487,824; 954,047 with Hidden faces off | 1.8 to 5.3 per chunk, in a worker                     | n/a    | 114 draw calls, 187 k triangles; 1.9 M with Hidden faces off                                                                                                                                                          |
 | iPhone 18 Pro Max                    | 93,391 of 12,487,824 faces drawn                    | 3.0                                                   | 2.9    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 602. Pixel ratio 2.00. blocks 2,081,304, chunks 128, meshMs 2, editedFaces 0, edits 0, drawCalls 114, triangles 186,783 |
+| iPhone                               | 93,391 of 12,487,824 faces drawn                    | 3.0                                                   | 2.9    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 40.0 ms; 1 long of 603. Pixel ratio 2.00. blocks 2,081,304, chunks 128, meshMs 1, editedFaces 0, edits 0, drawCalls 114, triangles 186,783 |
 
 ## What surprised me
 

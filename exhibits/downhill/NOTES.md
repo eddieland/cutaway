@@ -61,6 +61,7 @@ _For the human._
 | Headless Chromium, software renderer | 5,750 of 7,692                          | n/a    | n/a    | Shot `stranded`: no flood. 0 cells raised, 45 river cells                                                                                                                                             |
 | Headless Chromium, software renderer | 7,692 of 7,692                          | n/a    | n/a    | Shot `lens`, drop at cell 15370: 133 cells upstream, a path of 27.8 m; 7 draws, 48,493 triangles with the tree                                                                                        |
 | iPhone                               | 7,692 of 7,692 land draining to the sea | 3.0    | 2.7    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 24.0 ms; 0 long of 601. Pixel ratio 2.00. lakes 99, rivers 171, work 14, upstream 0, path 0, drawCalls 6, triangles 33,605 |
+| iPhone                               | 7,692 of 7,692 land draining to the sea | 3.0    | 1.3    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. lakes 99, rivers 171, work 13, upstream 0, path 0, drawCalls 6, triangles 33,605 |
 
 ## What surprised me
 

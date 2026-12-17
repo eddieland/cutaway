@@ -477,6 +477,90 @@ What it says, so far:
   the 16.7 ms frame reads as 17.0 and a script time of 1.0 means "under about 1.5". GPU times, from timestamp queries,
   are finer.
 
+### Measured again: 2026-12-17
+
+A whole pass on the same phone, on Chrome 159: every exhibit, fifty of them, where the passes above measured each once
+as it was built. E1.2, E2.8, E5.6 to E5.9 and E6.17 are here for the first time. The last five rows are second shots:
+E4.2's step on the GPU, and each traced exhibit while it traces (its `moving` shot, D80). GPU is the frame's GPU time by
+timestamp queries (D57). E7.1's draw calls are its own count, as above.
+
+| Exhibit       | Frame p50 | Frame p95 | Max  | Long frames | CPU p50 | CPU p95 | GPU  | Draw calls | Pixel ratio |
+| ------------- | --------- | --------- | ---- | ----------- | ------- | ------- | ---- | ---------- | ----------- |
+| E1.1          | 17.0      | 17.0      | 24.0 | 0 of 601    | 2.0     | 2.0     | 0.7  | 29         | 2.00        |
+| E1.2          | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 4.0     | 1.1  | 14         | 2.00        |
+| E2.1          | 17.0      | 17.0      | 21.0 | 0 of 600    | 2.0     | 2.0     | 4.3  | 6          | 2.00        |
+| E2.2          | 17.0      | 17.0      | 19.0 | 0 of 601    | 3.0     | 3.0     | 1.4  | 20         | 2.00        |
+| E2.3          | 17.0      | 17.0      | 19.0 | 0 of 600    | 2.0     | 3.0     | 1.9  | 20         | 2.00        |
+| E2.4          | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 2.0     | 2.9  | 4          | 2.00        |
+| E2.5          | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 3.0     | 3.3  | 3          | 2.00        |
+| E2.6          | 17.0      | 17.0      | 21.0 | 0 of 601    | 5.0     | 6.0     | 4.5  | 59         | 2.00        |
+| E2.7          | 17.0      | 17.0      | 19.0 | 0 of 602    | 1.0     | 2.0     | 3.3  | 1          | 2.00        |
+| E2.8          | 17.0      | 17.0      | 19.0 | 0 of 601    | 2.0     | 2.0     | 1.2  | 1          | 2.00        |
+| E3.1          | 17.0      | 17.0      | 19.0 | 0 of 601    | 2.0     | 2.0     | 0.9  | 9          | 2.00        |
+| E3.2          | 17.0      | 17.0      | 21.0 | 0 of 603    | 1.0     | 2.0     | 1.0  | 12         | 2.00        |
+| E3.3          | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 2.0     | 2.5  | 33         | 2.00        |
+| E3.4          | 17.0      | 17.0      | 20.0 | 0 of 602    | 2.0     | 3.0     | 1.8  | 56         | 2.00        |
+| E3.5          | 17.0      | 17.0      | 36.0 | 1 of 602    | 3.0     | 3.0     | 2.5  | 74         | 2.00        |
+| E3.6          | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 0.8  | 23         | 2.00        |
+| E4.1          | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 6.0  | 5          | 2.00        |
+| E4.2          | 17.0      | 17.0      | 20.0 | 0 of 602    | 3.0     | 5.0     | 1.9  | 5          | 2.00        |
+| E4.3          | 17.0      | 17.0      | 21.0 | 0 of 601    | 1.0     | 2.0     | 3.4  | 5          | 2.00        |
+| E4.5          | 17.0      | 17.0      | 26.0 | 1 of 601    | 2.0     | 3.0     | 2.0  | 4          | 2.00        |
+| E5.1          | 17.0      | 17.0      | 24.0 | 0 of 601    | 2.0     | 3.0     | 3.9  | 2          | 2.00        |
+| E5.2          | 17.0      | 20.0      | 28.0 | 2 of 602    | 3.0     | 4.0     | 5.7  | 4          | 2.00        |
+| E5.3          | 17.0      | 17.0      | 21.0 | 0 of 601    | 1.0     | 2.0     | 6.3  | 23         | 1.00        |
+| E5.4          | 17.0      | 17.0      | 27.0 | 1 of 601    | 2.0     | 2.0     | 3.7  | 21         | 2.00        |
+| E5.5          | 17.0      | 17.0      | 19.0 | 0 of 601    | 2.0     | 3.0     | 4.5  | 2          | 2.00        |
+| E5.6          | 17.0      | 17.0      | 27.0 | 1 of 601    | 1.0     | 1.0     | 0.5  | 2          | 2.00        |
+| E5.7          | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 0.6  | 2          | 2.00        |
+| E5.8          | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 0.5  | 2          | 2.00        |
+| E5.9          | 17.0      | 17.0      | 24.0 | 0 of 603    | 1.0     | 2.0     | 0.7  | 2          | 2.00        |
+| E6.1          | 17.0      | 17.0      | 26.0 | 1 of 602    | 1.0     | 2.0     | 4.5  | 12         | 2.00        |
+| E6.2          | 17.0      | 17.0      | 30.0 | 1 of 601    | 3.0     | 3.0     | 1.4  | 8          | 2.00        |
+| E6.3          | 17.0      | 17.0      | 40.0 | 1 of 603    | 3.0     | 4.0     | 2.9  | 114        | 2.00        |
+| E6.4          | 17.0      | 17.0      | 20.0 | 0 of 602    | 3.0     | 3.0     | 1.5  | 114        | 2.00        |
+| E6.5          | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 0.7  | 9          | 2.00        |
+| E6.6          | 17.0      | 17.0      | 27.0 | 1 of 601    | 1.0     | 2.0     | 0.7  | 7          | 2.00        |
+| E6.7          | 17.0      | 17.0      | 24.0 | 0 of 602    | 2.0     | 2.0     | 1.5  | 15         | 2.00        |
+| E6.8          | 17.0      | 17.0      | 19.0 | 0 of 601    | 1.0     | 2.0     | 0.9  | 10         | 2.00        |
+| E6.9          | 17.0      | 17.0      | 22.0 | 0 of 601    | 1.0     | 2.0     | 1.4  | 3          | 2.00        |
+| E6.10         | 17.0      | 17.0      | 18.0 | 0 of 601    | 1.0     | 2.0     | 3.0  | 5          | 2.00        |
+| E6.11         | 17.0      | 17.0      | 20.0 | 0 of 601    | 3.0     | 4.0     | 1.3  | 6          | 2.00        |
+| E6.12         | 17.0      | 17.0      | 27.0 | 1 of 602    | 3.0     | 4.0     | 1.6  | 8          | 2.00        |
+| E6.13         | 17.0      | 17.0      | 20.0 | 0 of 601    | 2.0     | 2.0     | 0.6  | 14         | 2.00        |
+| E6.14         | 17.0      | 17.0      | 40.0 | 1 of 601    | 1.0     | 2.0     | 1.0  | 2          | 2.00        |
+| E6.15         | 17.0      | 17.0      | 21.0 | 0 of 601    | 1.0     | 2.0     | 1.0  | 12         | 2.00        |
+| E6.16         | 17.0      | 17.0      | 31.0 | 1 of 601    | 2.0     | 2.0     | 0.8  | 32         | 2.00        |
+| E6.17         | 17.0      | 17.0      | 20.0 | 0 of 601    | 1.0     | 2.0     | 0.8  | 23         | 2.00        |
+| E6.18         | 17.0      | 17.0      | 21.0 | 0 of 601    | 2.0     | 2.0     | 1.5  | 46         | 2.00        |
+| E6.19         | 17.0      | 17.0      | 20.0 | 0 of 600    | 1.0     | 2.0     | 1.7  | 7          | 2.00        |
+| E7.1          | 17.0      | 17.0      | 21.0 | 0 of 603    | 4.0     | 5.0     | 3.3  | 81         | 2.00        |
+| E7.2          | 17.0      | 17.0      | 26.0 | 1 of 601    | 3.0     | 3.0     | 2.6  | 61         | 2.00        |
+| E4.2 `gpu`    | 17.0      | 17.0      | 19.0 | 0 of 603    | 1.0     | 2.0     | 6.2  | 5          | 2.00        |
+| E5.6 `moving` | 17.0      | 17.0      | 45.0 | 1 of 603    | 1.0     | 2.0     | 3.5  | 2          | 2.00        |
+| E5.7 `moving` | 17.0      | 17.0      | 18.0 | 0 of 602    | 2.0     | 3.0     | 9.6  | 2          | 2.00        |
+| E5.8 `moving` | 17.0      | 17.0      | 31.0 | 1 of 601    | 3.0     | 4.0     | 4.5  | 2          | 2.00        |
+| E5.9 `moving` | 17.0      | 17.0      | 22.0 | 0 of 602    | 1.0     | 2.0     | 11.8 | 2          | 2.00        |
+
+What it says:
+
+- Every exhibit still holds 60 fps: frame p95 is 17.0 everywhere but E5.2 (20.0, as before), and no exhibit has more
+  than two long frames in ten seconds. Single long frames come and go between passes: E6.3 and E6.14 had one of 40 ms
+  here and none before, and E6.13's 41 ms did not come back.
+- Script is where it was. E2.6 is still at the line (p50 5.0, p95 6.0); E4.2 and E7.1 reach 5.0 at p95.
+- The traced exhibits are the new information. Each traces about 739,000 rays a frame in its `moving` shot and holds 60
+  fps, but two spend more GPU on rays than the 4 ms the ray budget gives them (D80): E5.7 5.44 ms at p50 and E5.9 7.42,
+  against E5.6's 1.56 and E5.8's 2.69. E5.9's whole GPU frame, 11.8 ms, is the largest measured on this phone; E5.7's is
+  9.6. The budget's rate was SR2's first rays; E5.9's scattered rays run at about half of it. Track R in the roadmap has
+  the arithmetic.
+- E3.2 ended its ten seconds at 43.85 of its 40 MB of texture memory, over its own budget, where the first pass read
+  35.35. Not looked into (its notes).
+- The soak ran its five minutes without drift in the median (17.0 every minute), with more long frames than before: 12
+  of 1,800 in the first half minute and 13 of 1,790 in the last, against 3 to 10 on the earlier passes, and one frame of
+  67 ms.
+- GPU times that moved by more than a millisecond since an exhibit's earlier pass, same shot, with no change looked for:
+  E2.4 1.3 to 2.9, E4.3 5.1 to 3.4, E6.7 3.0 to 1.5, E6.11 2.7 to 1.3, E6.18 2.6 to 1.5.
+
 ## Risks
 
 | Risk                                              | Why it matters                                                                                                                                                                                                                                                                                                     | Response                                                                                                                                                       |

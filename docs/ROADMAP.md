@@ -89,14 +89,18 @@ in place.
       17.0, p95 18.0, max 34.0 ms; 5 long of 1801. Median by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00
       to 2.00. **iPhone, 2026-12-04:** 5.0 min of E3.3 The Conveyor, playing itself; the tab survived. First 30 s: p50
       17.0, p95 17.0, max 33.0 ms; 6 long of 1800. Last 30 s: p50 17.0, p95 17.0, max 34.0 ms; 10 long of 1801. Median
-      by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00 to 2.00.
+      by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel ratio 2.00 to 2.00. **iPhone, 2026-12-17:** 5.0 min of E3.3 The
+      Conveyor, playing itself; the tab survived. First 30 s: p50 17.0, p95 18.0, max 47.0 ms; 12 long of 1800. Last 30
+      s: p50 17.0, p95 19.0, max 67.0 ms; 13 long of 1790. Median by minute: 17.0, 17.0, 17.0, 17.0, 17.0 ms. Pixel
+      ratio 2.00 to 2.00.
 - [x] **Spike S1, feature check.** Open three's own WebGPU examples for compute particles and for indirect drawing on
       the phone. Record what works. This is ten minutes of effort and tells you early whether Phase 4 has a problem on
       iOS. _Automated: the device pass runs two probes of our own through three's API (compute with a buffer read back;
       a compute-written indirect draw, read back) and writes this line. Both pass on headless Chromium's software
       adapter (D41)._ **iPhone 18 Pro Max, 2026-12-02:** compute with a buffer read back, **pass** (counted 682 of 1024,
       expected 682; 0 wrong entries in the list); indirect drawing, **pass** (indirect instance count 10, expected 10;
-      10 of 16 columns lit, 0 wrong). **iPhone, 2026-12-04:** both **pass** again, with the same numbers.
+      10 of 16 columns lit, 0 wrong). **iPhone, 2026-12-04:** both **pass** again, with the same numbers. **iPhone,
+      2026-12-17:** both **pass** again, with the same numbers.
 - [ ] Replace the guessed numbers in the budgets table in [ARCHITECTURE.md](./ARCHITECTURE.md) with calibrated ones.
       _The iPhone's numbers are recorded there: every exhibit at 60 fps, the most script about 6 ms at p95 (E2.6). No
       second phone is coming (D68), so nothing is left to wait for: whether the budgets stay as written, with E2.6 over
@@ -159,7 +163,9 @@ Wiring (`kit`, `tools/capture`)
       has no line back to its anchor._
 - [x] **E1.2 From Scratch**, added later: computer graphics for someone who has never drawn a triangle, as five games in
       a gallery (platformer, isometric, 2.5D, block world, shooter), each with its world on a plinth and its screen
-      drawn by a renderer written in script (D90). _Captured headless on WebGL 2; never yet on a phone or on WebGPU._
+      drawn by a renderer written in script (D90). _Captured headless on WebGL 2. Measured untouched by the device pass
+      on the iPhone, on WebGPU (2026-12-17): 60 fps, 2.0 ms of script and 1.1 ms of GPU in the hall. Its device
+      checklist is open._
 
 **Done when.** E1.1 passes the exhibit checklist on the phone, and one command captures it.
 
@@ -233,7 +239,8 @@ budget, and E3.4 can make a hitch appear and disappear on demand. **Share point 
       adapter, compute half and draw half. `/?pass=probes` runs it alone (D41)._ **iPhone 18 Pro Max, 2026-12-02:**
       compute writes the instance count, one indirect draw, result read back: **pass** (indirect instance count 10,
       expected 10; 10 of 16 columns lit, 0 wrong). The GPU culler against the CPU's test: **pass** (GPU kept 34325 of
-      200000, CPU 34325; 0 disagree). **iPhone, 2026-12-04:** both **pass** again, with the same numbers.
+      200000, CPU 34325; 0 disagree). **iPhone, 2026-12-04:** both **pass** again, with the same numbers. **iPhone,
+      2026-12-17:** both **pass** again, with the same numbers.
 - [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
       target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D52). Every
       shot up to E6.3 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
@@ -253,7 +260,8 @@ budget, and E3.4 can make a hitch appear and disappear on demand. **Share point 
       software adapter: compute reads a `DepthTexture` with `textureLoad` and writes the levels into a storage buffer
       (D54). A fourth device-pass probe checks it texel by texel._ **iPhone 18 Pro Max, 2026-12-02:** compute builds a
       depth pyramid from a drawn depth texture, read back: **pass** (6 levels, 683 texels, 0 wrong; nearest corner 0.250
-      (drawn at 0.25), top 1.000). **iPhone, 2026-12-04:** **pass** again, with the same numbers.
+      (drawn at 0.25), top 1.000). **iPhone, 2026-12-04:** **pass** again, with the same numbers. **iPhone,
+      2026-12-17:** **pass** again, with the same numbers.
 - [x] **E4.2's compute step** (D42's promise). _The field stays in script; the agent step is a kernel, and the slider
       goes to 200,000 on a `full` device. 0.57 ms of main thread a tick for 200,000 on the software adapter (D56)._
 - [x] **E2.5 Hide and Seek.** _Built; the device pass and the human's Prediction and Explanation are open. A city of
@@ -301,13 +309,14 @@ between the two paths in one exhibit shows it. **Share point 3.**
       bake time into clusters of 32, 64 or 124 with meshopt's clusterizer; one compute pass culls them by frustum and
       normal cone into three indirect draws. From outside, 2,856 of 5,120 clusters face away and 144,896 triangles are
       drawn; the GPU agrees with the CPU (D62)._
-- [x] **E2.8 Near and Far.** _Built on request (2026-12-14), outside the plan; nothing is measured on a phone, and the
-      device pass and the human's Prediction and Explanation are open. Virtual geometry: E2.7's clusters given a
-      hierarchy. A seeded island of 524,288 triangles is baked into 17,617 clusters in 14 levels, each group's error
-      measured against the island; one compute pass asks every cluster whether its own error fits and its parent's does
-      not, and draws five to eight levels in one frame with no seam. From the hill on a phone's canvas 12,903 triangles
-      are drawn, against 97,199 at one level for the whole island; seen whole from far off, one simpler model does as
-      well, and the last step says so (D89)._
+- [x] **E2.8 Near and Far.** _Built on request (2026-12-14), outside the plan. Measured untouched by the device pass on
+      the iPhone (2026-12-17): 60 fps, 14,241 of 524,288 triangles drawn in 7 levels, the cut 0.24 ms of GPU and the
+      scene 0.99, 0 clusters unlike the CPU's and 0 open edges. The device checklist and the human's Prediction and
+      Explanation are open. Virtual geometry: E2.7's clusters given a hierarchy. A seeded island of 524,288 triangles is
+      baked into 17,617 clusters in 14 levels, each group's error measured against the island; one compute pass asks
+      every cluster whether its own error fits and its parent's does not, and draws five to eight levels in one frame
+      with no seam. From the hill on a phone's canvas 12,903 triangles are drawn, against 97,199 at one level for the
+      whole island; seen whole from far off, one simpler model does as well, and the last step says so (D89)._
 
 **Done when.** E3.5 shows the whole world to the horizon on a phone, inside the frame and memory budgets.
 
@@ -761,7 +770,10 @@ similar paths; a bounce's rays scatter, and no probe has timed those.
       with script on every pixel, on both backends (table above)._ **iPhone, 2026-12-04:** all three walks **pass** on
       both backends, webgpu and webgl2: 0 of 57,600 pixels disagree with script, 0 walks cut off, 66.9, 111.0 and 296.0
       box tests a pixel. About 461, 209 and 211 ms to compile on webgpu; 167, 133 and 156 ms on webgl2. The fragment
-      stage does the work, so the track stays `basic`.
+      stage does the work, so the track stays `basic`. **iPhone, 2026-12-17:** all three **pass** again on both
+      backends, with the same counts. The first draws were 4, 6 and 9 ms on webgpu and 11, 15 and 22 ms on webgl2, so
+      nothing like the 130 to 460 ms of 2026-12-04 was spent compiling; why is not known (a pipeline cache kept from the
+      earlier passes is a guess, unchecked).
 - [x] **Spike SR2, rays a millisecond.** A fifth probe for the device pass (`gfx/probes.ts`, D41): a million first rays
       into E2.2's town as boxes, off screen, timed by timestamp queries (D57), once after the warm-up and again after
       the soak, because a tracer runs the GPU flat out and heat is the risk. Every size below follows from this one
@@ -774,7 +786,9 @@ similar paths; a bounce's rays scatter, and no probe has timed those.
       box tests a ray._ **iPhone, 2026-12-04:** **pass** all three times (0 of 10,000 disagree with script; 90.2 box
       tests a ray). A million rays into 50,000 boxes, by the GPU's clock: cold 5.1 ms, 197,790 rays a millisecond (wall
       6.0 ms, first draw 211 ms); warm 5.4 ms, 184,374 (wall 7.0, first draw 29 ms); after the soak 3.8 ms, 262,269
-      (wall 5.0, first draw 23 ms).
+      (wall 5.0, first draw 23 ms). **iPhone, 2026-12-17:** **pass** all three times, with the same counts: cold 4.4 ms,
+      229,003 rays a millisecond (wall 6.0 ms, first draw 17 ms); warm 4.3 ms, 230,523 (wall 5.0, first draw 30 ms);
+      after the soak 4.8 ms, 207,082 (wall 7.0, first draw 32 ms).
 - [x] **Spike SR3, what a capture costs.** The software renderer walked between 3 and 5 million rays a second in the
       check. A shot of 64 samples at 960 by 540, four rays a sample, is about 130 million rays: half a minute. Choose
       the shots' trace size and sample counts so that `npm run capture` and the clips (D60) stay quick. A shot's sample
@@ -842,7 +856,14 @@ budget is one number, and it is what changes when the phone has timed them.
 - [ ] **E5.10 Yesterday's Samples** (M). After E5.9.
 - [ ] **The device pass on each (human).** What only the phone can say: rays a millisecond warm and after five minutes,
       whether grain on a small screen in daylight reads as light settling or as a fault, and whether a tap finds one
-      pixel's rays under a thumb.
+      pixel's rays under a thumb. _The measured half, iPhone, 2026-12-17: each of E5.6 to E5.9 was measured for ten
+      seconds in its `moving` shot, tracing about 739,000 rays every frame, and each held 60 fps (frame p95 17.0 ms).
+      The rays pass, by the GPU's clock at p50: E5.6 1.56 ms (about 474,000 rays a millisecond into 26 boxes), E5.8 2.69
+      ms (274,000, one first ray and four to the sun), E5.7 5.44 ms (136,000 into 50,001 boxes, 71 tests a ray), E5.9
+      7.42 ms (99,000, scattered). E5.7 and E5.9 are over the 4 ms the budget gives rays (D80), and E5.9's scattered
+      rays run at about half of R; the budget has not been changed for it. With the pass that shows the picture, the GPU
+      frame was 3.5, 9.6, 4.5 and 11.8 ms. Not measured: five minutes of tracing, and everything a hand or an eye has to
+      judge._
 - [ ] Stretch: **E5.11 The Same House Twice**, **E5.12 Aim**, **E5.13 Mirror**, **E5.14 Smooth What Agrees**.
 
 The track is worth having at three stopping points. After E5.7 the gallery says what a ray is and why one is affordable.
@@ -965,9 +986,10 @@ where that pixel's light came from.
 **Risks.**
 
 - **The phone's rays a millisecond sizes everything.** SR2 measured first rays: about 185,000 to 262,000 a millisecond
-  on the iPhone. Scattered rays, which E5.9 spends most of its budget on, are unmeasured. If they come back short, in
-  this order: a smaller trace target and more frames to settle; let three draw the first hit and trace only from it;
-  then compute, on `full`.
+  on the iPhone. Scattered rays, which E5.9 spends most of its budget on, came back short on 2026-12-17: about 99,000 a
+  millisecond, so E5.9's 737,000 rays took 7.4 ms and not 4, at 60 fps all the same. If that has to come down, in this
+  order: a smaller trace target and more frames to settle; let three draw the first hit and trace only from it; then
+  compute, on `full`.
 - **One large shader.** A loop of walks may compile slowly somewhere. Reports of WebGL on Windows unrolling such loops
   are old and were not rechecked, and the desktop browser this project tests on is still unrecorded (Phase 0). SR1
   measures the compile; E3.4's warm-up is the answer to a slow one. On the iPhone the slowest was about 460 ms.

@@ -48,6 +48,7 @@ _For the human._
 | Device            | Headline number       | CPU ms | GPU ms | Notes                                                                                                                                                                                                    |
 | ----------------- | --------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iPhone 18 Pro Max | 1,928 blocks over air | 1.0    | 0.9    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. sealed 240, solid 102,048, quads 12,546, buildMs 62, drawCalls 10, triangles 25,095 |
+| iPhone            | 1,928 blocks over air | 1.0    | 0.9    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 601. Pixel ratio 2.00. sealed 240, solid 102,048, quads 12,546, buildMs 80, drawCalls 10, triangles 25,095 |
 
 ## What surprised me
 

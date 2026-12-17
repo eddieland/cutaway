@@ -56,6 +56,7 @@ _For the human._
 | Device            | Headline number                | CPU ms | GPU ms | Notes                                                                                                                                                                                                                          |
 | ----------------- | ------------------------------ | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | iPhone 18 Pro Max | 35.35 of 40 texture memory, MB | 1.0    | 1.6    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 24.0 ms; 0 long of 602. Pixel ratio 2.00. requests 39, wireMb 21.69, softer 1, evicted 0, rangeIgnored 0, outOfMemory 0, drawCalls 12, triangles 31 |
+| iPhone            | 43.85 of 40 texture memory, MB | 1.0    | 1.0    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 21.0 ms; 0 long of 603. Pixel ratio 2.00. requests 37, wireMb 25.79, softer 5, evicted 4, rangeIgnored 0, outOfMemory 0, drawCalls 12, triangles 31 |
 
 ## What surprised me
 
@@ -64,3 +65,8 @@ _For the human._
 _For the human._
 
 ## Device quirks found
+
+Measured twice on a phone, untouched, by the device pass on the WebGPU backend. On 2026-12-17 (iPhone) the headline
+ended the ten seconds at 43.85 of 40 MB, over the budget, with 4 textures evicted and 5 made softer; on 2026-12-02 it
+ended at 35.35 with none evicted. Neither `rangeIgnored` nor `outOfMemory` counted anything. Whether memory sits over
+the budget or was caught between a load and its eviction is not known: it has not been looked into.

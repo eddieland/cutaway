@@ -72,6 +72,7 @@ headless Chromium's software adapter and, on 2026-12-02, on the iPhone 18 Pro Ma
 | Headless Chromium (software) | 500,000           | 8      | n/a    | `hook`, WebGPU off screen on SwiftShader, 960 x 540. 5 draw calls, 1,000,075 triangles. CPU ms is the frame callback                                                                                               |
 | Node 26, agent's machine     | 500,000           | 5.9    | n/a    | `stepSwarm` alone: 1.1 ms for 100,000, 5.9 ms for 500,000, 11.5 ms for 1,000,000. The break-it's cost before its 15.6 MB upload                                                                                    |
 | iPhone 18 Pro Max            | 500,000 particles | 1.0    | 6.0    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 602. Pixel ratio 2.00. gpuUpdated 500,000, scriptUpdated 0, scriptMs 0, uploadKb 0, drawCalls 5, triangles 1,000,075 |
+| iPhone                       | 500,000 particles | 1.0    | 6.0    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. gpuUpdated 500,000, scriptUpdated 0, scriptMs 0, uploadKb 0, drawCalls 5, triangles 1,000,075 |
 
 ## What surprised me
 

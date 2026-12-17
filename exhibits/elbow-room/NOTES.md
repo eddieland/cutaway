@@ -68,6 +68,7 @@ _For the human._
 | Headless Chromium, software renderer | 0.06 m closest pair  | n/a    | n/a    | Shot `clumps`: the threshold. 16,003 objects, 76% with a neighbor inside the radius                                                                                                                                       |
 | Headless Chromium, software renderer | 2.00 m closest pair  | n/a    | n/a    | Shot `darts`. 18,998 objects, 33% of 233 returning tiles match their first visit; a tile 2.8 ms                                                                                                                           |
 | iPhone                               | 2.00 closest pair, m | 1.0    | 3.1    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. objects 16,398, crowded 0, seenAgain 233, matches 100, tileMs 0.32, drawCalls 5, triangles 1,256,951 |
+| iPhone                               | 2.00 closest pair, m | 1.0    | 3.0    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 601. Pixel ratio 2.00. objects 16,398, crowded 0, seenAgain 233, matches 100, tileMs 0.32, drawCalls 5, triangles 1,256,951 |
 
 ## What surprised me
 

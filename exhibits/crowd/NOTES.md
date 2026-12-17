@@ -84,6 +84,7 @@ None.
 | Headless Chromium (software) | 300 of 3,000                       | 1.3    | n/a    | `broken` shot. 304 draw calls, 6,000 matrices uploaded, 1.3 ms of script to pose them (before three's own skeleton updates)                                                                                      |
 | Bake, Node 26                | 416 triangles                      | n/a    | n/a    | From 5,288. 834 vertices, 20 bones of the rig's 41, 12 clips, 397 frames, 224 kB file of which the table is 186 kB; texture 17 kB                                                                                |
 | iPhone 18 Pro Max            | 3,000 of 3,000 characters animated | 1.0    | 5.1    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. uploads 0, poseMs 0, frames 397, tableKb 186.10, each 416, drawCalls 5, triangles 1,248,005 |
+| iPhone                       | 3,000 of 3,000 characters animated | 1.0    | 3.4    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 21.0 ms; 0 long of 601. Pixel ratio 2.00. uploads 0, poseMs 0, frames 397, tableKb 186.10, each 416, drawCalls 5, triangles 1,248,005 |
 
 ## What surprised me
 
