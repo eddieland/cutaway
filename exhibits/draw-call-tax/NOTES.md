@@ -70,6 +70,7 @@ _For the human._
 | ------------------------------------ | ------------------------------ | -------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Headless Chromium, WebGL 2, software | 3 draw calls; 2,000 at the cap | 0.6 in the renderer at 3 calls; 110 at 2,000 | n/a    | About 320 µs per call. Software-rendered                                                                                                                                                                                |
 | iPhone 18 Pro Max                    | 3 draw calls                   | 1.0                                          | 4.3    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 602. Pixel ratio 2.00. objects 20,000, perDraw 20,000, renderMs 0.82, taxUs 0, points 1, drawCalls 6, triangles 1,488,065 |
+| iPhone                               | 3 draw calls                   | 2.0                                          | 4.3    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 21.0 ms; 0 long of 600. Pixel ratio 2.00. objects 20,000, perDraw 20,000, renderMs 0.91, taxUs 0, points 1, drawCalls 6, triangles 1,488,065 |
 
 ## What surprised me
 

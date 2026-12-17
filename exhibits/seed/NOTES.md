@@ -68,6 +68,7 @@ _For the human._
 | Agent's cloud machine, Node 26       | 25,445 cells               | 2.1 (whole disk at once) | n/a    | 0.5 ms for a growth frame of 220 cells; a one-cell step of the focus is 0.4 ms mean, 2.6 ms worst                                                                                                            |
 | Headless Chromium, WebGL 2, software | 20,360 objects, 100% match | not meaningful           | n/a    | 12 draw calls, 1.72 M triangles; with the shared stream 0% of 9,729 returning cells match                                                                                                                    |
 | iPhone 18 Pro Max                    | 20,360 objects             | 1.0                      | 5.0    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 19.0 ms; 0 long of 600. Pixel ratio 2.00. stored 0, cells 25,445, seenAgain 9,729, matches 100, drawCalls 12, triangles 1,723,584 |
+| iPhone                               | 20,360 objects             | 1.0                      | 4.5    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 26.0 ms; 1 long of 602. Pixel ratio 2.00. stored 0, cells 25,445, seenAgain 9,729, matches 100, drawCalls 12, triangles 1,723,584 |
 
 ## What surprised me
 

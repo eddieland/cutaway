@@ -58,6 +58,7 @@ the device pass.
 | Headless Chromium, software WebGPU, off screen, 960 x 540 | 6 lights in a lit cell, of 256            |        | scene 311 (software)   | 12,240 cells, 1,401 lit, fullest 20; addon and technique.ts agree                                                                                                                                                            |
 | The same, one cell (break it)                             | 256 lights in the cell                    |        | scene 4,924 (software) | Sixteen times the clustered frame, on a software renderer                                                                                                                                                                    |
 | iPhone                                                    | 6 of 256 lights in a lit cell, on average | 2.0    | 6.5                    | Device pass 2026-12-04, webgpu, shot `hook`. Frame p50 17.0, p95 20.0, max 31.0 ms; 1 long of 601. Pixel ratio 2.00. most 18, cells 32,256, occupied 2,587, atCap 0, lightsOn 256, disagree 0, drawCalls 4, triangles 44,035 |
+| iPhone                                                    | 6 of 256 lights in a lit cell, on average | 3.0    | 5.7                    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 20.0, max 28.0 ms; 2 long of 602. Pixel ratio 2.00. most 18, cells 32,928, occupied 2,602, atCap 0, lightsOn 256, disagree 0, drawCalls 4, triangles 44,035 |
 
 ## What surprised me
 

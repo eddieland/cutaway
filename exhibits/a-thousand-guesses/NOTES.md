@@ -97,12 +97,14 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                        |
-| ------------------------------------ | --------------- | ------ | ------ | -------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 64              | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: 240 by 135, 4 rays a guess, noise 0.5%, 0 unlike       |
-| Headless Chromium, software renderer | 4               | n/a    | n/a    | Shot `grain`: noise 2.0%. Shot `webgpu`, 16 guesses on WebGPU: noise 0.8 to 1.0%, 0 unlike   |
-| Headless Chromium, software renderer | 16              | n/a    | n/a    | Shot `last`, Average off: noise 2% and more after 16 guesses, where the average has under 1% |
-| Headless Chromium, software renderer | 16              | n/a    | n/a    | Shot `direct`, no bounces: 2 rays a guess, no path red. Shot `cut`, 24 steps: most hatched   |
+| Device                               | Headline number    | CPU ms | GPU ms | Notes                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 64                 | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: 240 by 135, 4 rays a guess, noise 0.5%, 0 unlike                                                                                                                          |
+| Headless Chromium, software renderer | 4                  | n/a    | n/a    | Shot `grain`: noise 2.0%. Shot `webgpu`, 16 guesses on WebGPU: noise 0.8 to 1.0%, 0 unlike                                                                                                                      |
+| Headless Chromium, software renderer | 16                 | n/a    | n/a    | Shot `last`, Average off: noise 2% and more after 16 guesses, where the average has under 1%                                                                                                                    |
+| Headless Chromium, software renderer | 16                 | n/a    | n/a    | Shot `direct`, no bounces: 2 rays a guess, no path red. Shot `cut`, 24 steps: most hatched                                                                                                                      |
+| iPhone                               | 64 guesses a pixel | 1.0    | 0.7    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 24.0 ms; 0 long of 603. Pixel ratio 2.00. rays 0, perPixel 4, noise 0.47, cutOff 0, red 5, disagree 0, drawCalls 2, triangles 3      |
+| iPhone                               | 1 guesses a pixel  | 1.0    | 11.8   | Device pass 2026-12-17, webgpu, shot `moving`. Frame p50 17.0, p95 17.0, max 22.0 ms; 0 long of 602. Pixel ratio 2.00. rays 737,424, perPixel 4, noise 0, cutOff 0, red 0, disagree 0, drawCalls 2, triangles 3 |
 
 ## What surprised me
 
@@ -110,7 +112,11 @@ _For the human._
 
 ## Device quirks found
 
-None recorded yet: not on a phone. For the device pass: whether the picture clears and the red reads within a second of
-standing still; the noise number at 64 and at 256 guesses; "rays" in the HUD's strip while it clears, at one bounce and
-at four; that "rays this frame" reaches 0 and the phone cools; Average off, for flicker; the tap that picks a pixel, in
-both views; and the same on WebGL 2, where half-float targets need an extension.
+Measured on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17): 60 fps at rest and in the
+`moving` shot. While it traces, 737,424 scattered rays a frame take 7.42 ms of GPU at p50 (8.24 at p95), about 99,000
+rays a millisecond: nearly twice the 4 ms the ray budget gives (D80), and about half the rate SR2 measured for first
+rays. The pass that shows the picture took a further 3.90 ms, so the GPU frame was 11.8 ms. At rest the noise number
+read 0.47 at 64 guesses and "red" 5. Still for a hand and an eye: whether the picture clears and the red reads within a
+second of standing still; the noise number at 64 and at 256 guesses; "rays" in the HUD's strip while it clears, at one
+bounce and at four; that "rays this frame" reaches 0 and the phone cools; Average off, for flicker; the tap that picks a
+pixel, in both views; and the same on WebGL 2, where half-float targets need an extension.

@@ -77,12 +77,13 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                                              |
-| ------------------------------------ | --------------- | ------ | ------ | -------------------------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 446             | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: 147 edits from a link, 595 characters, 3 chunks touched      |
-| Headless Chromium, software renderer | 196,608         | n/a    | n/a    | Shot `whole`: the same edits as three whole chunks; fits in a link 0                               |
-| Headless Chromium, software renderer | 446             | n/a    | n/a    | Shot `update`: edits still in place 47%                                                            |
-| Headless Chromium, in a worker       | n/a             | 3.3    | n/a    | One chunk made again with its edits (the HUD's "last chunk remade"); E3.6's is 1.8 to 5.3 ms there |
+| Device                               | Headline number       | CPU ms | GPU ms | Notes                                                                                                                                                                                                                     |
+| ------------------------------------ | --------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 446                   | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: 147 edits from a link, 595 characters, 3 chunks touched                                                                                                                             |
+| Headless Chromium, software renderer | 196,608               | n/a    | n/a    | Shot `whole`: the same edits as three whole chunks; fits in a link 0                                                                                                                                                      |
+| Headless Chromium, software renderer | 446                   | n/a    | n/a    | Shot `update`: edits still in place 47%                                                                                                                                                                                   |
+| Headless Chromium, in a worker       | n/a                   | 3.3    | n/a    | One chunk made again with its edits (the HUD's "last chunk remade"); E3.6's is 1.8 to 5.3 ms there                                                                                                                        |
+| iPhone                               | 446 bytes in the save | 1.0    | 0.8    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. edits 147, linkChars 595, fits 1, inPlace 100, touched 3, remeshMs 2, drawCalls 23, triangles 15,067 |
 
 ## What surprised me
 
@@ -91,3 +92,6 @@ _For the human._
 _For the human._
 
 ## Device quirks found
+
+None recorded yet. Measured once on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17);
+the device checklist is still open. The save read 446 bytes for 147 edits, as it does headless.

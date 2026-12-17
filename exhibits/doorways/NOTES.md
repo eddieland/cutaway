@@ -91,6 +91,7 @@ _For the human._
 | Agent's cloud machine, Node 26       | 5 of 64, chain of 8 doorways                         | 0.005 per traversal (15 doorways tested) | n/a    | 20,000 traversals plus frustum tests of 159 cells in 131 ms                                                                                                                                                     |
 | Headless Chromium, WebGL 2, software | 5 of 64; 29 with Portals off; 2 with one door closed | not meaningful                           | n/a    | 7 draw calls either way; dungeon triangles 598, 4,466 and 258                                                                                                                                                   |
 | iPhone 18 Pro Max                    | 5 of 64 rooms drawn                                  | 1.0                                      | 0.7    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 21.0 ms; 0 long of 600. Pixel ratio 2.00. wedge 16, doorways 15, chain 8, closed 0, dungeonTriangles 598, drawCalls 7, triangles 821 |
+| iPhone                               | 5 of 64 rooms drawn                                  | 1.0                                      | 0.7    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 27.0 ms; 1 long of 601. Pixel ratio 2.00. wedge 16, doorways 15, chain 8, closed 0, dungeonTriangles 598, drawCalls 7, triangles 821 |
 
 ## What surprised me
 

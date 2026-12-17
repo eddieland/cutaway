@@ -85,6 +85,7 @@ texels, 0 wrong).
 | Headless Chromium (software) | 73,840 of 73,840                     |        |        | `broken`: occlusion off, 3,814,020 triangles                                                                                                                                                                                                |
 | Headless Chromium (software) | 115 drawn a frame late               |        |        | `popin`: one phase, mid head-turn. `fixed`, the same moment with two phases: 0 late, 132 drawn by the second phase                                                                                                                          |
 | iPhone 18 Pro Max            | 54 of 25,269 drawn, of those in view | 2.0    | 2.5    | Device pass 2026-12-02, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. inView 25,269, occluded 25,224, late 0, secondPhase 6, drawnTriangles 2,488, objects 193,600, drawCalls 3, triangles 5 |
+| iPhone                       | 53 of 25,046 drawn, of those in view | 2.0    | 3.3    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. inView 25,046, occluded 25,001, late 0, secondPhase 5, drawnTriangles 2,416, objects 193,600, drawCalls 3, triangles 5 |
 
 ## What surprised me
 

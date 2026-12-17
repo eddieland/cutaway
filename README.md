@@ -54,8 +54,11 @@ S5) passed. A second pass the same day added E5.1 and E7.1, both at 60 fps, and 
 phone. Passes on 2026-12-04 measured everything built since, E2.7, E5.2, E5.4, E5.5 and E6.10 to E6.19, all at 60 fps,
 and answered the phone's half of four spikes: no main-thread fallback for voxel meshing (SW1), one thumb can walk and
 dig by taking turns (SW3), and the Rays track's walk draws on both backends (SR1) at about 185,000 to 262,000 first rays
-a millisecond (SR2). Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the
-phone (see "The device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
+a millisecond (SR2). A whole pass on 2026-12-17, on Chrome 159, measured all fifty exhibits again, E1.2, E2.8, E5.6 to
+E5.9 and E6.17 for the first time: all at 60 fps, the traced ones while tracing about 739,000 rays a frame, though E5.7
+and E5.9 spend more than their 4 ms of GPU on rays (5.4 and 7.4 ms), and E3.2 ended over its texture budget (43.85 of 40
+MB). Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The
+device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
 Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
 
@@ -108,12 +111,12 @@ Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel pre
 Reference devices. One phone, a fast one, so its numbers are not a floor (D68). The desktop browser is still to be
 chosen.
 
-| Fact          | iPhone 18 Pro Max (device passes 2026-12-02 and 2026-12-04)                                                                                                                                                                                                                                                                                                                                                                    |
+| Fact          | iPhone 18 Pro Max (device passes 2026-12-02, 2026-12-04 and 2026-12-17)                                                                                                                                                                                                                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| OS, browser   | iOS 27.2.1, Chrome 158 (CriOS, so WebKit underneath)                                                                                                                                                                                                                                                                                                                                                                           |
+| OS, browser   | iOS 27.2.1, Chrome 158, and Chrome 159 on 2026-12-17 (CriOS, so WebKit underneath)                                                                                                                                                                                                                                                                                                                                             |
 | Backend, tier | webgpu, full                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Adapter       | apple (vendor, architecture, device and description all read "apple")                                                                                                                                                                                                                                                                                                                                                          |
-| Screen        | 440 x 956 CSS px at 3x; canvas 440 x 766 CSS px, drawn at 2x                                                                                                                                                                                                                                                                                                                                                                   |
+| Screen        | 440 x 956 CSS px at 3x; canvas 440 x 766 CSS px (772 on 2026-12-17), drawn at 2x                                                                                                                                                                                                                                                                                                                                               |
 | Refresh       | 59 Hz                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Cores, memory | 4, not reported                                                                                                                                                                                                                                                                                                                                                                                                                |
 | GPU timing    | timestamp queries                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -125,6 +128,8 @@ Its user agent:
 ```text
 Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1
 ```
+
+On 2026-12-17 it read the same with `CriOS/159.0.8154.57`.
 
 ## Getting started
 

@@ -74,15 +74,25 @@ _For the human._
 
 ## Measurements
 
-| Device                               | Headline number | CPU ms | GPU ms | Notes                                                                           |
-| ------------------------------------ | --------------- | ------ | ------ | ------------------------------------------------------------------------------- |
-| Headless Chromium, software renderer | 75              | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: 50,001 boxes, 480 by 270, 0 unlike script |
-| Headless Chromium, software renderer | 75              | n/a    | n/a    | Shot `webgpu`: the same on the WebGPU backend, 0 unlike script                  |
-| Headless Chromium, software renderer | 34              | n/a    | n/a    | Shot `small`: 1,001 boxes. Shot `large`, 100,001 boxes: 84                      |
-| Headless Chromium, software renderer | 63              | n/a    | n/a    | Shot `broken`: 10,001 boxes, every one asked in the strip, 0 unlike script      |
-| Headless Chromium, software renderer | 48              | n/a    | n/a    | Shot `cut`: 48 steps a walk; 517 of 576 sampled walks cut off                   |
-| Node                                 | n/a             | 51     | n/a    | `buildRayTree` over 50,001 boxes; 140 ms over 100,001                           |
+| Device                               | Headline number    | CPU ms | GPU ms | Notes                                                                                                                                                                                                      |
+| ------------------------------------ | ------------------ | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Headless Chromium, software renderer | 75                 | n/a    | n/a    | Agent's capture, webgl2, shot `hook`: 50,001 boxes, 480 by 270, 0 unlike script                                                                                                                            |
+| Headless Chromium, software renderer | 75                 | n/a    | n/a    | Shot `webgpu`: the same on the WebGPU backend, 0 unlike script                                                                                                                                             |
+| Headless Chromium, software renderer | 34                 | n/a    | n/a    | Shot `small`: 1,001 boxes. Shot `large`, 100,001 boxes: 84                                                                                                                                                 |
+| Headless Chromium, software renderer | 63                 | n/a    | n/a    | Shot `broken`: 10,001 boxes, every one asked in the strip, 0 unlike script                                                                                                                                 |
+| Headless Chromium, software renderer | 48                 | n/a    | n/a    | Shot `cut`: 48 steps a walk; 517 of 576 sampled walks cut off                                                                                                                                              |
+| Node                                 | n/a                | 51     | n/a    | `buildRayTree` over 50,001 boxes; 140 ms over 100,001                                                                                                                                                      |
+| iPhone                               | 74 box tests a ray | 1.0    | 0.6    | Device pass 2026-12-17, webgpu, shot `hook`. Frame p50 17.0, p95 17.0, max 20.0 ms; 0 long of 601. Pixel ratio 2.00. boxes 50,001, rays 0, strip 0, cutOff 0, disagree 0, drawCalls 2, triangles 3         |
+| iPhone                               | 71 box tests a ray | 2.0    | 9.6    | Device pass 2026-12-17, webgpu, shot `moving`. Frame p50 17.0, p95 17.0, max 18.0 ms; 0 long of 602. Pixel ratio 2.00. boxes 50,001, rays 739,211, strip 0, cutOff 0, disagree 0, drawCalls 2, triangles 3 |
 
 ## What surprised me
 
 ## Explanation, in my own words
+
+## Device quirks found
+
+None recorded yet. Measured on a phone, untouched, by the device pass on the WebGPU backend (iPhone, 2026-12-17): 60 fps
+at rest and while tracing; the `moving` shot's 739,211 rays a frame took 5.44 ms of GPU at p50 (5.67 at p95), at 71 box
+tests a ray into 50,001 boxes: about 136,000 rays a millisecond, under the 185,000 the ray budget assumes, so the rays
+are over their 4 ms (D80). The pass that shows the picture took a further 4.24 ms, and the GPU frame was 9.6 ms. No walk
+was cut off. The strip, where every box is asked, was not switched on.
