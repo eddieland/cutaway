@@ -23,7 +23,7 @@
 [commit-badge]: https://img.shields.io/github/last-commit/eddieland/cutaway
 [commits]: https://github.com/eddieland/cutaway/commits/main
 
-> Working title. The npm scope `@cutaway/*` is the only place the name is baked in; rename freely.
+[![A city culled to one camera's view](./apps/lab/public/og.jpg)](https://cutaway.eddie.land)
 
 WebGPU demos that teach real-time rendering, and how games build their worlds, by showing their own insides. Built for
 desktop and phone browsers alike.
