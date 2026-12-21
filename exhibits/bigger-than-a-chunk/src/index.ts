@@ -133,7 +133,6 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
 
     let pendingS = 0
     let wasObserving = false
-    let frames = 0
     let settledFrames = 0
     let generatedBefore = 0
 
@@ -191,7 +190,6 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
         },
 
         frame(dtS) {
-            frames += 1
             const watching = observing.value
             const onArrival = !asking.value
             const ring = ringFor(largest.value)
