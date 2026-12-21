@@ -18,12 +18,12 @@ second page to the Vite build and a worker; `npm run verify` and `npm run captur
 | Runtime             | Node.js                   | 26 LTS, floor 22.18 | Runs `.ts` files directly; has a built-in test runner           |
 | Packages            | npm workspaces            | npm 11.10 or newer  | Already installed; one runtime dependency does not need more    |
 | Language            | TypeScript                | 7.0.2               | Native compiler; the type check takes well under a second here  |
-| Dev server, bundler | Vite                      | 8.4.0               | Hot reload, one lazy chunk per exhibit                          |
-| Lint and type check | oxlint + oxlint-tsgolint  | 1.95.0, 7.0.2009    | One command reports lint, type-aware rules, and compiler errors |
-| Format              | oxfmt                     | 0.80.0              | Same toolchain; also formats JSON and Markdown, sorts imports   |
+| Dev server, bundler | Vite                      | 8.4.3               | Hot reload, one lazy chunk per exhibit                          |
+| Lint and type check | oxlint + oxlint-tsgolint  | 1.98.0, 7.0.2009    | One command reports lint, type-aware rules, and compiler errors |
+| Format              | oxfmt                     | 0.83.0              | Same toolchain; also formats JSON and Markdown, sorts imports   |
 | Unit tests          | `node:test`               | built in            | No dependency                                                   |
 | Engine              | three                     | 0.187.0 (r187)      | The one runtime dependency                                      |
-| Types               | @types/three, @types/node | 0.187.0, 26.6.11    | Needed by the type check                                        |
+| Types               | @types/three, @types/node | 0.187.0, 26.6.12    | Needed by the type check                                        |
 | Browser capture     | Playwright                | 1.63.0              | Lets an agent see what it built                                 |
 
 That is one runtime dependency and nine dev dependencies: the eight above and rumdl, the Markdown linter. Playwright is
@@ -70,15 +70,15 @@ machines ship; bump it together with that image. The reasoning behind each choic
         "capture": "npm run bake && node tools/capture/src/capture.ts"
     },
     "devDependencies": {
-        "@types/node": "26.6.11",
+        "@types/node": "26.6.12",
         "@types/three": "0.187.0",
-        "oxfmt": "0.80.0",
-        "oxlint": "1.95.0",
+        "oxfmt": "0.83.0",
+        "oxlint": "1.98.0",
         "oxlint-tsgolint": "7.0.2009",
         "playwright": "1.63.0",
-        "rumdl": "0.3.8",
+        "rumdl": "0.4.1",
         "typescript": "7.0.2",
-        "vite": "8.4.0"
+        "vite": "8.4.3"
     },
     "engines": {
         "node": ">=22.18"
