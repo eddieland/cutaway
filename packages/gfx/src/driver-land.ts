@@ -10,6 +10,26 @@ import type { StageUniforms } from './stage.tsl.ts'
 const CORNER_M = 12
 const THICK_M = 5
 
+/** The land's shape: a slab with round corners, its top at y = 0 and centered on the origin. */
+export function createLandSlab(): ExtrudeGeometry {
+    const w = LAND_W_M / 2
+    const h = LAND_H_M / 2
+    const outline = new Shape()
+    outline.moveTo(-w + CORNER_M, -h)
+    outline.lineTo(w - CORNER_M, -h)
+    outline.quadraticCurveTo(w, -h, w, -h + CORNER_M)
+    outline.lineTo(w, h - CORNER_M)
+    outline.quadraticCurveTo(w, h, w - CORNER_M, h)
+    outline.lineTo(-w + CORNER_M, h)
+    outline.quadraticCurveTo(-w, h, -w, h - CORNER_M)
+    outline.lineTo(-w, -h + CORNER_M)
+    outline.quadraticCurveTo(-w, -h, -w + CORNER_M, -h)
+    const geometry = new ExtrudeGeometry(outline, { depth: THICK_M, bevelEnabled: false, curveSegments: 6 })
+    // Drawn lying down: the outline's y becomes z, and the slab hangs below y = 0.
+    geometry.rotateX(Math.PI / 2)
+    return geometry
+}
+
 /**
  * The Learning wing's one place: a slab of grass with a road on it. The road is not a mesh. It is drawn from the
  * grid of distances that the drivers' sensors read (`sim/track.ts`), so what you see is exactly what they feel, and a
@@ -31,21 +51,7 @@ export class DriverLand {
         this.#material = material
         this.#lengthM = lengthM
 
-        const w = LAND_W_M / 2
-        const h = LAND_H_M / 2
-        const outline = new Shape()
-        outline.moveTo(-w + CORNER_M, -h)
-        outline.lineTo(w - CORNER_M, -h)
-        outline.quadraticCurveTo(w, -h, w, -h + CORNER_M)
-        outline.lineTo(w, h - CORNER_M)
-        outline.quadraticCurveTo(w, h, w - CORNER_M, h)
-        outline.lineTo(-w + CORNER_M, h)
-        outline.quadraticCurveTo(-w, h, -w, h - CORNER_M)
-        outline.lineTo(-w, -h + CORNER_M)
-        outline.quadraticCurveTo(-w, -h, -w + CORNER_M, -h)
-        const geometry = new ExtrudeGeometry(outline, { depth: THICK_M, bevelEnabled: false, curveSegments: 6 })
-        // Drawn lying down: the outline's y becomes z, and the slab hangs below y = 0.
-        geometry.rotateX(Math.PI / 2)
+        const geometry = createLandSlab()
         this.object = new Mesh(geometry, this.#material)
         this.object.name = 'driver-land'
         this.object.frustumCulled = false

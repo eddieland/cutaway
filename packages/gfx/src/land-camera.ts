@@ -13,6 +13,9 @@ export interface ScreenBox {
 
 /** How much of the land's size a camera that rides with a car sees across the shorter side of its room, in meters. */
 const CLOSE_SPAN_M = 38
+/** From this width the controls stand beside the picture; a screen on its side no higher than this is a phone's. */
+const WIDE_PX = 900
+const LOW_PX = 480
 /** The camera leans this far back from straight down: its height and its setback for each meter of distance. */
 const UP = 0.933
 const BACK = 0.36
@@ -39,12 +42,20 @@ export class LandCamera {
     #widthPx = 0
     #heightPx = 0
     #upright = false
+    /** What is shown in full: the land, or a board with more on it, which is then never turned. */
+    #centerX = 0
+    #centerZ = 0
+    #wideM = LAND_W_M
+    #highM = LAND_H_M
+    readonly #isBoard: boolean
     #distanceM = 160
     #shiftX = 0
     #shiftY = 0
 
-    constructor(camera: PerspectiveCamera) {
+    /** `isBoard`: it will show a board (`showBoard`), whose lowest row has to stay clear of a caption's hint. */
+    constructor(camera: PerspectiveCamera, isBoard = false) {
         this.#camera = camera
+        this.#isBoard = isBoard
     }
 
     get widthPx(): number {
@@ -55,22 +66,27 @@ export class LandCamera {
         return this.#heightPx
     }
 
-    /** `bare`: there is no interface to keep clear of. */
-    resize(widthPx: number, heightPx: number, bare: boolean): void {
+    /** On a wide screen the frame meter hangs into the room's top right corner. */
+    get meterInRoom(): boolean {
+        return this.#widthPx >= WIDE_PX && this.#heightPx > LOW_PX
+    }
+
+    /** `bare`: there is no interface to keep clear of. True when the size is new. */
+    resize(widthPx: number, heightPx: number, bare: boolean): boolean {
         if (widthPx === this.#widthPx && heightPx === this.#heightPx) {
-            return
+            return false
         }
         this.#widthPx = widthPx
         this.#heightPx = heightPx
         const { room, panel } = this
         if (bare) {
             put(room, 12, 12, widthPx - 24, heightPx - 24)
-        } else if (widthPx >= 900 && heightPx > 480) {
+        } else if (this.meterInRoom) {
             const side = Math.min(290, widthPx * 0.235)
             const panelY = 290
             put(panel, 20, panelY, side, Math.min(170, heightPx - panelY - 160))
-            put(room, side + 34, 84, widthPx - side - 34 - 344, heightPx - 84 - 146)
-        } else if (widthPx > heightPx && heightPx <= 480) {
+            put(room, side + 34, 84, widthPx - side - 34 - 344, heightPx - 84 - (this.#isBoard ? 168 : 146))
+        } else if (widthPx > heightPx && heightPx <= LOW_PX) {
             // A phone on its side: the network goes under the frame meter, clear of the stick and the caption.
             put(panel, widthPx - 173, 132, 163, heightPx - 132 - 144)
             put(room, 236, 58, widthPx - 236 - 182, heightPx - 58 - 144)
@@ -81,11 +97,21 @@ export class LandCamera {
             put(panel, widthPx - 186, 138, 176, 136)
             put(room, 6, 280, widthPx - 12, heightPx - 280 - 182)
         }
-        this.#upright = room.height > room.width
+        this.#upright = room.height > room.width && !this.#isBoard
+        this.#frameAll()
+        return true
+    }
+
+    /** Show a board instead of the land, `wideM` by `highM` around a center. It keeps its way up on every screen. */
+    showBoard(centerX: number, centerZ: number, wideM: number, highM: number): void {
+        this.#centerX = centerX
+        this.#centerZ = centerZ
+        this.#wideM = wideM
+        this.#highM = highM
         this.#frameAll()
     }
 
-    /** Find the distance and the shift that put all four corners of the land in the room. */
+    /** Find the distance and the shift that put all four corners in the room. */
     #frameAll(): void {
         const camera = this.#camera
         const { room } = this
@@ -105,7 +131,11 @@ export class LandCamera {
             let maxY = -Infinity
             for (let c = 0; c < 4; c++) {
                 corner
-                    .set((c % 2 === 0 ? -LAND_W_M : LAND_W_M) / 2, 0, (c < 2 ? -LAND_H_M : LAND_H_M) / 2)
+                    .set(
+                        this.#centerX + ((c % 2 === 0 ? -1 : 1) * this.#wideM) / 2,
+                        0,
+                        this.#centerZ + ((c < 2 ? -1 : 1) * this.#highM) / 2,
+                    )
                     .project(camera)
                 const x = (corner.x * 0.5 + 0.5) * this.#widthPx
                 const y = (0.5 - corner.y * 0.5) * this.#heightPx
@@ -120,20 +150,21 @@ export class LandCamera {
         }
     }
 
-    /** Point the camera: `close` 0 shows all of the land, 1 rides above the place x, z (meters). */
-    show(x: number, z: number, close: number): void {
+    /**
+     * Point the camera: `close` 0 shows everything, 1 hangs above the place x, z (meters), near enough that `spanM`
+     * meters fill the shorter side of the room.
+     */
+    show(x: number, z: number, close: number, spanM = CLOSE_SPAN_M): void {
         const camera = this.#camera
         const { room } = this
         const perPx = (2 * Math.tan((camera.fov * Math.PI) / 360)) / this.#heightPx
-        const near = CLOSE_SPAN_M / (Math.min(room.width, room.height) * perPx)
+        const near = spanM / (Math.min(room.width, room.height) * perPx)
         const distanceM = this.#distanceM + (Math.min(near, this.#distanceM) - this.#distanceM) * close
         const back = distanceM * BACK
-        camera.position.set(
-            x * close - (this.#upright ? back : 0),
-            distanceM * UP,
-            z * close + (this.#upright ? 0 : back),
-        )
-        camera.lookAt(x * close, 0, z * close)
+        const atX = this.#centerX + (x - this.#centerX) * close
+        const atZ = this.#centerZ + (z - this.#centerZ) * close
+        camera.position.set(atX - (this.#upright ? back : 0), distanceM * UP, atZ + (this.#upright ? 0 : back))
+        camera.lookAt(atX, 0, atZ)
         const middleX = this.#widthPx / 2 - (room.x + room.width / 2)
         const middleY = this.#heightPx / 2 - (room.y + room.height / 2)
         camera.setViewOffset(

@@ -84,4 +84,5 @@ export {
     toStart,
     type Car,
 } from './car.ts'
+export { CONTEST, breed, champion, createCrowd, firstGeneration, pickParent, type Crowd } from './breeding.ts'
 export { SCHOOLED_DRIVER } from './schooled-driver.ts'

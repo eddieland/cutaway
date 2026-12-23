@@ -1,9 +1,9 @@
 # A Learning wing: what an exploration found
 
 Written 2026-12-23. It is an experiment and a proposal. The two exhibits were merged the same day so that the demo could
-be shared; whether there is to be a wing is still open. Two exhibits are playable, **E8.1 Survival of the Furthest** and
-**E8.2 Do As I Do**, on one small world: cars seen from above that learn to drive. This page answers the three questions
-asked, puts the lessons in order with their cost, and says what to cut.
+be shared, and the human then asked for the third. Three exhibits are playable, **E8.1 Survival of the Furthest**,
+**E8.2 Do As I Do** and **E8.3 The Oval Champion**, on one small world: cars seen from above that learn to drive. This
+page answers the three questions asked, puts the lessons in order with their cost, and says what to cut.
 
 ## In short
 
@@ -13,7 +13,8 @@ asked, puts the lessons in order with their cost, and says what to cut.
 - **The page needs no new dependency.** A driver is 90 numbers, and one car's step is at most about 3,500 operations.
 - **A phone's number is not known yet.** The device pass now measures it: open `/?pass=probes` and read the line
   "Drivers".
-- **Build three lessons and stop to look:** evolution, imitation, overfitting. Then reward. Leave pixels and dreaming.
+- **Build three lessons and stop to look:** evolution, imitation, overfitting. They are built. Then reward. Leave pixels
+  and dreaming.
 
 ## 1. What PyTorch can do for a page today
 
@@ -168,19 +169,24 @@ who wobbles teaches recovery by accident. A first version eased off in bends for
 made most copies of a simulated thumb survive without slips (a throwaway simulation, not kept), so it was taken out. A
 sloppy driver's copy can beat a perfect driver's.
 
-### 3. The Oval Champion: overfitting. Size S
+### 3. The Oval Champion: overfitting. Built, as E8.3
 
-- **Do.** Let the crowd master an oval, then send its champion round roads it never saw. Then breed on several roads.
-- **See.** A wall of twelve small roads, each with a tick or a wreck.
-- **Break.** "Many roads" off.
-- **On the GPU.** E8.1's kernels, with a road number for each car.
-- **Learns in.** About 30 seconds an oval; then the test is instant.
+Asked for by the human on the evening of 2026-12-23, after the first two were live.
+
+- **Do.** Let the crowd master an oval. Tap one of twelve small roads and watch the champion try it. Turn "Many roads"
+  on. Then draw a practice road of your own.
+- **See.** A wall of twelve small roads, each with a tick or a cross, beside a practice score of 100%.
+- **Break.** "Many roads" off. It opens off, like E8.2: the failure is the lesson and the switch is the cure.
+- **On the GPU.** Nothing but the drawing. 192 drivers are enough, and script steps them on every device.
+- **Learns in.** 8 to 11 seconds for the oval, and about 8 more after the switch for the first new roads.
 - **Needs before it.** Lesson 1.
-- **What was found.** This lesson nearly did not exist. A champion bred on the opening road drove 58 to 60 of 60 new
-  roads: seven distances leave nothing to learn by heart, and that road has every kind of bend. A driver taught by
-  imitation on one road also passed 60 of 60. Bred on an **oval**, champions drove 0 to 8 of 60: they had learned "turn
-  one way". So the lesson is about _what the examples leave out_, and it must open on the oval. It can already be tried
-  in E8.1 with the pencil, and `node tools/referee/src/roads.ts evolve 1` repeats the numbers.
+- **What was found.** This lesson nearly did not exist. A champion bred for 26 generations on E8.1's opening road lasted
+  20 seconds on 58 to 60 of 60 new roads: seven distances leave nothing to learn by heart, and that road has every kind
+  of bend. E8.3's exam is stricter, a whole lap, and one such road alone gives 3 to 11 of 12 there. Bred on an **oval**,
+  champions passed 0 of 12 on five seeds of eight, 1 on two, and 7 on one: they had learned "turn one way". Bred from
+  there on four roads, all eight passed 11 or 12. So the lesson is about _what the examples leave out_, not about too
+  many weights. The table is in `exhibits/oval-champion/NOTES.md`.
+- **Left to do.** S. A phone's numbers, and what the human changes.
 
 ### 4. Careful What You Wish For: reward. Size M, after a spike
 
@@ -195,8 +201,8 @@ sloppy driver's copy can beat a perfect driver's.
 
 ### 5. What the network sees. Not an exhibit: part of all of them
 
-The rays, neurons and gauges are drawn in both exhibits already (`gfx/brain-view.ts`). By itself it would be a diagram,
-with nothing to break.
+The rays, neurons and gauges are drawn in all three exhibits already (`gfx/brain-view.ts`). By itself it would be a
+diagram, with nothing to break.
 
 ### 6. Set the weights by hand. Cut as an exhibit
 
@@ -217,13 +223,13 @@ beforehand by PyTorch, showing which pixels it looks at. L, and the one place wh
 | Evolution, in script and on the GPU                               | M    | done  |
 | Imitation, checked against PyTorch                                | M    | done  |
 | The referee, the driver trained beforehand, the device-pass probe | S    | done  |
-| Loose ends of both after a phone and a reader                     | S    | open  |
-| Overfitting on the oval                                           | S    | open  |
+| Loose ends of all after a phone and a reader                      | S    | open  |
+| Overfitting on the oval                                           | S    | done  |
 | Reward sliders on evolution                                       | S    | open  |
 | Reward by trial: a spike, then an exhibit                         | M    | open  |
 
-**Recommendation: yes to a small wing of three, then look.** Finish the two, add the oval, and let the reward sliders
-decide whether reward by trial is worth its M. Cut hand-set weights, pixels and dreaming.
+**Recommendation: yes to a small wing of three, then look.** The three are built. Play them on a phone, then let the
+reward sliders decide whether reward by trial is worth its M. Cut hand-set weights, pixels and dreaming.
 
 ## The referee
 

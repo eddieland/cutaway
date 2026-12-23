@@ -3621,3 +3621,32 @@ phone or a real GPU.
 
 **Reopen when.** The human answers. If it is no, both exhibits, `tools/referee`, the wing and the `sim` and `gfx` files
 named after drivers go in one pull request, and nothing else in the gallery depends on them.
+
+## D92. The Oval Champion: overfitting shown by an exam, and breeding moves to `sim`
+
+**Context.** The human said yes to the third lesson of [LEARNING.md](./LEARNING.md). A crowd bred on an oval drives the
+oval perfectly and nothing else.
+
+**Decision.**
+
+- **Practice and exam on one board, all the time.** The champion of every generation drives twelve roads it never saw,
+  beside the crowd that is practicing. The headline is the exam; the practice score stands under it at 100%.
+- **Every driver drives every practice road and is marked on all of them**, one lap at most on each. With four roads all
+  eight seeds tried end at 11 or 12 of 12.
+- **Opens with the failure**, as E8.2 does and for the same reason. Turning the cure off starts a new crowd, because a
+  driver that knows many roads does not unlearn them on an oval.
+- **In script, by an amount of work and not of time**: 1,536 car-steps an update.
+- **The breeding rule is now `packages/sim/src/breeding.ts`**, with a second exhibit using it. E8.1's `technique.ts`
+  still opens the lesson and points there.
+- **`LandCamera` can show a board** instead of the one land, and `gfx` exports the land's paint and slab, so that the
+  wall of small roads is the same land.
+
+**Alternatives.**
+
+- _A new practice road every generation, which costs nothing extra._ The exam jumped between 6 and 24 of 24.
+- _A slider for the number of roads._ With two or three the exam swung from 10 to 23 by seed: noise, not a lesson.
+- _The crowd on the GPU, with a road number for each car._ It would let thousands practice. 192 are enough for the
+  lesson, and E8.1 shows the GPU doing it. Come back to this if a phone's script is over its budget.
+- _Too many weights, the textbook's overfitting._ This network cannot learn a road by heart. What it lacks is examples.
+
+**Reopen when.** A phone's script time is over 5 ms, or the human wants a fourth lesson.
