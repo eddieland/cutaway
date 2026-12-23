@@ -1,0 +1,32 @@
+{
+  "name": "saylings",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A monster-raising game prototype. Separate from cutaway; it only borrows the repository.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --type-check --deny-warnings .",
+    "fmt": "oxfmt .",
+    "test": "node --test --test-reporter=dot \"src/**/*.test.ts\"",
+    "check": "npm run -s typecheck && npm run -s lint && npm test",
+    "bots": "node tools/bots.ts",
+    "shot": "node tools/shot.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/grandstander": "5.3.1",
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  }
+}

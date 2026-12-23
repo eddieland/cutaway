@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  // This prototype is its own project, so it has its own, lighter lint: bugs are errors, style is not.
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": { "correctness": "error" },
+  "env": { "builtin": true, "browser": true, "node": true },
+  "ignorePatterns": ["dist/**", "node_modules/**"],
+  "rules": {
+    "eslint/eqeqeq": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      // `node:test`'s `test()` returns a promise nobody awaits.
+      "files": ["**/*.test.ts"],
+      "rules": { "typescript/no-floating-promises": "off" }
+    },
+    {
+      // The rules are headless and deterministic: no renderer, no page, no wall clock, no unseeded dice.
+      "files": ["src/sim/**", "src/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": ["three", "three/*", "**/creature/**", "**/world/**", "**/ui/**"] }
+        ],
+        "no-restricted-globals": ["error", "window", "document", "navigator", "performance", "Date"],
+        "no-restricted-properties": ["error", { "object": "Math", "property": "random" }]
+      }
+    }
+  ]
+}
