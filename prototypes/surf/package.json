@@ -1,0 +1,14 @@
+{
+  "name": "surf-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-reporter=spec \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test",
+    "measure": "node tools/measure.ts",
+    "shots": "node tools/shots.ts"
+  }
+}
