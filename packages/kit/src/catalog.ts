@@ -548,6 +548,15 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'Imitation: a network copies how you drive, and fails where you never showed it what to do.',
         'experiment',
     ),
+    entry(
+        'E8.3',
+        'oval-champion',
+        'The Oval Champion',
+        'learning',
+        'basic',
+        'Overfitting: full marks on the road it practiced on, and off the road on every new one.',
+        'experiment',
+    ),
 ]
 
 /**

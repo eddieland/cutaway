@@ -944,7 +944,7 @@ A small playable tower-defense slice built from Flow, Crowd and the Conveyor. It
 
 ### Learning
 
-An experiment, not a decision: two exhibits on one small world, built to find out whether a wing on machine learning
+An experiment, not a decision: three exhibits on one small world, built to find out whether a wing on machine learning
 belongs here. The questions, the lessons weighed and their costs are in [LEARNING.md](./LEARNING.md).
 
 #### E8.1 Survival of the Furthest · `basic` · experiment
@@ -971,6 +971,17 @@ belongs here. The questions, the lessons weighed and their costs are in [LEARNIN
 - **Play.** Drive again, badly or well; the copies change as you do.
 - **Build.** Backpropagation and Adam in script, checked number for number against PyTorch by `tools/referee`.
 - **Done when.** A visitor can say why the copy that made fewer mistakes in practice was the worse driver.
+
+#### E8.3 The Oval Champion · `basic` · experiment
+
+- **Teaches.** Overfitting: full marks on the road it practiced on, and off the road on every new one.
+- **Hook.** A crowd masters an oval. Its champion then wrecks on twelve small roads it never saw.
+- **Reveal.** Tap a road and watch: it takes every bend one way and drives straight off at the first bend the other way.
+- **Break it.** Many roads: off. The score in practice is perfect with it and without it; only the exam can tell.
+- **Play.** Draw the one road it practices on. Can it teach everything?
+- **Build.** E8.1's drivers and breeding, from `sim`. Every driver drives four roads and is marked on all of them; the
+  exam's results are never used.
+- **Done when.** A visitor can say why the practice score could not have warned them.
 
 ---
 

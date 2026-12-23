@@ -9,6 +9,9 @@
  *                                             and drives each champion on the exam's roads
  *   node tools/referee/src/roads.ts slips 1   E8.2 as it runs untouched, from seed 1: copies that last each round,
  *                                             before and after "Show it slips"
+ *   node tools/referee/src/roads.ts wall      writes E8.3's four practice roads and twelve exam roads
+ *   node tools/referee/src/roads.ts champion 1  E8.3 from seed 1: exam roads passed by each generation's champion, six
+ *                                             generations on the oval and then eight on many roads
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -16,16 +19,28 @@ import { fileURLToPath } from 'node:url'
 import { createRng } from '@cutaway/core'
 import type { Rng } from '@cutaway/core'
 import { Classroom } from '@cutaway/exhibit-do-as-i-do/classroom'
-import { breed, createCrowd, firstGeneration } from '@cutaway/exhibit-survival-of-the-furthest/technique'
+import {
+    CAR_STEPS,
+    EXAM_ROADS as WALL_ROADS,
+    MOST_STEPS,
+    OVAL_CORNERS,
+    PRACTICE_ROADS,
+    School,
+    roadsFrom,
+} from '@cutaway/exhibit-oval-champion/school'
 import {
     INPUTS,
     OPENING_CORNERS,
     OUTPUTS,
     WEIGHTS,
+    breed,
     cornersFromStroke,
     createCar,
+    createCrowd,
     createThought,
     drive,
+    encodeCorners,
+    firstGeneration,
     layTrack,
     putOnLine,
     roomAt,
@@ -242,9 +257,75 @@ function slipsExam(): void {
     }
 }
 
-const jobs: Readonly<Record<string, () => void>> = { write, exam, keep, evolve: evolveExam, slips: slipsExam }
+/** The same road the other way round, so that its left bends are right bends. */
+function turnedRound(track: Track): Track {
+    const back: number[] = []
+    for (let i = track.corners.length - 2; i >= 0; i -= 2) {
+        back.push(track.corners[i] ?? 0, track.corners[i + 1] ?? 0)
+    }
+    return layTrack(back)
+}
+
+const WALL_PRACTICE = 4
+const WALL_EXAM = 12
+
+/** The first roads of a seed as lines of a file, every other one turned round. */
+function roadLines(seed: number, count: number): string {
+    return roads(seed, count)
+        .map((track, i) => `    '${encodeCorners((i % 2 === 0 ? track : turnedRound(track)).corners)}',\n`)
+        .join('')
+}
+
+/** E8.3's roads: the first of each kind, in the order they come, every other one turned round. None was picked. */
+function writeWall(): void {
+    const text =
+        `/**\n * Written by \`node tools/referee/src/roads.ts wall\`; do not edit. Random roads from two seeds, ` +
+        `so that no road is in\n * both lists, in the order they came: none was picked. ` +
+        `Every other one runs the other way round.\n */\n` +
+        `export const PRACTICE_ROADS = [\n${roadLines(SCHOOL_SEED, WALL_PRACTICE)}]\n\n` +
+        `export const EXAM_ROADS = [\n${roadLines(EXAM_SEED, WALL_EXAM)}]\n`
+    writeFileSync(`${root}exhibits/oval-champion/src/roads.ts`, text)
+}
+
+/** E8.3 from the oval to many roads: how many exam roads the champion of each generation passed. */
+function championExam(): void {
+    const seed = Number.parseInt(process.argv[3] ?? '1', 10)
+    const school = new School(seed, [layTrack(OVAL_CORNERS)], roadsFrom(WALL_ROADS))
+    const history: string[] = []
+    let carSteps = 0
+    const until = (generations: number): void => {
+        while (school.generation < generations) {
+            const { generation } = school
+            while (school.generation === generation) {
+                school.advance(CAR_STEPS, MOST_STEPS)
+                carSteps += 1
+            }
+            history.push(`${school.passed}`)
+        }
+    }
+    until(6)
+    const oval = `practice ${Math.round(school.practiceScore * 100)}%, exam ${history.join(' ')}`
+    const ovalS = Math.round(carSteps / 60)
+    history.length = 0
+    school.practiceOn(roadsFrom(PRACTICE_ROADS))
+    until(14)
+    console.log(
+        `seed ${seed}: the oval, ${ovalS} s: ${oval}; many roads, ${Math.round(carSteps / 60) - ovalS} s: ` +
+            `practice ${Math.round(school.practiceScore * 100)}%, exam ${history.join(' ')}`,
+    )
+}
+
+const jobs: Readonly<Record<string, () => void>> = {
+    write,
+    exam,
+    keep,
+    evolve: evolveExam,
+    slips: slipsExam,
+    wall: writeWall,
+    champion: championExam,
+}
 const job = jobs[process.argv[2] ?? '']
 if (job === undefined) {
-    throw new Error('Say write, exam, keep, evolve or slips')
+    throw new Error('Say write, exam, keep, evolve, slips, wall or champion')
 }
 job()

@@ -1565,10 +1565,10 @@ Cars seen from above that learn to drive. An experiment (D91) with its findings,
 what to cut in [LEARNING.md](./LEARNING.md). Merged so that the demo could be shared; whether it becomes a wing is the
 first box, and the human's.
 
-- [ ] The human says yes, no or smaller.
+- [x] The human says yes, no or smaller: yes to the third lesson (2026-12-23). What comes after the three is open.
 - [x] E8.1 Survival of the Furthest and E8.2 Do As I Do, as prototypes, with PyTorch as their referee.
-- [ ] The device pass's "Drivers" line and both exhibits' rows from a phone, into LEARNING.md and the notes.
-- [ ] The Oval Champion: overfitting (S).
+- [ ] The device pass's "Drivers" line and all three exhibits' rows from a phone, into LEARNING.md and the notes.
+- [x] E8.3 The Oval Champion: overfitting (D92).
 - [ ] Reward sliders on E8.1's evolution (S), and from what they show, reward by trial or not (M, after a spike).
 
 ---

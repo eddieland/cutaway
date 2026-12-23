@@ -58,8 +58,8 @@ export const WING_INTROS: Readonly<Record<Wing, { readonly exhibit: string; read
     learning: {
         exhibit: 'survival-of-the-furthest',
         lede:
-            'An experiment. Small cars, seen from above, that nobody programmed to drive: a crowd that evolves, and ' +
-            'a student that copies you. The page trains them while you watch.',
+            'An experiment. Small cars, seen from above, that nobody programmed to drive: a crowd that evolves, a ' +
+            'student that copies you, and a champion that fails its exam. The page trains them while you watch.',
     },
 }
 

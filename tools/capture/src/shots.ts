@@ -1576,4 +1576,15 @@ export const SHOTS: readonly ShotCheck[] = [
     },
     { exhibit: 'do-as-i-do', shot: 'slips', expect: { headline: [95, 100], examples: [780, 850] } },
     { exhibit: 'do-as-i-do', shot: 'wheel', expect: { headline: [0, 0], examples: [1, 20] } },
+    // E8.3: full marks in practice on an oval and none of the exam's roads; practice on four roads, and nearly all.
+    {
+        exhibit: 'oval-champion',
+        shot: 'hook',
+        thumb: true,
+        expect: { headline: [0, 1], practice: [100, 100], left: [0, 0], drawCalls: [5, 12] },
+        phone: { headline: [0, 1], practice: [100, 100], left: [0, 0], drawCalls: [5, 12] },
+    },
+    { exhibit: 'oval-champion', shot: 'look', expect: { headline: [0, 1] } },
+    { exhibit: 'oval-champion', shot: 'many', expect: { headline: [10, 12], practice: [95, 100], left: [4, 40] } },
+    { exhibit: 'oval-champion', shot: 'lens', expect: { headline: [0, 1] } },
 ]

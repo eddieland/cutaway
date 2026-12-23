@@ -58,14 +58,17 @@ export class BrainView {
         this.panel = new InkLayer(`${name}-network`, 160, 'screen')
     }
 
-    /** The rays, from the car to where each one leaves the road, and a ring round the car. */
-    drawRays(car: WatchedCar, thought: Thought, widthM: number, ringM: number): void {
+    /**
+     * The rays, from the car to where each one leaves the road, and a ring round the car. `scale` is the size of the
+     * land the car is on, next to the real one; the rest is as it lies on the board.
+     */
+    drawRays(car: WatchedCar, thought: Thought, widthM: number, ringM: number, scale = 1): void {
         const { rays } = this
         rays.begin()
         rays.dot(car.x, car.z, ringM, INK_HEX, 0.28)
         for (let r = 0; r < RAYS; r++) {
             const angle = car.heading + (RAY_ANGLES[r] ?? 0)
-            const far = (thought.senses[r] ?? 0) * RAY_RANGE_M
+            const far = (thought.senses[r] ?? 0) * RAY_RANGE_M * scale
             const x = car.x + Math.cos(angle) * far
             const z = car.z + Math.sin(angle) * far
             const hex = RAY_HEX[r] ?? INK_HEX
