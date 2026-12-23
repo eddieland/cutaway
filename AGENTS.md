@@ -1,71 +1,58 @@
 # AGENTS.md
 
-Instructions for coding agents working in this repository. If your agent reads a different file by default, make that
-file a one-line pointer to this one.
-
-## What this is
+Instructions for coding agents working in this repository.
 
 Cutaway is a gallery of WebGPU exhibits for phone and desktop browsers, with phones as a primary audience. Each exhibit
-teaches one real-time graphics or game technique (rendering, streaming, simulation, procedural generation) by making it
-visible inside the scene. Agents write most of the code. A human predicts, measures on real phones, and has to be able
-to understand what you wrote.
-
-## Layout
-
-```text
-apps/lab/      Vite app: boot, the exhibit registry, static files
-exhibits/*/    one technique each: index, technique, scene, xray, lesson, NOTES.md
-packages/      core, sim, stream (headless) · gfx (three) · shell (DOM) · kit (the API exhibits use)
-tools/         bake (asset pipeline) · capture (Playwright screenshots and counter checks)
-docs/          the plan: roadmap, exhibits, architecture, tooling, decisions
-.claude/       skills and the command allowlist for Claude Code
-```
-
-npm workspaces, source-only packages, one runtime dependency: three, pinned exactly. Read the version from
-`node_modules/three/package.json`; it is r187 as this is written.
+teaches one real-time graphics or game technique by making it visible inside the scene. Agents write most of the code. A
+human predicts, measures on real phones, and has to be able to understand what you wrote.
 
 ## Read before you start
 
-| If the task is about...        | Read                                                     |
-| ------------------------------ | -------------------------------------------------------- |
-| An exhibit                     | Its entry in `docs/EXHIBITS.md`, then its own `NOTES.md` |
-| Packages, layers, the frame    | `docs/ARCHITECTURE.md`                                   |
-| Config, commands, CI, phones   | `docs/TOOLING.md`                                        |
-| Why something is the way it is | `docs/DECISIONS.md`                                      |
-| What to build next             | `docs/ROADMAP.md`                                        |
-| three.js, WebGPU or TSL code   | The matching skill in `.claude/skills/` (see its README) |
-| Building a new exhibit         | `.claude/skills/cutaway-exhibit/SKILL.md`                |
+| If the task is about...         | Read                                                            |
+| ------------------------------- | --------------------------------------------------------------- |
+| An exhibit                      | Its entry in `docs/EXHIBITS.md`, then its own `NOTES.md`        |
+| A new exhibit, or a view of one | `.claude/skills/cutaway-exhibit/SKILL.md`: files, order of work |
+| three.js, WebGPU or TSL code    | The matching skill in `.claude/skills/` (see its README)        |
+| Packages, layers, the frame     | `docs/ARCHITECTURE.md`                                          |
+| Config, commands, CI, phones    | `docs/TOOLING.md`                                               |
+| A lint error you do not expect  | "What the linter taught us" in `docs/TOOLING.md`                |
+| Why something is the way it is  | `docs/DECISIONS.md`                                             |
+| What to build next              | `docs/ROADMAP.md`                                               |
 
 ## Commands
 
+Needs Node 22.18 or newer, and `uv` for part of the lint.
+
 ```sh
-npm run check      # format check, lint + type check, unit tests. Run it often; it takes seconds
-npm run verify     # check + production build. Must pass before you report done
-npm run fmt        # remove unused imports, then format in place
-npm run lint:fix   # apply safe lint fixes
-npm run dev        # bake the art kit, then the dev server
-npm run capture    # headless screenshots (desktop and phone), blank-canvas and counter checks
-npm run pass-check # the device pass (/?pass) driven headless; run it after touching kit's mount or the pass
-npx oxlint --type-aware --type-check -f agent   # terse diagnostics
+npm ci                                              # install
+npm run check                                       # format check, lint + type check, unit tests. Run it often
+npm run verify                                      # check + production build: the gate, and what CI runs
+npm run fmt                                         # remove unused imports, then format in place
+npm run lint:fix                                    # apply safe lint fixes; read the diff
+node --test packages/core/src/frustum.test.ts       # one test file
+npx oxlint --type-aware --type-check -f agent       # terse diagnostics
+npm run dev                                         # bake the art kit, then the dev server
+npm run capture -- --only frustum                   # screenshots and checks of the exhibits whose id has "frustum"
+npm run capture -- --since origin/main              # of those your changes can reach, as CI does; bare: all of them
+npm run pass-check                                  # the device pass (/?pass) headless; run it after touching kit's mount
 ```
 
-## Seeing your work
+You cannot see the canvas. `npm run capture` is your eyes: it draws each shot in headless Chromium (get it with
+`npx playwright install chromium`) and fails on a blank canvas, a console warning or error, or a counter out of range.
+Run it after any change to a scene or to `gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at
+them. It draws in software, so it proves what is drawn, never how fast.
 
-You cannot see the canvas. `npm run capture` is your eyes: it opens every shot in headless Chromium at a desktop
-viewport and each exhibit's first shot at a phone viewport, fails on a blank canvas, a console warning or error, or a
-counter out of range, and prints draw calls and triangles from `renderer.info`. Run it after any change to a scene or to
-`gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at them. `npm run capture -- --only frustum`
-runs one exhibit, and `npm run capture -- --since origin/main` runs the exhibits your changes can reach, which is what
-CI runs on a pull request. It runs on the WebGL 2 backend with a software renderer, so it proves what is drawn, never
-how fast.
+## How to work
 
-## Workflow
-
-- Work on a branch and land through a pull request; never push to `main`. The PR description says what changed, what you
-  verified and how, and what still needs a phone.
-- CI runs `npm run verify` on every pull request.
-- Vercel builds every pull request into a preview URL and deploys `main` to <https://cutaway.eddie.land>. The config is
-  `vercel.json`; the build is `npm run build`. Nothing deploys by hand.
+- Work on a branch and open a pull request; never push to `main`. One concern per pull request, kept small.
+- Pull requests are squash-merged, so the title becomes the commit on `main`: write one a person can read.
+- Before you open one, run `npm run verify`. Say in it what changed, how you checked it, what you could not check, and
+  what still needs a phone.
+- Open it as a draft. A fresh reviewer (an agent that did not write it) reads the diff, and its findings are settled,
+  before it merges. Leave merging to Eddie unless he says otherwise.
+- Record in the repository what a future session needs (a decision, a trap, a measurement): nothing else is kept.
+- Vercel builds every pull request into a preview URL and deploys `main` to <https://cutaway.eddie.land>. Nothing
+  deploys by hand.
 
 ## Hard rules
 
@@ -103,25 +90,20 @@ how fast.
 
 **Maximum line length is 120 characters, for every file type**: TypeScript, Markdown, JSON, YAML, CSS, shell.
 
-- `.editorconfig` is the source of truth for whitespace: 120 columns, UTF-8, LF, a final newline, four-space indent (two
-  for JSON and YAML). `.oxfmtrc.json` repeats the 120; keep the two in step. Introduce no other target.
-- `npm run fmt` writes the rest: single quotes, no semicolons, trailing commas, imports sorted in groups with unused
-  ones removed, Markdown wrapped at 120. Do not arrange any of it by hand, and do not argue with it.
-- The formatter does not break a long string, a Markdown table's row, a code block's line or a URL. Split a string that
-  would pass 120, which the lint refuses; the other three are the exceptions.
-- `npm run lint` is oxlint, then rumdl on Markdown, editorconfig-checker on everything else, and actionlint and zizmor
-  on the workflow. The last three run through `uvx`. A workflow's action is pinned to a commit, with its version in a
-  comment.
+- `.editorconfig` is the source of truth for whitespace. `.oxfmtrc.json` repeats the 120; keep the two in step.
+  Introduce no other target.
+- `npm run fmt` writes the rest. Do not arrange any of it by hand, and do not argue with it. It does not break a long
+  string: split one that would pass 120, which the lint refuses. A Markdown table's row, a code block's line and a URL
+  may be longer.
 - A convention a tool can check or apply becomes a rule in `.oxlintrc.json` or `.oxfmtrc.json`, not a point for review.
   The lint is strict on purpose (`docs/TOOLING.md`, D18): fix the code, not the rule.
 
 ## Code conventions
 
-- TypeScript that Node can run by deleting the types: no enums, no namespaces, no constructor parameter properties.
-- Relative imports include the `.ts` extension. Type-only imports use `import type`.
-- Named exports only. One `src/index.ts` per package is its public surface.
-- No `as` casts to a narrower type. Write a type guard. No `!` outside a `technique.ts`.
-- A promise you deliberately do not await is marked `void`.
+The lint and `tsconfig.json` hold most of them. By hand:
+
+- TypeScript that Node can run by deleting the types, so relative imports include the `.ts` extension.
+- One `src/index.ts` per package is its public surface.
 - Shader graphs go in `*.tsl.ts`. Tests sit beside the code as `*.test.ts`.
 - Put units in names: `budgetMs`, `sizeBytes`, `radiusM`.
 - Comments say why, not what.
@@ -141,20 +123,9 @@ how fast.
 - You cannot measure a phone. Phone numbers come from the human running the device pass (`/?pass`, in
   `docs/TOOLING.md`), or from `.lab/device.ndjson`, where the dev server appends reports sent from devices.
 
-## Order of work for an exhibit
-
-1. Read or draft the brief (template in `docs/EXHIBITS.md`). Leave the Prediction for the human.
-2. Run any spike the brief lists, and write down the answer.
-3. Write the technique and its headless tests. Get them green before any scene code.
-4. Build the scene.
-5. Build the X-ray view: Lens output, observer view, HUD counters, the break-it switch.
-6. Write the lesson steps.
-7. Add the capture test.
-8. Hand over for the device pass, with the list of checklist items only a phone can confirm.
-
 ## Definition of done
 
-- `npm run verify` passes.
+- `npm run verify` passes, and `npm run capture -- --since origin/main` where a scene or `gfx` changed.
 - New logic in headless packages has tests.
 - The exhibit checklist in `docs/EXHIBITS.md` is satisfied as far as you can check it; the rest is listed for the human.
 - Docs are current: tick the roadmap item, add a decision if you chose between real alternatives, record device quirks
