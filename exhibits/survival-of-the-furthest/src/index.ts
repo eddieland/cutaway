@@ -276,7 +276,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             if (settledAt === Infinity && updates >= holdAfter && runner.settled()) {
                 settledAt = updates
             }
-            return settledAt !== Infinity
+            // A film has nothing to wait for: it never holds still.
+            return ctx.mode !== 'shot' || settledAt !== Infinity
         },
 
         dispose() {
