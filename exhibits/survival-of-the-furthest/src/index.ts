@@ -171,12 +171,17 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     ctx.lesson.setSteps(createLesson({ generation: () => generation, choosy: () => choosy.value }))
 
     let updates = 0
-    /** A capture holds the crowd still after this many steps, so that its counters are the same on every machine. */
+    /**
+     * A shot holds the crowd still after this many steps until the news of them is on screen, so that a capture's
+     * counters are the same on every machine. Half a second later, when a capture is done, it drives on: the device
+     * pass measures a shot in real time.
+     */
     const holdAfter = ctx.mode === 'shot' ? 10 : Infinity
+    let settledAt = Infinity
 
     return {
         update() {
-            if (updates < holdAfter && !pencil.value) {
+            if ((updates < holdAfter || updates > settledAt + 30) && !pencil.value) {
                 owed += fast.value
             }
             updates += 1
@@ -254,8 +259,12 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             }
         },
 
-        // Only a capture holds still, so only a capture has anything to wait for: the device pass measures it running.
-        shotReady: () => ctx.mode !== 'shot' || (updates >= holdAfter && runner.settled()),
+        shotReady() {
+            if (settledAt === Infinity && updates >= holdAfter && runner.settled()) {
+                settledAt = updates
+            }
+            return settledAt !== Infinity
+        },
 
         dispose() {
             gfx.scene.remove(land.object, marks.object, view.rays.object, view.panel.object, runner.cars.object)
@@ -279,7 +288,7 @@ export const exhibit = defineExhibit({
         // Break it: as many generations, with parents picked blindly. Nobody gets anywhere.
         broken: { query: 'gen=9&at=9&fast=2&choosy=0', frames: 12 },
         // The same thing by the thousand, on the GPU.
-        gpu: { query: 'gen=4&at=7&fast=2', frames: 12 },
+        gpu: { query: 'gen=2&at=5&fast=6', frames: 12 },
         // The Lens: the distances the drivers steer by.
         lens: { query: 'gen=9&at=9&fast=2&lens=full', frames: 12 },
     },

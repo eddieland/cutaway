@@ -1564,7 +1564,7 @@ export const SHOTS: readonly ShotCheck[] = [
         exhibit: 'survival-of-the-furthest',
         shot: 'gpu',
         webgpu: true,
-        expect: { headline: [1, 4096], generation: [4, 4], typical: [15, 60] },
+        expect: { headline: [1, 4096], generation: [2, 2], typical: [8, 40] },
     },
     // E8.2: copies of a perfect lap crash, though they miss it by little; with slips they miss by more, and drive.
     {

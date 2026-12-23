@@ -67,8 +67,8 @@ export class LandCamera {
             put(room, 12, 12, widthPx - 24, heightPx - 24)
         } else if (widthPx >= 900 && heightPx > 480) {
             const side = Math.min(290, widthPx * 0.235)
-            const panelY = 272
-            put(panel, 20, panelY, side, Math.min(170, heightPx - panelY - 146))
+            const panelY = 290
+            put(panel, 20, panelY, side, Math.min(170, heightPx - panelY - 140))
             put(room, side + 34, 84, widthPx - side - 34 - 344, heightPx - 84 - 146)
         } else if (widthPx > heightPx) {
             put(panel, 12, heightPx - 200, 190, 112)
