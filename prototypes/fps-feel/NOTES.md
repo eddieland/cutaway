@@ -1,0 +1,183 @@
+# FERROWIND: working notes
+
+State of the job, kept on the branch so any fresh session or subagent can pick it up. Read this first. Keep it short and
+current: when you finish a piece, update "Status" and add a line to "Decisions" if you chose between real options.
+
+## The job
+
+A brand new single-player movement FPS in three.js that feels astonishing in the hands and looks it too. It is its own
+project: it only borrows this repository to keep the code safe. Everything lives in `prototypes/fps-feel/`. Nothing
+outside that folder is ever changed. One long-lived branch (`claude/happy-euler-yh1c2z`), one draft pull request titled
+`PROTOTYPE, DO NOT MERGE`, never merged.
+
+What the owner (Eddie) asked for, in his order of weight:
+
+- Feel: slide, wall-run, mantle, grapple, air control, momentum that rewards skill. Three or four weapons that each feel
+  great and change how you move. Hit feedback, recoil, sound and screen language like a love letter to arena and
+  movement shooters.
+- Art: visual direction, lighting, materials and effects carry the same weight as feel. Original world, names and art,
+  stylized and procedural. Sound synthesized.
+- Bots are a headline feature: a clean documented bot API over the headless simulation (observations in, inputs out),
+  several built-in bots with distinct styles and skill levels that use slides, wall-runs and the grapple well, a bot
+  arena where bots fight each other and you can watch or join, a fast headless tournament runner with ratings, and an
+  in-game panel to edit or load a bot script and see its senses and decisions drawn in the world.
+- Enemies that flank, flush you out and die satisfyingly. One superb level with a strong silhouette and several routes,
+  a time trial with ghosts, an endless arena mode.
+- Desktop first: mouse, keyboard and gamepad, unlocked frame rate up to 240 Hz, fixed-step simulation with
+  interpolation, raw mouse input, adjustable field of view and sensitivity.
+- Tuned with bots and numbers (time to kill, speed kept through a route, input-to-photon frames) and with critic agents
+  who study frame captures and argue about what is missing: at least four rounds.
+- No multiplayer and no netcode.
+- Deliverables: a single self-contained HTML build, a README with controls, a morning summary with screenshots.
+
+Working rules: never stop to ask, take the sensible default and write it under "Decisions". Cut scope before polish. The
+build is playable at every commit. Never merge, deploy, publish a release, bypass branch protection, change settings or
+secrets, or touch another session's pull request.
+
+## Phases
+
+Each phase is finished, verified and committed before the next starts. Each ends with a critic round on frame captures
+and numbers.
+
+1. **Grey room**: movement and gun feel in a gym level with practice targets. Loop, input, camera, viewmodels, hit
+   feedback, sound, HUD, settings, the single-file build, capture and metrics tools.
+2. **Level, art and light**: the real level (Anvil Spire), the art bible, lighting, materials, sky, effects.
+3. **Enemies and bots**: the enemy roster and its AI, the bot API, the built-in bots, the time trial with ghosts.
+4. **Arena, tournament and panel**: endless arena mode, the bot arena you can watch or join, the headless tournament
+   runner with ratings, the in-game bot script panel with debug drawing.
+
+## Status
+
+- Phase 0 (research, scaffold, contracts): done. Briefs in `docs/research/`.
+- Phase 1: in progress.
+
+## Fiction and names (all original)
+
+FERROWIND is a wind-foundry station above a sea of cloud. You are a Runner. Weapons: Stitch (carbine), Kickshot
+(shotgun), Thumper (concussion launcher), Lance (rail). Enemies are foundry constructs: Stoker (rusher, flanker), Warden
+(bolt shooter), Bellows (mortar, flushes you out), Mote (flying harasser), plus a practice Target drone. The level is
+the Anvil Spire.
+
+## Architecture
+
+```text
+src/sim/     headless and deterministic: no three, no DOM, no Math.random, no clocks. Plain data + functions.
+src/bots/    bots and metrics over the simulation: also headless.
+src/game/    the browser: main loop, input, render/ (three), audio/ (WebAudio), hud/ (DOM).
+tools/       build.ts (single HTML), capture.ts (Playwright frames), metrics.ts, latency.ts, tournament.ts
+docs/        research/, FEEL.md (tuning tables), later ART.md, LEVEL.md, BOT_API.md
+```
+
+- TypeScript that Node 26 runs directly (types are stripped): no enums, no namespaces, no parameter properties. Relative
+  imports end in `.ts`. Type-only imports use `import type`. Named exports only.
+- Tests sit beside the code as `*.test.ts` and run with `npm test` (node:test). `npm run typecheck` is `tsc`.
+- Format: 4 spaces, no semicolons, single quotes, trailing commas, lines at most 120 columns, American spelling. Run
+  `npx oxfmt prototypes/fps-feel` from the repository root to format (it touches only our files).
+- The simulation ticks at 120 Hz (`DT`). Rendering is unlocked; positions interpolate between `prevPos` and `pos`; view
+  angles come straight from input every rendered frame.
+- Conventions: meters, seconds, radians, Y up. Yaw 0 looks down -Z, positive yaw turns left, positive pitch looks up.
+  `viewDir`, `yawForward`, `yawRight` in `src/sim/math.ts` are the reference. Actor `pos` is the feet center.
+- Renderer: three r187 `WebGLRenderer` (WebGL 2) with GLSL and `EffectComposer` post. Check any three API in
+  `node_modules/three` before using it; do not rely on memory.
+- Nothing allocates per tick in the simulation's hot paths or per frame in the renderer: reuse scratch objects.
+- Every `Object3D` gets a short stable `.name`.
+
+### Contracts
+
+`src/sim/types.ts` (data), `src/sim/math.ts` (vectors, rng), `src/game/api.ts` (Game, System, Settings) are the shared
+contract. Add a field to a type your module owns with a targeted edit; never rename or remove one.
+
+Simulation modules and their exported functions:
+
+| File               | Exports                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `sim/collide.ts`   | `buildCollision`, `makeTrace`, `traceBox`, `traceRay`, brush builders, `brushPolygons`         |
+| `sim/tuning.ts`    | `MOVE` (movement constants), owned by player.ts's author                                       |
+| `sim/player.ts`    | `createActor`, `spawnActor`, `stepActorMove`, `eyePos`, `applyKnockback`                       |
+| `sim/weapons.ts`   | `WEAPONS`, `stepActorWeapons`, `stepProjectiles`, `damageEnemy`, `damageActor`, `radiusDamage` |
+| `sim/enemies.ts`   | `spawnEnemy`, `stepEnemies`                                                                    |
+| `sim/level.ts`     | `buildGym` (Phase 1), later `buildLevel`                                                       |
+| `sim/world.ts`     | `createWorld`, `stepWorld`, `makeCmd`, `hashWorld`                                             |
+| `bots/scripted.ts` | scripted input sequences and `runScript` for metrics and capture                               |
+
+Signatures (exact):
+
+```ts
+// collide.ts
+buildCollision(brushes: Brush[]): CollisionWorld
+makeTrace(): Trace
+traceBox(col: CollisionWorld, out: Trace, start: Vec3, end: Vec3, mins: Vec3, maxs: Vec3): Trace
+traceRay(col: CollisionWorld, out: Trace, start: Vec3, end: Vec3): Trace
+boxBrush(minX, minY, minZ, maxX, maxY, maxZ, mat?, flags?): Brush
+obbBrush(center: Vec3, half: Vec3, yaw: number, pitch: number, roll: number, mat?, flags?): Brush
+prismBrush(pointsXZ: number[], y0: number, y1: number, mat?, flags?): Brush   // convex footprint, x,z pairs
+wedgeBrush(minX, minY, minZ, maxX, maxY, maxZ, dir: 0 | 1 | 2 | 3, mat?, flags?): Brush // ramp rising toward +X,-X,+Z,-Z
+brushPolygons(b: Brush): Vec3[][]   // one convex polygon per face, counter-clockwise seen from outside
+
+// player.ts
+createActor(id: number, name: string, team: number): Actor
+spawnActor(w: World, a: Actor, sp: SpawnPoint): void          // resets state, emits actorSpawn
+stepActorMove(w: World, a: Actor, cmd: InputCmd): void         // one tick of movement
+eyePos(a: Actor, out: Vec3): Vec3
+applyKnockback(a: Actor, impulse: Vec3): void                 // adds velocity, suspends ground friction briefly
+
+// weapons.ts
+stepActorWeapons(w: World, a: Actor, cmd: InputCmd): void      // switching, charging, firing
+stepProjectiles(w: World): void
+damageEnemy(w, e: Enemy, amount, dir: Vec3, pos: Vec3, weapon, attacker: number, crit: boolean): void
+damageActor(w, a: Actor, amount, dir: Vec3, weapon, attacker: number): void
+radiusDamage(w, pos: Vec3, radius, damage, knockback, weapon, attacker: number): void
+
+// enemies.ts
+spawnEnemy(w: World, kind: number, pos: Vec3): Enemy
+stepEnemies(w: World): void
+
+// world.ts
+createWorld(opts: { seed: number; level?: Level; actors?: { name: string; team: number }[] }): World
+stepWorld(w: World, cmds: InputCmd[]): void    // cmds[i] drives actors[i]; missing entries are neutral
+makeCmd(): InputCmd
+hashWorld(w: World): number
+```
+
+`stepWorld` order: clear events, tick++, for each actor (copy prev, move, weapons), enemies, projectiles, respawns.
+
+Browser modules each export `create*(game: Game): System` (see `src/game/api.ts`) and react to simulation events
+themselves; they do not call each other.
+
+| File                       | Role                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| `game/main.ts`             | boot, fixed-step loop, world lifecycle, `window.__fps` test hook                     |
+| `game/input.ts`            | pointer lock with raw mouse, keyboard, gamepad, builds the `InputCmd`                |
+| `game/settings.ts`         | defaults, load and save (localStorage, guarded)                                      |
+| `game/render/renderer.ts`  | WebGLRenderer, post stack, resize, `render()`                                        |
+| `game/render/camera.ts`    | camera rig: interpolation, FOV kick, roll, bob, landing dip, recoil kick, shake      |
+| `game/render/level.ts`     | level meshes from brushes, materials, lights, sky                                    |
+| `game/render/viewmodel.ts` | first-person weapons, recoil and sway animation, muzzle flash, grapple rope          |
+| `game/render/fx.ts`        | tracers, impacts, particles, explosions, projectiles, enemies and their deaths       |
+| `game/audio/audio.ts`      | WebAudio synth: weapons, movement, hits, wind by speed                               |
+| `game/hud/hud.ts`          | crosshair, hit markers, speed, health and ammo, damage direction, menus and settings |
+
+Test hook, for capture and latency tools:
+`window.__fps = { ready: Promise<void>, game, advance(ticks, cmd?), renderNow(), frames }`. URL parameters: `?auto=1`
+(skip the menu, no pointer lock needed), `?seed=N`, `?quiet=1` (no audio).
+
+## Decisions
+
+- D1. Separate package with its own `node_modules` (three 0.187.0, esbuild, typescript). Not a workspace of the root.
+- D2. `WebGLRenderer` and GLSL, not `WebGPURenderer` and TSL: one self-contained file has to open anywhere, and the
+  capture runs on software GL.
+- D3. Simulation at 120 Hz with interpolation; view angles applied at render rate for the lowest input latency.
+- D4. Collision is Quake-style: a box hull swept through convex brushes, with slide moves and step-up. It gives ramps,
+  angled walls and surf for free and is the proven base for this kind of movement.
+- D5. Several input-driven actors live in one world from the start (the player, bots, ghosts), so bot matches need no
+  rewrite. No netcode.
+- D6. Recoil is cosmetic (camera and viewmodel kick that recovers): aim is never moved by the simulation. Spread (bloom)
+  is simulated and seeded.
+- D7. No reloads. Ammo per weapon, refilled by pickups and kills later; Phase 1 has generous ammo.
+- D8. The first commit is the scaffold and contracts (nothing to play yet). From the first playable commit on, every
+  commit builds and plays.
+- D9. The 07:00 UTC stop was lifted by the owner; the job runs until it is done.
+
+## Follow-ups
+
+Collected here as they come up; turned into ready-to-run prompts at the end.
