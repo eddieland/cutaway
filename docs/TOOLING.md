@@ -432,6 +432,9 @@ Three tools are run directly, after a bake: `node tools/journeys/src/report.ts` 
 in E3.3's notes, `node tools/journeys/src/infinite.ts` prints the one in E3.6's, and `node tools/spike-s3/src/node.ts`
 (or `browser.ts`, for a Chromium worker) reruns the payload-format benchmark of D20.
 
+PyTorch is a development tool of one folder, `tools/referee`, with its own `uv` project and README. Its fixtures are
+committed, so neither `npm test` nor CI needs it.
+
 To pass a flag to Vite, run it in the app's folder (`cd apps/lab && npx vite --port 5173`). `npm run dev -- --port 5173`
 goes through two layers of `npm run`, and Vite receives `5173` as its root directory.
 
@@ -598,16 +601,16 @@ pull request's preview URL works the same way.
 
 What it does, in order, and how long it takes:
 
-| Step                | What                                                                                                                                                                              | Time  |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Facts               | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores                                                                                             | 1 s   |
-| Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute. Pass, fail or error | 2 s   |
-| Rays (SR1, SR2)     | Track R's spikes, with the probes and needing no compute: three walks in the fragment stage against script, on this backend and on WebGL 2; then a million rays, timed            | 5 s   |
-| Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured, every pass timed. Thirty exhibits                                                                             | 7 min |
-| Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E4.2's `gpu`                                                                                  | 15 s  |
-| Rays again (SR2)    | The million rays once the exhibits are measured, and once more after the soak                                                                                                     | 2 s   |
-| Soak (S0)           | E3.3 playing itself for five minutes; the first and last half minute compared                                                                                                     | 5 min |
-| Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                               |       |
+| Step                | What                                                                                                                                                                                                                                                   | Time  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| Facts               | Backend, tier, adapter, features and limits, screen, pixel ratio, refresh rate, cores                                                                                                                                                                  | 1 s   |
+| Probes (S1, S4, S5) | Compute with a buffer read back; a compute-written indirect draw, read back; the GPU culler against the CPU's frustum test; a depth pyramid built by compute; 4,096 learning cars driven against script, then timed (LEARNING.md). Pass, fail or error | 2 s   |
+| Rays (SR1, SR2)     | Track R's spikes, with the probes and needing no compute: three walks in the fragment stage against script, on this backend and on WebGL 2; then a million rays, timed                                                                                 | 5 s   |
+| Every exhibit       | Its first capture shot's state: 3 s of warm-up, then 10 s measured, every pass timed. Thirty exhibits                                                                                                                                                  | 7 min |
+| Compute states      | On a `full` device, the GPU path of an exhibit whose first shot is its script path: E4.2's and E8.1's `gpu`                                                                                                                                            | 15 s  |
+| Rays again (SR2)    | The million rays once the exhibits are measured, and once more after the soak                                                                                                                                                                          | 2 s   |
+| Soak (S0)           | E3.3 playing itself for five minutes; the first and last half minute compared                                                                                                                                                                          | 5 min |
+| Summary             | A table on screen, and one button: Copy as Markdown                                                                                                                                                                                                    |       |
 
 About thirteen minutes in all. The screen is asked to stay on; the tab must stay in front.
 
@@ -654,7 +657,7 @@ If the tab dies part-way, opening `/?pass` again offers "Show the last run": eve
 as interrupted. A soak that did not finish is a result.
 
 `npm run pass-check` is the headless check of the page itself. It cannot say anything about a phone. It proves that the
-four probes and the Rays track's seven (SR1 on both backends, SR2 cold) run and pass on Chromium's software WebGPU
+five probes and the Rays track's seven (SR1 on both backends, SR2 cold) run and pass on Chromium's software WebGPU
 adapter, that on WebGL 2 every `basic` exhibit mounts in its shot's state, reports frames and counters and unmounts, the
 soak runs, and the Markdown is produced (in `.lab/captures/pass-*.md`, with a screenshot of the summary), and that every
 `full` exhibit, which WebGL 2 skips, is measured by a third run on WebGPU drawn off screen (`&needs=full&offscreen=1`).

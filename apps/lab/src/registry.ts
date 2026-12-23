@@ -56,6 +56,8 @@ export const REGISTRY: Readonly<Record<string, () => Promise<ExhibitModule>>> = 
     'only-what-changed': async () => (await import('@cutaway/exhibit-only-what-changed')).exhibit,
     'round-the-corners': async () => (await import('@cutaway/exhibit-round-the-corners')).exhibit,
     'small-planet': async () => (await import('@cutaway/exhibit-small-planet')).exhibit,
+    'survival-of-the-furthest': async () => (await import('@cutaway/exhibit-survival-of-the-furthest')).exhibit,
+    'do-as-i-do': async () => (await import('@cutaway/exhibit-do-as-i-do')).exhibit,
 }
 
 /**

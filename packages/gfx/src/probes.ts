@@ -25,6 +25,7 @@ import {
 import type { ProbeResult, TraceMode } from '@cutaway/core'
 
 import { createDepthPyramid } from './depth-pyramid.tsl.ts'
+import { runDriverProbe } from './driver-probe.ts'
 import { GpuCuller } from './gpu-cull.ts'
 import { PROBE_REJECT_EVERY, createCompactionProbe, createIndirectProbe } from './probes.tsl.ts'
 import { RaySpike } from './ray-walk.ts'
@@ -306,13 +307,14 @@ export async function runGpuProbes(renderer: WebGPURenderer, hasCompute: boolean
             { id: 'indirect-draw', name: 'Compute-written indirect draw', status: 'skipped', detail },
             { id: 'gpu-cull', name: 'GPU frustum culling agrees with the CPU', status: 'skipped', detail },
             { id: 'depth-pyramid', name: 'Compute builds a depth pyramid from the scene', status: 'skipped', detail },
+            { id: 'drivers', name: 'Drivers: the GPU drives as script does, and how fast', status: 'skipped', detail },
         ]
     }
     const compute = await probeComputeReadback(renderer)
     const indirect = await probeIndirectDraw(renderer)
     const cull = await probeGpuCull(renderer)
     const pyramid = await probeDepthPyramid(renderer)
-    return [compute, indirect, cull, pyramid]
+    return [compute, indirect, cull, pyramid, ...(await runDriverProbe(renderer))]
 }
 
 // -------------------------------------------------------------------------------------------

@@ -305,8 +305,8 @@ export async function mountExhibit(module: ExhibitModule, options: MountOptions)
                 return widget
             },
         },
-        useStick() {
-            input.setStickVisible(chrome)
+        useStick(shown = true) {
+            input.setStickVisible(chrome && shown)
         },
         bindPose(id, length, get, set) {
             const zero = Array.from({ length }, () => 0)

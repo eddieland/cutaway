@@ -55,6 +55,12 @@ export const WING_INTROS: Readonly<Record<Wing, { readonly exhibit: string; read
             'Everything at once: one city that streams, culls on the GPU, picks its detail and fills with walkers, ' +
             'and a small game built from the same parts.',
     },
+    learning: {
+        exhibit: 'survival-of-the-furthest',
+        lede:
+            'An experiment. Small cars, seen from above, that nobody programmed to drive: a crowd that evolves, and ' +
+            'a student that copies you. The page trains them while you watch.',
+    },
 }
 
 export const MADE: MadeSection = {

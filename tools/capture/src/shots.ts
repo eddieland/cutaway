@@ -1548,4 +1548,32 @@ export const SHOTS: readonly ShotCheck[] = [
         expect: { headline: [4400, 4700], seam: [30, 500], cells: [13_824, 13_824], buildings: [0, 0] },
     },
     { exhibit: 'small-planet', shot: 'seam', expect: { headline: [4400, 4700], seam: [30, 500] } },
+    // E8.1: learning. The crowd runs in script here, and holds still after the shot's steps, so the counts are exact.
+    {
+        exhibit: 'survival-of-the-furthest',
+        shot: 'hook',
+        thumb: true,
+        expect: { headline: [1, 192], generation: [9, 9], typical: [30, 70], drawCalls: [5, 12] },
+        phone: { headline: [1, 192], generation: [9, 9], typical: [30, 70], drawCalls: [5, 12] },
+    },
+    { exhibit: 'survival-of-the-furthest', shot: 'strangers', expect: { generation: [0, 0] } },
+    // Parents picked blindly: one lucky car gets a way round, and the typical one still falls off at the first bend.
+    { exhibit: 'survival-of-the-furthest', shot: 'broken', expect: { generation: [9, 9], typical: [0, 6] } },
+    { exhibit: 'survival-of-the-furthest', shot: 'lens', expect: { generation: [9, 9] } },
+    {
+        exhibit: 'survival-of-the-furthest',
+        shot: 'gpu',
+        webgpu: true,
+        expect: { headline: [1, 4096], generation: [2, 2], typical: [8, 40] },
+    },
+    // E8.2: copies of a perfect lap crash, though they miss it by little; with slips they miss by more, and drive.
+    {
+        exhibit: 'do-as-i-do',
+        shot: 'hook',
+        thumb: true,
+        expect: { headline: [1, 60], examples: [780, 850], drawCalls: [5, 12] },
+        phone: { headline: [1, 60], examples: [780, 850], drawCalls: [5, 12] },
+    },
+    { exhibit: 'do-as-i-do', shot: 'slips', expect: { headline: [95, 100], examples: [780, 850] } },
+    { exhibit: 'do-as-i-do', shot: 'wheel', expect: { headline: [0, 0], examples: [1, 20] } },
 ]

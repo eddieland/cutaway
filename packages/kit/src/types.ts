@@ -217,8 +217,8 @@ export interface ExhibitContext {
         barCard: (options: BarCardOptions) => BarCard
         chapterCard: (options: ChapterCardOptions) => ChapterCard
     }
-    /** Show the virtual stick on touch screens. Exhibits that walk ask for it. */
-    useStick: () => void
+    /** Show the virtual stick on touch screens, or put it away again. Exhibits that walk or drive ask for it. */
+    useStick: (shown?: boolean) => void
     /**
      * Keep a camera pose in the URL. `get` is polled; `set` is called once at mount when the
      * link carries a pose.

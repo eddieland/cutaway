@@ -1559,6 +1559,19 @@ Dropped before the briefs, so that every idea the sweeps found is accounted for:
 
 ---
 
+## Track L. Learning (proposed)
+
+Cars seen from above that learn to drive. An experiment (D91) with its findings, the lessons in order, their cost and
+what to cut in [LEARNING.md](./LEARNING.md). Not accepted: the first box is the human's.
+
+- [ ] The human says yes, no or smaller.
+- [x] E8.1 Survival of the Furthest and E8.2 Do As I Do, as prototypes, with PyTorch as their referee.
+- [ ] The device pass's "Drivers" line and both exhibits' rows from a phone, into LEARNING.md and the notes.
+- [ ] The Oval Champion: overfitting (S).
+- [ ] Reward sliders on E8.1's evolution (S), and from what they show, reward by trial or not (M, after a spike).
+
+---
+
 ## Side quests
 
 Small and independent. Good for a short session, any time after Phase 3.
