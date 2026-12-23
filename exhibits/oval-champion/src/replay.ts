@@ -1,7 +1,7 @@
 import { WEIGHTS, createCar, createThought, toStart } from '@cutaway/sim'
 import type { Track } from '@cutaway/sim'
 
-import { driveOne, finished } from './technique.ts'
+import { EXAM_S, driveOne, finished, stepsIn } from './technique.ts'
 
 /** How long the end of a drive stands before it begins again, in steps: a second and a half. */
 const PAUSE_STEPS = 90
@@ -18,8 +18,9 @@ export class Replay {
     /** Which exam road, or -1. */
     road = -1
     #ended = 0
+    #taken = 0
 
-    /** The drive is over: it wrecked, or it got round. */
+    /** The drive is over: it wrecked, it got round, or its time was up, as in the exam. */
     get over(): boolean {
         return this.#ended > 0
     }
@@ -30,6 +31,7 @@ export class Replay {
         }
         toStart(this.car, track, 0)
         this.#ended = 0
+        this.#taken = 0
     }
 
     /** One step. `crowd` holds every driver's numbers, the champion's first. */
@@ -38,10 +40,12 @@ export class Replay {
             this.road = road
             this.#begin(track, crowd)
         }
-        if (!this.car.crashed && !finished(track, this.car)) {
+        const timeIsUp = this.#taken >= stepsIn(EXAM_S)
+        if (!timeIsUp && !this.car.crashed && !finished(track, this.car)) {
             driveOne(track, this.car, this.weights, 0, this.thought)
+            this.#taken += 1
         }
-        if (this.car.crashed || finished(track, this.car)) {
+        if (timeIsUp || this.car.crashed || finished(track, this.car)) {
             this.#ended += 1
         }
     }

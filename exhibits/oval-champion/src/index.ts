@@ -199,6 +199,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         )
     }
 
+    /** The road the replay is on, or -1. While time stands still it may not have caught up with the camera yet. */
+    const replayed = (): number => (replay.road === params.number('look') - 1 ? replay.road : -1)
+
     /** What the wall says of a road: the last verdict, but no cross on one that a new champion is well under way on. */
     const verdictOn = (i: number): Verdict | undefined => {
         const car = school.examCars[i]
@@ -206,7 +209,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         const verdict = school.verdicts[i]
         const isUnderWay =
             car !== undefined && track !== undefined && !car.crashed && car.gainedM > track.lengthM * UNDER_WAY
-        return verdict === 'failed' && isUnderWay && i !== replay.road ? 'none' : verdict
+        return verdict === 'failed' && isUnderWay && i !== replayed() ? 'none' : verdict
     }
 
     const drawWall = (): void => {
@@ -243,7 +246,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         }
         // Up close, where it left the road.
         const spot = replay.car
-        if (replay.over && spot.crashed && close > 0.5) {
+        if (replayed() >= 0 && replay.over && spot.crashed && close > 0.5) {
             const x = near.x + spot.x * near.scale
             const z = near.z + spot.z * near.scale
             const arm = 3 * near.scale
@@ -269,7 +272,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         crowd.uniforms.watchedSize.value = practiceSize * 1.6
         for (let i = 0; i < board.exam.length; i++) {
             const tile = board.exam[i] ?? board.alone
-            const car = i === replay.road ? replay.car : school.examCars[i]
+            const car = i === replayed() ? replay.car : school.examCars[i]
             if (car !== undefined) {
                 place(champions, i, car, tile, 0)
             }
@@ -310,7 +313,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 tile = board.exam[i] ?? tile
                 size = tile.scale * (EXAM_CAR * 0.7 * (1 - close) + close)
             }
-            if (i === replay.road) {
+            if (i >= 0 && i === replayed()) {
                 ;({ car, weights, thought } = replay)
             }
         }

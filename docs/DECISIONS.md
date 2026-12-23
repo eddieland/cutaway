@@ -3633,8 +3633,8 @@ oval perfectly and nothing else.
   beside the crowd that is practicing. The headline is the exam; the practice score stands under it at 100%.
 - **Every driver drives every practice road and is marked on all of them**, one lap at most on each. With four roads all
   eight seeds tried end at 11 or 12 of 12, and at 51 to 60 of 60 roads that nothing was tuned on.
-- **Tap a road and it is driven at the speed of life**, over and over, while the school goes on. The exam itself is over
-  in a fifth of a second.
+- **Tap a road and it is driven at the speed of life**, over and over, while the school goes on. For a champion that
+  wrecks at once the exam is over in a fifth of a second.
 - **Opens with the failure**, as E8.2 does and for the same reason. Turning the cure off starts a new crowd, because a
   driver that knows many roads does not unlearn them on an oval.
 - **In script, by an amount of work and not of time**: 1,536 car-steps an update.
