@@ -13,7 +13,6 @@
     "verify": "npm run check && npm run build",
     "capture": "node tools/capture.ts",
     "metrics": "node tools/metrics.ts",
-    "tournament": "node tools/tournament.ts",
     "latency": "node tools/latency.ts"
   },
   "dependencies": {

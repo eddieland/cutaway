@@ -45,10 +45,22 @@ export type Game = {
     lastCmd: InputCmd // the command sent on the most recent tick
     frame: Frame
     paused: boolean
+    /** `?auto=1`: started in play with no menu and no pointer lock (capture and latency tools). */
+    auto: boolean
+    /** `?quiet=1`: audio stays silent and never creates a context. */
+    quiet: boolean
+    /** Scale on the simulation clock this frame: 1 normally, below 1 during hit stop. Frame.dt stays real time. */
+    timeScale: number
+    /** True while the pointer is locked with raw input (no operating system acceleration). */
+    rawMouse: boolean
     /** Offsets the camera rig adds on top of the view angles (recoil kick, shake), read by the viewmodel. */
     kickPitch: number
     kickYaw: number
     kickRoll: number
+    /** Written by the camera rig every frame for the post stack: 0..1 with speed, on the FOV kick's smoothed curve. */
+    fxSpeed: number
+    /** Written by the camera rig: 0..1 lens stress that spikes on damage and nearby explosions, then decays. */
+    fxChroma: number
     saveSettings(): void
     /** Tell every system that settings changed (the settings menu calls this after writing game.settings). */
     applySettings(): void

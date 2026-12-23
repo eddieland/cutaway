@@ -50,6 +50,8 @@ and numbers.
 
 - Phase 0 (research, scaffold, contracts): done. Briefs in `docs/research/`.
 - Phase 1: in progress.
+- Phase 2 documents are written ahead of time: `docs/ART.md` (art bible, "Last Light") and `docs/LEVEL.md` (the Anvil
+  Spire brief). No Phase 2 code yet.
 
 ## Fiction and names (all original)
 
@@ -185,7 +187,11 @@ Test hook, for capture and latency tools:
   commit builds and plays.
 - D10. A nested `.oxlintrc.json` exempts this folder from the root's strict lint (cutaway's gate, not ours). We still
   keep the root's format, Markdown and editorconfig checks green, and run our own `npm run check` here.
-- D9. The 07:00 UTC stop was lifted by the owner; the job runs until it is done.
+- D9. Stop time (owner, restated at 04:40 UTC): after 06:45 UTC on Dec 23 start no new work or agents; push, leave the
+  pull request in a clear state, morning summary by 07:15 UTC. Later sessions continue from these notes.
+- D11. Art and level briefs disagreed in three places (LEVEL.md section 12); the level wins: the Spire's horn points
+  toward -X, the sun sits about 20 degrees west of north so the mast's shadow crosses the arena, and the upper cloud
+  shell rises to y -40 so the kill plane at y -30 is inside the cloud.
 
 ## Follow-ups
 

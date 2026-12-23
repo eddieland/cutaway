@@ -109,15 +109,41 @@ export type Actor = {
     grappleLen: number
     grappleEnemy: number // enemy id the hook is stuck in, or -1
     grappleCooldown: number
+    grappleTicks: number // ticks attached: the pull ramps on it, and the HUD can show the time left
+    grappleArmed: boolean // has closed on the anchor fast enough that passing it lets go
+    grappleBlockedTicks: number // ticks in a row the line from eye to anchor was blocked
+    grappleBufferTicks: number // a press this recent still fires when the cooldown ends
+    moveButtons: number // buttons on the previous movement step: edges do not depend on who writes prevButtons
+    knockbackTicks: number // while above 0: no ground friction, air-rule acceleration
+    groundTicks: number // ticks in a row on the ground, for the lazy hop
+    jumpedOff: boolean // left the ground by a jump, so there is no coyote jump
+    fallSpeed: number // downward speed going into the last airborne move, m/s: becomes the land impact
+    carrySpeed: number // best horizontal speed of the last few ticks: what a mantle hands back
+    carryTicks: number
+    wallCoyoteTicks: number // a wall-jump is still allowed while above 0
+    wallAwayTicks: number // ticks in a row the wish direction pointed off the wall
+    lastWallNormal: Vec3 // with lastWallDist: the plane of the last wall run, for the same-wall lockout
+    lastWallDist: number
+    mantleCooldown: number
+    mantleDuration: number // ticks this mantle takes
+    mantleSpeed: number // horizontal speed handed back when it ends, m/s
+    mantleDir: Vec3 // and its direction
 
     // weapons (owned by sim/weapons.ts)
-    weapon: number // WEAPON_*
-    pendingWeapon: number // -1 when not switching
-    switchTicks: number
+    weapon: number // WEAPON_* in hand; changes on the tick a switch starts
+    pendingWeapon: number // the weapon being raised, -1 when not switching
+    switchTicks: number // raise ticks left: no firing until 0
     ammo: number[]
-    refireTicks: number
+    refireTicks: number // refire[weapon], mirrored for readers that want one number
     charge: number // 0..1, Lance
     bloom: number // 0..1 current spread
+    // The six below start as [0, 0, 0, 0], 0, 0, 0, false, 0; weapons.ts fills them in if createActor did not.
+    refire: number[] // ticks until each weapon may fire again: per weapon, so a switch never shortens one
+    lanceState: number // LANCE_* in weapons.ts: idle, charging, committed (released early), locked (wants a release)
+    chargeHeldTicks: number // Lance: ticks held at full charge, it fires by itself at the limit
+    airBlasts: number // Kickshot blasts since last touching ground or a wall
+    prevFire: boolean // fire button on the previous weapons step
+    fireBufferTicks: number // a press this recent still fires when the weapon comes ready
 
     // bookkeeping
     lastHurtTick: number
@@ -152,6 +178,8 @@ export type Enemy = {
     state: number
     stateTicks: number
     flinchTicks: number
+    home: Vec3 // where it was spawned: a target hovers around it and comes back to it
+    seed: number // 0..1, drawn from world.rng at spawn: sets the phase of its own drift pattern
 }
 
 // ---- projectiles (owned by sim/weapons.ts) -----------------------------------------------------------------------
@@ -171,7 +199,7 @@ export type Projectile = {
     pos: Vec3
     prevPos: Vec3
     vel: Vec3
-    lifeTicks: number
+    lifeTicks: number // ticks left; it bursts where it is at 0
 }
 
 // ---- level ---------------------------------------------------------------------------------------------------
