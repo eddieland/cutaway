@@ -6,6 +6,12 @@
 //   node tools/capture.ts --seq wallrun        a numbered frame every 6 ticks through that shot, for motion study;
 //                                              --every N changes the spacing, --from T and --to T bound it in ticks,
 //                                              and any script of src/bots/scripted.ts (lap, climb-steps) works too
+//   node tools/capture.ts --seq fire-kickshot --around flash
+//                                              every tick around the frame that shot saves as `flash`: 4 ticks before
+//                                              it to 30 after (--before N, --after N; --every N thins it). Frames go
+//                                              to seq/<shot>--<suffix>/ named by their offset from that tick: m004 ..
+//                                              m001 before it, p000 on it, p001 .. after. m sorts before p, so a
+//                                              listing is in time order.
 //   node tools/capture.ts --size 1920x1080     viewport, 1280x720 by default
 //   node tools/capture.ts --no-build           use the dist that is there
 //   node tools/capture.ts --list               print the shots and stop
@@ -48,7 +54,10 @@ const { values: args } = parseArgs({
     options: {
         only: { type: 'string', multiple: true },
         seq: { type: 'string' },
-        every: { type: 'string', default: '6' },
+        every: { type: 'string' },
+        around: { type: 'string' },
+        before: { type: 'string', default: '4' },
+        after: { type: 'string', default: '30' },
         from: { type: 'string', default: '0' },
         to: { type: 'string' },
         size: { type: 'string', default: '1280x720' },
@@ -79,7 +88,12 @@ const sizeMatch = /^(\d+)x(\d+)$/.exec(args.size)
 if (sizeMatch === null) fail(`--size: expected WxH, got ${args.size}`)
 const width = Number(sizeMatch[1])
 const height = Number(sizeMatch[2])
-const every = wholeNumber(args.every, '--every', 1)
+const around = args.around
+// Around a moment every tick is the point; through a whole shot a frame every 6 is enough to read motion.
+const every = wholeNumber(args.every ?? (around === undefined ? '6' : '1'), '--every', 1)
+const beforeTicks = wholeNumber(args.before, '--before', 0)
+const afterTicks = wholeNumber(args.after, '--after', 0)
+if (around !== undefined && args.seq === undefined) fail('--around: needs --seq <shot>')
 const fromTick = wholeNumber(args.from, '--from', 0)
 const toTick = args.to === undefined ? Infinity : wholeNumber(args.to, '--to', 1)
 const seed = wholeNumber(args.seed, '--seed', 0)
@@ -213,7 +227,10 @@ async function frame(page: Page, name: string, tick: number, file: string): Prom
     const tookS = ((performance.now() - startedMs) / 1000).toFixed(1)
     console.log(
         `  ${path.relative(ROOT, file).padEnd(40)} tick ${String(stats.tick).padStart(5)}  ` +
-            `${stats.speedMps.toFixed(1).padStart(5)} m/s  ${String(stats.drawCalls).padStart(4)} draw calls  ` +
+            `${stats.speedMps.toFixed(1).padStart(5)} m/s  ` +
+            `kick ${stats.kickPitchDeg.toFixed(2).padStart(6)} pitch ` +
+            `${stats.kickRollDeg.toFixed(2).padStart(6)} roll deg  ` +
+            `${String(stats.drawCalls).padStart(4)} draw calls  ` +
             `${count(stats.triangles).padStart(9)} triangles  ${String(stats.colors).padStart(4)} colors  ${tookS} s`,
     )
     if (stats.colors < MIN_COLORS) {
@@ -247,9 +264,39 @@ async function captureShots(page: Page): Promise<void> {
     }
 }
 
+/** Every `every` ticks from `beforeTicks` before the frame saved as `suffix` to `afterTicks` after it. */
+async function captureAround(page: Page, p: Plan, suffix: string): Promise<void> {
+    const s = p.saves.find((save) => save.suffix === suffix)
+    if (s === undefined) {
+        const have = p.saves.map((save) => `'${save.suffix}'`).join(', ')
+        fail(`--around: ${p.name} saves no frame named '${suffix}' (it has ${have === '' ? 'none' : have})`)
+    }
+    const dir = path.join(OUT, 'seq', `${p.name}--${suffix}`)
+    fs.rmSync(dir, { recursive: true, force: true })
+    // A tick the plan does not hold cannot be drawn: past its end the replay would hand back its last frame again.
+    const first = Math.max(1, s.tick - beforeTicks)
+    const last = Math.min(p.ticks, s.tick + afterTicks)
+    const cut = last < s.tick + afterTicks ? `, cut at +${last - s.tick}: the plan ends there` : ''
+    console.log(`${p.name}: '${suffix}' is tick ${s.tick}; every ${every} ticks from ${first} to ${last}${cut}`)
+    let drawn = 0
+    for (let t = s.tick - beforeTicks; t <= last; t += every) {
+        if (t < first) continue
+        drawn = t
+        const offset = t - s.tick
+        const file = `${offset < 0 ? 'm' : 'p'}${String(Math.abs(offset)).padStart(3, '0')}.png`
+        await frame(page, p.name, t, path.join(dir, file))
+    }
+    // Played to its end even when the window stops short: that is where the replay is checked against the plan.
+    if (drawn < p.ticks) {
+        const stats = await replayTo(page, p.name, p.ticks)
+        if (stats.diverged) problems.push(`${p.name}: the replay ended somewhere else than its plan`)
+    }
+}
+
 async function captureSequence(page: Page, name: string): Promise<void> {
     const p = await plan(page, name)
     reportPlan(p)
+    if (around !== undefined) return captureAround(page, p, around)
     const dir = path.join(OUT, 'seq', name)
     fs.rmSync(dir, { recursive: true, force: true })
     const last = Math.min(p.ticks, toTick)

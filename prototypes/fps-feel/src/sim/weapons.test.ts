@@ -467,7 +467,7 @@ test('Kickshot recoil moves the shooter: 3 on the ground, 7 in the air, 4.2 afte
     near(a.vel.z, -15 + KICKSHOT.kickAir * KICKSHOT.brakeKeep, 1e-9, 'air brake')
 })
 
-test('a Kickshot blast along your own velocity keeps the run; backward and sideways blasts are whole', () => {
+test('a Kickshot blast along your own velocity keeps the run; backward and sideways are whole under the cap', () => {
     const w = makeWorld(5)
     const a = addActor(w, 0, 0, 0)
     equip(w, a, WEAPON_KICKSHOT)
@@ -487,12 +487,46 @@ test('a Kickshot blast along your own velocity keeps the run; backward and sidew
     assert.ok(Math.hypot(a.vel.x, a.vel.z) >= 11, `forward at 14.5 m/s leaves ${Math.hypot(a.vel.x, a.vel.z)}`)
     near(a.vel.z, -14.5 + KICKSHOT.kickAir * KICKSHOT.brakeKeep, 1e-9, 'forward keeps 40% of the kick')
 
+    // Under boostCapMps the kick lands whole.
+    blast(0, 8.5)
+    near(a.vel.z, 8.5 + KICKSHOT.kickAir, 1e-9, 'backward is the whole boost')
+
+    blast(8.5, 0)
+    near(a.vel.x, 8.5, 1e-9, 'sideways: travel untouched')
+    near(a.vel.z, KICKSHOT.kickAir, 1e-9, 'sideways: the whole kick')
+
+    // Past it, only the share that fits: 14.5 + 7.0 would be 21.5.
+    const cap = KICKSHOT.boostCapMps
     blast(0, 14.5)
-    near(a.vel.z, 14.5 + KICKSHOT.kickAir, 1e-9, 'backward is the whole boost')
+    near(a.vel.z, cap, 1e-9, 'backward stops at the cap')
 
     blast(14.5, 0)
-    near(a.vel.x, 14.5, 1e-9, 'sideways: travel untouched')
-    near(a.vel.z, KICKSHOT.kickAir, 1e-9, 'sideways: the whole kick')
+    near(a.vel.x, 14.5, 1e-9, 'sideways at 14.5: travel untouched')
+    near(Math.hypot(a.vel.x, a.vel.z), cap, 1e-9, 'sideways at 14.5: the kick is cut to the cap')
+
+    // A shooter already past the cap gains nothing and loses nothing.
+    blast(0, 20)
+    near(a.vel.z, 20, 1e-9, 'backward at 20 m/s adds no speed')
+})
+
+test('a held Kickshot back-blast chain does not run away: under 17 m/s after 6 s', () => {
+    const w = makeWorld(5)
+    const a = addActor(w, 0, 0, 0)
+    equip(w, a, WEAPON_KICKSHOT)
+    const cmd = makeCmd()
+    cmd.yaw = Math.PI
+    cmd.buttons = BTN_FIRE | BTN_JUMP
+    let peak = 0
+    let shots = 0
+    for (let i = 0; i < 6 * TICK_HZ; i++) {
+        shots += count(tickFull(w, a, cmd), 'fire')
+        peak = Math.max(peak, Math.hypot(a.vel.x, a.vel.z))
+    }
+    const end = Math.hypot(a.vel.x, a.vel.z)
+    console.log(`Kickshot chain: ${shots} shots, ${end.toFixed(2)} m/s after 6 s, peak ${peak.toFixed(2)} m/s`)
+    assert.ok(shots >= 6, `the trigger kept firing: ${shots} shots`)
+    assert.ok(end > KICKSHOT.kickAir, `the chain still boosts: ${end}`)
+    assert.ok(peak < 17, `peak horizontal speed ${peak}`)
 })
 
 test('the shotgun jump: a Kickshot blast at the floor lifts the shooter about 1.2 m', () => {
@@ -570,6 +604,9 @@ test('Lance damage grows with charge and with the shooter speed', () => {
     near(lanceDamage(1, 14), 151.25, 1e-9, 'x1.375 at 14 m/s')
     near(lanceDamage(1, 20), 192.5, 1e-9, 'x1.75 at 20 m/s')
     near(lanceDamage(1, 40), 192.5, 1e-9, 'capped')
+    // Half a charge kills a 100 health runner only when the shooter is moving.
+    assert.ok(lanceDamage(0.5, 14) >= 100, `half charge at 14 m/s: ${lanceDamage(0.5, 14)}`)
+    assert.ok(lanceDamage(0.5, 0) < 100, `half charge standing: ${lanceDamage(0.5, 0)}`)
 
     const fullChargeHit = (speed: number): number => {
         const w = makeWorld(9)

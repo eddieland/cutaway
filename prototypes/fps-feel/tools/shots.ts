@@ -68,6 +68,9 @@ const SPAWN_FIELD = 3
 const DEG = Math.PI / 180
 const RAISE_TICKS = 44 // longer than the slowest raise, so the first trigger pull is never swallowed
 const AFTER_TICKS = 6 // the second frame of a firing pair: 50 ms on, the flash gone and the recoil at its peak
+// Played past a shot's last kept frame and never saved: room for `--seq <shot> --around <suffix>` to watch a
+// transient settle. A sequence cannot draw ticks its plan does not hold.
+const SETTLE_TICKS = 30
 // The run-up, the half swing and ten full swings of the strafe-jump script: 16 m/s, the straight's end in view.
 const STRAIGHT_SEGMENTS = 22
 
@@ -180,6 +183,7 @@ function fireShot(name: string, weapon: number, about: string): Shot {
     }
     // The Stitch is an automatic: its second frame is of sustained fire. The others are one pull.
     segments.push({ ticks: AFTER_TICKS, buttons: weapon === WEAPON_STITCH ? BTN_FIRE : 0, save: 'after', ...aim })
+    segments.push({ ticks: SETTLE_TICKS, ...aim })
     return { name, about, spawn: SPAWN_RANGE, segments }
 }
 
@@ -212,8 +216,9 @@ export function makeShots(): Shot[] {
             spawn: SPAWN_STRAIGHT,
             segments: [
                 { ticks: 70, moveZ: 1, pitch: 0 },
-                { ticks: 120, moveZ: 1, buttons: BTN_CROUCH, until: 'slide', must: true },
+                { ticks: 120, moveZ: 1, buttons: BTN_CROUCH, until: 'slide', must: true, save: 'enter' },
                 { ticks: 24, moveZ: 1, buttons: BTN_CROUCH, save: '' },
+                { ticks: SETTLE_TICKS, moveZ: 1, buttons: BTN_CROUCH },
             ],
         },
         {
@@ -223,8 +228,21 @@ export function makeShots(): Shot[] {
             segments: [
                 ...WALLRUN_TRENCH.segments.slice(0, 2),
                 // The script's jump onto the panel: here it has to arrive.
-                { ...WALLRUN_TRENCH.segments[2], must: true },
+                { ...WALLRUN_TRENCH.segments[2], must: true, save: 'enter' },
                 { ticks: 24, moveZ: 1, save: '' },
+                { ticks: SETTLE_TICKS, moveZ: 1 },
+            ],
+        },
+        {
+            name: 'land',
+            // 6.9 m/s is MOVE.jumpSpeedMps: on the flat a jump comes down as fast as it left. Arithmetic, not measured.
+            about: 'a landing: a run, one jump on the flat, the touchdown tick (about 6.9 m/s down), then 18 ticks on',
+            spawn: SPAWN_STRAIGHT,
+            segments: [
+                { ticks: 40, moveZ: 1 },
+                { ticks: 2, moveZ: 1, tap: BTN_JUMP },
+                { ticks: 240, moveZ: 1, event: 'land', must: true, save: 'touch' },
+                { ticks: 18, moveZ: 1, save: 'after' },
             ],
         },
         {
@@ -300,6 +318,9 @@ export type FrameStats = {
     triangles: number
     colors: number // distinct colors on the canvas, coarsely binned: under 4 is a blank frame
     speedMps: number // horizontal
+    /** What the camera rig added to the view (recoil, shake, lean), in degrees: Game.kickPitch, kickRoll. */
+    kickPitchDeg: number
+    kickRollDeg: number
     pos: Vec3
     /** The replay ended somewhere the plan did not: the simulation is not deterministic in the page. */
     diverged: boolean
@@ -457,6 +478,8 @@ export function replayTo(hook: TestHook, tick: number): FrameStats {
         triangles: game.renderer.info.render.triangles,
         colors: countColors(game.canvas),
         speedMps: v3lenXZ(a.vel),
+        kickPitchDeg: game.kickPitch / DEG,
+        kickRollDeg: game.kickRoll / DEG,
         pos: v3(a.pos.x, a.pos.y, a.pos.z),
         diverged: done && (game.world.tick !== endTick || v3dist(a.pos, endPos) > 1e-9),
     }

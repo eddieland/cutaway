@@ -139,6 +139,7 @@ or more. An 18-tick tap costs a 70-tick cooldown.
 | Wall-run, wall-kick       | 11-15, 16.5  | the fastest surface a beginner can find; first kick 14.5         |
 | Slide ramp (20 deg, 16 m) | 16.0         | terrain teaches carrying speed                                   |
 | Kickshot air blast        | +7.0         | along minus view direction; +4.2 for later blasts in one airtime |
+| Kickshot boost cap        | 16.0         | `boostCapMps`: a kick adds no horizontal speed past this         |
 | Thumper jump              | +8.2 to +8.9 | upward; 5.7 to 6.3 m apex with a jump, for 14 to 15 health       |
 | Grapple tug, sling        | 15.5, 18-21  | 0.25 s tug; held sling                                           |
 | Soft ceiling              | 24 to 25     | no hard cap; a perfect strafe bot settles at 25.0 after 60 s     |
@@ -310,7 +311,9 @@ Movement hooks, exact:
    ground at a pitch below -45 degrees (the shotgun jump: 1.2 m alone, 4.8 m right after a jump); 4.2 for every further
    blast before touching ground or a wall. Backward it is a boost. Forward it is a soft brake: only 40% (`brakeKeep`) of
    the part of the kick that opposes your own horizontal velocity is applied, so a blast along a 14.5 m/s flight leaves
-   11.7 m/s, not 7.5.
+   11.7 m/s, not 7.5. The horizontal kick is cut to the share that fits under 16 m/s (`boostCapMps`), or under the speed
+   you already had if that is higher; the lift is never cut. Jump and fire held with the gun pointed backward peaks at
+   16.0 m/s and holds 14.4 after 6 s (it was 26).
 3. **Thumper is the rocket jump.** Splash damage and knockback fall linearly with the distance from the blast to the
    target's center and need a clear ray to it. A direct hit deals 100 and the full 10 m/s along the flight direction
    plus 4 m/s up, which pops enemies into the air for a follow-up. On yourself: 12 m/s at the center and a quarter of

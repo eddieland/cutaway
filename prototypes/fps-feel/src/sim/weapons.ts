@@ -150,6 +150,7 @@ export const KICKSHOT = {
     kickAir: 7.0, // the first blast of an airtime, and a blast from the ground aimed below jumpPitchDeg
     kickAirRepeat: 4.2, // every further blast before touching ground or a wall
     brakeKeep: 0.4, // share kept of the part of a kick that opposes the shooter's own horizontal velocity
+    boostCapMps: 16, // a kick adds horizontal speed only up to this; a shooter already faster keeps what they have
     jumpPitchDeg: -45,
 }
 
@@ -780,7 +781,7 @@ function fireKickshot(w: World, a: Actor, def: WeaponDef, pitch: number): void {
     }
 
     // The gun kicks its shooter along minus the view: backward it is a boost, forward a soft brake, down a jump.
-    // The first blast of an airtime is the big one, so it cannot be chained into flight.
+    // The first blast of an airtime is the big one, and boostCapMps below stops a held trigger chaining into a runaway.
     let kick = KICKSHOT.kickGround
     if (!a.onGround) {
         kick = a.airBlasts === 0 ? KICKSHOT.kickAir : KICKSHOT.kickAirRepeat
@@ -800,6 +801,20 @@ function fireKickshot(w: World, a: Actor, def: WeaponDef, pitch: number): void {
             impulse.x -= ux * opp * (1 - KICKSHOT.brakeKeep)
             impulse.z -= uz * opp * (1 - KICKSHOT.brakeKeep)
         }
+    }
+    // A boost is a way up to boostCapMps and never past it: the horizontal kick is cut to the share that fits under
+    // the cap, or under the speed the shooter already had. The lift is not touched.
+    const capMps = Math.max(hs, KICKSHOT.boostCapMps)
+    const afterX = a.vel.x + impulse.x
+    const afterZ = a.vel.z + impulse.z
+    if (afterX * afterX + afterZ * afterZ > capMps * capMps) {
+        // The largest share s with |vel + s * impulse| = cap. The kick is not zero here, or the test above fails.
+        const qa = impulse.x * impulse.x + impulse.z * impulse.z
+        const qb = 2 * (a.vel.x * impulse.x + a.vel.z * impulse.z)
+        const qc = hs * hs - capMps * capMps
+        const share = (-qb + Math.sqrt(Math.max(0, qb * qb - 4 * qa * qc))) / (2 * qa)
+        impulse.x *= share
+        impulse.z *= share
     }
     applyKnockback(a, impulse)
 }

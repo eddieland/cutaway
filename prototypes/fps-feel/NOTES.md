@@ -50,9 +50,9 @@ and numbers.
 
 - Phase 0 (research, scaffold, contracts): done. Briefs in `docs/research/`.
 - Phase 1 (grey room): playable, committed and pushed on Dec 23. Title, click to lock, run, slide, wall-run, mantle,
-  grapple, four weapons, practice Targets, pause, settings, controls. Three critic rounds are in `docs/critics/` (round
-  1 and 2 fixes applied and verified; round 3 too: step-down snap, audio routing and glides, one hurt overlay, Esc then
-  Enter resumes). The owner asked for at least four rounds in all: the fourth and later belong to Phases 2 to 4.
+  grapple, four weapons, practice Targets, pause, settings, controls. Four critic rounds are in `docs/critics/`, each
+  with its fixes applied and all six commands rerun green afterwards. Round 4 also made the capture tool able to shoot
+  dense sequences around an event (`--seq <shot> --around <suffix>`), which later rounds need to judge recoil.
 - Phases 2, 3 and 4: not started in code. `docs/ART.md` and `docs/LEVEL.md` are written for Phase 2. There are no
   enemies beyond the practice Target, no bots, no bot API, no time trial, no arena, no tournament runner yet.
 - The build was also put up as a private artifact page on claude.ai (owner only) from `dist/ferrowind.html`.

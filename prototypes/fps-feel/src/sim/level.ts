@@ -3,8 +3,8 @@
 //
 // Plan (north is -Z and up the page, east is +X; 2 m per column, 4 m per row):
 //
-//        x -45      -30         -8      4                 18  23        37    45
-//   z -25 +----------PPPPPPPPPPP-------PPPPPPPPPPPPPPPPPPP----+----------+------+
+//        x -45      -30           -4    4                 18  23        37    45
+//   z -25 +----------PPPPPPPPPPPPP-----PPPPPPPPPPPPPPPPPPP----+----------+------+
 //         | landing  <   P3    <  wall-run trench  <  P1   <  | < slide  |      |
 //   z -16 |\  v  /# rrr.....PPPPPPPPPPPPP....................| < ramp   | deck |
 //         | \ v / #              P2        :spine beam y20   +----------+ y 5  |
@@ -89,7 +89,7 @@ const PANEL_2_X0 = -16 // south side, foot of the slab: its face is a meter shor
 const PANEL_2_X1 = 10
 const PANEL_2_THICK = 1
 const PANEL_3_X0 = TRENCH_X0 // north side
-const PANEL_3_X1 = -8
+const PANEL_3_X1 = -4
 const TRENCH_RAMP_X = -22 // the way out: 8 m of ramp up to the landing
 
 // The surf pair: two slopes of 55 degrees facing each other across a 3 m valley, along the west wall. They start
@@ -127,9 +127,10 @@ const TARGET_HOVER_Y = 1.1 // bottom of the drone: its center sits at eye height
 const LEDGE_X = 33
 const LEDGE_HALF_Z = 5
 
-// The kill pit, behind a parapet you have to mean to jump.
-const PIT_X0 = 24
-const PIT_X1 = 32
+// The kill pit, behind a parapet you have to mean to jump: between the backstop and the steps, clear of the drop
+// off step B and the deck lip.
+const PIT_X0 = 19
+const PIT_X1 = 23
 const PIT_Z0 = 7
 const PIT_Z1 = 13
 const PIT_BOTTOM_Y = -14

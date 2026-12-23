@@ -427,8 +427,8 @@ test('gym: the apparatus is where the brief says', () => {
     traceBox(col, tr, v3(22, 0.5, -24.59), v3(-44, 0.5, -24.59), HULL_MINS, HULL_MAXS)
     assert.equal(tr.fraction, 1)
     // The kill pit has no bottom above killY, and a parapet you cannot walk over.
-    assert.equal(traceRay(col, tr, v3(28, 3, 10), v3(28, gym.killY - 1, 10)).fraction, 1)
-    traceBox(col, tr, v3(20, 0, 10), v3(28, 0, 10), HULL_MINS, HULL_MAXS)
+    assert.equal(traceRay(col, tr, v3(21, 3, 10), v3(21, gym.killY - 1, 10)).fraction, 1)
+    traceBox(col, tr, v3(28, 0, 10), v3(21, 0, 10), HULL_MINS, HULL_MAXS)
     assert.ok(tr.fraction < 1 && gym.brushes[tr.brush].maxs.y > 0.46)
     // Grapple beams overhead: something to hook within 25 m of the start, the field and the deck.
     for (const from of [v3(-41, 1.6, 20), v3(-28, 1.6, -3.5), v3(40, 6.6, 0), v3(0, 1.6, 20)]) {
