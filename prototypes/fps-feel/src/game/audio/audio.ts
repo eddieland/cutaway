@@ -4,8 +4,9 @@
 //
 //   close | sfx | big -> world (sfx volume) -> duck -> muffle (low health) -> live (pause fade) -> mix
 //   sfx and big also feed the reverb, whose return joins world
-//   feedback (hit, crit and kill confirms, pain) -> mix: a confirm is never ducked or muffled
 //   mix -> glue (compressor) -> trim -> clip (soft ceiling) -> master (volume) -> out
+//   feedback (hit, crit and kill confirms, pain) -> trim, after the glue: a confirm is never ducked, muffled or
+//   compressed
 //   music bus -> live
 //
 // One-shots (a shot, a step, a clank) are layered from two primitives, `tone` and `noise`, the way the gun brief
@@ -273,7 +274,7 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
     const big = makeBus(0.32) // guns and blasts: the hall answers
 
     const feedback = ctx.createGain()
-    feedback.connect(mix)
+    feedback.connect(trim)
     const musicBus = ctx.createGain()
     musicBus.connect(live)
 
@@ -285,6 +286,11 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
         musicBus.gain.value = clamp(s.musicVolume, 0, 1) * 0.4
     }
     settingsChanged()
+
+    /** A loud loop steered once a frame steps at the frame rate: a 12 ms glide takes the zipper out of it. */
+    function glide(p: AudioParam, v: number): void {
+        p.setTargetAtTime(v, ctx.currentTime, 0.012)
+    }
 
     // ---- the two primitives ----------------------------------------------------------------------------------
 
@@ -515,7 +521,7 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
     /** Everything but the confirms steps back for a moment, then returns over 80 ms. */
     function duckWorld(t: number, gain: number, holdS: number): void {
         duck.gain.cancelScheduledValues(t)
-        duck.gain.setValueAtTime(gain, t)
+        duck.gain.setTargetAtTime(gain, t, 0.004)
         duck.gain.setValueAtTime(gain, t + holdS)
         duck.gain.linearRampToValueAtTime(1, t + holdS + 0.08)
         duckHoldEndS = t + holdS
@@ -898,7 +904,7 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
     let nextStepS = 0
 
     function heartbeat(t: number, level: number): void {
-        const peak = 0.26 * level
+        const peak = 0.26 * level * clamp(game.settings.sfxVolume, 0, 1)
         heartOsc.frequency.setValueAtTime(66, t)
         heartOsc.frequency.exponentialRampToValueAtTime(42, t + 0.1)
         heartGain.gain.setTargetAtTime(peak, t, 0.008)
@@ -1007,7 +1013,7 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
         const a = game.world.actors[game.localActor]
 
         liveLevel = smooth(liveLevel, game.paused ? 0 : 1, dt, game.paused ? 0.07 : 0.03)
-        live.gain.value = liveLevel
+        glide(live.gain, liveLevel)
         if (a === undefined) return
         updateEar()
 
@@ -1039,10 +1045,10 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
         slideLevel = settle(smooth(slideLevel, slideTo, dt, sliding ? 0.03 : 0.07))
         if (slideLevel > 0 || slideOn) {
             slideOn = slideLevel > 0
-            slideHissGain.gain.value = slideLevel * 0.16
+            glide(slideHissGain.gain, slideLevel * 0.16)
             slideHissFilter.frequency.value = 1300 + 110 * speedXZ
-            slideGrindGain.gain.value = slideLevel * 0.26
-            slideRingGain.gain.value = slideLevel * 0.26
+            glide(slideGrindGain.gain, slideLevel * 0.26)
+            glide(slideRingGain.gain, slideLevel * 0.26)
             slideRingFilter.frequency.value = 2700 + 60 * speedXZ
         }
 
@@ -1067,8 +1073,8 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
             reelOn = reelLevel > 0
             const tension = attached ? saturate(a.grappleTicks / 48) : 0
             reelOsc.frequency.value = flying ? 430 : 150 + 130 * tension + 7 * speed
-            reelGain.gain.value = reelLevel * (flying ? 0.03 : 0.075)
-            ratchetGain.gain.value = reelLevel * 0.22
+            glide(reelGain.gain, reelLevel * (flying ? 0.03 : 0.075))
+            glide(ratchetGain.gain, reelLevel * 0.22)
             ratchetLfo.frequency.value = flying ? 75 : 26 + 3.2 * speed
         }
 
@@ -1085,7 +1091,7 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
             chargeOscC.frequency.value = whineHz * 1.498
             chargeFilter.frequency.value = 700 + 5200 * chargePitch
             const whine = chargeLevel * 0.1
-            chargeGain.gain.value = whine
+            glide(chargeGain.gain, whine)
             chargeTremor.gain.value = charging && a.chargeHeldTicks > 0 ? whine * 0.45 : 0
         }
 

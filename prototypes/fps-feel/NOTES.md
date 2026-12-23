@@ -49,9 +49,15 @@ and numbers.
 ## Status
 
 - Phase 0 (research, scaffold, contracts): done. Briefs in `docs/research/`.
-- Phase 1: integrated at 06:05 UTC on Dec 23, not yet committed. The grey room plays: title, click to lock, run, slide,
-  wall-run, mantle, grapple, four weapons, practice Targets, pause, settings, controls. A critic round
-  (`docs/critics/round-1.md`) is being worked through.
+- Phase 1 (grey room): playable, committed and pushed on Dec 23. Title, click to lock, run, slide, wall-run, mantle,
+  grapple, four weapons, practice Targets, pause, settings, controls. Three critic rounds are in `docs/critics/` (round
+  1 and 2 fixes applied and verified; round 3 too: step-down snap, audio routing and glides, one hurt overlay, Esc then
+  Enter resumes). The owner asked for at least four rounds in all: the fourth and later belong to Phases 2 to 4.
+- Phases 2, 3 and 4: not started in code. `docs/ART.md` and `docs/LEVEL.md` are written for Phase 2. There are no
+  enemies beyond the practice Target, no bots, no bot API, no time trial, no arena, no tournament runner yet.
+- The build was also put up as a private artifact page on claude.ai (owner only) from `dist/ferrowind.html`.
+- The session stopped at the owner's 06:45 UTC stop time. Ready-to-run prompts for the next sessions are under
+  "Follow-ups".
 
 Phase 1, what works (all six pass on the live tree: `npm run typecheck`, `npm test` (88), `npm run build`,
 `npm run capture`, `npm run metrics`, `npm run latency`):
@@ -84,8 +90,6 @@ Phase 1, what does not work or is ugly:
   grapple bites the world and enemies but not other actors; same-team actors never hurt each other.
 - Jump pads raise no dust (no pad event); damage direction arcs are unproven (nothing in the gym shoots back).
 - `tools/shots.ts` routes and spawn indices are the gym's and need new ones for the Anvil Spire.
-- Phase 2 documents are written ahead of time: `docs/ART.md` (art bible, "Last Light") and `docs/LEVEL.md` (the Anvil
-  Spire brief). No Phase 2 code yet.
 
 ## Fiction and names (all original)
 
@@ -229,4 +233,33 @@ Test hook, for capture and latency tools:
 
 ## Follow-ups
 
-Collected here as they come up; turned into ready-to-run prompts at the end.
+Each prompt below is written for a fresh session on this branch. Start every one with: "Work only in
+`prototypes/fps-feel/` on branch `claude/happy-euler-yh1c2z` (draft pull request 54, never merge). Read `NOTES.md` first
+and keep it current. Finish with all of `npm run verify`, `npm run capture`, `npm run metrics` passing, the root checks
+green (`npx oxfmt --check`, `npx rumdl check .`, `npm run lint:ec` from the repository root), a critic round on fresh
+captures saved under `docs/critics/`, and a commit."
+
+1. **Phase 2, level, art and light.** "Build the Anvil Spire from `docs/LEVEL.md` as `buildLevel()` in
+   `src/sim/level.ts` (keep `buildGym()` as a practice room in the menu), with a headless check that every trial route
+   is passable. Then implement `docs/ART.md` ('Last Light'): one palette module, the sun and static shadow rig, baked
+   vertex occlusion, the patched standard material and its six recipes, the cloud sea, sky and backdrop, the post stack
+   with its low-quality fallback, and the effects language event by event. Decisions D11 in NOTES.md settle the three
+   places the two documents disagree. Add shots for the new level to `tools/shots.ts`. Use builders with separate file
+   ownership and at least two critic rounds on frame captures; art carries the same weight as feel."
+2. **Phase 3, enemies and bots.** "Add the enemy roster (Stoker, Warden, Bellows, Mote) with a waypoint graph, flank
+   routes that avoid the player's line of sight, attack tokens, telegraphs and satisfying deaths, following
+   `docs/research/enemy-ai.md`. Design and document the bot API in `docs/BOT_API.md` and `src/bots/`: observations in,
+   one `InputCmd` out per tick, fair senses, a turn-rate limit, deterministic. Write at least four built-in bots with
+   distinct styles and skill levels that slide, wall-run and grapple well, and use them to produce time-trial ghosts and
+   medal times. Add the time trial mode with checkpoints, splits and ghosts. Tune with numbers: time to kill, speed kept
+   through each route, deaths per wave."
+3. **Phase 4, arena, tournament and panel.** "Add the endless arena mode with a wave director, the bot arena where bots
+   fight each other and the player can watch or join, `tools/tournament.ts` (a fast headless round-robin with Elo
+   ratings and a results table), and the in-game bot panel: edit or load a bot script, run it live, and draw its senses
+   and decisions in the world. Note that the artifact host may block `eval`; test the script loader under a strict
+   content security policy and fall back to an interpreter-free design if it does."
+4. **Phase 1 leftovers a person has to judge.** "Play `dist/ferrowind.html` on a real display with a real mouse and a
+   gamepad and tune by hand what no bot can: default sensitivity (2.2 may feel slow), the audio mix (nobody has heard
+   it), raw mouse input (`unadjustedMovement` never ran headless), pointer relock after Esc, frame pacing at 144 and 240
+   Hz. Then fix what the integrator listed under 'what does not work or is ugly' above, starting with step-down snap on
+   crests and stairs and gamepad menu navigation."

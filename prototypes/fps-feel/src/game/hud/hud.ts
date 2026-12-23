@@ -3,7 +3,7 @@
 //   reticle.ts  the canvas at the aim point: crosshairs, markers, Lance charge, grapple pip, wall-run timer
 //   menu.ts     title, pause, settings, controls
 //   style.ts    the stylesheet, injected from here
-//   this file   the DOM read-outs (speed, health, ammo, callouts, damage direction, vignette, F3) and the glue
+//   this file   the DOM read-outs (speed, health, ammo, callouts, damage direction, F3) and the glue
 //
 // The rule for every element: the DOM is written only when the value it shows has changed, compared in the units a
 // pixel or a digit can show. Positions that move every frame (the speed bar, the arcs) are transforms and opacity
@@ -57,10 +57,7 @@ const LANCE_HOT = 1.5
 const ARC_COUNT = 4
 const ARC_S = 1.0
 const ARC_IN_S = 0.06
-const HURT_S = 0.4
 const LOW_HEALTH = 35
-const LOW_HEALTH_FULL = 15
-const LOW_PULSE_HZ = 1.4
 const DRY_S = 0.24
 
 const PERF_SAMPLES = 240
@@ -96,12 +93,8 @@ export function createHud(game: Game): System {
     root.appendChild(play)
     game.hud.appendChild(root)
 
-    // ---- damage layers, under everything else ----------------------------------------------------------------------
+    // ---- damage arcs, under everything else ------------------------------------------------------------------------
 
-    const vignette = el('div', 'fw-vignette')
-    const hurt = el('div', 'fw-hurt')
-    play.appendChild(vignette)
-    play.appendChild(hurt)
     const arcBox = el('div', 'fw-arcs')
     const arcs: Arc[] = []
     for (let i = 0; i < ARC_COUNT; i++) {
@@ -110,10 +103,6 @@ export function createHud(game: Game): System {
         arcs.push({ el: e, bornS: -10, yaw: 0, opacityQ: 0, turnQ: 1e9 })
     }
     play.appendChild(arcBox)
-    let vignetteQ = 0
-    let hurtQ = 0
-    let hurtBornS = -10
-    let hurtStrength = 0
 
     // ---- reticle ---------------------------------------------------------------------------------------------------
 
@@ -397,11 +386,6 @@ export function createHud(game: Game): System {
             case 'dryFire':
                 if (e.actor === me) dryBornS = game.frame.time
                 break
-            case 'actorHurt':
-                if (e.actor !== me) break
-                hurtBornS = game.frame.time
-                hurtStrength = Math.min(1, 0.3 + e.amount / 60)
-                break
             case 'hit': {
                 // Self damage never raises a 'hit', so an arc always points at someone else.
                 if (e.victim !== me) break
@@ -532,25 +516,6 @@ export function createHud(game: Game): System {
                 arc.el.style.transform = `rotate(${turnQ / 2}deg)`
             }
         }
-
-        const hurtAge = now - hurtBornS
-        const fade = hurtAge < HURT_S ? 1 - hurtAge / HURT_S : 0
-        const q = Math.round(hurtStrength * fade * fade * 40)
-        if (q !== hurtQ) {
-            hurtQ = q
-            hurt.style.opacity = String(q / 40)
-        }
-
-        let low = 0
-        if (a.alive && a.health < LOW_HEALTH) {
-            const depth = Math.min(1, (LOW_HEALTH - a.health) / (LOW_HEALTH - LOW_HEALTH_FULL))
-            low = depth * (0.62 + 0.38 * Math.sin(now * LOW_PULSE_HZ * Math.PI * 2))
-        }
-        const lowQ = Math.round(low * 40)
-        if (lowQ !== vignetteQ) {
-            vignetteQ = lowQ
-            vignette.style.opacity = String(lowQ / 40)
-        }
     }
 
     function drawPerf(f: Frame): void {
@@ -597,7 +562,6 @@ export function createHud(game: Game): System {
         resetRun()
         reticle.reset()
         grappleTarget = false
-        hurtBornS = -10
         dryBornS = -10
         for (let i = 0; i < ARC_COUNT; i++) arcs[i].bornS = -10
         for (let i = 0; i < FEED_LINES; i++) feed[i].bornS = -10

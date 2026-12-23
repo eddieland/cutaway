@@ -93,15 +93,11 @@ const CSS = `
 .fw-slot[data-on='1']::after { opacity: 1; }
 .fw-slot[data-empty='1'] { opacity: 0.45; }
 
-/* ---- damage: direction arcs, the hit tint, the low-health pulse ---- */
+/* ---- damage: direction arcs (the hit tint and the low-health pulse are the post pass) ---- */
 .fw-arcs { position: absolute; left: 50%; top: 50%; width: 60vh; height: 60vh; margin: -30vh 0 0 -30vh; }
 .fw-arc { position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; border: 0.6em solid transparent;
     border-top-color: var(--hurt); clip-path: polygon(50% 50%, 22% 0, 78% 0); opacity: 0;
     will-change: opacity, transform; }
-.fw-vignette, .fw-hurt { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
-.fw-vignette { background: radial-gradient(ellipse at center, transparent 42%, rgb(255 59 31 / 20%) 72%,
-    rgb(190 20 0 / 62%) 100%); }
-.fw-hurt { background: radial-gradient(ellipse at center, transparent 55%, rgb(255 59 31 / 50%) 100%); }
 .fw-dead { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 1.5em;
     letter-spacing: 0.5em; color: var(--hurt); }
 .fw-dead small { display: block; margin-top: 0.8em; font-size: 0.5em; color: var(--dim); letter-spacing: 0.3em; }
@@ -114,6 +110,8 @@ const CSS = `
 .fw-menu { position: absolute; inset: 0; display: flex; align-items: center; gap: 4em; padding: 0 5vw 0 7vw;
     box-sizing: border-box; pointer-events: none;
     background: linear-gradient(90deg, rgb(16 19 26 / 93%) 0%, rgb(16 19 26 / 74%) 36%, rgb(16 19 26 / 22%) 100%); }
+/* An open panel makes the backdrop a target: a click beside it closes the panel and never reaches the canvas. */
+.fw-menu[data-panel] { pointer-events: auto; }
 /* The column gives way before the panel does: on a narrow window the title's tail runs under an open panel. */
 .fw-menu-col { flex: 0 1 auto; min-width: 22em; }
 .fw-kicker { font-size: 0.86em; letter-spacing: 0.42em; color: var(--accent); margin-bottom: 1.1em; }

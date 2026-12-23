@@ -67,7 +67,7 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
     const controlsButton = navButton('Controls', false, () => toggle(controlsPanel, controlsButton))
 
     const foot = el('div', 'fw-foot')
-    const footAction = el('b', '', 'Click anywhere to run')
+    const footAction = el('b', '', 'Enter or click to run')
     foot.appendChild(footAction)
     // The keys a first run needs, on the first screen: the full list is one click away under Controls.
     const legend =
@@ -397,6 +397,7 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
     function closePanel(): void {
         if (openPanel === null) return
         openPanel.hidden = true
+        wrap.removeAttribute('data-panel')
         const back = openButton
         if (openButton !== null) openButton.setAttribute('aria-expanded', 'false')
         openPanel = null
@@ -411,6 +412,8 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
         if (panel === settingsPanel) syncRows()
         panel.hidden = false
         panel.scrollTop = 0
+        // While a panel is open the backdrop takes the mouse, so a click beside the panel closes it and stops there.
+        wrap.setAttribute('data-panel', '')
         button.setAttribute('aria-expanded', 'true')
         openPanel = panel
         openButton = button
@@ -458,6 +461,8 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
         switch (e.code) {
             case 'Escape':
                 if (openPanel !== null) closePanel()
+                // Back on the first choice, so the next Enter runs instead of reopening the panel just closed.
+                playButton.focus({ preventScroll: true })
                 break
             case 'ArrowDown':
             case 'ArrowUp':
@@ -492,6 +497,9 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
     }
 
     window.addEventListener('keydown', onKeyDown)
+    wrap.addEventListener('mousedown', (e) => {
+        if (e.target === wrap && openPanel !== null) closePanel()
+    })
 
     // ---- show and hide -------------------------------------------------------------------------------------------
 
@@ -503,7 +511,7 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
         pauseBlock.hidden = !started
         restartButton.hidden = !started
         playButton.textContent = started ? 'Resume' : 'Run'
-        footAction.textContent = started ? 'Click anywhere to resume' : 'Click anywhere to run'
+        footAction.textContent = started ? 'Enter or click to resume' : 'Enter or click to run'
         wrap.hidden = false
         playButton.focus({ preventScroll: true })
     }

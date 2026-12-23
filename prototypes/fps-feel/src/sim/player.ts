@@ -410,21 +410,45 @@ function probeGround(w: World, col: CollisionWorld, a: Actor): void {
         // The slim hull's resting height is not the full hull's: do not move to it.
         snap = false
     }
+    // Feet that were on the ground and are not rising stay on ground that drops away by no more than a step:
+    // a stair down or the crest of a down ramp is walked, not fallen off, and a slide survives it.
+    const stick = was && vel.y <= MOVE.kickOffSpeedMps
+    if (stick && !found) {
+        v3set(p0, pos.x, pos.y - MOVE.stepHeightM, pos.z)
+        traceBox(col, tr, pos, p0, HULL_MINS, hullOf(a))
+        found = tr.fraction < 1 && !tr.startSolid && tr.normal.y >= MOVE.walkNormalY
+        snap = true
+    }
     const n = tr.normal
+    const into = vel.x * n.x + vel.y * n.y + vel.z * n.z
     // Leaving the plane faster than the kick-off speed is not standing on it: ramps launch you.
-    if (found && vel.x * n.x + vel.y * n.y + vel.z * n.z <= MOVE.kickOffSpeedMps) {
+    if (found && (stick || into <= MOVE.kickOffSpeedMps)) {
         if (snap) pos.y = tr.endpos.y
         steepY = 0
         v3copy(a.groundNormal, n)
         a.onGround = true
         a.airTicks = 0
         if (was) {
+            if (stick && into !== 0) {
+                // Turn the velocity onto the new plane at its full length. The clip in the ground and slide ticks
+                // would otherwise charge a cosine at every crest the launch used to carry you over for free.
+                const before = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
+                vel.x -= n.x * into
+                vel.y -= n.y * into
+                vel.z -= n.z * into
+                const after = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
+                if (after > 1e-6) {
+                    const k = before / after
+                    vel.x *= k
+                    vel.y *= k
+                    vel.z *= k
+                }
+            }
             a.groundTicks++
             return
         }
         // Landing. The clip is what turns fall speed into downhill speed on a slope.
         const impact = Math.max(a.fallSpeed, -vel.y, 0)
-        const into = vel.x * n.x + vel.y * n.y + vel.z * n.z
         if (into < 0) {
             vel.x -= n.x * into
             vel.y -= n.y * into

@@ -152,7 +152,7 @@ const LEAN_DEG_PER_MPS = 0.19
 const LEAN_MAX_DEG = 2.5
 const LEAN_RATE = 18 // OURS: velocity already ramps over 14 ticks, the spring only rounds the corners
 const SLIDE_STEER_DEG = 4
-const SLIDE_REST_DEG = 1.5 // OURS: a slide rests on one hip, so it never reads as a crouch walk
+const SLIDE_REST_DEG = 3 // OURS: a slide rests on one hip, so it never reads as a crouch walk
 const GRAPPLE_BANK_DEG = 6 // OURS: bank into the swing as the anchor moves off to one side
 const DEATH_ROLL_DEG = 24 // OURS
 const DEATH_EYE_M = 0.3 // OURS: the view drops to the deck
@@ -170,7 +170,7 @@ const HOP_WINDOW_S = 0.06 // OURS: a jump this soon after landing is a hop, and 
 const JUMP_LIFT_M = 0.03 // OURS, like the rest of this block
 const DOUBLE_JUMP_LIFT_M = 0.04
 const DOUBLE_JUMP_PITCH_DEG = 0.5
-const SLIDE_DROP_M = 0.035
+const SLIDE_DROP_M = 0.06
 const RELEASE_LIFT_M = 0.03
 const DIP_LIMIT_M = 0.4 // whatever stacks, the lens stays inside the hull
 
@@ -182,10 +182,10 @@ const MANTLE_REACH_M = 1.3
 const MANTLE_ROLL_DEG = 1.8
 const MANTLE_DROP_M = 0.03
 const MANTLE_SETTLE_M = 0.025
-const TUG_PITCH_DEG = 0.8 // the head lags the chest when the line goes taut
+const TUG_PITCH_DEG = 1.6 // the head lags the chest when the line goes taut
 const TUG_TOWARD_DEG = 1.6 // and the view is yanked toward an anchor that is off the crosshair
 const TUG_FULL_ERROR = 20 * DEG
-const TUG_DROP_M = 0.025
+const TUG_DROP_M = 0.045
 
 // Bob (4.4).
 const BOB_STRIDE_M = 2.6
@@ -226,7 +226,7 @@ const TRAUMA_LAND_PER_MPS = 0.02
 const TRAUMA_LAND_MAX = 0.3
 const TRAUMA_KILL = 0.1
 const TRAUMA_WALL_JUMP = 0.05
-const TRAUMA_GRAPPLE = 0.08
+const TRAUMA_GRAPPLE = 0.2
 const TRAUMA_CHARGE_FLOOR = 0.1
 
 // Lens stress for the post stack (OURS): spikes, then decays with this time constant.

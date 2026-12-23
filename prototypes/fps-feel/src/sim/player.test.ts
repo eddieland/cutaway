@@ -215,6 +215,38 @@ test('ground: slopes redirect speed, steps carry it, and a ramp launches', () =>
     assert.ok(lowestEye < EYE_HEIGHT - 0.1 && lowestEye > floorEye, 'the eye sank and caught up')
 })
 
+test('ground: a stair down is walked and slid, never fallen', () => {
+    // A deck 2 m up, then seven treads of 0.25 m rise and 0.5 m run going down toward -Z, and the floor.
+    const brushes = [floor(), boxBrush(-4, 0, 0, 4, 2, 30)]
+    for (let i = 1; i <= 7; i++) brushes.push(boxBrush(-4, 0, -0.5 * i, 4, 2 - 0.25 * i, -0.5 * (i - 1)))
+
+    for (const buttons of [0, BTN_CROUCH]) {
+        const r = makeRig(brushes, 0, 2, 3.4)
+        runUp(r)
+        near(r.a.pos.z, 0.5, 1.5, 'at the top of the stair')
+        const from = r.w.tick
+        r.cmd.buttons = buttons
+        let ticks = 0
+        while (r.a.pos.y > 0.01 && ticks < 200) {
+            tick(r)
+            ticks++
+            assert.equal(r.a.airTicks, 0, `in the air at y ${r.a.pos.y.toFixed(3)}, tick ${ticks}`)
+            assert.ok(r.a.onGround, `off the ground at y ${r.a.pos.y.toFixed(3)}, tick ${ticks}`)
+        }
+        near(r.a.pos.y, 0, 0.01, 'at the bottom')
+        assert.ok(r.a.pos.z < -3.5, `past the last tread: z ${r.a.pos.z.toFixed(2)}`)
+        tick(r, 5)
+        assert.equal(r.a.airTicks, 0, 'still on the floor')
+        assert.equal(count(r, 'land', from), 0, 'no landing on the way down')
+        if (buttons === 0) {
+            near(speedOf(r.a), 8.4, 8.51, 'run speed kept down the stair')
+        } else {
+            assert.ok(r.a.sliding, 'the slide is still going at the bottom')
+            assert.equal(count(r, 'slideEnd', from), 0, 'and never ended on the way')
+        }
+    }
+})
+
 // ---- jump --------------------------------------------------------------------------------------------------------
 
 test('jump: apex 1.19 m, 83 ticks of air, 5.9 m of reach', () => {

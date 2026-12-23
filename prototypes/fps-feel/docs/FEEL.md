@@ -209,7 +209,8 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
    is clipped to the plane without the speed restore.
 4. Ends on: jump (slide-hop, speed kept, no friction tick); crouch released (stand if the standing hull fits, else
    crouch); speed below 4.0 m/s (crouch); leaving the ground. Emits `slideEnd`. Kindness: a new slide may start on the
-   very next landing; the cooldown gates only the boost.
+   very next landing; the cooldown gates only the boost. A grounded actor with `vel.y <= 0.25` m/s stays on ground that
+   drops up to `stepHeightM` (0.46 m), so "leaving the ground" no longer ends a slide at a down-crest.
 
 ### 2.5 Wall-run and wall-jump
 
