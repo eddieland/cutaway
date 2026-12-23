@@ -34,13 +34,15 @@ npx oxlint --type-aware --type-check -f agent       # terse diagnostics
 npm run dev                                         # bake the art kit, then the dev server
 npm run capture -- --only frustum                   # screenshots and checks of the exhibits whose id has "frustum"
 npm run capture -- --since origin/main              # of those your changes can reach, as CI does; bare: all of them
-npm run pass-check                                  # the device pass (/?pass) headless; run it after touching kit's mount
+npm run pass-check                                  # the device pass (/?pass) headless; run it after touching
+                                                    # kit's mount or the pass
 ```
 
 You cannot see the canvas. `npm run capture` is your eyes: it draws each shot in headless Chromium (get it with
 `npx playwright install chromium`) and fails on a blank canvas, a console warning or error, or a counter out of range.
 Run it after any change to a scene or to `gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at
-them. It draws in software, so it proves what is drawn, never how fast.
+them. It draws in software, and on WebGL 2 except for the `full` exhibits, so it proves what is drawn there: not the
+WebGPU a phone uses, and never how fast.
 
 ## How to work
 
