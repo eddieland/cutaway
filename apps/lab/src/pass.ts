@@ -276,7 +276,10 @@ interface Mounted {
  * States measured beside each exhibit's first shot, on a device with the full tier: the compute path of an exhibit
  * whose first shot is its script path. Each is (exhibit, shot name).
  */
-const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] = [{ id: 'flow', shot: 'gpu' }]
+const COMPUTE_STATES: readonly { readonly id: string; readonly shot: string }[] = [
+    { id: 'flow', shot: 'gpu' },
+    { id: 'survival-of-the-furthest', shot: 'gpu' },
+]
 
 /**
  * States measured beside a traced exhibit's first shot, on any tier. The first shot is the picture settled, which

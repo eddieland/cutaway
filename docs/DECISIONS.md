@@ -3581,3 +3581,41 @@ when it shows you a 2D platformer, an isometric game, a 2.5D game, a block world
 **Reopen when.** The phone's script time over the 5 ms budget (each game costs 0.2 to 1.5 ms a frame in Node on the
 build machine, and the visited bay draws every frame with one other in turn): then the bays not visited draw less often,
 or the pictures shrink.
+
+## D91. An experiment: two exhibits on learning, and PyTorch beside the page
+
+**Context.** The human asked whether a wing could teach machine learning with one small world, cars seen from above that
+learn to drive, on the visitor's GPU and with PyTorch if possible. The answer wanted was a prototype, honest numbers and
+a plan to accept or refuse. The plan is [LEARNING.md](./LEARNING.md). This entry records what the prototype chose, and
+it settles nothing about the wing.
+
+**Decision.**
+
+- **A wing "Learning" with two exhibits marked "experiment"**, E8.1 (evolution) and E8.2 (imitation), at the end of the
+  catalog, so that no number moves whatever is decided.
+- **One world, one network.** The network (90 weights), the road and the car are in `sim`; the kernel that steps cars,
+  the drawing and the camera are in `gfx`. An exhibit holds only its own way of learning. The road is a grid of
+  distances, which the sensors walk, the shaders read and the ground is drawn from: what you see is what they feel.
+- **Our own code trains, in the page.** No new dependency there. PyTorch is a development tool in `tools/referee`, a uv
+  project of its own: it writes fixtures that the unit tests hold `technique.ts` to, and trains one driver beforehand
+  whose 90 numbers are committed as text.
+- **Evolution on the GPU, imitation in script.** A crowd of thousands is a GPU's job. Backpropagation for 90 weights is
+  not, and the exhibit says so instead of pretending.
+- **E8.2 opens with its break-it off.** Every other exhibit starts healthy. Here the failure is what is taught, and the
+  switch is its cure.
+- **The car gives the visitor no help.** Easing off in bends for them taught the copies to recover, and hid the lesson.
+
+**Alternatives.**
+
+- _PyTorch in the page._ ExecuTorch's WebGPU runtime is experimental, about 1.4 MB, and does not train from JavaScript.
+- _jax-js, which trains on WebGPU in about 100 kB._ It would hide the gradients the exhibit is about. The one to ask for
+  if networks outgrow a hand-written backward pass.
+- _One exhibit for both._ Two ideas, two switches and seven captions. The one-idea rule holds.
+- _A steering wheel and pedals._ Seen from above, "left" turns round with the car. A push means the same on every bend.
+
+**Verified.** Forward pass, gradients, Adam and evolution's children against PyTorch 2.16.0; the driving kernel against
+script (0 of 512 cars apart after 60 steps) and the breeding kernels against script, on Chromium's software WebGPU.
+Nothing has run on a phone or a real GPU.
+
+**Reopen when.** The human answers. If it is no, both exhibits, `tools/referee`, the wing and the `sim` and `gfx` files
+named after drivers go in one pull request, and nothing else in the gallery depends on them.

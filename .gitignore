@@ -162,3 +162,6 @@ assets-src/
 apps/lab/public/baked/
 .vercel/
 *.local
+# tools/referee's Python
+.venv/
+__pycache__/

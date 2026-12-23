@@ -942,6 +942,36 @@ A small playable tower-defense slice built from Flow, Crowd and the Conveyor. It
 - **Build.** Rules in `sim`, tested by playing whole games headless; ground from E4.2, crowd from E4.3, city from E3.3.
   _Built on the `basic` tier (D45)._
 
+### Learning
+
+An experiment, not a decision: two exhibits on one small world, built to find out whether a wing on machine learning
+belongs here. The questions, the lessons weighed and their costs are in [LEARNING.md](./LEARNING.md).
+
+#### E8.1 Survival of the Furthest · `basic` · experiment
+
+- **Teaches.** Evolution: copy the drivers who got furthest, change each copy a little, and driving appears.
+- **Hook.** Four thousand cars spill off a start line knowing nothing and crash at the first bend. Seconds later their
+  descendants are through it.
+- **Reveal.** Every color is a family. The crowd starts as confetti and ends as the descendants of a few; the last
+  champion's seven rays and its network light up as it drives.
+- **Break it.** Best have children: off. Parents are picked blindly. Every child still changes, and nobody learns.
+- **Play.** Draw a road with a finger: the drivers stay, fail at bends they never met, and adapt. How much each child
+  changes; how many drivers; how fast time runs.
+- **Build.** The network, the track and the car in `sim`. Sensing, thinking, driving, judging and breeding are compute
+  shaders, a thread a driver; without WebGPU the same rule runs in script for 192 drivers.
+- **Done when.** A visitor who has let the first minute play can say why switching off the choosing stops the learning.
+
+#### E8.2 Do As I Do · `basic` · experiment
+
+- **Teaches.** Imitation: a network copies how you drive, and fails where you never showed it what to do.
+- **Hook.** You drive a lap. Then you let go, and a hundred copies of you take over.
+- **Reveal.** They stay on your line only until something puts them off it. The mistake it makes in practice is tiny,
+  and it still crashes.
+- **Break it.** Show it slips: off. It only ever saw driving that was going well.
+- **Play.** Drive again, badly or well; the copies change as you do.
+- **Build.** Backpropagation and Adam in script, checked number for number against PyTorch by `tools/referee`.
+- **Done when.** A visitor can say why the copy that made fewer mistakes in practice was the worse driver.
+
 ---
 
 ## Templates

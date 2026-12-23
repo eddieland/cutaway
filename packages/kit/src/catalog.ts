@@ -2,7 +2,7 @@
  * The catalog: every exhibit in docs/EXHIBITS.md, built or not. The gallery draws a card
  * for each. A test keeps this file and the document in step.
  */
-export type Wing = 'foundations' | 'culling' | 'streaming' | 'scale' | 'frame' | 'worlds' | 'capstone'
+export type Wing = 'foundations' | 'culling' | 'streaming' | 'scale' | 'frame' | 'worlds' | 'capstone' | 'learning'
 
 export interface ExhibitMeta {
     /** Folder and URL id: "frozen-frustum". It never carries the number, so renumbering renames nothing (D85). */
@@ -30,6 +30,7 @@ export const WINGS: readonly {
     { id: 'frame', name: 'The frame', blurb: 'Turn the tools on the frame itself.' },
     { id: 'worlds', name: 'Worlds', blurb: 'Places made from rules instead of files.' },
     { id: 'capstone', name: 'Capstone', blurb: 'Everything switched on at once.' },
+    { id: 'learning', name: 'Learning', blurb: 'An experiment: small cars that learn to drive.' },
 ]
 
 function entry(
@@ -528,6 +529,24 @@ export const CATALOG: readonly ExhibitMeta[] = [
         'A small playable tower-defense slice built from Flow, Crowd and the Conveyor. Its rules live in `sim` ' +
             'and run headless.',
         'optional',
+    ),
+    entry(
+        'E8.1',
+        'survival-of-the-furthest',
+        'Survival of the Furthest',
+        'learning',
+        'basic',
+        'Evolution: copy the drivers who got furthest, change each copy a little, and driving appears.',
+        'experiment',
+    ),
+    entry(
+        'E8.2',
+        'do-as-i-do',
+        'Do As I Do',
+        'learning',
+        'basic',
+        'Imitation: a network copies how you drive, and fails where you never showed it what to do.',
+        'experiment',
     ),
 ]
 
