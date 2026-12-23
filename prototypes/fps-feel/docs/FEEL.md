@@ -30,6 +30,7 @@ brief, GUN gun brief, LAT latency brief, API `src/game/api.ts`, OURS chosen or d
 | jumpBufferTicks    | 117 ms   | 14    | a press this early fires on the landing tick              | CEL       |
 | lazyHopTicks       | 17 ms    | 2     | a held jump re-jumps after 2 grounded ticks               | OURS      |
 | lazyHopKeep        | 0.9      |       | speed kept by a held-jump hop, never cut below run speed  | OURS      |
+| landGraceTicks     | 25 ms    | 3     | no ground friction on the first 3 grounded ticks          | OURS      |
 | stepHeight         | 0.46 m   |       | level steps are at most 0.45 m                            | Q3        |
 | walkNormalY        | 0.7      |       | steeper is not ground: no friction, surfable              | Q3        |
 | kickOffSpeed       | 0.25 m/s |       | no grounding while leaving the plane faster than this     | Q3        |
@@ -213,14 +214,14 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
 ### 2.5 Wall-run and wall-jump
 
 1. Starts when all hold: airborne for 6 ticks or more with no walkable ground within 0.6 m below; not mantling, not
-   grapple-attached, crouch not held, `wallCooldown` 0; horizontal speed 5.0 m/s or more; a 0.35 m hull trace to the
-   left, the right or along horizontal velocity hits a surface with `abs(normal.y) <= 0.2` and no `SURF_NOWALLRUN`;
-   velocity is not within 10 degrees of head-on (`dot <= 0.985`); the wish direction does not point away (`dot <= 0.5`);
-   and it is not the same wall as the last run. Wall magnetism: no key toward the wall is needed.
+   grapple-attached, `wallCooldown` 0; entry speed (horizontal, or `carrySpeed` if more) 5.0 m/s or more; a 0.35 m hull
+   trace to the left, the right or along horizontal velocity hits a surface with `abs(normal.y) <= 0.2` and no
+   `SURF_NOWALLRUN`; velocity is not within 10 degrees of head-on (`dot <= 0.985`); the wish direction does not point
+   away (`dot <= 0.5`); and it is not the same wall as the last run. Wall magnetism: no key toward the wall is needed.
 2. Same wall means the same brush, or a normal within `dot > 0.9` whose plane is within 0.5 m of the last one. The
    lockout clears on landing, on attaching to a different wall, on mantle end and on grapple attach.
-3. On attach: tangent speed is `max(projected speed, 0.93 * horizontal speed)` along the wall in the direction of
-   travel; `vy = clamp(vy + 2.0, 1.0, 3.5)`; `airJumps = 1`; `wallSide` is set; `wallrunStart` is emitted.
+3. On attach: tangent speed is `max(projected speed, 0.93 * entry speed)` along the wall in the direction of travel;
+   `vy = clamp(vy + 2.0, 1.0, 3.5)`; `airJumps = 1`; `wallSide` is set; `wallrunStart` is emitted.
 4. Every tick: probe 0.5 m toward the wall. With forward held and tangent speed below 11.0, accelerate along the tangent
    at 25 m/s^2; with back held, brake at 12 m/s^2; otherwise keep speed. Gravity is scaled by
    `0.5 * min(1, wallTicks / 180)` and vy stays within -9 to +3.5. Add 2.0 m/s into the wall before the slide move.
@@ -264,7 +265,8 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
     - Rope: if the distance is at least `grappleLen` and `closing < 0`, remove the outward part of velocity. Then
       `grappleLen = min(grappleLen, distance)`: the rope reels in and never pays out.
 5. Releases on: button up; jump (then a double jump); distance below 2.0 m; the passed-anchor and steep-rope rules; 300
-   ticks; the ray from eye to anchor blocked for 6 ticks; the anchored enemy dying. Emits `grappleRelease`.
+   ticks; the ray from eye to anchor blocked for 6 ticks by a surface that refuses the hook (one that takes it becomes
+   the anchor, with `grappleLen` reset to it); the anchored enemy dying. Emits `grappleRelease`.
 6. On release after 12 or more attached ticks: if `vy < 7`, `vy = min(vy + 3.0, 7.0)`; then `vy = min(vy, 10)`.
    Horizontal velocity is untouched. Friction is suspended for 18 ticks. Cooldown
    `round(36 + 114 * min(1, attached ticks / 60))`: 70 for an 18-tick tap, 150 from 60 ticks. Kindness: holding is
@@ -374,7 +376,7 @@ scale eases back over 30 ms. Headless runs and trial clocks count ticks, so they
 
 | Cue             | Timing and shape                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------- |
-| Hit stop, none  | kills by the Stitch, and kills of a practice Target: the marker and the sound carry it         |
+| Hit stop, none  | kills by the Stitch: the marker and the sound carry it                                         |
 | Hit stop, light | 45 ms at time scale 0.10: Kickshot kills, Thumper direct kills. Own death: 400 ms at 0.25      |
 | Hit stop, heavy | 70 ms at 0.05: Lance kills, or any 400 health enemy; a second kill extends once to 90 ms       |
 | Hit marker      | on the frame the hit resolves; 4 ticks at 45 degrees, gap `5 + damage / 20` px, white, 110 ms  |

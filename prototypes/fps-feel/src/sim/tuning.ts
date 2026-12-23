@@ -25,6 +25,7 @@ export const MOVE = {
     jumpBufferTicks: 14,
     lazyHopTicks: 2, // grounded ticks before a held jump fires by itself
     lazyHopKeep: 0.9, // speed kept by that hop, never cut below run speed
+    landGraceTicks: 3, // grounded ticks before friction starts: a hop pressed this late keeps its speed
     landPredictS: 0.1, // a double jump press this close to a landing waits for it instead
     landPredictM: 0.1,
     stepHeightM: 0.46,

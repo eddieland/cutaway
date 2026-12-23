@@ -478,7 +478,8 @@ function groundTick(a: Actor, buttons: number): void {
         // A held jump waits lazyHopTicks on the ground before it fires; friction in that wait would charge for
         // the hop twice (its price is lazyHopKeep).
         const lazyWait = (buttons & BTN_JUMP) !== 0 && a.groundTicks < MOVE.lazyHopTicks
-        if (!lazyWait) friction(a)
+        // And a landing has landGraceTicks before friction starts: a hop pressed a moment late is still a hop.
+        if (!lazyWait && a.groundTicks >= MOVE.landGraceTicks) friction(a)
         // The wish direction laid onto the ground plane: run speed is speed along a ramp, not its shadow on the map.
         const lift = wishX * n.x + wishZ * n.z
         let gx = wishX - n.x * lift
@@ -671,7 +672,8 @@ function updateCrouch(w: World, col: CollisionWorld, a: Actor, buttons: number, 
             w.events.push({ type: 'slideStart', actor: a.id, speed })
         }
     }
-    if (held || a.sliding) a.crouched = true
+    // A wall-run is run standing, even with the button still down from the slide that led to it.
+    if ((held && !a.wallRunning) || a.sliding) a.crouched = true
     else if (a.crouched && canStand(col, a)) a.crouched = false
 }
 
@@ -751,11 +753,15 @@ function chestRay(col: CollisionWorld, a: Actor, hx: number, hz: number, reachM:
 
 function tryWallAttach(w: World, col: CollisionWorld, a: Actor, buttons: number): void {
     if (a.airTicks < MOVE.wallMinAirTicks || a.wallCooldown > 0) return
-    if ((buttons & BTN_CROUCH) !== 0 || a.grapple === GRAPPLE_ATTACHED) return
+    // Crouch held does not refuse the wall: a slide-hop arrives with it down. Only a fresh press lets go (wallRunTick).
+    if (a.grapple === GRAPPLE_ATTACHED) return
     const pos = a.pos
     const vel = a.vel
     const hs = Math.sqrt(vel.x * vel.x + vel.z * vel.z)
-    if (hs < MOVE.wallMinSpeedMps) return
+    // A jump from right beside the wall grinds on it until the floor is far enough below, and that scrape is not
+    // the speed you came with: the sample-and-hold still has it.
+    const entry = hs > a.carrySpeed ? hs : a.carrySpeed
+    if (entry < MOVE.wallMinSpeedMps || hs < 0.01) return
     const vx = vel.x / hs
     const vz = vel.z / hs
     const hull = hullOf(a)
@@ -830,7 +836,7 @@ function tryWallAttach(w: World, col: CollisionWorld, a: Actor, buttons: number)
         tz = -tz
         along = -along
     }
-    const keep = MOVE.wallKeepFraction * hs
+    const keep = MOVE.wallKeepFraction * entry
     if (along < keep) along = keep
     vel.x = tx * along
     vel.z = tz * along
@@ -1279,7 +1285,23 @@ function holdGrapple(w: World, col: CollisionWorld, a: Actor, held: boolean): vo
         traceRay(col, tr, p0, p1)
         if (tr.fraction < 1) {
             if (++a.grappleBlockedTicks >= MOVE.grappleBlockedTicks) {
-                releaseGrapple(w, a, true)
+                // What the rope wrapped around takes the hook if it could have taken it in flight: a beam between
+                // you and the anchor is a nearer anchor, not a dead click. An enemy's anchor is the enemy, so no.
+                const refused =
+                    a.grappleEnemy >= 0 ||
+                    tr.allSolid ||
+                    tr.brush < 0 ||
+                    (w.level.brushes[tr.brush].flags & SURF_NOGRAPPLE) !== 0
+                if (refused) {
+                    releaseGrapple(w, a, true)
+                    return
+                }
+                v3copy(anchor, tr.endpos)
+                a.grappleBlockedTicks = 0
+                const rx = anchor.x - pos.x
+                const ry = anchor.y - (pos.y + MOVE.grappleChestM)
+                const rz = anchor.z - pos.z
+                a.grappleLen = Math.sqrt(rx * rx + ry * ry + rz * rz)
                 return
             }
         } else {

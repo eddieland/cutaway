@@ -39,7 +39,9 @@ const RAD_PER_COUNT = DEG / 100
 // Without raw input, some browsers have produced a lone huge delta when the hidden cursor recenters. One event is
 // dropped only when it is both large and far out of family with the one before it, so a real flick (which ramps over
 // several events) always passes.
-const SPIKE_COUNTS = 500
+// A flick's first frame from rest can pass 500 counts at 60 Hz, and with nothing before it the ratio test cannot
+// save it; the lock warp this guards against is far larger.
+const SPIKE_COUNTS = 2000
 const SPIKE_RATIO = 8
 const SPIKE_MEMORY_MS = 100
 
@@ -194,11 +196,29 @@ export function createInput(game: Game): InputSystem {
     // movement turns the view. Worse than a lock, far better than a game that will not start.
     let loose = false
     let lastExitMs = -1e9
+    let retryQueued = false
+
+    function retryLock(): void {
+        retryQueued = false
+        if (locked || lockPending || !game.paused) return
+        // Asked with the gesture gone, the refusal would read as "this page cannot lock" and start play loose.
+        const activation = navigator.userActivation
+        if (activation !== undefined && !activation.isActive) return
+        requestLock()
+    }
 
     function lockFailed(): void {
         if (!lockPending) return
         lockPending = false
-        if (performance.now() - lastExitMs < RELOCK_COOLDOWN_MS) return
+        const waitMs = RELOCK_COOLDOWN_MS - (performance.now() - lastExitMs)
+        if (waitMs > 0) {
+            // The menu still says "click to resume" and the player just did: ask once more when the browser's
+            // cooldown ends instead of eating the click.
+            if (retryQueued) return
+            retryQueued = true
+            setTimeout(retryLock, waitMs + 20)
+            return
+        }
         loose = true
         api.onGrant()
     }

@@ -69,6 +69,10 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
     const foot = el('div', 'fw-foot')
     const footAction = el('b', '', 'Click anywhere to run')
     foot.appendChild(footAction)
+    // The keys a first run needs, on the first screen: the full list is one click away under Controls.
+    const legend =
+        'WASD move \u00b7 Space jump \u00b7 Shift slide \u00b7 Mouse 2 grapple \u00b7 1-4 weapons \u00b7 Esc pause'
+    foot.appendChild(el('div', 'fw-legend', legend))
 
     col.appendChild(titleBlock)
     col.appendChild(pauseBlock)
@@ -162,7 +166,7 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
 
     section('View')
     slider(
-        'Field of view',
+        'FOV, horizontal',
         SETTINGS_RANGES.fovDeg,
         1,
         () => s.fovDeg,
@@ -205,7 +209,7 @@ export function createMenus(game: Game, root: HTMLElement): Menus {
     slider(
         'Sensitivity',
         SETTINGS_RANGES.sensitivity,
-        0.05,
+        0.01,
         () => s.sensitivity,
         (v) => {
             s.sensitivity = v

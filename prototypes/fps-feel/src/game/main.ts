@@ -16,7 +16,7 @@
 // shows exactly the ticks it asked for.
 
 import { buildGym } from '../sim/level.ts'
-import { DT, ENEMY_TARGET, WEAPON_KICKSHOT, WEAPON_LANCE, WEAPON_STITCH, WEAPON_THUMPER } from '../sim/types.ts'
+import { DT, WEAPON_KICKSHOT, WEAPON_LANCE, WEAPON_STITCH, WEAPON_THUMPER } from '../sim/types.ts'
 import type { InputCmd, SimEvent, World } from '../sim/types.ts'
 import { createWorld, makeCmd, stepWorld } from '../sim/world.ts'
 import type { Frame, Game, System } from './api.ts'
@@ -306,7 +306,7 @@ function boot(): TestHook {
                 if (e.actor === game.localActor) startHitStop(STOP_DEATH, STOP_DEATH_S, STOP_DEATH_SCALE)
                 break
             case 'enemyDie':
-                if (e.actor !== game.localActor || e.kind === ENEMY_TARGET) break
+                if (e.actor !== game.localActor) break
                 if (e.weapon === WEAPON_LANCE || enemyMaxHealth(e.enemy) >= HEAVY_ENEMY_HEALTH) {
                     startHitStop(STOP_HEAVY, STOP_HEAVY_S, STOP_HEAVY_SCALE)
                 } else if (e.weapon === WEAPON_KICKSHOT || e.weapon === WEAPON_THUMPER) {

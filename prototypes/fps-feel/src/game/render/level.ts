@@ -63,6 +63,8 @@ const FILL_SKY = 0xcfddf5
 // Blue from below as well as above: with a warm ground term, walls in shade came out a neutral gray.
 const FILL_GROUND = 0x5c6880
 const FILL_INTENSITY = 2.3
+// Extra sky fill on faces that look up: a floor in shade sees the whole sky, a wall half of it at best.
+const FLOOR_SKY = 1.0
 const BOUNCE = 0.1 // sun bounced back onto faces that look away from it, as a share of the sun (ART.md, "Back fill")
 
 const FOG_COLOR = 0xa9b4c4
@@ -101,7 +103,7 @@ const FLASH_STITCH: Flash = { color: 0xcff4ff, radiusM: 5, strength: 0.45, lifeS
 const FLASH_KICKSHOT: Flash = { color: 0xffd9a3, radiusM: 9, strength: 1.5, lifeS: 0.09 }
 const FLASH_THUMPER: Flash = { color: 0xcdbdff, radiusM: 6, strength: 0.8, lifeS: 0.07 }
 const FLASH_LANCE: Flash = { color: 0xa6beff, radiusM: 11, strength: 0.8, lifeS: 0.14 }
-const FLASH_EXPLOSION: Flash = { color: 0xe6dcff, radiusM: 12, strength: 3.0, lifeS: 0.2 }
+const FLASH_EXPLOSION: Flash = { color: 0xe6dcff, radiusM: 12, strength: 1.5, lifeS: 0.2 }
 const FLASH_GRAPPLE: Flash = { color: 0xff9ee5, radiusM: 6, strength: 1.2, lifeS: 0.15 }
 const FLASH_SLOTS = 2
 const FLASH_MUZZLE_M = 0.7 // ahead of the eye, so the light lands on what the gun points at
@@ -128,7 +130,7 @@ vec3 lvSky(vec3 dir) {
     color = mix(color, zenith, smoothstep(0.26, 0.91, dir.y));  // zenith by 65
     float s = max(dot(dir, uSunDir), 0.0);
     // An oversize hard disc, 2.5 degrees, far above the bloom threshold, and two lobes of glow around it.
-    color += sunDisc * (16.0 * smoothstep(0.99895, 0.99915, s) + 0.6 * pow(s, 200.0) + 0.12 * pow(s, 8.0));
+    color += sunDisc * (6.0 * smoothstep(0.99895, 0.99915, s) + 0.3 * pow(s, 200.0) + 0.12 * pow(s, 8.0));
     return mix(color, below, smoothstep(0.0, -0.12, dir.y));
 }
 `
@@ -292,7 +294,7 @@ const LEVEL_GLOW = 'totalEmissiveRadiance += lvGlow;'
 
 // After <aomap_fragment>: baked occlusion on the fill, the sun's bounce, and the flash lights.
 const LEVEL_LIGHT = /* glsl */ `
-reflectedLight.indirectDiffuse *= lvAo;
+reflectedLight.indirectDiffuse *= lvAo * (1.0 + ${FLOOR_SKY.toFixed(2)} * max(lvN.y, 0.0));
 reflectedLight.indirectSpecular *= lvAo;
 vec2 lvAway = -normalize(uSunDir.xz + vec2(1e-5));
 float lvBack = max(dot(lvN.xz, lvAway), 0.0) * ${BOUNCE.toFixed(2)} * lvAo;

@@ -93,14 +93,17 @@ const SHARD_SKIN_M = 0.03
 const DEATH_POP_POWER = 1.3 // additive, over the bloom threshold only at the rim of the shell
 const DEATH_CORE_POWER = 1.8
 
-/** How a kill throws the body, by weapon: speed along the shot, random spread, lift. Meters per second. */
-type Throw = { along: number; spread: number; up: number }
-const THROW_DEFAULT: Throw = { along: 5, spread: 3.2, up: 2.2 }
+/**
+ * How a kill throws the body, by weapon: speed along the shot, random spread, lift, in meters per second. `size`
+ * scales the flash and the ring of light, so a kill is as loud as the weapon that made it.
+ */
+type Throw = { along: number; spread: number; up: number; size: number }
+const THROW_DEFAULT: Throw = { along: 5, spread: 3.2, up: 2.2, size: 0.8 }
 const THROWS: Throw[] = []
-THROWS[WEAPON_STITCH] = { along: 5.5, spread: 3.4, up: 2.2 } // stitched apart: a loose handful
-THROWS[WEAPON_KICKSHOT] = { along: 10.5, spread: 4.6, up: 2.6 } // blown backward in a cone
-THROWS[WEAPON_THUMPER] = { along: 6.5, spread: 7.5, up: 4.8 } // a blast: every way at once, and up
-THROWS[WEAPON_LANCE] = { along: 18, spread: 2.2, up: 1.0 } // skewered: one long streak down the beam
+THROWS[WEAPON_STITCH] = { along: 5.5, spread: 3.4, up: 2.2, size: 0.5 } // stitched apart: a loose handful
+THROWS[WEAPON_KICKSHOT] = { along: 10.5, spread: 4.6, up: 2.6, size: 0.8 } // blown backward in a cone
+THROWS[WEAPON_THUMPER] = { along: 6.5, spread: 7.5, up: 4.8, size: 0.9 } // a blast: every way at once, and up
+THROWS[WEAPON_LANCE] = { along: 18, spread: 2.2, up: 1.0, size: 1.0 } // skewered: one long streak down the beam
 
 // ---- springs: exact steps, so a hit looks the same at 60 and at 240 Hz ----------------------------------------------
 
@@ -694,6 +697,7 @@ export function createEnemyView(game: Game): System {
     const sFlashGain = new Float32Array(SLOT_MAX) // how white this flash goes, from the damage behind it
     const sHitDamage = new Float32Array(SLOT_MAX) // damage landed since the last drawn frame: pellets arrive together
     const sCrit = new Float32Array(SLOT_MAX)
+    const sSize = new Float32Array(SLOT_MAX) // the killing weapon's Throw.size: scales the ring of light
     const sPunchX = new Float32Array(SLOT_MAX)
     const sPunchV = new Float32Array(SLOT_MAX)
     const sShoveX = new Float32Array(SLOT_MAX * 3)
@@ -1118,7 +1122,7 @@ export function createEnemyView(game: Game): System {
         const kDir = new Float32Array(SLOT_MAX * 3)
         let count = 0
         let shockCount = 0 // only the deaths of the last SHOCK_S draw one
-        const breakThrow: Throw = { along: 0, spread: 2.6, up: 1.2 }
+        const breakThrow: Throw = { along: 0, spread: 2.6, up: 1.2, size: 0.8 }
 
         function ringQuat(i: number, k: number, tumbleS: number): THREE.Quaternion {
             // From the inside out: spin about its own axis, tip over, sweep around the body, then whatever knocked it.
@@ -1284,7 +1288,7 @@ export function createEnemyView(game: Game): System {
             // The ring of light, square to the shot: the hole the kill punched through the air.
             if (age < SHOCK_S) {
                 const t = age / SHOCK_S
-                const s = SHOCK_R0 + (SHOCK_R1 - SHOCK_R0) * (1 - (1 - t) * (1 - t))
+                const s = SHOCK_R0 + (SHOCK_R1 * sSize[i] - SHOCK_R0) * (1 - (1 - t) * (1 - t))
                 quat.setFromUnitVectors(axisY, vecA.set(kDir[i * 3], kDir[i * 3 + 1], kDir[i * 3 + 2]))
                 vecB.set(sCenter[i * 3], sCenter[i * 3 + 1], sCenter[i * 3 + 2])
                 // Flattened along its own axis as it opens, so the band reads as a thinning line of light.
@@ -1436,9 +1440,10 @@ export function createEnemyView(game: Game): System {
         sDeadAge[i] = 0
         sCrit[i] = crit ? 1 : 0
         sShadow[i] = 0
+        const t = THROWS[weapon] ?? THROW_DEFAULT
+        sSize[i] = t.size
         const view = views[e.kind]
         if (view === undefined) return
-        const t = THROWS[weapon] ?? THROW_DEFAULT
         // From where the body was drawn, shove and all: the burst must come out of the thing the player was watching.
         const x = sCenter[i * 3] + sShoveX[i * 3]
         const y = sCenter[i * 3 + 1] + sShoveX[i * 3 + 1]
@@ -1447,9 +1452,13 @@ export function createEnemyView(game: Game): System {
         sCenter[i * 3 + 1] = y
         sCenter[i * 3 + 2] = z
         const accent = crit ? gold : chalk
-        // White for 30 ms, then the accent for 80: ART's flash. A second, tighter core makes the first frame hot.
-        addPop(x, y, z, 0.55, 1.7, 0.55, 1.7, 0.11, accent, DEATH_POP_POWER, 0.03)
-        addPop(x, y, z, 0.3, 0.75, 0.3, 0.75, 0.07, colorA.setRGB(1, 1, 1), DEATH_CORE_POWER, 0.07)
+        // White for 30 ms, then the accent for 80: ART's flash. A second, tighter core makes the first frame hot; the
+        // Stitch kills too often to earn it.
+        addPop(x, y, z, 0.55, 1.7 * t.size, 0.55, 1.7 * t.size, 0.11, accent, DEATH_POP_POWER, 0.03)
+        if (weapon !== WEAPON_STITCH) {
+            const core = 0.75 * t.size
+            addPop(x, y, z, 0.3, core, 0.3, core, 0.07, colorA.setRGB(1, 1, 1), DEATH_CORE_POWER, 0.07)
+        }
         throwShards(
             view.shards + (crit ? 3 : 0),
             x,

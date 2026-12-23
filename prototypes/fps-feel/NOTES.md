@@ -49,7 +49,41 @@ and numbers.
 ## Status
 
 - Phase 0 (research, scaffold, contracts): done. Briefs in `docs/research/`.
-- Phase 1: in progress.
+- Phase 1: integrated at 06:05 UTC on Dec 23, not yet committed. The grey room plays: title, click to lock, run, slide,
+  wall-run, mantle, grapple, four weapons, practice Targets, pause, settings, controls. A critic round
+  (`docs/critics/round-1.md`) is being worked through.
+
+Phase 1, what works (all six pass on the live tree: `npm run typecheck`, `npm test` (88), `npm run build`,
+`npm run capture`, `npm run metrics`, `npm run latency`):
+
+- Build: `dist/ferrowind.html`, one file, 834 KiB (246 KiB gzip), opens from `file://`.
+- Capture: 21 frames for 11 shots, no console or page errors, 26 to 34 draw calls and 55k to 69k triangles a frame.
+- Metrics: 24 of 24 FEEL checks in band. Run 8.50 m/s, strafe-jump top 17.2, slide entry 11.47, slide ramp 15.06,
+  wall-kick chain 16.56, lap 19.18 s at 12.23 m/s. Time to kill at 8 m: Stitch 0.68 s, Kickshot 0 to 0.75 s, Thumper
+  0.23 s, Lance 0.61 s. About 215,000 ticks a second for one actor.
+- Latency: 1 rendered frame from mouse to camera and to pixels, 1 from fire to muzzle flash (2 when the next frame holds
+  no tick, as above 120 Hz).
+- Controls checked end to end in the built page (real key events, injected mouse counts, the camera matrix read back): W
+  moves along the camera's forward, D along its right, mouse right turns right, mouse down looks down.
+- A 7,600-tick random-input soak in the page (every weapon, grapple, slides, wall-runs, a death and respawn): no throw,
+  no console error, no NaN in the actor or the camera.
+
+Phase 1, what does not work or is ugly:
+
+- Nobody has played it on a real GPU, heard the audio, or held a gamepad: every check ran on software GL, headless.
+- On software GL the real-time loop starves the page above about 640x360 (the canvas is read back for every frame), so
+  tools must drive the page with `__fps.advance()` or `?manual=1`; `locator.click` times out, `mouse.click` works.
+- Raw mouse input was refused by headless Chromium, so only the plain pointer-lock fallback has run.
+- Esc closes a panel but cannot resume (a browser grants no pointer lock to an Esc press); menus have no gamepad
+  navigation; the settings panel scrolls at 720p and its frame-cap row wraps.
+- A Thumper shell is born at the eye; it now grows in over its first two meters (`fx.ts`) instead of filling the view.
+  The simultaneous jump-and-fire rocket jump reaches 4.85 m, under FEEL's 5.5 m band.
+- A close Thumper burst throws large flat lilac discs over the view and whites out a near wall; the Lance flash washes
+  out its own viewmodel.
+- Stitch held at 45 m never kills (8 hits of 120); no step-down snap, so crests and descending stairs launch you; the
+  grapple bites the world and enemies but not other actors; same-team actors never hurt each other.
+- Jump pads raise no dust (no pad event); damage direction arcs are unproven (nothing in the gym shoots back).
+- `tools/shots.ts` routes and spawn indices are the gym's and need new ones for the Anvil Spire.
 - Phase 2 documents are written ahead of time: `docs/ART.md` (art bible, "Last Light") and `docs/LEVEL.md` (the Anvil
   Spire brief). No Phase 2 code yet.
 

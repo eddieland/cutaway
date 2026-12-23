@@ -380,12 +380,13 @@ void main() {
     }
     mv.xyz += side * (position.y * halfW);
     gl_Position = projectionMatrix * mv;
-    vCol = vec4(aC.rgb, bright);
-    vGeo = vec4(s, position.y * halfW, position.x, position.y);
-    // Seen end-on from the muzzle the beam's core stacks into a white blob over the target: it fades in over its
-    // first six meters from the eye.
+    // Seen end-on from the muzzle the beam's core stacks into a white blob over the target: the core fades in over
+    // its first six meters from the eye. It rides in the alpha so the fragment stage can keep the helix, which is
+    // what draws the line from the barrel, at no less than 0.4.
     float nearFade = kind < 0.5 ? 1.0 : smoothstep(0.5, 6.0, -mv.z);
-    vMisc = vec3(kind, age, exp(-uFog * max(-mv.z, 0.0)) * nearFade);
+    vCol = vec4(aC.rgb, kind < 0.5 ? bright : nearFade);
+    vGeo = vec4(s, position.y * halfW, position.x, position.y);
+    vMisc = vec3(kind, age, exp(-uFog * max(-mv.z, 0.0)));
 }
 `
 
@@ -415,14 +416,14 @@ void main() {
         float y = vGeo.y;
         float core = 1.0 - smoothstep(vBeam.x * 0.55, vBeam.x, abs(y));
         float flash = 1.0 - smoothstep(0.0, 0.06, age);
-        col = vec3(1.0, 0.98, 0.95) * core * (7.0 * (1.0 - smoothstep(0.5, 1.0, t)) + 6.0 * flash);
+        col = vec3(1.0, 0.98, 0.95) * core * (7.0 * (1.0 - smoothstep(0.5, 1.0, t)) + 6.0 * flash) * vCol.a;
         // One turn every 1.2 m; the spin speeds up as the radius falls in, like anything that winds down.
         const float K_WAVE = 5.236;
         float ph = vGeo.x * K_WAVE - age * (16.0 + 44.0 * t);
         // Far down the beam a turn is smaller than a pixel: fade the strands out before they alias.
         float fine = 1.0 - smoothstep(0.7, 1.8, fwidth(vGeo.x) * K_WAVE);
         float helix = strand(y, ph, vBeam.y, vBeam.z, K_WAVE) + strand(y, ph + 3.14159, vBeam.y, vBeam.z, K_WAVE);
-        col += vCol.rgb * (helix * fine * 9.0 * (1.0 - t));
+        col += vCol.rgb * (helix * fine * 9.0 * (1.0 - t) * max(vCol.a, 0.4));
     }
     col *= vMisc.z;
     if (col.r + col.g + col.b < 0.003) discard;
@@ -1548,7 +1549,7 @@ export function createFx(game: Game): System {
         penAt(e.pos)
         penUp()
         R[R_SCALE] = radius
-        blast(0.12, 0.5, BLAST_S, BLAST_WHITE_S, c, 10)
+        blast(0.3, 0.6, BLAST_S, BLAST_WHITE_S, c, 10)
         flash(hostile ? BLAST_LIGHT_HOSTILE : BLAST_LIGHT, 110, 14, 0.24, 0.3)
         // A thin ring facing the eye: the shock front in the air.
         ring(false, 0.1, 0.72, 0.16, 0.07, WHITE, 2.5)

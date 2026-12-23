@@ -114,7 +114,8 @@ const CSS = `
 .fw-menu { position: absolute; inset: 0; display: flex; align-items: center; gap: 4em; padding: 0 5vw 0 7vw;
     box-sizing: border-box; pointer-events: none;
     background: linear-gradient(90deg, rgb(16 19 26 / 93%) 0%, rgb(16 19 26 / 74%) 36%, rgb(16 19 26 / 22%) 100%); }
-.fw-menu-col { flex: 0 0 auto; min-width: 22em; }
+/* The column gives way before the panel does: on a narrow window the title's tail runs under an open panel. */
+.fw-menu-col { flex: 0 1 auto; min-width: 22em; }
 .fw-kicker { font-size: 0.86em; letter-spacing: 0.42em; color: var(--accent); margin-bottom: 1.1em; }
 .fw-kicker::before { content: ''; display: inline-block; width: 3.2em; height: 2px; margin-right: 1.1em;
     vertical-align: middle; background: var(--accent); }
@@ -144,12 +145,13 @@ const CSS = `
 .fw-btn-primary { font-size: 2.1em; color: var(--bone); }
 .fw-foot { margin-top: 2.6em; font-size: 0.8em; letter-spacing: 0.26em; color: var(--dim); }
 .fw-foot b { font-weight: 600; color: var(--bone); animation: fw-breathe 1.6s ease-in-out infinite; }
+.fw-legend { margin-top: 0.9em; letter-spacing: 0.12em; color: rgb(242 235 221 / 80%); }
 .fw-build { position: absolute; right: 2.4em; bottom: 1.8em; font-size: 0.72em; letter-spacing: 0.26em;
     color: var(--dim); text-shadow: none; }
 
-.fw-panel { position: relative; z-index: 1; pointer-events: auto; box-sizing: border-box; flex: 0 1 36em;
-    min-width: 0; max-height: calc(100% - 5em);
-    overflow: auto; padding: 1.5em 2em 1.7em; background: rgb(16 19 26 / 80%); border-left: 2px solid var(--accent);
+.fw-panel { position: relative; z-index: 1; pointer-events: auto; box-sizing: border-box; flex: 0 0 36em;
+    max-width: calc(100% - 26em); max-height: calc(100% - 5em);
+    overflow: auto; padding: 1.5em 2em 1.7em; background: rgb(16 19 26 / 94%); border-left: 2px solid var(--accent);
     text-shadow: none; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
 .fw-panel h2 { margin: 0 0 0.9em; font-size: 1.5em; font-weight: 700; letter-spacing: 0.22em; }
 .fw-panel h3 { margin: 1.25em 0 0.35em; font-size: 0.74em; font-weight: 600; letter-spacing: 0.34em;

@@ -66,8 +66,9 @@ const LANCE_PIP_Y = 44
 const LANCE_PIP_DX = 11
 const ANIM_TAIL_S = 0.32 // the longest pulse: redraw every frame this long after a shot
 
-// Clear of the widest spread ring at any field of view, so the pip never reads as part of a crosshair.
-const GRAPPLE_X = 62
+// Clear of the widest spread ring at any field of view, so the pip never reads as part of a crosshair. Lower left:
+// the weapon sits lower right, and a magenta ring between the muzzle and the crosshair reads as part of the shot.
+const GRAPPLE_X = -62
 const GRAPPLE_Y = 62
 const GRAPPLE_R = 6.5
 const WALL_Y = 70

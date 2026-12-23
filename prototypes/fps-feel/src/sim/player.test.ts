@@ -3,6 +3,7 @@ import { after, test } from 'node:test'
 
 import type { CollisionWorld } from './collide.ts'
 import { boxBrush, buildCollision, makeTrace, obbBrush, prismBrush, traceBox, wedgeBrush } from './collide.ts'
+import { buildGym } from './level.ts'
 import type { Rng } from './math.ts'
 import { hashMix, rngInt, rngMake, rngNext, rngRange, v3, v3lenXZ, v3set, yawOf } from './math.ts'
 import { applyKnockback, createActor, eyePos, spawnActor, stepActorMove } from './player.ts'
@@ -292,6 +293,34 @@ test('jump: a buffered press hops with all its speed, a held one pays 10%', () =
     tickUntil(r, 300, (q) => count(q, 'jump') === 6)
     tickUntil(r, 300, (q) => count(q, 'jump') === 7)
     near(speedOf(r.a), 8.49, 8.9, 'lazy hops settle at run speed, never below')
+})
+
+test('jump: a hop pressed 2 ticks after the landing keeps its speed, 6 ticks after does not', () => {
+    const lateHop = (lateTicks: number): { before: number; after: number } => {
+        const r = makeRig([floor()], 0, 0, 0)
+        runUp(r)
+        r.cmd.moveZ = 0
+        r.cmd.buttons = BTN_CROUCH
+        tick(r, 3)
+        r.cmd.buttons = BTN_CROUCH | BTN_JUMP
+        tick(r)
+        r.cmd.buttons = 0
+        const before = speedOf(r.a)
+        assert.ok(tickUntil(r, 200, (q) => q.a.onGround) > 0, 'lands')
+        tick(r, lateTicks)
+        r.cmd.buttons = BTN_JUMP
+        tick(r)
+        assert.equal(last(r, 'jump')?.kind, 'ground')
+        assert.equal(count(r, 'jump'), 2)
+        return { before, after: speedOf(r.a) }
+    }
+    const onTime = lateHop(MOVE.landGraceTicks - 1)
+    near(onTime.before, 11.2, 11.6, 'slide-hop speed')
+    near(onTime.after / onTime.before, 0.9999, 1.0001, 'inside the grace nothing is lost')
+    const late = lateHop(6)
+    assert.ok(late.after < late.before - 1.5, `6 ticks late pays friction: ${late.after.toFixed(2)}`)
+    assert.ok(late.after > MOVE.runSpeedMps, 'but not the whole boost')
+    note('hop pressed 2 / 6 ticks after landing', `${onTime.after.toFixed(2)} / ${late.after.toFixed(2)} m/s`)
 })
 
 test('jump: the double jump redirects and adds nothing forward', () => {
@@ -654,7 +683,7 @@ test('wall-run: the wall-jump leaves faster than it arrived, and chains settle n
     note('wall-kick chain', `${chain.toFixed(2)} m/s`)
 })
 
-test('wall-run: refused head-on, on a flagged wall, with crouch held, and crouch lets go', () => {
+test('wall-run: refused head-on and on a flagged wall, kept with crouch held, and a crouch press lets go', () => {
     // Head-on into a wall across the path.
     const r = makeRig([floor(), boxBrush(-10, 0, -12, 10, 12, -11)], 0, 0, 0)
     runUp(r)
@@ -672,7 +701,8 @@ test('wall-run: refused head-on, on a flagged wall, with crouch held, and crouch
     enterWall(held)
     held.cmd.buttons = BTN_CROUCH
     tick(held, 40)
-    assert.equal(count(held, 'wallrunStart'), 0, 'crouch held refuses')
+    assert.equal(count(held, 'wallrunStart'), 1, 'crouch held does not refuse: only a fresh press lets go')
+    assert.ok(held.a.wallRunning && !held.a.crouched, 'and the run is run standing')
 
     const drop = makeRig(wallCourse(), 0.45, 0, 8)
     enterWall(drop)
@@ -694,6 +724,63 @@ test('wall-run: refused head-on, on a flagged wall, with crouch held, and crouch
     assert.ok(away.a.wallRunning)
     tick(away)
     assert.ok(!away.a.wallRunning, 'holding away lets go')
+})
+
+/** A wall on open floor, its face at x = 1, and a run at it `deg` off its line until the hull is `outM` away. */
+function approachWall(deg: number, outM: number, slide: boolean): Rig {
+    const r = makeRig([floor(), boxBrush(1, 0, -200, 2, 14, 100)], -12, 0, 0, (-deg * Math.PI) / 180)
+    r.cmd.moveZ = 1
+    const faceX = 1 - HULL_RADIUS
+    if (slide) {
+        assert.ok(tickUntil(r, 400, (q) => q.a.pos.x >= faceX - outM - 1.5) > 0)
+        r.cmd.buttons = BTN_CROUCH
+    }
+    assert.ok(tickUntil(r, 400, (q) => q.a.pos.x >= faceX - outM) > 0)
+    return r
+}
+
+test('wall-run: a slide-hop with crouch still held takes the wall, standing', () => {
+    const r = approachWall(30, 1.0, true)
+    assert.ok(r.a.sliding, 'arrives in a slide')
+    r.cmd.buttons = BTN_CROUCH | BTN_JUMP
+    tick(r)
+    r.cmd.buttons = BTN_CROUCH
+    assert.equal(last(r, 'jump')?.kind, 'slide')
+    assert.ok(tickUntil(r, 40, (q) => q.a.wallRunning) > 0, 'crouch held does not refuse the wall')
+    assert.ok(!r.a.crouched, 'the hull stands on attach')
+    assert.ok(!embedded(r.w, r.a))
+    const onWall = speedOf(r.a)
+    tick(r, 60)
+    assert.ok(r.a.wallRunning && !r.a.crouched, 'and stays up, the button still down')
+    assert.ok(speedOf(r.a) >= onWall - 0.01, 'the slide speed is kept on the wall')
+    // The button has to come up before it can let go.
+    r.cmd.buttons = 0
+    tick(r)
+    assert.ok(r.a.wallRunning)
+    r.cmd.buttons = BTN_CROUCH
+    tick(r)
+    assert.ok(!r.a.wallRunning, 'a fresh press lets go')
+    note('wall-run from a slide-hop, crouch held', `${onWall.toFixed(2)} m/s on the wall`)
+})
+
+test('wall-run: a jump from 0.2 m out comes onto the wall as fast as one from 1 m out', () => {
+    const onWallSpeed = (deg: number, outM: number): number => {
+        const r = approachWall(deg, outM, false)
+        r.cmd.buttons = BTN_JUMP
+        tick(r)
+        r.cmd.buttons = 0
+        assert.ok(tickUntil(r, 40, (q) => q.a.wallRunning) > 0, `${deg} degrees from ${outM} m attaches`)
+        tick(r, 10)
+        assert.ok(r.a.wallRunning)
+        return speedOf(r.a)
+    }
+    const far = onWallSpeed(50, 1.0)
+    const close = onWallSpeed(50, 0.2)
+    near(far, 10.1, 10.3, 'on the wall from 1 m out')
+    near(close, far - 0.5, far + 0.5, 'on the wall from 0.2 m out')
+    // The scrape before the attach used to leave 60 degrees under the minimum speed: no wall-run at all.
+    near(onWallSpeed(60, 0.2), far - 0.5, far + 0.5, 'and at 60 degrees')
+    note('wall-run, 50 degrees, 1.0 / 0.2 m out', `${far.toFixed(2)} / ${close.toFixed(2)} m/s on the wall`)
 })
 
 /** A ring of `sides` wall panels, its outer face at `radiusM`, 1 m thick: a pillar from outside, a drum from inside. */
@@ -1011,6 +1098,64 @@ test('grapple: misses, refusals, taps and jumps', () => {
     assert.equal(count(early, 'grappleFire'), 1)
     tick(early, 8)
     assert.equal(count(early, 'grappleFire'), 2, 'the buffered press fired')
+})
+
+test('grapple: a beam that crosses the rope takes the hook instead of cutting it', () => {
+    // The gym, facing the gantries: the hook flies 35 ticks, and by then the run has put the first beam in the line.
+    const w = makeWorld([])
+    w.level = buildGym()
+    const a = createActor(0, 'runner', 0)
+    w.actors.push(a)
+    const spawn = w.level.spawns[3]
+    spawnActor(w, a, spawn)
+    w.events.length = 0
+    const r: Rig = { w, a, cmd: { moveX: 0, moveZ: 1, yaw: spawn.yaw, pitch: 0, buttons: 0, select: -1 }, log: [] }
+    tick(r, 40)
+    const entry = speedOf(a)
+    near(entry, 8.49, 8.51, 'run speed')
+    r.cmd.pitch = (52 * Math.PI) / 180
+    r.cmd.buttons = BTN_GRAPPLE
+    let attachedTicks = 0
+    let exit = -1
+    for (let i = 0; i < 120; i++) {
+        tick(r)
+        if (a.grapple === GRAPPLE_ATTACHED) attachedTicks++
+        else if (attachedTicks > 0 && exit < 0) exit = speedOf(a)
+    }
+    assert.equal(count(r, 'grappleAttach'), 1, 'one attach: the move of the anchor is not a second bite')
+    assert.ok(attachedTicks >= 30, `attached ${attachedTicks} ticks`)
+    assert.ok(exit > entry + 1, `exit ${exit.toFixed(2)} m/s on ${entry.toFixed(2)} in`)
+    assert.ok(!embedded(w, a))
+    note('grapple on the run, gym field, pitch 52', `${attachedTicks} ticks attached, ${exit.toFixed(2)} m/s out`)
+
+    // The same, by hand: hooked to a beam, then put behind a wall. A wall that would refuse the hook in flight
+    // cuts the rope as it always did; one that would take it becomes the anchor.
+    for (const flags of [SURF_NOGRAPPLE, 0]) {
+        const wall = boxBrush(5, 0, -12, 40, 30, -11, 0, flags)
+        const q = makeRig([floor(), boxBrush(-10, 10, -21, 10, 11, -20), wall], 0, 0, 0)
+        aimAt(q, 0, 10.5, -20)
+        q.cmd.buttons = BTN_GRAPPLE
+        assert.ok(tickUntil(q, 60, (s) => s.a.grapple === GRAPPLE_ATTACHED) > 0, 'the beam takes the hook')
+        v3set(q.a.pos, 30, 0, 0)
+        v3set(q.a.vel, 0, 0, 0)
+        tick(q, MOVE.grappleBlockedTicks - 1)
+        assert.equal(q.a.grapple, GRAPPLE_ATTACHED, 'a moment of grace')
+        near(q.a.grapplePoint.z, -20.01, -19.99, 'still on the beam')
+        tick(q)
+        if (flags !== 0) {
+            assert.equal(q.a.grapple, GRAPPLE_IDLE, 'a wall that refuses the hook cuts the rope')
+        } else {
+            assert.equal(q.a.grapple, GRAPPLE_ATTACHED, 'a wall that takes the hook takes the rope')
+            near(q.a.grapplePoint.z, -11.01, -10.99, 'the anchor is on the wall')
+            assert.equal(q.a.grappleBlockedTicks, 0)
+            const dy = q.a.grapplePoint.y - (q.a.pos.y + MOVE.grappleChestM)
+            const len = Math.hypot(q.a.grapplePoint.x - q.a.pos.x, dy, q.a.grapplePoint.z - q.a.pos.z)
+            assert.ok(q.a.grappleLen <= len + 0.5, 'the rope is as long as the way to the new anchor')
+            tick(q, 3 * MOVE.grappleBlockedTicks)
+            assert.equal(q.a.grapple, GRAPPLE_ATTACHED, 'and the new anchor is in plain sight')
+        }
+        assert.equal(count(q, 'grappleAttach'), 1)
+    }
 })
 
 test('grapple: a hook on the floor ahead is a tug, not a sling', () => {
