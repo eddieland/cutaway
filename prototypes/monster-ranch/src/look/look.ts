@@ -49,7 +49,10 @@ export interface DressOptions {
 }
 
 const NOISE = /* glsl */ `
-float lookHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float lookHash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1); p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
 float lookNoise(vec3 x) {
     vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(lookHash(i), lookHash(i + vec3(1,0,0)), f.x),
@@ -57,6 +60,12 @@ float lookNoise(vec3 x) {
                mix(mix(lookHash(i + vec3(0,0,1)), lookHash(i + vec3(1,0,1)), f.x),
                    mix(lookHash(i + vec3(0,1,1)), lookHash(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
+`
+
+const SNOW = /* glsl */ `
+float lookSnow = smoothstep(0.35, 0.75, lookUp + (lookM - 0.5) * 0.5) * uSnow;
+vec3 lookLit = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / max(diffuseColor.rgb, vec3(0.04));
+outgoingLight = mix(outgoingLight, lookLit * vec3(0.86, 0.91, 1.0), lookSnow);
 `
 
 /** Gives a Lambert or Standard material the look. Call once, right after making it. */
@@ -71,8 +80,10 @@ export function dress<T extends MeshLambertMaterial | MeshStandardMaterial>(
         shader.vertexShader = shader.vertexShader
             .replace(
                 '#include <common>',
-                `#include <common>\nvarying vec3 vLookLocal;\nvarying vec3 vLookUp;\nuniform float uTimeS;\nuniform vec2 uWind;
-                ${NOISE}\n${options.vertexPars ?? ''}`,
+                `#include <common>\nvarying vec3 vLookLocal;\nvarying vec3 vLookUp;\nuniform float uTimeS;
+                uniform vec2 uWind;
+                ${NOISE}
+${options.vertexPars ?? ''}`,
             )
             .replace(
                 '#include <begin_vertex>',
@@ -86,8 +97,10 @@ export function dress<T extends MeshLambertMaterial | MeshStandardMaterial>(
         shader.fragmentShader = shader.fragmentShader
             .replace(
                 '#include <common>',
-                `#include <common>\nvarying vec3 vLookLocal;\nvarying vec3 vLookUp;\nuniform float uTimeS;\nuniform float uSnow;
-                uniform float uWet;\nuniform vec3 uRim;\nuniform float uRimStrength;\n${NOISE}\n${options.fragmentPars ?? ''}`,
+                `#include <common>\nvarying vec3 vLookLocal;\nvarying vec3 vLookUp;\nuniform float uTimeS;
+                uniform float uSnow;
+                uniform float uWet;\nuniform vec3 uRim;\nuniform float uRimStrength;
+                ${NOISE}\n${options.fragmentPars ?? ''}`,
             )
             .replace('#include <lights_lambert_pars_fragment>', () => soften(chunks.lambert))
             .replace('#include <lights_physical_pars_fragment>', () => soften(chunks.physical))
@@ -102,10 +115,11 @@ export function dress<T extends MeshLambertMaterial | MeshStandardMaterial>(
             .replace(
                 '#include <opaque_fragment>',
                 `float lookUp = dot(normal, normalize(vLookUp));
-                ${snow ? 'float lookSnow = smoothstep(0.35, 0.75, lookUp + (lookM - 0.5) * 0.5) * uSnow; outgoingLight = mix(outgoingLight, (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / max(diffuseColor.rgb, vec3(0.04)) * vec3(0.86, 0.91, 1.0), lookSnow);' : ''}
+                ${snow ? SNOW : ''}
                 outgoingLight *= 1.0 - uWet * 0.22;
                 float lookRim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
-                outgoingLight += uRim * lookRim * uRimStrength * ${rim.toFixed(3)} * (0.45 + 0.55 * saturate(lookUp + 0.3))
+                outgoingLight += uRim * lookRim * uRimStrength * ${rim.toFixed(3)}
+                    * (0.45 + 0.55 * saturate(lookUp + 0.3))
                     * (0.35 + diffuseColor.rgb);
                 #include <opaque_fragment>`,
             )

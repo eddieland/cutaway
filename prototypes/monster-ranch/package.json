@@ -11,7 +11,8 @@
     "lint": "oxlint --type-aware --type-check --deny-warnings .",
     "fmt": "oxfmt .",
     "test": "node --test --test-reporter=dot \"src/**/*.test.ts\"",
-    "check": "npm run -s typecheck && npm run -s lint && npm test",
+    "lines": "! grep -rnE '.{121,}' src tools --include=*.ts --include=*.css",
+    "check": "npm run -s lines && npm run -s typecheck && npm run -s lint && npm test",
     "bots": "node tools/bots.ts",
     "shot": "node tools/shot.ts"
   },
