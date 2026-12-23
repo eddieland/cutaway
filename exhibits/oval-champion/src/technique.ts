@@ -9,8 +9,9 @@
  *
  * A driver bred on an oval gets full marks for practice, because an oval only ever asks it to turn one way. It has not
  * learned to drive. It has learned the oval, which is called overfitting, and no practice score can tell the two apart:
- * only roads it has never seen can. The cure on this page is not a bigger network or a cleverer rule. It is more kinds
- * of road to practice on.
+ * only roads it has never seen can. (It did not memorize the oval, as a larger network might. Its practice was all of
+ * one kind, and it fits that kind and no other.) The cure on this page is not a bigger network or a cleverer rule.
+ * It is more kinds of road to practice on.
  */
 import { LINE_POINTS, STEP_S, drive, sense, think } from '@cutaway/sim'
 import type { Car, Thought, Track } from '@cutaway/sim'

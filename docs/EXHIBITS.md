@@ -976,7 +976,7 @@ belongs here. The questions, the lessons weighed and their costs are in [LEARNIN
 
 - **Teaches.** Overfitting: full marks on the road it practiced on, and off the road on every new one.
 - **Hook.** A crowd masters an oval. Its champion then wrecks on twelve small roads it never saw.
-- **Reveal.** Tap a road and watch: it takes every bend one way and drives straight off at the first bend the other way.
+- **Reveal.** Tap a road and watch: it goes on turning the way the oval taught it, and drives off.
 - **Break it.** Many roads: off. The score in practice is perfect with it and without it; only the exam can tell.
 - **Play.** Draw the one road it practices on. Can it teach everything?
 - **Build.** E8.1's drivers and breeding, from `sim`. Every driver drives four roads and is marked on all of them; the

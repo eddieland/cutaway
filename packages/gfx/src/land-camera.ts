@@ -147,6 +147,8 @@ export class LandCamera {
             this.#shiftX += (minX + maxX) / 2 - (room.x + room.width / 2)
             this.#shiftY += (minY + maxY) / 2 - (room.y + room.height / 2)
             this.#distanceM *= Math.max((maxX - minX) / room.width, (maxY - minY) / room.height)
+            // A board on a small phone is seen from far away, and its top row lies beyond the usual far plane.
+            camera.far = Math.max(900, this.#distanceM * 2)
         }
     }
 

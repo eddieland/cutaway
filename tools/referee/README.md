@@ -17,6 +17,7 @@ node src/roads.ts evolve 1                          # E8.1's crowd bred on an ov
 node src/roads.ts slips 1                           # E8.2 untouched: copies that last, before and after the slips
 node src/roads.ts wall                              # E8.3's sixteen roads, into its src/roads.ts
 node src/roads.ts champion 1                        # E8.3 untouched: exam roads passed, the oval and then many roads
+node src/roads.ts fresh 1                           # the same on 60 roads that E8.3 was not tuned on
 ```
 
 `npm test` reads the fixtures and needs no Python. Write them again when the network, its order of weights or the update

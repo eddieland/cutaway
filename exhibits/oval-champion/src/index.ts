@@ -8,6 +8,7 @@ import type { Car, Track } from '@cutaway/sim'
 import { layOutBoard } from './board.ts'
 import type { Tile } from './board.ts'
 import { createLesson } from './lesson.ts'
+import { Replay } from './replay.ts'
 import {
     CAR_STEPS,
     DRIVERS,
@@ -19,6 +20,7 @@ import {
     School,
     roadsFrom,
 } from './school.ts'
+import type { Verdict } from './school.ts'
 import { countBends, finished } from './technique.ts'
 import { RoadWall } from './wall.ts'
 
@@ -30,6 +32,8 @@ const NOTE_HEX = 0xffe14d
 /** A car on a small road is drawn this much larger than life, or nobody would find it. */
 const EXAM_CAR = 3.4
 const CROWD_CAR = 1.7
+/** A failed road lights up again once a new champion has come this far round it: a wreck at the start is no news. */
+const UNDER_WAY = 0.15
 
 function mount(ctx: ExhibitContext): ExhibitInstance {
     const { gfx, panel, hud, params } = ctx
@@ -63,14 +67,28 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     while (school.generation < params.number('gen')) {
         school.advance(CAR_STEPS, MOST_STEPS)
     }
+    const replay = new Replay()
+    let looked = false
+    /** The road the camera is over, driven at the speed of life while the school goes on. */
+    const watch = (): void => {
+        const looking = params.number('look') - 1
+        const track = exam[looking]
+        if (track === undefined) {
+            replay.stop()
+        } else {
+            replay.step(looking, track, school.weights)
+            looked ||= replay.over
+        }
+    }
     for (let i = 0; i < params.number('at'); i++) {
         school.advance(CAR_STEPS, MOST_STEPS)
+        watch()
     }
 
     // ----- World -----
     const wall = new RoadWall(gfx.stage, EXAM + EXAM_ROADS.length)
     for (const [i, track] of [own, ...four, ...exam].entries()) {
-        wall.setRoad(i, track)
+        wall.setRoad(i, i === OWN && pencil.value ? null : track)
     }
     const crowd = new DriverCars(gfx.stage, DRIVERS * MOST_ROADS)
     crowd.object.name = 'oval-champion-crowd'
@@ -101,6 +119,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         lookAtPractice()
     }
     many.onChange((on) => {
+        // What changes is the whole wall.
+        params.set('look', 0)
         if (on) {
             // The same drivers, champion of the oval and all.
             school.practiceOn(four)
@@ -128,12 +148,11 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
     // ----- HUD -----
     const headline = hud.headline('new roads passed')
-    const practiceHud = hud.counter('practice', 'practice, % passed')
+    const practiceHud = hud.counter('practice', 'practice, % driven')
     const generationHud = hud.counter('generation', 'generation')
-    const leftHud = hud.counter('left', 'left bends driven')
-    const rightHud = hud.counter('right', 'right bends driven')
+    const leftHud = hud.counter('left', 'practice left bends')
+    const rightHud = hud.counter('right', 'practice right bends')
 
-    let looked = false
     ctx.lesson.setSteps(
         createLesson({
             practiceScore: () => school.practiceScore,
@@ -160,7 +179,6 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 Math.abs(z - tile.z) < (tile.scale * LAND_H_M) / 2,
         )
         params.set('look', params.number('look') === 0 ? hit + 1 : 0)
-        looked ||= hit !== -1
     }
     /** Meters across the shorter side of the free space that just fit all of a tile. */
     const spanOf = (tile: Tile): number => {
@@ -181,15 +199,30 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         )
     }
 
+    /** What the wall says of a road: the last verdict, but no cross on one that a new champion is well under way on. */
+    const verdictOn = (i: number): Verdict | undefined => {
+        const car = school.examCars[i]
+        const track = exam[i]
+        const verdict = school.verdicts[i]
+        const isUnderWay =
+            car !== undefined && track !== undefined && !car.crashed && car.gainedM > track.lengthM * UNDER_WAY
+        return verdict === 'failed' && isUnderWay && i !== replay.road ? 'none' : verdict
+    }
+
     const drawWall = (): void => {
         wall.begin()
-        const roads = school.practiceRoads.length
-        for (let r = 0; r < roads; r++) {
-            wall.show(practiceTile(r), many.value ? FOUR + r : OWN, 0)
+        if (pencil.value) {
+            // The land to draw on, whatever they practice on meanwhile.
+            wall.show(board.alone, OWN, 0)
+        } else {
+            for (let r = 0; r < school.practiceRoads.length; r++) {
+                wall.show(practiceTile(r), many.value ? FOUR + r : OWN, 0)
+            }
         }
         marks.begin()
-        for (const [i, tile] of board.exam.entries()) {
-            const verdict = school.verdicts[i]
+        for (let i = 0; i < board.exam.length; i++) {
+            const tile = board.exam[i] ?? board.alone
+            const verdict = verdictOn(i)
             // The one you are looking at is lit, however it went.
             wall.show(tile, EXAM + i, verdict === 'failed' ? 1 - (tile === near ? close : 0) : 0)
             const s = tile.scale * (1 - 0.6 * close)
@@ -209,8 +242,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             }
         }
         // Up close, where it left the road.
-        const spot = school.examCars[params.number('look') - 1]
-        if (spot?.crashed === true && close > 0.5) {
+        const spot = replay.car
+        if (replay.over && spot.crashed && close > 0.5) {
             const x = near.x + spot.x * near.scale
             const z = near.z + spot.z * near.scale
             const arm = 3 * near.scale
@@ -234,8 +267,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         const practiceSize = practiceTile(0).scale * (many.value ? CROWD_CAR : 1.1)
         crowd.uniforms.size.value = practiceSize
         crowd.uniforms.watchedSize.value = practiceSize * 1.6
-        for (const [i, tile] of board.exam.entries()) {
-            const car = school.examCars[i]
+        for (let i = 0; i < board.exam.length; i++) {
+            const tile = board.exam[i] ?? board.alone
+            const car = i === replay.road ? replay.car : school.examCars[i]
             if (car !== undefined) {
                 place(champions, i, car, tile, 0)
             }
@@ -247,9 +281,16 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         champions.uniforms.watchedSize.value = examSize
     }
 
-    const isHome = (car: Car, i: number): boolean => {
-        const track = exam[i]
-        return track === undefined || finished(track, car)
+    /** The first exam road a champion is still driving on, or -1. */
+    const stillOut = (): number => {
+        for (let i = 0; i < exam.length; i++) {
+            const car = school.examCars[i]
+            const track = exam[i]
+            if (car !== undefined && track !== undefined && !car.crashed && !finished(track, car)) {
+                return i
+            }
+        }
+        return -1
     }
 
     /** The champion, on one road or another: the one you look at, else practicing, else wherever it still drives. */
@@ -259,33 +300,37 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
         let track = school.practiceRoads[0]
         let tile = practiceTile(0)
         let size = tile.scale
+        let { weights, thought } = school
         const busy = car !== undefined && track !== undefined && !car.crashed && !finished(track, car)
         if (looking >= 0 || !busy) {
-            const i = looking >= 0 ? looking : school.examCars.findIndex((c, at) => !c.crashed && !isHome(c, at))
+            const i = looking >= 0 ? looking : stillOut()
             if (i >= 0) {
                 car = school.examCars[i]
                 track = exam[i]
                 tile = board.exam[i] ?? tile
                 size = tile.scale * (EXAM_CAR * 0.7 * (1 - close) + close)
             }
+            if (i === replay.road) {
+                ;({ car, weights, thought } = replay)
+            }
         }
         if (car === undefined || track === undefined) {
             return
         }
-        sense(track, car, school.thought.senses)
-        think(school.weights, 0, school.thought)
+        sense(track, car, thought.senses)
+        think(weights, 0, thought)
         if (car.crashed || finished(track, car) || pencil.value) {
             view.hideRays()
         } else {
             seen.x = tile.x + car.x * tile.scale
             seen.z = tile.z + car.z * tile.scale
             seen.heading = car.heading
-            view.drawRays(seen, school.thought, 0.55 * size, 4.6 * size, tile.scale)
+            view.drawRays(seen, thought, 0.55 * size, 4.6 * size, tile.scale)
         }
         if (ctx.mode === 'hero') {
             view.hidePanel()
         } else {
-            view.drawPanel(school.weights, school.thought, camera, gfx.cameras.cull, gfx.debug)
+            view.drawPanel(weights, thought, camera, gfx.cameras.cull, gfx.debug)
         }
     }
     let updates = 0
@@ -298,6 +343,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             if ((updates < holdAfter || updates > settledAt + 30) && !pencil.value) {
                 // Faster than it opens, it also asks for more work: that is for a computer, not for a phone.
                 school.advance(CAR_STEPS * Math.max(1, fast.value / MOST_STEPS), fast.value)
+                watch()
             }
             updates += 1
         },
@@ -374,7 +420,7 @@ export const exhibit = defineExhibit({
         // The hook: full marks for the oval, and twelve wrecks.
         hook: { query: 'gen=6&at=10', frames: 12 },
         // The reveal: the camera over one of them, and what the champion sees there.
-        look: { query: 'gen=6&at=28&look=10', frames: 12 },
+        look: { query: 'gen=6&at=70&look=3', frames: 12 },
         // The cure: a crowd raised on four roads.
         many: { query: 'many=1&gen=8&at=120&step=3', frames: 12 },
         // The Lens: the distances the drivers steer by.
@@ -383,7 +429,7 @@ export const exhibit = defineExhibit({
     clip: {
         query: 'lens=off&gen=5&fast=32',
         beats: [{ atS: 2, query: 'many=1', label: 'Practice on many roads' }],
-        seconds: 7,
+        seconds: 6,
     },
     mount,
 })

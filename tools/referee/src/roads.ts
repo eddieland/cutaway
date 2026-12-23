@@ -12,6 +12,7 @@
  *   node tools/referee/src/roads.ts wall      writes E8.3's four practice roads and twelve exam roads
  *   node tools/referee/src/roads.ts champion 1  E8.3 from seed 1: exam roads passed by each generation's champion, six
  *                                             generations on the oval and then eight on many roads
+ *   node tools/referee/src/roads.ts fresh 1   the same two champions on roads that E8.3 was not tuned on
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -56,6 +57,9 @@ const folder = `${root}.lab/referee/`
 /** Roads to learn from and roads for the exam come from different seeds, so that no road is in both. */
 const SCHOOL_SEED = 1
 const EXAM_SEED = 1_000_000
+/** E8.3's crowd size and marking were chosen on exam roads, so its claim is checked on roads from a third seed. */
+const FRESH_SEED = 777
+const FRESH_ROADS = 60
 const SCHOOL_ROADS = 200
 const EXAM_ROADS = 60
 const EXAMPLES_A_ROAD = 400
@@ -269,10 +273,15 @@ function turnedRound(track: Track): Track {
 const WALL_PRACTICE = 4
 const WALL_EXAM = 12
 
-/** The first roads of a seed as lines of a file, every other one turned round. */
+/** The first roads of a seed, every other one turned round, or nearly all of them would ask for the same turn first. */
+function bothWays(seed: number, count: number): Track[] {
+    return roads(seed, count).map((track, i) => (i % 2 === 0 ? track : turnedRound(track)))
+}
+
+/** The same as lines of a file. */
 function roadLines(seed: number, count: number): string {
-    return roads(seed, count)
-        .map((track, i) => `    '${encodeCorners((i % 2 === 0 ? track : turnedRound(track)).corners)}',\n`)
+    return bothWays(seed, count)
+        .map((track) => `    '${encodeCorners(track.corners)}',\n`)
         .join('')
 }
 
@@ -315,6 +324,21 @@ function championExam(): void {
     )
 }
 
+/** The same two champions, on roads that nothing about the exhibit was chosen by. */
+function freshExam(): void {
+    const seed = Number.parseInt(process.argv[3] ?? '1', 10)
+    const school = new School(seed, [layTrack(OVAL_CORNERS)], bothWays(FRESH_SEED, FRESH_ROADS))
+    const passedAfter = (generations: number): number => {
+        while (school.generation < generations) {
+            school.advance(CAR_STEPS, MOST_STEPS)
+        }
+        return school.passed
+    }
+    const oval = passedAfter(6)
+    school.practiceOn(roadsFrom(PRACTICE_ROADS))
+    console.log(`seed ${seed}, ${FRESH_ROADS} fresh roads: the oval ${oval}, then many roads ${passedAfter(14)}`)
+}
+
 const jobs: Readonly<Record<string, () => void>> = {
     write,
     exam,
@@ -323,9 +347,10 @@ const jobs: Readonly<Record<string, () => void>> = {
     slips: slipsExam,
     wall: writeWall,
     champion: championExam,
+    fresh: freshExam,
 }
 const job = jobs[process.argv[2] ?? '']
 if (job === undefined) {
-    throw new Error('Say write, exam, keep, evolve, slips, wall or champion')
+    throw new Error('Say write, exam, keep, evolve, slips, wall, champion or fresh')
 }
 job()
