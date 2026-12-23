@@ -178,14 +178,15 @@ Asked for by the human on the evening of 2026-12-23, after the first two were li
 - **See.** A wall of twelve small roads, each with a tick or a cross, beside a practice score of 100%.
 - **Break.** "Many roads" off. It opens off, like E8.2: the failure is the lesson and the switch is the cure.
 - **On the GPU.** Nothing but the drawing. 192 drivers are enough, and script steps them on every device.
-- **Learns in.** 8 to 11 seconds for the oval, and about 8 more after the switch for the first new roads.
+- **Learns in.** 8 to 11 seconds for the oval, and 9 to 11 more after the switch for the first new roads.
 - **Needs before it.** Lesson 1.
 - **What was found.** This lesson nearly did not exist. A champion bred for 26 generations on E8.1's opening road lasted
   20 seconds on 58 to 60 of 60 new roads: seven distances leave nothing to learn by heart, and that road has every kind
-  of bend. E8.3's exam is stricter, a whole lap, and one such road alone gives 3 to 11 of 12 there. Bred on an **oval**,
-  champions passed 0 of 12 on five seeds of eight, 1 on two, and 7 on one: they had learned "turn one way". Bred from
-  there on four roads, all eight passed 11 or 12. So the lesson is about _what the examples leave out_, not about too
-  many weights. The table is in `exhibits/oval-champion/NOTES.md`.
+  of bend. E8.3's exam is stricter, a whole lap, and one such road alone gives 0 to 11 of 12 there, up and down. Bred on
+  an **oval**, champions passed 0 of 12 on five seeds of eight, 1 on two, and 7 on one: they had learned "turn one way".
+  Bred from there on four roads, all eight passed 11 or 12. On 60 roads that nothing was tuned on it is the same: 0 or 1
+  on seven seeds and 38 on one, then 51 to 60. So the lesson is about _what the examples leave out_, not about too many
+  weights. The table is in `exhibits/oval-champion/NOTES.md`.
 - **Left to do.** S. A phone's numbers, and what the human changes.
 
 ### 4. Careful What You Wish For: reward. Size M, after a spike

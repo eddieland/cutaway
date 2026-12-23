@@ -7,9 +7,9 @@ experiment** (D91, D92), the third of the Learning wing, `docs/LEARNING.md`.
 
 - Hook: a crowd learns an oval in about ten seconds and its champion laps it without a mistake. Beside it are twelve
   small roads it never saw, each with a wreck and a red cross.
-- Reveal: tap a small road. The camera drops onto it, and you watch the champion with its rays on the road: it takes
-  every bend that goes its way, comes to the first one that goes the other way, and drives straight off. A cross marks
-  the place.
+- Reveal: tap a small road. The camera drops onto it, and the champion drives it at the speed of life, rays and all,
+  again and again (`replay.ts`): it learned to keep turning one way, by about as much as an oval needs, and most often
+  it is off the road within seconds. A cross marks the place.
 - Break it: Many roads. Like E8.2 it opens on the failure, and the switch is the cure. On: the same drivers practice on
   four roads, and the wall turns green. Off: a new crowd that knows nothing but the oval.
 - Play: draw the practice road yourself. Can one road teach everything? Bends both ways are what it takes. And how fast
@@ -26,6 +26,16 @@ drivers and the breeding are E8.1's, moved to `packages/sim/src/breeding.ts` whe
   gets the same crowd to the bit.
 - **The roads were not picked.** `node tools/referee/src/roads.ts wall` writes the first four of one seed and the first
   twelve of another, every other one turned round. A steady hand can drive them all, which a test checks.
+- **But the design was tuned on them.** The spike that chose the crowd's size, the marking and four roads was judged on
+  24 roads of the exam's seed. So the claim is checked on 60 roads of a third seed (`roads.ts fresh 1`): seeds 1 to 8
+  pass 0, 0, 1, 38, 0, 0, 1 and 1 of 60 after the oval, and 60, 60, 60, 51, 59, 58, 56 and 60 after many roads.
+- **Which kind of overfitting.** The textbook's learner memorizes its examples and fails on more of the same kind. This
+  one cannot memorize a road; its examples were all of one kind, and the exam asks for others. A teacher may call that
+  practice that does not represent the exam. Either way practice cannot show it, and unseen roads can.
+- **The replay is not the exam.** The exam runs as fast as the crowd learns, and a champion that wrecks at once is done
+  in a fifth of a second. The first reviewer tapped a road and saw only a parked wreck.
+- **No cross on a road that is going well.** It lights up once a new champion is 15% of the way round, so that the wall
+  answers the switch before the first tick.
 - **A driver drives all the practice roads, and its marks are added up**, a lap at most on each. Other ways, tried in a
   spike that was not kept, on 24 new roads: a new road every generation (10 to 23 after 30 generations, by seed); meters
   instead of laps with the oval among the four, where the champion went on changing and the exam jumped about (11 to
@@ -45,7 +55,7 @@ crowd is another, the twelve champions a third.
 
 ## Targets
 
-- Headline: new roads passed, of 12. It is 0 beside "practice, 100% passed", and that pair is the lesson.
+- Headline: new roads passed, of 12. It is 0 beside "practice, % driven: 100", and that pair is the lesson.
 - Budgets at risk: script, 5 ms. 1,536 car-steps an update are a third more than E8.1's 1,152, and with four roads 768
   cars are handed to the renderer each frame. Laying seventeen roads before the first frame is about 18 ms each on the
   agents' machine, once.
@@ -66,7 +76,7 @@ What the exhibit does by itself, in script, seeds 1 to 8 (`node tools/referee/sr
 Seed 4 is worth a look: its oval champion happens to pass seven. Practice gave it full marks either way, which is the
 point: the practice score could not say.
 
-On the exhibit's clock the oval takes 8 to 11 seconds and the first ticks come about 8 seconds after the switch. One
+On the exhibit's clock the oval takes 8 to 11 seconds and the first ticks come 9 to 11 seconds after the switch. One
 road with bends both ways (E8.1's opening road, seeds 1 to 4) gives 0 to 11, and goes up and down.
 
 ## Spikes

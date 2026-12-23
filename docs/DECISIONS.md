@@ -3632,7 +3632,9 @@ oval perfectly and nothing else.
 - **Practice and exam on one board, all the time.** The champion of every generation drives twelve roads it never saw,
   beside the crowd that is practicing. The headline is the exam; the practice score stands under it at 100%.
 - **Every driver drives every practice road and is marked on all of them**, one lap at most on each. With four roads all
-  eight seeds tried end at 11 or 12 of 12.
+  eight seeds tried end at 11 or 12 of 12, and at 51 to 60 of 60 roads that nothing was tuned on.
+- **Tap a road and it is driven at the speed of life**, over and over, while the school goes on. For a champion that
+  wrecks at once the exam is over in a fifth of a second.
 - **Opens with the failure**, as E8.2 does and for the same reason. Turning the cure off starts a new crowd, because a
   driver that knows many roads does not unlearn them on an oval.
 - **In script, by an amount of work and not of time**: 1,536 car-steps an update.
@@ -3643,10 +3645,12 @@ oval perfectly and nothing else.
 
 **Alternatives.**
 
-- _A new practice road every generation, which costs nothing extra._ The exam jumped between 6 and 24 of 24.
+- _A new practice road every generation, which costs nothing extra._ After 30 generations the exam still stood anywhere
+  from 10 to 23 of 24, by seed.
 - _A slider for the number of roads._ With two or three the exam swung from 10 to 23 by seed: noise, not a lesson.
 - _The crowd on the GPU, with a road number for each car._ It would let thousands practice. 192 are enough for the
   lesson, and E8.1 shows the GPU doing it. Come back to this if a phone's script is over its budget.
-- _Too many weights, the textbook's overfitting._ This network cannot learn a road by heart. What it lacks is examples.
+- _Too many weights, the textbook's overfitting._ This network cannot learn a road by heart. What it lacks is other
+  kinds of example, so this is as much practice that does not represent the exam.
 
 **Reopen when.** A phone's script time is over 5 ms, or the human wants a fourth lesson.
