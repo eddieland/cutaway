@@ -18,10 +18,16 @@ export class RoadPencil {
     readonly #stroke: number[] = []
     #walkedM = 0
     #stillS = 0
+    #tooShort = false
 
     constructor(name: string, view: LandCamera) {
         this.#view = view
         this.ink = new InkLayer(`${name}-pencil`, MOST_POINTS, 'ground', 0.15)
+    }
+
+    /** What to tell whoever holds the pencil. */
+    get hint(): string {
+        return this.#tooShort ? 'too small, try again' : 'draw a loop here'
     }
 
     /** Call once a frame while the pencil is out. The new road, on the frame the loop closes; otherwise null. */
@@ -36,6 +42,7 @@ export class RoadPencil {
                 this.#walkedM += stepM
             }
             this.#stillS = 0
+            this.#tooShort = false
         } else {
             this.#stillS += dtS
         }
@@ -49,6 +56,7 @@ export class RoadPencil {
         if (n > 0 && ((this.#walkedM > 100 && homeM < HOME_M) || this.#stillS > REST_S)) {
             const corners = cornersFromStroke(stroke)
             this.putAway()
+            this.#tooShort = corners === null
             return corners === null ? null : layTrack(corners)
         }
         return null

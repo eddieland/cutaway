@@ -122,6 +122,6 @@ export async function runDriverProbe(renderer: WebGPURenderer): Promise<ProbeRes
         const detail = error instanceof Error ? error.message : String(error)
         return [{ id, name, status: 'error', detail }]
     } finally {
-        gpu.step.dispose()
+        gpu.dispose()
     }
 }

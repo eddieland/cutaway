@@ -175,7 +175,14 @@ export function createDriverStep(capacity: number) {
         runOf.element(instanceIndex).assign(run)
     })().compute(capacity)
 
-    return { capacity, weights, cars, runs, grid, step, uniforms: { steps, lengthM } }
+    const dispose = (): void => {
+        step.dispose()
+        // A kernel does not own its buffers, and three frees one only when it is told to.
+        for (const buffer of [weights, cars, runs, grid]) {
+            buffer.dispose()
+        }
+    }
+    return { capacity, weights, cars, runs, grid, step, uniforms: { steps, lengthM }, dispose }
 }
 
 export type DriverStep = ReturnType<typeof createDriverStep>

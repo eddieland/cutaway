@@ -36,11 +36,12 @@ they miss by more; the same seed teaches the same driver.
 
 ## What the build found
 
-- **A slip's answer has to include slowing down.** With steering alone 5 to 99 of 100 copies lasted a round, depending
-  on the seed; with the pedal eased as well, 98 to 100.
+- **A slip's answer has to include slowing down.** With steering alone at most 30 of 100 copies last the fourth round,
+  mostly none; with the pedal eased as well, 98 to 100 (seeds 1 to 30, `node tools/referee/src/roads.ts slips 1`).
 - **Hidden help hides the lesson.** The first controls eased off in bends for the visitor. Copies of simulated thumbs
-  then survived without slips, 88 to 99 of 100, because the visitor's own driving already showed them how to recover.
-  Without the help 29 to 65 last, and 98 to 100 with slips (three seeds each, eight simulated ways of driving).
+  then mostly survived without slips, because the visitor's own driving already showed them how to recover. Without the
+  help about half or fewer last, and nearly all with slips. The simulated thumbs were a throwaway script: only real ones
+  settle it.
 - **A wobbling teacher is a better one.** For the same reason. The last caption sends the visitor to try it.
 
 ## Targets

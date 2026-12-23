@@ -7,12 +7,15 @@
  *   node tools/referee/src/roads.ts keep      puts the school's weights in packages/sim/src/schooled-driver.ts
  *   node tools/referee/src/roads.ts evolve 1  breeds E8.1's crowd on an oval and on the opening road, from seed 1,
  *                                             and drives each champion on the exam's roads
+ *   node tools/referee/src/roads.ts slips 1   E8.2 as it runs untouched, from seed 1: copies that last each round,
+ *                                             before and after "Show it slips"
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { createRng } from '@cutaway/core'
 import type { Rng } from '@cutaway/core'
+import { Classroom } from '@cutaway/exhibit-do-as-i-do/classroom'
 import { breed, createCrowd, firstGeneration } from '@cutaway/exhibit-survival-of-the-furthest/technique'
 import {
     INPUTS,
@@ -206,9 +209,42 @@ function evolveExam(): void {
     }
 }
 
-const jobs: Readonly<Record<string, () => void>> = { write, exam, keep, evolve: evolveExam }
+/** E8.2's own schedule: the demonstrator at three times speed, then copies at twice, four lessons a step throughout. */
+function slipsExam(): void {
+    const seed = Number.parseInt(process.argv[3] ?? '1', 10)
+    const knockM = 3
+    const room = new Classroom(layTrack(OPENING_CORNERS), seed, createRng(seed))
+    const hands = new Float32Array(2)
+    let done = false
+    for (let step = 0; !done; step++) {
+        steadyHand(room.track, room.you, hands)
+        done = room.driveYou(hands[0] ?? 0, hands[1] ?? 0)
+        if (step % 3 === 2) {
+            room.teach(4, false)
+        }
+    }
+    room.newRound(knockM)
+    for (const slips of [false, true]) {
+        const lasted: number[] = []
+        const misses: string[] = []
+        for (let round = 0; round < 4; round++) {
+            for (const before = room.rounds; room.rounds === before;) {
+                room.stepCopies(knockM)
+                room.stepCopies(knockM)
+                room.teach(4, slips)
+            }
+            lasted.push(room.lasted)
+            misses.push((Math.sqrt(room.mistake / 2) * 50).toFixed(1))
+        }
+        console.log(
+            `seed ${seed}, slips ${slips ? 'on ' : 'off'}: ${lasted.join(', ')} of 100; misses ${misses.join(', ')} %`,
+        )
+    }
+}
+
+const jobs: Readonly<Record<string, () => void>> = { write, exam, keep, evolve: evolveExam, slips: slipsExam }
 const job = jobs[process.argv[2] ?? '']
 if (job === undefined) {
-    throw new Error('Say write, exam, keep or evolve')
+    throw new Error('Say write, exam, keep, evolve or slips')
 }
 job()

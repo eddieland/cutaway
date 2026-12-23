@@ -36,7 +36,7 @@ const SLIP_M = 4
 const SLIP_TURN = 0.8
 /**
  * And the pedal comes up by this much, the further off and the harder the steering. Without it the copies steer back
- * at full speed and overshoot: over four seeds 5 to 99 of 100 lasted a round, and with it 98 to 100.
+ * at full speed and overshoot: in the fourth round at most 30 of 100 last, and with it 98 to 100 (seeds 1 to 30).
  */
 const SLIP_EASE = 0.5
 /** A round for the copies, in seconds on the road. */
@@ -246,9 +246,13 @@ export class Classroom {
                 copy.heading = heading + turn
                 copy.speed = line[at * 4 + 3] ?? 0
             }
-            // Knocked right off the road, or on a road you never drove: the middle of it will do.
+            // Knocked right off the road, or on a road you never drove: knocked off its middle instead.
             if (!known || roomAt(track, copy.x, copy.z) < 0.4) {
-                putOnLine(copy, track, this.#rng.next() * track.lengthM, 0, turn, 8)
+                const alongM = this.#rng.next() * track.lengthM
+                putOnLine(copy, track, alongM, side, turn, 8)
+                if (roomAt(track, copy.x, copy.z) < 0.4) {
+                    putOnLine(copy, track, alongM, 0, turn, 8)
+                }
             }
         }
         this.onRoad = COPIES

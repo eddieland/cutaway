@@ -160,6 +160,11 @@ export function createBreedGpu(drivers: number) {
             for (const kernel of kernels) {
                 kernel.dispose()
             }
+            // A kernel does not own its buffers: at 16,384 drivers they are 12 MB.
+            step.dispose()
+            for (const buffer of [nextWeights, families, nextFamilies, scores, tallies]) {
+                buffer.dispose()
+            }
         },
     }
 }

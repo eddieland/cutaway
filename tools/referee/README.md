@@ -14,6 +14,7 @@ uv run train.py                                     # drivers taught on 1, 3, 10
 node src/roads.ts exam                              # each of them on 60 roads it never saw
 node src/roads.ts keep                              # the last into packages/sim/src/schooled-driver.ts
 node src/roads.ts evolve 1                          # E8.1's crowd bred on an oval and on the opening road, examined
+node src/roads.ts slips 1                           # E8.2 untouched: copies that last, before and after the slips
 ```
 
 `npm test` reads the fixtures and needs no Python. Write them again when the network, its order of weights or the update

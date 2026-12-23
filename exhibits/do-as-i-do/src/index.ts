@@ -73,7 +73,6 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     // ----- World -----
     const room = new Classroom(layTrack(decodeCorners(params.text('road')) ?? OPENING_CORNERS), ctx.seed, ctx.rng)
     const land = new DriverLand(gfx.stage)
-    land.setTrack(room.track)
     const cars = new DriverCars(gfx.stage, COPIES)
     const view = new BrainView('do-as-i-do')
     const marks = new InkLayer('do-as-i-do-your-line', MOST_EXAMPLES / 4 + 100, 'ground', 0.12)
@@ -91,6 +90,11 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     seat(crowd.value)
     crowd.onChange(seat)
 
+    // A link remembers who drives, but not what they learned. With nobody taught, start with the teaching.
+    if (wheel.value === 'copies' && room.guest === null && params.number('taught') === 0) {
+        wheel.value = 'you'
+    }
+
     // ----- Who is driving -----
     const hands = new Float32Array(2)
     /** Nobody has touched the wheel yet: a steady hand shows the way, until you push. */
@@ -103,15 +107,16 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     const showStick = (): void => {
         ctx.useStick(wheel.value === 'you' && !pencil.value)
     }
-    showStick()
-    pencil.onChange((out) => {
+    const showLand = (): void => {
         showStick()
-        if (out) {
+        if (pencil.value) {
             land.clear()
         } else {
             land.setTrack(room.track)
         }
-    })
+    }
+    showLand()
+    pencil.onChange(showLand)
     const handOver = (): void => {
         demo = false
         wheel.value = 'copies'
@@ -179,8 +184,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     // ----- HUD -----
     const headline = hud.headline('copies on the road')
     const lastedHud = hud.counter('lasted', 'lasted last round')
-    const missHud = hud.counter('miss', 'misses you by, %')
-    const examplesHud = hud.counter('examples', 'examples of you')
+    const missHud = hud.counter('miss', 'misses you by', '%')
+    const examplesHud = hud.counter('examples', 'examples seen')
     const lessonsHud = hud.counter('lessons', 'lessons taken')
 
     ctx.lesson.setSteps(
@@ -305,12 +310,24 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             }
             drawLine()
             if (driving && !steering && !pencil.value) {
-                gfx.debug.label('push where you want to go', you.x, 0, you.z + 4, LINE_HEX)
+                // Under the car on the screen, not over it. A road nobody has driven is also a blank page.
+                const text = room.examples > 0 || borrowed ? 'push where you want to go' : 'blank page: push to drive'
+                gfx.debug.label(text, you.x - (upright ? 6 : 3), 0, you.z + (upright ? -5 : 5), LINE_HEX)
+            }
+            // Left of the middle of the land, whichever way the screen is held.
+            const noteX = upright ? 0 : -28
+            const noteZ = upright ? -22 : 0
+            if (pencil.value) {
+                gfx.debug.label(road.hint, noteX, 0, noteZ, LINE_HEX)
+            } else if (demo) {
+                gfx.debug.label('a demonstrator. Push to drive', noteX, 0, noteZ, LINE_HEX)
+            } else if (borrowed && wheel.value === 'copies' && room.guest === null) {
+                gfx.debug.label('copies of the demonstrator', noteX, 0, noteZ, LINE_HEX)
             }
 
             headline.set(wheel.value === 'you' ? 0 : room.onRoad, COPIES)
             lastedHud.set(room.lasted)
-            missHud.set(Math.round(Math.sqrt(room.mistake / 2) * 500) / 10)
+            missHud.set(Math.sqrt(room.mistake / 2) * 50)
             examplesHud.set(room.examples)
             lessonsHud.set(room.learner.lessons)
         },
