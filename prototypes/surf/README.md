@@ -148,4 +148,5 @@ I would take the first. Its next piece is a helper that shows where you will lan
 - How it **feels** with a real mouse. Everything was tuned with the bot and by reasoning.
 - Speed on a real GPU. The pictures come from a software renderer.
 - The sound. It has never been heard.
-- Finishing a run by hand and seeing it saved as the best. Loading a saved run and racing it does work.
+- A person finishing a run. A script did, through keyboard and mouse events in the browser: 20.06 seconds, no falls,
+  saved as the best, and raced as the ghost after a restart and a reload.
