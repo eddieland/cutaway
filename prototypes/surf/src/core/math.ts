@@ -16,7 +16,12 @@ export const copyInto = (out: Vec3, from: Vec3): void => {
 
 export const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z
 
-export const horizontalSpeed = (v: Vec3): number => Math.sqrt(v.x * v.x + v.z * v.z)
+/** Not Math.hypot, whose last bit is the engine's own business: Math.sqrt must be exact, so replays agree. */
+export const flatLength = (x: number, z: number): number =>
+    // oxlint-disable-next-line unicorn/prefer-modern-math-apis -- hypot may differ between browsers, sqrt may not
+    Math.sqrt(x * x + z * z)
+
+export const horizontalSpeed = (v: Vec3): number => flatLength(v.x, v.z)
 
 export const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value))
 
@@ -42,13 +47,16 @@ const quarterSine = (x: number): number => {
     )
 }
 
-export const sinSteps = (steps: number): number => {
-    const wrapped = wrapSteps(steps)
-    const inHalf = wrapped % (2 * QUARTER)
-    const folded = inHalf > QUARTER ? 2 * QUARTER - inHalf : inHalf
-    const value = quarterSine((folded / QUARTER) * (Math.PI / 2))
-    return wrapped >= 2 * QUARTER ? -value : value
+/** Sine of an angle in whole turns. */
+export const sinTurns = (turns: number): number => {
+    const wrapped = turns - Math.floor(turns)
+    const inHalf = wrapped >= 0.5 ? wrapped - 0.5 : wrapped
+    const folded = inHalf > 0.25 ? 0.5 - inHalf : inHalf
+    const value = quarterSine(folded * 2 * Math.PI)
+    return wrapped >= 0.5 ? -value : value
 }
+
+export const sinSteps = (steps: number): number => sinTurns(steps / TURN)
 
 export const cosSteps = (steps: number): number => sinSteps(steps + QUARTER)
 
@@ -65,7 +73,7 @@ export const createRandom = (seed: number): (() => number) => {
     return () => {
         a = Math.trunc(a + 0x6d_2b_79_f5)
         let t = Math.imul(a ^ (a >>> 15), 1 | a)
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
         return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296
     }
 }

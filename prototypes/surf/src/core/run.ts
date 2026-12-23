@@ -1,7 +1,11 @@
-import { advanceAlong, type Course, type LinePoint } from './course.ts'
-import { copyInto, cosSteps, sinSteps, stepsFromRadians, vec } from './math.ts'
-import { createMover, createStepper, type Input, type Mover } from './move.ts'
-import { steppingOf, type Settings } from './settings.ts'
+import { advanceAlong } from './course.ts'
+import type { Course, LinePoint } from './course.ts'
+import { copyInto, cosSteps, dot, sinSteps, stepsFromRadians, vec } from './math.ts'
+import { createMover, createStepper, RESPAWN } from './move.ts'
+import type { Input, Mover } from './move.ts'
+import { steppingOf } from './settings.ts'
+import type { Settings } from './settings.ts'
+import { createSkier } from './ski.ts'
 
 export type RunPhase = 'ready' | 'running' | 'finished'
 
@@ -59,7 +63,7 @@ const placeAtStart = (run: Run): void => {
 }
 
 /** Put the player at the top of a section, moving along the line at the speed the course was laid out for. */
-export const placeAtSection = (run: Run, index: number): void => {
+const placeAtSection = (run: Run, index: number): void => {
     const section = run.course.sections[index]
     if (section === undefined || index === 0) {
         placeAtStart(run)
@@ -79,7 +83,10 @@ const pastEnd = (last: LinePoint, mover: Mover): boolean => {
 }
 
 export const createRunner = (course: Course, settings: Settings): ((run: Run, input: Input) => void) => {
-    const step = createStepper(course, settings)
+    const step =
+        settings.ski !== null && course.terrain !== null
+            ? createSkier(course.terrain, settings, settings.ski)
+            : createStepper(course, settings)
     const { wallMs } = steppingOf(settings)
     const last = course.line.at(-1)
 
@@ -99,6 +106,10 @@ export const createRunner = (course: Course, settings: Settings): ((run: Run, in
         if (run.phase === 'finished') {
             return
         }
+        if ((input.keys & RESPAWN) !== 0) {
+            fall(run)
+            return
+        }
         if (run.phase === 'running') {
             run.timeMs += wallMs
         } else if (mover.position.z < course.startZone * -1) {
@@ -106,10 +117,17 @@ export const createRunner = (course: Course, settings: Settings): ((run: Run, in
             run.news = 'start'
         }
         const v = mover.velocity
-        run.topSpeed = Math.max(run.topSpeed, Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z))
+        run.topSpeed = Math.max(run.topSpeed, Math.sqrt(dot(v, v)))
         run.lineIndex = advanceAlong(course.line, mover.position, run.lineIndex)
         const beside = course.line[run.lineIndex]
         if (beside === undefined || last === undefined) {
+            return
+        }
+        const yaw = stepsFromRadians(beside.heading)
+        const astray =
+            (mover.position.x - beside.at.x) * cosSteps(yaw) - (mover.position.z - beside.at.z) * sinSteps(yaw)
+        if (Math.abs(astray) > course.corridor) {
+            fall(run)
             return
         }
         if (mover.position.y < Math.min(beside.floor, course.line[run.lineIndex + 1]?.floor ?? beside.floor)) {
@@ -148,7 +166,11 @@ export const record = (inputs: number[], input: Input): void => {
 }
 
 /** Play a recording back through the same steps. Nothing else is stored: the same inputs are the same run. */
-export const replay = (inputs: readonly number[], runner: (run: Run, input: Input) => void, run: Run): (() => boolean) => {
+export const replay = (
+    inputs: readonly number[],
+    runner: (run: Run, input: Input) => void,
+    run: Run,
+): (() => boolean) => {
     let at = 0
     let used = 0
     const input: Input = { yaw: 0, keys: 0 }

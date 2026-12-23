@@ -1,4 +1,5 @@
-import { cosSteps, sinSteps, stepsFromRadians, vec, type Vec3 } from './math.ts'
+import { cosSteps, dot, flatLength, sinSteps, stepsFromRadians, vec } from './math.ts'
+import type { Vec3 } from './math.ts'
 import type { Difficulty } from './settings.ts'
 import type { Brush, Plane } from './world.ts'
 
@@ -22,7 +23,12 @@ export type Piece =
           /** Said to a new player as they come up to this ramp. */
           hint?: string
       }
-    | { kind: 'gap'; length: number; /** The speed this gap was laid out for. */ speed: number }
+    | {
+          kind: 'gap'
+          length: number
+          /** The speed this gap was laid out for. */
+          speed: number
+      }
 
 export interface CourseSpec {
     id: string
@@ -66,8 +72,19 @@ export interface RampShape {
     side: -1 | 1
 }
 
+/** Open ground: a height for every place. */
+export interface Terrain {
+    height: (x: number, z: number) => number
+    /** The upward normal of the ground at a place. */
+    normal: (x: number, z: number, out: Vec3) => void
+}
+
 export interface Course {
-    spec: CourseSpec
+    spec: Pick<CourseSpec, 'id' | 'title' | 'about' | 'startHint'>
+    /** Hills to ski on. Null on a surf course. */
+    terrain: Terrain | null
+    /** Straying further than this from the line, to the side, counts as a fall. */
+    corridor: number
     brushes: Brush[]
     ramps: RampShape[]
     line: LinePoint[]
@@ -109,10 +126,12 @@ const tan = (degrees: number): number => {
 }
 
 const planeThrough = (point: Vec3, normal: Vec3, kind: Plane['kind'] = 'face'): Plane => {
-    const length = Math.sqrt(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z)
+    const length = Math.sqrt(dot(normal, normal))
     const n = vec(normal.x / length, normal.y / length, normal.z / length)
     return { n, d: n.x * point.x + n.y * point.y + n.z * point.z, kind }
 }
+
+const low = (p: Vec3): Vec3 => vec(p.x, p.y - SKIRT, p.z)
 
 const boundsOf = (points: readonly Vec3[]): { min: Vec3; max: Vec3 } => {
     const min = vec(Infinity, Infinity, Infinity)
@@ -169,9 +188,8 @@ const rampPiece = (
     const along = minus(to.ridge, from.ridge)
     const flat = vec(along.x, 0, along.z)
     const outward = cross(flat, vec(0, 1, 0))
-    const low = (p: Vec3): Vec3 => vec(p.x, p.y - SKIRT, p.z)
     const under = cross(outward, along)
-    const { min, max } = boundsOf([from.ridge, to.ridge, ...left, ...right, ...left.map(low), ...right.map(low)])
+    const { min, max } = boundsOf([from.ridge, to.ridge, ...left, ...right, ...[...left, ...right].map((p) => low(p))])
     const back = forwardOf(from.heading)
     return {
         brush: {
@@ -200,14 +218,13 @@ const fallOver = (length: number, speed: number, slope: number): number => {
     return length * slope + 0.5 * LAYOUT_GRAVITY * seconds * seconds
 }
 
-export const buildCourse = (spec: CourseSpec, difficulty: Pick<Difficulty, 'rampWidth' | 'rampSteepnessDeg'>): Course => {
+export const buildCourse = (
+    spec: CourseSpec,
+    difficulty: Pick<Difficulty, 'rampWidth' | 'rampSteepnessDeg'>,
+): Course => {
     const lip = -PLATFORM.depth
     const brushes: Brush[] = [
-        boxBrush(
-            'start-platform',
-            vec(-PLATFORM.half, -PLATFORM.thick, lip),
-            vec(PLATFORM.half, 0, PLATFORM.half),
-        ),
+        boxBrush('start-platform', vec(-PLATFORM.half, -PLATFORM.thick, lip), vec(PLATFORM.half, 0, PLATFORM.half)),
     ]
     const ramps: RampShape[] = []
     const line: LinePoint[] = []
@@ -223,7 +240,7 @@ export const buildCourse = (spec: CourseSpec, difficulty: Pick<Difficulty, 'ramp
         const previous = line.at(-1)
         if (previous !== undefined) {
             const step = minus(at, previous.at)
-            s += Math.sqrt(step.x * step.x + step.z * step.z)
+            s += flatLength(step.x, step.z)
         }
         line.push({ at, s, heading, side, section, floor: at.y - drop - FALL_ALLOWED })
     }
@@ -299,6 +316,8 @@ export const buildCourse = (spec: CourseSpec, difficulty: Pick<Difficulty, 'ramp
     }
     return {
         spec,
+        terrain: null,
+        corridor: Infinity,
         brushes,
         ramps,
         line,

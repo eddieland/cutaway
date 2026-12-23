@@ -1,6 +1,9 @@
-import { clamp, copyInto, cosSteps, dot, horizontalSpeed, radiansFromSteps, sinSteps, vec, type Vec3 } from './math.ts'
-import { steppingOf, type Settings } from './settings.ts'
-import { shallowest, sweep, type Brush, type Hit, type Hull } from './world.ts'
+import { clamp, copyInto, cosSteps, dot, flatLength, horizontalSpeed, radiansFromSteps, sinSteps, vec } from './math.ts'
+import type { Vec3 } from './math.ts'
+import { steppingOf } from './settings.ts'
+import type { Settings } from './settings.ts'
+import { shallowest, sweep } from './world.ts'
+import type { Brush, Hit, Hull } from './world.ts'
 
 /** The keys, as bits. */
 export const FORWARD = 1
@@ -8,6 +11,11 @@ export const BACK = 2
 export const LEFT = 4
 export const RIGHT = 8
 export const JUMP = 16
+/** Skis and jetpack only. */
+export const SKI = 32
+export const JET = 64
+/** Back to the last checkpoint. An input like any other, so that a replay goes back too. */
+export const RESPAWN = 128
 
 /** One step's input: where the view points (whole steps of a turn) and which keys are down. */
 export interface Input {
@@ -20,6 +28,9 @@ export interface Mover {
     velocity: Vec3
     onGround: boolean
     jumpHeld: boolean
+    /** What is left for the jetpack. */
+    energy: number
+    jetting: boolean
     /** Time left of the slowness a jump causes, under `jumpFatigue`. */
     fatigueMs: number
     /** Rose through the air at the end of the last step, off anything walkable. */
@@ -40,6 +51,8 @@ export const createMover = (at: Vec3): Mover => ({
     velocity: vec(0, 0, 0),
     onGround: false,
     jumpHeld: false,
+    energy: 0,
+    jetting: false,
     fatigueMs: 0,
     rising: false,
     onRamp: false,
@@ -57,7 +70,7 @@ const GROUND_PROBE = 2
 const MAX_BUMPS = 8
 const MAX_PLANES = 4
 /** How often crossing a seam goes wrong under `rampBug`. Tuned, not sourced. */
-const RAMP_BUG_ODDS = 1 / 250
+const RAMP_BUG_ODDS = 1 / 1500
 /** Degrees per second that full strafe assist can bend your path. */
 const ASSIST_TURN_DEG = 100
 
@@ -83,6 +96,23 @@ export const pushToward = (v: Vec3, wish: Vec3, cap: number, most: number): void
     v.z += wish.z * push
 }
 
+/** The way the keys push, flat and of length 1. False when they push nowhere. */
+export const readWish = (input: Input, out: Vec3): boolean => {
+    const forward = Number((input.keys & FORWARD) !== 0) - Number((input.keys & BACK) !== 0)
+    const side = Number((input.keys & RIGHT) !== 0) - Number((input.keys & LEFT) !== 0)
+    const sin = sinSteps(input.yaw)
+    const cos = cosSteps(input.yaw)
+    out.x = -sin * forward + cos * side
+    out.z = -cos * forward - sin * side
+    const length = flatLength(out.x, out.z)
+    if (length === 0) {
+        return false
+    }
+    out.x /= length
+    out.z /= length
+    return true
+}
+
 export interface World {
     brushes: readonly Brush[]
 }
@@ -101,22 +131,8 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
     const normals = Array.from({ length: MAX_PLANES }, () => vec(0, 0, 0))
     /** Set by `slide`: the highest walkable floor touched this step. */
     let touchedFloor = false
-
-    const readWish = (input: Input): number => {
-        const forward = Number((input.keys & FORWARD) !== 0) - Number((input.keys & BACK) !== 0)
-        const side = Number((input.keys & RIGHT) !== 0) - Number((input.keys & LEFT) !== 0)
-        const sin = sinSteps(input.yaw)
-        const cos = cosSteps(input.yaw)
-        wish.x = -sin * forward + cos * side
-        wish.z = -cos * forward - sin * side
-        const length = Math.sqrt(wish.x * wish.x + wish.z * wish.z)
-        if (length === 0) {
-            return 0
-        }
-        wish.x /= length
-        wish.z /= length
-        return engine.runSpeed
-    }
+    /** How fast the step began falling. */
+    let fallSpeed = 0
 
     const jump = (mover: Mover): void => {
         const v = mover.velocity
@@ -159,7 +175,8 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
 
     const fly = (mover: Mover, input: Input, wishSpeed: number): void => {
         const v = mover.velocity
-        const strafing = (input.keys & LEFT) !== 0 !== ((input.keys & RIGHT) !== 0)
+        const sides = input.keys & (LEFT | RIGHT)
+        const strafing = sides === LEFT || sides === RIGHT
         const speed = horizontalSpeed(v)
         if (difficulty.strafeAssist > 0 && strafing && speed > engine.airSpeedCap) {
             // Bend the path toward the view, by a set angle at most, and keep the speed.
@@ -219,6 +236,7 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
     const slide = (mover: Mover): void => {
         const v = mover.velocity
         copyInto(entry, v)
+        fallSpeed = -v.y
         const speedBefore = Math.sqrt(dot(v, v))
         let left = 1
         let held = 0
@@ -299,7 +317,6 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
     /** Decide whether there is ground underfoot, and land on it. */
     const settle = (mover: Mover, wasOnGround: boolean): void => {
         const v = mover.velocity
-        const fell = -entry.y
         let ground = false
         if (v.y <= engine.leaveGroundSpeed) {
             copyInto(target, mover.position)
@@ -319,7 +336,7 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
             v.y = 0
         } else if (touchedFloor && !wasOnGround) {
             if (faults.edgeBug) {
-                mover.event = fell > 0 ? 'edgebug' : mover.event
+                mover.event = fallSpeed > 0 ? 'edgebug' : mover.event
             } else {
                 ground = true
             }
@@ -337,7 +354,7 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
         mover.event = 'none'
         mover.onRamp = false
         touchedFloor = false
-        const wishSpeed = readWish(input)
+        const wishSpeed = readWish(input, wish) ? engine.runSpeed : 0
         const jumping = (input.keys & JUMP) !== 0
         // Gravity goes on in two halves, one each side of the move, so the path is right at any tick rate.
         const halfFall = difficulty.gravity * dt * 0.5

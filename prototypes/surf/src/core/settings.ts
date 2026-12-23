@@ -59,11 +59,30 @@ export interface Difficulty {
     checkpoints: boolean
 }
 
+/**
+ * The other way to move fast: friction off on contact, so that a hill turns height into speed, and a jetpack to buy the
+ * height back. The numbers are tuned here, not sourced.
+ */
+export interface Ski {
+    /** Upward push of the jetpack. It has to beat gravity to climb. */
+    jetLift: number
+    /** Sideways push of the jetpack toward the keys held, up to `jetPushSpeed` along them. */
+    jetPush: number
+    jetPushSpeed: number
+    energy: number
+    drainPerS: number
+    rechargePerS: number
+    /** How fast skiing bends toward the view, at a crawl. It fades with speed. */
+    carveDegPerS: number
+}
+
 export interface Settings {
     preset: string
     engine: Engine
     faults: Faults
     difficulty: Difficulty
+    /** Skis and a jetpack in place of surfing, or null. */
+    ski: Ski | null
     /** The frame rate the player set, which drives the physics only under `frameRatePhysics`. */
     clientFps: number
 }
@@ -119,6 +138,7 @@ export const PRESETS = {
             strafeAssist: 0,
             checkpoints: true,
         },
+        ski: null,
         clientFps: 100,
     },
     source: {
@@ -134,6 +154,7 @@ export const PRESETS = {
             strafeAssist: 0,
             checkpoints: true,
         },
+        ski: null,
         clientFps: 100,
     },
     easy: {
@@ -148,6 +169,31 @@ export const PRESETS = {
             tickHz: 128,
             strafeAssist: 0.6,
             checkpoints: true,
+        },
+        ski: null,
+        clientFps: 100,
+    },
+    ski: {
+        preset: 'ski',
+        engine: { ...ENGINE_SOURCE, runSpeed: 300, autoHop: true },
+        faults: NO_FAULTS,
+        difficulty: {
+            airAccelerate: 10,
+            gravity: 640,
+            rampWidth: 1,
+            rampSteepnessDeg: 0,
+            tickHz: 100,
+            strafeAssist: 0,
+            checkpoints: true,
+        },
+        ski: {
+            jetLift: 1080,
+            jetPush: 420,
+            jetPushSpeed: 1000,
+            energy: 100,
+            drainPerS: 52,
+            rechargePerS: 26,
+            carveDegPerS: 55,
         },
         clientFps: 100,
     },

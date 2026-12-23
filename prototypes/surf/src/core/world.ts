@@ -1,4 +1,5 @@
-import { dot, type Vec3 } from './math.ts'
+import { dot, flatLength } from './math.ts'
+import type { Vec3 } from './math.ts'
 
 /** A half-space: the solid side is where `n . p <= d`. */
 export interface Plane {
@@ -43,7 +44,7 @@ const PARALLEL = 1e-6
  */
 export const reach = ({ n, kind }: Plane, hull: Hull): number =>
     // Two pieces of a ramp meet exactly at their seam: were it to move out, they would overlap and catch the player.
-    kind === 'seam' ? 0 : hull.radius * Math.sqrt(n.x * n.x + n.z * n.z) + (n.y < 0 ? -n.y * hull.height : 0)
+    kind === 'seam' ? 0 : hull.radius * flatLength(n.x, n.z) + (n.y < 0 ? -n.y * hull.height : 0)
 
 const outsideBounds = (from: Vec3, to: Vec3, brush: Brush, hull: Hull): boolean => {
     const r = hull.radius + 2

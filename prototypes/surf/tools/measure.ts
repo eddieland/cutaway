@@ -1,11 +1,11 @@
 /** Run the bot over every course, preset and skill, and print how many runs finish. `--runs 200`, `--json`. */
 import { writeFileSync } from 'node:fs'
 
-import { createBot, SKILLS, type SkillId } from '../src/core/bot.ts'
-import { buildCourse, type CourseSpec } from '../src/core/course.ts'
-import { COURSES } from '../src/core/courses.ts'
-import { createRun, createRunner, type Run } from '../src/core/run.ts'
-import { clonePreset, steppingOf, type PresetId, type Settings } from '../src/core/settings.ts'
+import type { SkillId } from '../src/core/bot.ts'
+import { playBot } from '../src/core/play.ts'
+import type { CourseId } from '../src/core/play.ts'
+import { clonePreset } from '../src/core/settings.ts'
+import type { PresetId, Settings } from '../src/core/settings.ts'
 
 const argument = (name: string, fallback: string): string => {
     const at = process.argv.indexOf(`--${name}`)
@@ -14,18 +14,6 @@ const argument = (name: string, fallback: string): string => {
 
 const RUNS = Number(argument('runs', '200'))
 const LIMIT_S = 240
-
-const attempt = (spec: CourseSpec, settings: Settings, skill: SkillId, seed: number): Run => {
-    const course = buildCourse(spec, settings.difficulty)
-    const run = createRun(course, settings)
-    const step = createRunner(course, settings)
-    const bot = createBot(SKILLS[skill], seed)
-    const most = (LIMIT_S * 1000) / steppingOf(settings).wallMs
-    while (run.phase !== 'finished' && run.tick < most) {
-        step(run, bot(run))
-    }
-    return run
-}
 
 export interface Row {
     course: string
@@ -42,13 +30,13 @@ export interface Row {
     bySection: number[]
 }
 
-const measure = (spec: CourseSpec, settings: Settings, label: string, skill: SkillId): Row => {
-    const runs = Array.from({ length: RUNS }, (_, seed) => attempt(spec, settings, skill, seed + 1))
+const measure = (id: CourseId, settings: Settings, label: string, skill: SkillId): Row => {
+    const runs = Array.from({ length: RUNS }, (_, seed) => playBot(id, settings, skill, seed + 1, { limitS: LIMIT_S }))
     const done = runs.filter((run) => run.phase === 'finished')
     const clean = done.filter((run) => run.falls === 0)
     const times = done.map((run) => run.timeMs).toSorted((a, b) => a - b)
     return {
-        course: spec.id,
+        course: id,
         preset: label,
         skill,
         clean: clean.length / RUNS,
@@ -56,7 +44,10 @@ const measure = (spec: CourseSpec, settings: Settings, label: string, skill: Ski
         falls: runs.reduce((sum, run) => sum + run.falls, 0) / RUNS,
         medianS: (times[Math.floor(times.length / 2)] ?? 0) / 1000,
         topSpeed: runs.reduce((sum, run) => sum + run.topSpeed, 0) / RUNS,
-        bySection: runs[0]?.fallsBySection.map((_, i) => runs.reduce((n, run) => n + (run.fallsBySection[i] ?? 0), 0) / RUNS) ?? [],
+        bySection:
+            runs[0]?.fallsBySection.map(
+                (_, i) => runs.reduce((n, run) => n + (run.fallsBySection[i] ?? 0), 0) / RUNS,
+            ) ?? [],
     }
 }
 
@@ -76,17 +67,19 @@ const print = (row: Row): void => {
     process.stdout.write(`| ${cells.join(' | ')} |\n`)
 }
 
-const PRESET_IDS: PresetId[] = ['easy', 'cs16', 'source']
+const SURF_PRESETS: PresetId[] = ['easy', 'cs16', 'source']
+const COURSE_IDS: CourseId[] = ['first-light', 'long-water', 'open-hills']
 const SKILL_IDS: SkillId[] = ['beginner', 'regular', 'expert']
 process.stdout.write('| Course | Preset | Bot | Clean | Finished | Falls | Median s | Top speed | Falls by ramp |\n')
 process.stdout.write('| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n')
 const rows: Row[] = []
 const onlyCourse = argument('course', '')
 const onlyPreset = argument('preset', '')
-for (const spec of COURSES.filter((one) => onlyCourse === '' || one.id === onlyCourse)) {
-    for (const preset of PRESET_IDS.filter((one) => onlyPreset === '' || one === onlyPreset)) {
+for (const id of COURSE_IDS.filter((one) => onlyCourse === '' || one === onlyCourse)) {
+    const presets: PresetId[] = id === 'open-hills' ? ['ski'] : SURF_PRESETS
+    for (const preset of presets.filter((one) => onlyPreset === '' || one === onlyPreset)) {
         for (const skill of SKILL_IDS) {
-            const row = measure(spec, clonePreset(preset), preset, skill)
+            const row = measure(id, clonePreset(preset), preset, skill)
             rows.push(row)
             print(row)
         }
@@ -95,7 +88,6 @@ for (const spec of COURSES.filter((one) => onlyCourse === '' || one.id === onlyC
 
 if (process.argv.includes('--sliders')) {
     // One slider at a time, from the Source preset: which way is harder, and by how much.
-    const spec = COURSES[1]
     const changes: [string, Partial<Settings['difficulty']>][] = [
         ['base', {}],
         ['air 10', { airAccelerate: 10 }],
@@ -115,11 +107,9 @@ if (process.argv.includes('--sliders')) {
     for (const [label, change] of changes) {
         const settings = clonePreset('source')
         Object.assign(settings.difficulty, change)
-        if (spec !== undefined) {
-            const row = measure(spec, settings, label, 'regular')
-            rows.push(row)
-            print(row)
-        }
+        const row = measure('long-water', settings, label, 'regular')
+        rows.push(row)
+        print(row)
     }
 }
 const out = argument('out', '')

@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { createBot, SKILLS, type SkillId } from './bot.ts'
-import { buildCourse, type CourseSpec } from './course.ts'
+import { createBot, SKILLS } from './bot.ts'
+import type { SkillId } from './bot.ts'
+import { buildCourse } from './course.ts'
+import type { CourseSpec } from './course.ts'
 import { COURSES, FIRST_LIGHT, LONG_WATER } from './courses.ts'
-import { createRun, createRunner, record, replay, type Run } from './run.ts'
-import { clonePreset, steppingOf, type PresetId, type Settings } from './settings.ts'
+import { createRun, createRunner, record, replay } from './run.ts'
+import type { Run } from './run.ts'
+import { clonePreset, steppingOf } from './settings.ts'
+import type { PresetId, Settings } from './settings.ts'
 
 const play = (spec: CourseSpec, settings: Settings, skill: SkillId, seed: number, inputs: number[] = []): Run => {
     const course = buildCourse(spec, settings.difficulty)

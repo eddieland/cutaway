@@ -1,0 +1,292 @@
+:root {
+    --ink: #f6ead9;
+    --warm: #ffb066;
+    --cold: #7fdcec;
+    --panel: rgb(6 16 26 / 82%);
+    color: var(--ink);
+    font:
+        15px/1.4 ui-sans-serif,
+        system-ui,
+        sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #06101c;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    text-shadow: 0 1px 8px rgb(0 0 0 / 60%);
+    font-variant-numeric: tabular-nums;
+}
+
+#hud > div {
+    position: absolute;
+}
+
+.clock {
+    top: 20px;
+    left: 50%;
+    font-size: 34px;
+    font-weight: 600;
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+.clock::after {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.75;
+    content: attr(data-note);
+}
+
+.split {
+    top: 96px;
+    left: 50%;
+    font-size: 20px;
+    transform: translateX(-50%);
+}
+
+.split.ahead {
+    color: var(--cold);
+}
+
+.split.behind {
+    color: var(--warm);
+}
+
+.hint {
+    bottom: 27%;
+    left: 50%;
+    width: min(90vw, 620px);
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+.speed {
+    bottom: 52px;
+    left: 50%;
+    font-size: 44px;
+    font-weight: 700;
+    transform: translateX(-50%);
+}
+
+.keys {
+    bottom: 24px;
+    left: 24px;
+    display: flex;
+    gap: 6px;
+}
+
+.keys b {
+    padding: 4px 10px;
+    border: 1px solid rgb(246 234 217 / 35%);
+    border-radius: 6px;
+    font-weight: 600;
+    opacity: 0.6;
+}
+
+.keys b.on {
+    background: var(--warm);
+    color: #1a0f06;
+    opacity: 1;
+    text-shadow: none;
+}
+
+.progress {
+    right: 24px;
+    bottom: 32px;
+    left: calc(50% + 140px);
+    height: 4px;
+    background: rgb(246 234 217 / 22%);
+}
+
+.progress i,
+.energy i {
+    display: block;
+    background: var(--warm);
+}
+
+.progress i {
+    height: 100%;
+}
+
+.energy {
+    top: 50%;
+    right: 24px;
+    display: flex;
+    align-items: flex-end;
+    width: 10px;
+    height: 200px;
+    background: rgb(246 234 217 / 22%);
+    transform: translateY(-50%);
+}
+
+.energy i {
+    width: 100%;
+    background: var(--cold);
+}
+
+.banner {
+    top: 34%;
+    left: 50%;
+    width: 90vw;
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+    white-space: pre;
+    transform: translateX(-50%);
+}
+
+#menu {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    overflow: auto;
+    padding: 24px;
+    place-items: center start;
+}
+
+.panel {
+    width: min(620px, 100%);
+    padding: 24px;
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.panel button {
+    padding: 10px 16px;
+    border: 1px solid rgb(246 234 217 / 28%);
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.panel button:hover {
+    border-color: var(--warm);
+}
+
+.panel button:focus-visible,
+.panel summary:focus-visible,
+.panel input:focus-visible {
+    outline: 2px solid var(--cold);
+    outline-offset: 2px;
+}
+
+.panel button.on {
+    border-color: var(--warm);
+    background: rgb(255 176 102 / 16%);
+}
+
+.panel button.go {
+    border-color: var(--warm);
+    background: var(--warm);
+    color: #1a0f06;
+    font-weight: 700;
+}
+
+.courses {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.courses button {
+    text-align: left;
+}
+
+.courses span {
+    display: block;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.start,
+.presets {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.presets:empty {
+    display: none;
+}
+
+.help,
+.note {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.slider output {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.slider input {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--warm);
+}
+
+.toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.toggle input {
+    accent-color: var(--warm);
+}
+
+summary {
+    cursor: pointer;
+}
+
+@media (width < 640px) {
+    .courses,
+    .columns {
+        grid-template-columns: 1fr;
+    }
+}

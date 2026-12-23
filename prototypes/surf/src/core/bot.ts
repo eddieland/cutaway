@@ -1,6 +1,8 @@
 import type { LinePoint } from './course.ts'
-import { angleBetween, clamp, createRandom, gaussian, stepsFromRadians, vec, type Vec3 } from './math.ts'
-import { FORWARD, LEFT, RIGHT, type Input } from './move.ts'
+import { angleBetween, clamp, createRandom, gaussian, stepsFromRadians, vec } from './math.ts'
+import type { Vec3 } from './math.ts'
+import { FORWARD, LEFT, RIGHT } from './move.ts'
+import type { Input } from './move.ts'
 import type { Run } from './run.ts'
 import { steppingOf } from './settings.ts'
 
@@ -64,6 +66,38 @@ interface Glimpse {
 const WOBBLE_FADE_S = 0.35
 const FORWARD_HABIT_MS = 260
 
+/** The point on the line a distance ahead of where the bot thinks it is. */
+const pointAhead = (line: readonly LinePoint[], from: number, at: Vec3, distance: number): { x: number; z: number } => {
+    let left = distance
+    let { x, z } = at
+    for (let i = from + 1; i < line.length; i += 1) {
+        const next = line[i]
+        const before = line[i - 1]
+        if (next === undefined || before === undefined) {
+            break
+        }
+        const along = -(next.at.x - x) * Math.sin(next.heading) - (next.at.z - z) * Math.cos(next.heading)
+        if (along <= 0) {
+            continue
+        }
+        const step = Math.hypot(next.at.x - before.at.x, next.at.z - before.at.z)
+        const span = Math.min(along, step)
+        if (span >= left) {
+            const t = 1 - (span - left) / step
+            return {
+                x: before.at.x + (next.at.x - before.at.x) * t,
+                z: before.at.z + (next.at.z - before.at.z) * t,
+            }
+        }
+        left -= span
+        ;({ x, z } = next.at)
+    }
+    const last = line.at(-1)
+    return last === undefined
+        ? { x, z }
+        : { x: last.at.x - Math.sin(last.heading) * left, z: last.at.z - Math.cos(last.heading) * left }
+}
+
 export const createBot = (skill: Skill, seed: number): ((run: Run) => Input) => {
     const random = createRandom(seed)
     const input: Input = { yaw: 0, keys: 0 }
@@ -78,37 +112,6 @@ export const createBot = (skill: Skill, seed: number): ((run: Run) => Input) => 
     let keyWaitMs = 0
     let forwardMs = 0
     let writeAt = 0
-
-    const pointAhead = (line: readonly LinePoint[], from: number, at: Vec3, distance: number): { x: number; z: number } => {
-        let left = distance
-        let { x, z } = at
-        for (let i = from + 1; i < line.length; i += 1) {
-            const next = line[i]
-            const before = line[i - 1]
-            if (next === undefined || before === undefined) {
-                break
-            }
-            const along = -(next.at.x - x) * Math.sin(next.heading) - (next.at.z - z) * Math.cos(next.heading)
-            if (along <= 0) {
-                continue
-            }
-            const step = Math.hypot(next.at.x - before.at.x, next.at.z - before.at.z)
-            const span = Math.min(along, step)
-            if (span >= left) {
-                const t = 1 - (span - left) / step
-                return {
-                    x: before.at.x + (next.at.x - before.at.x) * t,
-                    z: before.at.z + (next.at.z - before.at.z) * t,
-                }
-            }
-            left -= span
-            ;({ x, z } = next.at)
-        }
-        const last = line.at(-1)
-        return last === undefined
-            ? { x, z }
-            : { x: last.at.x - Math.sin(last.heading) * left, z: last.at.z - Math.cos(last.heading) * left }
-    }
 
     return (run) => {
         const { wallMs, stepMs } = steppingOf(run.settings)
