@@ -7,7 +7,7 @@ request is never merged. Current state: **Phase 1 of 4, the grey room**, a 90 x 
 apparatus (a straight, mantle steps, a slide ramp, a wall-run trench, a surf pair, grapple trusses) and three practice
 targets at 8, 20 and 45 m. Not built yet, and planned in `NOTES.md`: the real level (the Anvil Spire) with its art and
 lighting, enemies, bots and the bot API, the time trial with ghosts, the endless arena, the bot arena and the tournament
-runner (`npm run tournament` is declared, but its tool does not exist yet).
+runner.
 
 ## How to play
 
