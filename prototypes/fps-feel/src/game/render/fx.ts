@@ -71,10 +71,12 @@ const MARK_HEAT = 1
 const STITCH_TRACER_MPS = 320
 const STITCH_TRACER_M = 4
 const STITCH_TRACER_WIDTH_M = 0.018
-const KICK_TRACER_MPS = 220
-const KICK_TRACER_M = 1.5
-const KICK_TRACER_WIDTH_M = 0.014
-const KICK_TRACER_FADE_S = 0.06
+// A pellet is a whole line from muzzle to hit, born complete and gone by 100 ms: the length and speed are set so
+// the streak's tail never leaves the muzzle and its head is at the hit on the first frame.
+const KICK_TRACER_MPS = 4000
+const KICK_TRACER_M = 1000
+const KICK_TRACER_WIDTH_M = 0.035
+const KICK_TRACER_FADE_S = 0.05
 const LANCE_BEAM_S = 0.35
 const LANCE_BEAM_WIDTH_M = 0.06 // times the charge
 const LANCE_MIN_CHARGE = 0.2
@@ -82,6 +84,8 @@ const SHELL_TRAIL_S = 0.6
 const SHELL_PUFF_EVERY_M = 0.45
 const SHELL_EMBER_EVERY_M = 0.3
 const SHELL_RING_EVERY_M = 2
+const SHELL_LOCAL_CLEAR_M = 4 // your own shell lays no puff and no ring this far out
+const SHELL_JOIN_M = 3 // your own shell is drawn from the muzzle and meets its true path by here
 const BLAST_WHITE_S = 0.03
 const BLAST_S = 0.11
 const SHOCK_RING_S = 0.2 // the ease-out reaches the blast radius at 120 ms and hangs there as it fades
@@ -92,7 +96,7 @@ const LAND_RING_MPS = 8
 const LAND_RING_M = 1.2
 const LAND_RING_S = 0.15
 const LAND_DUST_MPS = 4
-const SLIDE_SPARKS_PER_S = 30 // at 12 m/s
+const SLIDE_SPARKS_PER_S = 60 // at 12 m/s
 const WALL_SPARKS_PER_S = 20
 const SPEED_LINES_FROM_MPS = 10
 const SPEED_LINES_FULL_MPS = 20
@@ -318,7 +322,7 @@ uniform float uFog;
 varying vec4 vCol;   // color, brightness
 varying vec4 vGeo;   // meters along the beam, meters across, 0..1 along the drawn piece, -1..1 across it
 varying vec4 vBeam;  // core half width, helix radius, helix line half width, age over life
-varying vec3 vMisc;  // kind, age, fog
+varying vec3 vMisc;  // kind, age, fog (times the beam's fade near the eye)
 
 void main() {
     vCol = vec4(0.0);
@@ -378,7 +382,10 @@ void main() {
     gl_Position = projectionMatrix * mv;
     vCol = vec4(aC.rgb, bright);
     vGeo = vec4(s, position.y * halfW, position.x, position.y);
-    vMisc = vec3(kind, age, exp(-uFog * max(-mv.z, 0.0)));
+    // Seen end-on from the muzzle the beam's core stacks into a white blob over the target: it fades in over its
+    // first six meters from the eye.
+    float nearFade = kind < 0.5 ? 1.0 : smoothstep(0.5, 6.0, -mv.z);
+    vMisc = vec3(kind, age, exp(-uFog * max(-mv.z, 0.0)) * nearFade);
 }
 `
 
@@ -1027,6 +1034,10 @@ export function createFx(game: Game): System {
     const trailX = new Float32Array(PROJ_MAX)
     const trailY = new Float32Array(PROJ_MAX)
     const trailZ = new Float32Array(PROJ_MAX)
+    const trailFlownM = new Float32Array(PROJ_MAX) // meters flown since launch
+    const trailOffX = new Float32Array(PROJ_MAX) // your own shell: muzzle minus the eye-born launch point
+    const trailOffY = new Float32Array(PROJ_MAX)
+    const trailOffZ = new Float32Array(PROJ_MAX)
 
     const trace = makeTrace()
     const traceFrom: Vec3 = v3()
@@ -1430,7 +1441,7 @@ export function createFx(game: Game): System {
         if (e.weapon === WEAPON_STITCH) {
             index = addStreak(STREAK_STITCH, e.from, e.to, lower, c, 6)
         } else if (e.weapon === WEAPON_KICKSHOT) {
-            index = addStreak(STREAK_KICK, e.from, e.to, lower, c, 5)
+            index = addStreak(STREAK_KICK, e.from, e.to, lower, c, 8)
         } else if (e.weapon === WEAPON_LANCE) {
             const known = e.actor >= 0 && e.actor < lastCharge.length
             const charge = known && lastCharge[e.actor] > LANCE_MIN_CHARGE ? lastCharge[e.actor] : LANCE_MIN_CHARGE
@@ -1704,7 +1715,7 @@ export function createFx(game: Game): System {
                     arr[o + 5] = 1.4 + 3 * rnd()
                     arr[o + 6] = hz * carry + hx * out
                     arr[o + 7] = 0.25 + 0.3 * rnd()
-                    arr[o + 10] = 0.02 + 0.012 * rnd()
+                    arr[o + 10] = 0.03 + 0.012 * rnd()
                     arr[o + 11] = 0.008
                 }
             } else {
@@ -1760,9 +1771,9 @@ export function createFx(game: Game): System {
         for (let i = 0; i < list.length && n < PROJ_MAX; i++) {
             const p = list[i]
             if (!p.alive) continue
-            const x = p.prevPos.x + (p.pos.x - p.prevPos.x) * alpha
-            const y = p.prevPos.y + (p.pos.y - p.prevPos.y) * alpha
-            const z = p.prevPos.z + (p.pos.z - p.prevPos.z) * alpha
+            let x = p.prevPos.x + (p.pos.x - p.prevPos.x) * alpha
+            let y = p.prevPos.y + (p.pos.y - p.prevPos.y) * alpha
+            let z = p.prevPos.z + (p.pos.z - p.prevPos.z) * alpha
             const speed = Math.sqrt(p.vel.x * p.vel.x + p.vel.y * p.vel.y + p.vel.z * p.vel.z)
             const dx = speed > 1e-4 ? p.vel.x / speed : 0
             const dy = speed > 1e-4 ? p.vel.y / speed : 0
@@ -1775,6 +1786,55 @@ export function createFx(game: Game): System {
             const shade = thumper ? 0.6 : 1
             const s = kind * 4
             const gain = SHELL_SHAPE[s + 3]
+            // Your own shell would sit on the crosshair with its smoke between you and the blast: it trails late and
+            // thin, and is drawn leaving the gun.
+            const mine = thumper && p.ownerActor === game.localActor
+
+            const slot = shellSlot(p.id)
+            let moved = 0
+            if (slot >= 0) {
+                trailSeen[slot] = 1
+                if (trailId[slot] !== p.id) {
+                    trailId[slot] = p.id
+                    trailEmber[slot] = 0
+                    trailFlownM[slot] = 0
+                    trailX[slot] = x
+                    trailY[slot] = y
+                    trailZ[slot] = z
+                    if (mine) {
+                        // Nothing for the first four meters: the launch is the gun's to show, not the smoke's.
+                        trailPuff[slot] = -SHELL_LOCAL_CLEAR_M
+                        trailRing[slot] = -SHELL_LOCAL_CLEAR_M
+                        muzzleWorld(WEAPON_THUMPER)
+                        trailOffX[slot] = muzzle.x - x
+                        trailOffY[slot] = muzzle.y - y
+                        trailOffZ[slot] = muzzle.z - z
+                    } else {
+                        trailPuff[slot] = 0
+                        // The first ring leaves with the shell: the launch reads from behind the gun.
+                        trailRing[slot] = SHELL_RING_EVERY_M - 0.8
+                        trailOffX[slot] = 0
+                        trailOffY[slot] = 0
+                        trailOffZ[slot] = 0
+                    }
+                }
+                if (!paused) {
+                    const mx = x - trailX[slot]
+                    const my = y - trailY[slot]
+                    const mz = z - trailZ[slot]
+                    moved = Math.sqrt(mx * mx + my * my + mz * mz)
+                    trailX[slot] = x
+                    trailY[slot] = y
+                    trailZ[slot] = z
+                    trailFlownM[slot] += moved
+                }
+                // The simulation fires from the eye; the drawn shell starts at the muzzle and joins the true path
+                // over its first three meters.
+                const join = 1 - Math.min(1, trailFlownM[slot] / SHELL_JOIN_M)
+                x += trailOffX[slot] * join
+                y += trailOffY[slot] * join
+                z += trailOffZ[slot] * join
+            }
             // A shell is born at the eye, so the camera starts inside it: it grows in over its first two meters
             // and reads as leaving the muzzle, never as a wall of case filling the view.
             const ex = x - cam.x
@@ -1814,27 +1874,7 @@ export function createFx(game: Game): System {
                 }
             }
 
-            const slot = shellSlot(p.id)
-            if (slot < 0) continue
-            trailSeen[slot] = 1
-            if (trailId[slot] !== p.id) {
-                trailId[slot] = p.id
-                trailPuff[slot] = 0
-                trailEmber[slot] = 0
-                // The first ring leaves with the shell: the launch reads from behind the gun.
-                trailRing[slot] = SHELL_RING_EVERY_M - 0.8
-                trailX[slot] = x
-                trailY[slot] = y
-                trailZ[slot] = z
-            }
-            if (paused) continue
-            const mx = x - trailX[slot]
-            const my = y - trailY[slot]
-            const mz = z - trailZ[slot]
-            const moved = Math.sqrt(mx * mx + my * my + mz * mz)
-            trailX[slot] = x
-            trailY[slot] = y
-            trailZ[slot] = z
+            if (slot < 0 || paused) continue
             // A recycled id or a teleport is not a trail.
             if (moved > 4 || kind === PROJ_MOTE) continue
             const tx = x - dx * 0.24
@@ -1847,7 +1887,7 @@ export function createFx(game: Game): System {
             R[R_NY] = -dy
             R[R_NZ] = -dz
             if (thumper || kind === PROJ_MORTAR) {
-                if (thumper) stylePuffs(TRAIL_SMOKE, 1.15, SMOKE_SHADE, 0.8, 0.62, 2.5)
+                if (thumper) stylePuffs(TRAIL_SMOKE, 1.15, SMOKE_SHADE, 0.8, mine ? 0.3 : 0.62, 2.5)
                 else stylePuffs(SHELL_BLACK, 2, SHELL_BLACK, 1, 0.6, 2.5)
                 while (trailPuff[slot] >= SHELL_PUFF_EVERY_M) {
                     trailPuff[slot] -= SHELL_PUFF_EVERY_M
@@ -1860,7 +1900,7 @@ export function createFx(game: Game): System {
                     pa[q + 4] = R[R_DX] * 1.2
                     pa[q + 5] = R[R_DY] * 1.2
                     pa[q + 6] = R[R_DZ] * 1.2
-                    pa[q + 7] = SHELL_TRAIL_S * (0.75 + 0.25 * rnd())
+                    pa[q + 7] = (mine ? 0.5 : 1) * SHELL_TRAIL_S * (0.75 + 0.25 * rnd())
                     pa[q + 10] = 0.13
                     pa[q + 11] = 0.36 + 0.14 * rnd()
                 }

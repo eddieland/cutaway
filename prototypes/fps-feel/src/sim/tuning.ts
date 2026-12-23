@@ -22,7 +22,7 @@ export const MOVE = {
     airWishCapMps: 1.0, // caps the projection test only: this is what makes air strafing gain speed
     airLowSpeedMps: 4.5, // below this horizontal speed the cap is this, so a standing jump travels
     coyoteTicks: 18,
-    jumpBufferTicks: 12,
+    jumpBufferTicks: 14,
     lazyHopTicks: 2, // grounded ticks before a held jump fires by itself
     lazyHopKeep: 0.9, // speed kept by that hop, never cut below run speed
     landPredictS: 0.1, // a double jump press this close to a landing waits for it instead
@@ -56,7 +56,7 @@ export const MOVE = {
     wallChestM: 1.3, // the wall has to be there at this height above the feet: a crate edge is not a wall
     wallMinSpeedMps: 5.0,
     wallEndSpeedMps: 3.0,
-    wallKeepFraction: 0.85,
+    wallKeepFraction: 0.93,
     wallRunSpeedMps: 11.0,
     wallRunAccelMps2: 25,
     wallBrakeMps2: 12,
@@ -78,7 +78,7 @@ export const MOVE = {
     wallCooldownTicks: 30,
     wallMinAirTicks: 6,
     wallGroundClearM: 0.6, // no attach with walkable ground this close below
-    wallHeadOnDot: 0.9, // velocity within 26 degrees of straight into the wall bounces, it does not run
+    wallHeadOnDot: 0.985, // velocity within 10 degrees of straight into the wall bounces, it does not run
     wallAwayDot: 0.5, // a wish direction more than this along the normal means "let go"
     wallAwayTicks: 6,
     wallBendDot: 0.8, // the normal may turn 37 degrees in a tick before the run breaks
@@ -119,6 +119,11 @@ export const MOVE = {
     grapplePullMaxMps: 20, // and after the ramp
     grapplePullRampTicks: 72,
     grapplePullMaxSpeedMps: 21, // the pull never raises total speed above max(this, current)
+    // An anchor at or below chest height caps the pull lower: entry speed plus a gain, never under the minimum.
+    grappleLowCapMinMps: 14,
+    grappleLowGainMps: 7,
+    grappleFullCapElev: 0.4, // sine of the rope's elevation at attach from which the full ceiling applies
+    grappleSteepDirY: 0.7, // a rope steeper than this that pulls against your travel lets go
     grappleGravity: 0.35,
     grappleArmMps: 4, // closing this fast arms the passed-the-anchor release
     grappleNearM: 2.0,
@@ -131,7 +136,7 @@ export const MOVE = {
     grappleReleaseHopMps: 3.0,
     grappleReleaseHopCapMps: 7.0,
     grappleExitUpMaxMps: 10,
-    grappleFreeCancelTicks: 30, // a shorter attach costs only the miss cooldown
-    grappleCooldownTicks: 150,
-    grappleMissCooldownTicks: 36,
+    grappleCooldownTicks: 150, // after an attach of grappleFullCooldownTicks or longer
+    grappleMissCooldownTicks: 36, // after a miss, and where a shorter attach starts from
+    grappleFullCooldownTicks: 60,
 }

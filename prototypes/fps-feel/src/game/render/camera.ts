@@ -251,11 +251,12 @@ type Kick = {
 
 const KICKS: Kick[] = []
 KICKS[WEAPON_STITCH] = {
-    upDeg: 0.35,
+    upDeg: 0.5,
     upChargeDeg: 0,
     yawDeg: 0.12,
     rollDeg: 0.1,
-    punch: makePunch(16, 140),
+    // The release outlasts four shots (one every 75 ms), so a held burst climbs toward STITCH_STACK_MAX_DEG.
+    punch: makePunch(16, 300),
     trauma: 0.04,
     traumaCharge: 0,
     fovPunchDeg: 0,

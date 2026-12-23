@@ -12,7 +12,7 @@
 import type { CollisionWorld } from './collide.ts'
 import { makeTrace, traceBox, traceRay } from './collide.ts'
 import type { Vec3 } from './math.ts'
-import { approach, v3, v3clone, v3copy, v3set, viewDir } from './math.ts'
+import { approach, saturate, v3, v3clone, v3copy, v3set, viewDir } from './math.ts'
 import { MOVE } from './tuning.ts'
 import type { Actor, Enemy, InputCmd, SpawnPoint, World } from './types.ts'
 import {
@@ -120,6 +120,7 @@ export function createActor(id: number, name: string, team: number): Actor {
         grapplePoint: v3(),
         grappleDir: v3(),
         grappleLen: 0,
+        grappleCapMps: MOVE.grapplePullMaxSpeedMps,
         grappleEnemy: -1,
         grappleCooldown: 0,
         grappleTicks: 0,
@@ -194,6 +195,7 @@ export function spawnActor(w: World, a: Actor, sp: SpawnPoint): void {
     a.mantleTicks = 0
     a.grapple = GRAPPLE_IDLE
     a.grappleLen = 0
+    a.grappleCapMps = MOVE.grapplePullMaxSpeedMps
     a.grappleEnemy = -1
     a.grappleCooldown = 0
     a.grappleTicks = 0
@@ -1029,8 +1031,7 @@ function tryMantle(w: World, col: CollisionWorld, a: Actor): boolean {
     a.mantleSpeed = Math.max(MOVE.mantleKeep * entry, MOVE.mantleMinExitMps)
     if (hs > 0.5 && (vel.x * dx + vel.z * dz) / hs >= MOVE.mantleStraightDot) {
         v3set(a.mantleDir, vel.x / hs, 0, vel.z / hs)
-    }
-    else v3set(a.mantleDir, dx, 0, dz)
+    } else v3set(a.mantleDir, dx, 0, dz)
 
     if (a.wallRunning) endWallRun(w, a, false, false)
     if (a.grapple === GRAPPLE_ATTACHED) releaseGrapple(w, a, false)
@@ -1210,6 +1211,15 @@ function attachGrapple(w: World, a: Actor, enemy: Enemy | null): void {
     const dy = anchor.y - (pos.y + MOVE.grappleChestM)
     const dz = anchor.z - pos.z
     a.grappleLen = Math.sqrt(dx * dx + dy * dy + dz * dz)
+    // A hook above you is a sling and may pull to the full ceiling. A hook on the floor ahead is only a tug: it adds
+    // a fixed gain to the speed you arrived with, so a run cannot buy top speed from flat ground in one second.
+    const hs0 = Math.sqrt(vel.x * vel.x + vel.z * vel.z)
+    const elev = a.grappleLen > 1e-6 ? dy / a.grappleLen : 0
+    const lowCapMps = Math.min(
+        MOVE.grapplePullMaxSpeedMps,
+        Math.max(MOVE.grappleLowCapMinMps, hs0 + MOVE.grappleLowGainMps),
+    )
+    a.grappleCapMps = lowCapMps + (MOVE.grapplePullMaxSpeedMps - lowCapMps) * saturate(elev / MOVE.grappleFullCapElev)
 
     // The rope catches a fall, and it never leaves you standing: from the ground it pops you into the air.
     if (vel.y < 0) vel.y *= MOVE.grappleAttachFallKeep
@@ -1301,6 +1311,11 @@ function grapplePull(w: World, a: Actor): void {
     dx /= dist
     dy /= dist
     dz /= dist
+    // A steep rope that has started to pull against your travel would winch your speed away: let go and keep it.
+    if (a.grappleTicks >= MOVE.grappleHopMinTicks && dy > MOVE.grappleSteepDirY && dx * vel.x + dz * vel.z < 0) {
+        releaseGrapple(w, a, true)
+        return
+    }
     let closing = vel.x * dx + vel.y * dy + vel.z * dz
     // Once you have really closed on the anchor, flying past it lets go: that is the sling.
     if (closing >= MOVE.grappleArmMps) {
@@ -1321,7 +1336,7 @@ function grapplePull(w: World, a: Actor): void {
         vel.y += dy * add
         vel.z += dz * add
         // The pull steers a fast Runner, it does not make one faster: no speed above the ceiling comes from it.
-        const cap = before > MOVE.grapplePullMaxSpeedMps ? before : MOVE.grapplePullMaxSpeedMps
+        const cap = before > a.grappleCapMps ? before : a.grappleCapMps
         const now = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
         if (now > cap) {
             const k = cap / now
@@ -1357,8 +1372,12 @@ function releaseGrapple(w: World, a: Actor, hop: boolean): void {
             if (vel.y > MOVE.grappleExitUpMaxMps) vel.y = MOVE.grappleExitUpMaxMps
         }
         if (a.knockbackTicks < MOVE.knockbackTicks) a.knockbackTicks = MOVE.knockbackTicks
-        a.grappleCooldown =
-            a.grappleTicks < MOVE.grappleFreeCancelTicks ? MOVE.grappleMissCooldownTicks : MOVE.grappleCooldownTicks
+        // The cooldown grows with the time attached, so a tap is cheap but a chain of taps is not free flight.
+        a.grappleCooldown = Math.round(
+            MOVE.grappleMissCooldownTicks +
+                (MOVE.grappleCooldownTicks - MOVE.grappleMissCooldownTicks) *
+                    Math.min(1, a.grappleTicks / MOVE.grappleFullCooldownTicks),
+        )
     } else {
         a.grappleCooldown = MOVE.grappleMissCooldownTicks
     }
@@ -1516,12 +1535,6 @@ function stepSlideMove(col: CollisionWorld, a: Actor): void {
     v3copy(startVel, vel)
     if (!slideMove(col, a, hull)) return
 
-    // Never step up while still rising, unless there is ground right below to step from.
-    if (startVel.y > 0) {
-        v3set(p0, startPos.x, startPos.y - MOVE.stepHeightM, startPos.z)
-        traceBox(col, tr, startPos, p0, HULL_MINS, hull)
-        if (tr.fraction >= 1 || tr.normal.y < MOVE.walkNormalY) return
-    }
     v3set(p0, startPos.x, startPos.y + MOVE.stepHeightM, startPos.z)
     traceBox(col, tr, startPos, p0, HULL_MINS, hull)
     if (tr.allSolid) return

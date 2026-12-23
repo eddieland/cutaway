@@ -59,6 +59,11 @@ const HIT_STREAK_S = 0.3
 const KILL_CHAIN_S = 2
 const DUCK_GAIN = 0.708 // 3 dB
 const DUCK_S = 0.12
+const HEAVY_HIT_DAMAGE = 40
+const HEAVY_DUCK_GAIN = 0.794 // 2 dB
+const HEAVY_DUCK_S = 0.04
+// A confirm on the shot's own instant sits under its 12 to 16 ms crack: it waits for the crack to pass.
+const HIT_CONFIRM_DELAY_S = 0.025
 // Past unity on purpose: the guns lean into the clipper's knee, which is where their weight comes from.
 const TRIM = 1.4
 const CLIP_KNEE = 0.7
@@ -505,17 +510,30 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
     let hitStreak = 0
     let lastKillS = -10
     let killChain = 0
+    let duckHoldEndS = -10
+
+    /** Everything but the confirms steps back for a moment, then returns over 80 ms. */
+    function duckWorld(t: number, gain: number, holdS: number): void {
+        duck.gain.cancelScheduledValues(t)
+        duck.gain.setValueAtTime(gain, t)
+        duck.gain.setValueAtTime(gain, t + holdS)
+        duck.gain.linearRampToValueAtTime(1, t + holdS + 0.08)
+        duckHoldEndS = t + holdS
+    }
 
     /** One confirm for everything that landed this tick: ten pellets are one thock, not ten tinks. */
     function flushHits(): void {
         if (hitDamage <= 0) return
-        const t = ctx.currentTime
+        const t = ctx.currentTime + HIT_CONFIRM_DELAY_S
         hitStreak = t - lastHitS < HIT_STREAK_S ? Math.min(hitStreak + 1, 12) : 0
         lastHitS = t
-        // Tink for 10 damage, thock for 120; a streak climbs half a semitone a hit.
-        const hz = 1500 * Math.pow(0.4, saturate((hitDamage - 10) / 110)) * semitones(hitStreak * 0.5) * vary(0.03)
+        // Tink at 2400 Hz for 10 damage, above the band the Stitch shot sweeps (2300 down to 950 Hz); thock at
+        // 600 Hz for 120. A streak climbs half a semitone a hit.
+        const hz = 2400 * Math.pow(0.25, saturate((hitDamage - 10) / 110)) * semitones(hitStreak * 0.5) * vary(0.03)
         const level = 0.3 + 0.16 * saturate(hitDamage / 120)
-        tone(feedback, t, 'triangle', hz * 1.3, hz, 0.01, level, 0.0006, 0.065)
+        // A light hit is a pure ping; a heavy one keeps the triangle's edge.
+        const body: OscillatorType = hitDamage < HEAVY_HIT_DAMAGE ? 'sine' : 'triangle'
+        tone(feedback, t, body, hz * 1.3, hz, 0.01, level, 0.0006, 0.065)
         tone(feedback, t, 'sine', hz * 2, hz * 2, 0, level * 0.35, 0.0005, 0.03)
         noise(feedback, t, white, 'bandpass', hz * 2.4, hz * 2.4, 1.5, level * 0.9, 0.0005, 0.014)
         if (hitCrit) {
@@ -530,11 +548,11 @@ function buildEngine(game: Game, ctx: AudioContext): Engine {
             tone(feedback, t, 'sine', bell, bell, 0, 0.15, 0.002, 0.36)
             tone(feedback, t, 'sine', bell * 2.005, bell * 2.005, 0, 0.045, 0.002, 0.22)
             // Everything else steps back 3 dB so the confirm owns the moment.
-            duck.gain.cancelScheduledValues(t)
-            duck.gain.setValueAtTime(DUCK_GAIN, t)
-            duck.gain.setValueAtTime(DUCK_GAIN, t + DUCK_S)
-            duck.gain.linearRampToValueAtTime(1, t + DUCK_S + 0.08)
+            duckWorld(t, DUCK_GAIN, DUCK_S)
             heat = Math.min(heat + 0.25, 1)
+        } else if (hitDamage >= HEAVY_HIT_DAMAGE && t >= duckHoldEndS) {
+            // A heavy hit gets a shorter, shallower step back; it never cuts a kill's duck short.
+            duckWorld(t, HEAVY_DUCK_GAIN, HEAVY_DUCK_S)
         }
         hitDamage = 0
         hitCrit = false

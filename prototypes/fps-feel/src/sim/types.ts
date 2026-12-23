@@ -107,6 +107,7 @@ export type Actor = {
     grapplePoint: Vec3 // hook tip while flying, anchor while attached
     grappleDir: Vec3
     grappleLen: number
+    grappleCapMps: number // total speed the pull may raise you to, set at attach from the anchor's elevation
     grappleEnemy: number // enemy id the hook is stuck in, or -1
     grappleCooldown: number
     grappleTicks: number // ticks attached: the pull ramps on it, and the HUD can show the time left

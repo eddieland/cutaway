@@ -50,7 +50,13 @@ const FLASH_S = 0.06
 // Just under the bloom threshold. A whole body above it floods the screen at close range (the bloom adds about as
 // much again over a large area), and a flash that hides the target is the opposite of feedback.
 const FLASH_POWER = 0.92
-const FLASH_HOLD_S = 0.03 // full white this long, then it falls: at 60 Hz every hit owns at least two frames
+const FLASH_HOLD_S = 0.03 // full white this long, then it falls: at 60 Hz a heavy hit owns at least two frames
+// One Stitch round is a tick on the body, a Kickshot blast or a Lance bolt is the full white: the flash is scaled by
+// the damage that landed on the body in one frame, and a light hit gets no hold.
+const FLASH_GAIN_MIN = 0.35
+const FLASH_GAIN_FROM_DAMAGE = 10
+const FLASH_GAIN_DAMAGE_SPAN = 50
+const FLASH_HOLD_FROM_DAMAGE = 40
 const PUNCH_BASE = 0.06 // share of scale a hit adds at the peak, plus PUNCH_PER_DAMAGE a point
 const PUNCH_PER_DAMAGE = 0.004
 const PUNCH_MAX = 0.32
@@ -142,6 +148,7 @@ const ROLE_NOZZLE = 4
 const EDGE_NONE = 0
 const EDGE_SEAMS = 1
 const EDGE_SOLID = 2 // the whole face counts as edge: a plate's thin sides
+const EDGE_RAILS = 3 // a quad whose first and third sides are edges: a band with no rungs across it
 const NO_EDGE = 10
 
 type P3 = [number, number, number]
@@ -206,9 +213,15 @@ function addFace(
         for (let j = 0; j < 3; j++) {
             g.pos.push(tri[j][0], tri[j][1], tri[j][2])
             g.nor.push(nx, ny, nz)
-            for (let m = 0; m < 3; m++) {
-                if (edges === EDGE_SOLID) g.edge.push(0)
-                else g.edge.push(real[m] ? (m === j ? heights[j] : 0) : NO_EDGE)
+            if (edges === EDGE_RAILS) {
+                // Each corner carries its distance to both rails, so both lines are known across the whole quad:
+                // a fan triangle alone knows only the rail it touches, and the other would be drawn notched.
+                g.edge.push(altitude(tri[j], pts[0], pts[1]), altitude(tri[j], pts[2], pts[3]), NO_EDGE)
+            } else {
+                for (let m = 0; m < 3; m++) {
+                    if (edges === EDGE_SOLID) g.edge.push(0)
+                    else g.edge.push(real[m] ? (m === j ? heights[j] : 0) : NO_EDGE)
+                }
             }
             const t = uv ? uv[idx[j]] : null
             g.info.push(role, flag, t ? t[0] : 0, t ? t[1] : 0)
@@ -251,6 +264,7 @@ function addInstanceData(geo: THREE.BufferGeometry, count: number): InstanceData
 const TARGET_CENTER_Y = 0.5
 const TARGET_SIDES = 8
 const TARGET_RING_SEGMENTS = 12
+const SHOCK_RING_SEGMENTS = 32
 // Radius and height above `pos`, bottom to top, then the role of the band that ends at each point. The lamp starts
 // at 0.745: what glows is what crits.
 const TARGET_PROFILE: [number, number, number][] = [
@@ -303,10 +317,10 @@ const PIP_ORDER = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11]
 const RING_T = 0.1
 const RING_H = 0.055
 
-function buildRing(): THREE.BufferGeometry {
+function buildRing(segments: number, slantEdges: number): THREE.BufferGeometry {
     const g = makeSoup()
-    const step = TAU / TARGET_RING_SEGMENTS
-    for (let i = 0; i < TARGET_RING_SEGMENTS; i++) {
+    const step = TAU / segments
+    for (let i = 0; i < segments; i++) {
         const a0 = i * step
         const a1 = a0 + step
         // Inside the section at mid-segment, where the straight chord sits closer in than the corners do.
@@ -317,15 +331,15 @@ function buildRing(): THREE.BufferGeometry {
         const top1 = lathePoint(1 + RING_T, RING_H, a1)
         const bot0 = lathePoint(1 + RING_T, -RING_H, a0)
         const bot1 = lathePoint(1 + RING_T, -RING_H, a1)
-        const pip = (PIP_ORDER[i] + 0.5) / TARGET_RING_SEGMENTS
+        const pip = (PIP_ORDER[i % PIP_ORDER.length] + 0.5) / PIP_ORDER.length
         addFace(g, [bot0, bot1, top1, top0], inside, ROLE_RING, EDGE_NONE, pip, [
             [0, 0],
             [1, 0],
             [1, 1],
             [0, 1],
         ])
-        addFace(g, [in0, in1, top1, top0], inside, ROLE_SHELL, EDGE_SEAMS)
-        addFace(g, [in0, in1, bot1, bot0], inside, ROLE_SHELL, EDGE_SEAMS)
+        addFace(g, [in0, in1, top1, top0], inside, ROLE_SHELL, slantEdges)
+        addFace(g, [in0, in1, bot1, bot0], inside, ROLE_SHELL, slantEdges)
     }
     return soupGeometry(g, 0)
 }
@@ -480,7 +494,7 @@ void main() {
     color = mix(color, line, face * linePart);
 
     // The ring a death leaves is drawn as its edges only, and the lines thin as it opens: light with hard edges.
-    if (shock > 0.5 && d > 0.012 + 0.035 * heat) discard;
+    if (shock > 0.5 && d > 0.03 + 0.035 * heat) discard;
     vec3 accent = mix(uChalk, uGold, crit);
     color = mix(color, accent * (0.5 + 3.0 * heat), shock);
     color = mix(color, mix(vec3(uFlashPower), uGold * 1.5, crit * 0.8), flash * (1.0 - shock));
@@ -677,6 +691,8 @@ export function createEnemyView(game: Game): System {
     const sAge = new Float32Array(SLOT_MAX) // seconds since it appeared
     const sDeadAge = new Float32Array(SLOT_MAX) // seconds since it died
     const sFlash = new Float32Array(SLOT_MAX) // seconds of flash left
+    const sFlashGain = new Float32Array(SLOT_MAX) // how white this flash goes, from the damage behind it
+    const sHitDamage = new Float32Array(SLOT_MAX) // damage landed since the last drawn frame: pellets arrive together
     const sCrit = new Float32Array(SLOT_MAX)
     const sPunchX = new Float32Array(SLOT_MAX)
     const sPunchV = new Float32Array(SLOT_MAX)
@@ -695,6 +711,8 @@ export function createEnemyView(game: Game): System {
         sAge[i] = 0
         sDeadAge[i] = 100
         sFlash[i] = 0
+        sFlashGain[i] = 0
+        sHitDamage[i] = 0
         sCrit[i] = 0
         sPunchX[i] = 0
         sPunchV[i] = 0
@@ -1062,7 +1080,7 @@ export function createEnemyView(game: Game): System {
 
     function buildTargetView(): KindView {
         const CAPACITY = 32
-        const RINGS = 3 // per drone: the pip ring, the line ring, and the ring of light its death leaves
+        const RINGS = 2 // per drone: the pip ring and the line ring
         const OUTER_R = 0.7
         const INNER_R = 0.58
         const OUTER_TILT = 0.24
@@ -1072,16 +1090,21 @@ export function createEnemyView(game: Game): System {
         const INNER_PRECESS = -1.7 // the tilted ring sweeps around the body: the gyroscope
         const RING_LIFE_S = 1.3
         const RING_FADE_S = 0.2
-        const SHOCK_S = 0.2
+        const SHOCK_S = 0.13 // gone before the band thins to a wireframe
         const SHOCK_R0 = 0.4
         const SHOCK_R1 = 2.0
 
         const bodyGeo = buildTargetBody()
-        const ringGeo = buildRing()
+        const ringGeo = buildRing(TARGET_RING_SEGMENTS, EDGE_SEAMS)
+        // The ring of light a death leaves opens to two meters: twelve sides and their rungs read as a wireframe
+        // there, so it has its own round, rung-free band.
+        const shockGeo = buildRing(SHOCK_RING_SEGMENTS, EDGE_RAILS)
         const bodyData = addInstanceData(bodyGeo, CAPACITY)
         const ringData = addInstanceData(ringGeo, CAPACITY * RINGS)
+        const shockData = addInstanceData(shockGeo, CAPACITY)
         const body = makeInstanced('enemy-target-body', bodyGeo, shellMaterial, CAPACITY)
         const rings = makeInstanced('enemy-target-rings', ringGeo, shellMaterial, CAPACITY * RINGS)
+        const shock = makeInstanced('enemy-target-shock', shockGeo, shellMaterial, CAPACITY)
 
         // Per slot, per ring: spin angle, precession angle.
         const angle = new Float32Array(SLOT_MAX * 2)
@@ -1094,6 +1117,7 @@ export function createEnemyView(game: Game): System {
         // The kill: shot direction and whether it was a crit, for the ring of light.
         const kDir = new Float32Array(SLOT_MAX * 3)
         let count = 0
+        let shockCount = 0 // only the deaths of the last SHOCK_S draw one
         const breakThrow: Throw = { along: 0, spread: 2.6, up: 1.2 }
 
         function ringQuat(i: number, k: number, tumbleS: number): THREE.Quaternion {
@@ -1141,7 +1165,7 @@ export function createEnemyView(game: Game): System {
             bodyData.aux[n * 3 + 2] = sun
             for (let k = 0; k < RINGS; k++) {
                 const a = (n * RINGS + k) * 3
-                ringData.aux[a] = k === 0 ? PART_PIPS : k === 1 ? PART_LINE : PART_SHOCK
+                ringData.aux[a] = k === 0 ? PART_PIPS : PART_LINE
                 ringData.aux[a + 1] = seed
                 ringData.aux[a + 2] = sun
             }
@@ -1152,7 +1176,7 @@ export function createEnemyView(game: Game): System {
             }
 
             const age = sAge[i]
-            const flash = saturate(sFlash[i] / (FLASH_S - FLASH_HOLD_S))
+            const flash = saturate(sFlash[i] / (FLASH_S - FLASH_HOLD_S)) * sFlashGain[i]
             const crit = sCrit[i]
             const health = saturate(e.health / e.maxHealth)
             // Seams stay cool until it is really hurt, then run from dull red to gold.
@@ -1191,10 +1215,9 @@ export function createEnemyView(game: Game): System {
                 const delay = SPAWN_S * (0.25 + 0.2 * k)
                 const s = (k === 0 ? OUTER_R : INNER_R) * easeOutBack((age - delay) / (SPAWN_S * 0.8)) * ringPunch
                 mat.compose(vecB, ringQuat(i, k, 0), vecC.set(s, s, s))
-                writeRing(n, k, flash, crit, heat, health)
+                // The pips never flash: health has to stay readable under fire.
+                writeRing(n, k, k === 0 ? 0 : flash, crit, heat, health)
             }
-            mat.copy(zeroMatrix)
-            writeRing(n, 2, 0, 0, 0, 0)
         }
 
         function poseDead(i: number, n: number, dt: number): void {
@@ -1266,10 +1289,15 @@ export function createEnemyView(game: Game): System {
                 vecB.set(sCenter[i * 3], sCenter[i * 3 + 1], sCenter[i * 3 + 2])
                 // Flattened along its own axis as it opens, so the band reads as a thinning line of light.
                 mat.compose(vecB, quat, vecC.set(s, s * (1 - 0.7 * t), s))
-                writeRing(n, 2, 0, crit, (1 - t) * (1 - t), 0)
-            } else {
-                mat.copy(zeroMatrix)
-                writeRing(n, 2, 0, 0, 0, 0)
+                const m = shockCount++
+                shock.setMatrixAt(m, mat)
+                shockData.fx[m * 4] = 0
+                shockData.fx[m * 4 + 1] = crit
+                shockData.fx[m * 4 + 2] = (1 - t) * (1 - t)
+                shockData.fx[m * 4 + 3] = 0
+                shockData.aux[m * 3] = PART_SHOCK
+                shockData.aux[m * 3 + 1] = 0
+                shockData.aux[m * 3 + 2] = 0
             }
         }
 
@@ -1297,12 +1325,13 @@ export function createEnemyView(game: Game): System {
         }
 
         return {
-            meshes: [body, rings],
+            meshes: [body, rings, shock],
             centerY: TARGET_CENTER_Y,
             blobRadiusM: 0.62,
             shards: 12,
             begin(): void {
                 count = 0
+                shockCount = 0
             },
             pose,
             end(): void {
@@ -1310,6 +1339,13 @@ export function createEnemyView(game: Game): System {
                 rings.count = count * RINGS
                 body.visible = count > 0
                 rings.visible = count > 0
+                shock.count = shockCount
+                shock.visible = shockCount > 0
+                if (shockCount > 0) {
+                    shock.instanceMatrix.needsUpdate = true
+                    shockData.fxAttr.needsUpdate = true
+                    shockData.auxAttr.needsUpdate = true
+                }
                 if (count === 0) return
                 body.instanceMatrix.needsUpdate = true
                 rings.instanceMatrix.needsUpdate = true
@@ -1353,7 +1389,11 @@ export function createEnemyView(game: Game): System {
     }
 
     function onHit(i: number, dirX: number, dirY: number, dirZ: number, damage: number, crit: boolean): void {
-        sFlash[i] = FLASH_S
+        sHitDamage[i] += damage
+        const landed = sHitDamage[i]
+        sFlashGain[i] =
+            FLASH_GAIN_MIN + (1 - FLASH_GAIN_MIN) * saturate((landed - FLASH_GAIN_FROM_DAMAGE) / FLASH_GAIN_DAMAGE_SPAN)
+        sFlash[i] = landed < FLASH_HOLD_FROM_DAMAGE ? FLASH_S - FLASH_HOLD_S : FLASH_S
         sCrit[i] = crit ? 1 : 0
         const punch = Math.min(PUNCH_MAX, PUNCH_BASE + PUNCH_PER_DAMAGE * damage)
         sPunchV[i] = Math.min(sPunchV[i] + punch * PUNCH.gain, PUNCH_MAX * PUNCH.gain)
@@ -1546,6 +1586,7 @@ export function createEnemyView(game: Game): System {
             for (let k = 0; k < 2; k++) stepBounce(sWobX, sWobV, i * 2 + k, WOBBLE, wobE, wobC, wobS)
             sSpin[i] *= spinKeep
             if (sFlash[i] > 0) sFlash[i] = Math.max(0, sFlash[i] - dt)
+            sHitDamage[i] = 0
 
             if (sAlive[i] === 1) {
                 const x = e.prevPos.x + (e.pos.x - e.prevPos.x) * alpha

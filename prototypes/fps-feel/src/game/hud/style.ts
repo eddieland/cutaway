@@ -1,6 +1,6 @@
 // The HUD's stylesheet, injected once from TypeScript so the single-file build needs no extra asset, and a tiny
 // element helper. The look follows docs/ART.md ("HUD"): condensed capitals, tabular figures, bone ink with a dark
-// one pixel outline, lines and type only during play, one filled panel in menus, gold as the single accent.
+// two pixel outline, lines and type only during play, one filled panel in menus, gold as the single accent.
 // Reserved hues keep their meaning: vermilion hurts, magenta is the grapple, verdigris is the wall-run.
 //
 // Everything is sized in em from the root's font size, which hud.ts sets from the viewport: one number scales it all.
@@ -22,8 +22,11 @@ const CSS = `
     --ink: ${INK};
     --accent: ${GOLD};
     --hurt: ${VERMILION};
-    --dim: rgb(242 235 221 / 55%);
-    --outline: 1px 0 var(--ink), -1px 0 var(--ink), 0 1px var(--ink), 0 -1px var(--ink);
+    --dim: rgb(242 235 221 / 80%);
+    /* Bone type over a bone wall: two pixels of ink all round, then a soft pool of it, carry the glyph. */
+    --outline: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink),
+        1.5px 1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px -1.5px var(--ink),
+        0 0 0.4em rgb(16 19 26 / 75%);
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -41,14 +44,14 @@ const CSS = `
 
 /* ---- speed: the hero number, right under the crosshair ---- */
 .fw-speed { position: absolute; left: 50%; top: calc(50% + 6.4em); width: 14em; margin-left: -7em; text-align: center; }
-.fw-speed-num { position: relative; display: inline-block; font-size: 2em; line-height: 1; letter-spacing: 0.04em;
-    transition: color 0.12s; }
+/* No transition on the tier colors: crossing a tier snaps, and a still frame always shows the tier it is in. */
+.fw-speed-num { position: relative; display: inline-block; font-size: 2em; line-height: 1; letter-spacing: 0.04em; }
 .fw-speed-unit { position: absolute; left: 100%; bottom: 0.45em; margin-left: 0.7em; font-size: 0.34em;
     color: var(--bone); opacity: 0.7; letter-spacing: 0.2em; }
 .fw-speed-bar { position: relative; height: 2px; margin: 0.45em 0.5em 0; background: rgb(16 19 26 / 45%);
     box-shadow: 0 0 0 1px rgb(16 19 26 / 45%); }
 .fw-speed-fill { position: absolute; inset: -1px 0; transform-origin: 0 50%; transform: scaleX(0);
-    background: rgb(242 235 221 / 75%); transition: background-color 0.12s; }
+    background: rgb(242 235 221 / 75%); }
 .fw-speed-tick { position: absolute; top: 3px; width: 1px; height: 5px; background: var(--bone);
     box-shadow: 0 0 0 1px rgb(16 19 26 / 45%); opacity: 0.8; }
 .fw-speed[data-tier='1'] .fw-speed-fill { background: var(--bone); }
@@ -70,7 +73,7 @@ const CSS = `
 .fw-stat { position: absolute; bottom: 2.4em; width: 13em; }
 .fw-health { left: 2.8em; }
 .fw-ammo { right: 2.8em; text-align: right; --wa: var(--bone); }
-.fw-stat-label { font-size: 0.78em; letter-spacing: 0.24em; color: var(--dim); }
+.fw-stat-label { font-size: 0.95em; letter-spacing: 0.24em; color: var(--dim); }
 .fw-ammo .fw-stat-label { color: var(--wa); }
 .fw-stat-num { font-size: 3.1em; line-height: 0.95; letter-spacing: 0.02em; }
 .fw-stat-line { position: relative; height: 2px; margin-top: 0.35em; background: rgb(16 19 26 / 45%);
@@ -81,7 +84,7 @@ const CSS = `
 .fw-health[data-low='1'] .fw-stat-fill { background: var(--hurt); }
 .fw-ammo[data-empty='1'] .fw-stat-num { color: var(--dim); }
 .fw-ammo[data-dry='1'] .fw-stat-num { animation: fw-dry 0.24s steps(2, jump-none) 1; }
-.fw-slots { display: flex; justify-content: flex-end; gap: 1.1em; margin-top: 0.7em; font-size: 0.86em; }
+.fw-slots { display: flex; justify-content: flex-end; gap: 1.1em; margin-top: 0.7em; font-size: 0.95em; }
 .fw-slot { position: relative; padding-bottom: 0.3em; color: var(--dim); white-space: nowrap; }
 .fw-slot-key { opacity: 0.6; margin-right: 0.45em; }
 .fw-slot::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sa);

@@ -27,7 +27,7 @@ brief, GUN gun brief, LAT latency brief, API `src/game/api.ts`, OURS chosen or d
 | airWishCap         | 1.0 m/s  |       | caps the projection test only, never the accel term       | SRC 0.76  |
 | airLowSpeed        | 4.5 m/s  |       | below this horizontal speed the cap is 4.5                | OURS      |
 | coyoteTicks        | 150 ms   | 18    | ground jump still allowed after leaving a ledge           | TF2 24    |
-| jumpBufferTicks    | 100 ms   | 12    | a press this early fires on the landing tick              | CEL       |
+| jumpBufferTicks    | 117 ms   | 14    | a press this early fires on the landing tick              | CEL       |
 | lazyHopTicks       | 17 ms    | 2     | a held jump re-jumps after 2 grounded ticks               | OURS      |
 | lazyHopKeep        | 0.9      |       | speed kept by a held-jump hop, never cut below run speed  | OURS      |
 | stepHeight         | 0.46 m   |       | level steps are at most 0.45 m                            | Q3        |
@@ -66,7 +66,7 @@ or 17.5 m/s (25 deg): the +3 to +6 m/s the level brief expects.
 | wallReach        | 0.35 m   |       | hull side to wall; probed left, right and along velocity     | TF2 0.33    |
 | wallMaxNormalY   | 0.2      |       | walls within 11 degrees of vertical                          | LVL         |
 | wallMinSpeed     | 5.0 m/s  |       | horizontal speed to attach; the run ends below 3.0           | OURS        |
-| wallKeepFraction | 0.85     |       | tangent speed is at least this share of the entry speed      | OURS        |
+| wallKeepFraction | 0.93     |       | tangent speed is at least this share of the entry speed      | OURS        |
 | wallRunSpeed     | 11.0 m/s |       | forward held: accelerate along the wall up to this           | TF2 10.7    |
 | wallRunAccel     | 25 m/s^2 |       | 8.5 to 11.0 in 0.1 s; no friction and no cap above 11.0      | TF2 38      |
 | wallAttachUp     | +2.0 m/s |       | `vy = clamp(vy + 2.0, 1.0, 3.5)`: arrests a fall             | TF2 6.35    |
@@ -82,9 +82,10 @@ or 17.5 m/s (25 deg): the +3 to +6 m/s the level brief expects.
 
 On the wall: a level attach (vy 2.5 after the lift) peaks +1.45 m at 0.86 s and is back at entry height at 1.5 s; a
 falling attach (vy 1.0) peaks +0.37 m. The natural exit is a jump near the top. A kick from an 11 m/s run leaves at 12.8
-m/s, 31 degrees off the wall; with forward held the chain settles at 13.0 on the wall and 14.5 in the air. Chains keep
-all of a faster entry speed. A kick crosses 5.3 m of wall spacing level, 6.1 m with a 1 m drop, 7.4 m with a double
-jump.
+m/s, 31 degrees off the wall; with forward held a chain entered at 11.5 climbs 13.0, 13.5, 13.9, 14.3 on the wall kick
+by kick, to 15.3 on the wall and 16.6 in the air after 8 kicks. Chains keep all of a faster entry speed. An approach
+more than 10 degrees off head-on attaches: at 12 m/s, 10 to 25 degrees off, it keeps 11.2. A kick crosses 5.3 m of wall
+spacing level, 6.1 m with a 1 m drop, 7.4 m with a double jump.
 
 ### 1.4 Mantle
 
@@ -98,7 +99,8 @@ jump.
 | mantleCooldown | 250 ms      | 30       |                                                  | TF2      |
 
 Ledge bands for the level: step to 0.45 m, jump onto to 1.0 m, mantle from a single jump to 2.4 m (reach 2.49), mantle
-from a double jump to 3.4 m (reach 3.51). Do not build ledges at 1.05 to 1.2 m or 2.4 to 2.6 m.
+from a double jump to 3.4 m (reach 3.51). Do not build ledges at 2.4 to 2.6 m. A jump that meets a face while rising,
+with the top less than a step (0.46 m) above the feet, steps onto it with its speed: 11.4 of 12 m/s.
 
 ### 1.5 Grapple
 
@@ -108,18 +110,23 @@ from a double jump to 3.4 m (reach 3.51). Do not build ledges at 1.05 to 1.2 m o
 | grappleHookSpeed    | 80 m/s       |       | 0.667 m per tick, one ray per tick; 25 m in 0.31 s       | TF2 76      |
 | grapplePullAccel    | 30 m/s^2     |       | toward the anchor, only while closing speed < target     | TF2 25.4    |
 | grapplePullTarget   | 10 to 20 m/s | 72    | closing-speed target, ramps over 0.6 s from attach       | TF2 to 20.3 |
-| grapplePullMaxSpeed | 21 m/s       |       | the pull never raises total speed above max(21, current) | OURS        |
+| grapplePullMaxSpeed | 21 m/s       |       | the pull never raises total speed above max(cap, speed)  | OURS        |
+| grappleLowCap       | 14 m/s, +7   |       | level anchor: cap is `min(21, max(14, entry + 7))`       | OURS        |
+| grappleFullCapElev  | 0.4          |       | rope elevation sine (24 degrees) where the cap is 21     | OURS        |
+| grappleSteepDirY    | 0.7          |       | steeper rope (44 degrees) pulling against you lets go    | OURS        |
 | grappleGravity      | 0.35         |       | gravity scale while attached                             | TF2 .25-.7  |
 | grappleNear         | 2.0 m        |       | auto-release distance (2.5 m for an enemy anchor)        | TF2 0.8-1.3 |
 | grappleMaxTicks     | 2.5 s        | 300   | auto-release                                             | OURS        |
 | grappleReleaseHop   | +3.0 m/s     |       | on release, if vy < 7: `vy = min(vy + 3.0, 7.0)`         | TF2 +5.08   |
 | grappleExitUpMax    | 10 m/s       |       | vy clamp on release: at most 2.5 m of rise afterwards    | OURS        |
-| grappleCooldown     | 1.25 s       | 150   | after an attach of 30 ticks or more                      | OURS        |
-| grappleMissCooldown | 300 ms       | 36    | after a miss, or a cancel inside 30 ticks                | TF2 grace   |
+| grappleCooldown     | 1.25 s       | 150   | after an attach of 60 ticks or more                      | OURS        |
+| grappleMissCooldown | 300 ms       | 36    | after a miss; an attach of t ticks costs 36 + 114 * t/60 | TF2 grace   |
 
 Measured from a run at 8.5 m/s toward an anchor 16 m ahead and 8 m up: a 0.25 s tug releases at 15.5 m/s, 0.5 s at 20.0
-m/s, and holding auto-releases at 1.03 s with 18.0 m/s horizontal and 10 m/s up (apex at anchor height). Entering at 20
-m/s the pull only steers. An anchor straight overhead lifts you 0.6 m above itself and no further.
+m/s, and holding auto-releases at 0.87 s with 19.1 m/s horizontal and 8.5 m/s up. Entering at 20 m/s the pull only
+steers. An anchor straight overhead lifts you 0.6 m above itself and no further. A hook on the floor 16 m ahead, held
+from the same run, releases at 15.5 m/s. Entering at 14.5 m/s under an anchor 75 degrees up and holding leaves at 14 m/s
+or more. An 18-tick tap costs a 70-tick cooldown.
 
 ### 1.6 Speed tiers
 
@@ -128,7 +135,7 @@ m/s the pull only steers. An anchor straight overhead lifts you 0.6 m above itse
 | Run, lazy hops            | 8.5          | holding jump keeps run speed; faster, it bleeds 10% a landing    |
 | Slide entry               | 11.5         | +3.0 boost once per 2 s; a hop 0.3 s later still has 10.6        |
 | Timed hops with strafing  | 9.5 to 14.7  | half efficiency: 9.5, 10.4, 11.2, 12.0 and 14.7 after 8 hops     |
-| Wall-run, wall-kick       | 11-13, 14.5  | the fastest surface a beginner can find                          |
+| Wall-run, wall-kick       | 11-15, 16.5  | the fastest surface a beginner can find; first kick 14.5         |
 | Slide ramp (20 deg, 16 m) | 16.0         | terrain teaches carrying speed                                   |
 | Kickshot air blast        | +7.0         | along minus view direction; +4.2 for later blasts in one airtime |
 | Thumper jump              | +8.2 to +8.9 | upward; 5.7 to 6.3 m apex with a jump, for 14 to 15 health       |
@@ -138,7 +145,7 @@ m/s the pull only steers. An anchor straight overhead lifts you 0.6 m above itse
 Bot checks (the metrics run fails outside the band): rest to 99% of run speed in 14 ticks +/-1; run to rest in 44 +/-2;
 jump apex 1.19 m in 83 ticks; perfect strafe `d(v^2)/dt` 49 to 55; forward-only air gain at 8.5 m/s is 0; a buffered hop
 keeps 100% and a lazy hop from 12 m/s keeps 89 to 91%; flat slide from 11.5 m/s goes 18.5 to 20.5 m; wall arc peak 1.3
-to 1.6 m; wall-kick chain 14 to 15 m/s; held grapple sling exits at 17 to 21 m/s; Thumper jump apex 5.5 to 6.5 m.
+to 1.6 m; wall-kick chain 14 to 17 m/s; held grapple sling exits at 17 to 21 m/s; Thumper jump apex 5.5 to 6.5 m.
 
 ## 2. State rules
 
@@ -166,7 +173,7 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
 
 ### 2.2 Jump, coyote, buffer, double jump
 
-1. A jump press sets `jumpBufferTicks = 12`. The first rule below that applies consumes the buffer.
+1. A jump press sets `jumpBufferTicks = 14`. The first rule below that applies consumes the buffer.
 2. Mantling: the jump waits and fires on the mantle's last tick as a ground jump (mantle-hop).
 3. Wall-running, or within 10 ticks of a wall running out: wall-jump (2.5).
 4. On the ground, or `airTicks <= 18` after walking or sliding off a ledge (not after a jump): ground jump with
@@ -177,7 +184,7 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
    there, keep the buffer and do not spend the double jump (landing prediction: the press becomes a perfect hop). Else
    double jump, kind `double`: `vy = 6.4 + 0.25 * max(0, vy)`, and horizontal velocity gains
    `clamp(8.5 - dot(vel, wishDir), 0, 4.5)` along the wish direction: it redirects or brakes, and adds nothing forward.
-7. A buffered press followed by a landing inside 12 ticks jumps on the landing tick with zero friction ticks.
+7. A buffered press followed by a landing inside 14 ticks jumps on the landing tick with zero friction ticks.
 8. Jump held with no buffered press (lazy hop): jump once grounded for 2 ticks and scale horizontal speed by 0.9, never
    below run speed. The same cost applies out of a slide. Timing the press is rewarded; holding still works.
 9. `airJumps` resets to 1 on landing, wall attach, mantle end and grapple attach.
@@ -208,11 +215,11 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
 1. Starts when all hold: airborne for 6 ticks or more with no walkable ground within 0.6 m below; not mantling, not
    grapple-attached, crouch not held, `wallCooldown` 0; horizontal speed 5.0 m/s or more; a 0.35 m hull trace to the
    left, the right or along horizontal velocity hits a surface with `abs(normal.y) <= 0.2` and no `SURF_NOWALLRUN`;
-   velocity is not within 26 degrees of head-on (`dot <= 0.9`); the wish direction does not point away (`dot <= 0.5`);
+   velocity is not within 10 degrees of head-on (`dot <= 0.985`); the wish direction does not point away (`dot <= 0.5`);
    and it is not the same wall as the last run. Wall magnetism: no key toward the wall is needed.
 2. Same wall means the same brush, or a normal within `dot > 0.9` whose plane is within 0.5 m of the last one. The
    lockout clears on landing, on attaching to a different wall, on mantle end and on grapple attach.
-3. On attach: tangent speed is `max(projected speed, 0.85 * horizontal speed)` along the wall in the direction of
+3. On attach: tangent speed is `max(projected speed, 0.93 * horizontal speed)` along the wall in the direction of
    travel; `vy = clamp(vy + 2.0, 1.0, 3.5)`; `airJumps = 1`; `wallSide` is set; `wallrunStart` is emitted.
 4. Every tick: probe 0.5 m toward the wall. With forward held and tangent speed below 11.0, accelerate along the tangent
    at 25 m/s^2; with back held, brake at 12 m/s^2; otherwise keep speed. Gravity is scaled by
@@ -244,19 +251,24 @@ one tick the order is mantle, wall-run, slide. The grapple overlays any state ex
    retracts at once with the 36-tick cooldown.
 3. On attach: `grappleLen` is the distance from the chest (feet + 1.0 m). Velocity is kept in full, except that downward
    vy is scaled by 0.4. On the ground, `vy = max(vy, 2.5)` and the actor leaves the ground. `airJumps = 1`. Friction is
-   suspended for 18 ticks. An enemy anchor flinches for 30 ticks. Emits `grappleAttach`.
+   suspended for 18 ticks. An enemy anchor flinches for 30 ticks. Emits `grappleAttach`. The pull's speed cap is set
+   here from the rope's elevation `e = dy / grappleLen`: `low = min(21, max(14, horizontal speed + 7))` and
+   `cap = low + (21 - low) * clamp(e / 0.4, 0, 1)`. A hook on the floor ahead is a tug; one overhead is the sling.
 4. Every tick while attached, with `dir` from chest to anchor and `closing = dot(vel, dir)`:
+    - After 12 ticks, if `dir.y > 0.7` and the horizontal part of `dir` opposes horizontal velocity, release: a steep
+      rope would only winch your speed away.
     - If `closing >= 4`, the release is armed. If armed and `closing < 0`, release: you have passed the anchor.
     - `target = 10 + 10 * min(1, ticks / 72)`. If `closing < target`, add `min(30 * dt, target - closing)` along `dir`,
-      then scale velocity back to `max(21, speed before the add)` if it went above that.
+      then scale velocity back to `max(cap, speed before the add)` if it went above that.
     - Gravity is scaled by 0.35. Normal air steering still applies, so strafing bends the line.
     - Rope: if the distance is at least `grappleLen` and `closing < 0`, remove the outward part of velocity. Then
       `grappleLen = min(grappleLen, distance)`: the rope reels in and never pays out.
-5. Releases on: button up; jump (then a double jump); distance below 2.0 m; the passed-anchor rule; 300 ticks; the ray
-   from eye to anchor blocked for 6 ticks; the anchored enemy dying. Emits `grappleRelease`.
+5. Releases on: button up; jump (then a double jump); distance below 2.0 m; the passed-anchor and steep-rope rules; 300
+   ticks; the ray from eye to anchor blocked for 6 ticks; the anchored enemy dying. Emits `grappleRelease`.
 6. On release after 12 or more attached ticks: if `vy < 7`, `vy = min(vy + 3.0, 7.0)`; then `vy = min(vy, 10)`.
-   Horizontal velocity is untouched. Friction is suspended for 18 ticks. Cooldown 150 ticks, or 36 when the attach
-   lasted under 30 ticks (a free cancel). Kindness: holding is always safe; every held grapple ends with speed kept.
+   Horizontal velocity is untouched. Friction is suspended for 18 ticks. Cooldown
+   `round(36 + 114 * min(1, attached ticks / 60))`: 70 for an 18-tick tap, 150 from 60 ticks. Kindness: holding is
+   always safe; every held grapple ends with speed kept.
 
 ## 3. Weapons
 
@@ -293,7 +305,9 @@ Movement hooks, exact:
    whole pattern rotated by a seeded angle, each pellet jittered 0.25 degrees. All ten land on a 100 health enemy inside
    about 6 m: a one-shot. On firing, `applyKnockback(-viewDir * K)`. K is 3.0 on the ground; 7.0 in the air, or from the
    ground at a pitch below -45 degrees (the shotgun jump: 1.2 m alone, 4.8 m right after a jump); 4.2 for every further
-   blast before touching ground or a wall. Backward it is a boost, forward an air brake.
+   blast before touching ground or a wall. Backward it is a boost. Forward it is a soft brake: only 40% (`brakeKeep`) of
+   the part of the kick that opposes your own horizontal velocity is applied, so a blast along a 14.5 m/s flight leaves
+   11.7 m/s, not 7.5.
 3. **Thumper is the rocket jump.** Splash damage and knockback fall linearly with the distance from the blast to the
    target's center and need a clear ray to it. A direct hit deals 100 and the full 10 m/s along the flight direction
    plus 4 m/s up, which pops enemies into the air for a follow-up. On yourself: 12 m/s at the center and a quarter of

@@ -34,7 +34,7 @@ const MAT_COUNT = 7
 // Indexed by the level's material index (sim/level.ts). ART.md's ceramic, deck and iron; the slate and the amber are
 // the grey room's own.
 const PALETTE: readonly number[] = [
-    0x8f8d88, // floor: deck gray, a touch cooler than ART.md's so the room stays gray under a warm sun
+    0x5f5d59, // floor: deck gray, well under the ceramic: at half the wall's value or less the walls read as walls
     0xd9d5cc, // wall: ceramic
     0x68707c, // trim: slate, cooler and a step darker than the floor it stands on
     0xd39a45, // accent: amber
@@ -60,7 +60,8 @@ const SUN_INTENSITY = 4.4
 // through, and the baked occlusion, which scales only this, shows in every corner.
 // The neutral tone map takes 0.04 off everything, so shade has to sit well above that to keep its form.
 const FILL_SKY = 0xcfddf5
-const FILL_GROUND = 0x7e7971
+// Blue from below as well as above: with a warm ground term, walls in shade came out a neutral gray.
+const FILL_GROUND = 0x5c6880
 const FILL_INTENSITY = 2.3
 const BOUNCE = 0.1 // sun bounced back onto faces that look away from it, as a share of the sun (ART.md, "Back fill")
 
@@ -99,7 +100,7 @@ type Flash = { color: number; radiusM: number; strength: number; lifeS: number }
 const FLASH_STITCH: Flash = { color: 0xcff4ff, radiusM: 5, strength: 0.45, lifeS: 0.05 }
 const FLASH_KICKSHOT: Flash = { color: 0xffd9a3, radiusM: 9, strength: 1.5, lifeS: 0.09 }
 const FLASH_THUMPER: Flash = { color: 0xcdbdff, radiusM: 6, strength: 0.8, lifeS: 0.07 }
-const FLASH_LANCE: Flash = { color: 0xa6beff, radiusM: 11, strength: 1.6, lifeS: 0.14 }
+const FLASH_LANCE: Flash = { color: 0xa6beff, radiusM: 11, strength: 0.8, lifeS: 0.14 }
 const FLASH_EXPLOSION: Flash = { color: 0xe6dcff, radiusM: 12, strength: 3.0, lifeS: 0.2 }
 const FLASH_GRAPPLE: Flash = { color: 0xff9ee5, radiusM: 6, strength: 1.2, lifeS: 0.15 }
 const FLASH_SLOTS = 2
@@ -262,22 +263,26 @@ if (lvMat == ${MAT_FLOOR}) {
     lvAlbedo = mix(lvAlbedo, mix(lvAlbedo * 0.14, lvAlbedo * 1.12, bars), lvStrip(lvEdge, 0.3));
 } else if (lvMat == ${MAT_PANEL}) {
     // Rungs: the vertical lines only. They strobe past as you run, and light up under whoever is on the wall.
-    float rung = lvGrid(lvUv, 0.05).x * (1.0 - 0.7 * smoothstep(40.0, 90.0, lvDist));
+    float rung = lvGrid(lvUv, 0.10).x * (1.0 - 0.7 * smoothstep(40.0, 90.0, lvDist));
     float border = lvStrip(lvEdge, 0.04);
     float near = uRunner.w * (1.0 - smoothstep(0.0, ${RUNNER_REACH_M.toFixed(1)}, distance(vLvPos, uRunner.xyz)));
     vec3 hue = lvAlbedo;
-    lvAlbedo = mix(hue * 0.55 * (1.0 + 0.6 * rung - 0.25 * lvMinor2.y), uChalk * 0.8, border);
-    // 0.35 holds the hue in shadow. Under the runner the rungs sit right at the bloom threshold and no higher:
-    // the wall fills half the view during a run, and anything hotter floods the frame.
-    float lit = 0.35 * (1.0 + 0.8 * rung) + near * (0.15 + 1.6 * rung);
+    lvAlbedo = mix(hue * 0.4 * (1.0 + 0.6 * rung - 0.25 * lvMinor2.y), uChalk * 0.8, border);
+    // 0.2 holds the hue in shadow and leaves the field dark, so the rungs (0.7) are the brightest thing on the
+    // wall and their strobe is what shows speed. Under the runner they sit right at the bloom threshold and no
+    // higher: the wall fills half the view during a run, and anything hotter floods the frame.
+    float lit = 0.2 * (1.0 + 2.5 * rung) + near * (0.15 + 1.6 * rung);
     lvGlow += hue * lit * (1.0 - border) + uChalk * (0.5 * border);
 } else if (lvMat == ${MAT_BEAM}) {
     lvAlbedo *= 1.0 + 0.6 * lvMajor + 0.3 * lvMinor;
-    // Magenta along every edge, so a beam is two bright lines from any side. Inside rope range it burns hot.
-    float trim = lvStrip(lvEdge, 0.07);
+    // Magenta along every edge, so a beam is two bright lines from any side, brighter inside rope range.
+    // 4 cm and no wider, and 3.0 at most: magenta's luminance is 0.29, so 3.0 stays under the bloom threshold. Above
+    // it the bloom of both lines fills the face between them and the iron reads as a magenta slab.
+    float trim = lvStrip(lvEdge, 0.04);
     float inRange = 1.0 - smoothstep(${(GRAPPLE_RANGE_M - 2).toFixed(1)}, ${GRAPPLE_RANGE_M.toFixed(1)}, lvDist);
     lvAlbedo = mix(lvAlbedo, uMagenta * 0.5, trim);
-    lvGlow += uMagenta * (trim * mix(2.0, 3.8, inRange));
+    // Dimmed inside 10 m: hanging 2 m under a beam its trim covers a large part of the view and would flood it.
+    lvGlow += uMagenta * (trim * mix(2.0, 3.0, inRange) * mix(0.35, 1.0, smoothstep(3.0, 10.0, lvDist)));
 }
 diffuseColor.rgb = lvAlbedo;
 `
@@ -521,15 +526,7 @@ function buildLevelGeometry(level: Level): Built {
     // What a buried corner must hold so that the cell, interpolating from the open corner `to` down to it, passes
     // through the right value where the edge between them enters the solid. A crease crosses the 1 m cells at any
     // height; without this every cell shades it differently and a sawtooth runs along each ramp and step.
-    function creaseFill(
-        cell: number[],
-        from: number,
-        to: number,
-        aoOpen: number,
-        n: Vec3,
-        t: Vec3,
-        b: Vec3,
-    ): number {
+    function creaseFill(cell: number[], from: number, to: number, aoOpen: number, n: Vec3, t: Vec3, b: Vec3): number {
         const bx = cell[from * 3]
         const by = cell[from * 3 + 1]
         const bz = cell[from * 3 + 2]

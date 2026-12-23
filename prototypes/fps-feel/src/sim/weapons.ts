@@ -149,6 +149,7 @@ export const KICKSHOT = {
     kickGround: 3.0, // m/s along minus the view direction
     kickAir: 7.0, // the first blast of an airtime, and a blast from the ground aimed below jumpPitchDeg
     kickAirRepeat: 4.2, // every further blast before touching ground or a wall
+    brakeKeep: 0.4, // share kept of the part of a kick that opposes the shooter's own horizontal velocity
     jumpPitchDeg: -45,
 }
 
@@ -778,7 +779,7 @@ function fireKickshot(w: World, a: Actor, def: WeaponDef, pitch: number): void {
         firePellet(w, a, def, KICKSHOT.outerDeg, turn + ((i + 0.5) * Math.PI * 2) / KICKSHOT.outerCount)
     }
 
-    // The gun kicks its shooter along minus the view: backward it is a boost, forward an air brake, down a jump.
+    // The gun kicks its shooter along minus the view: backward it is a boost, forward a soft brake, down a jump.
     // The first blast of an airtime is the big one, so it cannot be chained into flight.
     let kick = KICKSHOT.kickGround
     if (!a.onGround) {
@@ -788,7 +789,19 @@ function fireKickshot(w: World, a: Actor, def: WeaponDef, pitch: number): void {
         kick = KICKSHOT.kickAir
         a.airBlasts = 1
     }
-    applyKnockback(a, v3addScaled(impulse, ZERO, aim, -kick))
+    v3addScaled(impulse, ZERO, aim, -kick)
+    // Shooting the way you are going must not cost the run: most of the kick against your own travel is dropped.
+    const hs = Math.hypot(a.vel.x, a.vel.z)
+    if (hs > 1) {
+        const ux = a.vel.x / hs
+        const uz = a.vel.z / hs
+        const opp = impulse.x * ux + impulse.z * uz
+        if (opp < 0) {
+            impulse.x -= ux * opp * (1 - KICKSHOT.brakeKeep)
+            impulse.z -= uz * opp * (1 - KICKSHOT.brakeKeep)
+        }
+    }
+    applyKnockback(a, impulse)
 }
 
 function fireThumper(w: World, a: Actor): void {

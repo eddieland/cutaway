@@ -610,7 +610,7 @@ test('wall-run: the arc from a level attach peaks near 1.45 m', () => {
     near(r.a.pos.y - y0, -0.15, 0.15, 'back at entry height after 1.5 s')
 })
 
-test('wall-run: the wall-jump leaves faster than it arrived, and chains settle at 14.5', () => {
+test('wall-run: the wall-jump leaves faster than it arrived, and chains settle near 16.5', () => {
     // A corridor of two facing walls 5 m apart over a drop.
     const brushes = [
         boxBrush(-10, -1, -2, 10, 0, 20),
@@ -650,7 +650,7 @@ test('wall-run: the wall-jump leaves faster than it arrived, and chains settle a
         }
     }
     assert.equal(kicks, 7, 'six more kicks, wall to wall')
-    near(chain, 14, 15, 'chain speed')
+    near(chain, 16, 17, 'chain speed')
     note('wall-kick chain', `${chain.toFixed(2)} m/s`)
 })
 
@@ -800,6 +800,30 @@ test('mantle: gets onto a 2.2 m ledge from a single jump and hands the speed bac
     note('mantle, 2.2 m ledge', `${took} ticks, exits at ${(0.85 * 8.5).toFixed(2)} m/s`)
 })
 
+test('mantle: a jump that clips the lip of a 1.0 m ledge lands on top with its speed', () => {
+    const r = makeRig([floor(), boxBrush(-6, 0, -60, 6, 1.0, -12)], 0, 0, 0)
+    runUp(r)
+    // Hull front exactly 1.5 m short of the face, then a shove along the run and the jump on the same tick: the
+    // feet meet the face still rising, less than a step below the top and too close under it for a mantle.
+    r.a.pos.z = -12 + HULL_RADIUS + 1.5
+    applyKnockback(r.a, v3(0, 0, -3.5))
+    r.cmd.buttons = BTN_JUMP
+    tick(r)
+    r.cmd.buttons = 0
+    near(speedOf(r.a), 11.9, 12.1, 'entry speed')
+    assert.equal(last(r, 'jump')?.kind, 'ground')
+    let slowest = speedOf(r.a)
+    const landed = tickUntil(r, 120, (q) => {
+        slowest = Math.min(slowest, speedOf(q.a))
+        return q.a.onGround && q.a.pos.y > 0.99
+    })
+    assert.ok(landed > 0, 'arrives on the ledge')
+    near(r.a.pos.y, 1.0, 1.002, 'standing on top')
+    assert.ok(slowest > 11, `never loses the run on the lip: slowest ${slowest}`)
+    assert.ok(!embedded(r.w, r.a))
+    note('1.0 m ledge, jump 1.5 m before it at 12 m/s', `${slowest.toFixed(2)} m/s slowest, on top`)
+})
+
 test('mantle: needs intent, a ledge in reach, and room; a buffered jump hops off the top', () => {
     const ledge = (): Brush[] => [floor(), boxBrush(-6, 0, -40, 6, 2.2, -12)]
     // Looking away from the wall while drifting into it backward: no mantle.
@@ -865,6 +889,9 @@ test('mantle: needs intent, a ledge in reach, and room; a buffered jump hops off
 })
 
 // ---- grapple -----------------------------------------------------------------------------------------------------
+
+/** View pitch that hooks the 14.5 m ceiling so the rope is 75 degrees up once the Runner has flown under it. */
+const STEEP_AIM_RAD = (66 * Math.PI) / 180
 
 /** A beam whose near face is 16 m ahead and 8 m up from a run down -Z. */
 const beamCourse = (flags = 0): Brush[] => [floor(), boxBrush(-3, 7.5, -57, 3, 8.5, -56, 0, flags)]
@@ -955,7 +982,8 @@ test('grapple: misses, refusals, taps and jumps', () => {
     const tapHeld = tickUntil(tap, 60, (q) => q.a.grapple === GRAPPLE_IDLE)
     near(tapHeld, MOVE.grappleMinHoldTicks - 1, MOVE.grappleMinHoldTicks, 'a tap holds the minimum')
     assert.ok(Math.hypot(tap.a.vel.x, tap.a.vel.y, tap.a.vel.z) > 5, 'and it tugged')
-    assert.equal(tap.a.grappleCooldown, MOVE.grappleMissCooldownTicks, 'a short attach is a free cancel')
+    // The cooldown scales with the time attached: 36 after a miss, 150 from 60 ticks on the rope.
+    assert.equal(tap.a.grappleCooldown, 70, 'an 18-tick tap costs 70 ticks, not the miss cooldown')
 
     // Jump cuts the rope and is a double jump.
     const jump = makeRig(beamCourse(), 0, 0, -40)
@@ -967,7 +995,8 @@ test('grapple: misses, refusals, taps and jumps', () => {
     tick(jump)
     assert.equal(jump.a.grapple, GRAPPLE_IDLE)
     assert.equal(last(jump, 'jump')?.kind, 'double')
-    assert.equal(jump.a.grappleCooldown, MOVE.grappleCooldownTicks)
+    assert.equal(jump.a.grappleTicks, 41)
+    assert.equal(jump.a.grappleCooldown, 114, '41 of the 60 ticks that earn the full cooldown: 36 + 114 * 41 / 60')
 
     // A press just before the cooldown ends still fires.
     const early = makeRig([floor()], 0, 0, 0)
@@ -982,6 +1011,43 @@ test('grapple: misses, refusals, taps and jumps', () => {
     assert.equal(count(early, 'grappleFire'), 1)
     tick(early, 8)
     assert.equal(count(early, 'grappleFire'), 2, 'the buffered press fired')
+})
+
+test('grapple: a hook on the floor ahead is a tug, not a sling', () => {
+    const r = makeRig([floor()], 0, 0, 0)
+    runUp(r)
+    const start = speedOf(r.a)
+    aimAt(r, 0, 0, r.a.pos.z - 16)
+    r.cmd.buttons = BTN_GRAPPLE
+    assert.ok(tickUntil(r, 60, (q) => q.a.grapple === GRAPPLE_ATTACHED) > 0, 'the floor takes the hook')
+    near(r.a.grappleCapMps, start + 6.99, start + 7.01, 'the cap is the entry speed plus the gain')
+    r.cmd.pitch = 0
+    assert.ok(tickUntil(r, 400, (q) => q.a.grapple === GRAPPLE_IDLE) > 0, 'holding releases by itself')
+    near(speedOf(r.a), start + 3, 15.6, 'horizontal exit from a floor hook')
+    note('grapple, floor hook 16 m ahead, held', `${start.toFixed(1)} in, ${speedOf(r.a).toFixed(2)} m/s out`)
+})
+
+test('grapple: a held rope on a steep anchor lets go before it winches your speed away', () => {
+    // A ceiling 14.5 m up: hooked 14 m away, the rope stands about 75 degrees above the horizon.
+    const r = makeRig([floor(), boxBrush(-10, 14.5, -200, 10, 15.5, 200)], 0, 0, 0)
+    runUp(r)
+    applyKnockback(r.a, v3(0, 0, -6))
+    r.cmd.buttons = BTN_JUMP
+    tick(r)
+    r.cmd.moveZ = 0
+    near(speedOf(r.a), 14.4, 14.6, 'entry speed')
+    r.cmd.pitch = STEEP_AIM_RAD
+    r.cmd.buttons = BTN_GRAPPLE
+    assert.ok(tickUntil(r, 60, (q) => q.a.grapple === GRAPPLE_ATTACHED) > 0, 'the ceiling takes the hook')
+    const up = r.a.grapplePoint.y - (r.a.pos.y + MOVE.grappleChestM)
+    const elevDeg = (Math.asin(up / r.a.grappleLen) * 180) / Math.PI
+    near(elevDeg, 73, 77, 'rope elevation at attach')
+    r.cmd.pitch = 0
+    const held = tickUntil(r, 400, (q) => q.a.grapple === GRAPPLE_IDLE)
+    assert.ok(held > 0, 'holding releases by itself')
+    assert.ok(speedOf(r.a) >= 14, `entered at 14.5, left at ${speedOf(r.a)}`)
+    assert.ok(r.a.vel.z < 0, 'still travelling the way it came')
+    note('grapple, 75 degree anchor, held', `14.5 in, ${speedOf(r.a).toFixed(2)} m/s out after ${held} ticks`)
 })
 
 test('grapple: an anchor overhead lifts you a little above itself and no further', () => {

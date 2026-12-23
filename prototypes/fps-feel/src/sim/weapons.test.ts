@@ -457,14 +457,42 @@ test('Kickshot recoil moves the shooter: 3 on the ground, 7 in the air, 4.2 afte
     near(blast(), KICKSHOT.kickAir, 1e-9, 'and again on the wall')
     a.wallRunning = false
 
-    // Forward it is an air brake: the kick opposes the view.
+    // Forward it is a soft brake: the kick opposes the view, and only 40% of it lands against your own travel.
     while (a.refire[WEAPON_KICKSHOT] > 1) tickWeapons(w, a, makeCmd())
     a.onGround = true
     tickWeapons(w, a, makeCmd())
     a.onGround = false
     v3set(a.vel, 0, 0, -15)
     tickWeapons(w, a, cmd)
-    near(a.vel.z, -15 + KICKSHOT.kickAir, 1e-9, 'air brake')
+    near(a.vel.z, -15 + KICKSHOT.kickAir * KICKSHOT.brakeKeep, 1e-9, 'air brake')
+})
+
+test('a Kickshot blast along your own velocity keeps the run; backward and sideways blasts are whole', () => {
+    const w = makeWorld(5)
+    const a = addActor(w, 0, 0, 0)
+    equip(w, a, WEAPON_KICKSHOT)
+    const fire = makeCmd()
+    fire.buttons = BTN_FIRE
+    // First blast of an airtime, looking level down -Z, with the given velocity.
+    const blast = (vx: number, vz: number): void => {
+        while (a.refire[WEAPON_KICKSHOT] > 1) tickWeapons(w, a, makeCmd())
+        a.onGround = true
+        tickWeapons(w, a, makeCmd())
+        a.onGround = false
+        v3set(a.vel, vx, 0, vz)
+        tickWeapons(w, a, fire)
+    }
+
+    blast(0, -14.5)
+    assert.ok(Math.hypot(a.vel.x, a.vel.z) >= 11, `forward at 14.5 m/s leaves ${Math.hypot(a.vel.x, a.vel.z)}`)
+    near(a.vel.z, -14.5 + KICKSHOT.kickAir * KICKSHOT.brakeKeep, 1e-9, 'forward keeps 40% of the kick')
+
+    blast(0, 14.5)
+    near(a.vel.z, 14.5 + KICKSHOT.kickAir, 1e-9, 'backward is the whole boost')
+
+    blast(14.5, 0)
+    near(a.vel.x, 14.5, 1e-9, 'sideways: travel untouched')
+    near(a.vel.z, KICKSHOT.kickAir, 1e-9, 'sideways: the whole kick')
 })
 
 test('the shotgun jump: a Kickshot blast at the floor lifts the shooter about 1.2 m', () => {

@@ -18,7 +18,7 @@ import {
 import type { Actor, SimEvent } from '../../sim/types.ts'
 import { KICKSHOT, LANCE, stitchConeDeg } from '../../sim/weapons.ts'
 import type { Frame, Game } from '../api.ts'
-import { BONE, GOLD, MAGENTA, VERDIGRIS, VERMILION, el } from './style.ts'
+import { BONE, GOLD, MAGENTA, VERMILION, el } from './style.ts'
 
 export type Reticle = {
     onEvent(e: SimEvent): void
@@ -31,6 +31,8 @@ export type Reticle = {
 const DEG = Math.PI / 180
 const TAU = Math.PI * 2
 const INK = 'rgb(16 19 26)'
+// The ink edge under every stroke: opaque and this much wider, so a pale mark holds on a pale wall or a white flash.
+const EDGE = 3
 const WHITE = '#FFFFFF'
 // Player light is the weapon accent mixed halfway to white (docs/ART.md): the Lance's, for a full charge.
 const LANCE_PALE = '#A6BEFF'
@@ -107,7 +109,7 @@ export function createReticle(game: Game, parent: HTMLElement): Reticle {
         sigAt++
     }
 
-    // Straight strokes are collected and drawn twice: a dark pass one pixel larger all round, then the ink.
+    // Straight strokes are collected and drawn twice: a dark pass EDGE / 2 larger all round, then the color.
     const segs = new Float32Array(SEG_MAX * 4)
     let segCount = 0
 
@@ -129,12 +131,12 @@ export function createReticle(game: Game, parent: HTMLElement): Reticle {
             const l = Math.sqrt(dx * dx + dy * dy)
             const ux = l > 0 ? dx / l : 0
             const uy = l > 0 ? dy / l : 0
-            c.moveTo(segs[i] - ux, segs[i + 1] - uy)
-            c.lineTo(segs[i + 2] + ux, segs[i + 3] + uy)
+            c.moveTo(segs[i] - ux * EDGE * 0.5, segs[i + 1] - uy * EDGE * 0.5)
+            c.lineTo(segs[i + 2] + ux * EDGE * 0.5, segs[i + 3] + uy * EDGE * 0.5)
         }
-        c.globalAlpha = alpha * 0.8
+        c.globalAlpha = alpha
         c.strokeStyle = INK
-        c.lineWidth = width + 2
+        c.lineWidth = width + EDGE
         c.stroke()
         c.beginPath()
         for (let i = 0; i < segCount * 4; i += 4) {
@@ -150,11 +152,10 @@ export function createReticle(game: Game, parent: HTMLElement): Reticle {
 
     /** Strokes the current path (arcs and rings) with the same dark edge. */
     function strokePath(c: CanvasRenderingContext2D, width: number, color: string, alpha: number): void {
-        c.globalAlpha = alpha * 0.8
-        c.strokeStyle = INK
-        c.lineWidth = width + 2
-        c.stroke()
         c.globalAlpha = alpha
+        c.strokeStyle = INK
+        c.lineWidth = width + EDGE
+        c.stroke()
         c.strokeStyle = color
         c.lineWidth = width
         c.stroke()
@@ -166,10 +167,9 @@ export function createReticle(game: Game, parent: HTMLElement): Reticle {
     }
 
     function dot(c: CanvasRenderingContext2D, alpha: number): void {
-        c.globalAlpha = alpha * 0.8
-        c.fillStyle = INK
-        c.fillRect(-2, -2, 4, 4)
         c.globalAlpha = alpha
+        c.fillStyle = INK
+        c.fillRect(-1 - EDGE * 0.5, -1 - EDGE * 0.5, 2 + EDGE, 2 + EDGE)
         c.fillStyle = BONE
         c.fillRect(-1, -1, 2, 2)
     }
@@ -363,7 +363,8 @@ export function createReticle(game: Game, parent: HTMLElement): Reticle {
             strokeSegs(c, 1, BONE, 0.5)
             if (left > 0) {
                 seg(-WALL_HALF * left, WALL_Y, WALL_HALF * left, WALL_Y)
-                strokeSegs(c, 2, VERDIGRIS, 1)
+                // Bone, not verdigris: the panel behind it is verdigris, and the ink edge does the rest.
+                strokeSegs(c, 2, BONE, 1)
             }
         }
 

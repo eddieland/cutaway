@@ -130,8 +130,9 @@ const ROPE_SEGMENTS = 40
 const ROPE_RETRACT_S = 0.1
 
 // The hold: where the grip sits in front of the lens and how the barrel converges on the crosshair.
-const RIGHT_REST = new THREE.Vector3(0.158, -0.168, -0.37)
+const RIGHT_REST = new THREE.Vector3(0.17, -0.168, -0.37)
 const LEFT_REST = new THREE.Vector3(-0.225, -0.212, -0.35)
+const LANCE_FLASH_MESH_S = 0.035
 
 // ---- springs ------------------------------------------------------------------------------------------------------
 
@@ -187,6 +188,8 @@ const CERAMIC = lit(HEX_CERAMIC, 0.5, 0)
 const CERAMIC_EDGE = lit(HEX_CERAMIC, 0.4, 0, 0, 1.1) // ART: a face's edge is a catch-light that draws the outline
 const IRON = lit(HEX_IRON, 0.42, 0.85)
 const STEEL = lit(HEX_STEEL, 0.26, 1) // worn edges and working parts
+// The launcher's top faces lie flat under the sun beside the health number: polished steel there is a white patch.
+const GAUNTLET_STEEL = lit(HEX_STEEL, 0.5, 1)
 const GRIP = lit('#383B42', 0.9, 0)
 const CLOTH = lit('#434851', 0.96, 0)
 const BORE = lit('#1E2127', 0.9, 0.2)
@@ -1282,7 +1285,7 @@ function buildLance(kit: Kit, parent: THREE.Object3D): Rig {
         return p
     }
 
-    const flash = flashGeometry(4, 0.2, 0.011, 1, 0.3, 0.6)
+    const flash = flashGeometry(4, 0.09, 0.011, 1, 0.3, 0.3)
     const rig = finishRig('vm-lance', kit, WEAPON_LANCE, parent, b, g, [axis, 0.8], flash)
     rig.partA.position.set(0, axis + 0.014, -0.262)
     rig.partB.position.set(0, axis - 0.014, -0.262)
@@ -1318,11 +1321,11 @@ function buildGauntlet(kit: Kit, parent: THREE.Object3D): Gauntlet {
     }
     fbox(b, 0.036, 0.052, -0.024, 0.008, 0.012, 0.066, 0.006, CLOTH)
     // Launcher: iron housing with a ceramic lid on the forearm, a steel nozzle over the knuckles.
-    fbox(b, -0.022, 0.022, 0.04, 0.073, -0.24, -0.05, 0.006, IRON, STEEL)
+    fbox(b, -0.022, 0.022, 0.04, 0.073, -0.24, -0.05, 0.006, IRON, GAUNTLET_STEEL)
     fbox(b, -0.016, 0.016, 0.072, 0.0785, -0.232, -0.085, 0.003, CERAMIC, CERAMIC_EDGE)
     fbox(b, -0.0095, 0.0095, 0.0783, 0.0791, -0.216, -0.096, 0, BORE)
     const nozzle = [-0.05, 0.0165, -0.012, 0.0165, -0.004, 0.02, 0.02, 0.02, 0.026, 0.017]
-    tube(b, 0, 0.056, nozzle, 8, STEEL, { bore: 0.01, boreDepth: 0.03, capMat: IRON })
+    tube(b, 0, 0.056, nozzle, 8, GAUNTLET_STEEL, { bore: 0.01, boreDepth: 0.03, capMat: IRON })
     tube(g, 0, 0.056, [-0.044, 0.0171, -0.03, 0.0171], 8, glow(0), { capBack: false, capFront: false })
     // Readiness pips on the lid: they fill as the cooldown runs out.
     for (let i = 0; i < 4; i++) {
@@ -1933,10 +1936,10 @@ export function createViewmodel(game: Game): System {
         const tuck = smoothstep(10, 24, flatSpeed)
         pz += 0.018 * tuck
         py -= 0.008 * tuck
-        // slide: the gun cants over and comes to the middle
+        // slide: the gun cants over and drops; it stays clear of the reticle and the speed readout under it
         rz += 22 * DEG * slide.x
-        px -= 0.04 * slide.x
-        py += 0.014 * slide.x
+        px -= 0.012 * slide.x
+        py -= 0.01 * slide.x
         ry += 3 * DEG * slide.x
         // wall-run: lean away from the wall
         rz += 12.5 * DEG * wall.x
@@ -2018,15 +2021,15 @@ export function createViewmodel(game: Game): System {
             rig.partB.rotation.x = -2.4 * DEG * spread.x
             const full = chargeSmooth > 0.97 ? 0.75 + 0.25 * Math.sin(clock * 50) : 0
             const coilWipe = lanceFlash > 0.05 ? 1 : chargeSmooth
-            // The shot empties the coils from the level they were charged to. Any hotter and, with the gun kicked
-            // into the lens, bloom erases a third of the screen.
-            const coilLevel = (0.9 + 2.6 * Math.max(chargeSmooth, lanceFlash)) * blink
+            // The shot empties the coils from the level they were charged to. Only the wipe front may cross the
+            // bloom threshold of 1.0: any hotter and, with the gun kicked into the lens, the whole model goes white.
+            const coilLevel = (0.9 + 1.1 * Math.max(chargeSmooth, lanceFlash)) * blink
             setChan(gl, 1, coilLevel, coilWipe, Math.max(0.5 * lanceFlash, 0.5 * full), 0.07)
             const flicker = 0.8 + 0.2 * wobble(clock * 47, 3)
             setChan(
                 gl,
                 2,
-                5 * hum * flicker + 4.5 * lanceFlash,
+                5 * hum * flicker + 2 * lanceFlash,
                 1,
                 saturate(0.4 * chargeSmooth + full * 0.4 + 0.5 * lanceFlash),
                 0,
@@ -2035,7 +2038,9 @@ export function createViewmodel(game: Game): System {
 
         // ---- muzzle flash: on from the frame of the shot, for FEEL's time or one frame, whichever is longer
         const flashing = flashAge < flashDur
-        rig.flash.visible = flashing
+        // The Lance's star sits right under the crosshair, so it is gone before the eye looks for the hit; the light
+        // on the gun keeps the full time.
+        rig.flash.visible = flashing && (shown !== WEAPON_LANCE || flashAge < LANCE_FLASH_MESH_S)
         let flashNow = 0
         if (flashing) {
             const t = flashAge / flashDur
@@ -2043,11 +2048,11 @@ export function createViewmodel(game: Game): System {
             const size = flashGain * (0.7 + 0.5 * t)
             rig.flash.scale.set(size * flashMirror, size, size)
             flashUniforms['uColor'].value.copy(flashColors[shown])
-            flashUniforms['uLevel'].value = 7 * flashNow
+            flashUniforms['uLevel'].value = (shown === WEAPON_LANCE ? 4 : 7) * flashNow
             flashAge += Math.max(dt, 1e-4)
         }
         // The same light is the Lance's charge glow on its own prongs.
-        flashLight.intensity = feel.flashLight * flashNow + 0.2 * hum + 0.35 * lanceFlash
+        flashLight.intensity = feel.flashLight * flashNow + 0.2 * hum + 0.15 * lanceFlash
 
         // ---- the gauntlet
         const grappling = alive && a.grapple !== GRAPPLE_IDLE

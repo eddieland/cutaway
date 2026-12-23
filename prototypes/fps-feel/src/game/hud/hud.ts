@@ -27,7 +27,7 @@ const TIMES = '\u00d7'
 // Layout scales with the window: designed at 1080p, never smaller than is readable.
 const DESIGN_HEIGHT = 1080
 const DESIGN_WIDTH = 1500
-const SCALE_MIN = 0.85
+const SCALE_MIN = 1.0
 const SCALE_MAX = 2.5
 const BASE_FONT_PX = 14
 
