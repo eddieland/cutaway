@@ -282,6 +282,9 @@ export class GpuRunner implements CrowdRunner {
             renderer.getArrayBufferAsync(step.cars, null, 0, 16),
             renderer.getArrayBufferAsync(step.runs, null, 0, 16),
         ])
+        if (this.#disposed) {
+            return
+        }
         if (fresh) {
             const [weights, family] = await Promise.all([
                 renderer.getArrayBufferAsync(step.weights, null, 0, WEIGHTS * 4),
@@ -289,9 +292,6 @@ export class GpuRunner implements CrowdRunner {
             ])
             this.news.watchedWeights.set(new Float32Array(weights))
             this.news.families = countFamilies(new Uint32Array(family), this.#seen)
-        }
-        if (this.#disposed) {
-            return
         }
         const { watched } = this.news
         const [x, z, heading, speed] = new Float32Array(car)

@@ -1,15 +1,16 @@
 # A Learning wing: what an exploration found
 
-Written 2026-12-23. It is an experiment and a proposal: nothing here is accepted. Two exhibits are playable, **E8.1
-Survival of the Furthest** and **E8.2 Do As I Do**, on one small world: cars seen from above that learn to drive. This
-page answers the three questions asked, puts the lessons in order with their cost, and says what to cut.
+Written 2026-12-23. It is an experiment and a proposal. The two exhibits were merged the same day so that the demo could
+be shared; whether there is to be a wing is still open. Two exhibits are playable, **E8.1 Survival of the Furthest** and
+**E8.2 Do As I Do**, on one small world: cars seen from above that learn to drive. This page answers the three questions
+asked, puts the lessons in order with their cost, and says what to cut.
 
 ## In short
 
 - **PyTorch can now run in a page, but it is the wrong thing to put in this one.** Its official browser runtime is
-  experimental, about 1.4 MB, and runs models without training them. PyTorch trains beforehand and referees; the page
-  trains live with the gallery's own code.
-- **The page needs no new dependency.** A driver is 90 numbers, and one car's step is about 1,700 operations.
+  experimental, about 1.4 MB, and gives a page's script no way to train. PyTorch trains beforehand and referees; the
+  page trains live with the gallery's own code.
+- **The page needs no new dependency.** A driver is 90 numbers, and one car's step is at most about 3,500 operations.
 - **A phone's number is not known yet.** The device pass now measures it: open `/?pass=probes` and read the line
   "Drivers".
 - **Build three lessons and stop to look:** evolution, imitation, overfitting. Then reward. Leave pixels and dreaming.
@@ -24,8 +25,10 @@ There are real ways to run PyTorch in a tab, and all of them call themselves exp
 - **ExecuTorch, PyTorch's own runtime for devices, has a WebGPU backend.** Version 1.6.0 is on PyPI since 2026-11-04 and
   1.7.0 was tagged on 2026-12-21. Its documentation says "The WebGPU backend is experimental and under active
   development" ([overview][et-gpu], R). It runs a model that was exported beforehand. Its JavaScript interface has
-  modules and tensors and no training ([readme][et-wasm], R). The project states about 1.4 MB gzipped for the shared
-  runtime ([pull request 23944][et-size], R; not measured here).
+  modules and tensors and no training ([readme][et-wasm], R). Training on the device is coming, though: the backend's
+  own page lists "on-device training" among the workflows it has shown, and has a shader for one of PyTorch's optimizers
+  ([backend readme][et-back], R). That is a graph prepared beforehand, not a network you change in the page. The project
+  states about 1.4 MB gzipped for the shared runtime ([pull request 23944][et-size], R; not measured here).
 - **PyTorch itself, compiled to WebAssembly by volunteers, trains on the CPU.** [pyodide-pytorch][pyo-torch] (torch
   2.13.0, 2026-08-10, R) has gradients and optimizers, "does not support WebGPU autograd, optimizers", and is a download
   of "tens of MiB". A second build, from emscripten-forge, reaches WebGPU through a compiler; its phone support and size
@@ -61,14 +64,15 @@ Ask again if "driving from pixels" is ever built.
 
 | Part                                                       | Arithmetic, about | Reads from memory       |
 | ---------------------------------------------------------- | ----------------- | ----------------------- |
-| Sense: 7 rays, at most 14 looks each, 4 grid points a look | 1,500             | at most 392 grid points |
+| Sense: 7 rays, at most 14 looks each, 4 grid points a look | 2,700 to 3,200    | at most 392 grid points |
 | Think: 80 multiply-and-adds, 10 biases, 10 squashes        | 180               | 90 weights              |
 | Drive: speed, heading, place, progress, crash              | 50                | 5 grid points           |
 
-Sensing is most of it. The network, the thing people expect to be heavy, is a tenth. Most rays stop well short of 14
-looks, so this is a ceiling.
+Sensing is most of it. The network, the thing people expect to be heavy, is a twentieth. The count of a look (27 to 33,
+by how a blend is counted) was taken by the reviewer from the shader that three generates. Most rays stop well short of
+14 looks, so the total is a ceiling.
 
-**A frame.** The exhibit's opening state is 4,096 cars at 6 times real time: 24,576 car-steps a frame, at most 43
+**A frame.** The exhibit's opening state is 4,096 cars at 6 times real time: 24,576 car-steps a frame, at most 86
 million operations and 12 million reads, 2.4 million looks in all. The gallery has one measurement to hold beside it.
 Spike SR2 walked about 185,000 rays a millisecond on the iPhone at about 90 box tests each: 17 million box tests a
 millisecond. If a look costs what a box test costs, the crowd's sensing is a fraction of a millisecond there, and 16,384
@@ -99,13 +103,13 @@ costs a way to say what it is for.
 
 **Quick.** What a visitor will wait for is about 30 seconds.
 
-| Step up                        | Weights                            | What it takes                                                                     | Verdict            |
-| ------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
-| Rays and one small layer       | 90                                 | seconds, live                                                                     | built              |
-| Learning from reward, same net | about 200                          | a minute or more, live, by estimate; needs a spike                                | next, with care    |
-| Cars that see each other       | about 200                          | a neighbor search each step, as E4.4 has                                          | clear; not yet     |
-| Driving from pixels            | thousands to millions              | published runs on a similar game take [4 million steps][zoo], and some still fail | trained beforehand |
-| A car that dreams its track    | 4.8 million, in [World Models][wm] | 10,000 drives to learn the dream, then 1.8 million tries inside the training loop | cut                |
+| Step up                        | Weights                            | What it takes                                                                                                                              | Verdict            |
+| ------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| Rays and one small layer       | 90                                 | seconds, live                                                                                                                              | built              |
+| Learning from reward, same net | about 200                          | a minute or more, live, by estimate; needs a spike                                                                                         | next, with care    |
+| Cars that see each other       | about 200                          | a neighbor search each step, as E4.4 has                                                                                                   | clear; not yet     |
+| Driving from pixels            | thousands to millions              | published runs on a similar game take [4 million steps][zoo], and some still fail                                                          | trained beforehand |
+| A car that dreams its track    | 4.8 million, in [World Models][wm] | 10,000 drives to learn the dream, then about 1.8 million more to train a driver on what the dream model sees (our product of its settings) | cut                |
 
 A 4.8-million-weight model is 19 MB as plain floats. A phone could hold and run it. Nobody could see why it works, and
 the gallery's promise is that you can.
@@ -130,12 +134,13 @@ Sizes are the roadmap's: S is a session or two, M several, L a week of them. The
 - **Do.** Watch; turn "Best have children" off; draw a road with a finger; change how different children are.
 - **See.** Confetti becomes one color: the crowd's families die out until a few are left. Yellow flags climb round the
   track with each record. One car's rays and network are lit as it drives.
-- **Break.** Pick parents blindly. Everything still changes and nobody learns: after nine generations 16 of 192 are on
-  the road at a moment when 144 are with the choosing on (the two capture shots, same seed).
+- **Break.** Pick parents blindly. Everything still changes and nobody learns: after nine generations the typical car
+  still gives out at 2% of a lap, against 42% with the choosing on (the two capture shots, same seed). Turned off in the
+  middle, a trained crowd forgets: over twelve generations from the tenth, the typical car fell from 45, 45 and 60% to
+  7, 8 and 29% (three seeds, in script).
 - **On the GPU.** All of it: sensing, thinking, driving, judging, breeding. Without WebGPU, 192 cars in script.
-- **Learns in.** 20 seconds. On the exhibit's own clock the typical car goes from 2% of a lap to about 45% in 11 to 23
-  seconds (192 cars, two seeds), and the first full laps come at 35 to 50 seconds. With the choosing off the typical car
-  is still at 2% after 70, though one lucky car gets half way: hence both numbers on screen.
+- **Learns in.** 20 seconds. On the exhibit's own clock the typical car goes from 2% of a lap to about 45% in 11 to 27
+  seconds (192 cars, three seeds), and the first full laps come at 35 to 50 seconds.
 - **Needs before it.** Nothing. It has no calculus and no examples, so it opens the wing.
 - **Left to do.** S. A phone's numbers, and what the review and the human change.
 
@@ -143,10 +148,14 @@ Sizes are the roadmap's: S is a session or two, M several, L a week of them. The
 
 - **Do.** Drive a lap. Let go. Turn "Show it slips" on.
 - **See.** A hundred copies of you leave your line and most crash. With slips they stay on.
-- **Break.** Slips off, which is how it starts: the failure is the lesson. Over seven seeds at most 51 of 100 copies of
-  a clean lap last a round, and 99 or 100 with slips, although the second network misses the teacher's moves by _more_.
+- **Break.** Slips off, which is how it starts: the failure is the lesson. Over thirty seeds of the exhibit as it runs
+  untouched, at most 55 of 100 copies last the first round and at most 36 the fourth, mostly none. Four rounds after the
+  switch 98 to 100 last, although the network now misses the teacher's moves by _more_: about 8% instead of 6
+  (`node tools/referee/src/roads.ts slips 1`, and so on).
 - **On the GPU.** Drawing only. Backpropagation for 90 weights and 64 examples is too small a job to be worth sending.
-- **Learns in.** During the lap you drive; slips take hold in about five seconds.
+- **Learns in.** During the lap you drive; slips take hold within a round, about six seconds. If you drive yourself,
+  nothing visibly learns until your lap is done, which is over half a minute: E8.1 is the one that wins people in the
+  first 30 seconds.
 - **Needs before it.** To have seen the network once, so it comes second.
 - **Precedent.** [DAgger][dagger] (2011) found it on a kart game: more laps "are all very similar and do not help the
   learner to learn how to recover from mistakes". [PilotNet][pilot] (2016) found it on real roads: "The network must
@@ -154,9 +163,10 @@ Sizes are the roadmap's: S is a session or two, M several, L a week of them. The
 - **Left to do.** S. Whether real thumbs fail as reliably as the simulated ones.
 
 **Two things the build taught**, both worth telling a visitor. The slip's answer must include _slowing down_: steering
-back at full speed, 5 to 99 of 100 survived, depending on the seed. And a teacher who wobbles teaches recovery by
-accident. A first version eased off in bends for the visitor, and that hidden help alone made 88 to 99 copies survive
-without slips, so it was taken out. A sloppy driver's copy can beat a perfect driver's.
+back at full speed, at most 30 of 100 survive the fourth round over the same thirty seeds, mostly none. And a teacher
+who wobbles teaches recovery by accident. A first version eased off in bends for the visitor, and that hidden help alone
+made most copies of a simulated thumb survive without slips (a throwaway simulation, not kept), so it was taken out. A
+sloppy driver's copy can beat a perfect driver's.
 
 ### 3. The Oval Champion: overfitting. Size S
 
@@ -238,6 +248,7 @@ CI does not run Python for this: the fixtures are committed, and the README ther
 
 [et-gpu]: https://github.com/pytorch/executorch/blob/v1.7.0/docs/source/backends/webgpu/webgpu-overview.md
 [et-wasm]: https://github.com/pytorch/executorch/blob/v1.6.0/extension/wasm/README.md
+[et-back]: https://github.com/pytorch/executorch/blob/v1.7.0/backends/webgpu/README.md
 [et-size]: https://github.com/pytorch/executorch/pull/23944
 [pyo-torch]: https://github.com/mmtftr/pyodide-pytorch
 [pyo-issue]: https://github.com/pyodide/pyodide/issues/1625

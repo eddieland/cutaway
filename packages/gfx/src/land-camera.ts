@@ -30,7 +30,7 @@ function put(box: ScreenBox, x: number, y: number, width: number, height: number
  * the same thing on every bend. It either shows all of the land, or rides above one car, or is between the two.
  *
  * `room` is the part of the screen the interface leaves free, and `panel` is where the network is drawn: under the
- * counters where there is a side to put it on, under the frame meter on an upright phone.
+ * counters where there is a side to put it on, under the frame meter on a phone.
  */
 export class LandCamera {
     readonly room: ScreenBox = { x: 0, y: 0, width: 1, height: 1 }
@@ -68,11 +68,15 @@ export class LandCamera {
         } else if (widthPx >= 900 && heightPx > 480) {
             const side = Math.min(290, widthPx * 0.235)
             const panelY = 290
-            put(panel, 20, panelY, side, Math.min(170, heightPx - panelY - 140))
+            put(panel, 20, panelY, side, Math.min(170, heightPx - panelY - 160))
             put(room, side + 34, 84, widthPx - side - 34 - 344, heightPx - 84 - 146)
+        } else if (widthPx > heightPx && heightPx <= 480) {
+            // A phone on its side: the network goes under the frame meter, clear of the stick and the caption.
+            put(panel, widthPx - 173, 132, 163, heightPx - 132 - 144)
+            put(room, 236, 58, widthPx - 236 - 182, heightPx - 58 - 144)
         } else if (widthPx > heightPx) {
-            put(panel, 12, heightPx - 200, 190, 112)
-            put(room, 214, 60, widthPx - 226, heightPx - 150)
+            put(panel, 12, 262, 190, 130)
+            put(room, 214, 60, widthPx - 226, heightPx - 60 - 150)
         } else {
             put(panel, widthPx - 186, 138, 176, 136)
             put(room, 6, 280, widthPx - 12, heightPx - 280 - 182)

@@ -15,7 +15,7 @@ import {
     toStart,
 } from '@cutaway/sim'
 
-import { breed, champion, createCrowd, firstGeneration } from './technique.ts'
+import { breed, champion, createCrowd, firstGeneration, pickParent } from './technique.ts'
 import type { Crowd } from './technique.ts'
 
 /** PyTorch's answers, written by `tools/referee/referee.py`. */
@@ -96,4 +96,14 @@ test('with parents picked blindly it learns far less', () => {
 
 test('the same seed raises the same crowd, to the bit', () => {
     assert.deepEqual(raise(4, 32, 3, true).crowd.weights, raise(4, 32, 3, true).crowd.weights)
+})
+
+test('on a tie the first one wins, as it does on the GPU: equal scores choose the parents blind picking would', () => {
+    const crowd = createCrowd(64)
+    firstGeneration(5, crowd)
+    crowd.scores.fill(7)
+    assert.equal(champion(crowd), 0)
+    for (let child = 0; child < 64; child++) {
+        assert.equal(pickParent(5, 1, child, crowd, true), pickParent(5, 1, child, crowd, false))
+    }
 })

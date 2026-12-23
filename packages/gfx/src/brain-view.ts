@@ -25,7 +25,17 @@ export interface WatchedCar {
     readonly heading: number
 }
 
+const GAUGES = ['steer', 'pedal'] as const
 const point = new Vector3()
+
+/** One connection, as bright and as wide as what it carries. */
+function connect(panel: InkLayer, ax: number, ay: number, bx: number, by: number, carried: number): void {
+    const strength = Math.min(1, Math.abs(carried))
+    if (strength > 0.03) {
+        const hex = carried > 0 ? PUSH_UP_HEX : PUSH_DOWN_HEX
+        panel.line(ax, ay, bx, by, 0.8 + strength * 1.8, hex, 0.12 + strength * 0.75)
+    }
+}
 
 /**
  * One driver's thinking, drawn as it happens: its seven rays on the road, and its network in a corner of the screen.
@@ -35,6 +45,13 @@ const point = new Vector3()
 export class BrainView {
     readonly rays: InkLayer
     readonly panel: InkLayer
+    /** Where the neurons are on the screen, in pixels: worked out again every frame, in place. */
+    readonly #spots = {
+        inputX: new Float32Array(INPUTS),
+        inputY: new Float32Array(INPUTS),
+        hiddenX: new Float32Array(HIDDEN),
+        outputX: new Float32Array(GAUGES.length),
+    }
 
     constructor(name: string) {
         this.rays = new InkLayer(`${name}-rays`, 40, 'ground', 0.6)
@@ -85,43 +102,42 @@ export class BrainView {
         const top = box.y + 16
         const middle = box.y + box.height * 0.5
         const bottom = box.y + box.height - 33
-        const inputX = (i: number): number => left + (wide * (i + (i === RAYS ? 0.35 : 0))) / (INPUTS - 1 + 0.35)
-        // The rays fan out ahead of the car, so their row is an arc.
-        const inputY = (i: number): number => (i === RAYS ? top + 7 : top + 1.1 * Math.abs(i - 3) ** 1.6)
-        const hiddenX = (j: number): number => left + (wide * (j + 0.5)) / HIDDEN
         const gauge = wide * 0.42
-        const outputX = (k: number): number => (k === 0 ? left + gauge / 2 : left + wide - gauge / 2)
-
-        const connect = (ax: number, ay: number, bx: number, by: number, carried: number): void => {
-            const strength = Math.min(1, Math.abs(carried))
-            if (strength > 0.03) {
-                const hex = carried > 0 ? PUSH_UP_HEX : PUSH_DOWN_HEX
-                panel.line(ax, ay, bx, by, 0.8 + strength * 1.8, hex, 0.12 + strength * 0.75)
-            }
+        const { inputX, inputY, hiddenX, outputX } = this.#spots
+        for (let i = 0; i < INPUTS; i++) {
+            inputX[i] = left + (wide * (i + (i === RAYS ? 0.35 : 0))) / (INPUTS - 1 + 0.35)
+            // The rays fan out ahead of the car, so their row is an arc.
+            inputY[i] = i === RAYS ? top + 7 : top + 1.1 * Math.abs(i - 3) ** 1.6
         }
+        for (let j = 0; j < HIDDEN; j++) {
+            hiddenX[j] = left + (wide * (j + 0.5)) / HIDDEN
+        }
+        outputX[0] = left + gauge / 2
+        outputX[1] = left + wide - gauge / 2
+
         for (let j = 0; j < HIDDEN; j++) {
             for (let i = 0; i < INPUTS; i++) {
                 const carried = (weights[j * (INPUTS + 1) + i] ?? 0) * (thought.senses[i] ?? 0)
-                connect(inputX(i), inputY(i), hiddenX(j), middle, carried)
+                connect(panel, inputX[i] ?? 0, inputY[i] ?? 0, hiddenX[j] ?? 0, middle, carried)
             }
             for (let k = 0; k < thought.action.length; k++) {
                 const carried = (weights[OUTPUT_AT + k * (HIDDEN + 1) + j] ?? 0) * (thought.hidden[j] ?? 0)
-                connect(hiddenX(j), middle, outputX(k), bottom - 6, carried)
+                connect(panel, hiddenX[j] ?? 0, middle, outputX[k] ?? 0, bottom - 6, carried)
             }
         }
         for (let i = 0; i < INPUTS; i++) {
             const value = Math.min(1, thought.senses[i] ?? 0)
             const hex = i === RAYS ? SPEED_HEX : (RAY_HEX[i] ?? INK_HEX)
-            panel.dot(inputX(i), inputY(i), 6, IDLE_HEX)
-            panel.dot(inputX(i), inputY(i), 1.5 + 4.5 * value, hex)
+            panel.dot(inputX[i] ?? 0, inputY[i] ?? 0, 6, IDLE_HEX)
+            panel.dot(inputX[i] ?? 0, inputY[i] ?? 0, 1.5 + 4.5 * value, hex)
         }
         for (let j = 0; j < HIDDEN; j++) {
             const value = thought.hidden[j] ?? 0
-            panel.dot(hiddenX(j), middle, 7, IDLE_HEX)
-            panel.dot(hiddenX(j), middle, 1.5 + 5 * Math.abs(value), value > 0 ? PUSH_UP_HEX : PUSH_DOWN_HEX)
+            panel.dot(hiddenX[j] ?? 0, middle, 7, IDLE_HEX)
+            panel.dot(hiddenX[j] ?? 0, middle, 1.5 + 5 * Math.abs(value), value > 0 ? PUSH_UP_HEX : PUSH_DOWN_HEX)
         }
         for (let k = 0; k < thought.action.length; k++) {
-            const x = outputX(k)
+            const x = outputX[k] ?? 0
             const at = x + ((thought.action[k] ?? 0) * gauge) / 2
             panel.line(x - gauge / 2, bottom, x + gauge / 2, bottom, 5, IDLE_HEX)
             panel.line(x, bottom, at, bottom, 5, INK_HEX, 0.55)
@@ -130,12 +146,13 @@ export class BrainView {
         panel.end()
 
         if (labels !== null) {
-            const write = (text: string, xPx: number, yPx: number): void => {
-                point.set((xPx / screen.widthPx) * 2 - 1, 1 - (yPx / screen.heightPx) * 2, 0.5).unproject(camera)
-                labels.label(text, point.x, point.y, point.z, INK_HEX)
+            for (let k = 0; k < GAUGES.length; k++) {
+                const x = (outputX[k] ?? 0) - gauge / 2
+                point
+                    .set((x / screen.widthPx) * 2 - 1, 1 - ((bottom + 25) / screen.heightPx) * 2, 0.5)
+                    .unproject(camera)
+                labels.label(GAUGES[k] ?? '', point.x, point.y, point.z, INK_HEX)
             }
-            write('steer', outputX(0) - gauge / 2, bottom + 25)
-            write('pedal', outputX(1) - gauge / 2, bottom + 25)
         }
     }
 

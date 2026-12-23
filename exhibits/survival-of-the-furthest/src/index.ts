@@ -18,19 +18,22 @@ import { createLesson } from './lesson.ts'
 import { GpuRunner, ScriptRunner } from './runner.ts'
 import type { CrowdRunner } from './runner.ts'
 
-/** A generation's time on the road, in seconds: short while they crash at once, then long enough for a lap. */
-export function generationSeconds(generation: number): number {
-    return Math.min(36, 7 + 1.5 * generation)
-}
+/**
+ * A generation's time on the road, in seconds: short while they crash at once, then long enough for a lap. It grows
+ * only with a generation bred from the best. More time alone gets a crowd further, which would look like learning.
+ */
+const FIRST_S = 7
+const MORE_S = 1.5
+const LONGEST_S = 36
 
-/** A new record is worth a flag on the road when it is this much further. */
+/** The typical car's new record is worth a flag on the road when it is this much further. */
 const FLAG_EVERY_M = 4
 const FLAGS_SHOWN = 7
 const FLAG_HEX = 0xffe14d
 
 interface Flag {
-    readonly generation: number
-    readonly bestM: number
+    readonly label: string
+    readonly atM: number
 }
 
 function mount(ctx: ExhibitContext): ExhibitInstance {
@@ -74,7 +77,6 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     // ----- World -----
     let track: Track = layTrack(decodeCorners(ctx.params.text('road')) ?? OPENING_CORNERS)
     const land = new DriverLand(gfx.stage)
-    land.setTrack(track)
     const view = new BrainView('survival-of-the-furthest')
     const marks = new InkLayer('survival-of-the-furthest-marks', 600, 'ground', 0.15)
     gfx.scene.add(land.object, marks.object, view.rays.object, view.panel.object)
@@ -93,6 +95,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
     // ----- The loop: drive until the time is up, breed, line up, again -----
     let generation = 0
+    let roundS = FIRST_S
     /** Steps this generation has taken, and steps still owed to this frame. */
     let taken = 0
     let owed = 0
@@ -102,6 +105,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
 
     const startOver = (): void => {
         generation = 0
+        roundS = FIRST_S
         taken = 0
         recordM = 0
         flags.length = 0
@@ -111,13 +115,16 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     const nextGeneration = (): void => {
         generation += 1
         taken = 0
+        if (choosy.value) {
+            roundS = Math.min(LONGEST_S, roundS + MORE_S)
+        }
         runner.breed(generation, change.value, choosy.value)
         runner.lineUp(track, generation)
     }
     const advance = (steps: number): void => {
         let left = steps
         while (left > 0) {
-            const full = Math.round(generationSeconds(generation) / STEP_S)
+            const full = Math.round(roundS / STEP_S)
             const now = Math.min(left, full - taken)
             runner.run(now)
             taken += now
@@ -131,7 +138,7 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     }
     startOver()
     while (generation < ctx.params.number('gen')) {
-        advance(Math.round(generationSeconds(generation) / STEP_S) - taken)
+        advance(Math.round(roundS / STEP_S) - taken)
     }
     advance(Math.round(ctx.params.number('at') / STEP_S))
     count.onChange(() => {
@@ -142,13 +149,15 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     })
     panel.button('Start over with strangers', startOver)
 
-    pencil.onChange((out) => {
-        if (out) {
+    const showLand = (): void => {
+        if (pencil.value) {
             land.clear()
         } else {
             land.setTrack(track)
         }
-    })
+    }
+    showLand()
+    pencil.onChange(showLand)
     /** The drivers stay: a road they never saw tests what they learned, and then it teaches them. */
     const changeRoad = (next: Track): void => {
         track = next
@@ -163,9 +172,9 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
     // ----- HUD -----
     const headline = hud.headline('still on the road')
     const generationHud = hud.counter('generation', 'generation')
-    const typicalHud = hud.counter('typical', 'typical car got, %')
-    const bestHud = hud.counter('bestLap', 'best car got, %')
-    const familiesHud = hud.counter('families', 'families left')
+    const typicalHud = hud.counter('typical', 'typical car, % lap')
+    const bestHud = hud.counter('bestLap', 'best car, % lap')
+    const familiesHud = hud.counter('families', 'families (colors)')
     const stepsHud = hud.counter('thoughts', 'decisions / s')
 
     ctx.lesson.setSteps(createLesson({ generation: () => generation, choosy: () => choosy.value }))
@@ -208,10 +217,11 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             runner.cars.object.visible = !pencil.value
             const { news } = runner
 
-            // A flag where each record-breaking generation gave out: the news is of the one before this.
-            if (news.bestM > recordM + FLAG_EVERY_M && news.generation === generation) {
-                recordM = news.bestM
-                flags.push({ generation: generation - 1, bestM: news.bestM })
+            // A flag where the middle of the crowd gave out, when it got further than ever. Not the best car: one
+            // lucky driver moves that without anybody having learned. The news is of the generation before this.
+            if (news.typicalM > recordM + FLAG_EVERY_M && news.generation === generation) {
+                recordM = news.typicalM
+                flags.push({ label: `gen ${generation - 1}`, atM: news.typicalM })
             }
 
             marks.begin()
@@ -219,15 +229,18 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
                 for (let f = Math.max(0, flags.length - FLAGS_SHOWN); f < flags.length; f++) {
                     const flag = flags[f]
                     if (flag !== undefined) {
-                        const p = Math.floor(((flag.bestM / track.lengthM) % 1) * LINE_POINTS) * 2
+                        const p = Math.floor(((flag.atM / track.lengthM) % 1) * LINE_POINTS) * 2
                         const x = track.line[p] ?? 0
                         const z = track.line[p + 1] ?? 0
                         marks.dot(x, z, 1.5, FLAG_HEX)
-                        gfx.debug.label(`gen ${flag.generation}`, x, 0.5, z, FLAG_HEX)
+                        gfx.debug.label(flag.label, x, 0.5, z, FLAG_HEX)
                     }
                 }
             }
             marks.end()
+            if (pencil.value) {
+                gfx.debug.label(road.hint, 0, 0, -10, FLAG_HEX)
+            }
 
             // Driver 0, the last champion: what it senses and thinks, worked out again from where it is.
             const { watched } = news
@@ -263,7 +276,8 @@ function mount(ctx: ExhibitContext): ExhibitInstance {
             if (settledAt === Infinity && updates >= holdAfter && runner.settled()) {
                 settledAt = updates
             }
-            return settledAt !== Infinity
+            // A film has nothing to wait for: it never holds still.
+            return ctx.mode !== 'shot' || settledAt !== Infinity
         },
 
         dispose() {
@@ -286,7 +300,7 @@ export const exhibit = defineExhibit({
         // The very first crowd, a second after the start: nobody knows anything.
         strangers: { query: 'at=2&fast=1', frames: 12 },
         // Break it: as many generations, with parents picked blindly. Nobody gets anywhere.
-        broken: { query: 'gen=9&at=9&fast=2&choosy=0', frames: 12 },
+        broken: { query: 'gen=9&at=5&fast=2&choosy=0', frames: 12 },
         // The same thing by the thousand, on the GPU.
         gpu: { query: 'gen=2&at=5&fast=6', frames: 12 },
         // The Lens: the distances the drivers steer by.

@@ -3607,15 +3607,17 @@ it settles nothing about the wing.
 
 **Alternatives.**
 
-- _PyTorch in the page._ ExecuTorch's WebGPU runtime is experimental, about 1.4 MB, and does not train from JavaScript.
+- _PyTorch in the page._ ExecuTorch's WebGPU runtime is experimental, about 1.4 MB, and its JavaScript interface has no
+  training.
 - _jax-js, which trains on WebGPU in about 100 kB._ It would hide the gradients the exhibit is about. The one to ask for
   if networks outgrow a hand-written backward pass.
 - _One exhibit for both._ Two ideas, two switches and seven captions. The one-idea rule holds.
 - _A steering wheel and pedals._ Seen from above, "left" turns round with the car. A push means the same on every bend.
 
 **Verified.** Forward pass, gradients, Adam and evolution's children against PyTorch 2.16.0; the driving kernel against
-script (0 of 512 cars apart after 60 steps) and the breeding kernels against script, on Chromium's software WebGPU.
-Nothing has run on a phone or a real GPU.
+script (0 of 512 cars apart after 60 steps) on Chromium's software WebGPU, which the device pass repeats. The breeding
+kernels against script were compared once by hand, and again by the reviewer; no test holds them. Nothing has run on a
+phone or a real GPU.
 
 **Reopen when.** The human answers. If it is no, both exhibits, `tools/referee`, the wing and the `sim` and `gfx` files
 named after drivers go in one pull request, and nothing else in the gallery depends on them.
