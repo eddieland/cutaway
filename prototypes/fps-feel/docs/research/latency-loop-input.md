@@ -1,4 +1,4 @@
-# Research: Input latency and the frame loop in a browser movement FPS: fixed-step sim with interpolation, render-rate view angles, raw mouse, gamepad curves, sensitivity/FOV conventions, GC and shader stalls, WebAudio latency, and automated input-to-photon measurement
+# Research: Latency, the frame loop and input
 
 ## Principles
 
@@ -6,7 +6,7 @@
   of real frame time, clamp the frame time so a hitch cannot start a 'spiral of death', and render a blend of the
   previous and current state with alpha = accumulator / dt.
 - Quake III Arena source (cl_input.c, bg_pmove.c) [read]: the mouse changes cl.viewangles directly on the client every
-  frame (viewangles[YAW] -= m_yaw * mx), and the movement code only receives the resulting absolute angles in each
+  frame (viewangles[YAW] -= m_yaw \* mx), and the movement code only receives the resulting absolute angles in each
   command, so aim is never quantised to or delayed by the physics step. Do the same: yaw/pitch live in the input layer
   at render rate, the tick just samples them.
 - Quake III Arena (bg_pmove.c Pmove, pmove_fixed/pmove_msec) [read]: a long move is chopped into bounded sub-steps 'to
@@ -52,27 +52,27 @@
   clamps one move to 200 ms and chops it into <= 66 ms sub-steps (or pmove_msec = 8 ms when pmove_fixed). Our default:
   clamp frame delta to 0.1 s and run at most 8 ticks per frame; on visibilitychange/pointer-lock resume reset lastTime
   and accumulator. (Fix Your Timestep [recalled]; bg_pmove.c lines 1896-1900 and 2042-2056 [read])
-- **Interpolation alpha**: alpha = accumulator / dt in [0,1); renderPos = prev + (curr - prev) * alpha. Adds 0 to 1 tick
-  of positional latency (avg ~4.2 ms at 120 Hz). View angles are NOT interpolated: use the live values. On
+- **Interpolation alpha**: alpha = accumulator / dt in [0,1); renderPos = prev + (curr - prev) \* alpha. Adds 0 to 1
+  tick of positional latency (avg ~4.2 ms at 120 Hz). View angles are NOT interpolated: use the live values. On
   teleport/respawn set prev = curr. (Fix Your Timestep [recalled])
 - **Frame budgets**: 60 Hz = 16.67 ms, 120 Hz = 8.33 ms, 144 Hz = 6.94 ms, 240 Hz = 4.17 ms. rAF fires once per display
   refresh, so 'unlocked' means no internal cap; you cannot exceed the monitor's refresh through rAF. (Arithmetic; rAF
   behavior [recalled])
 - **Delta snapping tolerance**: Estimate refresh period as the median of the first ~30 rAF deltas; if |delta - k *
-  period| < 0.3 ms for integer k in 1..4, use k * period. Use the rAF callback timestamp, not performance.now(), as the
+  period| < 0.3 ms for integer k in 1..4, use k \* period. Use the rAF callback timestamp, not performance.now(), as the
   frame time. (Tyler Glaiel write-up [recalled])
-- **Mouse yaw/pitch scale (Quake/Source convention)**: degrees per count = 0.022 * sensitivity (m_yaw = m_pitch =
+- **Mouse yaw/pitch scale (Quake/Source convention)**: degrees per count = 0.022 \* sensitivity (m_yaw = m_pitch =
   0.022). Quake III default sensitivity 5, cl_mouseAccel 0. No dt multiplication: counts are already a displacement.
   (Quake III cl_main.c lines 2308-2331, cl_input.c lines 437-462 [read])
-- **cm/360 formula and defaults**: cm/360 = 360 / (degPerCount * DPI) * 2.54. Recommended default sensitivity 2.0 (0.044
-  deg/count): 8182 counts per turn = 26.0 cm/360 at 800 DPI (13.0 cm at 1600). Quake default 5 at 400 DPI = 20.8 cm/360.
-  Slider range 0.2 to 10 with 0.01 steps, plus a DPI field so the menu shows cm/360. (Computed from Quake III m_yaw
-  [read]; typical player range 20-45 cm/360 [recalled])
+- **cm/360 formula and defaults**: cm/360 = 360 / (degPerCount \* DPI) \* 2.54. Recommended default sensitivity 2.0
+  (0.044 deg/count): 8182 counts per turn = 26.0 cm/360 at 800 DPI (13.0 cm at 1600). Quake default 5 at 400 DPI = 20.8
+  cm/360. Slider range 0.2 to 10 with 0.01 steps, plus a DPI field so the menu shows cm/360. (Computed from Quake III
+  m_yaw [read]; typical player range 20-45 cm/360 [recalled])
 - **Pitch clamp**: Clamp pitch to +/-89 degrees (Quake III clamps to +/-16000 of 65536 units = +/-87.9 degrees).
-  three.js: camera.rotation.order = 'YXZ'; yaw -= dx * k; pitch -= dy * k (invert-Y option flips sign); wrap yaw to
+  three.js: camera.rotation.order = 'YXZ'; yaw -= dx \* k; pitch -= dy \* k (invert-Y option flips sign); wrap yaw to
   [-pi, pi). (bg_pmove.c PM_UpdateViewAngles lines 1814-1819 [read]; Euler order [recalled])
-- **FOV convention and conversion**: Setting = horizontal FOV at 4:3 (Quake cg_fov default 90, clamped 1..160). vFov =
-  2 * atan(tan(hFov43 / 2) * 3/4); set camera.fov = vFov (three's fov is vertical degrees). Examples: 90 -> vFov 73.74
+- **FOV convention and conversion**: Setting = horizontal FOV at 4:3 (Quake cg_fov default 90, clamped 1..160). vFov = 2
+  \* atan(tan(hFov43 / 2) \* 3/4); set camera.fov = vFov (three's fov is vertical degrees). Examples: 90 -> vFov 73.74
   (106.26 horizontal at 16:9); 95 -> 78.6 (111.0 at 16:9); 100 -> 83.58 (115.6 at 16:9); 110 -> 93.9. Recommended
   default 95, slider 70..120. (Quake III cg_view.c lines 484-526 and cg_main.c line 212 [read]; three r187
   PerspectiveCamera.js [read]; arithmetic)
@@ -97,7 +97,7 @@
   5 RB, 6 LT, 7 RT (analog .value 0..1), 8 back, 9 start, 10 L3, 11 R3, 12-15 d-pad. (W3C Gamepad spec, normalisation
   rules [read]; index table [recalled])
 - **Web Audio latency**: new AudioContext({ latencyHint: 'interactive' }) (also the default). Render quantum 128
-  frames = 2.67 ms at 48 kHz; spec example baseLatency = 2 * 128 / 44100 = 5.8 ms. Log ctx.baseLatency and
+  frames = 2.67 ms at 48 kHz; spec example baseLatency = 2 \* 128 / 44100 = 5.8 ms. Log ctx.baseLatency and
   ctx.outputLatency in the debug HUD. Typical outputLatency 10-40 ms wired, 100-200 ms Bluetooth. Voice cap ~32, master
   limiter. (Web Audio API 1.1 [read]; platform figures [recalled])
 - **Input-to-photon targets, in rAF frames (app-internal)**: Look: 0 (movement delivered before rAF N is in frame N's
@@ -140,8 +140,8 @@
   Date.now/performance.now/Math.random inside; the browser loop and the bot runner both call the same step, and
   prev/curr state copies for interpolation live outside the sim.
 - Presentation-only effects (view bob, recoil kick, screen shake, FOV kick, viewmodel sway, weapon springs) run at
-  render rate with frame dt using framerate-independent forms (1 - exp(-k * dt) or fixed sub-steps) and never write back
-  into sim state.
+  render rate with frame dt using framerate-independent forms (1 - exp(-k \* dt) or fixed sub-steps) and never write
+  back into sim state.
 - Zero per-frame allocation in sim and render hot paths: struct-of-arrays typed arrays for entities, pooled
   projectiles/particles/decals/audio voices, module-level scratch Vector3/Quaternion/Matrix4, no closures/array
   methods/spread/template strings per frame; HUD text written only when its value changes and at most ~10 Hz.
@@ -218,16 +218,16 @@
 
 ## Sources
 
-- [read] W3C Pointer Lock 2.0, https://www.w3.org/TR/pointerlock-2/ (unadjustedMovement semantics, NotSupportedError
+- [read] W3C Pointer Lock 2.0, <https://www.w3.org/TR/pointerlock-2/> (unadjustedMovement semantics, NotSupportedError
   rejection, movementX/Y in MouseEventInit)
-- [read] W3C Pointer Events Level 3, https://www.w3.org/TR/pointerevents3/ (pointerrawupdate section 4.2.5, coalesced
+- [read] W3C Pointer Events Level 3, <https://www.w3.org/TR/pointerevents3/> (pointerrawupdate section 4.2.5, coalesced
   events section 10, getCoalescedEvents secure-context)
-- [read] W3C Gamepad, https://www.w3.org/TR/gamepad/ (axis and button normalisation, getGamepads snapshot, user-gesture
-  gating, timestamp)
-- [read] W3C Web Audio API 1.1, https://www.w3.org/TR/webaudio/ (latencyHint default 'interactive', baseLatency example,
-  outputLatency, render quantum 128)
+- [read] W3C Gamepad, <https://www.w3.org/TR/gamepad/> (axis and button normalisation, getGamepads snapshot,
+  user-gesture gating, timestamp)
+- [read] W3C Web Audio API 1.1, <https://www.w3.org/TR/webaudio/> (latencyHint default 'interactive', baseLatency
+  example, outputLatency, render quantum 128)
 - [read] id Software, Quake III Arena, code/client/cl_input.c (CL_MouseMove, CL_KeyState, CL_AdjustAngles),
-  https://github.com/id-Software/Quake-III-Arena
+  <https://github.com/id-Software/Quake-III-Arena>
 - [read] id Software, Quake III Arena, code/client/cl_main.c (sensitivity 5, m_yaw/m_pitch 0.022, cl_mouseAccel 0,
   m_filter, cl_yawspeed 140, cl_maxpackets 30)
 - [read] id Software, Quake III Arena, code/game/bg_pmove.c (PM_UpdateViewAngles pitch clamp, Pmove sub-step chopping,
@@ -237,15 +237,15 @@
 - [read] id Software, Quake III Arena, code/qcommon/common.c (com_maxfps 85)
 - [read] Installed three.js 0.187.0 in /home/user/cutaway/node_modules/three: src/renderers/WebGLRenderer.js (context
   attributes, compileAsync, initTexture) and src/cameras/PerspectiveCamera.js (fov is vertical)
-- [recalled] Glenn Fiedler, 'Fix Your Timestep!', https://gafferongames.com/post/fix_your_timestep/ (host blocked here;
-  one web search confirmed the accumulator, alpha = accumulator / dt and spiral-of-death framing)
+- [recalled] Glenn Fiedler, 'Fix Your Timestep!', <https://gafferongames.com/post/fix_your_timestep/> (host blocked
+  here; one web search confirmed the accumulator, alpha = accumulator / dt and spiral-of-death framing)
 - [recalled] Gabriel Gambetta, 'Fast-Paced Multiplayer' series (client-side prediction, entity interpolation),
-  https://www.gabrielgambetta.com/client-server-game-architecture.html (host blocked here; only relevant by analogy
+  <https://www.gabrielgambetta.com/client-server-game-architecture.html> (host blocked here; only relevant by analogy
   since this game is single-player)
 - [recalled] Tyler Glaiel, 'How to make your game run at 60fps',
-  https://medium.com/@tglaiel/how-to-make-your-game-run-at-60fps-24c61210fe75 (delta snapping; URL seen in search
+  <https://medium.com/@tglaiel/how-to-make-your-game-run-at-60fps-24c61210fe75> (delta snapping; URL seen in search
   results, article not opened)
-- [recalled] Jakub Tomsu, 'Input in fixed timestep', https://jakubtomsu.github.io/posts/input_in_fixed_timestep (URL
+- [recalled] Jakub Tomsu, 'Input in fixed timestep', <https://jakubtomsu.github.io/posts/input_in_fixed_timestep> (URL
   seen in search results, article not opened)
 - [recalled] Josh Sutphin, 'Doing Thumbstick Dead Zones Right' (scaled radial deadzone)
 - [recalled] Microsoft XInput.h deadzone constants (7849, 8689, trigger threshold 30)

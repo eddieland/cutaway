@@ -157,6 +157,13 @@ themselves; they do not call each other.
 | `game/audio/audio.ts`      | WebAudio synth: weapons, movement, hits, wind by speed                               |
 | `game/hud/hud.ts`          | crosshair, hit markers, speed, health and ammo, damage direction, menus and settings |
 
+Export names: `createRenderer` (first: it constructs the renderer, both scenes and cameras and assigns them to the game,
+and returns `System & { render(): void }`), `createInput` (returns
+`System & { sample(cmd: InputCmd): void; injectMouse(dx: number, dy: number): void }`), `createCamera`,
+`createLevelView`, `createViewmodel`, `createFx`, `createEnemyView` (`game/render/enemies.ts`: targets and enemies,
+their hit flashes and deaths), `createAudio`, `createHud`. Frame order: input, camera, level, enemies, viewmodel, fx,
+audio, hud, then `render()`.
+
 Test hook, for capture and latency tools:
 `window.__fps = { ready: Promise<void>, game, advance(ticks, cmd?), renderNow(), frames }`. URL parameters: `?auto=1`
 (skip the menu, no pointer lock needed), `?seed=N`, `?quiet=1` (no audio).
@@ -176,6 +183,8 @@ Test hook, for capture and latency tools:
 - D7. No reloads. Ammo per weapon, refilled by pickups and kills later; Phase 1 has generous ammo.
 - D8. The first commit is the scaffold and contracts (nothing to play yet). From the first playable commit on, every
   commit builds and plays.
+- D10. A nested `.oxlintrc.json` exempts this folder from the root's strict lint (cutaway's gate, not ours). We still
+  keep the root's format, Markdown and editorconfig checks green, and run our own `npm run check` here.
 - D9. The 07:00 UTC stop was lifted by the owner; the job runs until it is done.
 
 ## Follow-ups

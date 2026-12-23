@@ -1,4 +1,4 @@
-# Research: Titanfall 2 / Apex Legends pilot movement (wall-run, slide, double jump, mantle, grapple, air control, kindness windows, speed tiers), with Quake/Source baselines and notes from Neon White, Ultrakill, Ghostrunner, Celeste. Most numbers below were read tonight from Titanfall 2 player-setting files and an Apex convar dump (with help strings), not recalled. Conversion used everywhere: 1 unit = 1 inch = 0.0254 m.
+# Research: Titanfall and Apex movement
 
 ## Principles
 
@@ -182,25 +182,25 @@
 ## Sources
 
 - [read] Titanfall 2 pilot settings:
-  https://raw.githubusercontent.com/Syampuuh/Titanfall2/master/scripts/players/mp/pilot_base.set, pilot_mp.set,
+  <https://raw.githubusercontent.com/Syampuuh/Titanfall2/master/scripts/players/mp/pilot_base.set>, pilot_mp.set,
   pilot_solo.set, pilot_coliseum_male.set (local copies in /tmp/claude-0/s/341428480023/scratchpad/tf2/)
 - [read] Titanfall 2 grapple ability:
-  https://raw.githubusercontent.com/Syampuuh/Titanfall2/master/scripts/weapons/mp_ability_grapple.txt
+  <https://raw.githubusercontent.com/Syampuuh/Titanfall2/master/scripts/weapons/mp_ability_grapple.txt>
 - [read] Apex Legends convar dump with defaults and help strings (wallrun_*, slide_*, grapple_*, automantle_*, jump_*):
-  https://raw.githubusercontent.com/240hz/ApexConfigs/master/cvar.txt (local copy
+  <https://raw.githubusercontent.com/240hz/ApexConfigs/master/cvar.txt> (local copy
   /tmp/claude-0/s/341428480023/scratchpad/tf2/cvar_master.txt)
 - [read] Quake III Arena movement:
-  https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c plus bg_local.h and
+  <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c> plus bg_local.h and
   bg_public.h
 - [read] Source SDK 2013 movement:
-  https://raw.githubusercontent.com/ValveSoftware/source-sdk-2013/master/src/game/shared/gamemovement.cpp and
+  <https://raw.githubusercontent.com/ValveSoftware/source-sdk-2013/master/src/game/shared/gamemovement.cpp> and
   movevars_shared.cpp
 - [search snippet only] Apex Legends wiki, Pathfinder (21 m grapple, cooldown scaling) and movement (3.8 m/s walk):
-  https://apexlegends.wiki.gg/wiki/Pathfinder
+  <https://apexlegends.wiki.gg/wiki/Pathfinder>
 - [search snippet only] Titanfall 2 Speedrun Glossary (slide boost needs a minimum speed; wall cling has a set time):
-  https://tf2sr.github.io/TF2SR-Wiki/docs/knowledge-base/glossary/
+  <https://tf2sr.github.io/TF2SR-Wiki/docs/knowledge-base/glossary/>
 - [search result, not read] Game Developer, 'Designer interview: Getting Titanfall's controls just right':
-  https://www.gamedeveloper.com/design/designer-interview-getting-i-titanfall-i-s-controls-just-right
+  <https://www.gamedeveloper.com/design/designer-interview-getting-i-titanfall-i-s-controls-just-right>
 - [recalled] Titanfall 2 campaign Gauntlet (ghost demo, leaderboard, difficulty recommendation)
 - [recalled] Maddy Thorson, Celeste forgiveness thread and Celeste Player.cs (coyote time, jump buffer, corner
   correction)

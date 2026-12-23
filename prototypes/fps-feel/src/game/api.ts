@@ -34,6 +34,9 @@ export type Game = {
     renderer: THREE.WebGLRenderer
     scene: THREE.Scene
     camera: THREE.PerspectiveCamera
+    /** First-person layer: drawn after the world with the depth buffer cleared, with its own fixed field of view. */
+    viewScene: THREE.Scene
+    viewCamera: THREE.PerspectiveCamera
     settings: Settings
     world: World
     localActor: number // id of the actor the camera rides
@@ -47,6 +50,13 @@ export type Game = {
     kickYaw: number
     kickRoll: number
     saveSettings(): void
+    /** Tell every system that settings changed (the settings menu calls this after writing game.settings). */
+    applySettings(): void
+    /** Enter play: lock the pointer (when not in ?auto mode), unpause, resume audio. Call from a click or key. */
+    play(): void
+    pause(): void
+    /** Fresh world with the same options. */
+    restart(): void
     /** Replace the world (restart, mode change). Calls every system's onWorld. */
     setWorld(world: World): void
 }

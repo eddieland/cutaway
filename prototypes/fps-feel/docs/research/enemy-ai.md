@@ -1,4 +1,4 @@
-# Research: Enemy AI that makes the player move: roster, attack tokens, telegraphs, projectile speeds, flank routing, stagger, deaths, wave director and fairness rules for a single-player movement FPS (player 8-20 m/s)
+# Research: Enemy AI that makes the player move
 
 ## Principles
 
@@ -94,7 +94,7 @@
   enemies do not start a ranged attack closer than 5 m (switch to melee/backstep); unled shots miss any player moving
   laterally faster than ~1 m/s beyond 2 m, so base-tier shots only punish standing still (derived: player half-width
   ~0.4 m + bolt radius 0.15 m vs flight time; human reaction ~250 ms [recalled])
-- **PROPOSED flank path cost on waypoint graph**: A* edge cost = length x (1 + 4.0 if destination node is visible from
+- **PROPOSED flank path cost on waypoint graph**: A \* edge cost = length x (1 + 4.0 if destination node is visible from
   player's node + 2.0 more if inside 30 deg of player's view direction + 1.5 if node reserved by an ally + 1.0 if within
   6 m of last ally death); goal = node maximising: line of sight to player (shooter) or bearing >= 90 deg off player's
   facing (rusher), >= 45 deg separation from other attackers as seen from player, distance in role ring; replan every
@@ -132,7 +132,7 @@
   punishes straight lines), Flusher (lobs area denial at where you were about 1 s ago, punishes camping and hiding),
   Aerial harasser (attacks from above, punishes ignoring the vertical and rewards flick aim). Each must be identifiable
   by shape and sound at 30 m.
-- Flank routing by visibility-penalised A* on the waypoint graph with a precomputed node-to-node visibility bitset:
+- Flank routing by visibility-penalised A \* on the waypoint graph with a precomputed node-to-node visibility bitset:
   nodes the player can see cost about 5x, nodes in the view cone about 7x, ally-reserved nodes extra, and attackers pick
   goals with at least 45 degrees of angular separation as seen from the player.
 - Tonal 'barks' and world-space glyphs that announce intent before the action resolves: flank call, lob-out call,
@@ -188,29 +188,29 @@
 ## Sources
 
 - [read] id Software, Quake III Arena source, code/game/g_missile.c -
-  https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/g_missile.c (projectile speeds, damage,
-  splash radii, grenade fuse)
+  <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/g_missile.c> (projectile speeds,
+  damage, splash radii, grenade fuse)
 - [read] id Software, Quake III Arena source, code/game/bg_pmove.c -
-  https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c (pm_accelerate,
+  <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c> (pm_accelerate,
   pm_airaccelerate, pm_friction, pm_stopspeed)
 - [read] id Software, DOOM source, linuxdoom-1.10/info.c -
-  https://raw.githubusercontent.com/id-Software/DOOM/master/linuxdoom-1.10/info.c (monster health, pain chance,
+  <https://raw.githubusercontent.com/id-Software/DOOM/master/linuxdoom-1.10/info.c> (monster health, pain chance,
   projectile speeds, attack state tic durations)
 - [read, grep only] id Software, DOOM source, linuxdoom-1.10/p_enemy.c -
-  https://raw.githubusercontent.com/id-Software/DOOM/master/linuxdoom-1.10/p_enemy.c (reaction time / movecount
+  <https://raw.githubusercontent.com/id-Software/DOOM/master/linuxdoom-1.10/p_enemy.c> (reaction time / movecount
   handling; skimmed)
 - [read] Valve, Half-Life SDK, dlls/squadmonster.h -
-  https://raw.githubusercontent.com/ValveSoftware/halflife/master/dlls/squadmonster.h (squad slots: 2 engage, 2 grenade,
-  max squad 5)
+  <https://raw.githubusercontent.com/ValveSoftware/halflife/master/dlls/squadmonster.h> (squad slots: 2 engage, 2
+  grenade, max squad 5)
 - [read] Valve, Half-Life SDK, dlls/hgrunt.cpp -
-  https://raw.githubusercontent.com/ValveSoftware/halflife/master/dlls/hgrunt.cpp (grenade fuse 3.5 s, 6 s grenade
+  <https://raw.githubusercontent.com/ValveSoftware/halflife/master/dlls/hgrunt.cpp> (grenade fuse 3.5 s, 6 s grenade
   lockout, bark sentences, pain bark cooldown)
-- [recalled; WebSearch snippet confirmed the three states Goto / Animate / UseSmartObject and A* action planning; PDF
+- [recalled; WebSearch snippet confirmed the three states Goto / Animate / UseSmartObject and A \* action planning; PDF
   not opened] Jeff Orkin, 'Three States and a Plan: The A.I. of F.E.A.R.', GDC 2006 -
-  https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf
+  <https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf>
 - [recalled; phrase 'If the AI didn't say it, it didn't happen' came from a WebSearch snippet, source chapter not
   opened] Jeff Orkin, 'Combat Dialogue in FEAR: The Illusion of Communication', Game AI Pro 2 -
-  https://www.oreilly.com/library/view/game-ai-pro/9781482254792/K23980_C002.xhtml
+  <https://www.oreilly.com/library/view/game-ai-pro/9781482254792/K23980_C002.xhtml>
 - [recalled] Chris Butcher and Jaime Griesemer, 'The Illusion of Intelligence: The Integration of AI and Level Design in
   Halo', GDC 2002
 - [recalled] Damian Isla, 'Handling Complexity in the Halo 2 AI', GDC 2005

@@ -1,4 +1,4 @@
-# Research: Gun feel, hit feedback and juice for a first-person movement shooter: a concrete recipe with timings and magnitudes. Values marked [read] were checked in source code this session; [recalled] are from memory of the named talks; [synthesis] are my own starting values, not taken from any source.
+# Research: Gun feel and juice
 
 ## Principles
 
@@ -40,18 +40,18 @@
   frame-based ([read] Quake III cg_local.h MUZZLE_FLASH_TIME)
 - **Muzzle flash dynamic light radius**: 300 to 331 Quake units = 7.6 to 8.4 m, radius jittered per frame ([read] Quake
   III cg_weapons.c (300 + rand&31); 1 unit = 0.0254 m)
-- **Damage view kick (taking a hit)**: 5 to 10 degrees, pitch = -kick * front, roll = kick * left (directional); 100 ms
-  to peak, 400 ms return; kick = damage * (40/health) when health >= 40, else damage * 1 ([read] Quake III
+- **Damage view kick (taking a hit)**: 5 to 10 degrees, pitch = -kick \* front, roll = kick \* left (directional); 100
+  ms to peak, 400 ms return; kick = damage \* (40/health) when health >= 40, else damage \* 1 ([read] Quake III
   cg_playerstate.c CG_DamageFeedback, cg_local.h DAMAGE_DEFLECT_TIME / DAMAGE_RETURN_TIME)
 - **Damage screen blend duration**: 500 ms ([read] Quake III cg_local.h DAMAGE_TIME)
 - **Landing camera dip**: 0.20 m / 0.41 m / 0.61 m (8 / 16 / 24 units) for short / medium / far falls; 150 ms down, 300
   ms back ([read] Quake III cg_event.c landChange, cg_local.h LAND_DEFLECT_TIME / LAND_RETURN_TIME)
 - **Landing weapon dip**: 25 percent of the camera dip, same 150 ms / 300 ms envelope ([read] Quake III cg_weapons.c
-  (landChange * 0.25))
+  (landChange \* 0.25))
 - **Source engine view punch spring**: spring constant 65, damping 9 (natural frequency about 1.28 Hz, damping ratio
   about 0.56, so one small overshoot and settled in under 1 s) ([read] source-sdk-2013 gamemovement.cpp
   PUNCH_SPRING_CONSTANT / PUNCH_DAMPING; frequency and ratio are my arithmetic)
-- **Source engine fall roll punch**: roll = fall speed * 0.013 degrees (fall speed in units/s; about 7.5 degrees at 580
+- **Source engine fall roll punch**: roll = fall speed \* 0.013 degrees (fall speed in units/s; about 7.5 degrees at 580
   units/s = 14.7 m/s) ([read] source-sdk-2013 gamemovement.cpp)
 - **View bob while running**: pitch and roll 0.002 degrees per unit/s of speed (0.64 degrees at 320 units/s = 8.1 m/s),
   vertical 0.005 units per unit/s (4 cm at 8.1 m/s); tripled when crouched ([read] Quake III cg_main.c cg_bobpitch /
@@ -60,7 +60,7 @@
   (1.6 degrees roll at 8.1 m/s strafe) ([read] Quake III cg_main.c cg_runpitch / cg_runroll)
 - **Weapon model bob**: yaw 0.01, roll 0.005, pitch 0.005 degrees per unit/s (3.2 / 1.6 / 1.6 degrees at 8.1 m/s)
   ([read] Quake III cg_weapons.c CG_CalculateWeaponPosition)
-- **Weapon idle drift**: about 0.4 degrees on all three axes at rest, sine with a 6.3 s period (sin(time_ms * 0.001),
+- **Weapon idle drift**: about 0.4 degrees on all three axes at rest, sine with a 6.3 s period (sin(time_ms \* 0.001),
   scale = speed + 40) ([read] Quake III cg_weapons.c)
 - **Zoom FOV transition**: 150 ms linear, 90 to 22.5 degrees; base FOV 90, clamped 1 to 160 ([read] Quake III cg_local.h
   ZOOM_TIME, cg_main.c cg_fov / cg_zoomfov, cg_view.c)
@@ -77,7 +77,7 @@
   (800) ([read] Quake III g_missile.c)
 - **Rocket damage and splash**: 100 direct, 100 splash, radius 3.05 m (120 units); grenade radius 3.81 m (150 units)
   ([read] Quake III g_missile.c)
-- **Screen shake formula**: shake = trauma^2; angle = maxAngle * shake * noise(seed, t); trauma in 0..1, added per
+- **Screen shake formula**: shake = trauma^2; angle = maxAngle \* shake \* noise(seed, t); trauma in 0..1, added per
   event, linear decay ([secondary + recalled] Eiserloh GDC 2016, via wikidocs.net/461506 and a gamedev.tv
   implementation; talk itself not read)
 - **Screen shake starting values**: max pitch/yaw 1.5 degrees, max roll 2.5 degrees, noise about 20 Hz, decay 1.2
@@ -176,18 +176,19 @@
 ## Sources
 
 - [read] Quake III Arena source, id Software: code/cgame/cg_local.h, cg_view.c, cg_weapons.c, cg_playerstate.c,
-  cg_main.c, cg_event.c and code/game/g_missile.c, https://github.com/id-Software/Quake-III-Arena (fetched from
+  cg_main.c, cg_event.c and code/game/g_missile.c, <https://github.com/id-Software/Quake-III-Arena> (fetched from
   raw.githubusercontent.com; working copies in /tmp/claude-0/s/341428480023/scratchpad/dl)
 - [read] Valve source-sdk-2013 gamemovement.cpp (punch spring constants and fall punch), read from a copy already
   present at /tmp/claude-0/s/341428480023/scratchpad/dl/gamemovement.cpp; I did not download it myself, so its exact
-  repository path is unconfirmed (https://github.com/ValveSoftware/source-sdk-2013)
+  repository path is unconfirmed (<https://github.com/ValveSoftware/source-sdk-2013>)
 - [search result only, talk not read] Squirrel Eiserloh, Math for Game Programmers: Juicing Your Cameras With Math, GDC
-  2016, https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing ; trauma-squared detail from secondary
-  accounts https://wikidocs.net/461506 and https://community.gamedev.tv/t/enhanced-camera-shake-with-perlin-noise/204230
+  2016, <https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing> ; trauma-squared detail from secondary
+  accounts <https://wikidocs.net/461506> and
+  <https://community.gamedev.tv/t/enhanced-camera-shake-with-perlin-noise/204230>
 - [search result only, talk not read] Jan Willem Nijman (Vlambeer), The Art of Screenshake; effect list from a fan
   recreation devlog
-  https://dkliao.itch.io/the-art-of-screenshake-recreation/devlog/451576/quick-breakdown-of-all-the-effects and
-  https://gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games
+  <https://dkliao.itch.io/the-art-of-screenshake-recreation/devlog/451576/quick-breakdown-of-all-the-effects> and
+  <https://gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games>
 - [recalled] Martin Jonasson and Petri Purho, Juice it or lose it (2012 talk)
 - [recalled] Steve Swink, Game Feel: A Game Designer's Guide to Virtual Sensation (2008 book)
 - [recalled] id Software DOOM (2016) GDC talks on push-forward combat and combat chess (Hugo Martin, Marty Stratton and

@@ -1,4 +1,4 @@
-# Research: Quake / Quake III / Source ground and air movement math (accelerate, friction, air strafe, bunny hop, slide/step move, hull sizes), read from the released source code
+# Research: Quake and Source movement math
 
 ## Principles
 
@@ -13,7 +13,7 @@
 - Bunny hopping (all three engines): friction is only applied on ticks where you are walking, and the jump check runs
   before friction (Q3 PM_WalkMove calls PM_CheckJump first and falls into PM_AirMove), so a jump on the landing tick
   keeps 100 percent of air-gained speed.
-- Quake friction (PM_Friction / SV_UserFriction / CGameMovement::Friction): drop = max(speed, stopspeed) * friction *
+- Quake friction (PM_Friction / SV_UserFriction / CGameMovement::Friction): drop = max(speed, stopspeed) \* friction *
   dt, which is exponential decay at speed and constant deceleration below stopspeed, so you glide at speed but stop
   crisply instead of creeping.
 - Quake III PM_WalkMove: after clipping velocity to the ground plane it re-normalizes to the pre-clip speed (comment:
@@ -53,19 +53,19 @@
   21 u = 0.53 m, GAMEMOVEMENT_JUMP_TIME 510 ms). Source adds to vz when standing, sets it when ducking. (Q3 bg_local.h
   JUMP_VELOCITY 270, bg_pmove.c PM_CheckJump; QW pmove.c line 681; gamemovement.cpp CheckJumpButton, gamemovement.h)
 - **Ground friction and stopspeed**: Q3 pm_friction 6 /s, pm_stopspeed 100 u/s = 2.54 m/s. Q1/QW/Source sv_friction 4,
-  sv_stopspeed 100. drop = max(speed, stopspeed) * friction * dt. Below 1 u/s Q3 zeroes horizontal velocity. Derived: Q3
-  stop from 320 u/s takes about 0.36 s (0.19 s exponential + 0.17 s linear at 600 u/s^2 = 15.24 m/s^2); friction 4 takes
-  about 0.54 s. (Q3 bg_pmove.c PM_Friction and constants; WinQuake sv_phys.c; Source movevars_shared.cpp; derivation
-  mine)
+  sv_stopspeed 100. drop = max(speed, stopspeed) \* friction \* dt. Below 1 u/s Q3 zeroes horizontal velocity. Derived:
+  Q3 stop from 320 u/s takes about 0.36 s (0.19 s exponential + 0.17 s linear at 600 u/s^2 = 15.24 m/s^2); friction 4
+  takes about 0.54 s. (Q3 bg_pmove.c PM_Friction and constants; WinQuake sv_phys.c; Source movevars_shared.cpp;
+  derivation mine)
 - **Ground acceleration**: pm_accelerate 10 (Q3), sv_accelerate 10 (Q1, QW, Source; 7 under one Source ifdef).
-  accelspeed per tick = accel * dt * wishspeed, i.e. 3200 u/s^2 = 81.28 m/s^2 at wishspeed 320, clamped to (wishspeed -
-  dot(vel, wishdir)). Derived: rest to 320 u/s in about 0.16 s against friction 6. (Q3 bg_pmove.c PM_Accelerate;
-  sv_user.c SV_Accelerate; movevars_shared.cpp; derivation mine)
+  accelspeed per tick = accel \* dt \* wishspeed, i.e. 3200 u/s^2 = 81.28 m/s^2 at wishspeed 320, clamped to
+  (wishspeed - dot(vel, wishdir)). Derived: rest to 320 u/s in about 0.16 s against friction 6. (Q3 bg_pmove.c
+  PM_Accelerate; sv_user.c SV_Accelerate; movevars_shared.cpp; derivation mine)
 - **Q3 air acceleration**: pm_airaccelerate 1 with the FULL wishspeed 320 (no 30 cap): 320 u/s^2 = 8.128 m/s^2, which is
   2.56 u/s (0.065 m/s) per 8 ms tick. Same function as ground, only the accel constant differs. (Q3 bg_pmove.c
   pm_airaccelerate = 1.0f, PM_AirMove)
 - **Q1 / QW / Source air wishspeed cap**: wishspd clamped to 30 u/s = 0.762 m/s for the addspeed test; accelspeed =
-  accel * UNCAPPED wishspeed * dt. Q1 and QW pass sv_accelerate (10) as accel; Source passes sv_airaccelerate (default
+  accel \* UNCAPPED wishspeed \* dt. Q1 and QW pass sv_accelerate (10) as accel; Source passes sv_airaccelerate (default
   10). Source exposes the cap as virtual GetAirSpeedCap() returning 30.f. (WinQuake sv_user.c SV_AirAccelerate; QW
   pmove.c PM_AirAccelerate (called with movevars.accelerate); gamemovement.cpp AirAccelerate; gamemovement.h line 104)
 - **sv_airaccelerate**: Source SDK 2013 default 10; QW cvar default 0.7 exists but PM_AirMove passes movevars.accelerate
@@ -116,8 +116,8 @@
   landing animation timer. (Q3 g_main.c; bg_pmove.c; bg_local.h)
 - **CPMA-style air control constants [recalled, NOT read tonight, treat as starting guesses]**: ground accel 15,
   friction 8, air accel 1, air-stop accel 2.5 (when wishdir opposes velocity), strafe-only accel 70 with wishspeed cap
-  30 u/s (0.762 m/s), air control 150 applied as k = 32 * aircontrol * dot^2 * dt rotating velocity toward wishdir with
-  speed preserved (forward/back input only, dot > 0), double-jump bonus +100 u/s (2.54 m/s) within 400 ms of the
+  30 u/s (0.762 m/s), air control 150 applied as k = 32 \* aircontrol \* dot^2 \* dt rotating velocity toward wishdir
+  with speed preserved (forward/back input only, dot > 0), double-jump bonus +100 u/s (2.54 m/s) within 400 ms of the
   previous jump. (Recalled from CPM pmove code as circulated in open-source CPM-style ports; verify before relying on
   it)
 - **Suggested starting set for our build in meters (Q3 base, 0.0254 conversion)**: runSpeed 8.13 m/s; gravity 20.3
@@ -129,12 +129,12 @@
 ## Must-haves
 
 - One Quake-style Accelerate(wishdir, wishspeed, accel): currentspeed = dot(vel, wishdir); addspeed = wishspeed -
-  currentspeed; if addspeed <= 0 return; vel += wishdir * min(accel * dt * wishspeed, addspeed). Never clamp the
+  currentspeed; if addspeed <= 0 return; vel += wishdir \* min(accel \* dt \* wishspeed, addspeed). Never clamp the
   magnitude of horizontal velocity anywhere in the player code.
 - Order per tick as in Q3 PM_WalkMove: check jump first; if jumping this tick run the air move (no ground friction);
   otherwise friction, then ground accelerate. Add a jump buffer so a press made shortly before landing fires on the
   first grounded tick with zero friction ticks (Q3 behavior), not Source's frame-perfect no-pogo rule.
-- Friction as drop = max(speed, stopSpeed) * friction * dt on horizontal speed only while walking, with a snap to zero
+- Friction as drop = max(speed, stopSpeed) \* friction \* dt on horizontal speed only while walking, with a snap to zero
   below about 0.025 m/s.
 - Separate air tuning: Q3 full-wishspeed accel 1 for forward+strafe strafe-jumping, plus a 30 u/s (0.76 m/s) wishspeed
   cap with high accel for strafe-only air turning; compute accel from the uncapped wishspeed. Add CPM-style forward-only
@@ -191,29 +191,29 @@
 
 - [read] id-Software/Quake-III-Arena code/game/bg_pmove.c (PM_Friction, PM_Accelerate, PM_CmdScale, PM_CheckJump,
   PM_AirMove, PM_WalkMove, PM_GroundTrace, PM_CheckDuck, Pmove)
-  https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c
+  <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c>
 - [read] id-Software/Quake-III-Arena code/game/bg_local.h (STEPSIZE, JUMP_VELOCITY, OVERCLIP, MIN_WALK_NORMAL)
-  https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_local.h
+  <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_local.h>
 - [read] id-Software/Quake-III-Arena code/game/bg_slidemove.c (PM_SlideMove constants via grep, PM_StepSlideMove in
-  full) https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_slidemove.c
+  full) <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_slidemove.c>
 - [read] id-Software/Quake-III-Arena code/game/bg_public.h, g_main.c, g_client.c (gravity, view heights, g_speed,
-  pmove_msec, player hull) https://github.com/id-Software/Quake-III-Arena/tree/master/code/game
+  pmove_msec, player hull) <https://github.com/id-Software/Quake-III-Arena/tree/master/code/game>
 - [read] id-Software/Quake WinQuake/sv_user.c (SV_UserFriction, SV_Accelerate, SV_AirAccelerate) and WinQuake/sv_phys.c
-  cvars https://raw.githubusercontent.com/id-Software/Quake/master/WinQuake/sv_user.c
+  cvars <https://raw.githubusercontent.com/id-Software/Quake/master/WinQuake/sv_user.c>
 - [read] id-Software/Quake QW/client/pmove.c (PM_Friction, PM_Accelerate, PM_AirAccelerate, hull, jump) and
-  QW/server/sv_phys.c cvars https://raw.githubusercontent.com/id-Software/Quake/master/QW/client/pmove.c
+  QW/server/sv_phys.c cvars <https://raw.githubusercontent.com/id-Software/Quake/master/QW/client/pmove.c>
 - [read] ValveSoftware/source-sdk-2013 src/game/shared/gamemovement.cpp (Friction, AirAccelerate, AirMove,
   CheckJumpButton; TryPlayerMove and StepMove via grep only)
-  https://raw.githubusercontent.com/ValveSoftware/source-sdk-2013/master/src/game/shared/gamemovement.cpp
+  <https://raw.githubusercontent.com/ValveSoftware/source-sdk-2013/master/src/game/shared/gamemovement.cpp>
 - [read] ValveSoftware/source-sdk-2013 src/game/shared/gamemovement.h, movevars_shared.cpp, shareddefs.h, gamerules.cpp
   (GetAirSpeedCap 30, sv_* defaults, duck times, fall speeds, hull and view vectors)
-  https://github.com/ValveSoftware/source-sdk-2013/tree/master/src/game/shared
-- [search snippet only, page not opened] QuakeWorld wiki 'QW physics air' https://quakeworld.nu/wiki/QW_physics_air
+  <https://github.com/ValveSoftware/source-sdk-2013/tree/master/src/game/shared>
+- [search snippet only, page not opened] QuakeWorld wiki 'QW physics air' <https://quakeworld.nu/wiki/QW_physics_air>
 - [search snippet only, page not opened] Momentum Mod docs, bhop guide
-  https://docs.momentum-mod.org/guide/gamemodes/bhop/
-- [search snippet only, page not opened] SourceRuns wiki 'Bunnyhopping' https://wiki.sourceruns.org/Bunnyhopping.html
+  <https://docs.momentum-mod.org/guide/gamemodes/bhop/>
+- [search snippet only, page not opened] SourceRuns wiki 'Bunnyhopping' <https://wiki.sourceruns.org/Bunnyhopping.html>
 - [recalled] Adrian Biagioli, 'Bunnyhopping from the Programmer's Perspective' (2015)
-  https://flafla2.github.io/2015/02/14/bunnyhop.html
+  <https://flafla2.github.io/2015/02/14/bunnyhop.html>
 - [recalled] CPMA (Challenge ProMode Arena) air-control pmove constants as circulated in open-source CPM-style ports;
   not fetched tonight
 - [recalled] Valve Developer Wiki unit scale convention (1 unit = 0.75 inch for maps)

@@ -1,4 +1,4 @@
-# Research: Level design for movement shooters, arena shooters and time trials: route tiers, wall-run/grapple/mantle metrics in meters, arena structure, silhouette and color language, ghosts and medals
+# Research: Level design for movement shooters
 
 ## Principles
 
@@ -180,29 +180,29 @@
 ## Sources
 
 - [read] id-Software/Quake-III-Arena code/game/bg_pmove.c (pm_friction, pm_accelerate, pm_airaccelerate, pm_stopspeed,
-  duck scale) https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c
+  duck scale) <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_pmove.c>
 - [read] id-Software/Quake-III-Arena code/game/bg_public.h (DEFAULT_GRAVITY 800, MINS_Z -24, DEFAULT_VIEWHEIGHT 26)
-  https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_public.h
+  <https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/game/bg_public.h>
 - [read] id-Software/Quake-III-Arena code/game/g_items.c (RESPAWN_* timers) and g_main.c (g_speed 320, g_gravity 800,
   g_knockback 1000)
 - [recalled] Quake III bg_local.h: JUMP_VELOCITY 270, STEPSIZE 18, MIN_WALK_NORMAL 0.7 (file not fetched in this
   session)
 - [read: search-result summary only] Christopher Dionne (Respawn), 'Designing Unforgettable Titanfall Single Player
   Levels with Action Blocks', GDC 2018; coverage at
-  https://80.lv/articles/gdc18-designing-titanfall-levels-with-action-blocks and
-  https://gamedeveloper.com/design/understanding-i-titanfall-2-i-s-action-block-level-prototyping-process
+  <https://80.lv/articles/gdc18-designing-titanfall-levels-with-action-blocks> and
+  <https://gamedeveloper.com/design/understanding-i-titanfall-2-i-s-action-block-level-prototyping-process>
 - [read: search-result summary only] Game Developer, 'Designer interview: getting Titanfall's controls just right'
-  https://www.gamedeveloper.com/design/designer-interview-getting-i-titanfall-i-s-controls-just-right (wall-run trust
+  <https://www.gamedeveloper.com/design/designer-interview-getting-i-titanfall-i-s-controls-just-right> (wall-run trust
   solved through level design)
 - [read: search-result summary only] Game Developer, 'Neon White and designing for player creativity'
-  https://www.gamedeveloper.com/business/-neon-white-and-designing-for-player-creativity
+  <https://www.gamedeveloper.com/business/-neon-white-and-designing-for-player-creativity>
 - [read: search-result summary only] Game Informer, 'How a Neon White level is made'
-  https://gameinformer.com/feature/2022/11/25/how-a-neon-white-level-is-made (shortcut ideally unseen on first run;
+  <https://gameinformer.com/feature/2022/11/25/how-a-neon-white-level-is-made> (shortcut ideally unseen on first run;
   levels assembled from encounters)
 - [read: search-result summary only] TheGamer, Neon White devs on fair medal times
-  https://www.thegamer.com/neon-white-devs-fair-medal-times/ and Vice, 'Neon White's developers being too good at their
-  own game caused real problems'
-  https://www.vice.com/en/article/neon-whites-developers-being-too-good-at-their-own-game-caused-real-problems
+  <https://www.thegamer.com/neon-white-devs-fair-medal-times/> and Vice, 'Neon White's developers being too good at
+  their own game caused real problems'
+  <https://www.vice.com/en/article/neon-whites-developers-being-too-good-at-their-own-game-caused-real-problems>
 - [recalled] Titanfall 2 'The Pilot's Gauntlet': dev leaderboard, ghost demonstration run, top-3 achievement, route
   tiers; time figures approximate
 - [recalled] Neon White medal ladder (Bronze/Silver/Gold/Ace + hidden dev times) and Insight unlocks (own ghost,

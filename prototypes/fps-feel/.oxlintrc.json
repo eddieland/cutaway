@@ -1,0 +1,5 @@
+{
+  // A separate project that borrows this repository: the root's strict lint is cutaway's gate, not this prototype's.
+  // The prototype has its own checks (npm run check in this folder). See NOTES.md, D10.
+  "ignorePatterns": ["**"]
+}
