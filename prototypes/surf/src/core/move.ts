@@ -1,4 +1,4 @@
-import { clamp, copyInto, cosSteps, dot, flatLength, horizontalSpeed, radiansFromSteps, sinSteps, vec } from './math.ts'
+import { clamp, copyInto, cosSteps, dot, flatLength, horizontalSpeed, sinSteps, vec } from './math.ts'
 import type { Vec3 } from './math.ts'
 import { steppingOf } from './settings.ts'
 import type { Settings } from './settings.ts'
@@ -71,8 +71,6 @@ const MAX_BUMPS = 8
 const MAX_PLANES = 4
 /** How often crossing a seam goes wrong under `rampBug`. Tuned, not sourced. */
 const RAMP_BUG_ODDS = 1 / 1500
-/** Degrees per second that full strafe assist can bend your path. */
-const ASSIST_TURN_DEG = 100
 
 /** Take away the part of a velocity that goes into a surface. What is left runs along it. */
 export const clip = (v: Vec3, normal: Vec3, out: Vec3): void => {
@@ -173,28 +171,8 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
         }
     }
 
-    const fly = (mover: Mover, input: Input, wishSpeed: number): void => {
+    const fly = (mover: Mover, wishSpeed: number): void => {
         const v = mover.velocity
-        const sides = input.keys & (LEFT | RIGHT)
-        const strafing = sides === LEFT || sides === RIGHT
-        const speed = horizontalSpeed(v)
-        if (difficulty.strafeAssist > 0 && strafing && speed > engine.airSpeedCap) {
-            // Bend the path toward the view, by a set angle at most, and keep the speed.
-            const lookX = -sinSteps(input.yaw)
-            const lookZ = -cosSteps(input.yaw)
-            const across = (v.x * lookZ - v.z * lookX) / speed
-            const along = (v.x * lookX + v.z * lookZ) / speed
-            if (along > 0) {
-                const most = radiansFromSteps((ASSIST_TURN_DEG / 360) * 65_536) * dt * difficulty.strafeAssist
-                const bend = clamp(across, -most, most)
-                const { x, z } = v
-                v.x = x - z * bend
-                v.z = z + x * bend
-                const keep = speed / horizontalSpeed(v)
-                v.x *= keep
-                v.z *= keep
-            }
-        }
         const quarter = faults.quarterPush && mover.rising ? 0.25 : 1
         const most = difficulty.airAccelerate * wishSpeed * dt * quarter
         pushToward(v, wish, Math.min(wishSpeed, engine.airSpeedCap), most)
@@ -345,7 +323,8 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
             mover.event = 'land'
         }
         mover.onGround = ground
-        mover.rising = !ground && v.y > 0
+        // Rising fast, the old code never looks for ground, and what it would have set stays whole.
+        mover.rising = !ground && v.y > 0 && v.y <= engine.leaveGroundSpeed
     }
 
     return (mover, input) => {
@@ -367,7 +346,7 @@ export const createStepper = (world: World, settings: Settings): ((mover: Mover,
             walk(mover, wishSpeed)
         } else {
             v.y -= halfFall
-            fly(mover, input, wishSpeed)
+            fly(mover, wishSpeed)
         }
         v.x = clamp(v.x, -engine.maxVelocity, engine.maxVelocity)
         v.y = clamp(v.y, -engine.maxVelocity, engine.maxVelocity)

@@ -6,6 +6,8 @@ import type { SkillId } from './bot.ts'
 import { buildCourse } from './course.ts'
 import type { CourseSpec } from './course.ts'
 import { COURSES, FIRST_LIGHT, LONG_WATER } from './courses.ts'
+import { stepsFromRadians } from './math.ts'
+import { FORWARD, LEFT, RIGHT } from './move.ts'
 import { createRun, createRunner, record, replay } from './run.ts'
 import type { Run } from './run.ts'
 import { clonePreset, steppingOf } from './settings.ts'
@@ -91,4 +93,40 @@ test('without checkpoints a fall starts the run and its clock again', () => {
     assert.ok(fell, 'holding forward falls')
     assert.equal(run.timeMs, 0)
     assert.equal(run.phase, 'ready')
+})
+
+/** A first player who does what the hints say and nothing else: the right key, and a look held at one angle. */
+const obey = (settings: Settings, awayDeg: number, wrongKey = false): Run => {
+    const course = buildCourse(FIRST_LIGHT, settings.difficulty)
+    const run = createRun(course, settings)
+    const step = createRunner(course, settings)
+    const most = 60_000 / steppingOf(settings).wallMs
+    while (run.phase !== 'finished' && run.falls === 0 && run.tick < most) {
+        const beside = course.line[run.lineIndex]
+        assert.ok(beside)
+        const side = course.line.slice(run.lineIndex).find((point) => point.side !== 0)?.side ?? 1
+        const key = (side === 1) === wrongKey ? RIGHT : LEFT
+        step(run, {
+            yaw: stepsFromRadians(beside.heading - (side * awayDeg * Math.PI) / 180),
+            keys: run.phase === 'ready' ? FORWARD : key,
+        })
+    }
+    return run
+}
+
+test('doing just what the hints say finishes the lesson on Easy, and the assist is why', () => {
+    for (const awayDeg of [-1, 0, 2, 5, 8]) {
+        const run = obey(clonePreset('easy'), awayDeg)
+        assert.equal(run.phase, 'finished', `looking ${awayDeg} degrees away`)
+        assert.equal(run.falls, 0)
+    }
+    const bare = clonePreset('easy')
+    bare.difficulty.strafeAssist = 0
+    assert.equal(obey(bare, 2).falls, 1)
+})
+
+test('full assist gives the wrong key no help', () => {
+    const settings = clonePreset('easy')
+    settings.difficulty.strafeAssist = 1
+    assert.equal(obey(settings, 0, true).falls, 1)
 })

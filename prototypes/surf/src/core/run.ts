@@ -1,7 +1,7 @@
 import { advanceAlong } from './course.ts'
 import type { Course, LinePoint } from './course.ts'
 import { copyInto, cosSteps, dot, sinSteps, stepsFromRadians, vec } from './math.ts'
-import { createMover, createStepper, RESPAWN } from './move.ts'
+import { createMover, createStepper, LEFT, RESPAWN, RIGHT } from './move.ts'
 import type { Input, Mover } from './move.ts'
 import { steppingOf } from './settings.ts'
 import type { Settings } from './settings.ts'
@@ -29,6 +29,8 @@ export interface Run {
     /** The clock at the start of each section. */
     splitsMs: number[]
     topSpeed: number
+    /** How far to the right of the line the player is. */
+    astray: number
     /** Set for the one step in which the player was put somewhere: the view has to follow. */
     placed: number | null
     /** What the course says happened in the last step. */
@@ -48,6 +50,7 @@ export const createRun = (course: Course, settings: Settings): Run => ({
     fallsBySection: course.sections.map(() => 0),
     splitsMs: [],
     topSpeed: 0,
+    astray: 0,
     placed: stepsFromRadians(course.spawnHeading),
     news: 'none',
 })
@@ -82,12 +85,46 @@ const pastEnd = (last: LinePoint, mover: Mover): boolean => {
     return -(x - last.at.x) * sinSteps(yaw) - (z - last.at.z) * cosSteps(yaw) > 0
 }
 
+/** Full assist pulls toward the line like a damped spring, and no harder than this. */
+const ASSIST_PULL_PER_S2 = 40
+const ASSIST_DAMP_PER_S = 12
+const ASSIST_MOST = 1800
+const sideways = vec(0, 0, 0)
+
+/**
+ * The strafe assist: while the right key is held on a ramp, or either in a gap, it nudges
+ * sideways toward the line. The wrong key gets no help, and neither does W: those are the lesson.
+ */
+const nudge = (run: Run, input: Input, beside: LinePoint, dt: number): void => {
+    const { mover } = run
+    const strafe = input.keys & (LEFT | RIGHT)
+    const wanted = beside.side === 0 ? strafe : beside.side === 1 ? LEFT : RIGHT
+    if (mover.onGround || strafe === 0 || strafe !== wanted || strafe === (LEFT | RIGHT)) {
+        return
+    }
+    // Sideways in the air. On a ramp, sideways along its face: a push into the face would only be clipped away.
+    const yaw = stepsFromRadians(beside.heading)
+    const n = mover.rampNormal
+    const into = mover.onRamp ? cosSteps(yaw) * n.x - sinSteps(yaw) * n.z : 0
+    sideways.x = cosSteps(yaw) - n.x * into
+    sideways.y = -n.y * into
+    sideways.z = -sinSteps(yaw) - n.z * into
+    const v = mover.velocity
+    const drift = v.x * cosSteps(yaw) - v.z * sinSteps(yaw)
+    const pull = -run.astray * ASSIST_PULL_PER_S2 - drift * ASSIST_DAMP_PER_S
+    const share = 1 / Math.sqrt(dot(sideways, sideways))
+    const push = Math.min(ASSIST_MOST, Math.max(-ASSIST_MOST, pull)) * run.settings.difficulty.strafeAssist * dt * share
+    v.x += sideways.x * push
+    v.y += sideways.y * push
+    v.z += sideways.z * push
+}
+
 export const createRunner = (course: Course, settings: Settings): ((run: Run, input: Input) => void) => {
     const step =
         settings.ski !== null && course.terrain !== null
             ? createSkier(course.terrain, settings, settings.ski)
             : createStepper(course, settings)
-    const { wallMs } = steppingOf(settings)
+    const { wallMs, stepMs } = steppingOf(settings)
     const last = course.line.at(-1)
 
     const fall = (run: Run): void => {
@@ -124,15 +161,17 @@ export const createRunner = (course: Course, settings: Settings): ((run: Run, in
             return
         }
         const yaw = stepsFromRadians(beside.heading)
-        const astray =
-            (mover.position.x - beside.at.x) * cosSteps(yaw) - (mover.position.z - beside.at.z) * sinSteps(yaw)
-        if (Math.abs(astray) > course.corridor) {
+        run.astray = (mover.position.x - beside.at.x) * cosSteps(yaw) - (mover.position.z - beside.at.z) * sinSteps(yaw)
+        if (Math.abs(run.astray) > course.corridor) {
             fall(run)
             return
         }
         if (mover.position.y < Math.min(beside.floor, course.line[run.lineIndex + 1]?.floor ?? beside.floor)) {
             fall(run)
             return
+        }
+        if (settings.ski === null && settings.difficulty.strafeAssist > 0) {
+            nudge(run, input, beside, stepMs / 1000)
         }
         if (beside.section > run.section) {
             run.section = beside.section

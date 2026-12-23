@@ -1,11 +1,11 @@
-/** Run the bot over every course, preset and skill, and print how many runs finish. `--runs 200`, `--json`. */
+/** Send the bot down every course, preset and skill, and print how many runs finish. */
 import { writeFileSync } from 'node:fs'
 
 import type { SkillId } from '../src/core/bot.ts'
 import { playBot } from '../src/core/play.ts'
 import type { CourseId } from '../src/core/play.ts'
 import { clonePreset } from '../src/core/settings.ts'
-import type { PresetId, Settings } from '../src/core/settings.ts'
+import type { Faults, PresetId, Settings } from '../src/core/settings.ts'
 
 const argument = (name: string, fallback: string): string => {
     const at = process.argv.indexOf(`--${name}`)
@@ -86,31 +86,75 @@ for (const id of COURSE_IDS.filter((one) => onlyCourse === '' || one === onlyCou
     }
 }
 
-if (process.argv.includes('--sliders')) {
-    // One slider at a time, from the Source preset: which way is harder, and by how much.
-    const changes: [string, Partial<Settings['difficulty']>][] = [
-        ['base', {}],
-        ['air 10', { airAccelerate: 10 }],
-        ['air 25', { airAccelerate: 25 }],
-        ['air 1000', { airAccelerate: 1000 }],
-        ['gravity 600', { gravity: 600 }],
-        ['gravity 1000', { gravity: 1000 }],
-        ['width 0.7', { rampWidth: 0.7 }],
-        ['width 1.5', { rampWidth: 1.5 }],
-        ['slope -5', { rampSteepnessDeg: -5 }],
-        ['slope +5', { rampSteepnessDeg: 5 }],
-        ['tick 33', { tickHz: 33 }],
-        ['tick 128', { tickHz: 128 }],
-        ['assist 0.5', { strafeAssist: 0.5 }],
-        ['assist 1', { strafeAssist: 1 }],
-    ]
-    for (const [label, change] of changes) {
-        const settings = clonePreset('source')
-        Object.assign(settings.difficulty, change)
-        const row = measure('long-water', settings, label, 'regular')
+/** Change one thing about a preset and send the regular bot down the real course. */
+const whatIf = (preset: PresetId, changes: [string, (settings: Settings) => void][]): void => {
+    // `--share 0/2` and `--share 1/2` do half the rows each, side by side.
+    const [mine = 0, of = 1] = argument('share', '0/1').split('/').map(Number)
+    for (const [label, change] of changes.filter((_, i) => i % of === mine)) {
+        const settings = clonePreset(preset)
+        change(settings)
+        const row = measure('long-water', settings, `${preset}, ${label}`, 'regular')
         rows.push(row)
         print(row)
     }
+}
+const slide = (label: string, change: Partial<Settings['difficulty']>): [string, (settings: Settings) => void] => [
+    label,
+    (settings) => {
+        Object.assign(settings.difficulty, change)
+    },
+]
+const fault = (label: string, change: Partial<Faults>): [string, (settings: Settings) => void] => [
+    label,
+    (settings) => {
+        Object.assign(settings.faults, change)
+    },
+]
+
+if (process.argv.includes('--sliders')) {
+    whatIf('source', [
+        slide('as is', {}),
+        slide('air 10', { airAccelerate: 10 }),
+        slide('air 25', { airAccelerate: 25 }),
+        slide('air 50', { airAccelerate: 50 }),
+        slide('air 1000', { airAccelerate: 1000 }),
+        slide('gravity 600', { gravity: 600 }),
+        slide('gravity 1000', { gravity: 1000 }),
+        slide('ramps 0.7 wide', { rampWidth: 0.7 }),
+        slide('ramps 1.5 wide', { rampWidth: 1.5 }),
+        slide('5 degrees flatter', { rampSteepnessDeg: -5 }),
+        slide('5 degrees steeper', { rampSteepnessDeg: 5 }),
+        slide('33 ticks', { tickHz: 33 }),
+        slide('128 ticks', { tickHz: 128 }),
+        slide('assist 0.5', { strafeAssist: 0.5 }),
+        slide('assist 1', { strafeAssist: 1 }),
+    ])
+}
+if (process.argv.includes('--faults')) {
+    whatIf('source', [
+        fault('no ramp bug', { rampBug: false }),
+        fault('no landing luck', { landingLuck: false }),
+        fault('no edge bug', { edgeBug: false }),
+        fault('no quarter push', { quarterPush: false }),
+        fault('no faults', { rampBug: false, landingLuck: false, edgeBug: false, quarterPush: false }),
+        slide('air 12, 64 ticks', { airAccelerate: 12, tickHz: 64 }),
+        [
+            'air 12, 64 ticks, no quarter push',
+            (settings) => {
+                Object.assign(settings.difficulty, { airAccelerate: 12, tickHz: 64 })
+                settings.faults.quarterPush = false
+            },
+        ],
+    ])
+    whatIf('cs16', [
+        slide('air 10', { airAccelerate: 10 }),
+        ...[60, 72, 101, 144, 250].map((fps): [string, (settings: Settings) => void] => [
+            `${fps} frames a second`,
+            (settings) => {
+                settings.clientFps = fps
+            },
+        ]),
+    ])
 }
 const out = argument('out', '')
 if (out !== '') {

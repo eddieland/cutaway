@@ -36,7 +36,7 @@ export const stepsFromRadians = (radians: number): number => wrapSteps(Math.roun
 export const radiansFromSteps = (steps: number): number => (steps / TURN) * 2 * Math.PI
 export const wrapSteps = (steps: number): number => ((steps % TURN) + TURN) % TURN
 
-/** Sine over the first quarter turn, by its series. Math.sin may differ in the last bit from one browser to the next. */
+/** Sine over the first quarter turn, by its series. Math.sin can differ in the last bit between browsers. */
 const quarterSine = (x: number): number => {
     const q = x * x
     return (

@@ -40,7 +40,7 @@ const take = async ([name, query]: [string, string]): Promise<void> => {
     if (name === 'menu') {
         await page.click('summary')
     }
-    await page.screenshot({ path: `${root}/shots/${name}.png` })
+    await page.screenshot({ path: `${root}/shots/${name}.jpg`, type: 'jpeg', quality: 86 })
     await page.close()
     process.stdout.write(`${name} taken\n`)
 }

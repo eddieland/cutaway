@@ -182,6 +182,7 @@ const tick = (yawNow: number): void => {
         if (run.phase === 'ready') {
             restart()
         }
+        hud.fell()
     }
     if (run.news === 'finish') {
         const previous = loadBest(choices.course, session.settings)

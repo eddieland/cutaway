@@ -31,13 +31,13 @@ export interface Faults {
     frameRatePhysics: boolean
     /** A step is a whole number of milliseconds, rounded down, so most frame rates play in slow motion. */
     wholeMilliseconds: boolean
-    /** Coming to rest within 2 units of the ground, without touching it, throws the fall away: no boost from a slope. */
+    /** Coming to rest within 2 units of the ground, without touching it, throws the fall away: no boost. */
     landingLuck: boolean
     /** Touch the last bit of a floor and slide off within one tick, and you never landed: the fall is gone. */
     edgeBug: boolean
     /** The seam between two ramp pieces now and then answers as a wall. */
     rampBug: boolean
-    /** Rising along a ramp, the air gives a quarter of its push. */
+    /** Rising, but slower than `leaveGroundSpeed`, the air gives a quarter of its push. */
     quarterPush: boolean
     /** Jumping above 1.2 times the run speed cuts you to 0.8 of that. */
     hopSpeedCut: boolean
@@ -54,7 +54,7 @@ export interface Difficulty {
     /** Degrees added to the slope of every ramp's face. */
     rampSteepnessDeg: number
     tickHz: number
-    /** 0 to 1. While A or D is held in the air, your path bends toward where you look, and W is forgiven. */
+    /** 0 to 1. While the right key is held, a nudge sideways toward the line a good run takes. */
     strafeAssist: number
     checkpoints: boolean
 }

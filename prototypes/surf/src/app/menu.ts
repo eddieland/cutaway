@@ -241,8 +241,8 @@ export const createMenu = (root: HTMLElement, choices: Choices, play: (bot: bool
         })
 
         const help = skiing
-            ? 'Mouse to steer, Space to ski, Shift or right button to jet. R restarts, T goes back to the gate, M mutes.'
-            : 'Mouse and A / D to surf. R restarts, T goes back to the checkpoint, Space hops, M mutes, Esc for this menu.'
+            ? 'Mouse to steer, Space to ski, Shift or right button to jet. R restarts, T goes back a gate, M mutes.'
+            : 'Mouse and A / D to surf. R restarts, T goes back a checkpoint, Space hops, M mutes, Esc for this menu.'
         panel.append(courses, start, presets, make('p', help, 'help'), more)
         root.replaceChildren(panel)
         refreshNote()

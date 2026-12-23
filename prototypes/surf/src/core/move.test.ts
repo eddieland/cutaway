@@ -57,7 +57,7 @@ for (const preset of ['cs16', 'source', 'easy'] satisfies PresetId[]) {
         const { mover, step } = onLevelRamp(settings, 1000)
         const from = mover.position.y
         for (let i = 0; i < steps(settings, 3); i += 1) {
-            step(mover, input(degrees(-0.4), LEFT))
+            step(mover, input(0, LEFT))
         }
         assert.ok(horizontalSpeed(mover.velocity) > 950, `kept ${horizontalSpeed(mover.velocity)}`)
         assert.ok(mover.position.y > from - 120, `height ${mover.position.y - from}`)
@@ -260,20 +260,41 @@ test('landing luck: the same drop onto a slope boosts or not by where the step e
     assert.ok(Math.min(...speeds(false)) > 100, `fixed: ${Math.min(...speeds(false))}`)
 })
 
-const drop = (quarter: boolean): number => {
+/** Height gained in 2 seconds, looking straight along a level ramp. */
+const climb = (quarter: boolean, airAccelerate: number): number => {
     const settings = clonePreset('source')
     settings.faults.quarterPush = quarter
     settings.faults.rampBug = false
-    settings.difficulty.airAccelerate = 12
+    settings.difficulty.airAccelerate = airAccelerate
     settings.difficulty.tickHz = 64
     const { mover, step } = onLevelRamp(settings, 800)
     const from = mover.position.y
     for (let i = 0; i < 64 * 2; i += 1) {
-        step(mover, input(degrees(-0.4), LEFT))
+        step(mover, input(0, LEFT))
     }
-    return from - mover.position.y
+    return mover.position.y - from
 }
 
-test('Source gives a quarter of the push while rising, so its stock air 12 cannot hold a ramp and 1.6 can', () => {
-    assert.ok(drop(true) >= drop(false), `with ${drop(true)}, without ${drop(false)}`)
+test('the quarter push takes over half the climb at stock air 12, and none of it at 150', () => {
+    assert.ok(climb(true, 12) < climb(false, 12) / 2, `with ${climb(true, 12)}, without ${climb(false, 12)}`)
+    assert.ok(Math.abs(climb(true, 150) - climb(false, 150)) < 1)
+})
+
+test('the quarter push is only for a slow rise', () => {
+    const settings = clonePreset('source')
+    settings.difficulty.airAccelerate = 12
+    settings.difficulty.tickHz = 64
+    const gained = (rise: number): number => {
+        const { mover, step } = onLevelRamp(settings, 800)
+        mover.position.y += 2000
+        mover.velocity = vec(0, rise, -800)
+        // The first step finds out that it is rising. The second pushes.
+        step(mover, input(0, 0))
+        step(mover, input(0, LEFT))
+        return Math.abs(mover.velocity.x)
+    }
+    // 12 x 250 / 64 is 47, over the limit of 30. A quarter of it is 11.7.
+    assert.ok(Math.abs(gained(100) - 11.7) < 0.1, `${gained(100)}`)
+    assert.ok(Math.abs(gained(400) - 30) < 0.1, `${gained(400)}`)
+    assert.ok(Math.abs(gained(-100) - 30) < 0.1, `${gained(-100)}`)
 })
