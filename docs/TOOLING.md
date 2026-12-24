@@ -6,8 +6,8 @@ How to go from an empty repository to a linted, tested, deployed workspace, and 
 and run on 2026-11-30: `npm run verify` passed on Node 22.23 with npm 10.9, and a clean install with the `.npmrc` below
 passed under npm 12.2. Phase 0 then created the real workspace from them on Node 26.13 with npm 11.20, where
 `npm run verify` and `npm run capture` pass. The CI workflow has since passed on a pull request, and Vercel has built
-and deployed `main` from `vercel.json` unchanged. Pull requests get preview deployments, and the human has opened the
-site on a phone. The phone tunnel has **not** been confirmed; where this page differs from the scratch version, the
+and deployed `main` from `vercel.json` unchanged. A pull request can have a preview deployment, and the human has opened
+the site on a phone. The phone tunnel has **not** been confirmed; where this page differs from the scratch version, the
 difference is called out. Phase 3 added three workspaces (`packages/stream`, `tools/journeys`, `tools/spike-s3`), a
 second page to the Vite build and a worker; `npm run verify` and `npm run capture` pass with them.
 
@@ -675,8 +675,8 @@ WebGPU only exists on secure origins. A phone loading `http://192.168.x.x:5173` 
 - **While developing:** run `npm run dev`, then expose the port over HTTPS with `tailscale serve 5173` or
   `cloudflared tunnel --url http://localhost:5173`. Open the resulting URL on the phone. Hot reload works through the
   tunnel.
-- **For sharing:** every pull request gets a Vercel preview URL, and `main` is live at `cutaway.eddie.land`. Both are
-  HTTPS.
+- **For sharing:** a pull request gets a Vercel preview URL when it is given the label `preview`, and `main` is live at
+  `cutaway.eddie.land`. Both are HTTPS.
 
 Seeing what the phone is doing:
 
@@ -687,8 +687,8 @@ Seeing what the phone is doing:
 ## CI and deploy
 
 GitHub Actions checks every pull request and every push to `main`. Vercel builds and hosts the site: `main` is
-production at `cutaway.eddie.land`, and every pull request gets its own preview URL. Each preview is a real HTTPS
-deployment, so you can open a PR's exhibit on a phone before merging.
+production at `cutaway.eddie.land`, and a pull request gets a preview URL when it is given the label `preview` (D93).
+Each preview is a real HTTPS deployment, so you can open a PR's exhibit on a phone before merging.
 
 **File: `.github/workflows/ci.yml`**
 

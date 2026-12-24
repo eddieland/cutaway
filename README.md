@@ -60,7 +60,7 @@ and E5.9 spend more than their 4 ms of GPU on rays (5.4 and 7.4 ms), and E3.2 en
 MB). Running it on another phone is one tap: open [`/?pass`](https://cutaway.eddie.land/?pass) on the phone (see "The
 device pass" in [docs/TOOLING.md](./docs/TOOLING.md)).
 
-Live at <https://cutaway.eddie.land>. Every pull request gets its own Vercel preview.
+Live at <https://cutaway.eddie.land>. A pull request with the label `preview` gets a Vercel preview.
 
 - The gallery is the front page: a live hero (E7.1's tour on a device with WebGPU compute, E2.2 playing its own reveal
   elsewhere), each wing opened by its best exhibit's clip, a card for every exhibit (its clip plays on hover, or when it
