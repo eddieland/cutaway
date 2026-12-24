@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/lab/dist",
+  "rewrites": [{ "source": "/one-corner", "destination": "/one-corner.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",
