@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#10151f" />
+        <title>A Hundred Tuesdays (prototype)</title>
+    </head>
+    <body>
+        <main class="game">
+            <header class="status" aria-live="polite">
+                <div class="words">
+                    <strong id="big"></strong>
+                    <span id="small"></span>
+                </div>
+                <dl class="scores">
+                    <dt>Best</dt>
+                    <dd id="best">$0</dd>
+                    <dt>Last</dt>
+                    <dd id="last">$0</dd>
+                </dl>
+            </header>
+            <div class="stage">
+                <canvas id="board"></canvas>
+                <div id="pick" class="pick" hidden></div>
+            </div>
+            <section class="panel">
+                <h1>A Hundred Tuesdays</h1>
+                <p class="how">
+                    Draw one heist. A hundred crews run it at once, each with its own bad timing. Count who comes home.
+                </p>
+                <div id="crews" class="crews"></div>
+                <div class="actions">
+                    <button id="undo" type="button">Undo <kbd>Z</kbd></button>
+                    <button id="clear" type="button">Clear <kbd>R</kbd></button>
+                    <button id="go" type="button" class="go">Go</button>
+                </div>
+                <p class="keys">
+                    Drag from the van, or from anywhere on the line to draw it again from there. Click the line to wait
+                    one second. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> crew, <kbd>Space</kbd> go.
+                </p>
+                <ol id="log" class="log"></ol>
+            </section>
+        </main>
+        <script type="module" src="/src/a-hundred-tuesdays/main.ts"></script>
+    </body>
+</html>
