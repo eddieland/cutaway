@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { betterDrive } from '../../../apps/lab/src/one-corner/better.ts'
+import { createCar, placeCar, stepCar } from '../../../apps/lab/src/one-corner/car.ts'
+import { coachNow } from '../../../apps/lab/src/one-corner/coach.ts'
+import { layCorner } from '../../../apps/lab/src/one-corner/corner.ts'
+import { CORNERS } from '../../../apps/lab/src/one-corner/corners.ts'
+import { drivePlan, isOff } from '../../../apps/lab/src/one-corner/driver.ts'
+import { createRng } from '../../../packages/core/src/rng.ts'
+import { BETTER, clumsyDrive, mend } from './bot.ts'
+import type { Faults } from './bot.ts'
+
+const FLAT = layCorner({
+    id: 'flat',
+    name: 'Flat',
+    pieces: [[900, 0, 0]],
+    startSpeed: 30,
+    startN: 0,
+    turnInM: 300,
+    turnOutM: 600,
+})
+
+/** How hard the car turns after a second, in m/s2, with this pedal. */
+function turnsWith(pedal: number): number {
+    const car = createCar()
+    placeCar(car, FLAT)
+    for (let i = 0; i < 160; i++) {
+        stepCar(car, FLAT, i > 60 ? 0.6 : 0, pedal)
+    }
+    return car.lean
+}
+
+test('a car with a little brake left turns better than one on the gas, and a locked one hardly turns', () => {
+    assert.ok(turnsWith(-0.3) > turnsWith(0.8))
+    assert.ok(turnsWith(-1) < turnsWith(-0.3) * 0.4)
+})
+
+test('braking moves the nose down and lets it come back up past level', () => {
+    const car = createCar()
+    placeCar(car, FLAT)
+    let highest = 0
+    for (let i = 0; i < 480; i++) {
+        stepCar(car, FLAT, 0, i < 200 ? -0.7 : 0)
+        if (i === 199) {
+            assert.ok(car.dive < -7)
+        }
+        highest = Math.max(highest, car.dive)
+    }
+    assert.ok(highest > 0.3)
+})
+
+test('the better driver stays on every road and drives the time in the file', () => {
+    for (const spec of CORNERS) {
+        const drive = betterDrive(BETTER, layCorner(spec))
+        assert.ok(!isOff(drive), spec.id)
+        assert.ok(Math.abs(drive.timeS - (BETTER[spec.id]?.timeS ?? 0)) < 0.02, spec.id)
+    }
+})
+
+test('the same plan drives the same drive', () => {
+    const corner = layCorner(CORNERS[0] ?? FLAT.spec)
+    const better = betterDrive(BETTER, corner)
+    const again = drivePlan(corner, better.plan)
+    assert.ok(again !== null && Math.abs(again.timeS - better.timeS) < 0.001)
+})
+
+test('a bot that only listens to the coach gets faster on every corner', () => {
+    for (const spec of CORNERS) {
+        const corner = layCorner(spec)
+        const better = betterDrive(BETTER, corner)
+        const rng = createRng(3).fork(spec.id)
+        let faults: Faults = { earlyM: 16, drop: 1, gasM: 9, middle: 0.8, shake: 0.35, caution: 0.22 }
+        let first = 0
+        let best = Infinity
+        for (let i = 0; i < 8; i++) {
+            const drive = clumsyDrive(corner, better, faults, rng)
+            const hint = coachNow(corner, drive, better)
+            assert.ok(isOff(drive) || hint.worthS <= drive.timeS - better.timeS + 0.05, `${spec.id}: ${hint.text}`)
+            first = i === 0 ? drive.timeS : first
+            best = isOff(drive) ? best : Math.min(best, drive.timeS)
+            faults = mend(faults, hint)
+        }
+        assert.ok(best < first - 0.5, `${spec.id}: ${first} to ${best}`)
+        assert.ok(best > better.timeS, `${spec.id}: the clumsy bot beats the better driver`)
+    }
+})

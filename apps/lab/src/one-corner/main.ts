@@ -1,0 +1,652 @@
+/**
+ * ONE CORNER, a prototype: drive a single corner until it is perfect.
+ *
+ *   show    the better driver laps the corner and the two rings move as its thumbs do; the first touch takes over
+ *   drive   about ten seconds, with the best drive so far beside you as a car made of dots
+ *   review  the camera rises, both lines are drawn, the tenths fall, and the coach says the one thing that costs most
+ *
+ *   ?corner=goat   open on another corner
+ *   ?step=1        time stands still until `oneCorner.advance(ms)` is called: for a player that sees only screenshots
+ *   ?gl=1          the WebGL 2 backend
+ */
+import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
+
+import { ResolutionGovernor, createRng } from '@cutaway/core'
+import { createGfx } from '@cutaway/gfx'
+import type { Gfx } from '@cutaway/gfx'
+
+import betterFile from './better.json'
+import { asBetterFile, betterDrive } from './better.ts'
+import type { Better } from './better.ts'
+import { slideOf } from './car-model.ts'
+import { STEP_S, createCar, placeCar, stepCar } from './car.ts'
+import type { Car } from './car.ts'
+import { coach } from './coach.ts'
+import type { Hint } from './coach.ts'
+import { HALF_ROAD_M, layCorner, placeOnRoad, readAt } from './corner.ts'
+import type { Corner } from './corner.ts'
+import { CORNERS } from './corners.ts'
+import { Recorder, isOff, steerAlong } from './driver.ts'
+import type { Drive } from './driver.ts'
+import { createFront, starsFor } from './front.ts'
+import type { Front } from './front.ts'
+import { buildScene } from './scene.ts'
+import type { CornerScene } from './scene.ts'
+import { createSound } from './sound.ts'
+import { createThumbs } from './thumbs.ts'
+
+import './style.css'
+
+const BETTER = asBetterFile(betterFile)
+const GIVE_UP_M = 13
+const KEEP = 'one-corner-1'
+
+interface Memory {
+    timesS: number[]
+    bestS: number | null
+    best: Drive | null
+}
+
+type Mode = 'show' | 'drive' | 'review'
+
+/** What a script that plays the game can see and do. */
+interface Probe {
+    mode: Mode
+    corner: string
+    timeS: number
+    s: number
+    n: number
+    speed: number
+    hint: Hint | null
+    backend: string
+    frameMs: number
+    readonly advance: (ms: number) => Promise<void>
+    readonly pick: (id: string) => void
+    /** The thumbs the better driver would have at this place, -1 to 1: for a bot. */
+    readonly wish: () => { steer: number; pedal: number }
+}
+
+declare global {
+    // oxlint-disable-next-line eslint/no-var, vars-on-top -- only `var` declares a property of globalThis
+    var oneCorner: Probe | undefined
+}
+
+/** Best times survive a reload; the ghost and the dots do not. */
+function readBests(): Record<string, number> {
+    try {
+        const kept: unknown = JSON.parse(localStorage.getItem(KEEP) ?? '{}')
+        return typeof kept === 'object' && kept !== null
+            ? Object.fromEntries(Object.entries(kept).filter((entry) => typeof entry[1] === 'number'))
+            : {}
+    } catch {
+        return {}
+    }
+}
+
+class Game {
+    mode: Mode = 'show'
+    hint: Hint | null = null
+    corner: Corner
+    view: CornerScene
+    readonly car: Car = createCar()
+    private better: Better
+    private recorder: Recorder
+    private readonly gfx: Gfx
+    private readonly front: Front
+    private readonly camera = new PerspectiveCamera(70, 1, 0.3, 2600)
+    private readonly sound = createSound()
+    private readonly thumbs
+    private readonly memories = new Map<string, Memory>()
+    private readonly bests = readBests()
+    private readonly rng = createRng(77)
+    private readonly ghostCar: Car = createCar()
+    private readonly at = new Vector3()
+    private readonly look = new Vector3()
+    private readonly fromAt = new Vector3()
+    private readonly fromLook = new Vector3()
+    private readonly wantAt = new Vector3()
+    private readonly wantLook = new Vector3()
+    private readonly up = new Vector3(0, 1, 0)
+    private readonly fromUp = new Vector3(0, 1, 0)
+    private cameraYaw = 0
+    private leftoverS = 0
+    private spinM = 0
+    private ghostM = 0
+    private helped = false
+    /** Seconds in this mode. */
+    private sinceS = 0
+    private thinking: Generator<undefined, Hint> | null = null
+    private ladderStep = 0
+    private gapFrom = 0
+    private gapTo = 0
+    private counted = false
+    private newBest = false
+    private changing = false
+    private shake = 0
+    /** Seconds in the grass or standing still. */
+    private lostS = 0
+
+    constructor(gfx: Gfx, surface: HTMLElement, first: string) {
+        this.gfx = gfx
+        this.camera.name = 'chase-camera'
+        this.thumbs = createThumbs(surface, () => this.touched())
+        this.front = createFront(surface, (id) => this.pick(id))
+        const spec = CORNERS.find((one) => one.id === first) ?? CORNERS[0]
+        if (spec === undefined) {
+            throw new Error('no corners')
+        }
+        this.corner = layCorner(spec)
+        this.better = betterDrive(BETTER, this.corner)
+        this.view = buildScene(this.corner)
+        this.recorder = new Recorder(this.corner)
+        this.front.ink(spec.id)
+        this.begin('show')
+    }
+
+    get memory(): Memory {
+        const { id } = this.corner.spec
+        const known = this.memories.get(id) ?? { timesS: [], bestS: this.bests[id] ?? null, best: null }
+        this.memories.set(id, known)
+        return known
+    }
+
+    pick(id: string): void {
+        const spec = CORNERS.find((one) => one.id === id)
+        if (spec === undefined || this.changing) {
+            return
+        }
+        this.sound.wake()
+        if (id === this.corner.spec.id) {
+            this.begin('drive')
+            return
+        }
+        this.changing = true
+        void this.front.wipe(() => {
+            this.view.dispose()
+            this.corner = layCorner(spec)
+            this.better = betterDrive(BETTER, this.corner)
+            this.view = buildScene(this.corner)
+            this.front.ink(id)
+            this.changing = false
+            this.begin('show')
+        })
+    }
+
+    touched(): void {
+        this.sound.wake()
+        if (this.changing || this.mode === 'drive') {
+            return
+        }
+        // A thumb still coming down from the last drive is not a wish for the next one.
+        if (this.mode === 'review' && this.sinceS < 0.45) {
+            return
+        }
+        this.begin('drive')
+    }
+
+    resize(widthCss: number, heightCss: number): void {
+        this.camera.aspect = widthCss / Math.max(1, heightCss)
+        this.camera.updateProjectionMatrix()
+    }
+
+    setDots(pixelRatio: number): void {
+        this.view.inks.dotPx.value = 4.6 * pixelRatio
+    }
+
+    quiet(): void {
+        this.sound.quiet()
+    }
+
+    frame(dtS: number, drawn = true): void {
+        const { car, corner, view } = this
+        this.sinceS += dtS
+        if (this.mode === 'review') {
+            this.review(dtS)
+        } else {
+            const showing = this.mode === 'show'
+            const auto = showing || !this.thumbs.pedalUsed
+            this.thumbs.frame(dtS, showing || auto ? { steer: showing ? car.steer : 0, pedal: car.pedal } : null)
+            // The first moments of a drive are slow, so that both thumbs can land.
+            const pace = showing ? 1 : 0.3 + 0.7 * Math.min(1, this.sinceS / 0.8)
+            this.leftoverS = Math.min(this.leftoverS + dtS * pace, 0.12)
+            while (this.leftoverS >= STEP_S) {
+                this.leftoverS -= STEP_S
+                const pedal = auto ? this.betterPedal() : this.thumbs.pedal
+                this.helped ||= auto && !showing && car.s > corner.spec.turnInM - 40
+                const thumb = showing ? steerAlong(car, corner, this.better.n) : this.thumbs.steer
+                stepCar(car, corner, thumb, pedal)
+                this.spinM += car.speed * STEP_S
+                if (this.recorder.note(car)) {
+                    this.finish(false)
+                    break
+                }
+                this.lostS = Math.abs(car.n) > 6.8 || car.speed < 4 ? this.lostS + STEP_S : 0
+                if (Math.abs(car.n) > GIVE_UP_M || this.lostS > 1.1) {
+                    this.finish(true)
+                    break
+                }
+            }
+        }
+        const off = MathUtils.clamp((Math.abs(car.n) - HALF_ROAD_M - 0.3) / 1.2, 0, 1)
+        this.sound.drive(car, off, this.mode === 'drive')
+        if (this.mode !== 'review') {
+            this.dress(off, dtS)
+            this.moveGhost()
+            const best = this.memory.best
+            const delta = best === null || car.s < 30 ? null : car.timeS - readAt(best.at, car.s)
+            this.front.setClock(car.timeS, this.mode === 'drive' ? delta : null)
+        }
+        const height = this.heightUnder(car)
+        view.car.pose(car, height, readAt(corner.grade, car.s), this.bankUnder(car), this.spinM)
+        view.car.root.position.x +=
+            (car.speed * Math.cos(car.heading) - car.side * Math.sin(car.heading)) * this.leftoverS
+        view.car.root.position.z -=
+            (car.speed * Math.sin(car.heading) + car.side * Math.cos(car.heading)) * this.leftoverS
+        this.moveCamera(dtS)
+        view.inks.timeS.value += dtS
+        view.tick(dtS, this.camera)
+        if (drawn) {
+            this.gfx.renderer.render(view.scene, this.camera)
+        }
+    }
+
+    wish(): { steer: number; pedal: number } {
+        return {
+            steer: steerAlong(this.car, this.corner, this.better.n),
+            pedal: readAt(this.better.pedal, this.car.s),
+        }
+    }
+
+    private begin(mode: 'show' | 'drive'): void {
+        this.mode = mode
+        this.sinceS = 0
+        this.leftoverS = 0
+        this.helped = false
+        this.lostS = 0
+        placeCar(this.car, this.corner)
+        this.recorder = new Recorder(this.corner)
+        this.recorder.note(this.car)
+        this.cameraYaw = 0
+        this.ghostM = 0
+        this.thinking = null
+        this.thumbs.newDrive()
+        this.view.hideLines()
+        this.view.ghost.root.visible = mode === 'drive' && this.memory.best !== null
+        this.front.setMode(mode)
+        // What the coach said last stays painted on the road.
+        this.paintHint(mode === 'drive' ? this.hint : null)
+        if (mode === 'show') {
+            this.hint = null
+        }
+    }
+
+    private finish(lost: boolean): void {
+        if (this.mode === 'show') {
+            this.begin('show')
+            return
+        }
+        const drive = lost ? this.recorder.giveUp() : this.recorder.drive
+        const off = lost || isOff(drive)
+        const { memory } = this
+        const before = memory.bestS
+        this.counted = !off && !this.helped
+        this.newBest = this.counted && (before === null || drive.timeS < before)
+        if (this.counted) {
+            if (this.newBest) {
+                memory.bestS = drive.timeS
+                memory.best = drive
+                this.bests[this.corner.spec.id] = drive.timeS
+                try {
+                    localStorage.setItem(KEEP, JSON.stringify(this.bests))
+                } catch {
+                    // A private window keeps nothing.
+                }
+            } else {
+                memory.best ??= drive
+            }
+        }
+        this.mode = 'review'
+        this.sinceS = 0
+        this.leftoverS = 0
+        this.ladderStep = 0
+        this.gapFrom = Math.min(2.5, (before ?? this.better.timeS + 2.5) - this.better.timeS)
+        this.gapTo = (memory.bestS ?? this.better.timeS + 2.5) - this.better.timeS
+        this.front.result({
+            name: this.corner.spec.name,
+            timeS: lost ? null : drive.timeS,
+            betterS: this.better.timeS,
+            beforeS: before,
+            bestS: memory.bestS,
+            past: memory.timesS.slice(-14),
+        })
+        this.front.ladder(this.gapFrom)
+        if (this.counted) {
+            memory.timesS.push(drive.timeS)
+        }
+        this.front.setMode('review')
+        const stars = (id: string): number => {
+            const best = this.bests[id]
+            const spec = BETTER[id]
+            return best === undefined || spec === undefined ? 0 : starsFor(best - spec.timeS)
+        }
+        const here = CORNERS.findIndex((spec) => spec.id === this.corner.spec.id)
+        const next = stars(this.corner.spec.id) >= 1 ? (CORNERS[here + 1]?.id ?? null) : null
+        this.front.stamps(this.corner.spec.id, stars, next !== null && stars(next) === 0 ? next : null)
+        this.thinking = coach(this.corner, drive, this.better)
+        this.hint = null
+        this.paintHint(null)
+        this.view.ghost.root.visible = false
+        this.view.drawLines(drive, this.better)
+        this.view.revealLines(0)
+        this.fromAt.copy(this.at)
+        this.fromLook.copy(this.look)
+        this.fromUp.copy(this.camera.up)
+        if (off) {
+            this.sound.off()
+        } else {
+            this.sound.stamp()
+        }
+    }
+
+    /** The page after a drive. Each part has its moment, and a touch at any moment starts again. */
+    private review(dtS: number): void {
+        this.thumbs.frame(dtS, null)
+        if (this.thinking !== null) {
+            const step = this.thinking.next()
+            if (step.done === true) {
+                this.thinking = null
+                this.hint = step.value
+            }
+        }
+        const t = this.sinceS
+        const { turnInM, turnOutM } = this.corner.spec
+        this.view.revealLines(turnInM - 110 + Math.max(0, t - 0.25) * (turnOutM - turnInM + 230))
+        if (this.newBest) {
+            const fall = MathUtils.smoothstep(t, 0.55, 1.35)
+            const gap = this.gapFrom + (this.gapTo - this.gapFrom) * fall
+            const step = this.front.ladder(gap)
+            if (step > this.ladderStep) {
+                this.ladderStep = step
+                this.sound.tick(step)
+            }
+            if (fall >= 1 && this.gapFrom > this.gapTo) {
+                this.gapFrom = this.gapTo
+                this.sound.best()
+            }
+        }
+        if (t > 0.8 && this.thinking === null) {
+            this.sayIt()
+        }
+    }
+
+    private paintHint(hint: Hint | null): void {
+        const { mark } = this.view.inks
+        if (hint === null || hint.kind === 'none' || hint.kind === 'thumb') {
+            mark.value.z = 0
+        } else {
+            mark.value.set(hint.atM, hint.kind === 'brake' ? 2.2 : 9, 1)
+        }
+    }
+
+    private said: Hint | null = null
+    private sayIt(): void {
+        const { hint } = this
+        if (hint === null || this.said === hint) {
+            return
+        }
+        this.said = hint
+        this.paintHint(hint)
+        if (this.helped) {
+            this.front.say('Nice line. The car worked the pedals for you: now your right thumb', 0)
+            return
+        }
+        this.front.say(`${hint.text}.`, hint.worthS)
+    }
+
+    /** What the better driver's right thumb does here, eased a little: this car may be on a worse line. */
+    private betterPedal(): number {
+        const { car } = this
+        const wanted =
+            readAt(this.better.speed, car.s + (this.mode === 'show' ? 0 : 6)) * (this.mode === 'show' ? 1 : 0.9)
+        const pedal = readAt(this.better.pedal, car.s)
+        return this.mode === 'show' ? pedal : MathUtils.clamp(pedal + (wanted - car.speed) * 0.16, -0.85, 1)
+    }
+
+    private heightUnder(car: Car): number {
+        const { corner } = this
+        const n = MathUtils.clamp(car.n, -7, 7)
+        const verge = Math.max(0, Math.abs(car.n) - HALF_ROAD_M - 0.9) * 0.12
+        return readAt(corner.height, car.s) + n * readAt(corner.bank, car.s) - Math.min(0.9, verge)
+    }
+
+    private bankUnder(car: Car): number {
+        return Math.abs(car.n) > 7 ? 0 : readAt(this.corner.bank, car.s)
+    }
+
+    /** Smoke, dust, spray and marks. */
+    private dress(off: number, dtS: number): void {
+        const { car, view, rng } = this
+        const height = this.heightUnder(car)
+        const slide = slideOf(car)
+        if (off < 0.5) {
+            view.skid(car, height)
+        }
+        const wet = view.poster.wet === true
+        const chance = off > 0.2 ? 0.9 : slide > 0 ? Math.min(0.85, 0.25 + slide) : wet ? 0.5 : 0
+        if (car.speed > 6 && rng.chance(chance * Math.min(1, dtS * 60))) {
+            const rear = car.pushRear >= car.pushFront || off > 0.2 || wet
+            const back = rear ? -1.4 : 1.3
+            const side = rng.chance(0.5) ? 0.85 : -0.85
+            const [c, d] = [Math.cos(car.heading), Math.sin(car.heading)]
+            view.puff(
+                car.x + c * back - d * side,
+                height + 0.35,
+                -(car.y + d * back + c * side),
+                off > 0.2,
+                rng,
+                wet && off < 0.2 ? 1.6 : 0.8,
+            )
+        }
+        this.shake = Math.max(off * 0.09, Math.min(0.05, slide * 0.05)) * Math.min(1, car.speed / 20)
+    }
+
+    private moveGhost(): void {
+        const { best } = this.memory
+        const { ghost } = this.view
+        if (best === null || this.mode !== 'drive') {
+            ghost.root.visible = false
+            return
+        }
+        const now = this.car.timeS + this.leftoverS
+        const end = this.corner.lengthM
+        while (this.ghostM < end - 1 && (best.at[this.ghostM + 1] ?? 0) < now) {
+            this.ghostM += 1
+        }
+        const from = best.at[this.ghostM] ?? 0
+        const to = best.at[this.ghostM + 1] ?? from
+        const s = this.ghostM + (to > from ? MathUtils.clamp((now - from) / (to - from), 0, 1) : 0)
+        const n = readAt(best.n, s)
+        const place = placeOnRoad(this.corner, s, n)
+        const g = this.ghostCar
+        g.x = place.x
+        g.y = place.y
+        g.heading = readAt(this.corner.heading, s) + Math.atan2(readAt(best.n, s + 1) - readAt(best.n, s - 1), 2)
+        g.steer = readAt(best.steer, s)
+        g.wheelAngle = g.steer * 0.15
+        ghost.pose(g, place.z, readAt(this.corner.grade, s), readAt(this.corner.bank, s), this.spinM)
+        // Not when it would sit on top of the car being driven.
+        ghost.root.visible = Math.hypot(g.x - this.car.x, g.y - this.car.y) > 1.6
+    }
+
+    private moveCamera(dtS: number): void {
+        const { camera, car, corner } = this
+        const tall = camera.aspect < 1
+        if (this.mode === 'review') {
+            this.frameReview()
+            const t = MathUtils.smootherstep(Math.min(1, this.sinceS / 0.95), 0, 1)
+            this.at.lerpVectors(this.fromAt, this.wantAt, t)
+            this.look.lerpVectors(this.fromLook, this.wantLook, t)
+            this.view.clearAir(t)
+            this.up.set(1, 0.0001, 0)
+            camera.up.lerpVectors(this.fromUp, this.up, t).normalize()
+            camera.position.copy(this.at)
+            camera.lookAt(this.look)
+            this.setLens(tall ? 58 : 46)
+            return
+        }
+        this.view.clearAir(0)
+        camera.up.set(0, 1, 0)
+        // Look where the road goes, and a little where the car goes.
+        const roadYaw = readAt(corner.heading, car.s + 10 + car.speed * 0.42)
+        const goingYaw = car.heading + Math.atan2(car.side, Math.max(4, car.speed))
+        const wanted = goingYaw + MathUtils.clamp(roadYaw - goingYaw, -1.1, 1.1) * 0.55
+        this.cameraYaw += (wanted - this.cameraYaw) * (1 - Math.exp(-dtS * 5.2))
+        const [c, d] = [Math.cos(this.cameraYaw), Math.sin(this.cameraYaw)]
+        const height = this.heightUnder(car)
+        const back = tall ? 8.6 : 7.4
+        const above = tall ? 4.3 : 3
+        const { position } = this.view.car.root
+        const rough = this.shake
+        this.at.set(
+            position.x - c * back,
+            height + above + car.dive * 0.012 + this.rng.range(-rough, rough),
+            position.z + d * back,
+        )
+        const ahead = readAt(corner.height, car.s + 16)
+        this.look.set(position.x + c * 9, (height + ahead) / 2 + (tall ? 0.2 : 0.9), position.z - d * 9)
+        camera.position.copy(this.at)
+        camera.lookAt(this.look)
+        this.setLens((tall ? 66 : 50) + car.speed * 0.22)
+    }
+
+    private setLens(fov: number): void {
+        if (Math.abs(this.camera.fov - fov) > 0.02) {
+            this.camera.fov = fov
+            this.camera.updateProjectionMatrix()
+        }
+    }
+
+    /** From above, with the way in at the bottom; then closer, to where the sentence points. */
+    private frameReview(): void {
+        const { corner, camera } = this
+        const { turnInM, turnOutM } = corner.spec
+        let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity]
+        for (let s = turnInM - 22; s < turnOutM + 26; s += 4) {
+            const [x, y] = [corner.x[s] ?? 0, corner.y[s] ?? 0]
+            minX = Math.min(minX, x)
+            maxX = Math.max(maxX, x)
+            minY = Math.min(minY, y)
+            maxY = Math.max(maxY, y)
+        }
+        const half = Math.tan(((camera.aspect < 1 ? 58 : 46) * Math.PI) / 360)
+        const share = camera.aspect < 1 ? 0.5 : 0.62
+        const far = Math.max(
+            (maxX - minX + 14) / (2 * half * share),
+            (maxY - minY + 20) / (2 * half * camera.aspect * 0.8),
+        )
+        let [x, y] = [(minX + maxX) / 2, (minY + maxY) / 2]
+        let high = far
+        const { hint } = this
+        if (hint !== null && hint.kind !== 'none') {
+            const near = MathUtils.smootherstep(MathUtils.clamp((this.sinceS - 1.7) / 1.3, 0, 1), 0, 1)
+            const spot = placeOnRoad(corner, hint.atM, 0)
+            x += (spot.x - x) * near * 0.72
+            y += (spot.y - y) * near * 0.72
+            high *= 1 - 0.42 * near
+        }
+        const ground = this.view.middle.y
+        // The sentence sits at the bottom of the page, so the picture's middle is a little above the glass's.
+        const lift = high * half * (camera.aspect < 1 ? 0.1 : 0.06)
+        this.wantLook.set(x - lift, ground, -y)
+        this.wantAt.set(x - lift - high * 0.2, ground + high, -y)
+    }
+}
+
+async function main(): Promise<void> {
+    const surface = document.querySelector<HTMLElement>('#one-corner')
+    if (surface === null) {
+        return
+    }
+    const query = new URLSearchParams(location.search)
+    const canvas = document.createElement('canvas')
+    surface.append(canvas)
+    const gfx = await createGfx({ canvas, forceWebGL: query.get('gl') === '1' })
+    const game = new Game(gfx, surface, query.get('corner') ?? 'elbow')
+    const governor = new ResolutionGovernor(Math.min(2, devicePixelRatio))
+    const fit = (): void => {
+        gfx.resize(surface.clientWidth, surface.clientHeight, governor.ratio)
+        game.resize(surface.clientWidth, surface.clientHeight)
+    }
+    fit()
+    addEventListener('resize', fit)
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            game.quiet()
+        }
+    })
+    const startOver = async (): Promise<void> => {
+        await gfx.lost
+        const again = new URLSearchParams(location.search)
+        again.set('gl', '1')
+        location.search = again.toString()
+    }
+    void startOver()
+    const probe: Probe = {
+        mode: 'show',
+        corner: '',
+        timeS: 0,
+        s: 0,
+        n: 0,
+        speed: 0,
+        hint: null,
+        backend: gfx.backend,
+        frameMs: 0,
+        async advance(ms) {
+            for (let left = ms; left > 0; left -= 1000 / 60) {
+                draw(1 / 60, left <= 1000 / 60)
+            }
+            await new Promise((resolve) => {
+                requestAnimationFrame(resolve)
+            })
+        },
+        pick: (id) => game.pick(id),
+        wish: () => game.wish(),
+    }
+    const draw = (dtS: number, drawn = true): void => {
+        game.setDots(governor.ratio)
+        game.frame(dtS, drawn)
+        probe.mode = game.mode
+        probe.corner = game.corner.spec.id
+        probe.timeS = game.car.timeS
+        probe.s = game.car.s
+        probe.n = game.car.n
+        probe.speed = game.car.speed
+        probe.hint = game.hint
+    }
+    globalThis.oneCorner = probe
+    if (query.get('step') === '1') {
+        draw(1 / 60)
+        return
+    }
+    let last = -1
+    const loop = (now: number): void => {
+        const ms = last < 0 ? 16 : now - last
+        last = now
+        probe.frameMs = ms
+        if (ms < 250 && governor.update(ms)) {
+            fit()
+        }
+        draw(Math.min(0.1, ms / 1000))
+        requestAnimationFrame(loop)
+    }
+    requestAnimationFrame(loop)
+}
+
+try {
+    await main()
+} catch (error) {
+    const surface = document.querySelector('#one-corner')
+    if (surface !== null) {
+        surface.textContent = `This page needs WebGPU or WebGL 2. ${String(error)}`
+    }
+}
