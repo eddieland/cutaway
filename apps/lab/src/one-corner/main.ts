@@ -21,7 +21,7 @@ import betterFile from './better.json'
 import { asBetterFile, betterDrive } from './better.ts'
 import type { Better } from './better.ts'
 import { slideOf } from './car-model.ts'
-import { STEP_S, createCar, placeCar, stepCar } from './car.ts'
+import { STEP_S, createCar, pedalLimits, placeCar, stepCar } from './car.ts'
 import type { Car } from './car.ts'
 import { coach } from './coach.ts'
 import type { Hint } from './coach.ts'
@@ -30,8 +30,9 @@ import type { Corner } from './corner.ts'
 import { CORNERS } from './corners.ts'
 import { Recorder, isOff, steerAlong } from './driver.ts'
 import type { Drive } from './driver.ts'
-import { createFront, starsFor } from './front.ts'
+import { LADDER_S, createFront, starsFor } from './front.ts'
 import type { Front } from './front.ts'
+import { Help } from './help.ts'
 import { buildScene } from './scene.ts'
 import type { CornerScene } from './scene.ts'
 import { createSound } from './sound.ts'
@@ -42,6 +43,7 @@ import './style.css'
 const BETTER = asBetterFile(betterFile)
 const GIVE_UP_M = 13
 const KEEP = 'one-corner-1'
+const KEEP_SWITCHES = 'one-corner-switches'
 
 interface Memory {
     timesS: number[]
@@ -86,6 +88,23 @@ function readBests(): Record<string, number> {
     }
 }
 
+/** The long pedal is for thumbs: on a computer the short pad only mirrors the keys. */
+function readSwitches(): { long: boolean; help: boolean } {
+    const first = { long: matchMedia('(pointer: coarse)').matches, help: true }
+    try {
+        const kept: unknown = JSON.parse(localStorage.getItem(KEEP_SWITCHES) ?? '{}')
+        if (typeof kept === 'object' && kept !== null) {
+            return {
+                long: 'long' in kept ? kept.long === true : first.long,
+                help: 'help' in kept ? kept.help === true : first.help,
+            }
+        }
+    } catch {
+        // A private window keeps nothing.
+    }
+    return first
+}
+
 /** The sentence in a word, for the road: what the thumb should do there. */
 function signFor(hint: Hint): string {
     switch (hint.kind) {
@@ -121,6 +140,11 @@ class Game {
     view: CornerScene
     readonly car: Car = createCar()
     private better: Better
+    private help: Help
+    private readonly switches = readSwitches()
+    private readonly limits = { gas: 1, brake: 1 }
+    /** Per meter, how much pedal the help took away: the coach must not blame a thumb for it. */
+    private readonly eased = new Float32Array(1024)
     private recorder: Recorder
     private readonly gfx: Gfx
     private readonly front: Front
@@ -161,13 +185,19 @@ class Game {
         this.gfx = gfx
         this.camera.name = 'chase-camera'
         this.thumbs = createThumbs(surface, () => this.touched())
-        this.front = createFront(surface, (id) => this.pick(id))
+        this.front = createFront(
+            surface,
+            (id) => this.pick(id),
+            (which) => this.flip(which),
+        )
         const spec = CORNERS.find((one) => one.id === first) ?? CORNERS[0]
         if (spec === undefined) {
             throw new Error('no corners')
         }
         this.corner = layCorner(spec)
         this.better = betterDrive(BETTER, this.corner)
+        this.help = new Help(this.corner)
+        this.showSwitches()
         this.view = buildScene(this.corner)
         this.recorder = new Recorder(this.corner)
         this.front.ink(spec.id)
@@ -175,10 +205,34 @@ class Game {
     }
 
     get memory(): Memory {
-        const { id } = this.corner.spec
+        const id = this.keepAs(this.corner.spec.id)
         const known = this.memories.get(id) ?? { timesS: [], bestS: this.bests[id] ?? null, best: null }
         this.memories.set(id, known)
         return known
+    }
+
+    /** Times driven with help are kept apart from times driven alone. */
+    private keepAs(id: string): string {
+        return this.switches.help ? `${id}+` : id
+    }
+
+    private showSwitches(): void {
+        this.thumbs.setLong(this.switches.long)
+        this.front.switches(this.switches.long, this.switches.help)
+    }
+
+    private flip(which: 'pedal' | 'help'): void {
+        if (which === 'pedal') {
+            this.switches.long = !this.switches.long
+        } else {
+            this.switches.help = !this.switches.help
+        }
+        try {
+            localStorage.setItem(KEEP_SWITCHES, JSON.stringify(this.switches))
+        } catch {
+            // A private window keeps nothing.
+        }
+        this.showSwitches()
     }
 
     pick(id: string): void {
@@ -196,6 +250,7 @@ class Game {
             this.view.dispose()
             this.corner = layCorner(spec)
             this.better = betterDrive(BETTER, this.corner)
+            this.help = new Help(this.corner)
             this.view = buildScene(this.corner)
             this.front.ink(id)
             this.changing = false
@@ -242,7 +297,7 @@ class Game {
             this.leftoverS = Math.min(this.leftoverS + dtS * pace, 0.12)
             while (this.leftoverS >= STEP_S) {
                 this.leftoverS -= STEP_S
-                const pedal = auto ? this.betterPedal() : this.thumbs.pedal
+                const pedal = auto ? this.betterPedal() : this.easedPedal()
                 this.helped ||= auto && !showing && car.s > corner.spec.turnInM - 40
                 const thumb = showing ? steerAlong(car, corner, this.better.n) : this.thumbs.steer
                 stepCar(car, corner, thumb, pedal)
@@ -257,6 +312,10 @@ class Game {
                     break
                 }
             }
+        }
+        if (this.mode === 'drive') {
+            pedalLimits(car, corner, this.limits)
+            this.thumbs.markLimits(this.limits.gas, this.limits.brake)
         }
         const off = MathUtils.clamp((Math.abs(car.n) - HALF_ROAD_M - 0.3) / 1.2, 0, 1)
         this.sound.drive(car, off, this.mode === 'drive')
@@ -295,6 +354,7 @@ class Game {
         this.leftoverS = 0
         this.helped = false
         this.lostS = 0
+        this.eased.fill(0)
         placeCar(this.car, this.corner)
         this.recorder = new Recorder(this.corner)
         this.recorder.note(this.car)
@@ -328,7 +388,7 @@ class Game {
             if (this.newBest) {
                 memory.bestS = drive.timeS
                 memory.best = drive
-                this.bests[this.corner.spec.id] = drive.timeS
+                this.bests[this.keepAs(this.corner.spec.id)] = drive.timeS
                 try {
                     localStorage.setItem(KEEP, JSON.stringify(this.bests))
                 } catch {
@@ -342,8 +402,8 @@ class Game {
         this.sinceS = 0
         this.leftoverS = 0
         this.ladderStep = 0
-        this.gapFrom = Math.min(2.5, (before ?? this.better.timeS + 2.5) - this.better.timeS)
-        this.gapTo = (memory.bestS ?? this.better.timeS + 2.5) - this.better.timeS
+        this.gapFrom = Math.min(LADDER_S, (before ?? this.better.timeS + LADDER_S) - this.better.timeS)
+        this.gapTo = (memory.bestS ?? this.better.timeS + LADDER_S) - this.better.timeS
         this.front.result({
             name: this.corner.spec.name,
             timeS: off ? null : drive.timeS,
@@ -351,20 +411,27 @@ class Game {
             beforeS: before,
             bestS: memory.bestS,
             past: memory.timesS.slice(-14),
+            eased: this.switches.help,
         })
         this.front.ladder(this.gapFrom)
         if (this.counted) {
             memory.timesS.push(drive.timeS)
         }
         this.front.setMode('review')
-        const stars = (id: string): number => {
-            const best = this.bests[id]
+        const count = (id: string, kept: string): number => {
+            const best = this.bests[kept]
             const spec = BETTER[id]
             return best === undefined || spec === undefined ? 0 : starsFor(best - spec.timeS)
         }
+        const stars = (id: string): { full: number; hollow: number } => ({
+            full: count(id, id),
+            hollow: count(id, `${id}+`),
+        })
+        const done = (id: string): boolean => this.bests[id] !== undefined || this.bests[`${id}+`] !== undefined
         const here = CORNERS.findIndex((spec) => spec.id === this.corner.spec.id)
-        const next = stars(this.corner.spec.id) >= 1 ? (CORNERS[here + 1]?.id ?? null) : null
-        this.front.stamps(this.corner.spec.id, stars, next !== null && stars(next) === 0 ? next : null)
+        // Round it once, and the next one beckons.
+        const next = done(this.corner.spec.id) ? (CORNERS[here + 1]?.id ?? null) : null
+        this.front.stamps(this.corner.spec.id, stars, next !== null && !done(next) ? next : null)
         this.thinking = coach(this.corner, drive, this.better)
         this.hint = null
         this.paintHint(null)
@@ -388,7 +455,7 @@ class Game {
             const step = this.thinking.next()
             if (step.done === true) {
                 this.thinking = null
-                this.hint = step.value
+                this.hint = this.switches.help ? this.fairHint(step.value) : step.value
             }
         }
         const t = this.sinceS
@@ -464,6 +531,28 @@ class Game {
             readAt(this.better.speed, car.s + (this.mode === 'show' ? 0 : 6)) * (this.mode === 'show' ? 1 : 0.9)
         const pedal = readAt(this.better.pedal, car.s)
         return this.mode === 'show' ? pedal : MathUtils.clamp(pedal + (wanted - car.speed) * 0.16, -0.85, 1)
+    }
+
+    private easedPedal(): number {
+        const { pedal } = this.thumbs
+        if (!this.switches.help) {
+            return pedal
+        }
+        const given = this.help.ease(this.car, this.corner, pedal)
+        const at = Math.floor(this.car.s)
+        this.eased[at] = Math.max(this.eased[at] ?? 0, Math.abs(pedal - given))
+        return given
+    }
+
+    /** The coach reads what the car did. Where that was the help and not the thumb, say so instead. */
+    private fairHint(hint: Hint): Hint {
+        if (hint.kind !== 'brake' && hint.kind !== 'release' && hint.kind !== 'gas') {
+            return hint
+        }
+        const from = Math.max(0, Math.floor(hint.atM) - 12)
+        const eased = this.eased.subarray(from, from + 26).some((much) => much > 0.3)
+        const text = 'Here the car eased off for you. Do it yourself a little later, or switch the help off'
+        return eased ? { ...hint, kind: 'line', text, worthS: 0 } : hint
     }
 
     private heightUnder(car: Car): number {

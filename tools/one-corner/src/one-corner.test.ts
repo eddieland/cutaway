@@ -4,12 +4,15 @@ import test from 'node:test'
 import { betterDrive } from '../../../apps/lab/src/one-corner/better.ts'
 import { createCar, placeCar, stepCar } from '../../../apps/lab/src/one-corner/car.ts'
 import { coachNow } from '../../../apps/lab/src/one-corner/coach.ts'
+import { longPedal, longPedalHeight } from '../../../apps/lab/src/one-corner/controls.ts'
 import { layCorner } from '../../../apps/lab/src/one-corner/corner.ts'
 import { CORNERS } from '../../../apps/lab/src/one-corner/corners.ts'
 import { Recorder, drivePlan, isOff } from '../../../apps/lab/src/one-corner/driver.ts'
+import { Help } from '../../../apps/lab/src/one-corner/help.ts'
 import { createRng } from '../../../packages/core/src/rng.ts'
 import { BETTER, clumsyDrive, mend } from './bot.ts'
 import type { Faults } from './bot.ts'
+import { AFTER, BEFORE, HELPED, shareOnRoad, unsteady } from './newcomer.ts'
 
 const FLAT = layCorner({
     id: 'flat',
@@ -106,5 +109,38 @@ test('a car that leaves the road hears what its own thumbs did', () => {
             assert.match(hint.text, /never touched the brake/u, spec.id)
         }
         assert.ok(hint.kind === 'brake' || hint.kind === 'line' || hint.kind === 'gas', `${spec.id}: ${hint.text}`)
+    }
+})
+
+test('the long pedal says where to stand for every amount, with nothing at the coasting mark', () => {
+    for (const amount of [-1, -0.5, 0, 0.3, 1]) {
+        assert.ok(Math.abs(longPedal(longPedalHeight(amount)) - amount) < 1e-9, String(amount))
+    }
+})
+
+test('a shaking thumb is steadier on the new pedal and the new steering than on the old ones', () => {
+    for (const amount of [0.5, -0.5]) {
+        assert.ok(unsteady(AFTER.pedal, AFTER.pedalPx(amount)) < 0.7 * unsteady(BEFORE.pedal, BEFORE.pedalPx(amount)))
+    }
+    assert.ok(unsteady(AFTER.steer, 0) < 0.7 * unsteady(BEFORE.steer, 0))
+})
+
+test('with the help on, a newcomer with a late and shaking thumb gets round every corner within three tries', () => {
+    for (const spec of CORNERS) {
+        const share = shareOnRoad(layCorner(spec), HELPED, 12)
+        assert.ok(share.onRoad >= 0.85 && share.withinThree === 1, `${spec.id}: ${JSON.stringify(share)}`)
+    }
+})
+
+test('the help only ever takes gas away: it never gives more than the thumb asks for', () => {
+    const corner = layCorner(CORNERS[0] ?? FLAT.spec)
+    const help = new Help(corner)
+    const car = createCar()
+    placeCar(car, corner)
+    for (let i = 0; i < 1500; i++) {
+        const asked = Math.sin(i / 90)
+        const given = help.ease(car, corner, asked)
+        assert.ok(given <= Math.max(asked, 0) + 1e-9)
+        stepCar(car, corner, 0, given)
     }
 })

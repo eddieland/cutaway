@@ -95,7 +95,14 @@ body {
     transition: opacity 0.2s;
 }
 .oc-pad-steer {
-    left: 26%;
+    left: 28%;
+    width: 178px;
+    height: 70px;
+    margin: -35px 0 0 -89px;
+    border-radius: 35px;
+}
+.has-long .oc-pad-pedal {
+    display: none;
 }
 .oc-pad-pedal {
     left: 74%;
@@ -109,13 +116,13 @@ body {
 }
 .oc-pad-steer::before {
     content: '◀\FE0E';
-    left: 6px;
-    top: 53px;
+    left: 8px;
+    top: 23px;
 }
 .oc-pad-steer::after {
     content: '▶\FE0E';
-    right: 6px;
-    top: 53px;
+    right: 8px;
+    top: 23px;
 }
 .oc-pad-pedal::before {
     content: '▲\FE0E';
@@ -151,6 +158,121 @@ body {
 }
 .has-keys .oc-pad {
     transform: scale(0.72);
+}
+/* The long pedal: at the edge, beside the thumb and not under it, and above the phone's own swipe. */
+.oc-long {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 7px);
+    bottom: calc(env(safe-area-inset-bottom) + 34px);
+    width: 14px;
+    height: min(47%, 350px);
+    display: none;
+    box-sizing: border-box;
+    border: 2px solid color-mix(in srgb, var(--paper) 85%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--dark) 45%, transparent);
+    pointer-events: none;
+}
+.has-long .oc-long {
+    display: block;
+}
+.is-review .oc-long {
+    display: none;
+}
+.oc-long i {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+.oc-fill {
+    background: #46e08a;
+}
+.oc-long.is-brake .oc-fill {
+    background: #ffb13d;
+}
+.oc-long[data-push='over'] .oc-fill {
+    background: var(--hot);
+}
+.oc-long .oc-coast {
+    left: -7px;
+    right: -3px;
+    height: 4px;
+    margin-bottom: -2px;
+    background: var(--paper);
+}
+/* The slide begins here. */
+.oc-long .oc-limit {
+    left: -13px;
+    right: -3px;
+    height: 4px;
+    margin-bottom: -2px;
+    background: var(--hot);
+    outline: 1px solid var(--paper);
+    transition: opacity 0.15s;
+}
+.oc-long span {
+    position: absolute;
+    right: 21px;
+    translate: 0 50%;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 1px 0 var(--dark);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.is-show .oc-long span {
+    opacity: 1;
+}
+.oc-switches {
+    position: absolute;
+    left: 5vw;
+    top: calc(env(safe-area-inset-top) + 5vh + min(36vw, 29vh));
+    display: none;
+    gap: 8px;
+}
+.is-show .oc-switches,
+.is-review .oc-switches {
+    display: flex;
+}
+.is-review .oc-switches {
+    top: calc(env(safe-area-inset-top) + 246px);
+    left: 18px;
+}
+.oc-switches button {
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--dark);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.1;
+    pointer-events: auto;
+}
+.oc-switches .is-off {
+    opacity: 0.75;
+}
+.is-review .oc-switch-pedal {
+    display: none;
+}
+@media (pointer: fine) {
+    .oc-switch-pedal {
+        display: none;
+    }
+}
+@media (orientation: landscape) {
+    .is-review .oc-switches {
+        top: calc(env(safe-area-inset-top) + 122px);
+    }
+    .oc-long {
+        height: min(68%, 350px);
+    }
+}
+.oc-result em {
+    font-size: 17px;
+    font-style: normal;
 }
 /* After a drive. */
 .oc-review {

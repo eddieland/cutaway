@@ -6,7 +6,9 @@ import { layCorner } from './corner.ts'
 import { CORNERS } from './corners.ts'
 import { POSTERS } from './posters.ts'
 
-const RUNGS = 25
+/** The ladder's length in seconds: a newcomer's first good try is about three behind. A rung is a tenth. */
+export const LADDER_S = 4
+const RUNGS = LADDER_S * 10
 
 export interface Result {
     readonly name: string
@@ -17,6 +19,8 @@ export interface Result {
     readonly beforeS: number | null
     readonly bestS: number | null
     readonly past: readonly number[]
+    /** Driven with the car easing off by itself. */
+    readonly eased: boolean
 }
 
 function stampPicture(id: string): SVGSVGElement {
@@ -70,7 +74,10 @@ export interface Front {
     sign: (word: string, x: number, y: number, size: number) => void
     /** Move the ladder's marker. Returns how many tenths have fallen so far. */
     ladder: (gapS: number) => number
-    stamps: (here: string, stars: (id: string) => number, next: string | null) => void
+    /** Full stars were driven alone, hollow ones with help. */
+    stamps: (here: string, stars: (id: string) => { full: number; hollow: number }, next: string | null) => void
+    /** How the two switches stand. */
+    switches: (long: boolean, help: boolean) => void
     ink: (id: string) => void
     wipe: (change: () => void) => Promise<void>
     sorry: (text: string) => void
@@ -82,10 +89,14 @@ function formatGap(gapS: number): string {
 
 /** Where on the ladder a gap is, in percent from the top. */
 function heightOf(gapS: number): number {
-    return 100 - (Math.max(-0.12, Math.min(2.5, gapS)) / 2.5) * 100
+    return 100 - (Math.max(-0.12, Math.min(LADDER_S, gapS)) / LADDER_S) * 100
 }
 
-export function createFront(root: HTMLElement, onStamp: (id: string) => void): Front {
+export function createFront(
+    root: HTMLElement,
+    onStamp: (id: string) => void,
+    onSwitch: (which: 'pedal' | 'help') => void,
+): Front {
     const front = el('div', 'oc-front')
     const title = el('div', 'oc-title')
     title.append(el('span', '', 'One'), el('span', '', 'Corner'))
@@ -101,7 +112,8 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
     const line = el('div', 'oc-result')
     const time = el('b')
     const against = el('span')
-    line.append(time, against)
+    const eased = el('em', '', 'with help')
+    line.append(time, against, eased)
     head.append(name, line)
     const key = el('div', 'oc-key')
     const words = el('div')
@@ -134,10 +146,20 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
         return { id: spec.id, button, stars }
     })
     review.append(stampRow)
+    const switchRow = el('div', 'oc-switches')
+    const makeSwitch = (which: 'pedal' | 'help'): HTMLButtonElement => {
+        const button = el('button', `oc-switch-${which}`)
+        button.type = 'button'
+        button.addEventListener('click', () => onSwitch(which))
+        switchRow.append(button)
+        return button
+    }
+    const pedalSwitch = makeSwitch('pedal')
+    const helpSwitch = makeSwitch('help')
     const sign = el('div', 'oc-sign')
     sign.hidden = true
     const wipe = el('div', 'oc-wipe')
-    front.append(title, clock, sign, review, wipe)
+    front.append(title, clock, sign, review, switchRow, wipe)
     root.append(front)
 
     let ladderFrom = 0
@@ -162,6 +184,7 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
             setText(name, result.name)
             setText(time, result.timeS === null ? 'off' : result.timeS.toFixed(2))
             const { beforeS, timeS } = result
+            eased.hidden = !result.eased
             setText(against, timeS !== null && beforeS !== null ? formatGap(timeS - beforeS) : '')
             against.style.color = timeS !== null && beforeS !== null && timeS < beforeS ? '#7dffb0' : ''
             goal.replaceChildren(el('small', '', 'better driver'), result.betterS.toFixed(2))
@@ -172,7 +195,7 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
                     return dot
                 }),
             )
-            ladderFrom = Math.min(2.5, beforeS === null ? 2.5 : beforeS - result.betterS)
+            ladderFrom = Math.min(LADDER_S, beforeS === null ? LADDER_S : beforeS - result.betterS)
             you.hidden = result.bestS === null
         },
         sign(word, x, y, size) {
@@ -203,8 +226,14 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
             for (const stamp of stampButtons) {
                 stamp.button.classList.toggle('is-here', stamp.id === here)
                 stamp.button.classList.toggle('is-next', stamp.id === next)
-                setText(stamp.stars, '★'.repeat(stars(stamp.id)))
+                const { full, hollow } = stars(stamp.id)
+                setText(stamp.stars, '★'.repeat(full) + '☆'.repeat(Math.max(0, hollow - full)))
             }
+        },
+        switches(long, help) {
+            setText(pedalSwitch, long ? 'long pedal' : 'short pedal')
+            setText(helpSwitch, help ? 'help is on' : 'help is off')
+            helpSwitch.classList.toggle('is-off', !help)
         },
         ink(id) {
             const poster = POSTERS[id]

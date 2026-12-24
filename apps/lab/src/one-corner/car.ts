@@ -205,6 +205,29 @@ export function stepCar(car: Car, corner: Corner, thumb: number, pedal: number):
     findPlace(car, corner)
 }
 
+/**
+ * How much pedal the tires can use right now, while they also hold the car in its bend: more gas and the back begins to
+ * slide, more brake and the front goes straight on. The same budgets as in `stepCar`, asked the other way round.
+ */
+export function pedalLimits(car: Car, corner: Corner, out: { gas: number; brake: number }): void {
+    const v = Math.max(4, car.speed)
+    const total = MASS * car.weight + DOWNFORCE * car.speed * car.speed
+    const shifted = (MASS * car.dive * TALL_M) / WHEELBASE_M
+    const even = (MASS * 9.81) / WHEELBASE_M
+    const loadFront = Math.max(150, (total * TO_REAR_M) / WHEELBASE_M - shifted)
+    const loadRear = Math.max(150, (total * TO_FRONT_M) / WHEELBASE_M + shifted)
+    const grip = GRIP * gripAt(corner, car.s, car.n)
+    const mostFront = grip * (1 - LOAD_FADE * (loadFront / (even * TO_REAR_M) - 1)) * loadFront
+    const mostRear = grip * REAR_GRIP * (1 - LOAD_FADE * (loadRear / (even * TO_FRONT_M) - 1)) * loadRear
+    const across = Math.abs(car.lean) * MASS
+    const front = Math.min(1, (across * TO_REAR_M) / WHEELBASE_M / mostFront)
+    const rear = Math.min(1, (across * TO_FRONT_M) / WHEELBASE_M / mostRear)
+    out.gas = (Math.sqrt((1 - rear * rear) / 0.9324) * mostRear) / Math.min(PULL_N, POWER_W / v)
+    out.brake = (Math.sqrt((1 - front * front) / 0.9324) * mostFront) / (BRAKE_N * BRAKE_FRONT)
+    out.gas = Math.min(1, out.gas, mostRear / Math.min(PULL_N, POWER_W / v))
+    out.brake = Math.min(1, out.brake, mostFront / (BRAKE_N * BRAKE_FRONT))
+}
+
 /** Follow the car along the road: one correction a step is plenty at four steps a meter. */
 function findPlace(car: Car, corner: Corner): void {
     const heading = readAt(corner.heading, car.s)
