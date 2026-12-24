@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/lab/dist",
+  "rewrites": [{ "source": "/ten-second-hoard", "destination": "/ten-second-hoard.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",
