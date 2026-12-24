@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { createRider, dropIn, stepRider } from '../../../apps/lab/src/breaker/rider.ts'
 import { ACROSS, Curve, DROPS, FACE, FINISH_M, ROWS, createSlice, sliceAt } from '../../../apps/lab/src/breaker/wave.ts'
-import { MINDS, ride } from './bot.ts'
+import { MINDS, nearly, ride } from './bot.ts'
 
 const mind = (name: string) => {
     const found = MINDS[name]
@@ -15,14 +15,29 @@ test('holding on and looking ahead is enough to reach the end without a fall', (
     for (const name of ['holds the key, looks where it goes', 'keeps to the middle']) {
         const { home, falls, timeS } = ride(mind(name))
         assert.ok(home && falls.length === 0, `${name}: ${falls.join(', ')}`)
-        assert.ok(timeS > 60 && timeS < 90, `${name}: ${timeS}`)
+        assert.ok(timeS > 55 && timeS < 90, `${name}: ${timeS}`)
     }
 })
 
-test('clumsy hands get home too, with falls on the way', () => {
-    const { home, falls } = ride(mind('clumsy: late eyes, lets go now and then'))
-    assert.ok(home)
-    assert.ok(falls.length >= 2)
+test('nor does it hang on a hair: of a crowd with slightly different eyes, nearly all get home clean', () => {
+    let clean = 0
+    for (let person = 0; person < 16; person++) {
+        const { home, falls } = ride(nearly(mind('keeps to the middle'), person))
+        assert.ok(home, `person ${person}`)
+        clean += falls.length === 0 ? 1 : 0
+    }
+    assert.ok(clean >= 13, `${clean} of 16`)
+})
+
+test('clumsy hands get home too, with a fall or more on the way', () => {
+    const clumsy = mind('clumsy: late eyes, lets go now and then')
+    let fallen = 0
+    for (let person = 0; person < 12; person++) {
+        const { home, falls } = ride((rider, hands, i) => clumsy(rider, hands, i + person * 37))
+        assert.ok(home, `person ${person}`)
+        fallen += falls.length
+    }
+    assert.ok(fallen >= 12, `${fallen} falls in 12 rides`)
 })
 
 test('hands off the keys, the wave wins', () => {

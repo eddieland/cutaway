@@ -6,7 +6,7 @@
  * away and you fall. That is the whole of the steering. Height is speed, and the water is quickest just ahead of the
  * break.
  */
-import { ACROSS, Curve, FACE, FINISH_M, createSlice, sliceAt, smooth } from './wave.ts'
+import { ACROSS, CLOSED_M, Curve, FACE, FINISH_M, GAPS, createSlice, sliceAt, smooth } from './wave.ts'
 
 export const STEP_S = 1 / 120
 export const GRAVITY = 15
@@ -17,6 +17,8 @@ const PUSH_STEP = 0.9
 const POCKET = 19
 const DRAG = POCKET / 88 ** 2
 export const EYE_M = 1.5
+/** The most the wind between two peaks can do, in m/s2. */
+const WIND = 60
 
 export interface Rider {
     x: number
@@ -209,19 +211,18 @@ function guardLip(rider: Rider, hands: Hands, step: number): number {
         return 0
     }
     const into = hands.yaw - Math.atan2(rider.vz, Math.max(1, rider.vx))
-    if (slice.heightM < 40) {
-        // Between two peaks: the same promise, kept in the air. The next face is where the last one was.
-        const over = rider.z + rider.vz * 0.5 - (slice.footZ + 32)
-        const held = smooth(0.6, 0.35, into) * smooth(0, 4, over)
-        rider.vz -= Math.min(50, Math.max(0, over) * 9) * held * step
-        return held
-    }
     const lipY = curve.y[FACE - 1] ?? 0
     const lipZ = curve.z[FACE - 1] ?? 0
     const held = smooth(0.42, 0.2, into) * smooth(lipY * 0.72, lipY * 0.98, rider.y)
     if (held > 0 && rider.up < 1.4) {
         const high = smooth(lipY * 0.86, lipY * 0.97, rider.y)
+        const before = Math.hypot(rider.vx, rider.vy)
         rider.vy -= (Math.max(0, rider.vy) * 5.5 + high * 24) * held * step
+        // The climb is bent along the crest, not taken away.
+        const left = before ** 2 - rider.vy ** 2
+        if (rider.vx > 0 && left > rider.vx ** 2) {
+            rider.vx = Math.sqrt(left)
+        }
         const over = rider.z + rider.vz * 0.35 - (lipZ - 2.5)
         if (over > 0) {
             rider.vz -= Math.min(60, over * 14) * held * step
@@ -229,6 +230,50 @@ function guardLip(rider: Rider, hands: Hands, step: number): number {
         return held * high
     }
     return 0
+}
+
+/**
+ * Between two peaks the wind off the sea carries whoever is in the air to the middle of the next face: it bends the
+ * path, holds a fall, and leaves nobody slower than the break. A leap from high up still flies its own arc, and nobody
+ * is lifted off the water. Returns 1 while it blows: a held key does not fight it.
+ */
+function carry(rider: Rider, step: number): number {
+    const gap = GAPS.find(([from, to]) => rider.x > from && rider.x < to)
+    if (gap === undefined || rider.airS < 0.03) {
+        return 0
+    }
+    sliceAt(gap[1] + 15, rider.breakX, slice2)
+    curve2.set(slice2)
+    const k = FACE * 0.55
+    const left = Math.max(0.3, (gap[1] - rider.x) / Math.max(20, rider.vx))
+    const sideways = (curve2.zAt(k) - 5 - rider.z) / left - rider.vz
+    const down = (curve2.yAt(k) + 5 - rider.y) / left - rider.vy
+    const before = Math.hypot(rider.vx, rider.vz)
+    rider.vz += Math.max(-WIND, Math.min(WIND, sideways * 4)) * step
+    const long = before / Math.max(1, Math.hypot(rider.vx, rider.vz))
+    rider.vx *= long
+    rider.vz *= long
+    // Height was paid for with speed: the wind gives back as much as the break itself runs, and no more.
+    rider.vx += Math.max(0, Math.min(30, (paceAt(rider.breakX) + 6 - rider.vx) * 3)) * step
+    rider.vy += Math.max(0, Math.min(WIND, down * 4 + GRAVITY)) * step
+    return 1
+}
+
+/** Push a point, such as the eyes, out of the water to at least `clearM`, on the hollow side. */
+export function keepOut(rider: Rider, point: { x: number; y: number; z: number }, clearM: number): void {
+    sliceAt(point.x, rider.breakX, slice)
+    curve.set(slice)
+    const k = curve.nearest(point.z, point.y)
+    const a = Math.min(ACROSS - 1.5, Math.max(0, k - 0.5))
+    const tz = curve.zAt(a + 1) - curve.zAt(a)
+    const ty = curve.yAt(a + 1) - curve.yAt(a)
+    const long = Math.max(1e-6, Math.hypot(tz, ty))
+    const gap = ((point.y - curve.yAt(k)) * tz - (point.z - curve.zAt(k)) * ty) / long
+    if (k > 0.02 && gap < clearM && gap > -8) {
+        point.y += ((clearM - gap) * tz) / long
+        point.z -= ((clearM - gap) * ty) / long
+    }
+    point.y = Math.max(point.y, clearM)
 }
 
 export function stepRider(rider: Rider, hands: Hands): void {
@@ -242,6 +287,7 @@ export function stepRider(rider: Rider, hands: Hands): void {
     const cos = Math.cos(hands.yaw)
     const sin = Math.sin(hands.yaw)
     const wet = rider.contact > 0.6
+    const wind = carry(rider, step)
     if (hands.side !== 0 || hands.ahead !== 0) {
         // Where the push goes: sideways to the eyes. Forward alone does a little, so that no key is dead.
         const long = Math.hypot(hands.side, hands.ahead * 0.35)
@@ -251,7 +297,7 @@ export function stepRider(rider: Rider, hands: Hands): void {
         const has = rider.vx * ax + rider.vz * az
         const held = guardLip(rider, hands, step)
         const cap = PUSH_CAP * (1 - held * 1.5)
-        const add = Math.min(PUSH_STEP, Math.max(0, cap - has)) * Math.min(1, long)
+        const add = Math.min(PUSH_STEP, Math.max(0, cap - has)) * Math.min(1, long) * (1 - wind)
         if (wet) {
             const into = ax * rider.nx + az * rider.nz
             ax -= rider.nx * into
@@ -293,13 +339,13 @@ export function stepRider(rider: Rider, hands: Hands): void {
     touch(rider, step)
 
     const gone = rider.up > 1.05 && rider.contact > 0.5
-    const stuck = speed < 14 && wet
+    const stuck = wet && speed < (rider.y < 6 ? 22 : 14)
     rider.lostS = gone || stuck ? rider.lostS + step : Math.max(0, rider.lostS - step * 2)
     if (rider.x >= FINISH_M) {
         rider.state = 'home'
-    } else if (rider.x < rider.breakX - 92) {
+    } else if (rider.x < rider.breakX - CLOSED_M) {
         rider.state = 'swallowed'
-    } else if (rider.lostS > 1.3) {
+    } else if (rider.lostS > 1.2) {
         rider.state = 'lost'
     }
 }

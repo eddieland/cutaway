@@ -6,20 +6,20 @@ import { ACESFilmicToneMapping, PerspectiveCamera, Vector3 } from 'three'
 import type { RenderPipeline } from 'three/webgpu'
 
 import { ResolutionGovernor } from '@cutaway/core'
-import { createGfx } from '@cutaway/gfx'
 import type { Gfx } from '@cutaway/gfx'
 import { el } from '@cutaway/shell'
 
+import { Watch, openGfx, sayItFailed } from './begin.ts'
 import { createGlow } from './glow.tsl.ts'
 import { createHud } from './hud.ts'
-import { STEP_S, createRider, dropFirst, dropIn, stepRider } from './rider.ts'
-import type { Hands } from './rider.ts'
+import { STEP_S, createRider, dropFirst, dropIn, keepOut, stepRider } from './rider.ts'
+import type { Hands, Rider } from './rider.ts'
 import { buildScene } from './scene.ts'
 import { createSound } from './sound.ts'
 import { steadyMind } from './steady.ts'
 
 import './style.css'
-import { DROPS, smooth } from './wave.ts'
+import { DROPS, footAt, smooth } from './wave.ts'
 
 type Mode = 'wait' | 'ride' | 'home' | 'pause' | 'phone'
 
@@ -178,11 +178,17 @@ class Game {
             }
         } else if (this.mode === 'home') {
             // Out in the open light, slowly, until the next click.
-            const slow = 0.32 * dtS
-            rider.vy -= (rider.y > 9 ? 2.4 : -5) * slow
-            rider.x += rider.vx * slow
-            rider.y = Math.max(5, rider.y + rider.vy * slow)
-            rider.z += rider.vz * slow * 0.4
+            // The room spits you out over the open sea, and the eyes find the sun.
+            const slow = dtS * (0.05 + 0.95 * smooth(3.4, 0.6, this.modeS))
+            const ease = 1 - Math.exp(-dtS * 1.3)
+            rider.x += Math.max(70, rider.vx) * slow
+            rider.y += (11 - rider.y) * ease
+            rider.z += (footAt(rider.x) - 3 - rider.z) * ease
+            rider.contact *= 1 - ease
+            rider.inside *= 1 - ease
+            const look = ease * smooth(0.5, 1.5, this.modeS) * smooth(6, 4, this.modeS)
+            hands.yaw += (0.5 - hands.yaw) * look
+            this.pitch += (0.03 - this.pitch) * look
         } else if (this.mode === 'wait') {
             // Hanging in the air over the wave while it comes.
             rider.breakX = -118 + Math.sin(this.modeS * 0.5) * 12
@@ -264,7 +270,7 @@ class Game {
         } else if (rider.state !== 'riding') {
             this.falls += 1
             this.sound.fall()
-            this.hud.flash()
+            this.hud.fell(reasonOf(rider))
             dropIn(rider, DROPS.findLast((x) => x <= rider.x) ?? 0)
             this.hands.yaw = 0.08
             this.pitch = -0.2
@@ -311,6 +317,7 @@ class Game {
             rider.y + rider.vy * rest + (up.y / long) * tall + 0.25 + Math.sin(this.lag) * shake,
             rider.z + rider.vz * rest + (up.z / long) * tall + Math.sin(this.lag * 1.37) * shake,
         )
+        keepOut(rider, camera.position, 0.85)
         const flat = Math.cos(this.pitch)
         this.look.set(Math.cos(hands.yaw) * flat, Math.sin(this.pitch), Math.sin(hands.yaw) * flat)
         this.eyeUp.set(0, 1, 0).addScaledVector(up, 0.42 * wet)
@@ -335,6 +342,14 @@ async function share(): Promise<boolean> {
         await navigator.clipboard.writeText(location.href)
         return true
     }
+}
+
+/** One word for a fall, so that the next try can be different. */
+function reasonOf(rider: Rider): string {
+    if (rider.state === 'swallowed') {
+        return 'the break caught you'
+    }
+    return rider.up > 1.05 ? 'over the back' : 'too slow, too low'
 }
 
 function invite(surface: HTMLElement): void {
@@ -367,7 +382,14 @@ async function main(): Promise<void> {
     const phone = query.has('phone') || !matchMedia('(any-pointer: fine)').matches
     const canvas = document.createElement('canvas')
     surface.append(canvas)
-    const gfx = await createGfx({ canvas, forceWebGL: query.get('gl') === '1' })
+    let gfx: Gfx
+    try {
+        gfx = await openGfx(canvas, query)
+    } catch (error) {
+        sayItFailed(surface, error)
+        return
+    }
+    const watch = new Watch(gfx, surface)
     const game = new Game(gfx, surface, phone, phone || query.get('light') === '1')
     const governor = new ResolutionGovernor(Math.min(phone ? 1.5 : 2, devicePixelRatio))
     const fit = (): void => {
@@ -408,20 +430,13 @@ async function main(): Promise<void> {
             game.pause()
         })
     }
-    const startOver = async (): Promise<void> => {
-        await gfx.lost
-        const again = new URLSearchParams(location.search)
-        again.set('gl', '1')
-        location.search = again.toString()
-    }
-    void startOver()
-
     const draw = (dtS: number, drawn = true): void => {
         game.frame(dtS, drawn)
     }
     const probe = {
         game,
         backend: gfx.backend,
+        gfx,
         frameMs: 0,
         /** Let time pass without a screen: for bots and pictures. Only the last frame is drawn. */
         advance: (ms: number): void => {
@@ -432,19 +447,22 @@ async function main(): Promise<void> {
     }
     Object.assign(globalThis, { breaker: probe })
     if (query.get('step') === '1') {
-        draw(1 / 60)
+        watch.draw(() => draw(1 / 60))
         return
     }
     let last = -1
-    void gfx.renderer.setAnimationLoop((nowMs: number) => {
-        const deltaMs = last < 0 ? 16.7 : Math.min(100, nowMs - last)
+    const loop = (nowMs: number): void => {
+        const deltaMs = last < 0 ? 16.7 : Math.min(100, Math.max(0, nowMs - last))
         last = nowMs
         probe.frameMs += (deltaMs - probe.frameMs) * 0.05
         if (governor.update(deltaMs)) {
             fit()
         }
-        draw(deltaMs / 1000)
-    })
+        if (watch.draw(() => draw(deltaMs / 1000))) {
+            requestAnimationFrame(loop)
+        }
+    }
+    requestAnimationFrame(loop)
 }
 
 await main()

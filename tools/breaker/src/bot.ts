@@ -46,6 +46,14 @@ export interface Ride {
     readonly home: boolean
 }
 
+/** The same mind with eyes that wander a little, differently for each person. */
+export function nearly(mind: Mind, person: number): Mind {
+    return (rider, hands, i) => {
+        mind(rider, hands, i)
+        hands.yaw += Math.sin(i / 53 + person * 1.7) * 0.05 + Math.sin(i / 131 + person * 2.9) * 0.05
+    }
+}
+
 export function ride(mind: Mind, note?: (rider: Rider, i: number) => void): Ride {
     const rider = createRider()
     dropFirst(rider)

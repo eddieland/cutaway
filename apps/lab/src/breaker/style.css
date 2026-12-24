@@ -52,7 +52,9 @@ body {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    text-shadow: 0 1px 14px #04081799;
+    text-shadow:
+        0 0 3px #040817cc,
+        0 1px 14px #040817cc;
 }
 .br-time {
     left: 36px;
@@ -69,6 +71,15 @@ body {
 .br-time span {
     font-size: 17px;
     opacity: 0.85;
+}
+.br-speed b {
+    transition: color 0.25s;
+}
+.br-speed.is-gaining b {
+    color: #ffb347;
+}
+.br-speed.is-losing b {
+    color: #9fc4e8;
 }
 .br-time .is-good {
     color: #9dffb4;
@@ -221,6 +232,36 @@ body {
 .br-flash.is-on {
     animation: br-white 0.75s ease-out;
 }
+.br-why {
+    top: 30%;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 30px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: #0a1330;
+    opacity: 0;
+}
+.br-why.is-on {
+    animation: br-say 1.7s ease-out;
+}
+@keyframes br-say {
+    0%,
+    30% {
+        opacity: 1;
+        color: #0a1330;
+    }
+    55% {
+        opacity: 1;
+        color: #fff6ea;
+        text-shadow: 0 1px 14px #040817;
+    }
+    100% {
+        opacity: 0;
+        color: #fff6ea;
+        text-shadow: 0 1px 14px #040817;
+    }
+}
 @keyframes br-white {
     from {
         opacity: 1;
@@ -249,4 +290,36 @@ body {
     color: #070b1c;
     font: 600 18px/1 inherit;
     font-family: inherit;
+}
+.no-picture {
+    display: grid;
+    align-content: center;
+    gap: 16px;
+    box-sizing: border-box;
+    height: 100%;
+    max-width: 460px;
+    margin: auto;
+    padding: 32px;
+    color: #fff3dc;
+}
+.no-picture :is(h1, p) {
+    margin: 0;
+}
+.no-picture p {
+    font-size: 18px;
+    line-height: 1.45;
+}
+.no-picture button {
+    justify-self: start;
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 99px;
+    background: #fff3dc;
+    color: #1a3a4a;
+    font: inherit;
+    font-weight: 700;
+}
+.no-picture small {
+    overflow-wrap: anywhere;
+    opacity: 0.75;
 }

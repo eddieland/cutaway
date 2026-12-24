@@ -106,14 +106,18 @@ export function smooth(from: number, to: number, x: number): number {
 /** A place on the course: where, how high, how far the water turns over before the break is even there. */
 type Place = readonly [atM: number, heightM: number, turnDeg: number]
 
-/** The course. Read it like a song: a drop, a run, a rest, a leap, a room, two leaps, and the long room out. */
+/** The course. Read it like a song: a drop, a short room, a rest, a leap, a room, two leaps, and the long room
+ * out. */
 const PLACES: readonly Place[] = [
     [-400, 74, 84],
     [0, 78, 84],
-    [380, 66, 78],
-    [620, 60, 86],
-    [790, 46, 66],
-    [900, 44, 64],
+    [300, 66, 80],
+    [400, 60, 112],
+    [510, 54, 262],
+    [590, 54, 262],
+    [690, 58, 104],
+    [820, 48, 68],
+    [900, 48, 68],
     [1040, 60, 82],
     [1150, 74, 88],
     [1205, 70, 84],
@@ -145,8 +149,16 @@ const PLACES: readonly Place[] = [
     [4030, 3, 10],
     [9000, 3, 10],
 ]
+/** Where the wall ends under a rider, and where the next one is tall enough to come down on. */
+export const GAPS: readonly (readonly [fromM: number, toM: number])[] = [
+    [1205, 1395],
+    [2450, 2655],
+    [2785, 2985],
+]
 /** The time stops here, at the open end of the last room. */
 export const FINISH_M = 3850
+/** This far behind the throwing lip the room has fallen in. */
+export const CLOSED_M = 92
 /** Where a rider falls in again, and how far behind the break then is. */
 export const DROPS = [0, 1010, 1420, 2260, 2660, 2990] as const
 

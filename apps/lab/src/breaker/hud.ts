@@ -1,7 +1,7 @@
 /** What the page draws: the time, the speed, and the whole wave as one small line with you on it. */
 import { el, setText } from '@cutaway/shell'
 
-import { FINISH_M, createSlice, sliceAt } from './wave.ts'
+import { CLOSED_M, FINISH_M, createSlice, sliceAt } from './wave.ts'
 
 const NS = 'http://www.w3.org/2000/svg'
 const WIDE = 1000
@@ -64,10 +64,12 @@ export function createHud(root: HTMLElement) {
     end.append(endTime, endMore, endAgain)
     const mist = el('div', 'br-mist')
     const flash = el('div', 'br-flash')
-    hud.append(mist, title, time, speed, mapBox, keys, end, flash)
+    const why = el('div', 'br-why')
+    hud.append(mist, title, time, speed, mapBox, keys, end, flash, why)
     root.append(hud)
 
     let shown = ''
+    let paceMs = 0
     return {
         root,
         setMode(mode: 'wait' | 'ride' | 'home' | 'pause' | 'phone'): void {
@@ -83,9 +85,14 @@ export function createHud(root: HTMLElement) {
         ): void {
             setText(clock, timeS.toFixed(2))
             setText(speedText, String(Math.round(speedMs * 3.6)))
+            // Against its own slow follower: is the board gaining or losing?
+            paceMs += (speedMs - paceMs) * 0.05
+            speed.classList.toggle('is-gaining', speedMs - paceMs > 1.6)
+            speed.classList.toggle('is-losing', speedMs - paceMs < -1.6)
             setText(gap, gapS === null ? '' : `${gapS < 0 ? '−' : '+'}${Math.abs(gapS).toFixed(1)}`)
             gap.className = gapS !== null && gapS < 0 ? 'is-good' : 'is-bad'
-            eaten.setAttribute('width', acrossOf(breakX).toFixed(1))
+            // The foam on the map is where the wave has closed: touch it and the ride is over.
+            eaten.setAttribute('width', acrossOf(breakX - CLOSED_M).toFixed(1))
             you.style.left = `${acrossOf(x) / 10}%`
             ghost.hidden = ghostX === null
             ghost.style.left = `${acrossOf(ghostX ?? 0) / 10}%`
@@ -104,11 +111,14 @@ export function createHud(root: HTMLElement) {
         learned(): void {
             keys.classList.add('is-gone')
         },
-        flash(): void {
+        fell(reason: string): void {
+            setText(why, reason)
             flash.className = 'br-flash'
+            why.className = 'br-why'
             // Reading a size makes the browser start the animation afresh.
             flash.getBoundingClientRect()
             flash.className = 'br-flash is-on'
+            why.className = 'br-why is-on'
         },
         home(timeS: number, bestS: number | null, falls: number): void {
             setText(endTime, timeS.toFixed(2))
