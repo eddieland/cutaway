@@ -591,6 +591,8 @@ export function buildScene(corner: Corner): CornerScene {
 
     // Smoke and dust: quads that face the camera.
     const puffGeometry = new InstancedBufferGeometry()
+    // It starts at Infinity, which WebGL 2 lets pass and WebGPU refuses, together with the whole frame.
+    puffGeometry.instanceCount = PUFFS
     puffGeometry.setAttribute(
         'position',
         new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]), 3),

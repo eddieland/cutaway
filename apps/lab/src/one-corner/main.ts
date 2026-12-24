@@ -7,14 +7,16 @@
  *
  *   ?corner=goat   open on another corner
  *   ?step=1        time stands still until `oneCorner.advance(ms)` is called: for a player that sees only screenshots
- *   ?gl=1          the WebGL 2 backend
+ *   ?gl=1          the WebGL 2 backend, which iPhones get anyway
+ *   ?webgpu=1      WebGPU on an iPhone too
+ *   ?offscreen=1   draw without showing it: the only way WebGPU runs on a machine with no GPU
  */
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 
 import { ResolutionGovernor, createRng } from '@cutaway/core'
-import { createGfx } from '@cutaway/gfx'
 import type { Gfx } from '@cutaway/gfx'
 
+import { Watch, openGfx, sayItFailed } from './begin.ts'
 import betterFile from './better.json'
 import { asBetterFile, betterDrive } from './better.ts'
 import type { Better } from './better.ts'
@@ -60,6 +62,7 @@ interface Probe {
     hint: Hint | null
     backend: string
     frameMs: number
+    readonly gfx: Gfx
     readonly advance: (ms: number) => Promise<void>
     readonly pick: (id: string) => void
     /** The thumbs the better driver would have at this place, -1 to 1: for a bot. */
@@ -621,7 +624,8 @@ async function main(): Promise<void> {
     const query = new URLSearchParams(location.search)
     const canvas = document.createElement('canvas')
     surface.append(canvas)
-    const gfx = await createGfx({ canvas, forceWebGL: query.get('gl') === '1' })
+    const gfx = await openGfx(canvas, query)
+    const watch = new Watch(gfx, surface)
     const game = new Game(gfx, surface, query.get('corner') ?? 'elbow')
     const governor = new ResolutionGovernor(Math.min(2, devicePixelRatio))
     const fit = (): void => {
@@ -635,13 +639,6 @@ async function main(): Promise<void> {
             game.quiet()
         }
     })
-    const startOver = async (): Promise<void> => {
-        await gfx.lost
-        const again = new URLSearchParams(location.search)
-        again.set('gl', '1')
-        location.search = again.toString()
-    }
-    void startOver()
     const probe: Probe = {
         mode: 'show',
         corner: '',
@@ -652,6 +649,7 @@ async function main(): Promise<void> {
         hint: null,
         backend: gfx.backend,
         frameMs: 0,
+        gfx,
         async advance(ms) {
             for (let left = ms; left > 0; left -= 1000 / 60) {
                 draw(1 / 60, left <= 1000 / 60)
@@ -676,7 +674,7 @@ async function main(): Promise<void> {
     }
     globalThis.oneCorner = probe
     if (query.get('step') === '1') {
-        draw(1 / 60)
+        watch.draw(() => draw(1 / 60))
         return
     }
     let last = -1
@@ -687,8 +685,9 @@ async function main(): Promise<void> {
         if (ms < 250 && governor.update(ms)) {
             fit()
         }
-        draw(Math.min(0.1, ms / 1000))
-        requestAnimationFrame(loop)
+        if (watch.draw(() => draw(Math.min(0.1, ms / 1000)))) {
+            requestAnimationFrame(loop)
+        }
     }
     requestAnimationFrame(loop)
 }
@@ -696,8 +695,8 @@ async function main(): Promise<void> {
 try {
     await main()
 } catch (error) {
-    const surface = document.querySelector('#one-corner')
+    const surface = document.querySelector<HTMLElement>('#one-corner')
     if (surface !== null) {
-        surface.textContent = `This page needs WebGPU or WebGL 2. ${String(error)}`
+        sayItFailed(surface, error)
     }
 }
