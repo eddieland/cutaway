@@ -1,5 +1,5 @@
 /**
- * All sound is made here, from oscillators and noise. The tires sing: a rising note as they near their best, a howl once
+ * All sound is made here, from oscillators and noise. The tires sing: a rising note near their best, a howl once
  * they are past it, so that a thumb can find the limit without the eyes leaving the road.
  */
 import type { Car } from './car.ts'

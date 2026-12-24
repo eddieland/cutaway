@@ -1,6 +1,6 @@
 /**
- * Two thumbs, anywhere on their half of the glass. Where a thumb lands is its middle; how far it moves is how much. The
- * left one steers sideways, the right one gives gas upward and brake downward. Keys and a gamepad do the same on a desk.
+ * Two thumbs, anywhere on their half of the glass. Where a thumb lands is its middle; how far it moves is how much.
+ * The left one steers sideways, the right one gives gas upward and brake downward. Keys and a gamepad do the same.
  */
 import { el } from '@cutaway/shell'
 

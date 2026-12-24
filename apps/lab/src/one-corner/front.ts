@@ -1,4 +1,4 @@
-/** Everything drawn by the page and not by the renderer: the clock, the sentence, the ladder of tenths and the stamps. */
+/** What the page draws and the renderer does not: the clock, the sentence, the ladder of tenths and the stamps. */
 import { cssHex } from '@cutaway/core'
 import { el, setText } from '@cutaway/shell'
 
@@ -62,10 +62,12 @@ export function starsFor(gapS: number): number {
 export interface Front {
     readonly root: HTMLElement
     setMode: (mode: 'show' | 'drive' | 'review') => void
-    setClock: (timeS: number, deltaS: number | null) => void
+    setClock: (timeS: number, speed: number, deltaS: number | null) => void
     /** Put a result on the page; the sentence comes later, when the coach knows it. */
     result: (result: Result) => void
-    say: (text: string, worthS: number) => void
+    say: (text: string, worthS: number, praise?: string) => void
+    /** A word at a place on the glass, -1 to 1 both ways; an empty word takes it away. */
+    sign: (word: string, x: number, y: number, size: number) => void
     /** Move the ladder's marker. Returns how many tenths have fallen so far. */
     ladder: (gapS: number) => number
     stamps: (here: string, stars: (id: string) => number, next: string | null) => void
@@ -90,7 +92,8 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
     const clock = el('div', 'oc-time')
     const clockText = el('div', '', '0.00')
     const delta = el('div', 'oc-delta')
-    clock.append(clockText, delta)
+    const pace = el('div', 'oc-pace')
+    clock.append(clockText, pace, delta)
 
     const review = el('div', 'oc-review')
     const head = el('div', 'oc-head')
@@ -131,8 +134,10 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
         return { id: spec.id, button, stars }
     })
     review.append(stampRow)
+    const sign = el('div', 'oc-sign')
+    sign.hidden = true
     const wipe = el('div', 'oc-wipe')
-    front.append(title, clock, review, wipe)
+    front.append(title, clock, sign, review, wipe)
     root.append(front)
 
     let ladderFrom = 0
@@ -147,18 +152,19 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
                 sayBox.classList.remove('is-in')
             }
         },
-        setClock(timeS, deltaS) {
+        setClock(timeS, speed, deltaS) {
+            setText(pace, `${Math.round(speed * 3.6)} km/h`)
             setText(clockText, timeS.toFixed(2))
             setText(delta, deltaS === null ? '' : formatGap(deltaS))
             delta.className = `oc-delta ${deltaS === null ? '' : deltaS <= 0 ? 'is-good' : 'is-bad'}`
         },
         result(result) {
             setText(name, result.name)
-            setText(time, result.timeS === null ? '—' : result.timeS.toFixed(2))
+            setText(time, result.timeS === null ? 'off' : result.timeS.toFixed(2))
             const { beforeS, timeS } = result
             setText(against, timeS !== null && beforeS !== null ? formatGap(timeS - beforeS) : '')
             against.style.color = timeS !== null && beforeS !== null && timeS < beforeS ? '#7dffb0' : ''
-            setText(goal, result.betterS.toFixed(2))
+            goal.replaceChildren(el('small', '', 'better driver'), result.betterS.toFixed(2))
             dots.replaceChildren(
                 ...result.past.map((past) => {
                     const dot = el('i')
@@ -169,8 +175,17 @@ export function createFront(root: HTMLElement, onStamp: (id: string) => void): F
             ladderFrom = Math.min(2.5, beforeS === null ? 2.5 : beforeS - result.betterS)
             you.hidden = result.bestS === null
         },
-        say(text, worthS) {
-            sayText.replaceChildren(text)
+        sign(word, x, y, size) {
+            sign.hidden = word === ''
+            if (word !== '') {
+                setText(sign, word)
+                sign.style.left = `${50 + x * 50}%`
+                sign.style.top = `${50 - y * 50}%`
+                sign.style.scale = size.toFixed(2)
+            }
+        },
+        say(text, worthS, praise) {
+            sayText.replaceChildren(...(praise === undefined ? [] : [el('strong', '', praise)]), text)
             if (worthS >= 0.02) {
                 sayText.append(el('em', '', `worth ${worthS.toFixed(2)} s`))
             }

@@ -83,6 +83,34 @@ function readBests(): Record<string, number> {
     }
 }
 
+/** The sentence in a word, for the road: what the thumb should do there. */
+function signFor(hint: Hint): string {
+    switch (hint.kind) {
+        case 'brake': {
+            return /too early/u.test(hint.text)
+                ? 'brake here'
+                : /more than|lock/u.test(hint.text)
+                  ? 'brake less'
+                  : 'brake'
+        }
+        case 'release': {
+            return /all at once|too soon|too fast/u.test(hint.text) ? 'keep some brake' : 'faster here'
+        }
+        case 'gas': {
+            return /too long|could give/u.test(hint.text) ? 'gas' : 'not yet'
+        }
+        case 'line': {
+            return 'here'
+        }
+        case 'thumb': {
+            return 'less thumb'
+        }
+        case 'none': {
+            return ''
+        }
+    }
+}
+
 class Game {
     mode: Mode = 'show'
     hint: Hint | null = null
@@ -220,8 +248,8 @@ class Game {
                     this.finish(false)
                     break
                 }
-                this.lostS = Math.abs(car.n) > 6.8 || car.speed < 4 ? this.lostS + STEP_S : 0
-                if (Math.abs(car.n) > GIVE_UP_M || this.lostS > 1.1) {
+                this.lostS = Math.abs(car.n) > 5.9 || car.speed < 4 ? this.lostS + STEP_S : 0
+                if (Math.abs(car.n) > GIVE_UP_M || this.lostS > 0.75) {
                     this.finish(true)
                     break
                 }
@@ -234,7 +262,7 @@ class Game {
             this.moveGhost()
             const best = this.memory.best
             const delta = best === null || car.s < 30 ? null : car.timeS - readAt(best.at, car.s)
-            this.front.setClock(car.timeS, this.mode === 'drive' ? delta : null)
+            this.front.setClock(car.timeS, car.speed, this.mode === 'drive' ? delta : null)
         }
         const height = this.heightUnder(car)
         view.car.pose(car, height, readAt(corner.grade, car.s), this.bankUnder(car), this.spinM)
@@ -243,6 +271,7 @@ class Game {
         view.car.root.position.z -=
             (car.speed * Math.sin(car.heading) + car.side * Math.cos(car.heading)) * this.leftoverS
         this.moveCamera(dtS)
+        this.placeSign()
         view.inks.timeS.value += dtS
         view.tick(dtS, this.camera)
         if (drawn) {
@@ -271,6 +300,7 @@ class Game {
         this.thinking = null
         this.thumbs.newDrive()
         this.view.hideLines()
+        this.view.liftPen()
         this.view.ghost.root.visible = mode === 'drive' && this.memory.best !== null
         this.front.setMode(mode)
         // What the coach said last stays painted on the road.
@@ -313,7 +343,7 @@ class Game {
         this.gapTo = (memory.bestS ?? this.better.timeS + 2.5) - this.better.timeS
         this.front.result({
             name: this.corner.spec.name,
-            timeS: lost ? null : drive.timeS,
+            timeS: off ? null : drive.timeS,
             betterS: this.better.timeS,
             beforeS: before,
             bestS: memory.bestS,
@@ -388,6 +418,23 @@ class Game {
         }
     }
 
+    /** One word standing on the road where the sentence points: what the thumb should do there. */
+    private placeSign(): void {
+        const { hint, car, camera } = this
+        const shown = this.mode === 'review' ? this.said === hint && this.sinceS > 1 : this.mode === 'drive'
+        if (hint === null || !shown || hint.kind === 'none' || (this.mode === 'drive' && car.s > hint.atM - 4)) {
+            this.front.sign('', 0, 0, 1)
+            return
+        }
+        const spot = placeOnRoad(this.corner, hint.atM, 0)
+        this.signAt.set(spot.x, spot.z + (this.mode === 'drive' ? 2.4 : 0), -spot.y)
+        const farM = this.signAt.distanceTo(camera.position)
+        this.signAt.project(camera)
+        const size = this.mode === 'drive' ? MathUtils.clamp(26 / farM, 0.45, 1.5) : 1
+        this.front.sign(signFor(hint), this.signAt.x, this.signAt.y, size)
+    }
+
+    private readonly signAt = new Vector3()
     private said: Hint | null = null
     private sayIt(): void {
         const { hint } = this
@@ -396,6 +443,10 @@ class Game {
         }
         this.said = hint
         this.paintHint(hint)
+        if (this.newBest && hint.kind !== 'none') {
+            this.front.say(`${hint.text}.`, hint.worthS, 'Your best. ')
+            return
+        }
         if (this.helped) {
             this.front.say('Nice line. The car worked the pedals for you: now your right thumb', 0)
             return
@@ -497,10 +548,10 @@ class Game {
         this.view.clearAir(0)
         camera.up.set(0, 1, 0)
         // Look where the road goes, and a little where the car goes.
+        // The camera comes round after the car does, so that the nose is seen to point into the bend.
         const roadYaw = readAt(corner.heading, car.s + 10 + car.speed * 0.42)
-        const goingYaw = car.heading + Math.atan2(car.side, Math.max(4, car.speed))
-        const wanted = goingYaw + MathUtils.clamp(roadYaw - goingYaw, -1.1, 1.1) * 0.55
-        this.cameraYaw += (wanted - this.cameraYaw) * (1 - Math.exp(-dtS * 5.2))
+        const wanted = car.heading + MathUtils.clamp(roadYaw - car.heading, -1.1, 1.1) * 0.2
+        this.cameraYaw += (wanted - this.cameraYaw) * (1 - Math.exp(-dtS * 4.6))
         const [c, d] = [Math.cos(this.cameraYaw), Math.sin(this.cameraYaw)]
         const height = this.heightUnder(car)
         const back = tall ? 8.6 : 7.4
@@ -539,7 +590,7 @@ class Game {
             maxY = Math.max(maxY, y)
         }
         const half = Math.tan(((camera.aspect < 1 ? 58 : 46) * Math.PI) / 360)
-        const share = camera.aspect < 1 ? 0.5 : 0.62
+        const share = camera.aspect < 1 ? 0.47 : 0.62
         const far = Math.max(
             (maxX - minX + 14) / (2 * half * share),
             (maxY - minY + 20) / (2 * half * camera.aspect * 0.8),
@@ -556,7 +607,7 @@ class Game {
         }
         const ground = this.view.middle.y
         // The sentence sits at the bottom of the page, so the picture's middle is a little above the glass's.
-        const lift = high * half * (camera.aspect < 1 ? 0.1 : 0.06)
+        const lift = high * half * (camera.aspect < 1 ? 0.17 : 0.06)
         this.wantLook.set(x - lift, ground, -y)
         this.wantAt.set(x - lift - high * 0.2, ground + high, -y)
     }

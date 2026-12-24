@@ -16,7 +16,7 @@ export type HintKind = 'brake' | 'release' | 'gas' | 'line' | 'thumb' | 'none'
 export interface Hint {
     readonly kind: HintKind
     readonly text: string
-    /** Seconds the change is worth when the same drive is repeated with it; 0 when it only keeps the car on the road. */
+    /** Seconds the change is worth when the same drive is repeated with it; 0 when it only keeps it on the road. */
     readonly worthS: number
     /** Where on the road it happens, for the camera and for the mark painted on the next try. */
     readonly atM: number
@@ -167,44 +167,72 @@ function sayLine(mine: Drive, better: Drive, corner: Corner): Said {
         : [`You miss the inside by ${meters(most)}`, at]
 }
 
-/** Off the road, a tenth means nothing: say what took the car there. Undefined where the usual sentence says it. */
-function sayOff(kind: HintKind, mine: Drive, better: Drive, a: Phases, b: Phases, corner: Corner): Said | undefined {
+/**
+ * Off the road a tenth means nothing. Say what the thumbs did in the seconds before, checked in the order a mistake
+ * travels: too fast into the bend, then too much pedal in it, then the wrong amount of steering.
+ */
+function sayOff(mine: Drive, better: Drive, corner: Corner): Said & { readonly kind: HintKind } {
+    const { turnInM, turnOutM } = corner.spec
+    const [a, b] = [phasesOf(mine, corner), phasesOf(better, corner)]
     const left = Math.max(12, Math.round(leftAt(mine)))
-    if (kind === 'gas') {
-        let slidM = 0
-        for (let m = Math.max(0, left - 45); m < left; m++) {
-            slidM += (mine.push[m] ?? 0) > 1.35 && (mine.pedal[m] ?? 0) > 0.3 ? 1 : 0
-        }
-        return slidM > 12
-            ? ['Too much gas too soon: the tail came round', b.gasAt]
-            : ['Full gas while you still turn: the car runs wide. Give half', b.gasAt]
+    const as = (kind: HintKind, text: string, atM: number): Said & { readonly kind: HintKind } =>
+        Object.assign([text, Math.max(0, atM)] as const, { kind })
+    let bend = 0
+    let slidM = 0
+    let gasM = 0
+    let push = 0
+    let brakedM = 0
+    let looseM = 0
+    for (let m = left - 30; m < left; m++) {
+        bend += corner.bend[m] ?? 0
+        push += (mine.push[m] ?? 0) / 30
+        gasM += (mine.pedal[m] ?? 0) > 0.45 ? 1 : 0
+        const loose = (mine.push[m] ?? 0) > 1.35 ? 1 : 0
+        const pedal = mine.pedal[m] ?? 0
+        looseM += loose
+        slidM += pedal > 0.3 ? loose : 0
+        brakedM += pedal < -0.25 ? loose : 0
     }
-    const [toCorner, toEdge] = [corner.spec.turnInM, left - 12]
-    const entered = (mine.speed[toCorner] ?? 0) - (better.speed[toCorner] ?? 0)
-    const over = (mine.speed[toEdge] ?? 0) - (better.speed[toEdge] ?? 0)
-    if (kind === 'brake' || (kind !== 'line' && entered > 1.5)) {
-        return entered > 1.5
-            ? [`You came in ${kmh(entered)} too fast. Brake ${a.brakeAt > b.brakeAt ? 'earlier' : 'harder'}`, b.brakeAt]
-            : ['Slow down more before you turn in', b.brakeAt]
+    // Which side the road turned to there, or was about to.
+    const side = Math.sign(bend) || Math.sign(corner.bend[Math.min(turnOutM, turnInM + 12)] ?? 1)
+    if ((mine.n[left] ?? 0) * side > 0) {
+        const early = left < turnInM + (turnOutM - turnInM) * 0.5
+        return as(
+            'line',
+            early ? 'You turned in too soon and cut the inside' : 'You turned too much and ran off the inside',
+            early ? turnInM : left,
+        )
     }
-    if (kind === 'none') {
-        return over > 1
-            ? [`You were ${kmh(over)} too fast to stay on the road`, Math.max(0, b.brakeAt)]
-            : ['Here the road ended before your turn did. Turn in sooner', toCorner]
+    const entered = (mine.speed[turnInM] ?? 0) - (better.speed[turnInM] ?? 0)
+    if (left > turnInM - 5 && entered > 1.5) {
+        const word =
+            a.brakeAt < 0
+                ? ' and never touched the brake'
+                : a.brakeAt > b.brakeAt + 3
+                  ? `. Brake ${meters(a.brakeAt - b.brakeAt)} earlier`
+                  : '. Press the brake harder'
+        return as('brake', `You came in ${kmh(entered)} too fast${word}`, b.brakeAt)
     }
-    return undefined
-}
-
-/** A drive that left the road, up to where it did: what came after was not a choice anyone made. */
-function untilOff(corner: Corner, made: Drive, better: Drive): Drive {
-    const from = Math.round(leftAt(made))
-    const n = Float32Array.from(made.n)
-    for (let s = from; s <= corner.lengthM; s++) {
-        const back = Math.min(1, (s - from) / 40)
-        const edge = Math.sign(made.n[from] ?? 0) * (HALF_ROAD_M - 0.8)
-        n[s] = edge + ((better.n[s] ?? 0) - edge) * back
+    if (slidM > 6) {
+        return as('gas', 'Too much gas while you still turned: the tail came round', left - 25)
     }
-    return { ...made, n, pedal: mix(corner, made.pedal, better.pedal, from + 20, corner.lengthM) }
+    const over = (mine.speed[left - 10] ?? 0) - (better.speed[left - 10] ?? 0)
+    if (gasM > 12) {
+        return as('gas', 'You gave gas before the car was turned, and it ran wide', left - 25)
+    }
+    if (brakedM > 6) {
+        return as('release', 'Too much brake while you turned: the car slid. Let it fade', left - 25)
+    }
+    if (looseM > 6) {
+        return as('thumb', 'The car was already sliding: less thumb turns tighter', left - 25)
+    }
+    if (push < 0.85) {
+        return as('line', 'The tires had grip left. Turn more, and sooner', Math.max(turnInM, left - 30))
+    }
+    if (over > 1) {
+        return as('release', `You were ${kmh(over)} too fast in the bend. Hold a little brake for longer`, left - 25)
+    }
+    return as('line', 'You turned in too late: the road ended first', turnInM)
 }
 
 /** The better driver's speeds, less where another line bends more sharply: nobody can carry them there. */
@@ -227,18 +255,24 @@ function lineSpeed(corner: Corner, line: Float32Array, better: Drive): Float32Ar
     return out
 }
 
+/** The meter where the car crossed the edge for good: back from its widest place to where it was last on the road. */
 function leftAt(drive: Drive): number {
-    const at = drive.n.findIndex((n) => Math.abs(n) > HALF_ROAD_M - 0.8)
-    return at === -1 ? drive.widestAt : at
+    let at = Math.min(drive.n.length - 1, Math.floor(drive.widestAt))
+    while (at > 0 && Math.abs(drive.n[at] ?? 0) > HALF_ROAD_M - 0.4) {
+        at -= 1
+    }
+    return at
 }
 
 /**
  * Compare a drive with the better one. A generator, so that a phone can do one "what if" a frame: each step costs a few
  * milliseconds. The last value is the hint.
  */
-export function* coach(corner: Corner, made: Drive, better: Better): Generator<undefined, Hint> {
-    const wasOff = isOff(made)
-    const mine = wasOff ? untilOff(corner, made, better) : made
+export function* coach(corner: Corner, mine: Drive, better: Better): Generator<undefined, Hint> {
+    if (isOff(mine)) {
+        const said = sayOff(mine, better, corner)
+        return { kind: said.kind, text: said[0], worthS: 0, atM: said[1], swaps: 0 }
+    }
     const plain: Plan = { n: mine.n, pedal: mine.pedal }
     const a = phasesOf(mine, corner)
     const b = phasesOf(better, corner)
@@ -263,27 +297,15 @@ export function* coach(corner: Corner, made: Drive, better: Better): Generator<u
         ['gas', { n: best.n, pedal: mix(corner, best.pedal, mine.pedal, middle, end) }],
         ['line', { n: mine.n, pedal: best.pedal, speed: lineSpeed(corner, mine.n, better) }],
     ]
-    // A car that left the road gets two more questions: half the gas, and brakes sooner.
-    const meant = mix(corner, mine.n, better.n, Math.min(middle, Math.round(leftAt(mine)) - 30), end)
-    const rescues: readonly (readonly [HintKind, Plan])[] = [
-        [
-            'gas',
-            {
-                n: meant,
-                pedal: mine.pedal.map((p, s) => (s >= a.slowestAt && s < mine.widestAt ? Math.min(p, 0.4) : p)),
-            },
-        ],
-        ['brake', { n: mine.n, pedal: mine.pedal.map((p, s) => (s < a.slowestAt ? (mine.pedal[s + 14] ?? p) : p)) }],
-    ]
     let again = drivePlan(corner, plain)
     yield
-    // The question is only fair if the drive as it was can be driven again. Near the limit it needs its speeds held too.
+    // The question is only fair if the drive as it was can be driven again. At the limit it needs its speeds held.
     const strays = (drive: Drive | null): boolean => drive === null || Math.abs(drive.timeS - mine.timeS) > 0.25
-    if (!wasOff && strays(again)) {
+    if (strays(again)) {
         again = drivePlan(corner, { ...plain, speed: mine.speed })
         yield
     }
-    const fair = wasOff || !strays(again)
+    const fair = !strays(again)
     // The follower never asks for more slip than the tires can use, so what it wins on the same line is the thumb's.
     let pushedM = 0
     for (let s = turn; s < corner.spec.turnOutM; s++) {
@@ -293,26 +315,19 @@ export function* coach(corner: Corner, made: Drive, better: Better): Generator<u
     const base = again?.timeS ?? mine.timeS
     let kind: HintKind = 'none'
     let worthS = WORTH_SAYING_S
-    let leastWide = again?.widestM ?? 30
-    for (const [name, plan] of wasOff ? [...swaps, ...rescues] : swaps) {
+    for (const [name, plan] of swaps) {
         const drive = fair ? drivePlan(corner, plan) : null
         yield
         if (drive === null) {
             continue
         }
-        if (wasOff) {
-            // First stay on the road: the change that keeps the car furthest from the edge.
-            if (drive.widestM < leastWide - 0.05) {
-                leastWide = drive.widestM
-                kind = name
-            }
-        } else if (!isOff(drive) && base - drive.timeS > worthS) {
+        if (!isOff(drive) && base - drive.timeS > worthS) {
             worthS = base - drive.timeS
             kind = name
         }
     }
     const gapS = mine.timeS - better.timeS
-    if (!wasOff && gapS > 0.1 && worthS < gapS * 0.3) {
+    if (gapS > 0.1 && worthS < gapS * 0.3) {
         // No single piece mends this drive, because its faults lean on each other. Name the dearest habit instead.
         for (const [name, plan] of habits) {
             const drive = drivePlan(corner, plan)
@@ -324,7 +339,7 @@ export function* coach(corner: Corner, made: Drive, better: Better): Generator<u
             }
         }
     }
-    if (!wasOff && thumb > worthS) {
+    if (thumb > worthS) {
         worthS = thumb
         kind = 'thumb'
     }
@@ -361,10 +376,6 @@ export function* coach(corner: Corner, made: Drive, better: Better): Generator<u
                 return ['Nothing left to say. That was the corner', b.slowestAt]
             }
         }
-    }
-    if (wasOff) {
-        const [text, atM] = sayOff(kind, mine, better, a, b, corner) ?? say()
-        return { kind, text, worthS: 0, atM, swaps: swaps.length + rescues.length }
     }
     const [text, atM] = say()
     return { kind, text, worthS: kind === 'none' ? 0 : Math.min(worthS, gapS), atM, swaps: swaps.length }

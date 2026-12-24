@@ -55,6 +55,8 @@ export function createInks() {
         /** Meters along the road of the coach's mark, its length, and 1 when it shows. */
         mark: uniform(new Vector3(0, 0, 0)),
         markInk: uniform(new Color(0xffd23f)),
+        /** Meters along the road of the finish. */
+        finishM: uniform(0),
         timeS: uniform(0),
     }
 }
@@ -153,7 +155,11 @@ export function createRoadMaterial(inks: Inks, halfM: number): MeshBasicNodeMate
         .mul(step(past, -0.3))
         .mul(max(step(0.42, fract(n.add(into.mul(0.5)).div(1.6))), step(inks.mark.y, 2.5)))
     const chevrons = mix(withCurb, inks.markInk, marked.mul(0.92))
-    material.colorNode = hazed(inks, chevrons)
+    // The finish: three rows of checks.
+    const toEnd = inks.finishM.sub(s)
+    const checks = step(0.5, fract(n.div(2.2).add(floor(toEnd.div(1.4)).mul(0.5))))
+    const atEnd = step(0, toEnd).mul(step(toEnd, 4.2)).mul(step(past, 0))
+    material.colorNode = hazed(inks, mix(chevrons, mix(inks.shade, inks.paper, checks), atEnd))
     material.side = DoubleSide
     return material
 }

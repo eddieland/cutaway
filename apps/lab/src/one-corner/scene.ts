@@ -374,6 +374,7 @@ class Strip {
     private readonly along: BufferAttribute
     private readonly most: number
     private next = 0
+    private readonly ended = new Vector3()
 
     constructor(name: string, points: number, dashed: boolean) {
         const geometry = new BufferGeometry()
@@ -409,15 +410,19 @@ class Strip {
 
     /** One more cross-piece of the strip. `gap` starts a new piece: its first triangle has no width. */
     put(left: Vector3, right: Vector3, ink: Color, along: number, gap = false): void {
-        if (this.next >= this.most - 2) {
+        if (this.next >= this.most - 4) {
             // Full: the oldest marks have been driven over often enough.
             this.next = 0
         }
         const i = this.next
         if (gap) {
-            this.write(i, left, left, ink, along)
-            this.next += 1
-            this.put(left, left, ink, along)
+            // Close the old piece where it ended, whatever ended it, and open the new one where it begins.
+            const from = Math.max(0, i - 1) * 6
+            const last = this.position.array
+            this.ended.set(last[from] ?? 0, last[from + 1] ?? 0, last[from + 2] ?? 0)
+            this.write(i, this.ended, this.ended, ink, along)
+            this.write(i + 1, left, left, ink, along)
+            this.next += 2
             return
         }
         this.write(i, left, right, ink, along)
@@ -490,6 +495,8 @@ export interface CornerScene {
     readonly middle: Vector3
     drawLines: (mine: Drive, better: Drive) => void
     revealLines: (upToM: number) => void
+    /** A new try: the marks of the last one end here. */
+    liftPen: () => void
     /** From above there is no haze to look through. */
     clearAir: (share: number) => void
     hideLines: () => void
@@ -521,6 +528,7 @@ export function buildScene(corner: Corner): CornerScene {
     inks.landA.value.set(poster.landA)
     inks.landB.value.set(poster.landB)
     inks.markInk.value.set(poster.mark)
+    inks.finishM.value = corner.lengthM
     inks.hazeM.value = poster.hazeM
     inks.wet.value = poster.wet === true ? 1 : 0
     const furrow = (poster.furrow[0] * Math.PI) / 180
@@ -573,8 +581,8 @@ export function buildScene(corner: Corner): CornerScene {
     ghost.root.visible = false
     scene.add(car.root, ghost.root)
 
-    const mineStrip = keep(new Strip('line-yours', corner.lengthM + 4, false))
-    const betterStrip = keep(new Strip('line-better', corner.lengthM + 4, true))
+    const mineStrip = keep(new Strip('line-yours', corner.lengthM + 12, false))
+    const betterStrip = keep(new Strip('line-better', corner.lengthM + 12, true))
     const marks = [0, 1].map((i) => keep(new Strip(`tire-marks-${i}`, MARK_POINTS, false)))
     scene.add(mineStrip.mesh, betterStrip.mesh, ...marks.map((strip) => strip.mesh))
     const markInk = new Color(poster.roadShade).multiplyScalar(0.55)
@@ -660,6 +668,9 @@ export function buildScene(corner: Corner): CornerScene {
         revealLines(upToM) {
             mineStrip.reveal.value = upToM
             betterStrip.reveal.value = upToM
+        },
+        liftPen() {
+            marking = false
         },
         clearAir(share) {
             inks.hazeM.value = poster.hazeM * (1 + share * 12)

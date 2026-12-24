@@ -6,7 +6,7 @@ import { createCar, placeCar, stepCar } from '../../../apps/lab/src/one-corner/c
 import { coachNow } from '../../../apps/lab/src/one-corner/coach.ts'
 import { layCorner } from '../../../apps/lab/src/one-corner/corner.ts'
 import { CORNERS } from '../../../apps/lab/src/one-corner/corners.ts'
-import { drivePlan, isOff } from '../../../apps/lab/src/one-corner/driver.ts'
+import { Recorder, drivePlan, isOff } from '../../../apps/lab/src/one-corner/driver.ts'
 import { createRng } from '../../../packages/core/src/rng.ts'
 import { BETTER, clumsyDrive, mend } from './bot.ts'
 import type { Faults } from './bot.ts'
@@ -83,5 +83,28 @@ test('a bot that only listens to the coach gets faster on every corner', () => {
         }
         assert.ok(best < first - 0.5, `${spec.id}: ${first} to ${best}`)
         assert.ok(best > better.timeS, `${spec.id}: the clumsy bot beats the better driver`)
+    }
+})
+
+test('a car that leaves the road hears what its own thumbs did', () => {
+    for (const spec of CORNERS) {
+        const corner = layCorner(spec)
+        const better = betterDrive(BETTER, corner)
+        // Flat out along the better line: only the brake is missing.
+        const flatOut = drivePlan(corner, { n: better.plan.n, pedal: better.plan.pedal.map(() => 1) }, 14)
+        if (flatOut !== null) {
+            assert.ok(isOff(flatOut), spec.id)
+        }
+        const car = createCar()
+        placeCar(car, corner)
+        const recorder = new Recorder(corner)
+        for (let i = 0; i < 5000 && Math.abs(car.n) < 12 && !recorder.note(car); i++) {
+            stepCar(car, corner, 0, 1)
+        }
+        const hint = coachNow(corner, recorder.giveUp(), better)
+        if (corner.spec.id === 'elbow' || corner.spec.id === 'goat') {
+            assert.match(hint.text, /never touched the brake/u, spec.id)
+        }
+        assert.ok(hint.kind === 'brake' || hint.kind === 'line' || hint.kind === 'gas', `${spec.id}: ${hint.text}`)
     }
 })
