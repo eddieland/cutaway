@@ -3664,7 +3664,7 @@ Supersedes the previews in D11. The rest of D11 stands.
 **Decision.** Vercel builds a preview only when a pull request is given the label `preview`
 (`.github/workflows/preview.yml`). `main` deploys as before.
 
-**Why.** Every push to a pull request was built, each build costs the same however short it is, and hardly any of the
-previews were opened. The label gives one when somebody is meant to look, a minute later.
+**Why.** Every push to a pull request was built, each build is charged by the minute begun, however short it is, and
+hardly any of the previews were opened. The label gives one when somebody is meant to look, a minute later.
 
 **Reopen when.** Most pull requests ask for a preview anyway.
