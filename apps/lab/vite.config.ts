@@ -108,9 +108,10 @@ export default defineConfig(async (): Promise<UserConfig> => ({
     build: {
         target: 'es2023',
         sourcemap: true,
-        // Three pages: the lab, the S3 spike's measuring page (decision D20) and the SR1 spike's (Track R).
+        // The lab, the S3 spike's page (decision D20), the SR1 spike's (Track R) and a game prototype.
         rolldownOptions: {
             input: {
+                breaker: fileURLToPath(new URL('./breaker.html', import.meta.url)),
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
                 spike: fileURLToPath(new URL('./spike-s3.html', import.meta.url)),
                 spikeSr1: fileURLToPath(new URL('./spike-sr1.html', import.meta.url)),
