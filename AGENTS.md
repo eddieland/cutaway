@@ -53,8 +53,12 @@ WebGPU a phone uses, and never how fast.
 - Open it as a draft. A fresh reviewer (an agent that did not write it) reads the diff, and its findings are settled,
   before it merges. Leave merging to Eddie unless he says otherwise.
 - Record in the repository what a future session needs (a decision, a trap, a measurement): nothing else is kept.
-- Vercel builds every pull request into a preview URL and deploys `main` to <https://cutaway.eddie.land>. Nothing
-  deploys by hand.
+- **Vercel builds a preview only when a pull request asks for one**, with the label `preview`:
+  `gh api repos/eddieland/cutaway/issues/<number>/labels -f 'labels[]=preview'`. Ask when Eddie should look at or play
+  something, not for your own checks. A prototype that he is meant to play gets it with each push he should try. The
+  address is on the pull request about a minute later. The same label again gives the newest commit. Open the address
+  yourself before you give it to anyone. Nothing happens while there is a merge conflict: solve it, take the label off,
+  put it on again. Vercel deploys `main` to <https://cutaway.eddie.land>. Nothing deploys by hand.
 
 ## Hard rules
 
