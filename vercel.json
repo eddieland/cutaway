@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/lab/dist",
+  "rewrites": [{ "source": "/a-hundred-tuesdays", "destination": "/a-hundred-tuesdays.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",
