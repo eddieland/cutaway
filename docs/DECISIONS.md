@@ -3654,3 +3654,17 @@ oval perfectly and nothing else.
   kinds of example, so this is as much practice that does not represent the exam.
 
 **Reopen when.** A phone's script time is over 5 ms, or the human wants a fourth lesson.
+
+---
+
+## D93. Previews on request
+
+Supersedes the previews in D11. The rest of D11 stands.
+
+**Decision.** Vercel builds a preview only when a pull request is given the label `preview`
+(`.github/workflows/preview.yml`). `main` deploys as before.
+
+**Why.** Every push to a pull request was built, each build costs the same however short it is, and hardly any of the
+previews were opened. The label gives one when somebody is meant to look, a minute later.
+
+**Reopen when.** Most pull requests ask for a preview anyway.
