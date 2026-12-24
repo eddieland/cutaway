@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/lab/dist",
+  "rewrites": [{ "source": "/let-one-go", "destination": "/let-one-go.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",
