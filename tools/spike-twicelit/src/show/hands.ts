@@ -51,8 +51,9 @@ const PAD: readonly (readonly [number, number])[] = [
 ]
 const PAD_MENU = [8, 9]
 
-/** How far the thumb goes before it counts, and where the middle begins to follow it. */
+/** How far the thumb goes before it counts, how far down is down, and where the middle begins to follow it. */
 const NUDGE_PX = 9
+const DOWN_PX = 28
 const DRAG_PX = 26
 
 const ICONS: Readonly<Record<string, string>> = {
@@ -157,9 +158,13 @@ export function createHands(pads: HTMLElement, onMenu: () => void): Hands {
     }
     const push = (x: number, y: number): void => {
         const dx = x - middleX
+        if (Math.abs(dx) > NUDGE_PX * 1.5 || y < middleY) {
+            // A thumb that runs also slides down, bit by bit. Only one near the middle can mean it.
+            middleY = y
+        }
         const dy = y - middleY
         stick = Math.abs(dx) < NUDGE_PX ? 0 : dx < 0 ? Key.left : Key.right
-        if (dy > 30 && dy > Math.abs(dx) * 1.4) {
+        if (dy > DOWN_PX) {
             stick = Key.down
         }
         if (Math.abs(dx) > DRAG_PX) {

@@ -58,6 +58,31 @@ What it does **not** say: that no trick exists. The search counts places less th
 keys for 4 frames at a time, so a trick finer than that could slip through (`--fine` looks at 2 pixels). It leaves out
 foes, so being thrown by a blow, or leaping off the recoil of one, is not in it.
 
+## What a reviewer found
+
+One reviewer, who had not written it, played it by scripts of its own on 2026-12-25. What it measured, and what changed:
+
+| Found                                                                     | Before  | After  |
+| ------------------------------------------------------------------------- | ------- | ------ |
+| The first pit that needs a dash, tries that cross it from the floor       | 27%     | 98%    |
+| The same from the step before it                                          | 2%      | 76%    |
+| The climb to the second power, when the thumb leaves the jump 50 ms early | 0%      | 58%    |
+| The second pit of Ashwalk, from the step                                  | 19%     | 53%    |
+| Fights with the boss won by striking without looking, with 4 health       | 7-19/40 | 1-6/40 |
+
+Tries are jumps and dashes at random moments around the right ones, not people: the same for both columns. It also found
+that a left thumb which slid down stopped the hero, that nothing said how to drop through a thin floor, that "Begin
+again" lost a game with one tap, and that the picture bobbed with every jump. All of that is changed.
+
+The same day the bot got stuck in a changed room, and that showed a fault in the search: it counted a place half way
+through the leap back as ground to stand on. The proof was made again with the fault gone, and says the same. A test now
+replays what the search finds with the game's own motion.
+
+The four bots reach the end in 4:09 to 4:48 and none of them dies, so they say that the game can be finished and nothing
+about how hard it is.
+
+Nobody has played it with real thumbs. The reviewer guesses 20 to 35 minutes for a first player.
+
 ## Pixel art from PixelLab
 
 Nothing here is pixel art yet: every thing is a plain shape. `src/show/sprites.ts` lists every sprite with its size, its

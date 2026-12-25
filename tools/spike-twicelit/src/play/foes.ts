@@ -202,7 +202,7 @@ function stepSpoutling(foe: Foe, aim: Aim, shots: Shot[], grid: Grid): void {
     const dx = aim.x - foe.x
     if (foe.state === 'sit') {
         foe.face = dx < 0 ? -1 : 1
-        if (foe.t > 80 && Math.abs(dx) < 190 && Math.abs(aim.y - foe.y) < 130) {
+        if (foe.t > 80 && Math.abs(dx) < 160 && Math.abs(aim.y - foe.y) < 130) {
             enter(foe, 'warn')
         }
     } else if (foe.state === 'warn') {

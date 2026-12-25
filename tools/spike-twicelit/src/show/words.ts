@@ -11,7 +11,7 @@ const NAMES: Readonly<Record<Device, Readonly<Record<Named, string>>>> = {
 }
 
 export function hintText(says: string, device: Device): string {
-    const { move, jump, dash, strike } = NAMES[device]
+    const { move, jump, dash, strike, down } = NAMES[device]
     switch (says) {
         case 'move': {
             return `Go with ${move}`
@@ -20,10 +20,14 @@ export function hintText(says: string, device: Device): string {
             return `Hold ${jump} to jump higher`
         }
         case 'dash': {
-            return `Jump, then ${dash} in the air`
+            return `Jump, and ${dash} at the top of it`
         }
         case 'strike': {
             return device === 'touch' ? 'Strike what comes at you' : `Strike with ${strike}`
+        }
+        case 'down': {
+            const how = device === 'touch' ? 'Slide your left thumb down' : `Hold ${down}`
+            return `${how} to drop through a thin floor`
         }
         case 'back': {
             return `Jump, ${dash} away, ${dash} again: back into your cast, and up`

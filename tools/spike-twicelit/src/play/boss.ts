@@ -48,7 +48,8 @@ export interface Wave {
     life: number
 }
 
-export const BOSS_HP = 36
+/** A blow takes 1, and 2 while it lies stunned, so that striking without looking is no way to win. */
+export const BOSS_HP = 72
 export const BOSS_HALF_W = 17
 export const BOSS_H = 40
 export const FLOOR_Y = 12 * TILE
@@ -254,8 +255,10 @@ export function hurtBoss(boss: Boss, by: number): boolean {
     if (['asleep', 'wake', 'dying', 'gone'].includes(boss.state)) {
         return false
     }
-    boss.hp = Math.max(0, boss.hp - by)
-    boss.flinch = 8
+    const open = boss.state === 'stun'
+    boss.hp = Math.max(0, boss.hp - by * (open ? 2 : 1))
+    // The whole bell lights up only when it hurts.
+    boss.flinch = open ? 9 : 6
     if (boss.hp === 0) {
         boss.vx = 0
         enter(boss, 'dying')

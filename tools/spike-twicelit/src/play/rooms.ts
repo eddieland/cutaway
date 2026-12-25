@@ -88,13 +88,13 @@ export const ROOMS: readonly RoomData[] = [
         ],
         holes: [
             [20, 12, 4, 3],
-            [31, 12, 8, 3],
+            [31, 12, 6, 3],
             [46, 12, 3, 4],
         ],
         ledges: [[46, 12, 3]],
         hazards: [
             [20, 14, 4],
-            [31, 14, 8],
+            [31, 14, 6],
         ],
         gates: [{ id: 'hatch-sill', at: [46, 13, 3, 1] }],
         beads: [{ at: [3, 4], id: 'bead-shelf' }],
@@ -164,6 +164,7 @@ export const ROOMS: readonly RoomData[] = [
         ],
         cracked: [{ id: 'crack-landing', at: [12, 0, 3, 2] }],
         sconces: [[9, 28]],
+        hints: [{ from: 17, to: 24, says: 'down' }],
     },
     {
         id: 's4',
@@ -241,11 +242,12 @@ export const ROOMS: readonly RoomData[] = [
             [8, 10, 4],
             [12, 7, 3],
             [15, 20, 4],
-            [18, 17, 4],
+            [20, 18, 3],
+            [18, 16, 4],
         ],
         sconces: [[23, 28]],
         foes: [
-            ['spoutling', 20, 17],
+            ['spoutling', 20, 16],
             ['flitch', 8, 7],
             ['flitch', 12, 18],
             ['cobble', 14, 28],
@@ -311,9 +313,10 @@ export const ROOMS: readonly RoomData[] = [
         ],
         levers: [{ at: [17, 5], gate: 'hatch-sill' }],
         power: { at: [4, 30], gives: 'back' },
+        sconces: [[17, 28]],
         foes: [
             ['cobble', 22, 5],
-            ['flitch', 18, 12],
+            ['flitch', 24, 9],
         ],
         hints: [{ from: 1, to: 13, says: 'back' }],
     },
@@ -393,7 +396,7 @@ export const ROOMS: readonly RoomData[] = [
         ],
         holes: [
             [18, 12, 7, 3],
-            [34, 12, 8, 3],
+            [34, 12, 7, 3],
         ],
         ledges: [
             [21, 8, 2],
@@ -401,7 +404,7 @@ export const ROOMS: readonly RoomData[] = [
         ],
         hazards: [
             [18, 14, 7],
-            [34, 14, 8],
+            [34, 14, 7],
         ],
         foes: [
             ['cobble', 8, 12],

@@ -36,6 +36,8 @@ interface Ring {
 }
 
 const MOST_SPECKS = 160
+/** The hero rises this far before the picture rises too: a whole jump. */
+const JUMP_ROOM_PX = 56
 
 /** How dark the air is, from 0 to 1. */
 const GLOOM = { sill: 0.36, cistern: 0.44, kiln: 0.42 } as const
@@ -61,6 +63,8 @@ export class Scene {
     private camX = 0
     private camY = 0
     private lookX = 0
+    /** The height the picture is held at: a jump on the spot does not move it. */
+    private standY = 0
     private shake = 0
     /** Over 1 is wide and low, under 1 is tall and thin. It springs back. */
     private squash = 1
@@ -273,10 +277,12 @@ export class Scene {
     private follow(game: Game): void {
         const { body, room } = game
         const { width: w, height: h } = this.canvas
+        const high = body.ground || body.y > this.standY || Number.isNaN(this.camX)
+        this.standY = high ? body.y : Math.min(this.standY, body.y + JUMP_ROOM_PX)
         this.lookX += (body.face * 26 - this.lookX) * 0.045
         const wantX = body.x + this.lookX - w / 2
         // Standing low in the picture leaves room above, where the ways go.
-        const wantY = body.y - 14 - h * 0.56
+        const wantY = this.standY - 14 - h * 0.56
         const toX = clamp(wantX, w, room.w * TILE)
         const toY = clamp(wantY, h, room.h * TILE)
         if (Number.isNaN(this.camX)) {

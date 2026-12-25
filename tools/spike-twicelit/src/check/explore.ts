@@ -313,7 +313,13 @@ class Search {
                 return
             }
         }
-        this.arrive(place, keys.length)
+        // A dash toward the cast is the leap back into it: a place half way there is none to stand on.
+        while (this.body.back > 0) {
+            if (!this.frame(place, keys.at(-1) ?? 0)) {
+                return
+            }
+        }
+        this.arrive(place, this.pressed.length)
     }
 
     /** Dash away and leap back into the cast, which then gives its small hop. */

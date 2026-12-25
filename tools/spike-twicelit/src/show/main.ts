@@ -178,6 +178,21 @@ function start(from: Saved): void {
     showPlace()
 }
 
+/** Beginning again loses what is kept, so one tap is not enough. */
+function askTwice(old: Saved): void {
+    const keys = make('div', 'keys')
+    keys.append(
+        button('Keep it', true, toTitle),
+        button('Lose it, begin again', false, () => start(NEW_GAME)),
+    )
+    title.replaceChildren(
+        make('h2', '', 'Begin again?'),
+        make('p', '', `${clock(old.frames)} of play and all you have found would be lost.`),
+        keys,
+    )
+    title.querySelector('button')?.focus()
+}
+
 function toTitle(): void {
     playing = false
     kept = recall()
@@ -190,7 +205,7 @@ function toTitle(): void {
     } else {
         keys.append(
             button('Go on', true, () => start(old)),
-            button('Begin again', false, () => start(NEW_GAME)),
+            button('Begin again', false, () => askTwice(old)),
         )
     }
     title.append(keys, make('p', 'quiet', 'A prototype in plain shapes. Keys, a controller or two thumbs.'))
@@ -248,6 +263,7 @@ function showGift(): void {
         gift.replaceChildren(
             make('h2', '', name),
             make('p', '', says(dashName(hands.device()))),
+            make('p', 'quiet', 'On the map, the ring is where something waits.'),
             make('p', 'quiet', goOnText(hands.device())),
         )
         show(gift, true)

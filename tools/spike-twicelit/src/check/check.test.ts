@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
 import { Game } from '../play/game.ts'
-import { createBody } from '../play/motion.ts'
-import { ALL_ROOMS, buildRoom } from '../play/room.ts'
+import { Power, createBody, stepBody } from '../play/motion.ts'
+import { ALL_ROOMS, buildRoom, cellsWith, gridOf, roomOf } from '../play/room.ts'
 import type { Room } from '../play/room.ts'
 import type { RoomData } from '../play/rooms.ts'
 import { RUN } from '../play/run.ts'
 import { unpack } from '../play/tape.ts'
+import { explore } from './explore.ts'
 import { standingIn } from './pool.ts'
 import { stamp } from './prove.ts'
 
@@ -34,6 +35,30 @@ test('the kept proof is about these rooms and these moves, and it holds', async 
         traps: [],
         noWayHome: [],
     })
+})
+
+test('the keys the search finds do the same in the game’s own motion', () => {
+    // Up the well with the leap back: a place half way through a leap once counted as ground here.
+    const room = roomOf('c1')
+    const start = createBody(23.1 * 16, 28 * 16)
+    start.ground = true
+    const body = structuredClone(start)
+    const quest = { room, powers: Power.back, coarse: 5, exact: true, open: () => false, starts: [start] }
+    const found = explore({ ...quest, goal: 'exit:right:c4' })
+    assert.ok(found.stop >= 0)
+    const keys = found.keysTo(found.stop)
+    const grid = gridOf(
+        room,
+        cellsWith(room, () => false),
+    )
+    let at = 0
+    for (const place of found.wayTo(found.stop)) {
+        for (; at < found.frames(place); at++) {
+            stepBody(body, keys[at] ?? 0, grid, Power.back)
+        }
+        const { x, y } = found.place(place)
+        assert.deepEqual([body.x, body.y], [x, y], `after ${at} frames`)
+    }
 })
 
 test('the search for traps finds one where there is one', () => {

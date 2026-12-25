@@ -43,11 +43,16 @@ const powerIn = new Map(
 const bitsOf = (names: readonly PowerName[]): number => names.reduce((bits, name) => bits | POWER_BIT[name], 0)
 const nameOf = (names: readonly PowerName[]): string => names.join(' + ') || 'nothing'
 
-/** Says of which rooms and moves a proof speaks. Foes and words are not part of it: the search does not know them. */
+/**
+ * Says of which rooms and moves a proof speaks, and which search made it. Foes and words are not part of it: the search
+ * does not know them.
+ */
 export async function stamp(): Promise<string> {
     const kept = ROOMS.map(({ name: _name, foes: _foes, hints: _hints, ...room }) => room)
     const files = await Promise.all(
-        ['motion', 'room'].map((name) => readFile(new URL(`../play/${name}.ts`, import.meta.url), 'utf8')),
+        ['../play/motion', '../play/room', './explore'].map((name) =>
+            readFile(new URL(`${name}.ts`, import.meta.url), 'utf8'),
+        ),
     )
     const all = [JSON.stringify([kept, DOORS, START]), ...files].join('\n')
     return createHash('sha256').update(all).digest('hex').slice(0, 16)
