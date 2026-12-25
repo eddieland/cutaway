@@ -1,0 +1,308 @@
+:root {
+    color-scheme: dark;
+    --ink: #0b0a14;
+    --wax: #efe4d2;
+    --bone: #bcb1b6;
+    --light: #ffb94f;
+    --iron: #474160;
+    font-family: 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--ink);
+    color: var(--wax);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+#stage canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+}
+
+/* Two thumbs. They are there only for a hand that touches. */
+#pads {
+    position: fixed;
+    inset: 0;
+    touch-action: none;
+    --r: clamp(58px, 17vmin, 82px);
+}
+
+:root:not([data-hands='touch']) #pads > * {
+    display: none;
+}
+
+.round {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--r);
+    height: var(--r);
+    border-radius: 50%;
+    border: 2px solid rgb(239 228 210 / 0.34);
+    background: rgb(20 18 36 / 0.34);
+    color: var(--wax);
+    pointer-events: none;
+}
+
+.round svg {
+    width: 44%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.85;
+}
+
+.round span {
+    position: absolute;
+    bottom: 13%;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    opacity: 0.6;
+}
+
+.round.is-held {
+    background: rgb(255 185 79 / 0.4);
+    border-color: var(--light);
+}
+
+.round-jump {
+    right: calc(22px + env(safe-area-inset-right));
+    bottom: calc(26px + var(--up, 0px) + env(safe-area-inset-bottom));
+}
+
+.round-strike {
+    right: calc(22px + var(--r) * 1.16 + env(safe-area-inset-right));
+    bottom: calc(18px + var(--up, 0px) + env(safe-area-inset-bottom));
+}
+
+.round-dash {
+    right: calc(22px + var(--r) * 0.62 + env(safe-area-inset-right));
+    bottom: calc(26px + var(--r) * 1.06 + var(--up, 0px) + env(safe-area-inset-bottom));
+}
+
+.stick {
+    position: absolute;
+    top: -38px;
+    left: -38px;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 2px solid rgb(239 228 210 / 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+}
+
+.stick.is-held {
+    opacity: 1;
+}
+
+.stick i {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgb(239 228 210 / 0.36);
+}
+
+/* Held upright: the picture above, the thumbs below it. */
+@media (orientation: portrait) and (pointer: coarse) {
+    #stage {
+        bottom: auto;
+        height: min(60dvh, 108vw);
+    }
+
+    #pads {
+        top: min(60dvh, 108vw);
+        background: linear-gradient(#171529, var(--ink) 40%);
+        --r: clamp(64px, 21vmin, 92px);
+        --up: 9dvh;
+    }
+}
+
+#words {
+    position: fixed;
+    inset: 0;
+    /* Read by main.ts, which keeps the health clear of a notch. */
+    padding: env(safe-area-inset-top) 0 0 env(safe-area-inset-left);
+    pointer-events: none;
+}
+
+#words > * {
+    position: absolute;
+}
+
+.menu-key {
+    display: none;
+    top: calc(8px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: rgb(20 18 36 / 0.5);
+    color: var(--bone);
+    font: inherit;
+    font-size: 13px;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.place {
+    top: 15%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: clamp(17px, 2.6vmin + 8px, 30px);
+    letter-spacing: 0.12em;
+    text-shadow: 0 2px 0 var(--ink);
+    opacity: 0;
+    transition: opacity 0.7s;
+}
+
+.hint {
+    left: 50%;
+    top: calc(14px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(64vw, 520px);
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: rgb(11 10 20 / 0.72);
+    font-size: clamp(13px, 1.6vmin + 7px, 18px);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.is-shown {
+    opacity: 1;
+}
+
+.menu-key.is-shown {
+    display: block;
+}
+
+.card {
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2.4vmin, 18px);
+    padding: calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+        calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background: rgb(11 10 20 / 0.82);
+    text-align: center;
+    pointer-events: auto;
+}
+
+.card.is-shown {
+    display: flex;
+}
+
+.card.is-light {
+    background: rgb(11 10 20 / 0.5);
+}
+
+.card h1,
+.card h2,
+.card p {
+    margin: 0;
+}
+
+.card h1 {
+    font-size: clamp(34px, 11vmin, 88px);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #fff6df;
+    text-shadow: 0 0 26px rgb(255 185 79 / 0.55);
+}
+
+.card h2 {
+    font-size: clamp(20px, 5vmin, 36px);
+    font-weight: 600;
+    color: var(--light);
+}
+
+.card p {
+    max-width: 46ch;
+    font-size: clamp(14px, 2vmin + 7px, 19px);
+    line-height: 1.45;
+    text-wrap: balance;
+}
+
+.card .quiet {
+    color: var(--bone);
+    font-size: 13px;
+}
+
+.card canvas {
+    width: min(94vw, (100dvh - 190px) * 2.9, 1120px);
+    image-rendering: pixelated;
+    background: var(--ink);
+    border-radius: 6px;
+}
+
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.keys button {
+    min-width: 104px;
+    min-height: 46px;
+    padding: 8px 18px;
+    border: 2px solid var(--iron);
+    border-radius: 10px;
+    background: #1c1930;
+    color: var(--wax);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.keys button:focus-visible,
+.keys button:hover {
+    border-color: var(--light);
+}
+
+.keys button.is-first {
+    background: var(--light);
+    border-color: var(--light);
+    color: #211016;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .place,
+    .hint,
+    .stick {
+        transition: none;
+    }
+}
