@@ -2,7 +2,6 @@
  * Fills the list of sprites from PixelLab.
  *
  *     npm run art                      what there is, what is missing and what it would cost. Spends nothing
- *     npm run art -- trial             a hero, two creatures and one set of tiles: do they look like one game?
  *     npm run art -- all               everything that is missing
  *     npm run art -- again cobble      another try at one thing. Then `npm run art -- use cobble 1` goes back
  *     npm run art -- cut               only cut and reduce again what has been paid for. Spends nothing
@@ -13,22 +12,23 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { SPRITES } from '../show/sprites.ts'
+import type { Area } from '../play/rooms.ts'
+import { BACKS, SPRITES } from '../show/sprites.ts'
 import type { SpriteName } from '../show/sprites.ts'
-import { cutBase, cutTake, cutTiles } from './cut.ts'
+import { cutBack, cutBase, cutTake, cutTiles } from './cut.ts'
 import type { Cut } from './cut.ts'
 import { Refused, ask, balance, costOf, finish, isJson } from './pixellab.ts'
-import type { Json } from './pixellab.ts'
-import { CLIP_FRAMES, JOBS, LOOK, STYLE_STRENGTH, TRIAL, coverageOf, priceOf, tilesRequest, wordsFor } from './plan.ts'
-import type { Job } from './plan.ts'
-import { blank, decode, encode, paste } from './png.ts'
+import type { Cost, Json } from './pixellab.ts'
+import { CLIP_FRAMES, INIT_STRENGTH, JOBS, LOOK, backWords, priceOf, tilesRequest, wordsFor } from './plan.ts'
+import type { Job, Take } from './plan.ts'
+import { decode, encode } from './png.ts'
 import type { Picture } from './png.ts'
 
-const MOST: Readonly<Record<string, number>> = { trial: 10, all: 45, again: 3 }
+const MOST: Readonly<Record<string, number>> = { all: 100, again: 3 }
 
 interface Try {
     readonly seed: number
-    readonly generations: number
+    readonly cost: Cost
     /** Its pictures in `art-raw/`. */
     readonly files: readonly string[]
     /** For tiles: the corners of each. */
@@ -55,7 +55,7 @@ type Ledger = Record<string, Entry>
 /** What a call brought. */
 interface Got {
     readonly pictures: readonly Picture[]
-    readonly generations: number
+    readonly cost: Cost
     readonly corners?: readonly Readonly<Record<string, string>>[]
 }
 
@@ -94,34 +94,43 @@ async function rawOf(places: Places, it: Try): Promise<Picture[]> {
     return files.map((file) => decode(file))
 }
 
-/** The cut picture of a being, which its animations and all other beings are made from. */
-async function baseOf(places: Places, ledger: Ledger, name: SpriteName): Promise<Picture | undefined> {
-    const it = tryOf(ledger, name)
-    const [raw] = it === undefined ? [] : await rawOf(places, it)
-    return raw === undefined ? undefined : cutBase(name, raw)[0]?.picture
+/** What an animation starts from, as it came: the being's one picture, or a frame of another take. */
+async function startOf(places: Places, ledger: Ledger, name: SpriteName, take: Take): Promise<Picture | undefined> {
+    const [other, frame] = take.start ?? ['', 0]
+    const it = tryOf(ledger, take.start === undefined ? name : `${name}/${other}`)
+    return it === undefined ? undefined : (await rawOf(places, it))[frame]
 }
 
-async function askBase(name: SpriteName, seed: number, hero: Picture | undefined): Promise<Got> {
+/** A picture to start from, put by hand into `art-raw/`, or none. */
+async function initOf(places: Places, name: SpriteName): Promise<Json> {
+    try {
+        const init = decode(await readFile(path.join(places.raw, `${name}-init.png`)))
+        return { init_image: image(init), init_image_strength: INIT_STRENGTH }
+    } catch {
+        return {}
+    }
+}
+
+async function askBase(places: Places, name: SpriteName, seed: number): Promise<Got> {
     const [width, height] = SPRITES[name].size
-    const wanted = { description: wordsFor(name), image_size: { width, height }, seed, no_background: true }
-    if (width < 32) {
-        // Too small for the call that takes a picture of the style. The palette has to do.
-        const { shading: _shading, ...look } = LOOK
-        const said = await ask('/create-image-pixen', { ...wanted, ...look, direction: 'east' })
-        return { pictures: [pictureIn(said['image'])], generations: costOf(said) }
-    }
-    const style = blank(width, height)
-    if (hero !== undefined) {
-        paste(hero, style, (width - hero.w) / 2, height - hero.h)
-    }
-    const said = await ask('/create-image-bitforge', {
-        ...wanted,
-        ...LOOK,
-        direction: 'east',
-        coverage_percentage: coverageOf(name),
-        ...(hero === undefined ? {} : { style_image: image(style), style_strength: STYLE_STRENGTH }),
+    const { shading, ...look } = LOOK
+    const wanted = { description: wordsFor(name), image_size: { width, height }, seed, no_background: true, ...look }
+    // Below 32 pixels only the other call will do, which has no word for shading.
+    const said = await (width < 32
+        ? ask('/create-image-pixen', { ...wanted, direction: 'east' })
+        : ask('/create-image-pixflux', { ...wanted, shading, direction: 'east', ...(await initOf(places, name)) }))
+    return { pictures: [pictureIn(said['image'])], cost: costOf(said) }
+}
+
+async function askBack(area: Area, seed: number): Promise<Got> {
+    const [width, height] = BACKS[area].size
+    const said = await ask('/create-image-pixflux', {
+        description: backWords(area),
+        image_size: { width, height },
+        seed,
+        view: 'side',
     })
-    return { pictures: [pictureIn(said['image'])], generations: costOf(said) }
+    return { pictures: [pictureIn(said['image'])], cost: costOf(said) }
 }
 
 async function askTake(action: string, loop: boolean, seed: number, base: Picture): Promise<Got> {
@@ -143,7 +152,7 @@ async function askTake(action: string, loop: boolean, seed: number, base: Pictur
     }
     return {
         pictures: images.map((it: unknown) => pictureIn(it)),
-        generations: costOf(done) || costOf(started),
+        cost: costOf(done, started),
     }
 }
 
@@ -163,23 +172,25 @@ async function askTiles(request: Json, seed: number): Promise<Got> {
                 Object.entries(isJson(corners) ? corners : {}).map(([key, value]) => [key, String(value)]),
             ),
         ),
-        generations: costOf(done) || costOf(started),
+        cost: costOf(done, started),
     }
 }
 
 /** One job, asked for and kept. */
-async function doJob(places: Places, ledger: Ledger, job: Job): Promise<number> {
+async function doJob(places: Places, ledger: Ledger, job: Job): Promise<Cost> {
     const before = ledger[job.id]?.tries ?? []
     const seed = 1000 + before.length
     let got: Got
     if (job.kind === 'tiles') {
         got = await askTiles(tilesRequest(job.area), seed)
+    } else if (job.kind === 'back') {
+        got = await askBack(job.area, seed)
     } else if (job.kind === 'base') {
-        got = await askBase(job.name, seed, job.name === 'hero' ? undefined : await baseOf(places, ledger, 'hero'))
+        got = await askBase(places, job.name, seed)
     } else {
-        const base = await baseOf(places, ledger, job.name)
+        const base = await startOf(places, ledger, job.name, job.take)
         if (base === undefined) {
-            throw new Error(`It is made from ${job.name}, which is missing.`)
+            throw new Error('What it starts from is missing.')
         }
         got = await askTake(job.take.action, job.take.loop, seed, base)
     }
@@ -190,14 +201,14 @@ async function doJob(places: Places, ledger: Ledger, job: Job): Promise<number> 
     )
     const made: Try = {
         seed,
-        generations: got.generations,
+        cost: got.cost,
         files,
         ...(got.corners === undefined ? {} : { corners: got.corners }),
         ...(job.kind === 'take' ? { from: ledger[job.name]?.use ?? 1 } : {}),
     }
     ledger[job.id] = { use: before.length + 1, tries: [...before, made] }
     await writeLedger(places.raw, ledger)
-    return got.generations
+    return got.cost
 }
 
 /** Whether there is something to use: for an animation, one that was made from the picture in use. */
@@ -219,11 +230,13 @@ async function cutJob(places: Places, ledger: Ledger, job: Job): Promise<Cut[]> 
         )
     }
     const [first] = raw
-    if (job.kind === 'base') {
-        return first === undefined ? [] : cutBase(job.name, first)
+    if (job.kind === 'take') {
+        return cutTake(job.name, job.take, raw)
     }
-    const base = await baseOf(places, ledger, job.name)
-    return base === undefined ? [] : cutTake(job.name, job.take, raw, base)
+    if (first === undefined) {
+        return []
+    }
+    return job.kind === 'back' ? cutBack(job.area, first) : cutBase(job.name, first)
 }
 
 /** Everything that has been paid for, as the game loads it, with the index that says what there is. */
@@ -236,11 +249,8 @@ export async function cutAll(places: Places): Promise<Cut[]> {
     }
     await Promise.all(cuts.map(({ name, picture }) => writeFile(path.join(places.out, `${name}.png`), encode(picture))))
     await mkdir(places.out, { recursive: true })
-    const index = JSON.stringify(
-        cuts.map(({ name }) => name),
-        null,
-        4,
-    )
+    const wicks = Object.fromEntries(cuts.flatMap((it) => (it.wicks === undefined ? [] : [[it.name, it.wicks]])))
+    const index = JSON.stringify({ names: cuts.map(({ name }) => name), wicks })
     await writeFile(path.join(places.out, 'index.json'), `${index}\n`)
     return cuts
 }
@@ -260,16 +270,17 @@ export async function make(places: Places, jobs: readonly Job[], most: number): 
     const left: string[] = []
     let spent = 0
     for (const job of jobs) {
-        if (spent + priceOf(job)[1] > most) {
+        if (spent + priceOf(job) > most) {
             left.push(job.id)
             continue
         }
         try {
             // oxlint-disable-next-line no-await-in-loop -- in order: the hero first, and a trial allows few at once
             const cost = await doJob(places, ledger, job)
-            spent += cost
+            // Paid in dollars it still counts as what it is in generations, or the limit would not hold.
+            spent += cost.generations > 0 ? cost.generations : priceOf(job)
             made.push(job.id)
-            console.log(`${job.id}: ${cost} generations`)
+            console.log(`${job.id}: ${cost.generations} generations, $${cost.usd}`)
         } catch (error) {
             const why = error instanceof Error ? error.message : String(error)
             console.log(`${job.id}: ${why}`)
@@ -289,10 +300,7 @@ const PLACES: Places = {
     out: path.join(import.meta.dirname, '../../public/art'),
 }
 
-function sumOf(jobs: readonly Job[]): string {
-    const [least, most] = [0, 1].map((i) => jobs.reduce((sum, job) => sum + (priceOf(job)[i] ?? 0), 0))
-    return least === most ? `${least}` : `${least} to ${most}`
-}
+const sumOf = (jobs: readonly Job[]): number => jobs.reduce((sum, job) => sum + priceOf(job), 0)
 
 async function tellPlan(): Promise<void> {
     const ledger = await readLedger(PLACES.raw)
@@ -303,20 +311,22 @@ async function tellPlan(): Promise<void> {
             : entry === undefined
               ? 'missing'
               : 'made from another picture of it'
-        console.log(`${TRIAL.includes(job.id) ? '*' : ' '} ${job.id.padEnd(18)} ${sumOf([job]).padEnd(7)} ${state}`)
+        console.log(`${job.id.padEnd(18)} ${priceOf(job)}  ${state}`)
     }
     const missing = JOBS.filter((job) => !isDone(ledger, job))
-    const trial = JOBS.filter((job) => TRIAL.includes(job.id))
-    const spent = Object.values(ledger).flatMap(({ tries }) => tries.map(({ generations }) => generations))
-    console.log(`\n* the trial: ${trial.length} calls, ${sumOf(trial)} generations.`)
-    console.log(`Everything once: ${JOBS.length} calls, ${sumOf(JOBS)} generations. Still missing: ${sumOf(missing)}.`)
-    console.log(`Spent so far: ${spent.reduce((sum, it) => sum + it, 0)}.`)
+    const spent = Object.values(ledger).flatMap(({ tries }) => tries.map(({ cost }) => cost))
+    console.log(
+        `\nEverything once: ${JOBS.length} calls, ${sumOf(JOBS)} generations. Still missing: ${sumOf(missing)}.`,
+    )
+    const usd = spent.reduce((sum, it) => sum + it.usd, 0)
+    const generations = spent.reduce((sum, it) => sum + it.generations, 0)
+    console.log(`Spent so far: ${generations} generations, $${usd.toFixed(3)}.`)
 }
 
 const KEY_HELP = `
 PixelLab did not accept the key, or there is none.
 In a cloud session: the environment's settings, Network secrets, host api.pixellab.ai, header Authorization, Bearer.
-On your own machine: PIXELLAB_KEY=... npm run art -- trial`
+On your own machine: PIXELLAB_KEY=... npm run art -- all`
 
 async function main(): Promise<void> {
     const [command = '', id = '', which = ''] = process.argv.slice(2).filter((it) => !it.startsWith('--'))
@@ -330,18 +340,15 @@ async function main(): Promise<void> {
         }
         await writeLedger(PLACES.raw, { ...ledger, [id]: { ...entry, use } })
     } else if (command in MOST) {
-        const jobs =
-            command === 'again'
-                ? named
-                : JOBS.filter((job) => !isDone(ledger, job) && (command === 'all' || TRIAL.includes(job.id)))
+        const jobs = command === 'again' ? named : JOBS.filter((job) => !isDone(ledger, job))
         if (command === 'again' && named.length === 0) {
             throw new Error(`There is no ${id}. The names: ${JOBS.map((job) => job.id).join(', ')}`)
         }
         const at = process.argv.indexOf('--most')
         const most = at === -1 ? (MOST[command] ?? 0) : Number(process.argv[at + 1])
         try {
-            const { left, plan } = await balance()
-            console.log(`Plan ${plan}, ${left} generations left. This run may spend ${most}.`)
+            const { left, usd, plan } = await balance()
+            console.log(`Plan ${plan}, ${left} generations and $${usd} left. This run may spend ${most}.`)
         } catch (error) {
             console.log(error instanceof Refused && error.status === 401 ? KEY_HELP : error)
             process.exitCode = 1

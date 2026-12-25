@@ -1,22 +1,27 @@
 /** From what came back to what the game loads. Costs nothing, so it is done anew every time. */
 import type { Area } from '../play/rooms.ts'
+import { ART_COLORS } from '../show/palette.ts'
 import { SPRITES } from '../show/sprites.ts'
 import type { SpriteName, SpriteSpec } from '../show/sprites.ts'
-import { COLORS } from './plan.ts'
 import type { Take } from './plan.ts'
 import { blank } from './png.ts'
 import type { Picture } from './png.ts'
-import { boundsOf, holdAbove, toAnchor, toPalette, toSize, toStrip, toTileSheet } from './reduce.ts'
-import type { RawTile } from './reduce.ts'
+import { boundsOf, dimmed, snuff, toFeet, toPalette, toSize, toStrip, toTileSheet } from './reduce.ts'
+import type { Point, RawTile } from './reduce.ts'
 
 /** These hang in the air. Everything else stands. */
-const HANGS: ReadonlySet<SpriteName> = new Set(['flitch', 'drop'])
+const HANGS: ReadonlySet<SpriteName> = new Set(['flitch', 'drop', 'bead'])
+
+/** How much of its light a backdrop keeps: it must never be taken for something to stand on. */
+const BACK_LIGHT = 0.5
 
 export interface Cut {
     readonly name: string
     readonly picture: Picture
-    /** What a person should look at first. The limits are guesses until there are pictures to set them by. */
+    /** What a person should look at first. */
     readonly notes: readonly string[]
+    /** For the hero: where his flame stands in each frame. The game draws it, as it says whether he can dash. */
+    readonly wicks?: readonly Point[]
 }
 
 function mirrored({ w, h, data }: Picture): Picture {
@@ -40,55 +45,68 @@ export function changed(a: Picture, b: Picture): number {
     return used === 0 ? 0 : differ / used
 }
 
-function fitted(name: SpriteName, raw: Picture): Picture {
-    const [w, h] = SPRITES[name].size
-    return toPalette(toSize(raw, w, h), COLORS[name])
+function finished(name: string, frames: readonly Picture[], notes: readonly string[]): Cut {
+    const isHero = name.split('/')[0] === 'hero'
+    const wicks: Point[] = []
+    const clean = frames.map((frame) => {
+        if (!isHero) {
+            return toPalette(frame, ART_COLORS)
+        }
+        const { picture, wick } = snuff(frame, wicks.at(-1))
+        wicks.push(wick)
+        return toPalette(picture, ART_COLORS)
+    })
+    return { name, picture: toStrip(clean), notes, ...(isHero ? { wicks } : {}) }
 }
 
 export function cutBase(name: SpriteName, raw: Picture): Cut[] {
-    const { size, tall, anchor }: SpriteSpec = SPRITES[name]
-    const [picture = raw] = toAnchor([fitted(name, raw)], anchor, HANGS.has(name))
+    const { size, anchor }: SpriteSpec = SPRITES[name]
+    const picture = toSize(raw, size[0], size[1])
     const notes: string[] = []
     if (raw.w !== size[0] || raw.h !== size[1]) {
         notes.push(`came back as ${raw.w} by ${raw.h}, not ${size.join(' by ')}`)
     }
     const bounds = boundsOf(picture)
-    const height = bounds === null ? 0 : bounds.bottom - bounds.top
-    if (height > tall * 1.3 || height < tall * 0.7) {
-        notes.push(`${height} pixels tall, and the game is made for ${tall}`)
+    if (bounds === null) {
+        notes.push('empty')
+    } else if (!HANGS.has(name) && Math.abs(bounds.bottom - anchor[1]) > 1) {
+        notes.push(`its lowest pixel is at ${bounds.bottom}, and the list has it stand at ${anchor[1]}`)
     }
-    const cuts: Cut[] = [{ name, picture, notes }]
+    const cuts = [finished(name, [picture], notes)]
     if (name === 'lever') {
-        cuts.push({ name: 'lever/stand', picture: toStrip([picture, mirrored(picture)]), notes: [] })
+        cuts.push(finished('lever/stand', [mirrored(picture), picture], []))
     }
     return cuts
 }
 
-export function cutTake(name: SpriteName, take: Take, raw: readonly Picture[], base: Picture): Cut[] {
-    const { anchor } = SPRITES[name]
-    const hangs = HANGS.has(name)
-    const clip = raw.map((frame) => fitted(name, frame))
-    const even = take.loop ? toAnchor(clip, anchor, hangs) : clip.flatMap((frame) => toAnchor([frame], anchor, hangs))
-    return Object.entries(take.gives).map(([anim, parts]) => {
-        const picked = parts.map((part) => even[Math.min(even.length - 1, Math.floor(part * even.length))] ?? base)
-        const frames = take.hold === undefined ? picked : holdAbove(picked, base, take.hold)
+export function cutTake(name: SpriteName, take: Take, raw: readonly Picture[]): Cut[] {
+    const { size, anchor }: SpriteSpec = SPRITES[name]
+    const clip = raw.map((frame) => toSize(frame, size[0], size[1]))
+    return Object.entries(take.gives).map(([anim, numbers]) => {
+        const picked = numbers.map((i) => clip[i] ?? blank(size[0], size[1]))
+        const frames = take.feet === true ? picked.map((frame) => toFeet(frame, anchor[1])) : picked
         const steps = frames.slice(1).map((frame, i) => changed(frames[i] ?? frame, frame))
-        const most = Math.max(0, ...steps)
         const notes: string[] = []
-        if (take.loop && most < 0.06) {
+        if (Math.max(0, ...steps) < 0.06) {
             notes.push('hardly moves')
-        } else if (most > 0.6) {
-            notes.push(`${Math.round(most * 100)}% of it changes from one frame to the next`)
         }
-        return { name: `${name}/${anim}`, picture: toStrip(frames), notes }
+        if (numbers.some((i) => clip[i] === undefined)) {
+            notes.push('some of its frames did not come')
+        }
+        return finished(`${name}/${anim}`, frames, notes)
     })
 }
 
 export function cutTiles(area: Area, tiles: readonly RawTile[]): Cut[] {
     const { sheet, missing } = toTileSheet(
-        tiles.map(({ corners, picture }) => ({ corners, picture: toPalette(picture, COLORS[area]) })),
+        tiles.map(({ corners, picture }) => ({ corners, picture: toPalette(picture, ART_COLORS) })),
         16,
     )
     const notes = missing.length === 0 ? [] : [`no tile for the corners ${missing.join(', ')}`]
     return [{ name: `tiles/${area}`, picture: sheet, notes }]
+}
+
+/** Keeps its own colors, as so much soft light does not survive the palette, and loses half of its light. */
+export function cutBack(area: Area, raw: Picture): Cut[] {
+    return [{ name: `back/${area}`, picture: dimmed(raw, BACK_LIGHT), notes: [] }]
 }

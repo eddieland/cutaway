@@ -4,12 +4,12 @@
  */
 import { BOSS_HP } from '../play/boss.ts'
 import type { Foe } from '../play/foes.ts'
-import { STRIKE } from '../play/game.ts'
+import { STRIKE, STUN_FRAMES } from '../play/game.ts'
 import type { Game, News } from '../play/game.ts'
-import { CAST_FRAMES, Cell, Power, TILE } from '../play/motion.ts'
+import { CAST_FRAMES, Cell, DASH_FRAMES, Power, TILE } from '../play/motion.ts'
 import type { Gate } from '../play/rooms.ts'
-import { SHADES, drawHazard, paintBackdrop, paintGround } from './ground.ts'
-import { drawLook, heightOf } from './looks.ts'
+import { SHADES, drawFar, drawHazard, paintBackdrop, paintGround } from './ground.ts'
+import { drawLook, pictureOf, wickOf } from './looks.ts'
 import { PALETTE } from './palette.ts'
 import type { Color } from './palette.ts'
 import { Pen, fillPoints, lightDisc } from './pen.ts'
@@ -41,6 +41,11 @@ const JUMP_ROOM_PX = 56
 
 /** How dark the air is, from 0 to 1. */
 const GLOOM = { sill: 0.36, cistern: 0.44, kiln: 0.42 } as const
+
+/** The blow is drawn back, comes down while it can hit, and rests low. */
+function strikeFrame(strike: number): number {
+    return strike < STRIKE.from ? 0 : strike < STRIKE.from + 2 ? 1 : strike <= STRIKE.to ? 2 : strike < 13 ? 3 : 4
+}
 
 /** Where the picture begins, for a room of this size. A room smaller than the picture sits in its middle. */
 function clamp(want: number, view: number, size: number): number {
@@ -359,6 +364,14 @@ export class Scene {
         paint.beginPath()
         paint.rect(x0, y0, Math.min(w, room.w * TILE - camX) - x0, Math.min(h, room.h * TILE - camY) - y0)
         paint.clip()
+        const far = pictureOf(`back/${area}`)
+        if (far !== undefined) {
+            paint.fillStyle = PALETTE.ink
+            paint.fillRect(0, 0, w, h)
+            drawFar(paint, far, camX, Math.max(0, Math.min(1, camY / Math.max(1, room.h * TILE - h))))
+            paint.restore()
+            return
+        }
         paint.fillStyle = PALETTE[SHADES[area][1]]
         paint.fillRect(0, 0, w, h)
         for (const [near, slow] of [
@@ -420,15 +433,22 @@ export class Scene {
 
     private drawCrack({ at: [col, row, w, h] }: Gate, game: Game): void {
         const { paint } = this
-        const shades = SHADES[game.room.data.area]
+        const { area } = game.room.data
+        const shades = SHADES[area]
+        const stone = pictureOf(`tiles/${area}`)
         const ready = (game.powers & Power.burst) !== 0
         for (let y = row; y < row + h; y++) {
             for (let x = col; x < col + w; x++) {
                 const [px, py] = [x * TILE, y * TILE]
-                paint.fillStyle = PALETTE[shades[2]]
-                paint.fillRect(px, py, TILE, TILE)
-                paint.fillStyle = PALETTE[shades[3]]
-                paint.fillRect(px + 1, py + 1, TILE - 2, 2)
+                if (stone === undefined) {
+                    paint.fillStyle = PALETTE[shades[2]]
+                    paint.fillRect(px, py, TILE, TILE)
+                    paint.fillStyle = PALETTE[shades[3]]
+                    paint.fillRect(px + 1, py + 1, TILE - 2, 2)
+                } else {
+                    // The tile that is ground at all of its corners.
+                    paint.drawImage(stone, 3 * TILE, 3 * TILE, TILE, TILE, px, py, TILE, TILE)
+                }
                 paint.fillStyle = PALETTE[ready ? 'light3' : shades[0]]
                 const flip = (x + y) % 2 === 0 ? 1 : -1
                 fillPoints(paint, [px + 8, py, px + 8 + 5 * flip, py + 6, px + 8 + 7 * flip, py + 5, px + 10, py])
@@ -507,7 +527,7 @@ export class Scene {
             const [x, y] = [(at[0] + 0.5) * TILE, at[1] * TILE]
             drawLook(paint, 'sconce', 'stand', s, { x, y })
             if (game.sconce.room === data.id && game.sconce.index === index) {
-                this.flameAt(x + 1, y - 22, 8, Math.sin(s * 2) * 0.2)
+                this.flameAt(x, y - 25, 9, Math.sin(s * 2) * 0.2)
             }
         }
         for (const bead of data.beads ?? []) {
@@ -529,7 +549,7 @@ export class Scene {
             drawLook(paint, 'lamp', 'stand', s, { x, y })
             if (game.done) {
                 const grown = game.mode === 'end' ? Math.min(1, game.modeT / 60) : 1
-                this.flameAt(x, y - 16, 6 + 14 * grown, Math.sin(s * 2) * 0.15)
+                this.flameAt(x, y - 36, 6 + 14 * grown, Math.sin(s * 2) * 0.15)
             }
         }
     }
@@ -538,27 +558,28 @@ export class Scene {
         const { paint, s } = this
         const all: Color | undefined = foe.flinch > 8 ? 'light0' : undefined
         const base = { x: foe.x, y: foe.y, face: foe.face, all }
-        const swell = foe.state === 'warn' ? Math.sin(foe.t * 0.9) * 0.06 : 0
+        const swell = foe.state === 'warn' ? Math.sin(foe.t * 0.9) * 0.04 : 0
+        // What is done once is counted from its start. What goes round only has to go on.
+        const since = foe.t / 60
         if (foe.kind === 'cobble') {
             const anim = foe.state === 'warn' || foe.state === 'rush' || foe.state === 'rest' ? foe.state : 'walk'
-            if (anim === 'rush') {
+            if (anim === 'rush' && pictureOf('cobble/rush') === undefined) {
                 // Rolling: turned about its middle, which is 8 above its feet, and not about its feet.
                 const turn = foe.t * 0.42
                 const [x, y] = [foe.x - Math.sin(turn) * 8 * foe.face, foe.y - 8 + Math.cos(turn) * 8]
                 drawLook(paint, 'cobble', 'rush', s, { ...base, x, y, tilt: turn })
                 return
             }
-            const pose = { ...base, wide: 1 + (anim === 'warn' ? 0.12 : 0) + swell, tall: 1 - swell }
-            drawLook(paint, 'cobble', anim, s, pose)
+            const pose = { ...base, wide: 1 + swell, tall: 1 - swell }
+            drawLook(paint, 'cobble', anim, anim === 'walk' || anim === 'rush' ? s : since, pose)
         } else if (foe.kind === 'flitch') {
             const anim = foe.state === 'warn' || foe.state === 'dive' ? foe.state : 'fly'
             const tilt = foe.state === 'dive' ? Math.atan2(foe.vy, Math.abs(foe.vx)) * 0.7 : foe.vx * 0.06
-            drawLook(paint, 'flitch', anim, s, { ...base, y: foe.y - 4, tilt })
+            drawLook(paint, 'flitch', anim, anim === 'fly' ? s : since, { ...base, y: foe.y - 4, tilt })
         } else {
             const anim = foe.state === 'warn' || foe.state === 'spit' ? foe.state : 'sit'
-            const grown = anim === 'warn' ? foe.t / 28 : 0
-            const pose = { ...base, wide: 1 + grown * 0.14 + swell, tall: 1 - grown * 0.1 - swell }
-            drawLook(paint, 'spoutling', anim, s, pose)
+            const pose = { ...base, wide: 1 + swell, tall: 1 - swell }
+            drawLook(paint, 'spoutling', anim, anim === 'sit' ? s : since, pose)
         }
     }
 
@@ -571,19 +592,27 @@ export class Scene {
         const down = state === 'stun' || state === 'dying'
         const up = state === 'leap' || state === 'hold' || state === 'fall' || state === 'lift' || state === 'rain'
         const anim =
-            down || asleep ? 'stun' : up ? 'air' : state === 'rush' ? 'rush' : state === 'pace' ? 'pace' : 'crouch'
+            down || asleep
+                ? 'stun'
+                : up
+                  ? 'air'
+                  : state === 'rush' || state === 'pace' || state === 'draw'
+                    ? state
+                    : 'crouch'
         const fresh = down ? Math.max(0, 1 - t / 12) : 0
         const tremble = state === 'draw' || state === 'hold' || state === 'dying' ? Math.sin(t * 1.7) * 1.4 : 0
         const pose: Pose = {
             x: boss.x + tremble,
             y: boss.y,
             face: boss.face,
-            wide: 1 + fresh * 0.25 + (state === 'crouch' ? 0.08 : 0),
-            tall: (1 - fresh * 0.25) * (state === 'fall' ? 1.12 : 1) * (state === 'dying' ? 1 - t / 170 : 1),
+            wide: 1 + fresh * 0.12,
+            tall: (1 - fresh * 0.12) * (state === 'fall' ? 1.06 : 1) * (state === 'dying' ? 1 - t / 170 : 1),
             tilt: state === 'rush' ? 0.24 : state === 'draw' ? -0.16 : 0,
             all: boss.flinch > 4 ? 'light0' : undefined,
         }
-        drawLook(this.paint, 'douser', anim, this.s, pose)
+        // Asleep it stands bowed, and raises its head as it wakes.
+        const since = state === 'asleep' ? 9 : state === 'wake' ? Math.max(0, 0.5 - t / 60) : t / 60
+        drawLook(this.paint, 'douser', anim, anim === 'pace' || anim === 'rush' ? this.s : since, pose)
         if (state === 'stun' && boss.waxed) {
             const pen = new Pen(this.paint, { x: boss.x, y: boss.y })
             pen.round('bone', -16, -2, 10, 6).round('wax', 2, -3, 14, 7).round('wax', 18, -1, 8, 4)
@@ -599,7 +628,7 @@ export class Scene {
             const tall = 0.3 + 0.7 * Math.sqrt(left)
             const face = body.castX < body.x ? 1 : -1
             const all = heavy ? (body.cast < 18 && body.cast % 6 < 3 ? 'light1' : 'wax') : 'stone'
-            drawLook(paint, 'hero', 'stand', s, {
+            drawLook(paint, 'hero', 'stand', 0, {
                 x: body.castX,
                 y: body.castY,
                 face,
@@ -608,11 +637,13 @@ export class Scene {
                 all,
             })
             if ((game.powers & Power.back) !== 0) {
-                this.flameAt(body.castX, body.castY - heightOf('hero') * tall, 3 + 4 * left, 0)
+                const [wickX, wickY] = wickOf('stand', 0)
+                this.flameAt(body.castX + wickX * face, body.castY + wickY * tall, 3 + 4 * left, 0)
                 this.drawThread(body.x, body.y - 14, body.castX, body.castY - 14 * tall)
             }
         }
-        if (game.mode === 'dead' && game.modeT > 10) {
+        if (game.mode === 'dead') {
+            this.drawDying(game)
             return
         }
         if (body.back > 0) {
@@ -624,7 +655,6 @@ export class Scene {
             return
         }
         const { strike } = game
-        const frame = strike < STRIKE.from ? 0 : strike <= STRIKE.to ? 1 : 2
         const anim =
             game.stun > 0 || game.mode === 'swept'
                 ? 'hurt'
@@ -639,22 +669,39 @@ export class Scene {
                       : body.vy < 0
                         ? 'rise'
                         : 'fall'
-        const breath = anim === 'stand' ? Math.sin(s * 3) * 0.025 : 0
-        const tall = Math.max(0.6, Math.min(1.35, 2 - this.squash + breath))
-        const wide = Math.max(0.7, Math.min(1.4, this.squash - breath))
-        const tilt = body.dash > 0 ? 0.5 : anim === 'run' ? 0.1 : anim === 'hurt' ? -0.3 : 0
-        drawLook(paint, 'hero', anim, s, { x: body.x, y: body.y, face: body.face, wide, tall, tilt }, frame)
-        const head = heightOf('hero') * tall
-        const headX = body.x + Math.sin(tilt) * head * body.face
-        const headY = body.y - Math.cos(tilt) * head
+        // Half of the squash that a plain shape needs: these frames move by themselves.
+        const drawn = pictureOf(`hero/${anim}`) !== undefined
+        const squash = drawn ? 1 + (this.squash - 1) * 0.5 : this.squash
+        const breath = anim === 'stand' && !drawn ? Math.sin(s * 3) * 0.025 : 0
+        const tall = Math.max(0.6, Math.min(1.35, 2 - squash + breath))
+        const wide = Math.max(0.7, Math.min(1.4, squash - breath))
+        const lean = body.dash > 0 ? 0.5 : anim === 'run' ? 0.1 : anim === 'hurt' ? -0.3 : 0
+        const tilt = drawn ? 0 : lean
+        const frame = anim === 'dash' ? Math.floor((1 - body.dash / DASH_FRAMES) * 4) : strikeFrame(strike)
+        const now = anim === 'hurt' ? (STUN_FRAMES - game.stun) / 60 : s
+        drawLook(paint, 'hero', anim, now, { x: body.x, y: body.y, face: body.face, wide, tall, tilt }, frame)
+        const [wickX, wickY] = wickOf(anim, now, frame)
+        const headX = body.x + (wickX * wide - Math.sin(tilt) * wickY) * body.face
+        const headY = body.y + Math.cos(tilt) * wickY * tall
         // A small flame has no dash in it.
-        this.flameAt(headX, headY, body.charge || body.ground ? 9 : 5, this.lean)
+        this.flameAt(headX, headY - 1, body.charge || body.ground ? 6.5 : 3.5, this.lean)
         if (strike >= STRIKE.from && strike <= STRIKE.to) {
             const gone = (strike - STRIKE.from) / (STRIKE.to - STRIKE.from)
             const pen = new Pen(paint, { x: body.x, y: body.y - 9, face: body.face })
             const thin = 1 - gone
             pen.poly('light3', [6, -14, 20, -13, 31, -3, 29, 8, 20, 12, 25, 1 + gone * 4, 18, -8 + gone * 6])
             pen.poly('light0', [10, -13, 21, -11, 29, -2, 27, 6, 26, 0, 20 + 3 * thin, -8 + gone * 3])
+        }
+    }
+
+    /** He goes down, and his flame with him. The dark closes over both. */
+    private drawDying({ body, modeT }: Game): void {
+        const s = modeT / 60
+        drawLook(this.paint, 'hero', 'die', s, { x: body.x, y: body.y, face: body.face })
+        const left = 1 - modeT / 30
+        if (left > 0) {
+            const [x, y] = wickOf('die', s)
+            this.flameAt(body.x + x * body.face, body.y + y - 1, 6.5 * left, 0)
         }
     }
 
@@ -692,7 +739,9 @@ export class Scene {
         }
         dark.globalCompositeOperation = 'source-over'
         dark.clearRect(0, 0, w, h)
-        dark.fillStyle = `rgb(8 7 16 / ${mode === 'dead' ? Math.min(1, gloom + modeT / 60) : gloom})`
+        // One sees him fall before the dark closes.
+        const closes = mode === 'dead' ? Math.max(0, modeT - 18) : 0
+        dark.fillStyle = `rgb(8 7 16 / ${Math.min(1, gloom + closes / 40)})`
         dark.fillRect(0, 0, w, h)
         dark.globalCompositeOperation = 'destination-out'
         const hole = (x: number, y: number, r: number): void => {
@@ -703,7 +752,7 @@ export class Scene {
             }
         }
         const flick = Math.sin(s * 9) * 2
-        const shrinks = mode === 'dead' ? Math.max(0, 1 - modeT / 26) : 1
+        const shrinks = Math.max(0, 1 - closes / 36)
         hole(body.x, body.y - 14, (132 + flick) * shrinks)
         if (body.cast > 0) {
             hole(body.castX, body.castY - 12, 52)
@@ -711,7 +760,7 @@ export class Scene {
         const { data } = room
         for (const [index, at] of (data.sconces ?? []).entries()) {
             const burns = game.sconce.room === data.id && game.sconce.index === index
-            hole((at[0] + 0.5) * TILE, at[1] * TILE - 22, burns ? 92 + flick : 24)
+            hole((at[0] + 0.5) * TILE, at[1] * TILE - 25, burns ? 92 + flick : 24)
         }
         for (const bead of data.beads ?? []) {
             hole((bead.at[0] + 0.5) * TILE, bead.at[1] * TILE - 6, game.beads.has(bead.id) ? 0 : 36)
@@ -773,7 +822,7 @@ export class Scene {
                     : 0
         if (alpha > 0) {
             // In steps, like the light.
-            this.paint.fillStyle = `rgb(11 10 20 / ${Math.min(1, Math.ceil(alpha * 5) / 5)})`
+            this.paint.fillStyle = `rgb(7 6 13 / ${Math.min(1, Math.ceil(alpha * 5) / 5)})`
             this.paint.fillRect(0, 0, this.canvas.width, this.canvas.height)
         }
     }

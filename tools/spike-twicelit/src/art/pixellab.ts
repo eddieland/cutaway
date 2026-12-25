@@ -49,10 +49,23 @@ export async function ask(path: string, body?: Json, tries = 5): Promise<Json> {
     return isJson(said) ? said : {}
 }
 
-/** What a call cost, in generations, or 0 when it does not say. */
-export function costOf(said: Json): number {
-    const { usage } = said
-    return isJson(usage) && typeof usage['generations'] === 'number' ? usage['generations'] : 0
+/** Generations while a plan has some left, dollars after that. */
+export interface Cost {
+    readonly generations: number
+    readonly usd: number
+}
+
+/** What a call cost, by the first of its answers that says so. */
+export function costOf(...answers: readonly Json[]): Cost {
+    for (const { usage } of answers) {
+        if (isJson(usage)) {
+            const cost = { generations: Number(usage['generations'] ?? 0), usd: Number(usage['usd'] ?? 0) }
+            if (cost.generations + cost.usd > 0) {
+                return cost
+            }
+        }
+    }
+    return { generations: 0, usd: 0 }
 }
 
 /** Wait for a job that runs in the background. */
@@ -73,10 +86,11 @@ export async function finish(started: Json): Promise<Json> {
     throw new Error(`Job ${id} is still not done. Its pictures may be on the website.`)
 }
 
-/** Generations left, with the name of the plan, for the person who pays. */
-export async function balance(): Promise<{ left: number; plan: string }> {
-    const { subscription } = await ask('/balance')
+/** What is left, with the name of the plan, for the person who pays. */
+export async function balance(): Promise<{ left: number; usd: number; plan: string }> {
+    const { subscription, credits } = await ask('/balance')
     const it = isJson(subscription) ? subscription : {}
     const plan = it['plan'] ?? it['status']
-    return { left: Number(it['generations'] ?? 0), plan: typeof plan === 'string' ? plan : 'none' }
+    const usd = isJson(credits) ? Number(credits['usd'] ?? 0) : 0
+    return { left: Number(it['generations'] ?? 0), usd, plan: typeof plan === 'string' ? plan : 'none' }
 }

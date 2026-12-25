@@ -43,11 +43,16 @@ export interface Shot {
     life: number
 }
 
-/** Half width, height, and blows it takes. */
-export const FOES: Readonly<Record<FoeKind, { halfW: number; h: number; hp: number }>> = {
-    cobble: { halfW: 7, h: 13, hp: 2 },
-    flitch: { halfW: 6, h: 11, hp: 1 },
-    spoutling: { halfW: 7, h: 17, hp: 3 },
+/**
+ * Half width, height, and blows it takes. `struck` is the half width and height that a blow finds, which is all that
+ * one sees of it. What touches the hero is smaller: a wing tip hurts nobody.
+ */
+export const FOES: Readonly<
+    Record<FoeKind, { halfW: number; h: number; hp: number; struck: readonly [halfW: number, h: number] }>
+> = {
+    cobble: { halfW: 7, h: 13, hp: 2, struck: [11, 24] },
+    flitch: { halfW: 6, h: 11, hp: 1, struck: [10, 16] },
+    spoutling: { halfW: 7, h: 17, hp: 3, struck: [10, 28] },
 }
 
 const FALL = 0.3

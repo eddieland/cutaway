@@ -1,7 +1,7 @@
 # Twicelit (prototype, not to merge)
 
-A small Metroidvania in plain shapes, for a phone, a keyboard or a controller. You are a candle in a tower whose lights
-have been put out. Three areas, 17 rooms, three powers, three kinds of foes, one boss, and an end.
+A small, dark, gothic Metroidvania for a phone, a keyboard or a controller. You are a swordsman of candle wax, and the
+only light in a dead castle. Three areas, 17 rooms, three powers, three kinds of foes, one boss, and an end.
 
 **What is its own:** every dash leaves you behind. Where the dash began, a cast of you hangs in the air for a second and
 a half. All three powers are about that one thing, and no key is added for any of them:
@@ -30,7 +30,7 @@ npm run dev -w @cutaway/spike-twicelit
 | map, pause      | Esc, P, M or Tab   | Start      | Map                 |
 
 `?watch=1` shows the bot's whole game, `&skip=90` from that second on. `?room=k1&powers=7&col=20&row=12` begins in a
-room, and keeps nothing. `?plain=1` leaves out every picture.
+room, and keeps nothing. `?plain=1` leaves out every picture and shows the plain shapes that it was first played in.
 
 ## What is where
 
@@ -78,60 +78,51 @@ The same day the bot got stuck in a changed room, and that showed a fault in the
 through the leap back as ground to stand on. The proof was made again with the fault gone, and says the same. A test now
 replays what the search finds with the game's own motion.
 
-The four bots reach the end in 4:09 to 4:48 and none of them dies, so they say that the game can be finished and nothing
-about how hard it is.
+The four bots reached the end in 4:09 to 4:48 and none of them died, so they say that the game can be finished and
+nothing about how hard it is.
 
 Nobody has played it with real thumbs. The reviewer guesses 20 to 35 minutes for a first player.
 
 ## Pixel art from PixelLab
 
-Nothing here is pixel art yet: every thing is a plain shape. `src/show/sprites.ts` lists every sprite with its size, its
-frames and its anchor. A name with a picture in `public/art/` is drawn from the picture, any other as its shape, so they
-can be replaced one by one, and an animation without frames of its own is drawn from the being's one picture.
+Every being, thing, floor and backdrop is a picture from PixelLab, made on 2026-12-25 after Eddie asked for "dark" and
+"Castlevania". The designs are our own; nothing was made from a picture of a known game. The hazards, gates, light, dust
+and the signs on the screen are still drawn by code. `/art.html` shows the whole cast on the ground of each area, with
+the plain shapes below it.
 
-**1. The key.** Make a token at <https://www.pixellab.ai/account>. In Claude Code on the web, open the settings of the
-environment `cutaway` and add it under **Network secrets**: host `api.pixellab.ai`, header `Authorization`, prefix
-`Bearer`. The environment's proxy puts it into the requests, and no program here sees it. On your own machine, set
-`PIXELLAB_KEY` instead.
-
-**2. The trial.** One command, 7 generations:
+`src/show/sprites.ts` lists every sprite with its size, its anchor, its words and its animations. `src/art/plan.ts` says
+which clips are asked for and which of their frames are used. A name without a picture is drawn as its plain shape.
 
 ```sh
-npm run art -w @cutaway/spike-twicelit -- trial
+npm run art -w @cutaway/spike-twicelit                    # what there is and what is missing. Spends nothing
+npm run art -w @cutaway/spike-twicelit -- again cobble    # another try. `-- use cobble 1` goes back to the first
+npm run art -w @cutaway/spike-twicelit -- cut             # cut and reduce again what is there. Spends nothing
 ```
 
-It makes the hero, two creatures, one set of tiles, and a walk for each of the three, and nothing else.
+The key: a token from <https://www.pixellab.ai/account>, as a network secret of the environment `cutaway` (host
+`api.pixellab.ai`, header `Authorization`, prefix `Bearer`), or in `PIXELLAB_KEY` on your own machine.
 
-**3. Look.** `npm run dev -w @cutaway/spike-twicelit`, then `/art.html`: the whole cast on the ground of each area, with
-the plain shapes beside it. The question is whether it looks like one game, and no number answers it.
+**What it cost, measured:** a picture of 32 to 48 pixels $0.0056, a clip of 8 frames $0.014 to $0.017 by its size, a set
+of tiles $0.0057, a backdrop $0.007. In a trial, a picture is 1 generation and a clip 3. The set is 11 things, 3 sets of
+tiles, 3 backdrops and 23 clips, about $0.45. With every try that was thrown away it came to $1.06 and 19 generations of
+the trial. The ledger in `art-raw/` says 0 for this first set, as it was chosen by hand from tries outside the script.
 
-**4. Then** `-- again cobble` tries one thing again, `-- use cobble 1` goes back to an earlier try, `-- cut` only cuts
-again what is there, and `-- all` makes the rest. `npm run art` alone shows what is missing and spends nothing.
+What was learned:
 
-| What                                                                          | Calls | Generations |
-| ----------------------------------------------------------------------------- | ----: | ----------: |
-| The trial: hero, cobble, flitch, tiles of the Sill, and a walk for each being |     7 |           7 |
-| Everything once: 11 things, 3 sets of tiles, 11 clips                         |    25 |    25 to 29 |
-| Everything with two or three tries each, which is what to expect              | 50-75 |    50 to 90 |
+- **The one picture decides everything.** All clips of a being start from it, and it stays itself in all of them: no
+  frame had to be mended. So the tries go into that picture. The hero took four rounds.
+- **Small figures come from larger ones.** Asked for at 30 pixels, the hero was somebody else each time. Made at 46,
+  then shrunk and given as the picture to start from (`art-raw/hero-init.png`), he kept his face, coat and sword.
+- **Side views only.** A being that faces us does not walk: the boss had to be told to lift one knee, then the other.
+- **Say what the body does.** "Heavy slow steps" hardly moved. "Each leg steps high and far" did.
+- **`pixflux` without a picture of the style** was better here than `bitforge` with one, which scattered pixels.
+- **One palette holds for beings and ground, not for backdrops.** Soft light turned to stripes in 47 colors, so
+  backdrops keep their own and lose half of their light.
+- **The flame is drawn by the game,** as its size says whether there is a dash. The script takes it off the pictures and
+  keeps where it stood in every frame.
 
-The free trial is reported to have 40 fast generations, without the map tools. That is the trial above five times over,
-or everything once and no second try. PixelLab's pages say that not every tool is in the trial, and not which, so tiles
-or clips may be refused; the script then goes on with the rest. Bought by the piece, everything once is about $0.40 at
-the prices on their API page (2026-12-25). These are their numbers, not measured here: no key, no call yet.
-
-What is done about what is known to go wrong:
-
-- **Pictures that do not match.** One style text, one size for all people and creatures, one hero whose picture every
-  other being gets as its example, and afterwards every pixel becomes a color of `palette.ts`.
-- **Stiff walks.** Four frames at most. Squash, tilt, dust, the flame and the light are made in `scene.ts`.
-- **Details that change between frames.** Every clip starts from the one picture of its being. When the hero runs, only
-  the legs come from the clip.
-- **Another size than asked.** Pictures are cut to the list's size and stood on their anchor, and the script says when a
-  thing is much taller or smaller than the game is made for.
-
-What came back is kept as it came in `art-raw/`, with a ledger of what it cost, so nothing is paid for twice. By
-PixelLab's terms the pictures are yours, but they are not CC0: this repository's rule 7 has to be settled before any of
-them go to `main`.
+What came back is kept as it came in `art-raw/`, so nothing is paid for twice. By PixelLab's terms the pictures are
+yours, but they are not CC0: this repository's rule 7 has to be settled before any of them go to `main`.
 
 ## To a repository of its own
 

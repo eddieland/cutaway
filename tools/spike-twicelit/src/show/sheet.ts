@@ -83,13 +83,14 @@ function drawOne(paint: Paint, name: SpriteName, anim: string, plain: boolean, s
     const { anims }: SpriteSpec = SPRITES[name]
     const { fps = 0, frames = 1 } = anims[anim] ?? {}
     // What has no speed of its own is shown a frame at a time.
-    const now = Math.floor(s * (fps === 0 ? 2 : fps)) % frames
+    const speed = fps === 0 ? 2 : fps
+    const now = Math.floor(s * speed) % frames
     if (plain) {
         drawShape(paint, name, { anim, frame: now, s }, { x, y })
         return
     }
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the names come from the list itself
-    drawLook(paint, name, anim as never, s, { x, y }, now)
+    drawLook(paint, name, anim as never, s % ((frames + 4) / speed), { x, y }, now)
 }
 
 function areaSection(area: Area): HTMLElement {
@@ -106,12 +107,17 @@ function areaSection(area: Area): HTMLElement {
             paint.clip()
             paint.fillStyle = PALETTE[`${area}0`]
             paint.fillRect(0, 0, COLS * TILE, ROWS * TILE)
+            const far = pictureOf(`back/${area}`)
             for (let x = 0; x < COLS * TILE; x += back.width) {
-                paint.drawImage(back, x, ROWS * TILE - back.height)
+                paint.drawImage(
+                    plain ? back : (far ?? back),
+                    x,
+                    (ROWS * TILE - (plain ? back : (far ?? back)).height) / 2,
+                )
             }
             paint.drawImage(ground, 0, 0)
             for (const [name, anim, x] of CAST) {
-                drawOne(paint, name, anim, plain, s, x, FLOOR * TILE - (name === 'flitch' ? 22 : 0))
+                drawOne(paint, name, anim, plain, s, x, FLOOR * TILE - (name === 'flitch' ? 30 : 0))
             }
             paint.restore()
         }

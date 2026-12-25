@@ -81,7 +81,7 @@ const SWEPT_FRAMES = 34
 const DEAD_FRAMES = 80
 const POWER_FRAMES = 40
 export const SAFE_FRAMES = 72
-const STUN_FRAMES = 13
+export const STUN_FRAMES = 13
 const REST_AGAIN_PX = 40
 
 /** The strike, in frames from the press: when it bites, and when the next one can begin. */
@@ -363,8 +363,7 @@ export class Game {
         }
         const from: readonly [number, number, number] = [body.x, body.y, body.face]
         for (const foe of this.foes) {
-            const { halfW, h } = FOES[foe.kind]
-            if (!this.struck.has(foe) && strikeMeets(from, [foe.x, foe.y, halfW, h])) {
+            if (!this.struck.has(foe) && strikeMeets(from, [foe.x, foe.y, ...FOES[foe.kind].struck])) {
                 this.struck.add(foe)
                 this.hitFoe(foe, 1, body.face)
                 this.recoil()

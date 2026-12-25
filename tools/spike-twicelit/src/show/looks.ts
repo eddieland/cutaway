@@ -1,25 +1,27 @@
-import { PALETTE } from './palette.ts'
 /**
- * The one place that decides how a thing looks. It has a picture for a name of the list (`sprites.ts`), or it draws
- * the plain shape; whoever asks cannot tell. `public/art/index.json`, which `src/art/make.ts` writes, says which
- * names have a picture. `?plain=1` leaves them all out.
+ * Decides how each thing looks: the picture for its name if there is one in `public/art/`, its plain shape if not.
+ * Nothing else in the game knows which of the two it was.
+ *
+ * `public/art/index.json` lists the pictures there are, so that a name without one costs no failed request, and where
+ * the hero's flame stands in each frame. An animation is one strip, its frames side by side: `hero/run.png`. A name
+ * alone, `hero.png`, is the one picture its animations were made from, and stands in for any that is missing.
  */
+import { PALETTE, rgbOf } from './palette.ts'
+import type { Color } from './palette.ts'
 import type { Paint, Pose } from './pen.ts'
 import { drawShape } from './shapes.ts'
-import type { AnimName, SpriteName, SpriteSpec } from './sprites.ts'
 import { SPRITES } from './sprites.ts'
+import type { AnimName, SpriteName, SpriteSpec } from './sprites.ts'
 
-/** Not relative to the page, whose address may end without a slash. */
 const ART = `${import.meta.env.BASE_URL}art/`
 
-/**
- * Names with a picture: `hero` is the one it was made from, `hero/run` a strip of the frames of one animation,
- * `tiles/sill` a block of 4 by 4 tiles. An animation without frames of its own is drawn from `hero`, and moved by the
- * squash and tilt in `scene.ts`.
- */
+type Point = readonly [x: number, y: number]
+
 const pictures = new Map<string, HTMLImageElement>()
 
 const tinted = new Map<string, HTMLCanvasElement>()
+
+let wicks: Readonly<Record<string, readonly Point[]>> = {}
 
 async function loadOne(name: string): Promise<void> {
     const image = new Image()
@@ -38,9 +40,11 @@ export async function loadPictures(plain: boolean): Promise<void> {
         return
     }
     const answer = await fetch(`${ART}index.json`)
-    const names: unknown = answer.ok ? await answer.json() : []
-    if (Array.isArray(names)) {
-        await Promise.all(names.filter((name) => typeof name === 'string').map((name) => loadOne(name)))
+    if (answer.ok) {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by `src/art/make.ts` and nothing else
+        const index = (await answer.json()) as { names: readonly string[]; wicks: typeof wicks }
+        ;({ wicks } = index)
+        await Promise.all(index.names.map((name) => loadOne(name)))
     }
 }
 
@@ -48,25 +52,49 @@ export function pictureOf(name: string): HTMLImageElement | undefined {
     return pictures.get(name)
 }
 
-const heights = new Map<string, number>()
-
-/** How high a thing stands as it is drawn: a picture may be a little taller than was asked for. */
-export function heightOf(name: SpriteName): number {
-    const image = pictures.get(name)
-    const known = heights.get(name)
-    if (image === undefined || known !== undefined) {
-        return known ?? SPRITES[name].tall
+/** The frame an animation is at, `s` seconds into it, or the frame the game picked. */
+function frameOf(name: SpriteName, anim: string, s: number, frame: number): number {
+    const { anims }: SpriteSpec = SPRITES[name]
+    const { frames = 1, fps = 0, once } = anims[anim] ?? {}
+    if (fps === 0) {
+        return Math.min(frames - 1, frame)
     }
-    const canvas = flat(name, image, PALETTE.ink)
-    const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data ?? []
-    const top = Math.floor(data.findIndex((value, i) => i % 4 === 3 && value > 0) / 4 / canvas.width)
-    const height = SPRITES[name].anchor[1] - top
-    heights.set(name, height)
-    return height
+    const now = Math.floor(s * fps)
+    return once === true ? Math.min(frames - 1, now) : now % frames
 }
 
-/** The picture in one flat color, for a flash or a cast. */
-function flat(name: string, image: HTMLImageElement, color: string): HTMLCanvasElement {
+/** Where the hero's flame stands, from his place on the ground, with him looking to the right. */
+export function wickOf(anim: AnimName<'hero'>, s: number, frame = 0): Point {
+    const own = wicks[`hero/${anim}`]
+    const at = own === undefined ? wicks['hero']?.[0] : own[frameOf('hero', anim, s, frame)]
+    const { anchor, tall } = SPRITES.hero
+    return at === undefined || pictures.size === 0 ? [0, -tall] : [at[0] - anchor[0], at[1] - anchor[1]]
+}
+
+/** All of the picture in one color, for a flash. */
+function flat(paint: Paint, color: Color): void {
+    paint.globalCompositeOperation = 'source-in'
+    paint.fillStyle = PALETTE[color]
+    paint.fillRect(0, 0, paint.canvas.width, paint.canvas.height)
+}
+
+/** Cast in one stuff: what was light and dark in the picture is that in the color, so that its shape can be read. */
+function castIn(paint: Paint, color: Color): void {
+    const { width, height } = paint.canvas
+    const image = paint.getImageData(0, 0, width, height)
+    const { data } = image
+    const rgb = rgbOf(PALETTE[color])
+    for (let at = 0; at < data.length; at += 4) {
+        const light = Math.max(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0)
+        const step = light < 20 ? 0.42 : light < 48 ? 0.6 : light < 120 ? 0.8 : 1
+        for (const [i, value] of rgb.entries()) {
+            data[at + i] = value * step
+        }
+    }
+    paint.putImageData(image, 0, 0)
+}
+
+function inColor(name: string, image: HTMLImageElement, color: Color): HTMLCanvasElement {
     const key = `${name} ${color}`
     let canvas = tinted.get(key)
     if (canvas === undefined) {
@@ -76,16 +104,21 @@ function flat(name: string, image: HTMLImageElement, color: string): HTMLCanvasE
         const paint = canvas.getContext('2d')
         if (paint !== null) {
             paint.drawImage(image, 0, 0)
-            paint.globalCompositeOperation = 'source-in'
-            paint.fillStyle = color
-            paint.fillRect(0, 0, canvas.width, canvas.height)
+            if (color === 'wax' || color === 'stone') {
+                castIn(paint, color)
+            } else {
+                flat(paint, color)
+            }
         }
         tinted.set(key, canvas)
     }
     return canvas
 }
 
-/** Draw `name` doing `anim`. `frame` is only needed for an animation that has no speed of its own. */
+/**
+ * Draw `name` doing `anim`, `s` seconds into it. `frame` is only needed for an animation that has no speed of its own.
+ * The pose's tilt is for a thing without frames of its own, as these lean by themselves.
+ */
 export function drawLook<Name extends SpriteName>(
     paint: Paint,
     name: Name,
@@ -95,8 +128,7 @@ export function drawLook<Name extends SpriteName>(
     frame = 0,
 ): void {
     const spec: SpriteSpec = SPRITES[name]
-    const { frames = 1, fps = 0 } = spec.anims[anim] ?? {}
-    const now = (fps === 0 ? frame : Math.floor(s * fps)) % frames
+    const now = frameOf(name, anim, s, frame)
     const own = pictures.get(`${name}/${anim}`)
     const image = own ?? pictures.get(name)
     if (image === undefined) {
@@ -104,12 +136,22 @@ export function drawLook<Name extends SpriteName>(
         return
     }
     const [w, h] = spec.size
-    const from =
-        pose.all === undefined ? image : flat(own === undefined ? name : `${name}/${anim}`, image, PALETTE[pose.all])
+    const from = pose.all === undefined ? image : inColor(own === undefined ? name : `${name}/${anim}`, image, pose.all)
     paint.save()
     paint.translate(Math.round(pose.x), Math.round(pose.y))
     paint.scale((pose.face ?? 1) * (pose.wide ?? 1), pose.tall ?? 1)
-    paint.rotate(pose.tilt ?? 0)
-    paint.drawImage(from, own === undefined ? 0 : now * w, 0, w, h, -spec.anchor[0], -spec.anchor[1], w, h)
+    if (own === undefined) {
+        paint.rotate(pose.tilt ?? 0)
+    }
+    const x = own === undefined ? 0 : now * w
+    const [left, top] = [-spec.anchor[0], -spec.anchor[1]]
+    if (name === 'hero' && pose.all === undefined) {
+        // His coat is as dark as the walls. A thin rim keeps him apart from them, wherever he stands.
+        const rim = inColor(own === undefined ? name : `${name}/${anim}`, image, 'iron')
+        paint.drawImage(rim, x, 0, w, h, left - 1, top, w, h)
+        paint.drawImage(rim, x, 0, w, h, left + 1, top, w, h)
+        paint.drawImage(rim, x, 0, w, h, left, top - 1, w, h)
+    }
+    paint.drawImage(from, x, 0, w, h, left, top, w, h)
     paint.restore()
 }

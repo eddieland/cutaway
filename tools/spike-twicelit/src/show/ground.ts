@@ -115,6 +115,17 @@ function pictureTiles(paint: Paint, grid: Grid, image: HTMLImageElement): void {
             }
         }
     }
+    // The inside of a wall goes dark, so that the way through a room is what one sees.
+    paint.fillStyle = PALETTE.ink
+    for (let row = 0; row < grid.h; row++) {
+        for (let col = 0; col < grid.w; col++) {
+            if (groundAt(grid, col, row)) {
+                paint.globalAlpha = [0, 0.1, 0.5, 0.8][depthAt(grid, col, row)] ?? 0
+                paint.fillRect(col * TILE, row * TILE, TILE, TILE)
+            }
+        }
+    }
+    paint.globalAlpha = 1
 }
 
 export function paintGround(grid: Grid, area: Area): HTMLCanvasElement {
@@ -129,6 +140,9 @@ export function paintGround(grid: Grid, area: Area): HTMLCanvasElement {
             const cell = grid.cells[row * grid.w + col]
             if (cell === Cell.solid && image === undefined) {
                 plainTile(paint, grid, area, col, row)
+            } else if (cell === Cell.ledge && image !== undefined) {
+                // The worn edge of the ground's own tile, by itself.
+                paint.drawImage(image, 0, 3 * TILE + 8, TILE, 6, col * TILE, row * TILE, TILE, 6)
             } else if (cell === Cell.ledge) {
                 const [x, y] = [col * TILE, row * TILE]
                 paint.fillStyle = PALETTE[shades[2]]
@@ -143,6 +157,24 @@ export function paintGround(grid: Grid, area: Area): HTMLCanvasElement {
         }
     }
     return canvas
+}
+
+/**
+ * The picture that is far behind, over all of the view. Every other time it is turned round, so that it meets itself
+ * at the edge. A room higher than the picture sees more of its top as one climbs.
+ */
+export function drawFar(paint: Paint, image: HTMLImageElement, camX: number, climbed: number): void {
+    const { width: w, height: h } = paint.canvas
+    const from = Math.round(camX * 0.2)
+    const y = Math.round((h - image.height) * (h < image.height ? climbed : 0.5))
+    for (let i = Math.floor(from / image.width); i * image.width - from < w; i++) {
+        const x = i * image.width - from
+        paint.save()
+        paint.translate(i % 2 === 0 ? x : x + image.width, y)
+        paint.scale(i % 2 === 0 ? 1 : -1, 1)
+        paint.drawImage(image, 0, 0)
+        paint.restore()
+    }
 }
 
 /** Two sheets behind everything that repeat sideways: the far one and the near one. */
@@ -206,10 +238,12 @@ export function drawHazard(paint: Paint, area: Area, x: number, y: number, s: nu
         for (let i = 0; i < 3; i++) {
             const tall = 8 + ((i * 5 + Math.floor(n * 6)) % 6)
             const at = x + 1 + i * 5
-            paint.fillStyle = PALETTE.harm2
+            paint.fillStyle = PALETTE.iron
             fillPoints(paint, [at - 1, y + 16, at + 2, y + 16 - tall, at + 5, y + 16])
             paint.fillStyle = PALETTE.harm1
-            paint.fillRect(at + 1, y + 16 - tall, 1, 4)
+            paint.fillRect(at + 1, y + 16 - tall, 1, 5)
+            paint.fillStyle = PALETTE.harm2
+            paint.fillRect(at + 2, y + 18 - tall, 1, 5)
         }
         return
     }

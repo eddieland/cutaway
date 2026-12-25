@@ -1,139 +1,224 @@
-import type { Area } from '../play/rooms.ts'
 /**
- * How every picture is asked for. One style text for all, one palette, and one hero: every other being is made with
- * the hero as its picture of the style, and every animation starts from the one picture of its being.
+ * How every picture is asked for: gothic and dark, the hero's flame the only warm thing in it. One style text for all,
+ * one palette afterwards, and one picture of each being, which all of its animations start from. That last point is
+ * what keeps a being itself from frame to frame.
  *
- * Few frames on purpose. What squash, tilt, dust and light can say is left to `scene.ts`, and an animation nobody
- * made is drawn from the being's one picture.
+ * Every number here comes from looking at what came back. Another try at a thing may want other frames.
  */
-import type { Color } from '../show/palette.ts'
-import { SPRITES, TILESETS } from '../show/sprites.ts'
-import type { SpriteName, SpriteSpec } from '../show/sprites.ts'
+import type { Area } from '../play/rooms.ts'
+import { BACKS, SPRITES, TILESETS } from '../show/sprites.ts'
+import type { SpriteName } from '../show/sprites.ts'
 
-/** Said with every picture, word for word. */
+/** Said with every being and every thing, word for word. */
 export const STYLE =
-    'side view sprite for a small dark platform game, plump simple shapes, thick outline, flat colors, few details, ' +
-    'soft light from above'
+    'gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view ' +
+    'facing right, plain empty background'
+
+const FAR =
+    'pixel art parallax background for a gothic horror platform game, side view, very dark, low contrast, ' +
+    'desaturated, empty of characters, no text'
 
 /** What the API has fields of its own for. */
 export const LOOK = {
-    outline: 'single color black outline',
-    shading: 'basic shading',
-    detail: 'low detail',
+    outline: 'selective outline',
+    shading: 'detailed shading',
+    detail: 'medium detail',
     view: 'side',
 } as const
 
-/** How strongly the hero's picture pulls the others toward it, of 100. */
-export const STYLE_STRENGTH = 40
+/**
+ * How strongly a picture that something starts from holds it, of 999. The hero starts from a larger try of himself,
+ * made smaller (`art-raw/hero-init.png`): asked for at 30 pixels at once, he came back as somebody else each time.
+ */
+export const INIT_STRENGTH = 150
 
-/** One animation that is paid for, and which of the list's animations are cut from it. */
+/** One clip that is paid for, and which of the list's animations are cut from it. */
 export interface Take {
     readonly id: string
     readonly action: string
     /** Ends where it began, so that it can go round. */
     readonly loop: boolean
-    /** Frames of the list, each given as how far through the clip it is, from 0 to 1. */
+    /** The frames of the clip each animation is made of. Frame 0 is the picture that it started from. */
     readonly gives: Readonly<Record<string, readonly number[]>>
-    /** Keep the first picture above this row, and take only what is under it from the clip. */
-    readonly hold?: number
+    /** Starts from this frame of another take, and not from the being's one picture. */
+    readonly start?: readonly [take: string, frame: number]
+    /** Each frame is put on its lowest pixel, for what leaves the ground in the clip. The game does the leaving. */
+    readonly feet?: true
 }
 
-/** A whole cycle in four frames. */
-const ROUND = [0.05, 0.3, 0.55, 0.8]
+const ALL = [0, 1, 2, 3, 4, 5, 6, 7]
 
 export const TAKES: Partial<Record<SpriteName, readonly Take[]>> = {
     hero: [
         {
-            id: 'run',
-            action: 'runs in place facing right, short quick steps, the body stays upright and does not change',
+            id: 'idle',
+            action: 'stands still breathing slowly, coat and head flame sway gently',
             loop: true,
-            gives: { run: ROUND },
-            hold: 25,
+            gives: { stand: ALL },
+        },
+        {
+            id: 'run',
+            action: 'runs fast in place facing right, legs striding, long coat streaming behind, sword held back',
+            loop: true,
+            gives: { run: [2, 3, 4, 5, 6, 7] },
         },
         {
             id: 'leap',
-            action: 'leaps straight up with legs tucked, then falls with legs apart, facing right, stays in the middle',
+            action: 'crouches and leaps straight up, coat flaring, then falls down with coat billowing upward',
             loop: false,
-            gives: { rise: [0.4], fall: [0.8] },
+            gives: {},
         },
         {
-            id: 'strike',
-            action: 'swings a short burnt match forward to the right in one fast blow, feet stay in place',
+            id: 'rise',
+            action: 'rises upward through the air, coat tails fluttering down below him',
+            loop: true,
+            gives: { rise: [1, 2, 3, 4, 5, 6] },
+            start: ['leap', 4],
+            feet: true,
+        },
+        {
+            id: 'fall',
+            action: 'falls through the air, coat tails billowing up behind him',
+            loop: true,
+            gives: { fall: [1, 2, 3, 4, 5, 6] },
+            start: ['leap', 5],
+            feet: true,
+        },
+        {
+            id: 'dash',
+            action: 'lunges forward low to the right in a fast dash, body leaning far forward, coat streaming behind',
             loop: false,
-            gives: { strike: [0.2, 0.5, 0.8], dash: [0.5] },
+            gives: { dash: [3, 4, 5, 6] },
+        },
+        {
+            id: 'slash',
+            action:
+                'raises the sword behind his head, then slashes down hard in front of him to the right, sword ends ' +
+                'low and forward',
+            loop: false,
+            gives: { strike: [3, 5, 6, 7, 8] },
         },
         {
             id: 'hurt',
-            action: 'is struck and thrown back, eyes shut, still facing right',
+            action: 'is struck and thrown backward, bent over in pain, head snapped back',
             loop: false,
-            gives: { hurt: [0.5] },
+            gives: { hurt: [3, 4, 5] },
+        },
+        {
+            id: 'die',
+            action: 'collapses to his knees and melts into a puddle of white wax, flame goes out',
+            loop: false,
+            gives: { die: [2, 3, 4, 5, 6, 7, 8] },
         },
     ],
     cobble: [
-        { id: 'walk', action: 'waddles in place facing right', loop: true, gives: { walk: ROUND } },
         {
-            id: 'curl',
-            action: 'opens its eye wide, draws itself in and curls into a round ball',
+            id: 'walk',
+            action: 'prowls forward in place, each of its four legs steps high and far, shoulders rolling',
+            loop: true,
+            gives: { walk: ALL },
+        },
+        {
+            id: 'charge',
+            action:
+                'gallops in place at full speed like a bull, all four legs stretching out and gathering, ' +
+                'horns lowered',
+            loop: true,
+            gives: { rush: [2, 3, 4, 5, 6, 7] },
+        },
+        {
+            id: 'rear',
+            action: 'rises up on its hind legs with both wings spread wide open and roars',
             loop: false,
-            gives: { warn: [0.3], rush: [0.95] },
+            gives: { warn: [1, 2, 3, 4, 5, 6] },
+        },
+        {
+            id: 'rest',
+            action: 'crashes down, collapses flat on its belly with wings limp and tongue out, dazed',
+            loop: false,
+            gives: { rest: [2, 3, 4, 5, 6, 7, 8] },
         },
     ],
     flitch: [
-        { id: 'fly', action: 'flaps its two wings in place, facing right', loop: true, gives: { fly: ROUND } },
+        {
+            id: 'fly',
+            action: 'flaps its ragged wings fast, hovering in place facing right',
+            loop: true,
+            gives: { fly: ALL },
+        },
         {
             id: 'dive',
-            action: 'throws its wings up, then folds them back and dives to the right',
+            action: 'throws its wings up high, opens its jaw, then folds the wings back and dives to the right',
             loop: false,
-            gives: { warn: [0.3], dive: [0.9] },
+            gives: { warn: [1, 2, 3, 4], dive: [6, 7, 8] },
         },
     ],
     spoutling: [
         {
+            id: 'sit',
+            action: 'breathes slowly, eye glow pulses, jaw moves a little',
+            loop: true,
+            gives: { sit: ALL },
+        },
+        {
             id: 'spit',
-            action: 'swells with full cheeks, then opens its round mouth wide and spits upward',
+            action: 'rears back swelling, then thrusts forward with jaws wide open and spits pink glowing fire',
             loop: false,
-            gives: { warn: [0.45], spit: [0.9] },
+            gives: { warn: [1, 2, 3, 4], spit: [5, 6, 7] },
         },
     ],
     douser: [
-        { id: 'pace', action: 'stamps in place slowly, facing right', loop: true, gives: { pace: [0.2, 0.7] } },
+        {
+            id: 'pace',
+            action:
+                'marches in place, lifts one knee high and stamps the boot down, then lifts the other knee high and ' +
+                'stamps, shoulders swaying, side to side',
+            loop: true,
+            gives: { pace: ALL },
+        },
         {
             id: 'leap',
-            action: 'squats low, then jumps straight up with its feet hanging',
+            action: 'crouches deep, then leaps straight up into the air with arms raised and robe flying',
             loop: false,
-            gives: { crouch: [0.3], air: [0.9] },
+            gives: { crouch: [2, 3, 4], air: [6, 7, 8] },
+            feet: true,
+        },
+        {
+            id: 'rush',
+            action:
+                'turns to the right, bends forward until the bell head points right, ' +
+                'and runs right with huge strides',
+            loop: false,
+            gives: { rush: [6, 7, 8] },
+        },
+        {
+            id: 'stun',
+            action: 'falls to one knee, arms hanging, bell head bowed, the pink light in the slit fading out',
+            loop: false,
+            gives: { stun: [3, 4, 5, 6, 7, 8] },
+        },
+        {
+            id: 'draw',
+            action: 'leans back and raises both arms high as if pulling in all the air, robe streaming',
+            loop: false,
+            gives: { draw: [3, 4, 5, 6, 7, 8] },
         },
     ],
-}
-
-const area = (name: Area): Color[] => [`${name}0`, `${name}1`, `${name}2`, `${name}3`, `${name}4`]
-const PLAIN: readonly Color[] = ['ink', 'pitch', 'iron', 'stone', 'bone']
-
-/**
- * The colors each picture is reduced to. The two rules of the palette hold here too: only what hurts has pink in it,
- * and only the hero and what helps is warm.
- */
-export const COLORS: Readonly<Record<SpriteName | Area, readonly Color[]>> = {
-    hero: [...PLAIN, 'wax', 'kiln3', 'kiln2'],
-    cobble: [...PLAIN, 'harm1', 'harm2'],
-    flitch: [...PLAIN, 'harm1', 'harm2'],
-    spoutling: ['ink', 'pitch', ...area('kiln'), 'harm1', 'harm2'],
-    douser: [...PLAIN, 'harm0', 'harm1', 'harm2'],
-    drop: ['ink', 'harm0', 'harm1', 'harm2'],
-    sconce: [...PLAIN, 'wax'],
-    bead: ['ink', 'light0', 'light1', 'light2', 'light3', 'light4'],
-    power: [...PLAIN, 'wax', 'light0', 'light1', 'light2', 'light3', 'light4'],
-    lever: PLAIN,
-    lamp: [...PLAIN, ...area('sill')],
-    sill: ['ink', ...area('sill')],
-    cistern: ['ink', ...area('cistern')],
-    kiln: ['ink', ...area('kiln')],
+    power: [
+        {
+            id: 'burn',
+            action: 'the flame on the altar flickers, the altar does not move',
+            loop: true,
+            gives: { stand: ALL },
+        },
+    ],
 }
 
 export type Job =
     | { readonly kind: 'base'; readonly id: string; readonly name: SpriteName }
     | { readonly kind: 'take'; readonly id: string; readonly name: SpriteName; readonly take: Take }
     | { readonly kind: 'tiles'; readonly id: string; readonly area: Area }
+    | { readonly kind: 'back'; readonly id: string; readonly area: Area }
 
 const NAMES = Object.keys(SPRITES).filter((name): name is SpriteName => name in SPRITES)
 const AREAS: readonly Area[] = ['sill', 'cistern', 'kiln']
@@ -142,51 +227,36 @@ const AREAS: readonly Area[] = ['sill', 'cistern', 'kiln']
 export const JOBS: readonly Job[] = [
     ...NAMES.map((name): Job => ({ kind: 'base', id: name, name })),
     ...AREAS.map((it): Job => ({ kind: 'tiles', id: `tiles/${it}`, area: it })),
+    ...AREAS.map((it): Job => ({ kind: 'back', id: `back/${it}`, area: it })),
     ...NAMES.flatMap((name) =>
         (TAKES[name] ?? []).map((take): Job => ({ kind: 'take', id: `${name}/${take.id}`, name, take })),
     ),
 ]
 
-/** Do a hero, two creatures and one set of tiles look like one game? */
-export const TRIAL: readonly string[] = [
-    'hero',
-    'cobble',
-    'flitch',
-    'tiles/sill',
-    'hero/run',
-    'cobble/walk',
-    'flitch/fly',
-]
-
 export const CLIP_FRAMES = 8
 
-/**
- * Generations a job should cost, from the least to the most, by PixelLab's own pages: a picture 1, a set of standard
- * side-view tiles 1, a clip of 8 frames 1 to 3 by its size. What it did cost is kept in the ledger.
- */
-export function priceOf(job: Job): readonly [number, number] {
-    const size = job.kind === 'take' ? SPRITES[job.name].size[0] : 0
-    return size > 32 ? [1, 3] : [1, 1]
+/** Generations a job costs, as measured: a clip 3, anything else 1. In dollars about 0.014 to 0.02, and 0.006. */
+export function priceOf(job: Job): number {
+    return job.kind === 'take' ? 3 : 1
 }
 
 export function wordsFor(name: SpriteName): string {
-    return `${SPRITES[name].what}. ${STYLE}`
+    return `${SPRITES[name].what}, ${STYLE}`
 }
 
-/** How much of the canvas it should fill, in percent, so that it comes back as tall as the list says. */
-export function coverageOf(name: SpriteName): number {
-    const { size, tall }: SpriteSpec = SPRITES[name]
-    return Math.round((80 * tall * tall) / (size[0] * size[1]))
+export function backWords(area: Area): string {
+    return `${BACKS[area].what}, ${FAR}`
 }
 
 export function tilesRequest(name: Area): Readonly<Record<string, unknown>> {
     const { what, edge } = TILESETS[name]
     return {
-        lower_description: `${what}, dark, flat colors, few details, for a small dark platform game`,
+        lower_description: what,
         transition_description: edge,
         transition_size: 0.25,
         tile_size: { width: 16, height: 16 },
         mode: 'standard',
+        outline: LOOK.outline,
         shading: LOOK.shading,
         detail: LOOK.detail,
     }

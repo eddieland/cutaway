@@ -4,15 +4,15 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { mock, test } from 'node:test'
 
-import { PALETTE, rgbOf } from '../show/palette.ts'
+import { ART_COLORS, rgbOf } from '../show/palette.ts'
 import { SPRITES } from '../show/sprites.ts'
 import type { SpriteSpec } from '../show/sprites.ts'
 import { cutBase } from './cut.ts'
 import { cutAll, make } from './make.ts'
-import { JOBS, TAKES, TRIAL } from './plan.ts'
+import { JOBS, TAKES } from './plan.ts'
 import { blank, decode, encode } from './png.ts'
 import type { Picture } from './png.ts'
-import { boundsOf, toPalette, toSize } from './reduce.ts'
+import { boundsOf, snuff, toPalette, toSize } from './reduce.ts'
 
 /** A plain box, to see where it ends up. It stands for no picture of the game. */
 function box(w: number, h: number, [x, y, wide, high]: readonly number[], color: readonly number[]): Picture {
@@ -33,16 +33,18 @@ test('a PNG comes out as it went in', () => {
 })
 
 test('a picture ends up with the colors of the palette only, in the size asked for, on its feet', () => {
-    const [cut] = cutBase('cobble', box(64, 64, [10, 4, 30, 28], GRAY))
+    const [cut] = cutBase('cobble', box(64, 64, [10, 4, 30, 56], GRAY))
     assert.ok(cut !== undefined)
     assert.deepEqual([cut.picture.w, cut.picture.h], SPRITES.cobble.size)
     assert.equal(boundsOf(cut.picture)?.bottom, SPRITES.cobble.anchor[1])
-    assert.deepEqual([...cut.picture.data.subarray((29 * 32 + 16) * 4, (29 * 32 + 16) * 4 + 3)], rgbOf(PALETTE.stone))
+    const at = (20 * 32 + 12) * 4
+    const known = ART_COLORS.map((hex) => rgbOf(hex).join(' '))
+    assert.ok(known.includes(cut.picture.data.subarray(at, at + 3).join(' ')))
     assert.ok(cut.notes.some((note) => note.includes('64 by 64')))
 })
 
 test('half clear edges are cut hard, and a larger canvas is cut without touching the pixels', () => {
-    const soft = toPalette(box(4, 4, [0, 0, 4, 4], [255, 255, 255, 90]), ['wax'])
+    const soft = toPalette(box(4, 4, [0, 0, 4, 4], [255, 255, 255, 90]), ART_COLORS)
     assert.equal(boundsOf(soft), null)
     const cut = toSize(box(48, 40, [20, 30, 8, 10], GRAY), 32, 32)
     assert.deepEqual(boundsOf(cut), { left: 12, top: 22, right: 20, bottom: 32 })
@@ -55,10 +57,18 @@ test('the plan names only what the list has', () => {
             assert.equal(anims[anim]?.frames, parts.length, `${name}/${anim}`)
         }
     }
-    assert.deepEqual(
-        TRIAL.filter((id) => !JOBS.some((job) => job.id === id)),
-        [],
-    )
+    for (const { start } of Object.values(TAKES).flat()) {
+        assert.ok(start === undefined || JOBS.some(({ id }) => id.endsWith(`/${start[0]}`)))
+    }
+})
+
+test('the flame comes off the hero and is put back where it stood', () => {
+    const lit = box(16, 16, [5, 6, 5, 9], [240, 240, 235, 255])
+    lit.data.set([250, 150, 20, 255], (5 * 16 + 7) * 4)
+    lit.data.set([250, 90, 10, 255], (4 * 16 + 7) * 4)
+    const { picture, wick } = snuff(lit)
+    assert.deepEqual([boundsOf(picture)?.top, wick], [6, [7, 6]])
+    assert.deepEqual(snuff(picture, wick).wick, wick, 'without a flame it stays where it was')
 })
 
 const NAMES = ['NW', 'NE', 'SW', 'SE'] as const
@@ -82,9 +92,9 @@ function standIn(asked: string[]): typeof fetch {
     return (url) => {
         const where = new URL(url instanceof Request ? url.url : url).pathname.replace('/v2', '')
         asked.push(where)
-        const clip = Array.from({ length: 8 }, (_, i) => send(box(32, 32, [10, 10, 10, 18 + (i % 3)], GRAY)))
+        const clip = Array.from({ length: 9 }, (_, i) => send(box(48, 48, [10, 10, 10, 18 + (i % 3)], GRAY)))
         const answers: Readonly<Record<string, object>> = {
-            '/create-image-bitforge': { usage, image: send(box(32, 32, [10, 8, 12, 18], GRAY)) },
+            '/create-image-pixflux': { usage, image: send(box(48, 48, [10, 28, 12, 18], GRAY)) },
             '/animate-with-text-v3': { usage, background_job_id: 'clip' },
             '/background-jobs/clip': { usage, status: 'completed', last_response: { images: clip } },
             '/create-tileset-sidescroller': { usage, background_job_id: 'set', tileset_id: 'one' },
@@ -95,33 +105,27 @@ function standIn(asked: string[]): typeof fetch {
     }
 }
 
-test('the trial asks for seven things, keeps what came, and fills the list with it', async () => {
+test('a run stops at its limit, keeps what came, and fills the list with it', async () => {
     const places = { raw: await mkdtemp(path.join(tmpdir(), 'raw-')), out: await mkdtemp(path.join(tmpdir(), 'out-')) }
     const asked: string[] = []
     mock.method(globalThis, 'fetch', standIn(asked))
     mock.method(console, 'log', () => 0)
     try {
-        const trial = JOBS.filter((job) => TRIAL.includes(job.id))
-        const short = await make(places, trial, 2)
-        assert.deepEqual([short.made.length, short.left.length, short.spent], [2, 5, 2])
-        const rest = trial.filter((job) => !short.made.includes(job.id))
-        const { failed, spent } = await make(places, rest, 10)
-        assert.deepEqual([failed, spent], [[], 5])
+        const wanted = ['hero', 'tiles/sill', 'back/sill', 'hero/run']
+        const jobs = JOBS.filter((job) => wanted.includes(job.id))
+        const short = await make(places, jobs, 4)
+        assert.deepEqual([short.made, short.left], [wanted.slice(0, 3), ['hero/run']])
+        const { failed, made } = await make(places, jobs.slice(3), 10)
+        assert.deepEqual([failed, made], [[], ['hero/run']])
         const calls = asked.length
         const cuts = await cutAll(places)
         assert.equal(asked.length, calls, 'to cut costs nothing')
-        assert.deepEqual(JSON.parse(await readFile(path.join(places.out, 'index.json'), 'utf8')), [
-            'hero',
-            'cobble',
-            'flitch',
-            'tiles/sill',
-            'hero/run',
-            'cobble/walk',
-            'flitch/fly',
-        ])
+        const index: unknown = JSON.parse(await readFile(path.join(places.out, 'index.json'), 'utf8'))
+        assert.ok(typeof index === 'object' && index !== null && 'names' in index)
+        assert.deepEqual(index.names, wanted)
         assert.deepEqual(cuts.find(({ name }) => name === 'tiles/sill')?.notes, [])
         const strip = decode(await readFile(path.join(places.out, 'hero/run.png')))
-        assert.deepEqual([strip.w, strip.h], [32 * 4, 32])
+        assert.deepEqual([strip.w, strip.h], [48 * SPRITES.hero.anims.run.frames, 48])
         // Tile 8: only the lower right corner is ground.
         const sheet = decode(await readFile(path.join(places.out, 'tiles/sill.png')))
         const alpha = (x: number, y: number): number | undefined => sheet.data[(y * sheet.w + x) * 4 + 3]

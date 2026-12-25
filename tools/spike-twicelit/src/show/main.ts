@@ -208,7 +208,7 @@ function toTitle(): void {
             button('Begin again', false, () => askTwice(old)),
         )
     }
-    title.append(keys, make('p', 'quiet', 'A prototype in plain shapes. Keys, a controller or two thumbs.'))
+    title.append(keys, make('p', 'quiet', 'A prototype. Keys, a controller or two thumbs.'))
     show(title, true)
     show(menuKey, false)
     show(ending, false)

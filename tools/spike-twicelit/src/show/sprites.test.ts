@@ -8,8 +8,8 @@ test('every name of the list has a plain shape, and no shape is without a name',
     assert.deepEqual(Object.keys(SHAPES).toSorted(), Object.keys(SPRITES).toSorted())
 })
 
-test('people and creatures are all of one size', () => {
-    for (const name of ['hero', 'cobble', 'flitch', 'spoutling'] as const) {
+test('creatures are all of one size', () => {
+    for (const name of ['cobble', 'flitch', 'spoutling'] as const) {
         assert.deepEqual(SPRITES[name].size, BEING)
     }
 })

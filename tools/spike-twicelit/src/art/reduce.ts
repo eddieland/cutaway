@@ -2,8 +2,7 @@
  * What is done to every picture after it comes back, so that things made one at a time belong together: the size that
  * was asked for, hard edges, feet on the same line, and no color that is not in `palette.ts`.
  */
-import { PALETTE, rgbOf } from '../show/palette.ts'
-import type { Color } from '../show/palette.ts'
+import { rgbOf } from '../show/palette.ts'
 import { blank, cut, paste } from './png.ts'
 import type { Picture } from './png.ts'
 
@@ -14,7 +13,7 @@ function linear(value: number): number {
 /** Lightness and two axes of color in which distance is close to what the eye sees (OKLab). */
 function labOf(r: number, g: number, b: number): readonly [number, number, number] {
     const [lr, lg, lb] = [linear(r), linear(g), linear(b)]
-    const l = Math.cbrt(0.4122 * lr + 0.5363 * lg + 0.0815 * lb)
+    const l = Math.cbrt(0.4122 * lr + 0.5363 * lg + 0.0515 * lb)
     const m = Math.cbrt(0.2119 * lr + 0.6807 * lg + 0.1074 * lb)
     const s = Math.cbrt(0.0883 * lr + 0.2817 * lg + 0.63 * lb)
     return [
@@ -25,10 +24,10 @@ function labOf(r: number, g: number, b: number): readonly [number, number, numbe
 }
 
 /** Every pixel becomes the nearest of these colors, or nothing. */
-export function toPalette(from: Picture, colors: readonly Color[]): Picture {
+export function toPalette(from: Picture, colors: readonly string[]): Picture {
     const to = blank(from.w, from.h)
-    const known = colors.map((name) => {
-        const rgb = rgbOf(PALETTE[name])
+    const known = colors.map((hex) => {
+        const rgb = rgbOf(hex)
         return { rgb, lab: labOf(...rgb) }
     })
     const found = new Map<number, readonly number[]>()
@@ -104,34 +103,55 @@ export function toSize(from: Picture, w: number, h: number): Picture {
     return cut(near, x, near.h - h, w, h)
 }
 
-/**
- * Stands on the ground of its anchor with its middle over it, or hangs in the middle of its frame. The same shift for
- * all of the frames, so that none jumps.
- */
-export function toAnchor(frames: readonly Picture[], [ax, ay]: readonly [number, number], hangs: boolean): Picture[] {
-    const [first] = frames
-    const bounds = first === undefined ? null : boundsOf(first)
-    if (bounds === null) {
-        return [...frames]
-    }
-    const dx = Math.round(ax - (bounds.left + bounds.right) / 2)
-    const middle = (first?.h ?? 0) / 2
-    const dy = hangs ? Math.round(middle - (bounds.top + bounds.bottom) / 2) : ay - bounds.bottom
-    return frames.map((frame) => cut(frame, -dx, -dy, frame.w, frame.h))
+/** Straight up or down until its lowest pixel stands on `ground`. */
+export function toFeet(frame: Picture, ground: number): Picture {
+    const bounds = boundsOf(frame)
+    return bounds === null ? frame : cut(frame, 0, bounds.bottom - ground, frame.w, frame.h)
 }
 
+export function dimmed(from: Picture, light: number): Picture {
+    const to = blank(from.w, from.h)
+    for (let at = 0; at < from.data.length; at++) {
+        to.data[at] = at % 4 === 3 ? 255 : Math.round((from.data[at] ?? 0) * light)
+    }
+    return to
+}
+
+export type Point = readonly [x: number, y: number]
+
 /**
- * Faces change from frame to frame, which is what gives such animations away. So the rows above `row` come from the
- * first frame, one pixel lower in every other frame, and only the legs are taken from the animation.
+ * Takes the flame off the hero's head, and says where it stood: over the wax that it touches. Where a frame shows no
+ * flame on wax, it stood where it did in the frame before.
  */
-export function holdAbove(frames: readonly Picture[], base: Picture, row: number): Picture[] {
-    return frames.map((frame, i) => {
-        const bob = i % 2
-        const to = blank(frame.w, frame.h)
-        paste(cut(frame, 0, row + bob, frame.w, frame.h - row - bob), to, 0, row + bob)
-        paste(cut(base, 0, 0, base.w, row), to, 0, bob)
-        return to
-    })
+export function snuff(from: Picture, before: Point = [0, 0]): { picture: Picture; wick: Point } {
+    const { w, h } = from
+    const to = { w, h, data: new Uint8Array(from.data) }
+    const at = (x: number, y: number): readonly number[] =>
+        x < 0 || y < 0 || x >= w || y >= h
+            ? [0, 0, 0, 0]
+            : [...from.data.subarray((y * w + x) * 4, (y * w + x) * 4 + 4)]
+    const burns = (x: number, y: number): boolean => {
+        const [r = 0, g = 0, b = 0, a = 0] = at(x, y)
+        return a >= 128 && r > 170 && r - b > 60 && g > 50 && g > b
+    }
+    const isWax = (x: number, y: number): boolean => {
+        const [r = 0, g = 0, b = 0, a = 0] = at(x, y)
+        return a >= 128 && Math.min(r, g, b) > 150 && r - b <= 60
+    }
+    const roots: Point[] = []
+    for (let i = 0; i < w * h; i++) {
+        const [x, y] = [i % w, Math.floor(i / w)]
+        if (burns(x, y)) {
+            to.data.fill(0, i * 4, i * 4 + 4)
+            if (isWax(x, y + 1) || isWax(x - 1, y + 1) || isWax(x + 1, y + 1)) {
+                roots.push([x, y])
+            }
+        }
+    }
+    if (roots.length === 0) {
+        return { picture: to, wick: before }
+    }
+    return { picture: to, wick: [Math.round(mean(roots.map(([x]) => x))), Math.min(...roots.map(([, y]) => y)) + 1] }
 }
 
 export function toStrip(frames: readonly Picture[]): Picture {

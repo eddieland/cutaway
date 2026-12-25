@@ -1,0 +1,1120 @@
+{
+  "hero": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["hero-1-0.png"]
+      }
+    ]
+  },
+  "cobble": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["cobble-1-0.png"]
+      }
+    ]
+  },
+  "flitch": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["flitch-1-0.png"]
+      }
+    ]
+  },
+  "spoutling": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["spoutling-1-0.png"]
+      }
+    ]
+  },
+  "douser": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["douser-1-0.png"]
+      }
+    ]
+  },
+  "drop": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 3,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["drop-1-0.png"]
+      }
+    ]
+  },
+  "sconce": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 3,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["sconce-1-0.png"]
+      }
+    ]
+  },
+  "bead": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 3,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["bead-1-0.png"]
+      }
+    ]
+  },
+  "power": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 3,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["power-1-0.png"]
+      }
+    ]
+  },
+  "lever": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 2,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["lever-1-0.png"]
+      }
+    ]
+  },
+  "lamp": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 2,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["lamp-1-0.png"]
+      }
+    ]
+  },
+  "tiles/sill": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 2,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "tiles-sill-1-0.png",
+          "tiles-sill-1-1.png",
+          "tiles-sill-1-2.png",
+          "tiles-sill-1-3.png",
+          "tiles-sill-1-4.png",
+          "tiles-sill-1-5.png",
+          "tiles-sill-1-6.png",
+          "tiles-sill-1-7.png",
+          "tiles-sill-1-8.png",
+          "tiles-sill-1-9.png",
+          "tiles-sill-1-10.png",
+          "tiles-sill-1-11.png",
+          "tiles-sill-1-12.png",
+          "tiles-sill-1-13.png",
+          "tiles-sill-1-14.png",
+          "tiles-sill-1-15.png"
+        ],
+        "corners": [
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "upper"
+          }
+        ]
+      }
+    ]
+  },
+  "tiles/cistern": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 2,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "tiles-cistern-1-0.png",
+          "tiles-cistern-1-1.png",
+          "tiles-cistern-1-2.png",
+          "tiles-cistern-1-3.png",
+          "tiles-cistern-1-4.png",
+          "tiles-cistern-1-5.png",
+          "tiles-cistern-1-6.png",
+          "tiles-cistern-1-7.png",
+          "tiles-cistern-1-8.png",
+          "tiles-cistern-1-9.png",
+          "tiles-cistern-1-10.png",
+          "tiles-cistern-1-11.png",
+          "tiles-cistern-1-12.png",
+          "tiles-cistern-1-13.png",
+          "tiles-cistern-1-14.png",
+          "tiles-cistern-1-15.png"
+        ],
+        "corners": [
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "upper"
+          }
+        ]
+      }
+    ]
+  },
+  "tiles/kiln": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 2,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "tiles-kiln-1-0.png",
+          "tiles-kiln-1-1.png",
+          "tiles-kiln-1-2.png",
+          "tiles-kiln-1-3.png",
+          "tiles-kiln-1-4.png",
+          "tiles-kiln-1-5.png",
+          "tiles-kiln-1-6.png",
+          "tiles-kiln-1-7.png",
+          "tiles-kiln-1-8.png",
+          "tiles-kiln-1-9.png",
+          "tiles-kiln-1-10.png",
+          "tiles-kiln-1-11.png",
+          "tiles-kiln-1-12.png",
+          "tiles-kiln-1-13.png",
+          "tiles-kiln-1-14.png",
+          "tiles-kiln-1-15.png"
+        ],
+        "corners": [
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "lower",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "upper"
+          },
+          {
+            "NW": "upper",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "lower"
+          },
+          {
+            "NW": "upper",
+            "NE": "lower",
+            "SW": "lower",
+            "SE": "upper"
+          },
+          {
+            "NW": "lower",
+            "NE": "upper",
+            "SW": "upper",
+            "SE": "upper"
+          }
+        ]
+      }
+    ]
+  },
+  "back/sill": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 4,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["back-sill-1-0.png"]
+      }
+    ]
+  },
+  "back/cistern": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["back-cistern-1-0.png"]
+      }
+    ]
+  },
+  "back/kiln": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 2,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": ["back-kiln-1-0.png"]
+      }
+    ]
+  },
+  "hero/idle": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-idle-1-0.png",
+          "hero-idle-1-1.png",
+          "hero-idle-1-2.png",
+          "hero-idle-1-3.png",
+          "hero-idle-1-4.png",
+          "hero-idle-1-5.png",
+          "hero-idle-1-6.png",
+          "hero-idle-1-7.png",
+          "hero-idle-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/run": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-run-1-0.png",
+          "hero-run-1-1.png",
+          "hero-run-1-2.png",
+          "hero-run-1-3.png",
+          "hero-run-1-4.png",
+          "hero-run-1-5.png",
+          "hero-run-1-6.png",
+          "hero-run-1-7.png",
+          "hero-run-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/leap": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-leap-1-0.png",
+          "hero-leap-1-1.png",
+          "hero-leap-1-2.png",
+          "hero-leap-1-3.png",
+          "hero-leap-1-4.png",
+          "hero-leap-1-5.png",
+          "hero-leap-1-6.png",
+          "hero-leap-1-7.png",
+          "hero-leap-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/rise": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-rise-1-0.png",
+          "hero-rise-1-1.png",
+          "hero-rise-1-2.png",
+          "hero-rise-1-3.png",
+          "hero-rise-1-4.png",
+          "hero-rise-1-5.png",
+          "hero-rise-1-6.png",
+          "hero-rise-1-7.png",
+          "hero-rise-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/fall": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-fall-1-0.png",
+          "hero-fall-1-1.png",
+          "hero-fall-1-2.png",
+          "hero-fall-1-3.png",
+          "hero-fall-1-4.png",
+          "hero-fall-1-5.png",
+          "hero-fall-1-6.png",
+          "hero-fall-1-7.png",
+          "hero-fall-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/dash": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-dash-1-0.png",
+          "hero-dash-1-1.png",
+          "hero-dash-1-2.png",
+          "hero-dash-1-3.png",
+          "hero-dash-1-4.png",
+          "hero-dash-1-5.png",
+          "hero-dash-1-6.png",
+          "hero-dash-1-7.png",
+          "hero-dash-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/slash": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-slash-1-0.png",
+          "hero-slash-1-1.png",
+          "hero-slash-1-2.png",
+          "hero-slash-1-3.png",
+          "hero-slash-1-4.png",
+          "hero-slash-1-5.png",
+          "hero-slash-1-6.png",
+          "hero-slash-1-7.png",
+          "hero-slash-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/hurt": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-hurt-1-0.png",
+          "hero-hurt-1-1.png",
+          "hero-hurt-1-2.png",
+          "hero-hurt-1-3.png",
+          "hero-hurt-1-4.png",
+          "hero-hurt-1-5.png",
+          "hero-hurt-1-6.png",
+          "hero-hurt-1-7.png",
+          "hero-hurt-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "hero/die": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "hero-die-1-0.png",
+          "hero-die-1-1.png",
+          "hero-die-1-2.png",
+          "hero-die-1-3.png",
+          "hero-die-1-4.png",
+          "hero-die-1-5.png",
+          "hero-die-1-6.png",
+          "hero-die-1-7.png",
+          "hero-die-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "cobble/walk": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "cobble-walk-1-0.png",
+          "cobble-walk-1-1.png",
+          "cobble-walk-1-2.png",
+          "cobble-walk-1-3.png",
+          "cobble-walk-1-4.png",
+          "cobble-walk-1-5.png",
+          "cobble-walk-1-6.png",
+          "cobble-walk-1-7.png",
+          "cobble-walk-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "cobble/charge": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "cobble-charge-1-0.png",
+          "cobble-charge-1-1.png",
+          "cobble-charge-1-2.png",
+          "cobble-charge-1-3.png",
+          "cobble-charge-1-4.png",
+          "cobble-charge-1-5.png",
+          "cobble-charge-1-6.png",
+          "cobble-charge-1-7.png",
+          "cobble-charge-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "cobble/rear": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "cobble-rear-1-0.png",
+          "cobble-rear-1-1.png",
+          "cobble-rear-1-2.png",
+          "cobble-rear-1-3.png",
+          "cobble-rear-1-4.png",
+          "cobble-rear-1-5.png",
+          "cobble-rear-1-6.png",
+          "cobble-rear-1-7.png",
+          "cobble-rear-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "cobble/rest": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "cobble-rest-1-0.png",
+          "cobble-rest-1-1.png",
+          "cobble-rest-1-2.png",
+          "cobble-rest-1-3.png",
+          "cobble-rest-1-4.png",
+          "cobble-rest-1-5.png",
+          "cobble-rest-1-6.png",
+          "cobble-rest-1-7.png",
+          "cobble-rest-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "flitch/fly": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "flitch-fly-1-0.png",
+          "flitch-fly-1-1.png",
+          "flitch-fly-1-2.png",
+          "flitch-fly-1-3.png",
+          "flitch-fly-1-4.png",
+          "flitch-fly-1-5.png",
+          "flitch-fly-1-6.png",
+          "flitch-fly-1-7.png",
+          "flitch-fly-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "flitch/dive": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "flitch-dive-1-0.png",
+          "flitch-dive-1-1.png",
+          "flitch-dive-1-2.png",
+          "flitch-dive-1-3.png",
+          "flitch-dive-1-4.png",
+          "flitch-dive-1-5.png",
+          "flitch-dive-1-6.png",
+          "flitch-dive-1-7.png",
+          "flitch-dive-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "spoutling/sit": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "spoutling-sit-1-0.png",
+          "spoutling-sit-1-1.png",
+          "spoutling-sit-1-2.png",
+          "spoutling-sit-1-3.png",
+          "spoutling-sit-1-4.png",
+          "spoutling-sit-1-5.png",
+          "spoutling-sit-1-6.png",
+          "spoutling-sit-1-7.png",
+          "spoutling-sit-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "spoutling/spit": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "spoutling-spit-1-0.png",
+          "spoutling-spit-1-1.png",
+          "spoutling-spit-1-2.png",
+          "spoutling-spit-1-3.png",
+          "spoutling-spit-1-4.png",
+          "spoutling-spit-1-5.png",
+          "spoutling-spit-1-6.png",
+          "spoutling-spit-1-7.png",
+          "spoutling-spit-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "douser/pace": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "douser-pace-1-0.png",
+          "douser-pace-1-1.png",
+          "douser-pace-1-2.png",
+          "douser-pace-1-3.png",
+          "douser-pace-1-4.png",
+          "douser-pace-1-5.png",
+          "douser-pace-1-6.png",
+          "douser-pace-1-7.png",
+          "douser-pace-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "douser/leap": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "douser-leap-1-0.png",
+          "douser-leap-1-1.png",
+          "douser-leap-1-2.png",
+          "douser-leap-1-3.png",
+          "douser-leap-1-4.png",
+          "douser-leap-1-5.png",
+          "douser-leap-1-6.png",
+          "douser-leap-1-7.png",
+          "douser-leap-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "douser/rush": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "douser-rush-1-0.png",
+          "douser-rush-1-1.png",
+          "douser-rush-1-2.png",
+          "douser-rush-1-3.png",
+          "douser-rush-1-4.png",
+          "douser-rush-1-5.png",
+          "douser-rush-1-6.png",
+          "douser-rush-1-7.png",
+          "douser-rush-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "douser/stun": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "douser-stun-1-0.png",
+          "douser-stun-1-1.png",
+          "douser-stun-1-2.png",
+          "douser-stun-1-3.png",
+          "douser-stun-1-4.png",
+          "douser-stun-1-5.png",
+          "douser-stun-1-6.png",
+          "douser-stun-1-7.png",
+          "douser-stun-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "douser/draw": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "douser-draw-1-0.png",
+          "douser-draw-1-1.png",
+          "douser-draw-1-2.png",
+          "douser-draw-1-3.png",
+          "douser-draw-1-4.png",
+          "douser-draw-1-5.png",
+          "douser-draw-1-6.png",
+          "douser-draw-1-7.png",
+          "douser-draw-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  },
+  "power/burn": {
+    "use": 1,
+    "tries": [
+      {
+        "seed": 1,
+        "cost": {
+          "generations": 0,
+          "usd": 0
+        },
+        "files": [
+          "power-burn-1-0.png",
+          "power-burn-1-1.png",
+          "power-burn-1-2.png",
+          "power-burn-1-3.png",
+          "power-burn-1-4.png",
+          "power-burn-1-5.png",
+          "power-burn-1-6.png",
+          "power-burn-1-7.png",
+          "power-burn-1-8.png"
+        ],
+        "from": 1
+      }
+    ]
+  }
+}
