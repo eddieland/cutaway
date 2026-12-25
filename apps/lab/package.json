@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:here --prefix ../../tools/spike-pixellab",
     "preview": "vite preview"
   },
   "dependencies": {

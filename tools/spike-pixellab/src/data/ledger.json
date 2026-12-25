@@ -1,0 +1,823 @@
+{
+  "anim/candle-spider-1-pounce": {
+    "tool": "/animate-pixminimax",
+    "words": ["crouches low, then springs up with all legs spread and lands hard"],
+    "seconds": 16.0,
+    "generations": 1.0
+  },
+  "anim/candle-spider-1-walk": {
+    "tool": "/animate-pixminimax",
+    "words": ["scuttles forward in place, the eight thin legs lifting in turn, body bobbing"],
+    "seconds": 26.5,
+    "generations": 1.0
+  },
+  "anim/crow-priest-1-strike": {
+    "tool": "/animate-pixminimax",
+    "words": ["raises the hooked staff behind his head and swings it down hard in front of him to the right"],
+    "seconds": 15.8,
+    "generations": 1.0
+  },
+  "anim/crow-priest-1-walk": {
+    "tool": "/animate-pixminimax",
+    "words": ["walks forward in place to the right, leaning on the staff at every second step, cassock swaying"],
+    "seconds": 15.8,
+    "generations": 1.0
+  },
+  "anim/monk-1-cast": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "lifts the open book high above his head, the pages flare up brightly, then thrusts the book",
+      "forward to the right"
+    ],
+    "seconds": 21.1,
+    "generations": 1.0
+  },
+  "anim/monk-1-walk": {
+    "tool": "/animate-pixminimax",
+    "words": ["glides forward in place with slow heavy steps, habit swaying, head bowed over the book"],
+    "seconds": 21.4,
+    "generations": 1.0
+  },
+  "anim/ringer-1-swing": {
+    "tool": "/animate-pixminimax",
+    "words": ["hangs from the rope by its raised arm and swings slowly like a pendulum, legs dangling loose"],
+    "seconds": 15.8,
+    "generations": 1.0
+  },
+  "anim/slag-hound-1-bite": {
+    "tool": "/animate-pixminimax",
+    "words": ["crouches, then leaps to the right with jaws wide open and snaps them shut"],
+    "seconds": 15.8,
+    "generations": 1.0
+  },
+  "anim/stoker-1-walk": {
+    "tool": "/animate-pixminimax",
+    "words": ["stomps forward in place, belly swaying, the fire behind the grate flickering"],
+    "seconds": 15.8,
+    "generations": 1.0
+  },
+  "anim/widow-1-float": {
+    "tool": "/animate-pixminimax",
+    "words": ["floats in place, veil and dress drifting in slow waves, hands rising and sinking"],
+    "seconds": 21.8,
+    "generations": 1.0
+  },
+  "anim/widow-1-reach": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "draws both hands back, then lunges to the right with long pale fingers stretched out, veil",
+      "streaming behind"
+    ],
+    "seconds": 15.8,
+    "generations": 1.0
+  },
+  "cast/candle-spider-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "spider made of black iron candle holders, eight thin iron legs, a cluster of melted unlit white",
+      "candles for a body, one pink ember eye, gothic horror, dark muted colors, cold moonlight rim",
+      "light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 13.0,
+    "generations": 1.0
+  },
+  "cast/candle-spider-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "spider made of black iron candle holders, eight thin iron legs, a cluster of melted unlit white",
+      "candles for a body, one pink ember eye, gothic horror, dark muted colors, cold moonlight rim",
+      "light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 12.8,
+    "generations": 1.0
+  },
+  "cast/choirboy-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "cracked frozen stone choir statue with open mouth, holding a hymn book, frost and small icicles,",
+      "faint pink light inside the mouth, gothic horror, dark muted colors, cold moonlight rim light,",
+      "16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 11.6,
+    "generations": 1.0
+  },
+  "cast/choirboy-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "cracked frozen stone choir statue with open mouth, holding a hymn book, frost and small icicles,",
+      "faint pink light inside the mouth, gothic horror, dark muted colors, cold moonlight rim light,",
+      "16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 8.6,
+    "generations": 1.0
+  },
+  "cast/crow-priest-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "thin priest with the head of a crow, violet-black tattered cassock, long iron hooked staff, one",
+      "pink eye, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game",
+      "sprite, full body, side view facing right"
+    ],
+    "seconds": 10.0,
+    "generations": 1.0
+  },
+  "cast/crow-priest-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "thin priest with the head of a crow, violet-black tattered cassock, long iron hooked staff, one",
+      "pink eye, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game",
+      "sprite, full body, side view facing right"
+    ],
+    "seconds": 14.5,
+    "generations": 1.0
+  },
+  "cast/eel-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "long pale blind eel ghost curling through the air, needle teeth, ribs showing, dim pink light in",
+      "its throat, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game",
+      "sprite, full body, side view facing right"
+    ],
+    "seconds": 9.7,
+    "generations": 1.0
+  },
+  "cast/eel-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "long pale blind eel ghost curling through the air, needle teeth, ribs showing, dim pink light in",
+      "its throat, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game",
+      "sprite, full body, side view facing right"
+    ],
+    "seconds": 13.9,
+    "generations": 1.0
+  },
+  "cast/monk-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "faceless hooded monk in a torn dark blue-gray habit, reading a huge open book whose pages glow",
+      "dim pink, the hood is empty, gothic horror, dark muted colors, cold moonlight rim light, 16-bit",
+      "platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 9.3,
+    "generations": 1.0
+  },
+  "cast/monk-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "faceless hooded monk in a torn dark blue-gray habit, reading a huge open book whose pages glow",
+      "dim pink, the hood is empty, gothic horror, dark muted colors, cold moonlight rim light, 16-bit",
+      "platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 13.6,
+    "generations": 1.0
+  },
+  "cast/npc-bellows-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "old blind bellows man, bandage over the eyes, leather apron, big hand bellows under the arm,",
+      "soot, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game sprite,",
+      "full body, side view facing right"
+    ],
+    "seconds": 9.5,
+    "generations": 1.0
+  },
+  "cast/npc-bellows-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "old blind bellows man, bandage over the eyes, leather apron, big hand bellows under the arm,",
+      "soot, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game sprite,",
+      "full body, side view facing right"
+    ],
+    "seconds": 9.9,
+    "generations": 1.0
+  },
+  "cast/npc-bellwright-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "deaf old bell wright wrapped in thick violet wool, cotton in the ears, tuning fork in the hand,",
+      "white beard with frost, gothic horror, dark muted colors, cold moonlight rim light, 16-bit",
+      "platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 10.0,
+    "generations": 1.0
+  },
+  "cast/npc-bellwright-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "deaf old bell wright wrapped in thick violet wool, cotton in the ears, tuning fork in the hand,",
+      "white beard with frost, gothic horror, dark muted colors, cold moonlight rim light, 16-bit",
+      "platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 15.7,
+    "generations": 1.0
+  },
+  "cast/npc-chandler-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "old candle maker woman with a hunched back, gray shawl, basket full of wicks and white candles,",
+      "kind wrinkled face, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform",
+      "game sprite, full body, side view facing right"
+    ],
+    "seconds": 11.9,
+    "generations": 1.0
+  },
+  "cast/npc-chandler-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "old candle maker woman with a hunched back, gray shawl, basket full of wicks and white candles,",
+      "kind wrinkled face, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform",
+      "game sprite, full body, side view facing right"
+    ],
+    "seconds": 9.7,
+    "generations": 1.0
+  },
+  "cast/npc-ferryman-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "gaunt ferryman sitting in a small stone coffin used as a boat, wide black hat, long pole, gothic",
+      "horror, dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body,",
+      "side view facing right"
+    ],
+    "seconds": 9.5,
+    "generations": 1.0
+  },
+  "cast/npc-ferryman-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "gaunt ferryman sitting in a small stone coffin used as a boat, wide black hat, long pole, gothic",
+      "horror, dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body,",
+      "side view facing right"
+    ],
+    "seconds": 9.8,
+    "generations": 1.0
+  },
+  "cast/ringer-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "broken wooden puppet of a bell ringer hanging from one thick rope by its raised arm, limp legs,",
+      "iron bell skirt, pink light in the chest, gothic horror, dark muted colors, cold moonlight rim",
+      "light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 8.0,
+    "generations": 1.0
+  },
+  "cast/ringer-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "broken wooden puppet of a bell ringer hanging from one thick rope by its raised arm, limp legs,",
+      "iron bell skirt, pink light in the chest, gothic horror, dark muted colors, cold moonlight rim",
+      "light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 9.4,
+    "generations": 1.0
+  },
+  "cast/slag-hound-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "lean hound of black iron plates and cracked slag on four legs, dull red glow in the cracks, open",
+      "jaw, pink eyes, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game",
+      "sprite, full body, side view facing right"
+    ],
+    "seconds": 11.3,
+    "generations": 1.0
+  },
+  "cast/slag-hound-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "lean hound of black iron plates and cracked slag on four legs, dull red glow in the cracks, open",
+      "jaw, pink eyes, gothic horror, dark muted colors, cold moonlight rim light, 16-bit platform game",
+      "sprite, full body, side view facing right"
+    ],
+    "seconds": 9.5,
+    "generations": 1.0
+  },
+  "cast/stoker-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "fat hunched furnace stoker with an iron stove for a belly, red fire behind the grate, coal",
+      "shovel on the shoulder, leather mask, gothic horror, dark muted colors, cold moonlight rim",
+      "light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 10.1,
+    "generations": 1.0
+  },
+  "cast/stoker-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "fat hunched furnace stoker with an iron stove for a belly, red fire behind the grate, coal",
+      "shovel on the shoulder, leather mask, gothic horror, dark muted colors, cold moonlight rim",
+      "light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 9.9,
+    "generations": 1.0
+  },
+  "cast/widow-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "tall widow ghost in a long black veil and mourning dress floating above the floor, long pale",
+      "bony hands, no feet, pink glow under the veil, gothic horror, dark muted colors, cold moonlight",
+      "rim light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 14.2,
+    "generations": 1.0
+  },
+  "cast/widow-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "tall widow ghost in a long black veil and mourning dress floating above the floor, long pale",
+      "bony hands, no feet, pink glow under the veil, gothic horror, dark muted colors, cold moonlight",
+      "rim light, 16-bit platform game sprite, full body, side view facing right"
+    ],
+    "seconds": 8.4,
+    "generations": 1.0
+  },
+  "char/hand": {
+    "tool": "/create-character-v3",
+    "words": [
+      "a pale skull-faced man of white wax in a long black coat with crimson lining, a small flame on",
+      "his head, bare empty hands"
+    ],
+    "seconds": 20.9,
+    "generations": 0.25
+  },
+  "diver/bitforge": {
+    "tool": "/create-image-bitforge",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 20.4,
+    "generations": 1.0
+  },
+  "diver/pixen-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 9.4,
+    "generations": 1.0
+  },
+  "diver/pixen-2": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 9.3,
+    "generations": 1.0
+  },
+  "diver/pixen-3": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 10.3,
+    "generations": 1.0
+  },
+  "diver/pixflux-1": {
+    "tool": "/create-image-pixflux",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 6.9,
+    "generations": 1.0
+  },
+  "diver/pixflux-2": {
+    "tool": "/create-image-pixflux",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 6.1,
+    "generations": 1.0
+  },
+  "diver/pixflux-3": {
+    "tool": "/create-image-pixflux",
+    "words": [
+      "drowned bell diver in a corroded green copper diving helmet with one round window glowing dim",
+      "pink, torn canvas suit, chains wrapped round the arms, heavy lead boots, hunched, gothic horror,",
+      "dark muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view",
+      "facing right"
+    ],
+    "seconds": 4.6,
+    "generations": 1.0
+  },
+  "equip/estimate": {
+    "tool": "/characters/{id}/equipment/items",
+    "words": ["a needle-thin quick dagger held in the right hand"],
+    "seconds": 0.4,
+    "generations": 0
+  },
+  "equip/state-clapper": {
+    "tool": "/create-character-state",
+    "words": [
+      "he holds a huge heavy war hammer with an iron bell clapper as its head in both hands, head",
+      "resting low in front of him"
+    ],
+    "seconds": 55.8,
+    "generations": 10.0
+  },
+  "equip/state-needle": {
+    "tool": "/create-character-state",
+    "words": [
+      "he holds a needle-thin quick silver dagger with a crimson grip in his right hand, pointing",
+      "forward and down"
+    ],
+    "seconds": 58.3,
+    "generations": 10.0
+  },
+  "hand/cast": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "lifts his open right hand in front of his chest, palm up, then pushes the open palm forward to",
+      "the right and holds it there, coat blown back, unarmed, no weapon, no props"
+    ],
+    "seconds": 63.0,
+    "generations": 1.0
+  },
+  "hand/climb": {
+    "tool": "/animate-pixminimax",
+    "words": ["reaches both arms up to a ledge above, hangs from it, pulls himself up with bent elbows"],
+    "seconds": 21.4,
+    "generations": 1.0
+  },
+  "hand/die": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "sinks to his knees, slumps forward and melts into a low puddle of white wax with the empty coat",
+      "lying on it, the flame goes out"
+    ],
+    "seconds": 52.2,
+    "generations": 2.0
+  },
+  "hand/hurt": {
+    "tool": "/animate-pixminimax",
+    "words": ["is hit in the chest and thrown back, head snapping back, one arm up, then staggers"],
+    "seconds": 26.2,
+    "generations": 1.0
+  },
+  "hand/jump": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "crouches and leaps straight up, coat flaring, then falls down with the coat billowing upward,",
+      "unarmed, no weapon, no props"
+    ],
+    "seconds": 26.2,
+    "generations": 1.0
+  },
+  "hand/kneel": {
+    "tool": "/animate-pixminimax",
+    "words": ["sinks down on one knee and bows his head, unarmed, no weapon, no props"],
+    "seconds": 36.8,
+    "generations": 1.0
+  },
+  "hand/run": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "runs fast in place facing right, long continuous strides, legs clearly crossing, long coat",
+      "streaming behind, no stopping"
+    ],
+    "seconds": 26.8,
+    "generations": 1.0
+  },
+  "hand/run-loop": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "keeps running fast in place to the right, long continuous even strides, legs crossing, coat",
+      "streaming behind, no stopping or settling"
+    ],
+    "seconds": 42.7,
+    "generations": 1.0
+  },
+  "hand/stand": {
+    "tool": "/animate-pixminimax",
+    "words": ["stands relaxed and breathes, chest and shoulders gently rising, coat and head flame sway a", "little"],
+    "seconds": 26.1,
+    "generations": 1.0
+  },
+  "hand/swing": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "raises his right arm high behind his head, then swings it down hard in front of him in a wide",
+      "overhand arc, torso twisting, ends low and forward, unarmed, no weapon, no props"
+    ],
+    "seconds": 26.1,
+    "generations": 1.0
+  },
+  "hand/swing-b": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "moves his right arm: lifts it up behind his head, elbow bent, then brings the forearm down in",
+      "front until the fist is low and forward, knees bending. slow and heavy, moving, empty hands, no",
+      "weapon, no props, no effects"
+    ],
+    "seconds": 26.5,
+    "generations": 1.0
+  },
+  "hand/swing-c": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "pantomimes chopping wood without an axe: both arms go up over his head, then both fists come",
+      "down in front to knee height, back bends, then he straightens up"
+    ],
+    "seconds": 26.1,
+    "generations": 1.0
+  },
+  "hand/throw": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "winds his right arm far back, steps forward and hurls with a whipping motion, arm ends stretched",
+      "out straight to the right, unarmed, no weapon, no props"
+    ],
+    "seconds": 21.0,
+    "generations": 1.0
+  },
+  "hand/thrust": {
+    "tool": "/animate-pixminimax",
+    "words": [
+      "pulls his right fist back to the hip, then lunges forward and thrusts the right arm straight out",
+      "to the right at shoulder height, unarmed, no weapon, no props"
+    ],
+    "seconds": 36.6,
+    "generations": 1.0
+  },
+  "hands/flash": {
+    "tool": "/edit-image-pro-flash",
+    "words": ["Remove the sword. His hand is empty. Change nothing else."],
+    "seconds": 16.1,
+    "generations": 5.0
+  },
+  "hands/inpaint-flash": {
+    "tool": "/inpaint-image-pro-flash",
+    "words": ["nothing there but an empty pale hand below the sleeve, transparent background"],
+    "seconds": 16.2,
+    "generations": 5.0
+  },
+  "hands/inpaint-old": {
+    "tool": "/inpaint",
+    "words": ["a man in a long black coat, empty pale hand"],
+    "seconds": 29.4,
+    "generations": 1.0
+  },
+  "hands/old": {
+    "tool": "/edit-image",
+    "words": ["remove the sword, empty hands"],
+    "seconds": 5.4,
+    "generations": 1.0
+  },
+  "hands/pixen": {
+    "tool": "/edit-image-pixen",
+    "words": ["remove the sword, both hands empty and hanging at his sides, keep everything else the same"],
+    "seconds": 10.5,
+    "generations": 1.0
+  },
+  "hands/pro": {
+    "tool": "/edit-images-v2",
+    "words": ["Remove the sword. His hand is empty. Change nothing else."],
+    "seconds": 21.5,
+    "generations": 10.0
+  },
+  "item32/censer-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "one single black iron censer with holes glowing orange on a long thin chain, game item icon,",
+      "pointing diagonally up-right, filling the frame, gothic horror, dark muted colors, cold",
+      "moonlight rim light"
+    ],
+    "seconds": 7.3,
+    "generations": 1.0
+  },
+  "item32/clapper-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "one single huge heavy war hammer made from an iron church bell clapper on a long black shaft,",
+      "game item icon, pointing diagonally up-right, filling the frame, gothic horror, dark muted",
+      "colors, cold moonlight rim light"
+    ],
+    "seconds": 7.7,
+    "generations": 1.0
+  },
+  "item32/finger-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "one single pale bony finger of a saint tied with a red thread, its tip burns like a candle, game",
+      "item icon, pointing diagonally up-right, filling the frame, gothic horror, dark muted colors,",
+      "cold moonlight rim light"
+    ],
+    "seconds": 7.6,
+    "generations": 1.0
+  },
+  "item32/handbell-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "one single small black mourning hand bell with a skull on its handle, game item icon, pointing",
+      "diagonally up-right, filling the frame, gothic horror, dark muted colors, cold moonlight rim",
+      "light"
+    ],
+    "seconds": 10.7,
+    "generations": 1.0
+  },
+  "item32/hourglass-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "one single cracked hourglass in a black iron frame, filled with white wax, game item icon,",
+      "pointing diagonally up-right, filling the frame, gothic horror, dark muted colors, cold",
+      "moonlight rim light"
+    ],
+    "seconds": 10.1,
+    "generations": 1.0
+  },
+  "item32/needle-1": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "one single needle-thin quick dagger with a dark crimson grip, game item icon, pointing",
+      "diagonally up-right, filling the frame, gothic horror, dark muted colors, cold moonlight rim",
+      "light"
+    ],
+    "seconds": 6.6,
+    "generations": 1.0
+  },
+  "mover/run-old": {
+    "tool": "/animate-with-text",
+    "words": ["run"],
+    "seconds": 61.5,
+    "generations": 1.0
+  },
+  "mover/run-pro": {
+    "tool": "/animate-with-text-v2",
+    "words": [
+      "runs fast in place facing right, long continuous strides, legs clearly crossing, long coat",
+      "streaming behind, no stopping"
+    ],
+    "seconds": 52.2,
+    "generations": 10.0
+  },
+  "mover/run-v3": {
+    "tool": "/animate-with-text-v3",
+    "words": [
+      "runs fast in place facing right, long continuous strides, legs clearly crossing, long coat",
+      "streaming behind, no stopping"
+    ],
+    "seconds": 31.3,
+    "generations": 3.0
+  },
+  "mover/swing-v3": {
+    "tool": "/animate-with-text-v3",
+    "words": [
+      "raises his right arm high behind his head, then swings it down hard in front of him in a wide",
+      "overhand arc, torso twisting, ends low and forward, unarmed, no weapon, no props"
+    ],
+    "seconds": 47.2,
+    "generations": 3.0
+  },
+  "rot/hand": {
+    "tool": "/generate-8-rotations-v3",
+    "words": [
+      "a pale skull-faced man of white wax in a long black coat with crimson lining, a small flame on",
+      "his head, bare empty hands"
+    ],
+    "seconds": 42.1,
+    "generations": 1.0
+  },
+  "size/128": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 11.1,
+    "generations": 1.0
+  },
+  "size/16": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 8.0,
+    "generations": 1.0
+  },
+  "size/24": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 10.2,
+    "generations": 1.0
+  },
+  "size/256": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 11.6,
+    "generations": 1.0
+  },
+  "size/32": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 8.0,
+    "generations": 1.0
+  },
+  "size/400": {
+    "tool": "/create-image-pixflux",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 42.8,
+    "generations": 1.0
+  },
+  "size/64": {
+    "tool": "/create-image-pixen",
+    "words": [
+      "pale swordsman made of white candle wax with a skull face, long black coat with dark crimson",
+      "lining, small orange flame on top of the head, thin silver sword held low, gothic horror, dark",
+      "muted colors, cold moonlight rim light, 16-bit platform game sprite, full body, side view facing",
+      "right"
+    ],
+    "seconds": 21.4,
+    "generations": 1.0
+  },
+  "skel/estimate-hero": {
+    "tool": "/estimate-skeleton",
+    "words": [""],
+    "seconds": 0,
+    "generations": 0.1
+  },
+  "skel/hand64": {
+    "tool": "/estimate-skeleton",
+    "words": [""],
+    "seconds": 2.5,
+    "generations": 0.1
+  },
+  "skel/wings": {
+    "tool": "/estimate-custom-skeleton",
+    "words": ["flap and bite"],
+    "seconds": 10.6,
+    "generations": 1.0
+  },
+  "text/hero": {
+    "tool": "/image-to-text",
+    "words": [""],
+    "seconds": 0,
+    "generations": 0.09
+  },
+  "vfx/burst": {
+    "tool": "/vfx",
+    "words": [
+      "a figure made of white candle wax bursts: hot white wax splashes outward in thick drops, a short",
+      "orange flash in the middle, drops fall and cool to pale gray. side view, about 64 pixels wide,",
+      "half a second, once"
+    ],
+    "seconds": 22.5,
+    "generations": 1.0
+  },
+  "vfx/dash": {
+    "tool": "/vfx",
+    "words": [
+      "a dash trail for a dark platform game: a streak of small orange embers and thin pale wax threads",
+      "shooting left, fading fast. side view, about 64x32 pixels, once"
+    ],
+    "seconds": 21.7,
+    "generations": 1.0
+  },
+  "vfx/flame": {
+    "tool": "/vfx",
+    "words": ["a small orange candle flame about 10 pixels tall, flickering softly, side view, loops"],
+    "seconds": 16.9,
+    "generations": 1.0
+  }
+}

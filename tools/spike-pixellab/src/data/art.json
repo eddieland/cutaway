@@ -1,0 +1,767 @@
+{
+  "hand/stand": {
+    "w": 64,
+    "h": 64,
+    "n": 8,
+    "fps": 7,
+    "loop": true,
+    "pivot": [32, 60],
+    "ids": ["hand/stand"]
+  },
+  "hand/run": {
+    "w": 64,
+    "h": 64,
+    "n": 6,
+    "fps": 12,
+    "loop": true,
+    "pivot": [32, 60],
+    "ids": ["hand/run"]
+  },
+  "hand/run-loop": {
+    "w": 64,
+    "h": 64,
+    "n": 8,
+    "fps": 13,
+    "loop": true,
+    "pivot": [32, 60],
+    "ids": ["hand/run-loop"]
+  },
+  "hand/swing": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 14,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/swing"]
+  },
+  "hand/swing-b": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 14,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/swing-b"]
+  },
+  "hand/swing-c": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 14,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/swing-c"]
+  },
+  "hand/thrust": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 14,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/thrust"]
+  },
+  "hand/throw": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 14,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/throw"]
+  },
+  "hand/cast": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/cast"]
+  },
+  "hand/kneel": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 10,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/kneel"]
+  },
+  "hand/jump": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/jump"]
+  },
+  "hand/hurt": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/hurt"]
+  },
+  "hand/die": {
+    "w": 64,
+    "h": 64,
+    "n": 13,
+    "fps": 10,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/die"]
+  },
+  "hand/climb": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 10,
+    "loop": false,
+    "pivot": [32, 60],
+    "ids": ["hand/climb"]
+  },
+  "hero/before": {
+    "w": 64,
+    "h": 64,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [32, 60],
+    "ids": []
+  },
+  "hands/pixen": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": ["hands/pixen"]
+  },
+  "hands/flash": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": ["hands/flash"]
+  },
+  "hands/pro": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": ["hands/pro"]
+  },
+  "hands/old": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": ["hands/old"]
+  },
+  "hands/inpaint-old": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": ["hands/inpaint-old"]
+  },
+  "hands/inpaint-flash": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": ["hands/inpaint-flash"]
+  },
+  "hands/before": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [25, 46],
+    "ids": []
+  },
+  "rot/hand": {
+    "w": 64,
+    "h": 64,
+    "n": 8,
+    "fps": 6,
+    "loop": true,
+    "pivot": [32, 60],
+    "ids": ["rot/hand"]
+  },
+  "mover/run-old": {
+    "w": 64,
+    "h": 64,
+    "n": 4,
+    "fps": 10,
+    "loop": true,
+    "pivot": [31, 59],
+    "ids": ["mover/run-old"]
+  },
+  "mover/run-v3": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 10,
+    "loop": true,
+    "pivot": [30, 60],
+    "ids": ["mover/run-v3"]
+  },
+  "mover/run-pro": {
+    "w": 64,
+    "h": 64,
+    "n": 16,
+    "fps": 10,
+    "loop": true,
+    "pivot": [28, 60],
+    "ids": ["mover/run-pro"]
+  },
+  "mover/swing-v3": {
+    "w": 64,
+    "h": 64,
+    "n": 9,
+    "fps": 10,
+    "loop": true,
+    "pivot": [30, 60],
+    "ids": ["mover/swing-v3"]
+  },
+  "cast/candle-spider-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 44],
+    "ids": ["cast/candle-spider-1"]
+  },
+  "cast/candle-spider-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 40],
+    "ids": ["cast/candle-spider-2"]
+  },
+  "cast/choirboy-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 47],
+    "ids": ["cast/choirboy-1"]
+  },
+  "cast/choirboy-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 46],
+    "ids": ["cast/choirboy-2"]
+  },
+  "cast/crow-priest-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 47],
+    "ids": ["cast/crow-priest-1"]
+  },
+  "cast/crow-priest-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["cast/crow-priest-2"]
+  },
+  "cast/eel-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [21, 44],
+    "ids": ["cast/eel-1"]
+  },
+  "cast/eel-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 43],
+    "ids": ["cast/eel-2"]
+  },
+  "cast/monk-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 47],
+    "ids": ["cast/monk-1"]
+  },
+  "cast/monk-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["cast/monk-2"]
+  },
+  "cast/npc-bellows-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["cast/npc-bellows-1"]
+  },
+  "cast/npc-bellows-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 47],
+    "ids": ["cast/npc-bellows-2"]
+  },
+  "cast/npc-bellwright-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["cast/npc-bellwright-1"]
+  },
+  "cast/npc-bellwright-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["cast/npc-bellwright-2"]
+  },
+  "cast/npc-chandler-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 47],
+    "ids": ["cast/npc-chandler-1"]
+  },
+  "cast/npc-chandler-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [22, 46],
+    "ids": ["cast/npc-chandler-2"]
+  },
+  "cast/npc-ferryman-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 42],
+    "ids": ["cast/npc-ferryman-1"]
+  },
+  "cast/npc-ferryman-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 43],
+    "ids": ["cast/npc-ferryman-2"]
+  },
+  "cast/ringer-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 47],
+    "ids": ["cast/ringer-1"]
+  },
+  "cast/ringer-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 45],
+    "ids": ["cast/ringer-2"]
+  },
+  "cast/slag-hound-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 42],
+    "ids": ["cast/slag-hound-1"]
+  },
+  "cast/slag-hound-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 42],
+    "ids": ["cast/slag-hound-2"]
+  },
+  "cast/stoker-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 46],
+    "ids": ["cast/stoker-1"]
+  },
+  "cast/stoker-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 46],
+    "ids": ["cast/stoker-2"]
+  },
+  "cast/widow-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 41],
+    "ids": ["cast/widow-1"]
+  },
+  "cast/widow-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 42],
+    "ids": ["cast/widow-2"]
+  },
+  "anim/candle-spider-1-pounce": {
+    "w": 48,
+    "h": 48,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [24, 44],
+    "ids": ["anim/candle-spider-1-pounce"]
+  },
+  "anim/candle-spider-1-walk": {
+    "w": 48,
+    "h": 48,
+    "n": 8,
+    "fps": 10,
+    "loop": true,
+    "pivot": [24, 44],
+    "ids": ["anim/candle-spider-1-walk"]
+  },
+  "anim/crow-priest-1-strike": {
+    "w": 48,
+    "h": 48,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [23, 47],
+    "ids": ["anim/crow-priest-1-strike"]
+  },
+  "anim/crow-priest-1-walk": {
+    "w": 48,
+    "h": 48,
+    "n": 8,
+    "fps": 10,
+    "loop": true,
+    "pivot": [23, 47],
+    "ids": ["anim/crow-priest-1-walk"]
+  },
+  "anim/monk-1-cast": {
+    "w": 48,
+    "h": 48,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [24, 47],
+    "ids": ["anim/monk-1-cast"]
+  },
+  "anim/monk-1-walk": {
+    "w": 48,
+    "h": 48,
+    "n": 8,
+    "fps": 10,
+    "loop": true,
+    "pivot": [24, 47],
+    "ids": ["anim/monk-1-walk"]
+  },
+  "anim/ringer-1-swing": {
+    "w": 48,
+    "h": 48,
+    "n": 8,
+    "fps": 10,
+    "loop": true,
+    "pivot": [23, 47],
+    "ids": ["anim/ringer-1-swing"]
+  },
+  "anim/slag-hound-1-bite": {
+    "w": 48,
+    "h": 48,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [23, 42],
+    "ids": ["anim/slag-hound-1-bite"]
+  },
+  "anim/widow-1-float": {
+    "w": 48,
+    "h": 48,
+    "n": 8,
+    "fps": 10,
+    "loop": true,
+    "pivot": [24, 41],
+    "ids": ["anim/widow-1-float"]
+  },
+  "anim/widow-1-reach": {
+    "w": 48,
+    "h": 48,
+    "n": 9,
+    "fps": 12,
+    "loop": false,
+    "pivot": [24, 41],
+    "ids": ["anim/widow-1-reach"]
+  },
+  "diver/bitforge": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 45],
+    "ids": ["diver/bitforge"]
+  },
+  "diver/pixen-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [22, 47],
+    "ids": ["diver/pixen-1"]
+  },
+  "diver/pixen-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["diver/pixen-2"]
+  },
+  "diver/pixen-3": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [23, 47],
+    "ids": ["diver/pixen-3"]
+  },
+  "diver/pixflux-1": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 47],
+    "ids": ["diver/pixflux-1"]
+  },
+  "diver/pixflux-2": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 46],
+    "ids": ["diver/pixflux-2"]
+  },
+  "diver/pixflux-3": {
+    "w": 48,
+    "h": 48,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [24, 45],
+    "ids": ["diver/pixflux-3"]
+  },
+  "size/16": {
+    "w": 16,
+    "h": 16,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [8, 16],
+    "ids": ["size/16"]
+  },
+  "size/24": {
+    "w": 24,
+    "h": 24,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [11, 24],
+    "ids": ["size/24"]
+  },
+  "size/32": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [15, 31],
+    "ids": ["size/32"]
+  },
+  "size/64": {
+    "w": 64,
+    "h": 64,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [29, 62],
+    "ids": ["size/64"]
+  },
+  "size/128": {
+    "w": 128,
+    "h": 128,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [63, 123],
+    "ids": ["size/128"]
+  },
+  "size/256": {
+    "w": 256,
+    "h": 256,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [128, 250],
+    "ids": ["size/256"]
+  },
+  "size/400": {
+    "w": 400,
+    "h": 400,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [200, 364],
+    "ids": ["size/400"]
+  },
+  "item32/censer-1": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [16, 29],
+    "ids": ["item32/censer-1"]
+  },
+  "item32/clapper-1": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [15, 30],
+    "ids": ["item32/clapper-1"]
+  },
+  "item32/finger-1": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [14, 29],
+    "ids": ["item32/finger-1"]
+  },
+  "item32/handbell-1": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [15, 29],
+    "ids": ["item32/handbell-1"]
+  },
+  "item32/hourglass-1": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [16, 30],
+    "ids": ["item32/hourglass-1"]
+  },
+  "item32/needle-1": {
+    "w": 32,
+    "h": 32,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [16, 29],
+    "ids": ["item32/needle-1"]
+  },
+  "back/sill": {
+    "w": 390,
+    "h": 280,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [195, 280],
+    "ids": []
+  },
+  "tiles/sill": {
+    "w": 64,
+    "h": 64,
+    "n": 1,
+    "fps": 0,
+    "loop": true,
+    "pivot": [32, 64],
+    "ids": []
+  }
+}

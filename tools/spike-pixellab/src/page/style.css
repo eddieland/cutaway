@@ -1,0 +1,232 @@
+:root {
+    --ink: #07060d;
+    --night: #0f0d1a;
+    --stone: #8f87a3;
+    --bone: #cfc5ca;
+    --wax: #efe4d2;
+    --light: #ffb94f;
+    --harm: #e4568c;
+    --edge: max(18px, env(safe-area-inset-left));
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--ink);
+    color: var(--bone);
+    font:
+        17px/1.5 Georgia,
+        'Iowan Old Style',
+        'Noto Serif',
+        serif;
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.room {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 72px 0 40px;
+}
+
+.room > :not(canvas, .film) {
+    width: min(100% - 2 * var(--edge), 640px);
+    margin: 0;
+}
+
+.room > canvas {
+    margin: 0 auto;
+}
+
+h1,
+h2 {
+    color: var(--wax);
+    font-weight: 400;
+    font-size: clamp(30px, 7vw, 46px);
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.door {
+    padding-top: 0;
+}
+
+.door > h1 {
+    order: 1;
+    padding-top: 10px;
+}
+
+.door > :not(canvas, h1) {
+    order: 2;
+}
+
+canvas,
+.art {
+    display: block;
+    image-rendering: pixelated;
+}
+
+canvas.walk {
+    outline: none;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+}
+
+canvas.walk:focus-visible {
+    box-shadow: 0 0 0 2px var(--light);
+}
+
+.hint,
+.cost,
+footer {
+    color: var(--stone);
+    font-size: 15px;
+}
+
+.cost {
+    font-variant-numeric: tabular-nums;
+}
+
+.prompt {
+    color: var(--light);
+    font-style: italic;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #38324c;
+    border-radius: 3px;
+    background: var(--night);
+    color: var(--wax);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button[aria-pressed='true'] {
+    border-color: var(--light);
+    color: var(--light);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--light);
+    outline-offset: 2px;
+}
+
+.film {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0 var(--edge);
+}
+
+.film button {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--art) no-repeat;
+    background-size: calc(var(--n) * 100%) 100%;
+    background-position: calc(var(--i) / (var(--n) - 1) * 100%) 0;
+    image-rendering: pixelated;
+}
+
+.film button:hover {
+    background-color: var(--night);
+}
+
+.crowd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 6px;
+}
+
+.room > .crowd {
+    width: min(100% - 2 * var(--edge), 900px);
+}
+
+.crowd img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+}
+
+figure {
+    margin: 0;
+    color: var(--stone);
+    font-size: 15px;
+    text-align: center;
+}
+
+.dial-frame {
+    display: grid;
+    place-items: end center;
+    height: min(100vw - 2 * var(--edge), 400px);
+}
+
+.fit {
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+input[type='range'] {
+    height: 44px;
+    accent-color: var(--light);
+}
+
+footer {
+    padding: 40px var(--edge) 110px;
+    text-align: center;
+}
+
+#ledge {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    justify-content: safe center;
+    overflow-x: auto;
+    padding: 0 8px env(safe-area-inset-bottom);
+    border-top: 1px solid #241f36;
+    background: rgb(7 6 13 / 0.94);
+    scrollbar-width: none;
+}
+
+#ledge a {
+    flex: none;
+    padding: 12px 11px;
+    color: var(--stone);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+#ledge a.here {
+    color: var(--light);
+}

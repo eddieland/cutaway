@@ -1,0 +1,11 @@
+{
+  "name": "@cutaway/spike-pixellab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:here": "vite build --base /pixellab/ --outDir ../../apps/lab/dist/pixellab --emptyOutDir"
+  }
+}
