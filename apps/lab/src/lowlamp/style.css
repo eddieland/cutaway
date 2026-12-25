@@ -1,0 +1,552 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #0b0a14;
+    color: #fff3c8;
+    font:
+        14px/1.3 ui-monospace,
+        'SF Mono',
+        Menlo,
+        Consolas,
+        monospace;
+    -webkit-text-size-adjust: 100%;
+}
+
+#lowlamp {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.picture {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    image-rendering: pixelated;
+    touch-action: none;
+}
+
+.icon {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    image-rendering: pixelated;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+    outline: 2px solid #ffd76a;
+    outline-offset: 2px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* What you carry and what you have left */
+.top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 0;
+    pointer-events: none;
+}
+
+.bars {
+    display: grid;
+    gap: 4px;
+    width: min(58vw, 300px);
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bar .icon,
+.coins .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.track {
+    position: relative;
+    flex: 1;
+    height: 12px;
+    background: #0b0a14;
+    border: 2px solid #4a4e63;
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: #f0a040;
+}
+
+.bag .fill {
+    background: #7a8296;
+}
+
+.notch {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    width: 3px;
+    margin-left: -1px;
+    background: #fff3c8;
+}
+
+.notch.off {
+    opacity: 0;
+}
+
+.late .track {
+    border-color: #e0452c;
+    animation: late 0.5s steps(2) infinite;
+}
+
+.late .fill {
+    background: #e0452c;
+}
+
+@keyframes late {
+    50% {
+        border-color: #fff3c8;
+    }
+}
+
+.count {
+    min-width: 5ch;
+    font-weight: 700;
+    text-shadow: 0 2px #0b0a14;
+}
+
+.count.full {
+    color: #ffd76a;
+}
+
+.purse {
+    text-align: right;
+    font-weight: 700;
+    text-shadow: 0 2px #0b0a14;
+}
+
+.coins {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 20px;
+    line-height: 24px;
+    color: #ffd76a;
+    font-variant-numeric: tabular-nums;
+}
+
+.depth {
+    font-size: 14px;
+    line-height: 24px;
+    color: #c9bfae;
+}
+
+.corner {
+    position: absolute;
+    top: calc(66px + env(safe-area-inset-top));
+    right: 12px;
+    display: flex;
+    gap: 6px;
+}
+
+.small {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #c9bfae;
+    background: rgb(11 10 20 / 70%);
+    border: 2px solid #4a4e63;
+}
+
+.small.off {
+    color: #7a8296;
+    text-decoration: line-through;
+}
+
+.small.sure {
+    color: #ff8a5c;
+    border-color: #e0452c;
+}
+
+.acts {
+    position: absolute;
+    right: 14px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 10px;
+}
+
+.act {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 76px;
+    height: 76px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgb(26 22 48 / 88%);
+    border: 2px solid #7a8296;
+    box-shadow: 0 4px #0b0a14;
+}
+
+.act:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px #0b0a14;
+}
+
+.act:disabled {
+    opacity: 0.45;
+}
+
+/* Words over the picture */
+.say {
+    position: absolute;
+    top: calc(118px + env(safe-area-inset-top));
+    left: 50%;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    max-width: min(88vw, 420px);
+    padding: 8px 14px 10px;
+    text-align: center;
+    text-wrap: balance;
+    background: rgb(11 10 20 / 84%);
+    border: 2px solid #5a3a5e;
+    opacity: 0;
+    transform: translate(-50%, -8px);
+    transition:
+        opacity 0.2s,
+        transform 0.2s;
+    pointer-events: none;
+}
+
+.say.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.say strong {
+    font-size: 16px;
+    color: #ffd76a;
+}
+
+/* The camp */
+.shop {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(100%, 560px);
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+    background: #1a1630;
+    border-top: 4px solid #6b4632;
+    transform: translate(-50%, 102%);
+    visibility: hidden;
+    transition:
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
+        visibility 0s 0.2s;
+}
+
+.shop.open {
+    transform: translate(-50%, 0);
+    visibility: visible;
+    transition:
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
+        visibility 0s;
+}
+
+.cards {
+    display: grid;
+    gap: 6px;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 12px 9px 8px;
+    text-align: left;
+    background: #2d2f42;
+    border: 2px solid #2d2f42;
+}
+
+.card:disabled {
+    cursor: default;
+    color: #94897f;
+}
+
+.card:disabled .icon {
+    opacity: 0.55;
+}
+
+.card.enough {
+    background: #33274e;
+    border-color: #f0a040;
+}
+
+.card.enough:active {
+    background: #5a3a5e;
+}
+
+.words {
+    flex: 1;
+    min-width: 0;
+}
+
+.words strong {
+    display: block;
+}
+
+.enough .words strong,
+.enough .price {
+    color: #ffd76a;
+}
+
+.does {
+    display: block;
+    font-size: 12px;
+    line-height: 1.25;
+    color: #c9bfae;
+}
+
+.card:disabled .does {
+    color: #94897f;
+}
+
+.price {
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.saved {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: #1a1630;
+}
+
+.saved i {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: #c8703c;
+}
+
+.done .saved {
+    display: none;
+}
+
+.go {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.down {
+    flex: 1;
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0a14;
+    background: #f0a040;
+    box-shadow: inset 0 -4px #c8703c;
+}
+
+.down:active {
+    background: #ffd76a;
+}
+
+/* The thumb */
+.stick {
+    position: absolute;
+    inset: 0 auto auto 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.stick.on {
+    opacity: 0.55;
+}
+
+.stick::before,
+.stick i {
+    content: '';
+    position: absolute;
+    border: 2px solid #c9bfae;
+    border-radius: 50%;
+}
+
+.stick::before {
+    inset: -44px auto auto -44px;
+    width: 88px;
+    height: 88px;
+}
+
+.stick i {
+    inset: -16px auto auto -16px;
+    width: 32px;
+    height: 32px;
+    background: #c9bfae;
+}
+
+/* The camera pulled out */
+.pulled .top,
+.pulled .corner,
+.pulled .acts,
+.pulled .say,
+.pulled .shop {
+    display: none;
+}
+
+.whole {
+    position: absolute;
+    inset: auto 0 0;
+    display: none;
+    justify-items: center;
+    gap: 8px;
+    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+    text-align: center;
+    text-wrap: balance;
+}
+
+.whole.on {
+    display: grid;
+}
+
+.whole.end {
+    padding-top: 64px;
+    background: linear-gradient(transparent, rgb(11 10 20 / 92%) 45%);
+    animation: rise 1.4s;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+    }
+}
+
+.whole h1 {
+    margin: 0;
+    max-width: 24ch;
+    font-size: 21px;
+    line-height: 1.2;
+    color: #ffd76a;
+}
+
+.whole p {
+    margin: 0;
+    max-width: 44ch;
+}
+
+.whole small {
+    color: #94897f;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.row .down {
+    flex: none;
+    min-width: 140px;
+}
+
+.labels span {
+    position: absolute;
+    padding: 1px 5px;
+    font-size: 11px;
+    color: #c9bfae;
+    background: rgb(11 10 20 / 72%);
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .whole.end ~ .labels {
+        display: none;
+    }
+}
+
+@media (min-aspect-ratio: 1/1) {
+    .shop {
+        left: auto;
+        right: 0;
+        bottom: 0;
+        width: 400px;
+        max-height: 100%;
+        overflow: auto;
+        border-left: 4px solid #6b4632;
+        transform: translateX(102%);
+    }
+
+    .shop.open {
+        transform: none;
+    }
+
+    .say {
+        top: 26px;
+    }
+
+    .whole.end {
+        inset: auto auto 0 0;
+        justify-items: start;
+        width: 36vw;
+        min-width: 320px;
+        padding: 24px 24px 40px 40px;
+        text-align: left;
+        background: none;
+    }
+}
+
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+    .card {
+        min-height: 46px;
+        padding-block: 3px 6px;
+    }
+
+    .shop {
+        padding-top: 8px;
+    }
+
+    /* The figure and the coins stay in sight; the last cards are a flick away. */
+    .cards {
+        max-height: calc(100dvh - 250px);
+        overflow-y: auto;
+        touch-action: pan-y;
+    }
+}
