@@ -70,7 +70,7 @@ async function readLedger(raw: string): Promise<Ledger> {
 
 async function writeLedger(raw: string, ledger: Ledger): Promise<void> {
     await mkdir(raw, { recursive: true })
-    await writeFile(path.join(raw, 'ledger.json'), `${JSON.stringify(ledger, null, 4)}\n`)
+    await writeFile(path.join(raw, 'ledger.json'), `${JSON.stringify(ledger, null, 2)}\n`)
 }
 
 const tryOf = (ledger: Ledger, id: string): Try | undefined => {
@@ -250,7 +250,10 @@ export async function cutAll(places: Places): Promise<Cut[]> {
     await Promise.all(cuts.map(({ name, picture }) => writeFile(path.join(places.out, `${name}.png`), encode(picture))))
     await mkdir(places.out, { recursive: true })
     const wicks = Object.fromEntries(cuts.flatMap((it) => (it.wicks === undefined ? [] : [[it.name, it.wicks]])))
-    const index = JSON.stringify({ names: cuts.map(({ name }) => name), wicks })
+    // As the formatter would write it, or the check of the formatting fails after every cut.
+    const index = JSON.stringify({ names: cuts.map(({ name }) => name), wicks }, null, 2)
+        .replaceAll(/\[\s+(\d+),\s+(\d+)\s+\]/gu, '[$1, $2]')
+        .replaceAll(/\[\s+(\[\d+, \d+\])\s+\]/gu, '[$1]')
     await writeFile(path.join(places.out, 'index.json'), `${index}\n`)
     return cuts
 }
