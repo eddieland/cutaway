@@ -8,8 +8,8 @@ human predicts, measures on real phones, and has to be able to understand what y
 
 ## Why this exists
 
-For fun and for learning. The goal is to wow Eddie, and he says that this has not been met yet. He plays mostly on his
-phone, but a game may need a computer. A prototype moves to a repository of its own once it shows promise. (His word,
+For fun and for learning. The goal is to wow Eddie, and he says that this has not been met yet. It must be good on a
+phone and may also need a computer. A prototype moves to a repository of its own once it shows promise. (His word,
 written down 2026-12-24.) What comes next, and why in that order, is in `docs/ROADMAP.md`.
 
 ## Read before you start
