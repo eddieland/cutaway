@@ -32,6 +32,8 @@ npm run dev -w @cutaway/spike-twicelit
 `?watch=1` shows the bot's whole game, `&skip=90` from that second on. `?room=k1&powers=7&col=20&row=12` begins in a
 room, and keeps nothing. `?plain=1` leaves out every picture and shows the plain shapes that it was first played in.
 
+The version in plain shapes, before the pictures, is commit `cceb533`.
+
 ## What is where
 
 | Folder       | What                                                                                                  |
@@ -85,10 +87,10 @@ Nobody has played it with real thumbs. The reviewer guesses 20 to 35 minutes for
 
 ## Pixel art from PixelLab
 
-Every being, thing, floor and backdrop is a picture from PixelLab, made on 2026-12-25 after Eddie asked for "dark" and
-"Castlevania". The designs are our own; nothing was made from a picture of a known game. The hazards, gates, light, dust
-and the signs on the screen are still drawn by code. `/art.html` shows the whole cast on the ground of each area, with
-the plain shapes below it.
+Every being, thing, floor and backdrop is a picture from PixelLab, made on 2026-12-25 after Eddie asked for a dark
+theme. The designs are our own; nothing was made from a picture or the name of a known game. The hazards, gates, light,
+dust and the signs on the screen are still drawn by code. `/art.html` shows the whole cast on the ground of each area,
+with the plain shapes below it.
 
 `src/show/sprites.ts` lists every sprite with its size, its anchor, its words and its animations. `src/art/plan.ts` says
 which clips are asked for and which of their frames are used. A name without a picture is drawn as its plain shape.
@@ -120,6 +122,9 @@ What was learned:
   backdrops keep their own and lose half of their light.
 - **The flame is drawn by the game,** as its size says whether there is a dash. The script takes it off the pictures and
   keeps where it stood in every frame.
+- **Look at it in gray.** In a lit room the first set lost the hero's coat and every ledge in the dark. Now a floor's
+  edge is the lightest line of its stone, his flame warms the wall behind him, and he and the boss have a thin pale rim.
+  The test: take a phone's screenshot, make it gray, add 3% of white as the light that lies on the glass.
 
 What came back is kept as it came in `art-raw/`, so nothing is paid for twice. By PixelLab's terms the pictures are
 yours, but they are not CC0: this repository's rule 7 has to be settled before any of them go to `main`.

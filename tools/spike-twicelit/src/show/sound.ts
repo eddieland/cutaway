@@ -16,8 +16,25 @@ type Note = readonly [Wave, number, number, number, number, number?]
 /** Noise: filter from and to in hertz, seconds, loudness. */
 type Rush = readonly ['noise', number, number, number, number, number?]
 
+/** An old bell: its overtones do not agree, and the third among them is minor. That is most of the mood here. */
+const bell = (hertz: number, loud: number, seconds: number, wait = 0): Note[] =>
+    [
+        [0.5, 0.5, 1],
+        [1, 1, 0.8],
+        [1.19, 0.6, 0.6],
+        [1.5, 0.35, 0.45],
+        [2, 0.45, 0.35],
+        [2.74, 0.2, 0.18],
+    ].map(([times = 1, part = 1, lasts = 1]) => {
+        const at = hertz * times
+        return ['sine', at, at, seconds * lasts, loud * part, wait]
+    })
+
 const SOUNDS: Readonly<Partial<Record<NewsKind, readonly (Note | Rush)[]>>> = {
-    jump: [['triangle', 210, 390, 0.1, 0.16]],
+    jump: [
+        ['noise', 380, 1100, 0.12, 0.16],
+        ['triangle', 120, 190, 0.09, 0.12],
+    ],
     land: [['noise', 500, 160, 0.06, 0.14]],
     dash: [
         ['noise', 700, 2600, 0.16, 0.2],
@@ -51,22 +68,13 @@ const SOUNDS: Readonly<Partial<Record<NewsKind, readonly (Note | Rush)[]>>> = {
         ['sine', 520, 520, 0.12, 0.12],
         ['sine', 780, 780, 0.2, 0.12, 0.08],
     ],
-    rest: [
-        ['sine', 392, 392, 0.5, 0.12],
-        ['sine', 494, 494, 0.5, 0.1, 0.09],
-        ['sine', 587, 587, 0.8, 0.1, 0.18],
-    ],
+    rest: [['noise', 300, 1300, 0.35, 0.16], ...bell(294, 0.12, 2.6)],
     bead: [
         ['sine', 587, 587, 0.2, 0.13],
-        ['sine', 740, 740, 0.2, 0.13, 0.1],
+        ['sine', 698, 698, 0.2, 0.13, 0.1],
         ['sine', 880, 880, 0.6, 0.13, 0.2],
     ],
-    power: [
-        ['sine', 294, 294, 1.4, 0.12],
-        ['sine', 440, 440, 1.3, 0.12, 0.14],
-        ['sine', 587, 587, 1.4, 0.12, 0.28],
-        ['triangle', 880, 880, 1.6, 0.07, 0.42],
-    ],
+    power: [...bell(147, 0.16, 3), ...bell(220, 0.1, 2.6, 0.5), ...bell(175, 0.12, 3, 1)],
     lever: [
         ['square', 120, 90, 0.08, 0.12],
         ['noise', 900, 300, 0.2, 0.16, 0.05],
@@ -78,24 +86,16 @@ const SOUNDS: Readonly<Partial<Record<NewsKind, readonly (Note | Rush)[]>>> = {
         ['sine', 150, 40, 0.3, 0.3],
     ],
     crack: [['noise', 1200, 90, 0.6, 0.34]],
-    slam: [
-        ['sine', 110, 34, 0.4, 0.4],
-        ['noise', 700, 80, 0.3, 0.28],
-    ],
+    slam: [['sine', 110, 34, 0.4, 0.4], ['noise', 700, 80, 0.3, 0.28], ...bell(98, 0.12, 1.6)],
     waxed: [
         ['noise', 300, 900, 0.3, 0.26],
         ['sine', 90, 60, 0.3, 0.3],
     ],
-    roar: [
-        ['sawtooth', 70, 46, 1, 0.16],
-        ['noise', 300, 1100, 0.9, 0.18],
-    ],
-    dead: [
-        ['sine', 120, 30, 1.6, 0.3],
-        ['noise', 1600, 80, 1.6, 0.24],
-        ['sine', 587, 587, 1.8, 0.1, 0.5],
-    ],
+    roar: [['sawtooth', 70, 46, 1, 0.16], ['noise', 300, 1100, 0.9, 0.18], ...bell(73, 0.2, 3)],
+    dead: [['sine', 120, 30, 1.6, 0.3], ['noise', 1600, 80, 1.6, 0.24], ...bell(110, 0.18, 4, 0.4)],
+    // The one chord in major is the end.
     lamp: [
+        ...bell(147, 0.14, 4),
         ['sine', 294, 294, 3, 0.12],
         ['sine', 440, 440, 3, 0.12, 0.3],
         ['sine', 587, 587, 3.4, 0.12, 0.6],

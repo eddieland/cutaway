@@ -128,6 +128,9 @@ function pictureTiles(paint: Paint, grid: Grid, image: HTMLImageElement): void {
     paint.globalAlpha = 1
 }
 
+/** The red of the Kilns is as dark as the rest once a room's light lies on the glass, so ash lies on its stones. */
+const EDGES: Readonly<Record<Area, Color>> = { sill: 'sill4', cistern: 'cistern4', kiln: 'bone' }
+
 export function paintGround(grid: Grid, area: Area): HTMLCanvasElement {
     const [canvas, paint] = newCanvas(grid.w * TILE, grid.h * TILE)
     const image = pictureOf(`tiles/${area}`)
@@ -153,6 +156,14 @@ export function paintGround(grid: Grid, area: Area): HTMLCanvasElement {
                 paint.fillRect(x, y + 1, TILE, 2)
                 paint.fillStyle = PALETTE[shades[1]]
                 paint.fillRect(x + 7, y + 5, 2, 3)
+            }
+            const isFloor = cell === Cell.ledge || (groundAt(grid, col, row) && !groundAt(grid, col, row - 1))
+            if (image !== undefined && isFloor && row > 0) {
+                // Where one can stand is the lightest line of the stone: it has to show on a phone in a lit room.
+                paint.fillStyle = PALETTE[EDGES[area]]
+                paint.fillRect(col * TILE, row * TILE, TILE, 1)
+                paint.fillStyle = PALETTE[shades[4]]
+                paint.fillRect(col * TILE, row * TILE + 1, TILE, 1)
             }
         }
     }
@@ -240,9 +251,9 @@ export function drawHazard(paint: Paint, area: Area, x: number, y: number, s: nu
             const at = x + 1 + i * 5
             paint.fillStyle = PALETTE.iron
             fillPoints(paint, [at - 1, y + 16, at + 2, y + 16 - tall, at + 5, y + 16])
+            paint.fillStyle = PALETTE.harm0
+            paint.fillRect(at + 1, y + 16 - tall, 1, 3)
             paint.fillStyle = PALETTE.harm1
-            paint.fillRect(at + 1, y + 16 - tall, 1, 5)
-            paint.fillStyle = PALETTE.harm2
             paint.fillRect(at + 2, y + 18 - tall, 1, 5)
         }
         return
@@ -252,10 +263,10 @@ export function drawHazard(paint: Paint, area: Area, x: number, y: number, s: nu
     paint.fillRect(x, y + 7, 16, 9)
     for (let i = 0; i < 16; i += 2) {
         const wave = Math.round(Math.sin(s * 2.2 + (x + i) * 0.13) * 1.4)
-        paint.fillStyle = hot ? PALETTE.harm1 : PALETTE.harm2
+        paint.fillStyle = PALETTE.harm1
         paint.fillRect(x + i, y + 6 + wave, 2, 2)
         if (i % 8 === 0) {
-            paint.fillStyle = hot ? PALETTE.harm0 : PALETTE.harm1
+            paint.fillStyle = PALETTE.harm0
             paint.fillRect(x + i, y + 6 + wave, 2, 1)
         }
     }

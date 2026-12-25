@@ -12,7 +12,7 @@ import { SHADES, drawFar, drawHazard, paintBackdrop, paintGround } from './groun
 import { drawLook, pictureOf, wickOf } from './looks.ts'
 import { PALETTE } from './palette.ts'
 import type { Color } from './palette.ts'
-import { Pen, fillPoints, lightDisc } from './pen.ts'
+import { Pen, fillPoints, lightDisc, warmDisc } from './pen.ts'
 import type { Paint, Pose } from './pen.ts'
 
 interface Speck {
@@ -355,7 +355,7 @@ export class Scene {
         this.drawFade(game)
     }
 
-    private drawBackdrop({ room }: Game, camX: number, camY: number): void {
+    private drawBackdrop({ room, body, mode }: Game, camX: number, camY: number): void {
         const { area } = room.data
         const { width: w, height: h } = this.canvas
         const [x0, y0] = [Math.max(0, -camX), Math.max(0, -camY)]
@@ -369,6 +369,12 @@ export class Scene {
             paint.fillStyle = PALETTE.ink
             paint.fillRect(0, 0, w, h)
             drawFar(paint, far, camX, Math.max(0, Math.min(1, camY / Math.max(1, room.h * TILE - h))))
+            if (mode !== 'dead') {
+                // His own light on what is behind him, so that a dark coat stands before something brighter.
+                const glow = warmDisc()
+                const half = glow.width / 2
+                paint.drawImage(glow, Math.round(body.x - camX - half), Math.round(body.y - camY - 22 - half))
+            }
             paint.restore()
             return
         }

@@ -198,7 +198,7 @@ function toTitle(): void {
     kept = recall()
     const old = kept
     title.replaceChildren(make('h1', '', 'Twicelit'))
-    title.append(make('p', '', 'Every dash leaves you behind.'))
+    title.append(make('p', '', 'They put out every light but one.'), make('p', '', 'Every dash leaves you behind.'))
     const keys = make('div', 'keys')
     if (old === null) {
         keys.append(button('Begin', true, () => start(NEW_GAME)))

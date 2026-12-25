@@ -148,3 +148,25 @@ export function lightDisc(radius: number): HTMLCanvasElement {
     discs.set(r, canvas)
     return canvas
 }
+
+let warm: HTMLCanvasElement | null = null
+
+/** The same steps, filled with the color of the flame and faint: what a light does to a wall behind it. */
+export function warmDisc(): HTMLCanvasElement {
+    if (warm === null) {
+        const shape = lightDisc(56)
+        warm = document.createElement('canvas')
+        warm.width = shape.width
+        warm.height = shape.height
+        const paint = warm.getContext('2d')
+        if (paint !== null) {
+            paint.globalAlpha = 0.24
+            paint.drawImage(shape, 0, 0)
+            paint.globalAlpha = 1
+            paint.globalCompositeOperation = 'source-in'
+            paint.fillStyle = PALETTE.light3
+            paint.fillRect(0, 0, warm.width, warm.height)
+        }
+    }
+    return warm
+}

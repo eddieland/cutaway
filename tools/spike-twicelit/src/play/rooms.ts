@@ -73,7 +73,7 @@ export const START = { room: 's1', at: [5, 12] } as const
 export const ROOMS: readonly RoomData[] = [
     {
         id: 's1',
-        name: 'Sill’s End',
+        name: 'The West Door',
         area: 'sill',
         on: [0, 3, 2, 1],
         solid: [
@@ -106,7 +106,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 's2',
-        name: 'The Long Sill',
+        name: 'The Long Nave',
         area: 'sill',
         on: [2, 3, 2, 1],
         solid: [
@@ -137,7 +137,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 's3',
-        name: 'The Landing',
+        name: 'The Hanging Stair',
         area: 'sill',
         on: [4, 2, 1, 2],
         solid: [
@@ -168,7 +168,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 's4',
-        name: 'The Draught',
+        name: 'The Cold Gallery',
         area: 'sill',
         on: [5, 2, 2, 1],
         solid: [
@@ -203,7 +203,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 's5',
-        name: 'A Quiet Shelf',
+        name: 'The Side Chapel',
         area: 'sill',
         on: [3, 2, 1, 1],
         solid: [
@@ -220,7 +220,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 'c1',
-        name: 'The Drop Well',
+        name: 'The Drowned Well',
         area: 'cistern',
         on: [4, 4, 1, 2],
         solid: [
@@ -289,7 +289,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 'c3',
-        name: 'The Flicker',
+        name: 'The Ossuary',
         area: 'cistern',
         on: [1, 4, 1, 2],
         solid: [
@@ -451,7 +451,7 @@ export const ROOMS: readonly RoomData[] = [
     },
     {
         id: 'k3',
-        name: 'The Long Hearth',
+        name: 'The Long Furnace',
         area: 'kiln',
         on: [7, 3, 2, 1],
         solid: [

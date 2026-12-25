@@ -145,12 +145,13 @@ export function drawLook<Name extends SpriteName>(
     }
     const x = own === undefined ? 0 : now * w
     const [left, top] = [-spec.anchor[0], -spec.anchor[1]]
-    if (name === 'hero' && pose.all === undefined) {
-        // His coat is as dark as the walls. A thin rim keeps him apart from them, wherever he stands.
-        const rim = inColor(own === undefined ? name : `${name}/${anim}`, image, 'iron')
+    if ((name === 'hero' || name === 'douser') && pose.all === undefined) {
+        // Both are as dark as the walls. A thin rim keeps them apart from those, wherever they stand.
+        const rim = inColor(own === undefined ? name : `${name}/${anim}`, image, name === 'hero' ? 'bone' : 'stone')
+        paint.globalAlpha = 0.75
         paint.drawImage(rim, x, 0, w, h, left - 1, top, w, h)
         paint.drawImage(rim, x, 0, w, h, left + 1, top, w, h)
-        paint.drawImage(rim, x, 0, w, h, left, top - 1, w, h)
+        paint.globalAlpha = 1
     }
     paint.drawImage(from, x, 0, w, h, left, top, w, h)
     paint.restore()
