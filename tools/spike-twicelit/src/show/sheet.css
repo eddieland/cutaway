@@ -1,0 +1,62 @@
+body {
+    margin: 0;
+    background: #0b0a14;
+    color: #bcb1b6;
+    font:
+        15px/1.45 system-ui,
+        sans-serif;
+}
+
+#sheet {
+    display: grid;
+    gap: 28px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+h1 {
+    color: #ffb94f;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+h2 {
+    color: #efe4d2;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+section {
+    display: grid;
+    gap: 10px;
+}
+
+.wide {
+    overflow-x: auto;
+}
+
+.things {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+figure {
+    margin: 0;
+}
+
+figcaption {
+    font-size: 12px;
+}
+
+canvas {
+    display: block;
+    image-rendering: pixelated;
+}

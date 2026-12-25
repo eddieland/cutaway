@@ -9,6 +9,6 @@
     "build:here": "vite build --base /twicelit/ --outDir ../../apps/lab/dist/twicelit --emptyOutDir",
     "prove": "node src/check/prove.ts",
     "bot": "node src/check/bot.ts",
-    "art": "node src/art/make.ts"
+    "art": "NODE_USE_ENV_PROXY=1 node src/art/make.ts"
   }
 }

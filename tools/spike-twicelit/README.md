@@ -58,6 +58,56 @@ What it does **not** say: that no trick exists. The search counts places less th
 keys for 4 frames at a time, so a trick finer than that could slip through (`--fine` looks at 2 pixels). It leaves out
 foes, so being thrown by a blow, or leaping off the recoil of one, is not in it.
 
+## Pixel art from PixelLab
+
+Nothing here is pixel art yet: every thing is a plain shape. `src/show/sprites.ts` lists every sprite with its size, its
+frames and its anchor. A name with a picture in `public/art/` is drawn from the picture, any other as its shape, so they
+can be replaced one by one, and an animation without frames of its own is drawn from the being's one picture.
+
+**1. The key.** Make a token at <https://www.pixellab.ai/account>. In Claude Code on the web, open the settings of the
+environment `cutaway` and add it under **Network secrets**: host `api.pixellab.ai`, header `Authorization`, prefix
+`Bearer`. The environment's proxy puts it into the requests, and no program here sees it. On your own machine, set
+`PIXELLAB_KEY` instead.
+
+**2. The trial.** One command, 7 generations:
+
+```sh
+npm run art -w @cutaway/spike-twicelit -- trial
+```
+
+It makes the hero, two creatures, one set of tiles, and a walk for each of the three, and nothing else.
+
+**3. Look.** `npm run dev -w @cutaway/spike-twicelit`, then `/art.html`: the whole cast on the ground of each area, with
+the plain shapes beside it. The question is whether it looks like one game, and no number answers it.
+
+**4. Then** `-- again cobble` tries one thing again, `-- use cobble 1` goes back to an earlier try, `-- cut` only cuts
+again what is there, and `-- all` makes the rest. `npm run art` alone shows what is missing and spends nothing.
+
+| What                                                                          | Calls | Generations |
+| ----------------------------------------------------------------------------- | ----: | ----------: |
+| The trial: hero, cobble, flitch, tiles of the Sill, and a walk for each being |     7 |           7 |
+| Everything once: 11 things, 3 sets of tiles, 11 clips                         |    25 |    25 to 29 |
+| Everything with two or three tries each, which is what to expect              | 50-75 |    50 to 90 |
+
+The free trial is reported to have 40 fast generations, without the map tools. That is the trial above five times over,
+or everything once and no second try. PixelLab's pages say that not every tool is in the trial, and not which, so tiles
+or clips may be refused; the script then goes on with the rest. Bought by the piece, everything once is about $0.40 at
+the prices on their API page (2026-12-25). These are their numbers, not measured here: no key, no call yet.
+
+What is done about what is known to go wrong:
+
+- **Pictures that do not match.** One style text, one size for all people and creatures, one hero whose picture every
+  other being gets as its example, and afterwards every pixel becomes a color of `palette.ts`.
+- **Stiff walks.** Four frames at most. Squash, tilt, dust, the flame and the light are made in `scene.ts`.
+- **Details that change between frames.** Every clip starts from the one picture of its being. When the hero runs, only
+  the legs come from the clip.
+- **Another size than asked.** Pictures are cut to the list's size and stood on their anchor, and the script says when a
+  thing is much taller or smaller than the game is made for.
+
+What came back is kept as it came in `art-raw/`, with a ledger of what it cost, so nothing is paid for twice. By
+PixelLab's terms the pictures are yours, but they are not CC0: this repository's rule 7 has to be settled before any of
+them go to `main`.
+
 ## To a repository of its own
 
 Copy the folder. It imports nothing from the rest of Cutaway and has no dependencies but `vite` (build) and `typescript`

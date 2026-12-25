@@ -9,7 +9,7 @@ import type { Game, News } from '../play/game.ts'
 import { CAST_FRAMES, Cell, Power, TILE } from '../play/motion.ts'
 import type { Gate } from '../play/rooms.ts'
 import { SHADES, drawHazard, paintBackdrop, paintGround } from './ground.ts'
-import { drawLook } from './looks.ts'
+import { drawLook, heightOf } from './looks.ts'
 import { PALETTE } from './palette.ts'
 import type { Color } from './palette.ts'
 import { Pen, fillPoints, lightDisc } from './pen.ts'
@@ -602,7 +602,7 @@ export class Scene {
                 all,
             })
             if ((game.powers & Power.back) !== 0) {
-                this.flameAt(body.castX, body.castY - 20 * tall, 3 + 4 * left, 0)
+                this.flameAt(body.castX, body.castY - heightOf('hero') * tall, 3 + 4 * left, 0)
                 this.drawThread(body.x, body.y - 14, body.castX, body.castY - 14 * tall)
             }
         }
@@ -638,8 +638,9 @@ export class Scene {
         const wide = Math.max(0.7, Math.min(1.4, this.squash - breath))
         const tilt = body.dash > 0 ? 0.5 : anim === 'run' ? 0.1 : anim === 'hurt' ? -0.3 : 0
         drawLook(paint, 'hero', anim, s, { x: body.x, y: body.y, face: body.face, wide, tall, tilt }, frame)
-        const headX = body.x + Math.sin(tilt) * 20 * tall * body.face
-        const headY = body.y - Math.cos(tilt) * 20 * tall
+        const head = heightOf('hero') * tall
+        const headX = body.x + Math.sin(tilt) * head * body.face
+        const headY = body.y - Math.cos(tilt) * head
         // A small flame has no dash in it.
         this.flameAt(headX, headY, body.charge || body.ground ? 9 : 5, this.lean)
         if (strike >= STRIKE.from && strike <= STRIKE.to) {

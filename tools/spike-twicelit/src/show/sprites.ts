@@ -1,7 +1,7 @@
 /**
  * The list of everything that has a look: its size, where it stands, and its frames. The game asks for a name from
  * this list and nothing else (`looks.ts`). A name with a picture in `public/art/` is drawn from the picture, any other
- * as its plain shape, so the shapes can be replaced one by one.
+ * as its plain shape, so the shapes can be replaced one by one. `src/art/plan.ts` says how each picture is asked for.
  *
  * People and creatures are all made at one size, `BEING`, so that their pixels and outlines agree. Only the Douser is
  * larger, on purpose.
@@ -19,6 +19,8 @@ export interface SpriteSpec {
     readonly size: readonly [number, number]
     /** The pixel of the frame that stands on the ground, or hangs at the thing's place. */
     readonly anchor: readonly [number, number]
+    /** How many pixels high it stands in its frame. The game's boxes are made for this. */
+    readonly tall: number
     /** What it is, in words. */
     readonly what: string
     readonly anims: Readonly<Record<string, Anim>>
@@ -31,6 +33,7 @@ export const SPRITES = {
     hero: {
         size: BEING,
         anchor: FEET,
+        tall: 20,
         what: 'a small candle person: a plump body of cream wax, two dark dots for eyes, short legs, a black wick',
         anims: {
             stand: { frames: 1, fps: 0, does: 'standing still, facing right' },
@@ -45,6 +48,7 @@ export const SPRITES = {
     cobble: {
         size: BEING,
         anchor: FEET,
+        tall: 15,
         what: 'a round gray cobblestone creature with one pink eye and two stubby feet',
         anims: {
             walk: { frames: 4, fps: 7, does: 'waddling to the right' },
@@ -56,6 +60,7 @@ export const SPRITES = {
     flitch: {
         size: BEING,
         anchor: [16, 22],
+        tall: 16,
         what: 'a pale moth-like scrap of ash with two ragged wings and one pink eye',
         anims: {
             fly: { frames: 4, fps: 12, does: 'flapping in place, facing right' },
@@ -66,6 +71,7 @@ export const SPRITES = {
     spoutling: {
         size: BEING,
         anchor: FEET,
+        tall: 21,
         what: 'a squat clay jug creature rooted in the floor, with a round mouth on top and one pink eye',
         anims: {
             sit: { frames: 2, fps: 2, does: 'breathing slowly' },
@@ -76,6 +82,7 @@ export const SPRITES = {
     douser: {
         size: [64, 64],
         anchor: [32, 62],
+        tall: 51,
         what: 'a huge iron candle snuffer, a tall bell with a ring on top, one pink eye in a slit, two short iron feet',
         anims: {
             pace: { frames: 2, fps: 4, does: 'stamping slowly to the right' },
@@ -88,36 +95,42 @@ export const SPRITES = {
     drop: {
         size: [16, 16],
         anchor: [8, 8],
+        tall: 10,
         what: 'a round pink drop of something that burns',
         anims: { fly: { frames: 1, fps: 0, does: 'in flight' } },
     },
     sconce: {
         size: BEING,
         anchor: FEET,
+        tall: 16,
         what: 'a wrought iron candle stand, knee high, with a stub of candle',
         anims: { stand: { frames: 1, fps: 0, does: 'unlit' } },
     },
     bead: {
         size: [16, 16],
         anchor: [8, 14],
+        tall: 11,
         what: 'a glowing bead of amber wax',
         anims: { hang: { frames: 1, fps: 0, does: 'floating' } },
     },
     power: {
         size: BEING,
         anchor: FEET,
+        tall: 26,
         what: 'a small stone altar with a tall amber flame in a glass bell',
         anims: { stand: { frames: 1, fps: 0, does: 'burning' } },
     },
     lever: {
         size: [16, 16],
         anchor: [8, 16],
+        tall: 13,
         what: 'a short iron lever in a stone base, seen from the side',
         anims: { stand: { frames: 2, fps: 0, does: 'leaning left, then leaning right' } },
     },
     lamp: {
         size: [64, 64],
         anchor: [32, 64],
+        tall: 62,
         what: 'a great lighthouse lamp of brass and glass, unlit',
         anims: { stand: { frames: 1, fps: 0, does: 'dark' } },
     },
