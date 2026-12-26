@@ -1,4 +1,5 @@
 import { pose, sleeve, tools } from './actors.ts'
+import { blueBody, nellBody, playerBody, builds, measure } from './bodies.ts'
 import { outfits } from './clothes.ts'
 import { Contacts } from './contact.ts'
 import { loads, onShoulder } from './freight.ts'
@@ -36,6 +37,12 @@ function menu(id: string, choices: readonly string[]) {
     return field
 }
 const person = menu('person', ['Blue elder', 'Nell', 'Player', 'Soldier', 'Officer', 'Milkmaid', 'Smith', 'Boatman'])
+const shape = menu('body', ['As cast', ...builds])
+const fingers = menu('hands', ['Open', 'Point', 'Grip'])
+const sizes = cast.map(([style, seed], i) => [
+    [blueBody, nellBody, playerBody][i] ?? measure(seed, style),
+    ...builds.map((_, block) => measure(seed, style, block)),
+])
 const clothes = menu('clothes', outfits)
 const action = menu('pose', [
     'Stand',
@@ -105,7 +112,14 @@ function frame(ms: number) {
         request()
     }
     if (play.ariaPressed === 'true') {
-        phase = (phase + dt * 0.76) % 1
+        phase =
+            (phase +
+                dt *
+                    0.76 *
+                    (action.selectedIndex === 1
+                        ? (sizes[person.selectedIndex]?.[shape.selectedIndex]?.pace ?? 1)
+                        : 1)) %
+            1
         beat.valueAsNumber = phase * 100
         request()
     }
@@ -119,20 +133,35 @@ function frame(ms: number) {
     const [, seed, coat, pants, skin, hair] = cast[person.selectedIndex] ?? cast[0]
     const style = clothes.selectedIndex
     const mode = action.selectedIndex
+    const body = sizes[person.selectedIndex]?.[shape.selectedIndex] ?? playerBody
     const tool = mode >= 2 && mode <= 7 ? mode - 1 : 0
     const held = tool === 6 ? 4 : tool
     const load = mode >= 8 && mode <= 12 ? mode - 7 : 0
     const fall = mode === 13 ? 0.5 - 0.5 * Math.cos(TAU * phase) : 0
     const step = mode === 1 || (load > 0 && load !== 4) ? 0.64 * Math.sin(phase * TAU) : 0
-    const r = 3.9 * Math.exp((distance.valueAsNumber - 34) * 0.037)
+    const r = 4.5 * Math.exp((distance.valueAsNumber - 34) * 0.037)
     view.f = Math.min(height * 1.15, width * 1.42)
     // Keep the soles above the turn controls on short landscape displays.
     const lift = canvas.clientHeight < 430 ? 0.12 * clamp(r - 2) : 0
-    const focus = 1.125 + 0.58 * clamp((3.9 - r) / 2.4) - fall * 0.52 - lift
+    const focus =
+        body.height * 0.56 + 0.085 + (body.height * 0.44 - 0.213) * clamp((4.5 - r) / 2.86) - fall * 0.52 - lift
     view.orbit(0, focus, 0, 0, 0.12, r)
     const level = detail.selectedIndex === 0 ? detailAt((2 * view.f) / (ratio * r)) : 3 - detail.selectedIndex
     rig.count = 0
-    const row = rig.pose(step, -step, step, tool, phase, phase * TAU, 0, Math.abs(step), load)
+    const row = rig.pose(
+        step,
+        -step,
+        step,
+        tool,
+        phase,
+        phase * TAU,
+        0,
+        Math.abs(step),
+        load,
+        body,
+        0,
+        fingers.selectedIndex,
+    )
     if (fall) {
         rig.fall(fall)
     }
@@ -144,7 +173,7 @@ function frame(ms: number) {
         lights.add(view, 2.4, 1.45, 1.6, 1)
     }
     for (const depth of passes) {
-        gpu.begin(1.8, night ? 0 : 1, night ? 3.4 : 0.175, r, depth, 2)
+        gpu.begin(phase * 4, night ? 0 : 1, night ? 3.4 : 0.175, r, depth, 2)
         if (!depth) {
             gpu.illuminate(lights, 0, 2)
             gpu.occlusion(field)
