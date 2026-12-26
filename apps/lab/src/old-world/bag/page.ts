@@ -1,6 +1,6 @@
 import { beatSec } from '../life.ts'
+import { icon as picture } from '../menus/icons.ts'
 import { isolate, poseName } from '../studies/scene.ts'
-import { picture } from './pictures.ts'
 import { Run, held, stocked, long, name, purpose, stock } from './run.ts'
 import type { Item, Slot, Stage } from './run.ts'
 import { scene } from './scene.ts'

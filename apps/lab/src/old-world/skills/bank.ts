@@ -1,6 +1,7 @@
 import { figure, fragments, pose, tools } from '../actors.ts'
 import { icon, text } from '../art.ts'
 import { feathers } from '../combat/quarry.ts'
+import { workshop } from '../knock.ts'
 import { Lights } from '../lights.ts'
 import { clamp } from '../mesh.ts'
 import { impact, Rig, period } from '../motion.ts'
@@ -11,7 +12,6 @@ import { isolate, poseName } from '../studies/scene.ts'
 import { tree } from '../wild.ts'
 import { thing } from '../world.ts'
 import { beat, capacity, Flask, stemTime } from './cut.ts'
-import { workshop } from './knock.ts'
 import { bank, bead, cap, pole, sleeper, span, stem } from './wharf.ts'
 
 function find<T extends HTMLElement>(selector: string, kind: new () => T) {

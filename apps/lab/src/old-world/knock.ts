@@ -1,4 +1,4 @@
-import { dice } from '../mesh.ts'
+import { dice } from './mesh.ts'
 
 // A short filtered scrape and two dying resonances per contact. Synthesize at the
 // contact key so the next stroke never has to wait for a file or a decoded sample.
