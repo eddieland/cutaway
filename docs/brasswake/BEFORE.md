@@ -1,6 +1,9 @@
 # Reading Bellwick at 6b68522
 
-[Open the sheet](before.pdf) and zoom into a pair. Left is 1440 × 900, right is 390 × 844.
+Zoom into a pair on each sheet. Left is 1440 × 900, right is 390 × 844.
+
+[Bellwick](before-world.webp) · [Riverbank](before-skills.webp) · [Yard](before-combat.webp) ·
+[West road](before-bag.webp)
 
 - World speech shrinks from 13 to 10 px of ink. The clock has 10 on both. The map squeezes six names into 260 px.
 - A seven-row letter stretched to 10 or 11 rows gets uneven strokes. The 14 px stamped titles keep an even step.
