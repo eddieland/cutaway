@@ -1,6 +1,7 @@
 import { pose, sleeve, tools } from './actors.ts'
 import { outfits } from './clothes.ts'
 import { Contacts } from './contact.ts'
+import { loads } from './freight.ts'
 import { Lights } from './lights.ts'
 import { clamp, Mesh, TAU } from './mesh.ts'
 import { Rig } from './motion.ts'
@@ -44,10 +45,7 @@ const action = menu('pose', [
     'Slash',
     'Hammer',
     'Parry',
-    'Sack',
-    'Back basket',
-    'Hand basket',
-    'Sit',
+    ...loads.slice(1),
     'Fall',
 ])
 const mood = menu('mood', ['Worried', 'Pleased', 'Angry'])

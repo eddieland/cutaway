@@ -96,8 +96,8 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         // Keeping discard out of the landscape programs lets the driver reject
         // covered pixels before running the lighting and material shader.
         const flags = (depth ? '\n#define DEPTH' : '') + (figures ? '\n#define FIGURES' : '')
-        compile(gl.VERTEX_SHADER, vertexSource.replace('300 es', `300 es${  flags}`))
-        compile(gl.FRAGMENT_SHADER, (depth ? shadowSource : fragmentSource).replace('300 es', `300 es${  flags}`))
+        compile(gl.VERTEX_SHADER, vertexSource.replace('300 es', `300 es${flags}`))
+        compile(gl.FRAGMENT_SHADER, (depth ? shadowSource : fragmentSource).replace('300 es', `300 es${flags}`))
         gl.linkProgram(program)
         if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
             throw new Error('Could not link shaders')
