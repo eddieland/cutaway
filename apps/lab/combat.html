@@ -39,6 +39,7 @@
             <div id="message">
                 <strong id="event" role="status"></strong>
                 <span id="note"></span>
+                <span id="lesson"></span>
             </div>
         </main>
         <footer>
@@ -52,12 +53,12 @@
                     </div>
                     <label id="picker">
                         <select id="rival" aria-label="Opponent">
+                            <option value="Malt rook">1 · Malt rook</option>
+                            <option value="Kiln ram">2 · Kiln ram</option>
+                            <option value="Fen latch">3 · Fen latch</option>
+                            <option value="Prize bout">Prize · Ram race</option>
                             <option value="mudPie">mudPie · Clicker</option>
                             <option value="MrsKnife">MrsKnife · Timer</option>
-                            <option value="SirSock">SirSock · Blade pure</option>
-                            <option value="teaTax">teaTax · Bow pure</option>
-                            <option value="oldMoss">oldMoss · Spark pure</option>
-                            <option value="Kiln ram">Kiln ram · Beast</option>
                         </select>
                     </label>
                     <button id="fight">Duel</button>
@@ -84,13 +85,24 @@
                 </div>
                 <div id="line">
                     <button id="stance" title="Change training stance"></button>
-                    <span id="order"></span>
+                    <button id="retry" hidden>Same rolls</button><button id="next" hidden>Next</button
+                    ><span id="order"></span>
                 </div>
             </section>
         </footer>
         <dialog id="guide">
             <form method="dialog"><button aria-label="Close guide">×</button></form>
             <h1>Bellwick Yard</h1>
+            <p>
+                Start with the Malt rook. Answer either peck. Watch the ram lift its front feet and step Back on the
+                stomp. The Fen latch shows a small claw, then a large one. Ring on the small claw to pin its shell open,
+                save Back for the crush. Flare goes through a shut shell.
+            </p>
+            <p>
+                In the prize bout, mudPie shoots from the rail while you face the ram. Survive and deal at least 28 of
+                its 55 health to claim the brass. Your blow counts first on ties. Same rolls replays the same dice on
+                each beat. Pick Again for fresh rolls.
+            </p>
             <p>Pick a weapon and rival. Tap the figure or Duel once. Your fighter pursues and attacks automatically.</p>
             <p>
                 Every <b>0.6 seconds</b> the bar fills. One order fits in the gap. Tap again to replace it. The chevrons

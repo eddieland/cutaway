@@ -632,3 +632,35 @@ h1 {
         top: -9px;
     }
 }
+[hidden] {
+    display: none;
+}
+#next,
+#retry {
+    height: 100%;
+    color: var(--gold);
+    font:
+        bold 14px Georgia,
+        serif;
+}
+#lesson:not(:empty) {
+    display: block;
+    font:
+        bold 13px Arial,
+        sans-serif;
+    color: var(--gold);
+    margin-top: 5px;
+}
+@media (max-width: 420px) {
+    #line {
+        gap: 2px;
+    }
+    #next,
+    #retry {
+        font-size: 12px;
+        padding: 0 5px;
+    }
+    #lesson:not(:empty) {
+        font-size: 12px;
+    }
+}

@@ -42,7 +42,7 @@ const names: Record<Order, string> = {
 }
 let build: Build = 'Pure'
 let style: Style = 'Blade'
-let name: Rival = 'mudPie'
+let name: Rival = 'Malt rook'
 let seed = 729
 let game = bout(style, build, name, seed)
 let phase: 'ready' | 'running' | 'ended' = 'ready'
@@ -53,14 +53,72 @@ let lastFrame = -1
 let intent = game.preview('wait', 'wait')
 let quiet = 0
 let hits = ''
-let tries = 0
+let prior = seed
+const next = key('next')
+const retry = key('retry')
+const lesson = node('#lesson', HTMLElement)
+function target() {
+    return game.guest ? 'Kiln ram' : name
+}
+function hint() {
+    if (game.guest) {
+        return 'Outshoot mudPie. Deal 28 and survive to win the brass.'
+    }
+    if (name === 'Malt rook') {
+        return 'Two pecks in a row. Answer as the wings lift.'
+    }
+    if (name === 'Kiln ram') {
+        return 'Back out of the stomp. Ring to finish it first.'
+    }
+    if (name === 'Fen latch') {
+        return 'Answer the small claw. Back away from the big one.'
+    }
+    return build === 'Round'
+        ? 'Switch freely or train Defense with Guard.'
+        : 'Answer their swing to strike first. Risk a sure hit.'
+}
+function forecast() {
+    const { right: b, left: a } = intent
+    const alert = a.hp <= arms[b.weapon].low + arms[b.weapon].spread - 1 + Math.floor(skill(b) / 10) + (b.armed ? 5 : 0)
+    if (intent.a.first) {
+        return intent.b.first ? 'Bells clash · Both hit' : 'You go first · Risk a sure hit'
+    }
+    if (intent.b.attempt && !intent.b.inside) {
+        return 'Clear of the strike'
+    }
+    if (intent.b.first || intent.b.attempt) {
+        let danger = intent.b.first ? 'Answer' : b.armed ? 'Flare' : arms[b.weapon].name
+        if (b.weapon === 'Peck') {
+            danger = b.second ? 'Second peck' : 'First peck'
+        }
+        if (b.weapon === 'Claw') {
+            danger = 'Small claw'
+        }
+        if (b.weapon === 'Crush') {
+            danger = 'Crush'
+        }
+        if (b.weapon === 'Hoof') {
+            danger = 'Stomp'
+        }
+        return alert ? `Lethal · ${danger}!` : `${danger} next!`
+    }
+    if (b.home === 'Claw') {
+        if (b.weapon === 'Crush') {
+            return 'Big claw rising'
+        }
+        return b.openUntil > game.beat ? 'Shell pinned open' : 'Shell shut · Flare pierces'
+    }
+    if (b.home === 'Hoof' && b.due - game.beat === 2) {
+        return 'Hooves rising · 2 beats'
+    }
+    return ''
+}
 
 function score(id: string, f: Fighter, label: string, due: number) {
     node(`#${id} strong`, HTMLElement).textContent = label
     node(`#${id} b`, HTMLElement).textContent = `${f.hp} / ${f.max}`
     node(`#${id} i`, HTMLElement).style.width = `${(100 * f.hp) / f.max}%`
-    node(`#${id} span`, HTMLElement).textContent =
-        `${f.weapon} · ${f.armed ? 'Flare' : f.home === 'Hoof' ? 'Beast' : f.build}`
+    node(`#${id} span`, HTMLElement).textContent = `${f.weapon} · ${f.armed ? 'Flare' : f.beast ? 'Wild' : f.build}`
     const mark = node(`#${id} em`, HTMLElement)
     mark.classList.toggle('now', due === 1 && phase === 'running')
     mark.textContent =
@@ -83,7 +141,7 @@ function outcome(blow: Blow, who: string) {
     if (!blow.contact) {
         return ''
     }
-    const what = blow.flare ? 'Flare' : blow.first ? 'Answer' : who
+    const what = blow.flare ? `${who} · Flare` : blow.first ? `${who} · Answer` : who
     return blow.damage ? `${what} hit ${blow.damage}` : `${what} · ${blow.contact}`
 }
 function show() {
@@ -93,10 +151,15 @@ function show() {
     const youNext = intent.a.first || intent.a.attempt
     const rivalNext = intent.b.first || intent.b.attempt
     score('hero', a, 'You', youNext ? 1 : 1 + until(intent.left, intent.right, beat + 1))
-    score('foe', b, name, rivalNext ? 1 : 1 + until(intent.right, intent.left, beat + 1))
+    score('foe', b, target(), rivalNext ? 1 : 1 + until(intent.right, intent.left, beat + 1))
     node('#beat', HTMLElement).textContent = String(beat)
-    fight.textContent = active ? 'Yield' : phase === 'ended' ? 'Again' : 'Duel'
+    fight.textContent = active ? 'Yield' : phase === 'ended' ? 'Again' : b.beast ? 'Hunt' : 'Duel'
     fight.classList.toggle('running', active)
+    const won = phase === 'ended' && a.hp > 0 && !b.hp
+    retry.hidden = phase !== 'ended'
+    next.hidden = !won || rival.selectedIndex >= 3
+    next.textContent = rival.selectedIndex === 2 ? 'Prize bout' : 'Next beast'
+    lesson.textContent = game.guest ? `Brass · You ${55 - b.hp - game.points}   /   mudPie ${game.points}` : ''
     rival.disabled = active
     for (const id of profiles) {
         key(id).disabled = active
@@ -128,42 +191,28 @@ function show() {
     node('#answer b', HTMLElement).textContent = String(a.bells)
     node('#eat b', HTMLElement).textContent = String(a.food)
     node('#flare b', HTMLElement).textContent = a.armed ? 'On' : `${a.charge}/3`
-    const trained = a.stance === 'Guard' ? 'Defense' : a.weapon === 'Hoof' ? 'Blade' : a.weapon
+    const trained = a.stance === 'Guard' ? 'Defense' : a.weapon === 'Bow' || a.weapon === 'Spark' ? a.weapon : 'Blade'
     const locked = build !== 'Round' && a.home !== a.weapon
     stance.disabled = build !== 'Round' || phase === 'ended'
     stance.textContent = locked
         ? 'Seal · No practice'
         : `${stance.disabled ? '' : '↻ '}${trained} +${a.practice[trained]}`
     const advantage = edge(a.weapon, b.weapon)
-    const matchup = advantage > 0 ? 'Advantage' : advantage < 0 ? 'Disadvantage' : 'Even match'
+    const matchup = b.beast
+        ? rivals[name].role
+        : advantage > 0
+          ? 'Advantage'
+          : advantage < 0
+            ? 'Disadvantage'
+            : 'Even match'
     const gap = distance(a, b)
     if (phase === 'ready') {
-        message.textContent = `Tap ${name} to duel`
-        note.textContent =
-            build === 'Round'
-                ? 'Switch freely or train Defense with Guard.'
-                : 'Answer their swing to strike first. Survive the return.'
+        message.textContent = game.guest ? 'Race for the brass' : `Tap ${name} to ${b.beast ? 'hunt' : 'duel'}`
+        note.textContent = hint()
         order.textContent = `${names[style]} · ${matchup}`
     } else if (active) {
-        const danger = intent.b.first
-            ? 'Answer'
-            : intent.right.armed
-              ? 'Flare'
-              : b.home === 'Hoof'
-                ? 'Stomp'
-                : intent.right.weapon
-        const alert =
-            a.hp <=
-            arms[intent.right.weapon].low +
-                arms[intent.right.weapon].spread -
-                1 +
-                Math.floor(skill(intent.right) / 10) +
-                (intent.right.armed ? 5 : 0)
-        message.textContent = rivalNext
-            ? `${alert ? 'Lethal risk · ' : ''}${danger} incoming!`
-            : youNext
-              ? 'Your swing next'
-              : `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`
+        message.textContent =
+            forecast() || (youNext ? 'Your swing next' : `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`)
         note.textContent = hits || 'Locked on · Your fighter attacks automatically'
         order.textContent =
             queued === 'wait'
@@ -179,7 +228,13 @@ function show() {
         message.textContent =
             !a.hp && !b.hp ? 'Double fall' : a.hp && b.hp ? 'You yielded' : a.hp ? 'Victory' : 'Defeat'
         note.textContent = hits
-        order.textContent = `${beat} beats · ${2 - a.food} eaten · ${tries} bouts`
+        if (game.guest && won) {
+            message.textContent = game.points >= 28 ? 'mudPie wins the brass' : 'The brass is yours'
+        }
+        if (!a.hp && !game.guest) {
+            lesson.textContent = hint()
+        }
+        order.textContent = `${beat} beats`
     }
 }
 function reset() {
@@ -200,7 +255,7 @@ function begin() {
     reset()
     game.left.stance = guard
     phase = 'running'
-    tries++
+    prior = seed
     seed = (seed + 0x9e3779b9) >>> 0
     sound.wake()
     sound.sound(1023, 0.31, 0.08, true)
@@ -211,10 +266,14 @@ function tick() {
     const { left: a, right: b } = game
     const before = a.hp
     const result = game.step(queued, plan)
-    scene.resolve(result.a, result.b)
+    scene.resolve(result.a, result.b, result.shot)
     sound.play(a, result.a)
     sound.play(b, result.b)
     const log = []
+    if (game.guest && result.shot) {
+        sound.play(game.guest, result.shot)
+        log.push(outcome(result.shot, 'mudPie'))
+    }
     if (queued === 'eat') {
         log.push(`Ate +${Math.min(8, a.max - before)}`)
         sound.sound(2218, 0.25, 0.13)
@@ -232,7 +291,7 @@ function tick() {
         log.push(outcome(result.a, 'You'))
     }
     if (result.b.contact) {
-        log.push(outcome(result.b, name))
+        log.push(outcome(result.b, target()))
     }
     if (log.length > 0) {
         hits = log.join('  ·  ')
@@ -257,7 +316,7 @@ function tick() {
     }
     if (!a.hp || !b.hp) {
         phase = 'ended'
-        scene.say(!a.hp && !b.hp ? 'call it even?' : a.hp ? 'again again!' : 'should have eaten')
+        scene.say(!a.hp && !b.hp ? 'call it even?' : a.hp ? 'again again!' : a.food ? 'rolls in pocket!' : 'so close')
         sound.sound(103, 0.37, 0.18, true)
     }
     queued = 'wait'
@@ -290,6 +349,14 @@ for (const id of choices) {
         key(id).addEventListener('click', () => command(id))
     }
 }
+retry.addEventListener('click', () => {
+    seed = prior
+    begin()
+})
+next.addEventListener('click', () => {
+    rival.selectedIndex++
+    rival.dispatchEvent(new Event('change'))
+})
 stance.addEventListener('click', () => {
     game.left.stance = game.left.stance === 'Practice' ? 'Guard' : 'Practice'
     show()
@@ -345,7 +412,7 @@ function frame(ms: number) {
         pace.style.transform = `scaleX(${phase === 'running' ? fraction : 0})`
         scene.draw(
             game,
-            name,
+            target(),
             phase === 'ready',
             phase === 'running' ? intent : undefined,
             beatSec * (1 - fraction),

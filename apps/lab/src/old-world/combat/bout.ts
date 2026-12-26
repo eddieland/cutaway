@@ -4,9 +4,12 @@ export const arms = {
     Blade: { name: 'Reed knife', speed: 3, reach: 1, low: 3, spread: 5, beats: 'Bow' },
     Bow: { name: 'Rook bow', speed: 4, reach: 5, low: 4, spread: 6, beats: 'Spark' },
     Spark: { name: 'Kiln rod', speed: 5, reach: 3, low: 5, spread: 8, beats: 'Blade' },
+    Peck: { name: 'Twin beak', speed: 4, reach: 1, low: 1, spread: 3, beats: '' },
+    Claw: { name: 'Latch claw', speed: 4, reach: 1, low: 3, spread: 4, beats: '' },
+    Crush: { name: 'Lock slam', speed: 2, reach: 1, low: 14, spread: 7, beats: '' },
     Hoof: { name: 'Stone hoof', speed: 6, reach: 1, low: 9, spread: 9, beats: '' },
 } as const
-export type Style = Exclude<keyof typeof arms, 'Hoof'>
+export type Style = 'Blade' | 'Bow' | 'Spark'
 export const styles: Style[] = ['Blade', 'Bow', 'Spark']
 export type Build = 'Pure' | 'Half' | 'Round'
 export type Order = 'wait' | 'eat' | 'answer' | 'back' | 'close' | 'flare' | Style
@@ -22,7 +25,10 @@ export const rivals = {
     SirSock: { style: 'Blade', build: 'Pure', smart: true, role: 'Blade pure' },
     teaTax: { style: 'Bow', build: 'Pure', smart: true, role: 'Bow pure' },
     oldMoss: { style: 'Spark', build: 'Pure', smart: true, role: 'Spark pure' },
-    'Kiln ram': { style: 'Hoof', build: 'Round', smart: false, role: 'Beast' },
+    'Malt rook': { style: 'Peck', build: 'Round', smart: false, role: 'Twin pecks' },
+    'Kiln ram': { style: 'Hoof', build: 'Round', smart: false, role: 'Stomp' },
+    'Fen latch': { style: 'Claw', build: 'Round', smart: false, role: 'Shell' },
+    'Prize bout': { style: 'Hoof', build: 'Round', smart: false, role: 'Contested' },
 } as const
 export type Rival = keyof typeof rivals
 
@@ -30,18 +36,21 @@ export function edge(a: keyof typeof arms, b: keyof typeof arms) {
     return arms[a].beats === b ? 1 : arms[b].beats === a ? -1 : 0
 }
 export function fighter(home: keyof typeof arms, build: Build, tile: number) {
-    const beast = home === 'Hoof'
+    const beast = arms[home].beats === ''
     const stats = builds[build]
-    const max = beast ? 55 : 30 + stats.defense / 2
+    const max = home === 'Peck' ? 23 : home === 'Claw' ? 44 : beast ? 55 : 30 + stats.defense / 2
     return {
         home,
+        beast,
+        second: false,
+        openUntil: 0,
         build,
         weapon: home,
         tile,
         max,
         hp: max,
-        defense: beast ? 6 : stats.defense,
-        due: beast ? 5 : 2,
+        defense: home === 'Peck' ? 0 : beast ? 6 : stats.defense,
+        due: home === 'Peck' ? 3 : home === 'Claw' ? 4 : beast ? 5 : 2,
         bells: stats.bells,
         muted: false,
         chase: false,
@@ -50,15 +59,15 @@ export function fighter(home: keyof typeof arms, build: Build, tile: number) {
         armed: false,
         stance: 'Practice' as Stance,
         practice: { Blade: 0, Bow: 0, Spark: 0, Defense: 0 },
-        used: { Blade: 0, Bow: 0, Spark: 0, Hoof: 0 },
+        used: { Blade: 0, Bow: 0, Spark: 0, Hoof: 0, Peck: 0, Claw: 0, Crush: 0 },
         hits: 0,
     }
 }
 export type Fighter = ReturnType<typeof fighter>
 
 export function skill(a: Fighter) {
-    if (a.home === 'Hoof') {
-        return 30
+    if (a.beast) {
+        return a.home === 'Peck' ? 10 : 30
     }
     return a.weapon === a.home ? builds[a.build].skill : builds[a.build].other
 }
@@ -93,7 +102,7 @@ export function timer(a: Fighter, b: Fighter, beat: number): Order {
     if (!a.armed && a.charge === 3) {
         return 'flare'
     }
-    if (a.build === 'Round' && b.weapon !== 'Hoof' && edge(a.weapon, b.weapon) !== 1 && (ready || incoming)) {
+    if (a.build === 'Round' && !b.beast && edge(a.weapon, b.weapon) !== 1 && (ready || incoming)) {
         return counter(b.weapon)
     }
     if (incoming && b.weapon === 'Hoof' && a.tile > 0 && !ready) {
@@ -152,12 +161,25 @@ function strike(a: Fighter, b: Fighter, beat: number, own: Blow, other: Blow, hi
     a.used[a.weapon]++
     own.flare = a.armed
     const chance = accuracy(a, b)
-    if (a.home !== 'Hoof') {
+    if (a.weapon === 'Peck') {
+        a.due = beat + (a.second ? 4 : 1)
+        a.second = !a.second
+    } else if (a.weapon === 'Claw') {
+        // The little pincer uncovers the hinge. A bell wedges it open through the recovery.
+        a.openUntil = beat + (other.first ? 5 : 2)
+        a.due = beat + 2
+        a.weapon = 'Crush'
+    } else if (a.weapon === 'Crush') {
+        a.weapon = 'Claw'
+        a.due = beat + 4
+    } else if (!a.beast) {
         a.charge = a.armed ? 0 : Math.min(3, a.charge + 1)
         a.armed = false
     }
     if (!own.inside) {
         own.contact = 'Short'
+    } else if (b.home === 'Claw' && beat > b.openUntil && !other.attempt && !own.flare) {
+        own.contact = 'Clang'
     } else if (!other.first && hit >= chance) {
         own.contact = b.weapon === 'Blade' ? 'Parry' : b.defense > 0 ? 'Clang' : 'Dodge'
     } else {
@@ -166,7 +188,10 @@ function strike(a: Fighter, b: Fighter, beat: number, own: Blow, other: Blow, hi
         a.hits++
         if (a.stance === 'Guard' && a.build === 'Round') {
             a.practice.Defense++
-        } else if (a.weapon !== 'Hoof' && (a.build === 'Round' || a.weapon === a.home)) {
+        } else if (
+            (a.weapon === 'Blade' || a.weapon === 'Bow' || a.weapon === 'Spark') &&
+            (a.build === 'Round' || a.weapon === a.home)
+        ) {
             a.practice[a.weapon]++
         }
     }
@@ -195,6 +220,10 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
     const right = fighter(foe.style, foe.build, 5)
     // Four draws per beat, even on quiet beats. A changed order cannot shift the opponent's dice.
     const random = dice(seed)
+    // A second archer at the rail races for the same prize. Separate rolls preserve the solo fight's dice.
+    const guest = name === 'Prize bout' ? fighter('Bow', 'Round', 3) : undefined
+    const outsider = dice(seed ^ 0x71dc)
+    let points = 0
     let beat = 0
     let yielded = false
     function step(one: Order, two: Order) {
@@ -217,11 +246,22 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
         }
         left.hp = Math.max(0, left.hp - b.damage)
         right.hp = Math.max(0, right.hp - a.damage)
-        return { a, b, beat }
+        let shot: Blow | undefined
+        if (guest && guest.due <= beat && right.hp) {
+            shot = swing(guest, right, beat, 'wait', 1)
+            strike(guest, right, beat, shot, { ...b, first: false }, outsider(), outsider())
+            points += Math.min(shot.damage, right.hp)
+            right.hp = Math.max(0, right.hp - shot.damage)
+        }
+        return { a, b, beat, shot }
     }
     return {
         left,
         right,
+        guest,
+        get points() {
+            return points
+        },
         step,
         preview(one: Order, two: Order) {
             return declare({ ...left }, { ...right }, one, two, beat + 1, yielded)

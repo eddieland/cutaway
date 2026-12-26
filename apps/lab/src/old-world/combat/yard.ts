@@ -11,14 +11,17 @@ import { renderer, View } from '../renderer.ts'
 import type { Batch } from '../renderer.ts'
 import { Splats } from '../splats.ts'
 import { banner, door, house, lamp } from '../town.ts'
-import { colossus, tree } from '../wild.ts'
+import { tree } from '../wild.ts'
 import { thing } from '../world.ts'
 import type { Blow, Bout, Fighter } from './bout.ts'
+import { kilnRam, fenLatch, pincer, maltRook, feathers } from './quarry.ts'
 
 const spacing = 1.29
 const stone = (i: number) => (i - 3.5) * spacing
 function scenery() {
     const m = new Mesh()
+    m.part = 10
+    m.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], 0)
     m.surface = fabric.grass
     m.part = 11
     m.quad([-30, 0, -30], [30, 0, -30], [30, 0, 30], [-30, 0, 30], 0x868345)
@@ -153,7 +156,16 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
     const bow = gpu.upload(grip(true), 2)
     const rod = gpu.upload(grip(false), 2)
     const sparks = gpu.upload(fragments(4), 2)
-    const ram = gpu.upload(colossus(), 1)
+    const ram = gpu.upload(kilnRam(), 1)
+    const latch = gpu.upload(fenLatch(), 1)
+    const claws = gpu.upload(pincer(), 2)
+    const rook = gpu.upload(maltRook(), 1)
+    const wings = gpu.upload(feathers(), 2)
+    let windup = 0
+    let gameBeat = 0
+    let visitorRow = 0
+    let visitorX = 0
+    let shotAt = -1
     const splats = new Splats()
     const a = actor(1),
         b = actor(-1)
@@ -185,6 +197,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
             p.blow = p.taken = undefined
         }
         focus = zoom = 0
+        shotAt = -1
         shout = ''
     }
     function apply(p: Actor, blow: Blow, taken: Blow) {
@@ -196,11 +209,15 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
             splats.add(p.target, taken.damage, now, taken.damage >= 10 || taken.flare)
         }
     }
-    function resolve(one: Blow, two: Blow) {
+    function resolve(one: Blow, two: Blow, shot: Blow | undefined) {
+        if (shot?.contact) {
+            shotAt = now
+            splats.add(b.target, shot.damage, now, shot.damage >= 10)
+        }
         apply(a, one, two)
         apply(b, two, one)
     }
-    function animate(p: Actor, f: Fighter, dt: number, remaining: number, destination: number) {
+    function animate(p: Actor, f: Fighter, remaining: number, destination: number) {
         const age = p.age
         const own = p.blow
         const received = p.taken
@@ -212,9 +229,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         const action = Boolean(own?.contact && own.contact !== 'Hush')
         const recoil = Math.sin(clamp(age / 0.25) * Math.PI) * flinch
         const jab = action ? 0.124 * (1 - clamp(age / 0.26)) : 0
-        if (!f.hp) {
-            p.drop = clamp(p.drop + dt * 2.6)
-        }
+        p.drop = f.hp ? 0 : clamp(age * 2.85)
         p.target.x = p.x + p.dir * (jab - recoil - 0.46 * p.drop)
         p.target.y = 0.05 + 0.21 * p.drop
         p.target.z = 0
@@ -229,7 +244,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         p.tool = f.weapon === 'Blade' ? 4 : f.weapon === 'Bow' ? 6 : 5
         p.row = rig.pose(step, 0, 0, parry ? 6 : p.tool, phase, now, 0, p.travel)
         // Rotate the full joint palette around the planted heel, including the weapon and cloth.
-        if (p.drop) {
+        if (p.drop && !f.beast) {
             const angle = p.drop * p.drop * 1.51
             const cs = Math.cos(angle),
                 sn = Math.sin(angle)
@@ -247,9 +262,51 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
     function player(p: Actor, f: Fighter) {
         const x = p.target.x
         const angle = p.dir * Math.PI * 0.5
+        const land = p.blow?.contact ? clamp(1 - p.age / 0.25) : 0
         if (f.home === 'Hoof') {
-            const stomp = p.telegraph ? 0.22 * Math.sin((Math.PI * p.age) / beatSec) : 0
-            model(ram, x + 0.84, 0.16 + stomp - p.drop * 1.6, 0, angle, 0.139, 0.055 * Math.sin(now * 2) + p.drop * 1.3)
+            const lift = clamp(windup * 1.36) * clamp((1 - windup) * 7)
+            model(ram, x + 1.58, 0.174 + lift * 0.08, 0, 0, 0.126, lift * 0.32 - land * 0.065 - p.drop * 1.42)
+        } else if (f.home === 'Peck') {
+            const flap = clamp(windup * 2.6) * clamp((1 - windup) * 4)
+            const y = 0.15 + 0.073 * Math.sin(now * 6) + 0.22 * flap - 0.48 * p.drop
+            const u = x + 0.1 - 0.36 * land
+            model(rook, u, y, 0, 0, 1, 0.32 * flap - 0.44 * land - p.drop * 1.31)
+            for (let sign = -1; sign <= 1; sign += 2) {
+                model(
+                    wings,
+                    u,
+                    y + 0.9,
+                    sign * (0.37 + 0.27 * flap),
+                    -sign * 0.46,
+                    1,
+                    0.15 - flap * (f.second ? 1.62 : 1.22),
+                )
+            }
+        } else if (f.home === 'Claw') {
+            const large = f.weapon === 'Crush'
+            const rise = clamp(windup * 1.86) * clamp((1 - windup) * 7)
+            const base = x + 0.32
+            const y = 0.06 + 0.045 * Math.sin(now * 4)
+            model(latch, base, y, 0, 0, 1, 0.16 * rise - p.drop * 1.6)
+            const big = large ? rise : 0
+            const small = large ? 0 : rise
+            const open = gameBeat <= f.openUntil && f.openUntil > 0
+            model(
+                claws,
+                base - 0.27 - (large ? land * 0.54 : 0),
+                y + 0.66 + 0.25 * small - p.drop,
+                -0.51,
+                0.85,
+                0.9 * small + (open ? -0.64 : 0.04),
+            )
+            model(
+                claws,
+                base - 0.25 - (large ? 0 : land * 0.57),
+                y + 0.75 + 0.48 * big - p.drop,
+                0.5,
+                1.14,
+                1.29 * big + (open ? -0.58 : 0.07),
+            )
         } else {
             const body =
                 f.build === 'Round'
@@ -312,6 +369,10 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
                 i + 2,
             )
         }
+        if (game.guest) {
+            pose(mail, visitorX, 0.03, -1.33, 1.18, 0x13745c, 0x404346, 0xb97c54, 0x422413, visitorRow, 0, 0, 2, 23)
+            pose(bow, visitorX, 0.03, -1.33, 1.18, 0x13745c, 0x404346, 0xb97c54, 0x422413, visitorRow, 0, 0, 26, 23)
+        }
         player(a, game.left)
         player(b, game.right)
         gpu.draw(crowd, 1)
@@ -322,6 +383,10 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         gpu.draw(bow, 1)
         gpu.draw(rod, 1)
         gpu.draw(ram, 2)
+        gpu.draw(latch, 2)
+        gpu.draw(claws, 2)
+        gpu.draw(rook, 2)
+        gpu.draw(wings, 2)
         gpu.draw(sparks, 2)
     }
     function mark(p: Actor, name: string, f: Fighter, ready: boolean) {
@@ -340,13 +405,13 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         c.strokeStyle = color
         c.lineWidth = p.telegraph ? 3.5 : 2
         c.stroke()
-        view.project(x, f.home === 'Hoof' ? 3.25 : 2.16, 0)
+        view.project(x, f.home === 'Hoof' ? 3.22 : f.home === 'Claw' ? 2.42 : 2.16, 0)
         const middle = view.width / 2
         const u =
             p === a
                 ? Math.max(50, Math.min(middle - 45, view.sx))
                 : Math.min(view.width - 54, Math.max(middle + 45, view.sx))
-        const v = Math.max(view.height < 360 ? 80 : 0, view.sy)
+        const v = Math.max(view.height < 360 ? 84 : view.width < 831 ? 174 : 141, view.sy)
         text(c, name, u, v, color, 15)
         for (let i = 0; i < f.bells; i++) {
             const px = Math.round(u + (i - (f.bells - 1) * 0.5) * 12)
@@ -379,13 +444,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         }
     }
     function trail(p: Actor, q: Actor, f: Fighter) {
-        if (
-            p.age > 0.15 ||
-            !p.blow?.contact ||
-            p.blow.contact === 'Hush' ||
-            f.weapon === 'Blade' ||
-            f.weapon === 'Hoof'
-        ) {
+        if (p.age > 0.15 || !p.blow?.contact || p.blow.contact === 'Hush' || f.weapon === 'Blade' || f.beast) {
             return
         }
         const frac = clamp(p.age / 0.15)
@@ -412,14 +471,35 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         b.telegraph = intent ? intent.b.attempt || intent.b.first : false
         rig.count = 0
         field.pixels.fill(0)
-        animate(a, game.left, dt, remaining, intent?.left.tile ?? game.left.tile)
-        animate(b, game.right, dt, remaining, intent?.right.tile ?? game.right.tile)
+        animate(a, game.left, remaining, intent?.left.tile ?? game.left.tile)
+        animate(b, game.right, remaining, intent?.right.tile ?? game.right.tile)
+        gameBeat = game.beat
+        const spanBeats = game.right.home === 'Hoof' || game.right.weapon === 'Crush' ? 2 : 1
+        windup = intent ? clamp(1 - (game.right.due - game.beat - 1 + remaining / beatSec) / spanBeats) : 0
+        if (game.guest) {
+            visitorX = stone(game.guest.tile) - 0.64
+            const readyToFire = game.guest.due === game.beat + 1 && intent !== undefined
+            visitorRow = rig.pose(
+                0,
+                0,
+                0,
+                6,
+                readyToFire ? impact * (1 - remaining / beatSec) : clamp(impact + (now - shotAt) / period),
+            )
+        }
         gpu.uploadRig(rig)
         const beast = game.right.home === 'Hoof'
-        const span = b.x - a.x + (beast ? 2.36 : 0)
-        const target = Math.min(view.height * (beast ? 0.135 : 0.212), view.width / (span + 2.04))
+        const dropLeft = a.drop * 2.5
+        const dropRight = b.drop * (game.right.beast ? 1.2 : 2.38)
+        const extra = beast ? 2.36 : game.right.beast ? 0.84 : 0
+        const span = b.x - a.x + extra + dropLeft + dropRight
+        const target = Math.min(
+            view.height * (beast ? 0.127 : game.right.beast ? 0.186 : 0.212),
+            view.width / (span + 2.04),
+        )
         zoom = zoom ? zoom + (target - zoom) * clamp(dt * 6) : target
-        focus += ((a.x + b.x + (beast ? 1.65 : 0)) * 0.5 - focus) * clamp(dt * 7)
+        const center = (a.x + b.x + extra * 0.72 + dropRight - dropLeft) * 0.5
+        focus += (center - focus) * clamp(dt * 9)
         view.f = 8 * zoom
         view.orbit(focus, 1.16, 0, 0.32, 0.44, 8)
         pass(game, true)
@@ -429,6 +509,20 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         mark(b, rival, game.right, ready)
         trail(a, b, game.left)
         trail(b, a, game.right)
+        if (game.guest) {
+            view.project(visitorX, 2.11, -1.33)
+            text(c, 'mudPie', view.sx, view.sy, '#ade8fe', 14)
+            if (now - shotAt < 0.15) {
+                view.project(visitorX, 1.32, -1.33)
+                c.beginPath()
+                c.moveTo(view.sx, view.sy)
+                view.project(b.x, 1.18, 0)
+                c.lineTo(view.sx, view.sy)
+                c.strokeStyle = '#ffe7a7'
+                c.lineWidth = 2
+                c.stroke()
+            }
+        }
         splats.draw(c, view, now)
         if (shout && now - called < 2.3) {
             view.project(0.23, 2.22, -2.78)
