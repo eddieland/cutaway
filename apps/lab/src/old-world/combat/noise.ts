@@ -6,7 +6,7 @@ import type { Bout, Order } from './bout.ts'
 
 export function noise(output = new Output()) {
     function play(game: Bout, result?: Exchange, plan: Order = 'wait', ate = false, dry = false) {
-        output.send(fightBeat(game, result, plan, ate, dry))
+        output.battle(fightBeat(game, result, plan, ate, dry))
     }
     return {
         wake: output.wake,

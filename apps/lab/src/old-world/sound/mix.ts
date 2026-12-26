@@ -53,7 +53,7 @@ export class Mixer {
         }
         this.count = this.hold = 0
     }
-    add(n: Note, pcm: Float32Array<ArrayBuffer>) {
+    add(n: Note, pcm: Float32Array<ArrayBuffer>, lead = 0) {
         let weakest = this.slots[0]
         let others = 0
         for (const slot of this.slots) {
@@ -79,7 +79,7 @@ export class Mixer {
         weakest.priority = priority
         weakest.pcm = pcm
         weakest.level = n.level * (n.lane === 'crowd' ? 0.24 : 1)
-        weakest.wait = Math.round(n.delay * this.hz)
+        weakest.wait = Math.round((n.delay + lead) * this.hz)
         weakest.pos = weakest.last = 0
         weakest.step = (n.speed * rate) / this.hz
         if (priority >= rank.ready) {

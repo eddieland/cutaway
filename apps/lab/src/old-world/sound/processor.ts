@@ -4,12 +4,17 @@ import type { Cue } from './voices.ts'
 
 // AudioWorkletGlobalScope isn't in lib.dom.
 declare const sampleRate: number
+declare const currentTime: number
 declare class AudioWorkletProcessor {
     port: MessagePort
 }
 declare function registerProcessor(name: string, ctor: typeof Brass): void
 
-export type Message = { note: Note; pcm: Float32Array<ArrayBuffer> | undefined } | { levels: Levels } | 'clear'
+export interface Strike {
+    note: Note
+    pcm: Float32Array<ArrayBuffer> | undefined
+}
+export type Message = { at: number; strikes: Strike[] } | { levels: Levels } | 'clear'
 class Brass extends AudioWorkletProcessor {
     mix = new Mixer(sampleRate)
     bank: Partial<Record<Cue, Float32Array<ArrayBuffer>>> = {}
@@ -20,14 +25,21 @@ class Brass extends AudioWorkletProcessor {
                 this.mix.clear()
             } else if ('levels' in data) {
                 this.mix.target = data.levels
-            } else {
-                const { note, pcm } = data
-                if (pcm) {
-                    this.bank[note.id] = pcm
+                if (!this.mix.count) {
+                    this.mix.music = data.levels.music
+                    this.mix.effects = data.levels.effects
                 }
-                const wave = this.bank[note.id]
-                if (wave) {
-                    this.mix.add(note, wave)
+            } else {
+                // A single message keeps the warning and contacts on the same sample clock.
+                const lead = Math.max(0, data.at - currentTime)
+                for (const { note, pcm } of data.strikes) {
+                    if (pcm) {
+                        this.bank[note.id] = pcm
+                    }
+                    const wave = this.bank[note.id]
+                    if (wave) {
+                        this.mix.add(note, wave, lead)
+                    }
                 }
             }
         })

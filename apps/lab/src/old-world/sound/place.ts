@@ -17,6 +17,14 @@ export type Place = keyof typeof places
 // The tower's A, fifth, fourth and minor third. Work phrases move between these pitches,
 // sometimes with an answering strike. A seeded stream advances through rests and across borders.
 const keys = [1, 1.5, 4 / 3, 1.2, 0.75]
+// A work tool has its own resonant pitch. Bring its strongest mode into the tower's scale.
+const tune: Partial<Record<Cue, number>> = {
+    wood: 165 / 175,
+    stone: 440 / 466,
+    clang: 880 / 816,
+    low: (440 * 4) / 3 / 587,
+    drop: 660 / 669,
+}
 const air: Record<Place, Cue[]> = {
     noon: ['cloth', 'wood', 'stone', 'cloth'],
     dusk: ['water', 'cloth', 'wind'],
@@ -71,8 +79,8 @@ export class PlaceScore {
             this.work = dusk ? 4 : 2
         }
         const music = (id: Cue, gain: number, pitch = 1) => {
-            if (!fighting) {
-                events.push(note(id, 'music', 0, gain, pitch))
+            if (!fighting || id === 'wood' || id === 'stone' || id === 'rope') {
+                events.push(note(id, 'music', 0, gain * (fighting ? 0.26 : 1), pitch * (tune[id] ?? 1)))
             }
         }
         if (changes || this.watch-- <= 0) {
@@ -95,7 +103,7 @@ export class PlaceScore {
             music(this.repeat, 0.27 + rand() * 0.14, this.tuning)
         }
         if (--this.work === 0) {
-            const opening = dusk && this.repeat !== 'smallFar'
+            const opening = dusk && this.watch > 70 && this.repeat !== 'smallFar'
             const tool = opening ? 'smallFar' : choose(trades[place], rand())
             this.tuning = opening ? 1 : choose(keys, rand())
             music(tool, dusk ? 0.63 : 0.45, this.tuning)

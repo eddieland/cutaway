@@ -2,7 +2,7 @@ import { defaults, rank } from './mix.ts'
 import type { Note } from './mix.ts'
 import { places, PlaceScore } from './place.ts'
 import type { Place } from './place.ts'
-import type { Message } from './processor.ts'
+import type { Message, Strike } from './processor.ts'
 // oxlint-disable-next-line import/default -- Vite's worker URL loader exports the compiled module address.
 import url from './processor.ts?worker&url'
 import { instrument, signal } from './voices.ts'
@@ -149,14 +149,19 @@ export class Output {
         if (!this.awake || events.length === 0) {
             return
         }
+        const at = this.now + lead
+        const strikes: Strike[] = []
         let priority = 0
         for (const n of events) {
             priority = Math.max(priority, rank[n.lane])
             if (!this.muted && this.audio && !this.failed) {
                 const pcm = this.sent.has(n.id) ? undefined : signal(n.id)
                 this.sent.add(n.id)
-                this.post({ note: lead ? { ...n, delay: n.delay + lead } : n, pcm })
+                strikes.push({ note: n, pcm })
             }
+        }
+        if (strikes.length > 0) {
+            this.post({ at, strikes })
         }
         if (caption && this.captioned()) {
             this.show(describe(events), priority)
@@ -165,15 +170,25 @@ export class Output {
     private captioned() {
         return this.levels.captions || this.muted || this.failed || !this.levels.effects
     }
+    // During combat the resolver owns the next downbeat. Keep the place's phrase index and every ringing tail.
+    battle(events: Note[]) {
+        if (this.previous) {
+            events.push(...this.score.beat(this.previous, true))
+        }
+        this.send(events, 0, false)
+        if (this.captioned()) {
+            this.show(describe(events.filter((n) => n.lane !== 'music')), 5)
+        }
+    }
     environment(place: Place, t: number, fighting = false, hour = -1, traffic = false) {
         const tick = Math.floor(t / 0.6)
-        if (!this.awake || this.last === tick) {
+        if (!this.awake || fighting || this.last === tick) {
             return
         }
         this.last = tick
-        const events = this.score.beat(place, fighting, hour, traffic)
+        const events = this.score.beat(place, false, hour, traffic)
         this.send(events, 0, this.previous === place)
-        if (this.previous !== place && this.captioned() && !fighting) {
+        if (this.previous !== place && this.captioned()) {
             this.show(places[place], 2)
         }
         this.previous = place
