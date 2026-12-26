@@ -76,20 +76,16 @@ footer {
 footer button {
     flex: 1;
 }
-#quote,
-#quote span {
+#quote {
     display: flex;
     align-items: center;
     gap: 9px;
-}
-#quote {
     padding: 9px 0;
     border-block: 1px solid var(--seam);
     flex-wrap: wrap;
 }
-#quote span {
-    margin-left: auto;
-    color: var(--thread);
+#other:has(.bw-price) {
+    padding: 4px;
 }
 #quote svg {
     width: 38px;
@@ -131,8 +127,7 @@ footer button {
     #quote svg {
         width: 32px;
     }
-    #quote,
-    #quote span {
+    #quote {
         gap: 5px;
     }
 }

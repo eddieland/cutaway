@@ -89,6 +89,18 @@ body.roll {
     gap: 7px;
     justify-content: center;
 }
+.roll .bw-price {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 7px;
+    font:
+        normal 1.38em/1 'Bellwick Cut',
+        serif;
+}
+.roll .bw-price svg {
+    width: 30px;
+}
 .roll button > svg {
     width: 32px;
     height: 32px;

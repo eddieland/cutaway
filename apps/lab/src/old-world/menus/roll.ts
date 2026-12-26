@@ -30,6 +30,15 @@ export function identify(key: HTMLButtonElement, name: string, note: string, kno
     tooltip(key, `${name} · ${note}`)
 }
 
+// Keep the amount with the choice that spends or earns it.
+export function price(key: HTMLButtonElement, coins: number) {
+    const amount = document.createElement('span')
+    amount.className = 'bw-price'
+    amount.innerHTML = `${coins}${icon('coins')}`
+    key.setAttribute('aria-label', `${key.textContent} for ${coins} ${coins === 1 ? 'coin' : 'coins'}`)
+    key.append(amount)
+}
+
 export function picture(key: HTMLButtonElement, pic: Icon) {
     key.insertAdjacentHTML('afterbegin', icon(pic))
 }

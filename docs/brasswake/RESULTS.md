@@ -1,5 +1,7 @@
 # The dyer’s roll at Bellwick
 
+See [the next strike and Nell’s price](SECOND.md) for the follow-up picture test.
+
 [Compare the four pages](roll.webp) with [the baseline](BEFORE.md). The road sets the bar for reading a load. Keep the
 large drawings, the man beside the bag and the count by the title. The new indigo cloth takes its red and brass hem from
 the gate pennants. It stays off the letters. The shoulder and hand sit outside the scrolling chest.

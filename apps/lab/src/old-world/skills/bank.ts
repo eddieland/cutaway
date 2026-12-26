@@ -4,7 +4,7 @@ import { workshop } from '../knock.ts'
 import { Lights } from '../lights.ts'
 import { gate } from '../menus/gate.ts'
 import { cues, icon } from '../menus/index.ts'
-import { label as text, sizeKey, volume, still } from '../menus/roll.ts'
+import { label as text, price, sizeKey, volume, still } from '../menus/roll.ts'
 import { clamp } from '../mesh.ts'
 import { impact, Rig, period } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
@@ -37,10 +37,11 @@ const heading = find('h1', HTMLElement)
 const detail = find('p', HTMLElement)
 const bag = find('#bag', HTMLElement)
 const bottle = find('#bottle', HTMLElement)
+const polePrice = 18
 const quote = find('#quote', HTMLElement)
 find('.keys', HTMLElement).prepend(sizeKey())
 heading.insertAdjacentHTML('beforebegin', gate)
-quote.innerHTML = `${icon('pole')} Waxed pole <span>${icon('coins')}18 coins</span>`
+quote.innerHTML = `${icon('pole')} Waxed pole`
 const total = find('#total', HTMLElement)
 const footer = find('footer', HTMLElement)
 const high = find('#high', HTMLButtonElement)
@@ -142,6 +143,7 @@ function prompt(title = '', action = '', alt = '', note = '') {
     footer.hidden = !action
     act.textContent = action
     other.hidden = !alt
+    other.removeAttribute('aria-label')
     other.textContent = alt
 }
 function show() {
@@ -172,13 +174,14 @@ function show() {
         }
         case 'pole': {
             bag.textContent = 'Waxed pole'
-            prompt('Nell', 'Use pole', 'Sell for 18', '“I can raise the walk today. Will you sell me your pole?”')
+            prompt('Nell', 'Use pole', 'Sell', '“I can raise the walk today. Will you sell me your pole?”')
+            price(other, polePrice)
             break
         }
         case 'raise':
         case 'lodge':
         case 'bank': {
-            bag.textContent = sold ? '18 coins' : 'Pole set'
+            bag.textContent = sold ? `${polePrice} coins` : 'Pole set'
             if (stage === 'raise') {
                 prompt()
             } else if (stage === 'bank') {
