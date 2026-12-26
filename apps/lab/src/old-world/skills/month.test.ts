@@ -51,6 +51,9 @@ test('Thirty days, independent weather and encounter streams, paid and physical 
             stuck,
             gaps[24],
             gaps[47],
+            ...(['ridgeGap', 'earlyRidge', 'usefulGap'] as const).map(
+                (k) => runs.map((m) => m[k]).toSorted((a, b) => a - b)[47],
+            ),
             runs.reduce((s, m) => s + m.blocked, 0),
             runs.filter((m) => m.route['weapon'] === undefined).length,
             first.coins,

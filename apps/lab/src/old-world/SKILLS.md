@@ -30,9 +30,9 @@ a roost cap from the western road and risk the walk with empty pockets. Don't le
 ### A · Open shutters, a road built from both ends
 
 **Ten minutes.** Nell sends a spark through the smoke above the west gate. Out past the last wall I dare step under a
-roost cap while the thing above it is still asleep. Cut the lip and catch the sap, or shoot the hanging pod and wake it.
-A hot knife dipped in sap draws a waterproof thread. Bind it around two straight poles, or bring it to a binder. I can
-take the new pole back to Lantern Fen. I've seen one leaning against the toll bridge since I arrived.
+roost cap while a Malt rook above it is still asleep. Cut the lip and catch the sap, or shoot the hanging pod and wake
+it. A hot knife dipped in sap draws a waterproof thread. Bind it around two straight poles, or bring it to a binder. I
+can take the new pole back to Lantern Fen. I've seen one leaning against the toll bridge since I arrived.
 
 **Two hours.** I know why the lodge has a door one story above the water. My ladder is still hanging there. I can now go
 across the reeds at dusk, see the vault shut in broad daylight, cast a shadow of my own and risk the ash road with a jar
@@ -180,11 +180,11 @@ requiring another successful trip for any disputed work.
 
 One reader also asked what a chart was worth when the last boat left. Guarantee a callable ferry for each recorded
 sounding. The other attacked defending a shared cargo. Load only posted slots. A share transfer leaves the bundle
-aboard. That fixes the double sale but leaves the incentive. On 6,000 Spark Pure crossings, a ram allowed **5,461**
-through. Add a fighting boarder and **2,824** get through both. If nobody defends, lose the 40 coin cargo bonus. My
-eighth share earns 2.35 in expectation for defending at a cost of **26.28** in extra supplies before wear. The crew
-would need to pay its defender first. A hostile crew can then drain the common purse by repeated boardings. That's the
-part of B I tested. I spent the town's thirty days on A.
+aboard. That fixes the double sale but leaves the incentive. On 6,000 Spark Pure crossings, the original ram timer
+allowed **5,461** through. Add a fighting boarder and **2,824** get through both. If nobody defends, lose the 40 coin
+cargo bonus. My eighth share earns 2.35 in expectation for defending at a cost of **26.28** in extra supplies before
+wear. The crew would need to pay its defender first. A hostile crew can then drain the common purse by repeated
+boardings. That's the part of B I tested. I spent the town's thirty days on A.
 
 ### When does a new piece of the world work?
 
@@ -193,33 +193,35 @@ column, seeds 17–66. Thirty minutes a day for Short, two hours for the others.
 one player. The maker stays at the bench and sends a Round Blade escort. The doors are usable by the maker. Nobody has
 to train a combat level to use what comes back.
 
-| First use                                     | Pure Spark | Half Bow | Round Blade | Maker | Fight only, Pure Bow | Short, Pure Blade |
-| --------------------------------------------- | ---------: | -------: | ----------: | ----: | -------------------: | ----------------: |
-| Waxed pole                                    |       0.08 |     0.25 |        0.25 |  0.25 |                 0.08 |              0.08 |
-| Lodge ladder                                  |       0.33 |     0.58 |        0.58 |  0.58 |                 0.50 |              0.50 |
-| Light jar                                     |       0.92 |     1.17 |        1.08 |  1.08 |                 1.17 |              1.17 |
-| Solar vault                                   |       1.67 |     2.08 |        1.83 |  1.83 |                 2.00 |              2.08 |
-| Heat shield                                   |       2.58 |     3.08 |        2.75 |  2.75 |                 3.17 |              3.17 |
-| Flue                                          |       3.67 |     4.17 |        3.67 |  3.67 |                 4.33 |              4.50 |
-| Ridge stove                                   |       4.75 |     5.33 |        4.75 |  4.75 |                 5.58 |              5.75 |
-| Moving stair                                  |       6.17 |     6.67 |        5.92 |  5.92 |                 7.42 |              7.42 |
-| Roof bench                                    |       7.42 |     8.08 |        7.17 |  7.17 |                 8.83 |              8.92 |
-| High circuit                                  |       8.75 |     9.67 |        8.58 |  8.58 |                10.58 |             10.92 |
-| Own good weapon                               |       1.92 |     2.25 |        0.92 |  0.67 |                 5.00 |              1.25 |
-| Optional new casting fitted                   |       0.25 |     0.33 |           — |     — |                 0.83 |              0.25 |
-| Trade level 2, rack                           |       1.08 |     1.08 |        1.08 |  0.33 |                    — |              1.08 |
-| Longest stretch between doors, median minutes |         95 |       95 |          85 |    85 |                  115 |               115 |
-| Same, 95th percentile                         |        115 |      125 |         110 |   110 |                  140 |               150 |
+| First use                                       | Pure Spark | Half Bow | Round Blade | Maker | Fight only, Pure Bow | Short, Pure Blade |
+| ----------------------------------------------- | ---------: | -------: | ----------: | ----: | -------------------: | ----------------: |
+| Waxed pole                                      |       0.08 |     0.25 |        0.25 |  0.25 |                 0.08 |              0.08 |
+| Lodge ladder                                    |       0.33 |     0.50 |        0.50 |  0.50 |                 0.33 |              0.33 |
+| Light jar                                       |       1.08 |     1.50 |        1.67 |  1.67 |                 1.08 |              0.83 |
+| Solar vault                                     |       2.17 |     3.08 |        3.25 |  3.25 |                 2.17 |              1.67 |
+| Heat shield                                     |       3.00 |     4.00 |        5.00 |  5.00 |                 3.00 |              3.00 |
+| Flue                                            |       3.92 |     5.00 |        7.00 |  7.00 |                 3.92 |              4.42 |
+| Ridge stove                                     |       4.00 |     5.17 |        7.17 |  7.17 |                 4.00 |              4.50 |
+| Moving stair                                    |       5.58 |     6.58 |        8.92 |  8.92 |                 5.33 |              6.17 |
+| Roof bench                                      |       7.33 |     8.17 |       10.92 | 10.92 |                 7.00 |              7.83 |
+| High circuit                                    |       8.75 |     9.58 |       12.58 | 12.58 |                 8.08 |              9.00 |
+| Own good weapon                                 |       1.92 |     2.33 |        0.92 |  0.67 |                 2.75 |              1.00 |
+| Optional new casting fitted                     |       0.25 |     0.25 |           — |     — |                 0.25 |              0.17 |
+| Trade level 2, rack                             |       1.17 |     1.17 |        1.17 |  0.33 |                    — |              1.08 |
+| Longest gap between completions, median minutes |         85 |       95 |         120 |   120 |                   75 |                95 |
+| Same, 95th percentile                           |        105 |      105 |         135 |   135 |                   85 |               110 |
 
 First answering bell at **0 hours** for Pure and Half. Round has none. The maker has no combat start. Sealed entitlement
 is never sold. Buy the replacement at 120 coins and the personal weapon at 600, keeping 120 in hand. Own the same weapon
 you've been borrowing, save three coins per run, keep the maker's stamp. The maker outfits the escort. At 200 runs to
 break even, the weapon is a keepsake before it is a bargain.
 
-**No unfinished circuit in 300 towns**, including all three Pure routes. That doesn't make the pacing good. Five
-half-hour sittings without a door in the tail is too long. In play I'd give the first two stove sites their own use as
-warm return points, and let a half-built stair catch a low step. The table still measures the unbroken stretch. It also
-stops promising discoveries at the circuit. The next fifty hours need other reasons to stay.
+**No unfinished circuit in 300 towns**, including all three Pure routes. Try the first two stoves as independent warm
+return points and let a half-built stair catch a low step. The hours above show first use. The projects still need the
+same materials. Comparing those same journeys with use withheld until completion, the 95th percentile of the longest
+wait on the ridge falls from 95 to 65 minutes for Pure Spark, 85 to 65 for Half, 110 to 85 for Round and Maker, 85 to 60
+for the fighter and **95 to 60 for Short**. Count both early uses and completions. Across the whole road the respective
+tails are still 100, 105, 135, 135, 85 and 110 minutes. The roof and return remain thin.
 
 ### What I counted
 
@@ -231,14 +233,20 @@ stops promising discoveries at the circuit. The next fifty hours need other reas
   extra trips for the shielded approach including payment in kind to a resident belayer. Assume that hand is available.
   If a single guard can be monopolized the route breaks. Offer an alternative resident through the stove crew.
 - Each pair of projects draws from one region in order from wood through frost. Site costs in rolls, shafts and chips
-  are 1/3/0, 1/2/1, 2/0/2, 0/1/3 and 2/1/1. Those feed workers, pin lashings and light the works. They stay ashore.
-  Separately charge each fight's exact bites, shots, casts and wear, including losses. Pool 60 wear per repair across
-  the bench. One in five exposed player runs also faces one of the four timed residents, with a fresh kit. The model
-  requires both wins, charges both bills even on failure and takes shelter on the next run after a contested loss.
-- [One encounter table](skills/loads.ts) samples the pinned resolver at 6,000 seeds per profile, per column. Field uses
-  the Kiln ram everywhere until more creatures arrive. Yard reproduces the six-way handoff as a control. Rival excludes
-  the ram and clicker. Keep presets frozen. This estimates supply for those policies, including their misses. Separate
-  bouts stand in for a melee. A real ambush with no chance to eat or restock could be much worse.
+  are 1/3/0, 1/2/1, 2/0/2, 0/1/3 and 2/1/1. Those feed workers, pin lashings and light the works. They stay ashore. Pool
+  60 wear per repair across the bench. Charge losses too.
+- [One encounter table](skills/loads.ts) now takes the dated 5157aeb mix. Brambleholt gets the Malt rook in the canopy,
+  Lantern Fen the Fen latch at the landing, Ochre Reach the Prize bout on the open sand. Kiln rams guard vents in Cinder
+  Scar and stamp through snow on Crownfrost. The high road stays in frost for costing. Bellwick eats and trades. No duel
+  is needed to sustain its market.
+- I reran that revision's hunt study with its 9,000 seeds per encounter and split the timed totals by build and weapon.
+  Preserve wins, attempts and bites per thousand within each group. Spread fractional units across trips. The table
+  loses correlations and long fights. The original resolver remains the yard control and the source of the boat and
+  hostile resident probes. In siege I charge an additional full fight against a timed resident on every run and require
+  both wins. This assumes a fresh kit. The Prize bout itself measures direct competition.
+- After any loss try the sheltered route, hauling from the roost end of the line against a Malt rook. Pay the same
+  regional goods plus two chips and five minutes on the return. It's available from the start. The timer wins only 77 of
+  1,000 Fen latch fights as Round Blade and 163 as Half Bow. That back way matters more than the prices do.
 - 99 residents share stock and one purse. Each ten minutes, 27 carriers in equal profile and weapon groups each have a
   90% chance to try a field trip. Each resident eats one roll a day. A missed meal costs a cutter slot. Thirteen cutters
   each have a 96% chance to bring five loads of a needed input. Twenty bakers, 18 binders, 16 chip founders and five
@@ -255,14 +263,14 @@ stops promising discoveries at the circuit. The next fifty hours need other reas
 
 Same town, seed 17 unless stated. Keep the failures in the test.
 
-| Push                                                                                                      | Result                                                                                                                             | Decision                                                                                                                                             |
-| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Four loads per cart, fixed jobs, flat fare without relief wages                                           | Fight-only missed 511 starts. 828 shaft shortages across town, 211 missed meals. Circuit at 36.92 h, no weapon in 60 h             | Use five loads, move idle hands and cover part of actual supplies. The combined fix leaves 11 blocked starts across all 50 fighter towns             |
-| Contest every exposed run, Pure Spark                                                                     | 389 losses in 720 trips, circuit at 15.50 h. Taking shelter every trip gives 35 in 360 and 14.58 h                                 | Keep the long way visible even if the first rival looks easy                                                                                         |
-| Give a fighter 5,000 extra on day 8, buy all chips before carriers on days 8–10, sell back through day 30 | Spend 6,408 for 1,629. Recover 1,509 with 145 left. 195 resident starts fail during the raid                                       | Reserve the lower half of the shelf for use. Repeat costs 1,248, returns 453, one resident start lost. Check shafts too, 14 player starts still fail |
-| Deliver 1,000 free rolls in one sale on day 8                                                             | 69 accepted for 364. Take 931 home                                                                                                 | Show the last paid hole. Never pay for the whole stack at the first bid                                                                              |
-| No carriers, full shelves, penniless chip maker                                                           | No chip sale all month. One raw sheaf to the ferry at 10 per shift pays for supper in five minutes. The 6,000 purse has 2,400 left | Show the funded raw order, including the balance. It eventually shuts too                                                                            |
-| Leave days 8–14                                                                                           | 4,532 coins and all ten doors unchanged. Town rolls go from 116 to 131. End day 15 with 5,264 coins                                | No catch-up bill or daily attendance reward                                                                                                          |
+| Push                                                                                                      | Result                                                                                                                             | Decision                                                                                          |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Four loads per cart, fixed jobs, flat fare without relief wages                                           | The old all-ram test blocked 511 fight-only starts. With the regional mix, zero blocked and a weapon in 2.50 h                     | The earlier shortage was sensitive to the encounter mix. Retest before keeping the extra capacity |
+| Contest every run, Pure Spark                                                                             | 414 losses in 720 trips, circuit at 15.08 h. Taking shelter throughout gives zero in 360 and 13.42 h                               | A camper can make the long way faster. Keep it visible                                            |
+| Give a fighter 5,000 extra on day 8, buy all chips before carriers on days 8–10, sell back through day 30 | Spend 10,107 for 2,676. Recover 607 with 2,069 left. 316 resident starts fail                                                      | Reserve the lower half for use. Repeat costs 5,784, returns 688, no lost starts                   |
+| Deliver 1,000 free rolls in one sale on day 8                                                             | The morning rack has just filled. Zero accepted, zero coins                                                                        | Show the last paid hole. Never pay for the whole stack at the first bid                           |
+| No carriers, full shelves, penniless chip maker                                                           | No chip sale all month. One raw sheaf to the ferry at 10 per shift pays for supper in five minutes. The 6,000 purse has 2,400 left | Show the funded raw order, including the balance. It eventually shuts too                         |
+| Leave days 8–14                                                                                           | 6,089 coins and ten doors unchanged. Town rolls go from 131 to 134. End day 15 with 7,084 coins                                    | No catch-up bill or daily attendance reward                                                       |
 
 ### Prices and money come last
 
@@ -271,30 +279,35 @@ its new ask less one step. The public rack pays only for empty space and only fr
 
 | Pure Spark, seed 17, close | Roll | Shaft | Chip | Repair |
 | -------------------------- | ---: | ----: | ---: | -----: |
-| Day 1                      |    7 |     4 |    3 |     42 |
-| Day 7                      |    7 |     3 |    3 |     42 |
-| Day 8                      |    7 |     4 |    3 |     42 |
-| Day 10                     |    7 |     3 |    3 |     36 |
-| Days 14, 21 and 30         |    7 |     3 |    3 |     42 |
+| Days 1 and 7               |    7 |     3 |    3 |     42 |
+| Day 8                      |    7 |     3 |    3 |     36 |
+| Days 10, 14, 21 and 30     |    7 |     3 |    3 |     42 |
 
-No chronic shortage in that run. The town used 32,391 rolls, 35,223 shafts, 36,627 chips and 1,194 repairs. Capacity may
-now be too generous. Prices hardly move and the specialist baker ends with 52,316 coins. A second casting or coat has
-little resale value by design. There's no evidence yet for a lasting market for either.
+No chronic shortage in that run. The town used 26,919 rolls, 30,788 shafts, 31,894 chips and 1,054 repairs. Capacity
+looks too generous. Prices hardly move and the specialist baker ends with 44,740 coins. A rich baker can still want to
+see her stamp on every lunch that goes up the ridge and ride the roof back down with the crew she fed.
 
 Road freight brings 24 per resident departure plus 36 on success. Outside carriers pay the player 23 plus 60% of the
 actual supply bill rounded down and 36 on success. Pay four in dues, three for loan gear and 40 for an escort if used.
 If broke, take a sponsored load in kind and earn six plus twelve on success. No sale of relief stores. Send a third of
 the town surplus above 6,000 upriver for winter stores each shift. That's an explicit stabilizer.
 
-For this Pure the two purses start at 6,000 + 120. Add 466,992 freight and 58,447 fares. Subtract 497,273 imports and
-2,681 dues. Finish at 8,929 + 22,676. Player sales of 7,900, purchases of 40,390 and gear of 720 move money between
+For this Pure the two purses start at 6,000 + 120. Add 438,624 freight and 55,488 fares. Subtract 461,514 imports and
+2,659 dues. Finish at 8,714 + 27,345. Player sales of 7,765, purchases of 32,649 and gear of 720 move money between
 those purses. The test reconciles coins and each finished good in every run.
+
+## On the bank
+
+Open `/skills.html` in the lab. I brought a single roost cap and the lodge to Bellwick's wharf so the first door and the
+next fit in one view. Cut once to start a whole piece of work. Catch the bead on the echo or let it go. One drop is
+enough to wax the pole on the bench. Raise the walk and go with Nell, or sell for 18 and see her use it. Look back from
+the broken ladder. This is one installation, with a fixed offer and no persistent town.
 
 ## For combat
 
 - The seal is safe here. Please keep the first bells free. A paid first fitting makes the Pure's first discovery depend
   on finding another fighter before leaving town. A cosmetic replacement already gives the guard work.
-- A Blade attempt needs only wear. The other two also need fuel. With straight cash fares, repeated losses plus a thin
-  shaft market kept my Bow fighter renting for the entire month. I covered part of consumed supplies on the road. Keep
-  counting misses and double falls. Please send player-side ledgers by creature, especially for a second encounter
-  **without** a restock. That is where the economic risk is greatest.
+- The 5157aeb split makes Round Blade's Fen latch win rate 7.7% with the hunt timer. A compulsory shell fight would make
+  a basic ladder cost that route roughly ten times as many attempts as Pure Blade. Keep the bypass. No change to Answer
+  or the shell. The old ammunition shortage also eased considerably with the regional mix. The remaining risk is having
+  to fight twice **without** a restock. That is where the economic risk is greatest.

@@ -1,8 +1,8 @@
 import { styles } from '../combat/bout.ts'
 import type { Build, Style } from '../combat/bout.ts'
 import { dice } from '../mesh.ts'
-import { loads, profiles } from './loads.ts'
-import type { Load } from './loads.ts'
+import { loads, profiles, sites } from './loads.ts'
+import type { Hunt, Load } from './loads.ts'
 
 export const goods = ['roll', 'shaft', 'chip', 'mend'] as const
 type Good = (typeof goods)[number]
@@ -45,7 +45,7 @@ const costs: Stock[] = [
     { roll: 0, shaft: 1, chip: 3, mend: 0 },
     { roll: 2, shaft: 1, chip: 1, mend: 0 },
 ]
-function draw(place: 'field' | 'rival', build: Build, style: Style, value: number) {
+function draw(place: Hunt | 'rival', build: Build, style: Style, value: number) {
     const table = loads.get(place + build + style)
     const row = table?.[Math.floor(value * table.length)]
     if (!row) {
@@ -113,6 +113,10 @@ export function month(life: Life, trial: Trial, seed: number) {
     let travel = 0
     let spent = 0
     let longest = 0
+    let usefulGap = 0
+    let previous = 0
+    let ridgeGap = 0
+    let earlyRidge = 0
     let last = 0
     let trips = 0
     let loaded = 0
@@ -192,7 +196,7 @@ export function month(life: Life, trial: Trial, seed: number) {
         for (let i = 0; i < 27; i++) {
             const main = styles[i % 3] ?? 'Blade'
             const kind = profiles[Math.floor(i / 3) % 3] ?? 'Pure'
-            const a = draw('field', kind, main, weather())
+            const a = draw(sites[(tick + i) % 5] ?? 'Kiln ram', kind, main, weather())
             const bundle = pack(tick + i, civicWear, a)
             if (trial === 'silent' || weather() < 0.1) {
                 continue
@@ -273,12 +277,14 @@ export function month(life: Life, trial: Trial, seed: number) {
             }
             return
         }
-        const a = draw('field', build, style, luck())
-        const chance = luck()
+        const site = Math.min(4, Math.floor(stage / 2))
         const shelter = trial === 'camp' || detour
-        const danger = trial === 'siege' || (chance < 0.2 && !shelter)
+        const hunt = sites[site] ?? 'Kiln ram'
+        // A second line to the same landing: secure the tow rope under the roost instead.
+        const a = draw(shelter ? 'Malt rook' : hunt, build, style, luck())
+        const danger = trial === 'siege'
         const b = danger ? draw('rival', build, style, luck()) : undefined
-        const bundle = pack(Math.min(4, Math.floor(stage / 2)), wear, a, b)
+        const bundle = pack(site, wear, a, b)
         if (shelter) {
             bundle.cargo.chip += 2
         }
@@ -326,8 +332,24 @@ export function month(life: Life, trial: Trial, seed: number) {
             const [name, count] = current
             const extra = build === 'Pure' && name === 'stair' ? 2 : 0
             work++
+            // Two warm return points, then the stair catches a low step at half height.
+            const ridge = name === 'stove' || name === 'stair'
+            const early =
+                (name === 'stove' && work <= 2) || (name === 'stair' && work === Math.ceil((count + extra) / 2))
+            if (early) {
+                route[name] ??= time
+                usefulGap = Math.max(usefulGap, time - previous)
+                earlyRidge = Math.max(earlyRidge, time - previous)
+                previous = time
+            }
             if (work >= count + extra && !(name === 'pole' && build !== 'Pure' && trips < 3)) {
-                route[name] = time
+                route[name] ??= time
+                if (ridge) {
+                    ridgeGap = Math.max(ridgeGap, time - last)
+                    earlyRidge = Math.max(earlyRidge, time - previous)
+                }
+                usefulGap = Math.max(usefulGap, time - previous)
+                previous = time
                 longest = Math.max(longest, time - last)
                 last = time
                 work = 0
@@ -341,7 +363,7 @@ export function month(life: Life, trial: Trial, seed: number) {
         if (shelter) {
             travel++
         }
-        detour = !win && danger && trial !== 'siege'
+        detour = !win && trial !== 'siege'
         if (coins >= 720 && route['weapon'] === undefined) {
             route['weapon'] = time
             coins -= 600
@@ -408,5 +430,8 @@ export function month(life: Life, trial: Trial, seed: number) {
         escorts,
         spent,
         longest,
+        usefulGap,
+        ridgeGap,
+        earlyRidge,
     }
 }
