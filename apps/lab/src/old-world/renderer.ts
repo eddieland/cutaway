@@ -1,0 +1,237 @@
+import type { Mesh } from './mesh.ts'
+
+const vertexSource = `#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 color;
+layout(location=2) in vec2 code;
+layout(location=3) in vec4 place;
+layout(location=4) in vec4 clothes;
+layout(location=5) in vec4 pose;
+uniform vec3 eye, rightDir, upDir, forwardDir, haze;
+uniform vec2 focal;
+uniform float time, day, sun;
+uniform int mode;
+out vec3 pigment;
+
+vec3 unpackDye(float value){
+    uint c=uint(value);
+    return vec3(c>>16,(c>>8)&255u,c&255u)/255.;
+}
+void main(){
+    vec3 p=pos, c=color/255.;
+    float shine=0.;
+    float part=code.x;
+    float dye=code.y;
+    if(mode==1){
+        if(dye==1.) c*=unpackDye(clothes.x);
+        if(dye==2.) c*=unpackDye(clothes.y);
+        if(dye==3.) c*=unpackDye(clothes.z);
+        if(dye==4.) c*=unpackDye(clothes.w);
+        if(part==5. && dye==5. && pose.w<3.) c*=unpackDye(clothes.y)*1.3+vec3(.17);
+        if(dye==5. && pose.w<1.5) p=vec3(0.);
+        if(dye==6. && pose.w<1.5) p=vec3(0.);
+        if(dye==7. && pose.w<2.5) p=vec3(0.);
+        if(dye==8. && pose.w!=1.) p=vec3(0.);
+        if(part>0. && part<=4.){
+            bool leg=part<3.;
+            float a=part==1.?pose.x:part==2.?-pose.x:part==3.?pose.y:pose.z;
+            float y=leg?.72:1.18;
+            p.y-=y;
+            p.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.yz;
+            p.y+=y;
+        }
+        if(part==5.){
+            p.x+=.22*sin(time*2.+place.x)*(1.35-p.y);
+        }
+        if(part==6.){
+            p.x=p.x*(1.+abs(sun)*.75)+sun*.56;
+        }else{
+            float a=place.w;
+            p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
+            p.y+=abs(pose.x)*.055;
+        }
+        p+=place.xyz;
+    }else{
+        if(mode==2){
+            float a=place.w;
+            if(part!=6.){
+                p*=clothes.x;
+                p.xy=mat2(cos(clothes.y),-sin(clothes.y),sin(clothes.y),cos(clothes.y))*p.xy;
+                p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
+            }else{
+                p.x+=sun*1.35;
+                p.x*=1.+abs(sun)*.5;
+            }
+            p+=place.xyz;
+            c*=clothes.z;
+        }
+        if(part==1.) shine=1.;
+        if(part==2.) p.x+=.14*sin(3.*time+p.x*2.+p.y)*dye;
+        if(part==3.) p.x+=time*.38;
+        if(part==4.) c+=.047*sin(p.z*4.+p.x*3.+time*2.);
+        if(part==7.) p.x+=sun*dye;
+    }
+    vec3 v=p-eye;
+    float z=dot(v,forwardDir);
+    gl_Position=vec4(dot(v,rightDir)*focal.x,dot(v,upDir)*focal.y,z*1.0005-.16,z);
+    vec3 lit=c*mix(vec3(.28,.35,.56),vec3(1.),day);
+    if(shine>0.) lit=mix(vec3(1.,.72,.2),c,day);
+    float fog=smoothstep(10.,111.,z)*.95;
+    pigment=mix(lit,haze,fog);
+}`
+const fragmentSource = `#version 300 es
+precision mediump float;
+in vec3 pigment;
+out vec4 pixel;
+void main(){pixel=vec4(pigment,1.);}`
+
+export class View {
+    x = 0
+    y = 0
+    z = 0
+    co = 1
+    si = 0
+    cp = 1
+    sp = 0
+    width = 0
+    height = 0
+    f = 0
+    sx = 0
+    sy = 0
+    depth = 0
+    orbit(x: number, y: number, z: number, yaw: number, pitch: number, r: number) {
+        this.co = Math.cos(yaw)
+        this.si = Math.sin(yaw)
+        this.cp = Math.cos(pitch)
+        this.sp = Math.sin(pitch)
+        this.x = x - this.si * this.cp * r
+        this.y = y + this.sp * r
+        this.z = z + this.co * this.cp * r
+    }
+    project(x: number, y: number, z: number) {
+        const dx = x - this.x
+        const dy = y - this.y
+        const dz = z - this.z
+        const along = dx * this.si - dz * this.co
+        this.depth = along * this.cp - dy * this.sp
+        this.sx = this.width * 0.5 + ((dx * this.co + dz * this.si) * this.f) / this.depth
+        this.sy = this.height * 0.5 - ((dy * this.cp + along * this.sp) * this.f) / this.depth
+        return (
+            this.depth > 0.1 &&
+            this.sx > -80 &&
+            this.sy > -80 &&
+            this.sx < this.width + 80 &&
+            this.sy < this.height + 80
+        )
+    }
+}
+export interface Batch {
+    vao: WebGLVertexArrayObject | null
+    count: number
+    buffer: WebGLBuffer | null
+    data: Float32Array
+    size: number
+}
+
+export function renderer(canvas: HTMLCanvasElement, view: View) {
+    const context = canvas.getContext('webgl2', { antialias: false, alpha: false })
+    if (!context) {
+        throw new Error('Brasswake needs WebGL 2.')
+    }
+    const gl = context
+    const program = gl.createProgram()
+    function compile(type: number, source: string) {
+        const shader = gl.createShader(type)
+        if (!shader) {
+            throw new Error('Shader unavailable')
+        }
+        gl.shaderSource(shader, source)
+        gl.compileShader(shader)
+        if (gl.getShaderParameter(shader, gl.COMPILE_STATUS) !== true) {
+            throw new Error(gl.getShaderInfoLog(shader) ?? 'Shader failed')
+        }
+        gl.attachShader(program, shader)
+    }
+    compile(gl.VERTEX_SHADER, vertexSource)
+    compile(gl.FRAGMENT_SHADER, fragmentSource)
+    gl.linkProgram(program)
+    if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
+        throw new Error('Could not link shaders')
+    }
+    gl.useProgram(program)
+    gl.enable(gl.DEPTH_TEST)
+    const u = (s: string) => gl.getUniformLocation(program, s)
+    const eye = u('eye')
+    const right = u('rightDir')
+    const up = u('upDir')
+    const forward = u('forwardDir')
+    const focal = u('focal')
+    const clock = u('time')
+    const mode = u('mode')
+    const day = u('day')
+    const sun = u('sun')
+    const haze = u('haze')
+    const counts = { triangles: 0, calls: 0 }
+    function begin(time: number, light: number, shadow: number) {
+        gl.viewport(0, 0, canvas.width, canvas.height)
+        const r = 0.09 + 0.56 * light
+        const g = 0.12 + 0.65 * light
+        const b = 0.21 + 0.61 * light
+        gl.clearColor(r, g, b, 1)
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+        gl.uniform3f(haze, r, g, b)
+        gl.uniform1f(clock, time)
+        gl.uniform1f(day, light)
+        gl.uniform1f(sun, shadow)
+        gl.uniform3f(eye, view.x, view.y, view.z)
+        gl.uniform3f(right, view.co, 0, view.si)
+        gl.uniform3f(up, view.si * view.sp, view.cp, -view.co * view.sp)
+        gl.uniform3f(forward, view.si * view.cp, -view.sp, -view.co * view.cp)
+        gl.uniform2f(focal, (2 * view.f) / view.width, (2 * view.f) / view.height)
+        counts.triangles = 0
+        counts.calls = 0
+    }
+    function attr(index: number, n: number, stride: number, offset: number) {
+        gl.enableVertexAttribArray(index)
+        gl.vertexAttribPointer(index, n, gl.FLOAT, false, stride * 4, offset * 4)
+    }
+    function upload(mesh: Mesh, instances = 0): Batch {
+        const vao = gl.createVertexArray()
+        gl.bindVertexArray(vao)
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.vertices), gl.STATIC_DRAW)
+        attr(0, 3, 8, 0)
+        attr(1, 3, 8, 3)
+        attr(2, 2, 8, 6)
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mesh.indices), gl.STATIC_DRAW)
+        const buffer = gl.createBuffer()
+        const data = new Float32Array(instances * 12)
+        if (instances) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+            gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW)
+            for (let i = 0; i < 3; i++) {
+                attr(i + 3, 4, 12, i * 4)
+                gl.vertexAttribDivisor(i + 3, 1)
+            }
+        }
+        return { vao, count: mesh.indices.length, buffer, data, size: 0 }
+    }
+    function draw(batch: Batch, kind = 0) {
+        const n = kind === 0 ? 1 : batch.size
+        if (n === 0) {
+            return
+        }
+        gl.bindVertexArray(batch.vao)
+        if (kind) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer)
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, batch.data, 0, n * 12)
+        }
+        gl.uniform1i(mode, kind)
+        gl.drawElementsInstanced(gl.TRIANGLES, batch.count, gl.UNSIGNED_INT, 0, n)
+        counts.triangles += (batch.count * n) / 3
+        counts.calls++
+        batch.size = 0
+    }
+    return { begin, upload, draw, counts }
+}

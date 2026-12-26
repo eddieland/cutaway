@@ -1,0 +1,22 @@
+* {
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+body {
+    margin: 0;
+    background: #161310;
+    color: #ffdb84;
+    overflow: hidden;
+}
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+#ink {
+    pointer-events: none;
+}
