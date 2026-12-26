@@ -273,3 +273,137 @@ input {
         translate: 0 -0.55dvh;
     }
 }
+
+/* In the marsh the controls are cut from the same paper as the skyline.
+   Keep the full button boxes for fingers, including the cut-away corners. */
+.shadow {
+    --ink: black;
+    --paper: #fff2bc;
+    --sun: #ffce38;
+    --slice: polygon(0 9%, 96% 0, 100% 76%, 94% 94%, 4% 100%);
+    color: black;
+}
+.shadow button,
+.shadow section {
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+}
+.shadow nav button {
+    background: black;
+    clip-path: var(--slice);
+    color: var(--paper);
+}
+.shadow nav svg {
+    fill: black;
+    stroke: var(--paper);
+    stroke-linecap: square;
+}
+.shadow #pause svg {
+    fill: var(--paper);
+}
+.shadow #play {
+    top: 90%;
+    padding: 0.4em 1.3em 0.4em 1em;
+    font-size: min(4vw, 5dvh);
+    letter-spacing: 0.045em;
+    font-weight: 1000;
+    color: black;
+    background: var(--sun);
+    text-shadow: none;
+    box-shadow: none;
+    border: 0;
+    clip-path: polygon(0 6%, 100% 0, 95% 54%, 97% 94%, 3% 100%, 5% 66%);
+}
+.shadow #play:focus-visible,
+.shadow #play:hover {
+    background: var(--paper);
+}
+.shadow #pads button {
+    position: relative;
+    border: none;
+    box-shadow: none;
+    background: none;
+    isolation: isolate;
+    color: black;
+    outline: none;
+}
+.shadow #pads button::before {
+    content: '';
+    position: absolute;
+    inset: 3%;
+    z-index: -1;
+    background: var(--tone);
+    clip-path: polygon(0 23%, 19% 3%, 76% 0, 96% 15%, 100% 73%, 79% 97%, 16% 100%, 3% 79%);
+}
+.shadow #pads button:nth-child(even)::before {
+    transform: scaleX(-1);
+}
+.shadow #pads button.beckon::before,
+.shadow #pads button:focus-visible::before {
+    inset: 0;
+}
+.shadow #pads button.beckon::after,
+.shadow #pads button:focus-visible::after {
+    content: '';
+    position: absolute;
+    top: -13%;
+    left: 37%;
+    width: 26%;
+    height: 19%;
+    background: var(--paper);
+    clip-path: polygon(0 0, 50% 28%, 100% 0, 50% 100%);
+}
+.shadow #pads button.held::before,
+.shadow #pads button.struck::before {
+    background: var(--paper);
+}
+.shadow #shade {
+    background: #000b;
+}
+.shadow section {
+    background: var(--paper);
+    font-family: Arial, sans-serif;
+}
+.shadow section button {
+    border: none;
+    clip-path: var(--slice);
+    background: var(--sun);
+}
+.shadow footer button:first-child,
+.shadow #end:not([hidden]) ~ footer #restart {
+    background: black;
+    color: var(--paper);
+}
+@media (orientation: portrait) {
+    .shadow #play {
+        top: 87%;
+        font-size: min(9vw, 5dvh);
+    }
+}
+.stamp {
+    display: none;
+    pointer-events: none;
+}
+.shadow #pads button,
+.shadow #play {
+    color: transparent;
+}
+.shadow #pads .stamp,
+.shadow #play .stamp {
+    display: block;
+    position: absolute;
+    height: 0.97em;
+    width: 0.76em;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) skew(-4deg);
+    fill: black;
+}
+.shadow #play .stamp {
+    width: 3em;
+    left: 58%;
+}
+.shadow #play svg:first-child {
+    fill: black;
+}

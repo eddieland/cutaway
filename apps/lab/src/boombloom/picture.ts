@@ -1,9 +1,9 @@
 import { section } from './clock.ts'
 import { hud, text } from './hud.ts'
 import { cream, red, gold, green, tau, resize, ink, c, push, path, disk, spark, portrait, widePhone } from './ink.ts'
-import { title } from './lettering.ts'
 import type { Round } from './round.ts'
 import { landscape, shore, weather } from './scenery.ts'
+import { cover, shadow } from './shadow.ts'
 import { army, foe } from './troupe.ts'
 
 function note(x: number, y: number, s: number): void {
@@ -13,31 +13,7 @@ function note(x: number, y: number, s: number): void {
     c.restore()
 }
 export function draw(): void {
-    const h = resize()
-    if (portrait.matches) {
-        const y = h * 0.607
-        const scale = Math.min(1.6, h / 1510)
-        landscape(h, y, 0.4, 0, 0, false)
-        shore(h, y, 0, 0, true, 0)
-        army(441, y - 8, scale * 0.94, 1.8, 'March', true, true)
-        foe(1120, y - 8, scale * 0.81, 0.38, 0, 0, true, 0)
-        title(h * 0.265, scale)
-        note(116, h * 0.422, 1.6)
-        note(212, h * 0.451, 1)
-        note(865, h * 0.433, 1.16)
-        return
-    }
-    const y = h * 0.79
-    const size = Math.min(1, h / 840)
-    landscape(h, y, 0.4, 0, 0, false)
-    shore(h, y, 0, 0, true, 0)
-    army(358, y - 8, 1.22 * size, 1.8, 'March', true, true)
-    foe(1190, y - 8, size * 0.98, 0.38, 0, 0, true, 0)
-    title(h * 0.301, size * 0.925)
-    note(211, h * 0.424, 1)
-    note(271, h * 0.452, 0.64)
-    note(1047, h * 0.412, 0.74)
-    spark(909, h * 0.55, 1.3)
+    cover(resize())
 }
 
 export function scene(round: Round, beat: number): number {
@@ -53,6 +29,10 @@ export function scene(round: Round, beat: number): number {
     const answer = step >= 4
     const action = answer ? call.order : 'Idle'
     const glow = step >= 5 ? after.frenzy : before.frenzy
+    document.body.classList.toggle('shadow', before.stage === 0)
+    if (before.stage === 0) {
+        return shadow(h, beat, phrase, round.drums, glow)
+    }
     const tall = portrait.matches
     const y = h * (tall ? 0.51 : widePhone.matches ? 0.62 : 0.667)
     const field = tall ? y / 0.667 : h

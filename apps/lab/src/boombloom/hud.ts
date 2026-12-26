@@ -1,6 +1,7 @@
 import type { Battle } from './battle.ts'
 import { at, patterns, section, windowSec } from './clock.ts'
 import type { Drums, Order } from './clock.ts'
+import { black } from './fen.ts'
 import {
     controls,
     c,
@@ -17,7 +18,9 @@ import {
     portrait,
     widePhone,
 } from './ink.ts'
+import { print } from './paper.ts'
 import type { Phrase } from './round.ts'
+import { commands, counts, gesture, report, seal } from './signals.ts'
 
 const letters = 'ASJK'
 const titles = ['Lotus Marsh', 'Howling Ice', 'Cinder Works']
@@ -126,11 +129,16 @@ function rhythm(t: number, drums: Drums, phrase: Phrase, h: number): number {
     const inviting = tutorial && step === 3 && t < 32 && phase > 0.4
     const goal = inviting || call || phrase.call.order === 'Miss' ? patterns.March : patterns[phrase.call.order]
     const preview = tutorial && (demo || call || inviting)
+    const cut = phrase.before.stage === 0
     const tall = portrait.matches
     const size = tall ? Math.min(2.42, h / 1230) : Math.min(1, h / (widePhone.matches ? 736 : 804))
     const center = tall ? h * 0.173 + controls.centerY : h * 0.156
     push(720, center, size)
-    box(-227, -42, 454, 92, 46, ink)
+    if (cut) {
+        path('M-246 -46L229 -52L242 43L-224 53Z', black)
+    } else {
+        box(-227, -42, 454, 92, 46, ink)
+    }
     for (let i = 0; i < 4; i++) {
         const x = (i - 1.5) * 112
         const now = n === i
@@ -144,6 +152,10 @@ function rhythm(t: number, drums: Drums, phrase: Phrase, h: number): number {
         const wrong = !inviting && !demo && !good && (hit !== -1 || !call || i < n)
         const color = wrong ? '#b94662' : (colors[pad] ?? '#4a3861')
         const r = now ? 50 + 9 * (1 - phase) ** 2 : 38
+        if (cut) {
+            seal(x, r, pad, wrong, good && call, now)
+            continue
+        }
         disk(x, 0, r, now ? cream : ink, 6)
         disk(x, 0, r - 7, color, 3)
         if (wrong || pad >= 0) {
@@ -159,7 +171,9 @@ function rhythm(t: number, drums: Drums, phrase: Phrase, h: number): number {
         }
     }
     if (tutorial) {
-        if (call || inviting) {
+        if (cut) {
+            gesture(((call ? n : 0) - 1.5) * 112, phase, call || inviting)
+        } else if (call || inviting) {
             hand(((call ? n : 0) - 1.5) * 112, 83 + 20 * Math.sin(Math.PI * phase), -0.95)
         } else {
             listen(0, 118, t)
@@ -167,14 +181,24 @@ function rhythm(t: number, drums: Drums, phrase: Phrase, h: number): number {
         // A graphic relay: demonstrate, invite the hands, then pass the beat back to the band.
         if (t < 33) {
             const y = (tall ? h * 0.59 - center : h * 0.72) / size
-            for (let i = 0; i < 8; i++) {
-                disk((i - 3.5) * 35, y, i === step ? 14 : 9, i >= 4 ? gold : cream, 4)
+            if (cut) {
+                c.translate(0, y)
+                counts(step)
+            } else {
+                for (let i = 0; i < 8; i++) {
+                    disk((i - 3.5) * 35, y, i === step ? 14 : 9, i >= 4 ? gold : cream, 4)
+                }
             }
         }
     } else {
-        text(call ? 'YOUR BEAT' : 'CHORUS', 0, -84, 31, cream, 9)
         const result = call ? (at(t - 4) - drums.last < 0.35 ? drums.feedback : '') : phrase.after.result
-        text(result, 0, 94, 42, result === 'Perfect' ? green : cream, 10)
+        if (cut) {
+            print(call ? 'Your beat' : 'Chorus', 0, -89, 27)
+            print(result, 0, 92, 36)
+        } else {
+            text(call ? 'YOUR BEAT' : 'CHORUS', 0, -84, 31, cream, 9)
+            text(result, 0, 94, 42, result === 'Perfect' ? green : cream, 10)
+        }
     }
     c.restore()
     return inviting ? 0 : preview ? Number(goal[n]) : -1
@@ -198,6 +222,10 @@ function meter(x: number, y: number, ratio: number, enemy: boolean, size = 1): v
 function status(h: number, t: number, before: Battle, after: Battle, ready: boolean, glow: boolean): void {
     const outcome = ready ? after : before
     const hp = ready ? before.foe - after.damage : before.foe
+    if (before.stage === 0) {
+        report(h, t, before, outcome, hp, glow)
+        return
+    }
     const forecast = outcome.wind > 0 ? 'Tailwind  →' : outcome.wind < 0 ? '←  Headwind' : 'Calm'
     const turn = before.turn % calls.length
     if (portrait.matches) {
@@ -245,10 +273,11 @@ export function hud(h: number, beat: number, phrase: Phrase, drums: Drums, glow:
     const { before, after } = phrase
     const active = beat % 8 >= 4 ? phrase.call.order : ''
     if (beat >= 29) {
+        const show = before.stage === 0 ? commands : leaflet
         if (portrait.matches) {
-            leaflet(0.584 * h, active, Math.min(2.05, h / 1280))
+            show(0.584 * h, active, Math.min(2.05, h / 1280))
         } else {
-            leaflet(0.854 * h, active, Math.min(0.99, h / 708))
+            show(0.854 * h, active, Math.min(0.99, h / 708))
         }
     }
     status(h, t, before, after, beat % 8 >= 6, glow)
