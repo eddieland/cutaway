@@ -2,7 +2,7 @@ import { sleeve, fragments, pose, tools } from '../actors.ts'
 import { text } from '../art.ts'
 import { feathers, fenLatch, kilnRam, maltRook, pincer } from '../combat/quarry.ts'
 import { Contacts } from '../contact.ts'
-import { freight } from '../freight.ts'
+import { freight, onShoulder } from '../freight.ts'
 import { Lights } from '../lights.ts'
 import { fabric } from '../materials.ts'
 import { clamp, gold, Mesh, oak, timber } from '../mesh.ts'
@@ -69,6 +69,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     const hull = gpu.upload(ferry(), 1)
     const sheet = gpu.upload(sail(), 1)
     const staff = gpu.upload(pole(true), 2)
+    const carried = gpu.upload(onShoulder(pole(true)), 1)
     const stump = gpu.upload(stem(), 1)
     const drop = gpu.upload(bead(), 2)
     const mushroom = gpu.upload(cap(), 1)
@@ -116,7 +117,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         shell,
         claw,
     ]
-    const bodies = [...heroes, kit, bow, rod, ...cargo]
+    const bodies = [...heroes, kit, bow, rod, carried, ...cargo]
     const splats = new Splats()
     const hero = thing(0, 0, 0, 1, 2, 'You', '', '')
     const target = thing(0, 0, 0, 1, 2, '', '', '')
@@ -266,12 +267,8 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         if (p.installed) {
             model(sheet, sx, sy, sz, boatYaw, 1)
         }
-        if (p.pole) {
-            if (p.game) {
-                model(staff, tz === 4 ? 0.5 : tx - 2.4, 0.05, tz + 0.8, 0, 1, 1.56)
-            } else {
-                model(staff, hx - 1.07, 1.05 + 0.04 * Math.sin(time * 6), hz, 0, 1, 1.19)
-            }
+        if (p.pole && p.game) {
+            model(staff, tz === 4 ? 0.5 : tx - 2.4, 0.05, tz + 0.8, 0, 1, 1.56)
         }
         model(stump, -3, 0, 4, 0, 1)
         const falling = p.job === 'stem' ? 1 - p.remaining / 5.4 : time % 1
@@ -366,7 +363,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                 )
             }
         }
-        const pack = cargo[load - 1]
+        const pack = load === 5 ? carried : cargo[load - 1]
         if (pack) {
             pose(pack, hx, hero.y, hz, yaw, color, 0, 0, 0, poseId, 0, 0, 0, 17)
         }
@@ -518,7 +515,10 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         camera(dt)
         rig.count = 0
         const pieces = p.stock.wood + p.stock.sheaf
-        load = f || tool || state.sailing ? 0 : pieces >= 4 ? 2 : pieces > 0 ? 1 : 0
+        load = p.pole ? 5 : pieces >= 4 ? 2 : pieces > 0 ? 1 : 0
+        if (f || tool || state.sailing) {
+            load = 0
+        }
         poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving), load)
         if (fallen) {
             hero.y += 0.2 * fallen

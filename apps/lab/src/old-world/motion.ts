@@ -189,7 +189,8 @@ export class Rig {
         const strike = tool > 0 && tool !== 3
         const sit = load === 4
         const pack = load === 2
-        const sack = load === 1
+        const pole = load === 5
+        const sack = load === 1 || pole
         const basket = load === 3
         const shift = basket ? -0.087 : sack ? -0.033 : 0
         const weight = pack ? 0.077 : strike ? (this.key[3] ?? 0) : 0
@@ -245,7 +246,9 @@ export class Rig {
                 basket && hold
                     ? 0.602
                     : sack && hold
-                      ? 0.36
+                      ? pole
+                          ? 0.315
+                          : 0.36
                       : pack
                         ? 0.248 * side
                         : sit
@@ -291,8 +294,10 @@ export class Rig {
             this.segment(3 + index, u, 1.427, 0, 0.343, sx, shoulder, sz, ex, ey, ez)
             this.segment(9 + index, u, 1.084, -0.038, 0.286, ex, ey, ez, wx, wy, wz)
             const hand =
-                basket && hold
-                    ? 0
+                (basket || pole) && hold
+                    ? pole
+                        ? 0.18
+                        : 0
                     : grip
                       ? (tool === 3 ? Math.atan2(0.82, 0.58) : angle) + Math.PI * 0.5
                       : Math.atan2(ez - wz, ey - wy)

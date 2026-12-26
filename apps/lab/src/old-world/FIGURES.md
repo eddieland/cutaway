@@ -42,8 +42,9 @@ porter. The can hangs from the belt and can look hand-held.
   pitches the torso, a sack raises one hand and a low basket shifts weight to the other side. A seated passenger bends
   at hip and knee. A fall rotates the whole palette, including the held tool.
 - Town roles select workwear, with the dairy outfit also used by some general residents. The town economy stays the
-  same. Wood and sheaves change the island player's load while traveling on foot. A sale moves a passenger to a seated
-  pose aboard the ferry.
+  same. Wood and sheaves change the island player's load while traveling on foot. The waxed pole sits along the shoulder
+  with its grip bound to the hand, turning with the player until fitted or set down. A sale moves a passenger to a
+  seated pose aboard the ferry.
 - `wardrobe.ts` crossfades over 51–64 and 175–217 projected pixels with eight complementary coverage steps. The last two
   meters of full joint motion blend into a cheap gait. Only the figure programs run the coverage test. The shadow pass
   uses the simpler silhouettes and middle meshes for residents. It keeps the player's detail. Seed, expression,

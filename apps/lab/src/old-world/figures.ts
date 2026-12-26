@@ -1,11 +1,12 @@
 import { pose, sleeve, tools } from './actors.ts'
 import { outfits } from './clothes.ts'
 import { Contacts } from './contact.ts'
-import { loads } from './freight.ts'
+import { loads, onShoulder } from './freight.ts'
 import { Lights } from './lights.ts'
 import { clamp, Mesh, TAU } from './mesh.ts'
 import { Rig } from './motion.ts'
 import { renderer, View } from './renderer.ts'
+import { pole } from './skills/wharf.ts'
 import { detailAt, wardrobe } from './wardrobe.ts'
 
 // Outfit, seed, coat, trousers, skin, hair and the face at rest.
@@ -64,6 +65,7 @@ const lights = new Lights()
 const field = new Contacts()
 const suits = wardrobe(gpu, 1, gpu.upload(sleeve(2), 1))
 const kit = gpu.upload(tools(), 1)
+const staff = gpu.upload(onShoulder(pole(true)), 1)
 const floor = new Mesh()
 floor.quad([-100, 0, -100], [100, 0, -100], [100, 0, 100], [-100, 0, 100], 0x61695f, 0x61695f, 0xb9b69d, 0xb9b69d)
 floor.quad([-100, 0, -5], [100, 0, -5], [100, 65, -5], [-100, 65, -5], 0x354851, 0x354851, 0x95b6b3, 0x95b6b3)
@@ -119,9 +121,9 @@ function frame(ms: number) {
     const mode = action.selectedIndex
     const tool = mode >= 2 && mode <= 7 ? mode - 1 : 0
     const held = tool === 6 ? 4 : tool
-    const load = mode >= 8 && mode <= 11 ? mode - 7 : 0
-    const fall = mode === 12 ? 0.5 - 0.5 * Math.cos(TAU * phase) : 0
-    const step = mode === 1 || (load > 0 && load < 4) ? 0.64 * Math.sin(phase * TAU) : 0
+    const load = mode >= 8 && mode <= 12 ? mode - 7 : 0
+    const fall = mode === 13 ? 0.5 - 0.5 * Math.cos(TAU * phase) : 0
+    const step = mode === 1 || (load > 0 && load !== 4) ? 0.64 * Math.sin(phase * TAU) : 0
     const r = 3.9 * Math.exp((distance.valueAsNumber - 34) * 0.037)
     view.f = Math.min(height * 1.15, width * 1.42)
     // Keep the soles above the turn controls on short landscape displays.
@@ -168,9 +170,10 @@ function frame(ms: number) {
             load,
         )
         suits.draw()
-        if (held) {
-            pose(kit, 0, fall * 0.2, 0, yaw, coat, pants, skin, hair, row, 0, 0, held * 4, seed)
-            gpu.draw(kit, 1)
+        if (held || load === 5) {
+            const prop = held ? kit : staff
+            pose(prop, 0, fall * 0.2, 0, yaw, coat, pants, skin, hair, row, 0, 0, held * 4, seed)
+            gpu.draw(prop, 1)
         }
     }
     const { triangles, calls } = gpu.counts

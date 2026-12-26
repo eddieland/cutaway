@@ -2,7 +2,7 @@ import { fabric } from './materials.ts'
 import { Mesh, oak, timber } from './mesh.ts'
 import { cut } from './tailoring.ts'
 
-export const loads = ['Free', 'Shoulder sack', 'Full pack', 'Side basket', 'Seated'] as const
+export const loads = ['Free', 'Shoulder sack', 'Full pack', 'Side basket', 'Seated', 'Wheel pole'] as const
 
 export function freight(load: number) {
     const m = new Mesh()
@@ -60,4 +60,20 @@ export function freight(load: number) {
         }
     }
     return m
+}
+
+// Rotate the wheel's upright spoke into the fist. The flag end trails behind
+// the shoulder, leaving the short bare length projecting in front of the hand.
+export function onShoulder(spoke: Mesh) {
+    const v = spoke.vertices
+    for (let i = 0; i < v.length; i += 9) {
+        const x = v[i] ?? 0,
+            y = v[i + 1] ?? 0,
+            z = v[i + 2] ?? 0
+        v[i] = 0.278 + z
+        v[i + 1] = 0.798 - x
+        v[i + 2] = 0.095 + 0.91 - y
+        v[i + 8] = 11 * 32 + (v[i + 8] ?? 0)
+    }
+    return spoke
 }

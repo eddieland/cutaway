@@ -70,7 +70,7 @@ function checkJoints(rig: Rig) {
 
 test('Blended rows follow both sides of every hinge through a strike, loaded walk, sit and fall', () => {
     const rig = new Rig()
-    for (let load = 0; load <= 4; load++) {
+    for (let load = 0; load <= 5; load++) {
         for (let frame = 0; frame <= 32; frame++) {
             const phase = frame / 32
             const step = load === 4 ? 0 : Math.sin(phase * Math.PI * 2) * 0.67
