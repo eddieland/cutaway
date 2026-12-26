@@ -105,3 +105,33 @@ test('The two transitions run through all eight coverage steps without losing th
         assert.equal(Math.floor(bits / 1048576), fade)
     }
 })
+
+test('Both woven sleeves and the brim are closed, including their end faces', () => {
+    const { vertices, indices } = figure(1, true)
+    // Hard facets duplicate their corner vertices. Match by position and joint
+    // so a seam that would pull apart in motion also counts as a boundary.
+    const corner = (index: number) => {
+        const i = 9 * index
+        return [vertices[i], vertices[i + 1], vertices[i + 2], Math.floor((vertices[i + 8] ?? 0) / 32)].join('/')
+    }
+    for (const part of [3, 4, 22]) {
+        const edges = new Map<string, number>()
+        for (let j = 0; j < indices.length; j += 3) {
+            const i = 9 * (indices[j] ?? 0)
+            if (vertices[i + 6] !== part || vertices[i + 7] !== 1) {
+                continue
+            }
+            assert.equal((vertices[i + 8] ?? 0) % 32, fabric.cloth)
+            for (let k = 0; k < 3; k++) {
+                const a = corner(indices[j + k] ?? 0),
+                    b = corner(indices[j + ((k + 1) % 3)] ?? 0)
+                const key = a < b ? `${a} ${b}` : `${b} ${a}`
+                edges.set(key, (edges.get(key) ?? 0) + 1)
+            }
+        }
+        assert.ok(edges.size > 0)
+        for (const [edge, count] of edges) {
+            assert.equal(count, 2, edge)
+        }
+    }
+})
