@@ -7,6 +7,12 @@ function surface() {
     return pen
 }
 export const c = surface()
+// These match the drum layouts in style.css. Read .matches on each draw to follow rotation.
+export const portrait = matchMedia('(orientation: portrait)')
+export const widePhone = matchMedia('(orientation: landscape) and (max-height: 500px)')
+// Cache the navigation's safe-area offsets in canvas units. Only read layout on resize.
+const nav = document.querySelector('nav')
+export const controls = { centerY: 0, width: 0 }
 export const ink = '#211330'
 export const cream = '#fffadd'
 export const red = '#ff4946'
@@ -69,6 +75,11 @@ export function resize(): number {
     if (c.canvas.width !== w || c.canvas.height !== h) {
         c.canvas.width = w
         c.canvas.height = h
+        if (nav) {
+            const unit = 1440 / innerWidth
+            controls.centerY = (nav.offsetTop + nav.offsetHeight / 2) * unit
+            controls.width = (innerWidth - nav.offsetLeft - nav.offsetWidth + 96) * unit
+        }
     }
     c.setTransform(w / 1440, 0, 0, w / 1440, 0, 0)
     c.lineCap = 'round'

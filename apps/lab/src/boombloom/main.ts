@@ -199,10 +199,10 @@ function pause(): void {
         panel('break')
     }
 }
-function press(index: number, ms: number): void {
+function press(index: number, ms: number, secondFinger = false): void {
     if (ctx?.state === 'running' && round && !paused && !document.hidden) {
         const sec = heard(ctx, ms) - round.epoch - offset.valueAsNumber / 1000
-        round.drums.hit(index, sec)
+        round.drums.hit(index, sec, secondFinger)
         band?.drum('live', index)
     }
 }
@@ -214,9 +214,19 @@ for (const [i, button] of pads.entries()) {
                 press(i, e.timeStamp)
             }
         })
+        const held = new Set<number>()
         button.addEventListener('pointerdown', (e) => {
             e.preventDefault()
-            press(i, e.timeStamp)
+            press(i, e.timeStamp, e.pointerType === 'touch' && !e.isPrimary)
+            if (e.pointerType === 'touch') {
+                button.setPointerCapture(e.pointerId)
+                held.add(e.pointerId)
+                button.classList.add('held')
+            }
+        })
+        button.addEventListener('lostpointercapture', (e) => {
+            held.delete(e.pointerId)
+            button.classList.toggle('held', held.size > 0)
         })
     }
 }
@@ -306,7 +316,7 @@ function frame(ms: number): void {
 
     for (let i = 0; i < 4; i++) {
         const el = pads[i]
-        const struck = i === round.drums.pad && Math.abs(sec - round.drums.last) < 0.12
+        const struck = Math.abs(sec - (round.drums.lastHit[i] ?? -10)) < 0.12
         el?.classList.toggle('struck', struck)
         el?.classList.toggle('beckon', i === hint)
     }

@@ -111,13 +111,16 @@ export function army(
     action: Action,
     sing: boolean,
     cover: boolean,
+    stacked = false,
 ): void {
     const count = cover ? 3 : 5
     for (let i = count - 1; i >= 0; i--) {
         const kind = i === 0 ? 0 : (i % 2) + 1
         const scale = size * (i === 0 ? 1 : i % 2 ? 0.73 : 0.62)
-        const cx = x - size * (i === 0 ? 0 : 40 + i * 92)
-        const cy = y + size * (i % 2 ? 6 : -4)
+        // In narrow fields put two singers behind the front rank, staggered between faces.
+        const back = stacked && i > 2
+        const cx = x - size * (i === 0 ? 0 : back ? 34 + 92 * (i - 2) : 40 + i * 92)
+        const cy = y + size * (back ? -104 : i % 2 ? 6 : -4)
         oval(cx, cy, 65 * scale, 10 * scale, '#21133065')
         push(cx, cy, scale)
         bud(kind, t, action, sing)

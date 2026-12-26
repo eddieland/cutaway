@@ -65,3 +65,16 @@ test('even a calibrated last strike arrives before the answer is committed at to
     assert.equal(drums.call(520).order, 'Strike')
     assert.ok(lead > 0)
 })
+
+test('a second finger lights its own pad and can play the next beat while the first is down', () => {
+    const drums = new Drums()
+    drums.hit(0, at(0))
+    drums.hit(3, at(0), true)
+    assert.equal(drums.lastHit[0], at(0))
+    assert.equal(drums.lastHit[3], at(0))
+    assert.equal(drums.feedback, 'Perfect')
+    drums.hit(0, at(1))
+    drums.hit(1, at(2), true)
+    drums.hit(1, at(3))
+    assert.deepEqual(drums.call(0), { order: 'March', quality: 1 })
+})

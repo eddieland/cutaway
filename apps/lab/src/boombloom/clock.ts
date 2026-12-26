@@ -76,21 +76,25 @@ export function answerLead(beat: number, latencySec: number): number {
 export class Drums {
     readonly pads = new Int8Array(endBeat).fill(-1)
     readonly offsets = new Float64Array(endBeat)
+    readonly lastHit = new Float64Array(4).fill(-10)
     last = -10
-    pad = -1
     feedback = ''
 
-    hit(pad: number, timeSec: number): void {
+    hit(pad: number, timeSec: number, secondFinger = false): void {
         const beat = Math.round(position(timeSec))
         const offset = timeSec - at(beat)
+        this.lastHit[pad] = timeSec
+        // Two simultaneous touches sound together. The first still owns this beat of the order.
+        const previous = this.pads[beat] ?? -1
+        if (secondFinger && previous >= 0 && previous !== pad) {
+            return
+        }
         this.last = timeSec
-        this.pad = pad
         this.feedback = ''
         if (beat < 0 || beat >= endBeat || beat % 8 >= 4) {
             return
         }
-        if (this.pads[beat] !== -1) {
-            // A chord or a roll cannot stand in for learning the four different drums.
+        if (previous !== -1) {
             this.pads[beat] = -2
             this.feedback = 'Double'
             return
