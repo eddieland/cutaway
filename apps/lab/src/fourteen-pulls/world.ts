@@ -253,17 +253,24 @@ export class World {
                 continue
             }
             last = r.id
-            const x = Math.round(Math.cos(r.start.angle) * r.start.radius * RX)
+            const footX = Math.round(Math.cos(r.start.angle) * r.start.radius * RX)
             const y = Math.round(Math.sin(r.start.angle) * r.start.radius * RY)
             const named = r.id === this.star || r.id === this.laggard
             const dy = y > 0 ? (named ? 29 : 19) : named ? -47 : -37
-            const cy = Math.min(112, Math.max(-114, y + dy + Math.round(Math.sin(age * 6))))
+            // Point sideways near the top rim to leave the pull tracker unobstructed.
+            const side = y + dy < -95 ? Math.sign(footX) || 1 : 0
+            const x = footX + side * 25
+            const cy = y + (side ? -9 : dy) + Math.round(Math.sin(age * 6))
             const outline = tones[guess][2]
             box(g, '#160e25', x - 11, cy - 11, 23, 23)
             box(g, outline, x - 10, cy - 10, 21, 21)
             box(g, '#1d132b', x - 9, cy - 9, 19, 19)
             for (let i = 0; i < 4; i++) {
-                box(g, outline, x - 3 + i, cy + (y > 0 ? -1 : 1) * (10 + i), 7 - 2 * i)
+                if (side) {
+                    box(g, outline, x - side * (10 + i), cy - 3 + i, 1, 7 - i * 2)
+                } else {
+                    box(g, outline, x - 3 + i, cy + (y > 0 ? -1 : 1) * (10 + i), 7 - 2 * i)
+                }
             }
             g.drawImage(guesses[guess], x - 8, cy - 8, 17, 17)
         }

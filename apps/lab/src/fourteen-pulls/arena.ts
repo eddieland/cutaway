@@ -58,7 +58,7 @@ function sky(g: Brush, r: Rng, cy: number): void {
     }
     const narrow = w < 350
     const sx = w / 2 - (narrow ? 70 : 153)
-    const sy = cy - (narrow ? 119 : 54)
+    const sy = cy - (narrow ? Math.min(119, Math.max(83, cy - 107)) : 54)
     glow(g, '#ff884b', sx, sy, 70)
     oval(g, '#ffdb84', sx, sy, 24, 24)
     oval(g, '#ffefac', sx, sy - 3, 21, 20)

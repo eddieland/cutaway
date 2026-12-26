@@ -393,7 +393,7 @@ button:active,
         height: 28px;
     }
     h1 canvas {
-        max-height: 22px;
+        max-height: min(22px, 5.35vw);
     }
     #moves button {
         padding: 4px 0 8px;
