@@ -4,6 +4,7 @@ import { swatches, swatchBytes } from './materials.ts'
 import type { Mesh } from './mesh.ts'
 import { bones, maxRigs } from './motion.ts'
 import type { Rig } from './motion.ts'
+import { bounds } from './sectors.ts'
 import { vertexSource, fragmentSource, shadowSource } from './shaders.ts'
 import { Sun, shadowBuffer } from './sun.ts'
 
@@ -278,7 +279,15 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     // Reorder triangle indices once. Coalesce adjacent visible sectors into a single draw without
     // copying or rebuilding the vertex buffer when the camera moves.
     function landscape(mesh: Mesh) {
-        const bins = Array.from({ length: 82 }, () => ({ x: 0, z: 0, start: 0, count: 0, faces: [] as number[] }))
+        const bins = Array.from({ length: 82 }, () => ({
+            x: 0,
+            y: 0,
+            z: 0,
+            r: 0,
+            start: 0,
+            count: 0,
+            faces: [] as number[],
+        }))
         const { indices, vertices } = mesh
         for (let i = 0; i < indices.length; i += 3) {
             const a = indices[i] ?? 0
@@ -287,8 +296,6 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             const sky = vertices[a * 9 + 6] === 3 || vertices[a * 9 + 6] === 10
             const bin = bins[x < 0 || x >= 9 || z < 0 || z >= 9 || sky ? 81 : z * 9 + x]
             if (bin) {
-                bin.x = x * 16 - 64
-                bin.z = z * 16 - 64
                 bin.faces.push(a, indices[i + 1] ?? 0, indices[i + 2] ?? 0)
             }
         }
@@ -298,6 +305,9 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             bin.count = bin.faces.length
             for (const n of bin.faces) {
                 indices.push(n)
+            }
+            if (bin.count) {
+                Object.assign(bin, bounds(vertices, indices, bin.start, bin.count))
             }
             bin.faces.length = 0
         }
@@ -312,11 +322,10 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             let start = 0
             for (let i = 0; i < bins.length; i++) {
                 const b = bins[i]
-                if (!b) {
+                if (!b || b.count === 0) {
                     continue
                 }
-                const r = Math.abs(b.z) > 45 ? 31 : 15
-                if (i === 81 ? passes !== shadows : visible(b.x, 5, b.z, r)) {
+                if (i === 81 ? passes !== shadows : visible(b.x, b.y, b.z, b.r)) {
                     if (count === 0) {
                         start = b.start
                     }
