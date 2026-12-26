@@ -74,6 +74,13 @@ export function music() {
             return
         }
         const now = audio.currentTime
+        if (name === 'ring' || name === 'tick' || name === 'peal') {
+            const heavy = name === 'peal'
+            const hz = heavy ? 164 : name === 'ring' ? 732 : 391
+            note(now, hz, heavy ? 2 : 0.28, name === 'tick' ? 0.036 : 0.14, 'sine')
+            note(now, hz * 2.71, heavy ? 1.37 : 0.15, heavy ? 0.12 : 0.029, 'sine')
+            return
+        }
         if (name === 'horn') {
             note(now, 146.83, 1.96, 0.14, 'sawtooth')
             note(now + 0.32, 220, 2.41, 0.125, 'sawtooth')

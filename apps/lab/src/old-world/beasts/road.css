@@ -1,0 +1,303 @@
+#road {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #ffedca;
+    font:
+        bold 15px Georgia,
+        serif;
+    text-shadow: 1px 2px #120c0a;
+    text-align: center;
+}
+#road section[hidden],
+#road nav[hidden],
+#road button[hidden],
+#road i[hidden] {
+    display: none;
+}
+#road section {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(416px, 96%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 9px;
+    background: linear-gradient(#372920fa, #1d1512fa);
+    border: 2px solid #170d08;
+    box-shadow:
+        inset 0 0 0 1px #c19a58,
+        inset 0 0 0 4px #493827,
+        0 3px 0 #100906b0;
+}
+#road header,
+#road footer,
+#road nav,
+#road aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+#road h2,
+#road p {
+    margin: 0;
+}
+#road p {
+    line-height: 1.5;
+}
+#road h2 {
+    font-size: 22px;
+    color: #ffda7b;
+}
+#road small {
+    font:
+        bold 12px Arial,
+        sans-serif;
+    color: #ffda88;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+#road button {
+    font:
+        bold 14px Georgia,
+        serif;
+    cursor: pointer;
+    pointer-events: auto;
+    border: 2px solid #170f0b;
+    background: linear-gradient(#654834, #3d291c);
+    color: #ffedca;
+    text-shadow: inherit;
+    box-shadow:
+        inset 0 0 0 1px #91704e,
+        inset 0 3px #b8996799;
+    min-height: 44px;
+    padding: 3px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+#road button:disabled {
+    filter: saturate(0.3);
+    color: #ae9c89;
+    cursor: default;
+}
+#road svg {
+    width: 24px;
+    height: 24px;
+}
+#road button[aria-pressed='true'],
+#road button:hover:enabled {
+    background: #81401f;
+    box-shadow: inset 0 0 0 2px #ffcd6b;
+}
+#road .challenge {
+    background: linear-gradient(#ba4826, #74241c);
+    flex: 1.33;
+    font-size: 17px;
+}
+#road .offer {
+    padding: 11px 14px;
+}
+#road .offer p {
+    font-weight: 400;
+    font-style: italic;
+    margin: 2px 0 5px;
+}
+#road aside {
+    margin: 4px 0 7px;
+    font-size: 14px;
+    color: #f4cc85;
+}
+#road aside span {
+    color: #ded1bd;
+}
+#road .scores {
+    top: max(9px, env(safe-area-inset-top));
+    bottom: auto;
+    display: flex;
+    gap: 8px;
+}
+#road .scores div {
+    flex: 1;
+}
+#road .scores b {
+    color: #fff1cf;
+    font-size: 15px;
+}
+#road .scores i {
+    display: block;
+    background: #1c110e;
+    border: 1px solid #96734a;
+    margin-top: 3px;
+}
+#road .scores em {
+    display: block;
+    height: 7px;
+    background: linear-gradient(#7ccb9b, #317653);
+    transform-origin: left;
+}
+#road .scores div:last-child em {
+    background: linear-gradient(#ff9666, #ab3823);
+}
+#road .orders {
+    width: min(530px, 97%);
+    padding: 8px;
+}
+#road nav {
+    margin-top: 4px;
+    gap: 2px;
+}
+#road nav button {
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 2px 0;
+    font-size: 13px;
+}
+#road nav button[data-queued='true'] {
+    background: #1b694d;
+    box-shadow: inset 0 0 0 2px #a9ffe2;
+}
+#road nav button b {
+    position: absolute;
+    margin-left: 27px;
+    margin-top: -22px;
+    color: #fff5af;
+}
+#road .clock {
+    height: 3px;
+    margin: 5px 0;
+    background: #170f0b;
+}
+#road .clock i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #ffca54;
+    transform-origin: left;
+}
+#road .warning {
+    color: #ffda79;
+    font-size: 18px;
+}
+#road .again {
+    margin: 6px auto 0;
+    padding: 8px 20px;
+}
+@media (max-width: 500px) {
+    #road h2 {
+        font-size: 19px;
+    }
+    #road small {
+        font-size: 10px;
+    }
+    #road aside,
+    #road nav button {
+        font-size: 12px;
+    }
+    #road .scores b {
+        font-size: 13px;
+    }
+    #road .orders {
+        font-size: 13px;
+    }
+    #road .warning {
+        font-size: 16px;
+    }
+}
+@media (max-width: 360px) {
+    #road button {
+        font-size: 12px;
+    }
+    #road .offer {
+        padding: 9px;
+    }
+    #road nav button {
+        font-size: 10px;
+    }
+    #road svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+@media (max-height: 500px) and (min-width: 580px) {
+    #road .offer {
+        left: auto;
+        right: 7px;
+        transform: none;
+        width: 286px;
+        font-size: 13px;
+    }
+    #road .offer h2 {
+        font-size: 17px;
+    }
+    #road .offer small,
+    #road aside {
+        font-size: 11px;
+    }
+    #road .offer button {
+        font-size: 12px;
+    }
+    #road .offer svg {
+        width: 18px;
+        height: 18px;
+    }
+    #road .scores {
+        top: 5px;
+        left: 6px;
+        width: 215px;
+        transform: none;
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+    #road .orders {
+        bottom: 5px;
+        width: 96%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+    #road .orders div:first-child {
+        flex: 1;
+        font-size: 12px;
+    }
+    #road nav {
+        flex: 2;
+        margin: 0;
+    }
+    #road nav button {
+        font-size: 11px;
+    }
+    #road .warning {
+        font-size: 15px;
+    }
+}
+#road .dismiss {
+    min-height: 32px;
+    flex: 0 0 32px;
+    font-size: 20px;
+    line-height: 1;
+}
+#road header small {
+    margin-left: auto;
+    margin-right: 6px;
+}
+#road nav button {
+    touch-action: manipulation;
+}
+#road .orders small:not([hidden]) {
+    display: block;
+    text-transform: none;
+    margin-top: 6px;
+}
+#road aside canvas {
+    position: static;
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+}
+#road aside b {
+    margin-right: auto;
+}

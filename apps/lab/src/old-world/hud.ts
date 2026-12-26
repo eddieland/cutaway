@@ -1,7 +1,9 @@
 import { brass, dark, disk, icon, panel, stamp, text } from './art.ts'
+import type { Road } from './beasts/field.ts'
+import { trophy } from './beasts/prizes.ts'
+import { encounters } from './beasts/road.ts'
 import type { Input } from './input.ts'
 import { east, places, south } from './land.ts'
-import type { Game } from './life.ts'
 import { itemNames } from './life.ts'
 import { TAU, clamp } from './mesh.ts'
 import type { music } from './music.ts'
@@ -43,6 +45,10 @@ function atlas(world: World) {
     for (const o of world.trees) {
         disk(c, o.x, o.z, 1.08, '#354e1c')
     }
+    for (const site of encounters) {
+        disk(c, site.x, site.z, 1.85, '#3a1c0c')
+        disk(c, site.x, site.z, 1.25, '#ffc64b')
+    }
     return page
 }
 const tabs = ['Satchel', 'World map', 'Muster horn', 'Sound', 'Frame meter']
@@ -57,13 +63,14 @@ const descriptions = [
     'Try the anvil in Bellwick.',
     'Very nearly symmetrical.',
     'The good side faces up.',
+    ...encounters.map((s) => s.note),
 ]
 const names = places.map((p) => p.name.toUpperCase())
 export function hud(
     ink: HTMLCanvasElement,
     v: View,
     world: World,
-    play: Game,
+    play: Road,
     ui: Input,
     song: ReturnType<typeof music>,
     counts: { triangles: number; calls: number; passes: number; bytes: number },
@@ -256,7 +263,11 @@ export function hud(
                 c.fillRect(x + 2, y + 3, 51, 46)
                 const count = state.bag[i] ?? 0
                 if (count > 0) {
-                    icon(c, items[i] ?? 0, x + 27, y + 25)
+                    if (i >= 9) {
+                        trophy(c, i - 9, x + 27, y + 25)
+                    } else {
+                        icon(c, items[i] ?? 0, x + 27, y + 25)
+                    }
                     if (count > 1) {
                         text(c, String(count), x + 5, y + 15, brass, 13, 'left')
                     }
@@ -374,7 +385,7 @@ export function hud(
         text(c, 'Cancel', x + 14, y + 188, 'white', 15, 'left')
     }
     ui.hint = (x, y) => {
-        if (y >= bottom - 4 && y <= bottom + 55) {
+        if (!play.seen && y >= bottom - 4 && y <= bottom + 55) {
             return tabs[Math.floor((x - bar) / 54)] ?? ''
         }
         if (Math.hypot(x - mx, y - my) < r + 12) {
@@ -418,7 +429,7 @@ export function hud(
                 if (ui.open === 0) {
                     const i = Math.floor((a - 25) / 61) + Math.floor((b - 44) / 55) * 4
                     if ((state.bag[i] ?? 0) > 0) {
-                        play.tell(`${itemNames[i] ?? ''} · ${descriptions[i] ?? ''}`)
+                        play.tell(`${itemNames[i] ?? encounters[i - 9]?.prize ?? ''} · ${descriptions[i] ?? ''}`)
                     }
                     return true
                 }
@@ -492,7 +503,9 @@ export function hud(
             }
             return
         }
-        speech(t)
+        if (!play.focus) {
+            speech(t)
+        }
         heading(day)
         mapView()
         const elapsed = t - ui.cross
@@ -504,7 +517,9 @@ export function hud(
                 c.fillRect(ui.cx + i * 3 * n - 2, ui.cy - i * 3 * n - 2, 4, 4)
             }
         }
-        dock()
+        if (!play.seen) {
+            dock()
+        }
         drawer()
         if (ui.menu) {
             menu()

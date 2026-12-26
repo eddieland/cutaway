@@ -66,6 +66,11 @@ export class Land {
                 clamp((r - 21) / 10) *
                 clamp((bank - 3) * 0.32)
             this.floor[i] = stream && !bridge ? -0.6 : h + (r <= 21 ? (roll() - 0.5) * (path ? 0.042 : 0.123) : 0)
+            // The salt road crests just above the north parapet, then joins the existing snow line.
+            if (z < -19 && z > -36 && Math.abs(x) < 8) {
+                const crown = 5.12 * clamp((-z - 19) / 6) * clamp((z + 36) / 6) * clamp((8 - Math.abs(x)) / 5)
+                this.floor[i] = Math.max(crown, this.floor[i] ?? 0)
+            }
             this.blocked[i] = Number((stream && !bridge) || r >= 69)
             this.wet[i] = Number(stream && !bridge)
             const base = path ? (r < 17 ? 0xb49a70 : v === 1 ? 0x8e8e89 : 0xa48455) : (pigments[v] ?? 0)
