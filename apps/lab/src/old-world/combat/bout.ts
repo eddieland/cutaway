@@ -35,6 +35,14 @@ export type Rival = keyof typeof rivals
 export function edge(a: keyof typeof arms, b: keyof typeof arms) {
     return arms[a].beats === b ? 1 : arms[b].beats === a ? -1 : 0
 }
+// Road opponents can change striking distance and weight between windups.
+export interface Stroke {
+    reach: number
+    low: number
+    spread: number
+    speed: number
+    minimum?: number
+}
 export function fighter(home: keyof typeof arms, build: Build, tile: number) {
     const beast = arms[home].beats === ''
     const stats = builds[build]
@@ -42,6 +50,8 @@ export function fighter(home: keyof typeof arms, build: Build, tile: number) {
     return {
         home,
         beast,
+        stroke: undefined as Stroke | undefined,
+        level: stats.skill,
         second: false,
         openUntil: 0,
         build,
@@ -69,7 +79,7 @@ export function skill(a: Fighter) {
     if (a.beast) {
         return a.home === 'Peck' ? 10 : 30
     }
-    return a.weapon === a.home ? builds[a.build].skill : builds[a.build].other
+    return a.weapon === a.home ? a.level : builds[a.build].other
 }
 export function accuracy(a: Fighter, b: Fighter) {
     return clamp(
@@ -81,8 +91,11 @@ export function accuracy(a: Fighter, b: Fighter) {
 export function distance(a: Fighter, b: Fighter) {
     return Math.abs(a.tile - b.tile)
 }
+function stroke(a: Fighter) {
+    return a.stroke ?? arms[a.weapon]
+}
 export function until(a: Fighter, b: Fighter, beat: number) {
-    return Math.max(1, a.due - beat, distance(a, b) - arms[a.weapon].reach)
+    return Math.max(1, a.due - beat, distance(a, b) - stroke(a).reach)
 }
 export function counter(weapon: keyof typeof arms): Style {
     return weapon === 'Blade' ? 'Spark' : weapon === 'Spark' ? 'Bow' : 'Blade'
@@ -96,7 +109,7 @@ export function timer(a: Fighter, b: Fighter, beat: number): Order {
     if (ready && a.chase && a.weapon === 'Blade') {
         return 'close'
     }
-    if (incoming && !a.muted && a.bells && a.weapon === a.home && distance(a, b) <= arms[a.weapon].reach + 1) {
+    if (incoming && !a.muted && a.bells && a.weapon === a.home && distance(a, b) <= stroke(a).reach + 1) {
         return 'answer'
     }
     if (!a.armed && a.charge === 3) {
@@ -129,24 +142,24 @@ function movement(a: Fighter, gap: number, order: Order) {
     if (order === 'close') {
         return 1
     }
-    return gap > arms[a.weapon].reach ? 1 : 0
+    return gap > stroke(a).reach ? 1 : 0
 }
 export type Contact = 'Parry' | 'Dodge' | 'Clang' | 'Hit' | 'Short' | 'Hush' | ''
 function swing(a: Fighter, b: Fighter, beat: number, order: Order, gap: number) {
     const ready = a.due <= beat
-    const reach = arms[a.weapon].reach
+    const reach = stroke(a).reach
     const ringing = order === 'answer' && a.bells > 0 && !a.muted && a.weapon === a.home
     if (ringing) {
         a.bells--
         a.muted = true
     }
-    const inside = distance(a, b) <= reach
-    const attempt = ready && (gap <= reach || inside)
+    const inside = distance(a, b) <= reach && distance(a, b) >= (a.stroke?.minimum ?? 1)
+    const attempt = ready && (gap <= reach || inside || Boolean(a.stroke))
     return { attempt, ringing, inside, first: false, flare: false, damage: 0, contact: '' as Contact }
 }
 export type Blow = ReturnType<typeof swing>
 function strike(a: Fighter, b: Fighter, beat: number, own: Blow, other: Blow, hit: number, weight: number) {
-    const spec = arms[a.weapon]
+    const spec = stroke(a)
     if (own.ringing && !own.first) {
         own.contact = 'Hush'
     }
@@ -218,10 +231,13 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
     const foe = rivals[name]
     const left = fighter(style, build, 2)
     const right = fighter(foe.style, foe.build, 5)
-    // Four draws per beat, even on quiet beats. A changed order cannot shift the opponent's dice.
-    const random = dice(seed)
     // A second archer at the rail races for the same prize. Separate rolls preserve the solo fight's dice.
     const guest = name === 'Prize bout' ? fighter('Bow', 'Round', 3) : undefined
+    return exchange(left, right, seed, guest)
+}
+export function exchange(left: Fighter, right: Fighter, seed: number, guest?: Fighter) {
+    // Four draws per tick, even on quiet ticks. A changed order cannot shift the opponent's dice.
+    const random = dice(seed)
     const outsider = dice(seed ^ 0x71dc)
     let points = 0
     let beat = 0
@@ -253,7 +269,7 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
             points += Math.min(shot.damage, right.hp)
             right.hp = Math.max(0, right.hp - shot.damage)
         }
-        return { a, b, beat, shot }
+        return { a, b, beat, tick: beat, shot }
     }
     return {
         left,
@@ -265,6 +281,9 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
         step,
         preview(one: Order, two: Order) {
             return declare({ ...left }, { ...right }, one, two, beat + 1, yielded)
+        },
+        get tick() {
+            return beat
         },
         get beat() {
             return beat
