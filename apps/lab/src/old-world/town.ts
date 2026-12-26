@@ -114,7 +114,16 @@ export function house(m: Mesh, roof: Mesh, tile: number) {
             const x = i * 0.47 * s
             const y = 6.29 - i * 0.47
             const c = shade(tile, (s === 1 ? 0.72 : 1.08) * (i % 2 === 0 ? 0.9 : 1))
-            roof.quad([x, y, -2.86], [x, y, 2.86], [x + 0.53 * s, y - 0.47, 2.86], [x + 0.53 * s, y - 0.47, -2.86], c)
+            roof.quad(
+                [x, y, -2.86],
+                [x, y, 2.86],
+                [x + 0.53 * s, y - 0.47, 2.86],
+                [x + 0.53 * s, y - 0.47, -2.86],
+                shade(c, 1.17),
+                shade(c, 1.06),
+                shade(c, 0.84),
+                shade(c, 0.89),
+            )
         }
         roof.box(2.68 * s, 3.43, 0, 0.37, 0.24, 5.81, timber)
     }

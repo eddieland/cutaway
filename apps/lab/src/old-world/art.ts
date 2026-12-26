@@ -72,6 +72,102 @@ export function stamp(c: Pen, label: string, x: number, y: number, s: number, ce
         left += 6 * s
     }
 }
+// Hand-cut lowercase, numerals and punctuation. The two extra rows allow descenders.
+// Cache the lit and shadow pixels together, so a moving label just copies glyphs.
+const lower = [
+    [0, 0, 14, 1, 15, 17, 15],
+    [16, 16, 30, 17, 17, 17, 30],
+    [0, 0, 14, 17, 16, 17, 14],
+    [1, 1, 15, 17, 17, 17, 15],
+    [0, 0, 14, 17, 31, 16, 15],
+    [6, 9, 8, 28, 8, 8, 8],
+    [0, 0, 15, 17, 17, 17, 15, 1, 14],
+    [16, 16, 30, 17, 17, 17, 17],
+    [4, 0, 12, 4, 4, 4, 14],
+    [2, 0, 6, 2, 2, 2, 2, 18, 12],
+    [16, 16, 18, 20, 24, 20, 18],
+    [12, 4, 4, 4, 4, 4, 14],
+    [0, 0, 26, 21, 21, 21, 21],
+    [0, 0, 30, 17, 17, 17, 17],
+    [0, 0, 14, 17, 17, 17, 14],
+    [0, 0, 30, 17, 17, 17, 30, 16, 16],
+    [0, 0, 15, 17, 17, 17, 15, 1, 1],
+    [0, 0, 22, 25, 16, 16, 16],
+    [0, 0, 15, 16, 14, 1, 30],
+    [8, 8, 28, 8, 8, 9, 6],
+    [0, 0, 17, 17, 17, 19, 13],
+    [0, 0, 17, 17, 17, 10, 4],
+    [0, 0, 17, 17, 21, 21, 10],
+    [0, 0, 17, 10, 4, 10, 17],
+    [0, 0, 17, 17, 17, 19, 13, 1, 14],
+    [0, 0, 31, 2, 4, 8, 31],
+]
+const digits = [
+    [14, 17, 19, 21, 25, 17, 14],
+    [4, 12, 4, 4, 4, 4, 14],
+    [14, 17, 1, 2, 4, 8, 31],
+    [30, 1, 1, 14, 1, 1, 30],
+    [2, 6, 10, 18, 31, 2, 2],
+    [31, 16, 16, 30, 1, 1, 30],
+    [14, 16, 16, 30, 17, 17, 14],
+    [31, 1, 2, 4, 8, 8, 8],
+    [14, 17, 17, 14, 17, 17, 14],
+    [14, 17, 17, 15, 1, 1, 14],
+]
+const punctuation: Record<string, number[]> = {
+    ' ': [0],
+    '.': [0, 0, 0, 0, 0, 0, 4],
+    ',': [0, 0, 0, 0, 0, 0, 4, 8],
+    ':': [0, 4, 4, 0, 4, 4, 0],
+    '·': [0, 0, 0, 4, 0, 0, 0],
+    '+': [0, 4, 4, 31, 4, 4, 0],
+    '-': [0, 0, 0, 14, 0, 0, 0],
+    '/': [1, 1, 2, 4, 8, 16, 16],
+    '×': [0, 17, 10, 4, 10, 17, 0],
+    '!': [4, 4, 4, 4, 4, 0, 4],
+    '?': [14, 17, 1, 2, 4, 0, 4],
+    '»': [0, 20, 10, 5, 10, 20, 0],
+    '’': [4, 4, 8],
+}
+interface Letter {
+    advance: number
+    x: number
+}
+const chars = `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789${Object.keys(punctuation).join('')}`
+const glyphs: Record<string, Letter> = {}
+const sheets = new Map<string, HTMLCanvasElement>()
+function pixels(c: Pen, rows: number[], x: number, color: string) {
+    for (let k = 0; k < 2; k++) {
+        c.fillStyle = k === 0 ? '#000' : color
+        for (let j = 0; j < rows.length; j++) {
+            const mask = rows[j] ?? 0
+            for (let b = 0; b < 5; b++) {
+                if (mask & (16 >> b)) {
+                    c.fillRect(x + b + 1, j + 1, 2 - k, 2 - k)
+                }
+            }
+        }
+    }
+}
+function sheet(color: string) {
+    const page = document.createElement('canvas')
+    page.width = chars.length * 10
+    page.height = 12
+    const c = page.getContext('2d')
+    if (!c) {
+        throw new Error('No drawing surface')
+    }
+    for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i] ?? ''
+        const rows = alphabet[i] ?? lower[i - 26] ?? digits[i - 52] ?? punctuation[ch] ?? []
+        const x = i * 10
+        const advance = ' ilI.!:·,’'.includes(ch) ? 4 : 6
+        glyphs[ch] = { advance, x }
+        pixels(c, rows, x, color)
+    }
+    sheets.set(color, page)
+    return page
+}
 export function text(
     c: Pen,
     label: string,
@@ -81,16 +177,34 @@ export function text(
     size = 15,
     align: CanvasTextAlign = 'center',
 ) {
-    c.font = `bold ${size}px Arial, sans-serif`
-    c.textAlign = align
-    c.lineWidth = 3
-    c.lineJoin = 'round'
-    c.strokeStyle = '#130d08'
-    c.strokeText(label, Math.round(x), Math.round(y))
-    c.fillStyle = color
-    c.fillText(label, Math.round(x), Math.round(y))
+    const page = sheets.get(color) ?? sheet(color)
+    let width = 0
+    for (const ch of label) {
+        width += glyphs[ch]?.advance ?? 4
+    }
+    const scale = Math.min(size / 9.6, (c.canvas.width - 12) / width)
+    let left = x - (align === 'center' ? (width * scale) / 2 : 0)
+    c.imageSmoothingEnabled = false
+    for (const ch of label) {
+        const glyph = glyphs[ch]
+        if (!glyph) {
+            continue
+        }
+        const shift = glyph.advance === 4 ? 1 : 0
+        c.drawImage(
+            page,
+            glyph.x + shift,
+            0,
+            8,
+            12,
+            Math.round(left - scale),
+            Math.round(y - 8 * scale),
+            Math.round(8 * scale),
+            Math.round(13 * scale),
+        )
+        left += glyph.advance * scale
+    }
 }
-
 export function disk(c: Pen, x: number, y: number, r: number, color: string) {
     c.fillStyle = color
     c.beginPath()

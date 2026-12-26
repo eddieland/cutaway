@@ -79,7 +79,7 @@ function resident(i: number, random: () => number, world: World) {
         (first[i % first.length] ?? '') +
         (last[Math.floor(i / first.length) % last.length] ?? '') +
         Math.floor(i / 270 + 2)
-    const alt = thing(0, 0, 0, 0.4, 1.71, name, 'Talk to', 'Has somewhere equally urgent to be.')
+    const alt = thing(0, 0, 0, 0.36, 1.92, name, 'Talk to', 'Has somewhere equally urgent to be.')
     const role = i < 36 ? i % 6 : -1
     const job = world.jobs[n] ?? world.horn
     const path = world.routes[n] ?? [index(0, 0)]
@@ -104,7 +104,7 @@ function resident(i: number, random: () => number, world: World) {
         line: chatter[i % chatter.length] ?? '',
         speech: -20,
         activity: '',
-        offset: 0,
+        moving: false,
     }
 }
 export type Resident = ReturnType<typeof resident>
@@ -120,7 +120,7 @@ export function act(person: Resident, i: number, t: number, call: number, world:
     let walk = 0
     let tool = 0
     let dance = false
-    person.offset = 0
+
     let x: number
     let z: number
     const n = person.role
@@ -184,7 +184,7 @@ export function act(person: Resident, i: number, t: number, call: number, world:
         const j = Math.floor(d)
         const p = path[j] ?? 0
         const q = path[j + 1] ?? p
-        const scatter = clamp((14 - d) * 0.36, 0.6, 4.2)
+        const scatter = clamp((17 - d) * 0.61, 1.38, 6.3)
         x = east(p) + (east(q) - east(p)) * (d - j) + person.u * scatter
         z = south(p) + (south(q) - south(p)) * (d - j) + person.v * scatter
         if (d < end && !dance) {
@@ -208,6 +208,7 @@ export function act(person: Resident, i: number, t: number, call: number, world:
     a.x = x
     a.z = z
     a.y = world.land.height(x, z)
+    person.moving = walk > 0
     person.tool = tool
     person.step = walk * s * 0.69
     person.left =
@@ -231,7 +232,7 @@ export function game(world: World, query: URLSearchParams) {
     if (!spawn) {
         throw new Error('No spawn')
     }
-    const hero = thing(spawn.x, 0, spawn.z, 0.42, 1.97, 'You', 'Dance', 'Reliable boots. Good enough.')
+    const hero = thing(spawn.x, 0, spawn.z, 0.38, 2.16, 'You', 'Dance', 'Reliable boots. Good enough.')
     const { land } = world
     let route: number[] = []
     let progress = 0
@@ -400,6 +401,36 @@ export function game(world: World, query: URLSearchParams) {
             walk(o.x, o.z, o)
         }
     }
+    // Stationary figures reserve a tile in identity order. Runners may pass through on the beat.
+    const occupied = new Uint8Array(land.blocked.length)
+    const offsets: number[] = []
+    for (let i = 0; i <= 15; i++) {
+        for (let dx = -i; dx <= i; dx++) {
+            for (let dz = -i; dz <= i; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) === i) {
+                    offsets.push(index(dx, dz) - index(0, 0))
+                }
+            }
+        }
+    }
+    function settle(a: Thing) {
+        const i = index(a.x, a.z)
+        if (occupied[i] === 0) {
+            occupied[i] = 1
+            a.x = east(i)
+            a.z = south(i)
+            return
+        }
+        for (const offset of offsets) {
+            const j = i + offset
+            if (occupied[j] === 0 && Math.abs(east(j) - a.x) < 16) {
+                occupied[j] = 1
+                a.x = east(j)
+                a.z = south(j)
+                return
+            }
+        }
+    }
     function update(t: number, dt: number) {
         state.time = t
         const beat = t / beatSec
@@ -445,10 +476,17 @@ export function game(world: World, query: URLSearchParams) {
         state.step = state.walking ? 0.73 * Math.sin(beat * Math.PI * 2) : 0
         state.area = region(hero.x, hero.z)
         hero.y = land.height(hero.x, hero.z) + state.altitude
+        occupied.set(land.blocked)
+        occupied[index(hero.x, hero.z)] = 1
         for (let i = 0; i < state.count; i++) {
             const person = state.people[i]
             if (person) {
                 act(person, i, t, state.call, world)
+                const a = person.target
+                if (!person.moving) {
+                    settle(a)
+                    a.y = land.height(a.x, a.z)
+                }
             }
         }
     }

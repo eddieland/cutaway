@@ -1,4 +1,4 @@
-import { figure, pose } from './actors.ts'
+import { figure, pose, tools } from './actors.ts'
 import { hud } from './hud.ts'
 import { controls } from './input.ts'
 import { game, limit } from './life.ts'
@@ -29,9 +29,15 @@ const houses = world.houses.map((h) => ({
     door: gpu.upload(h.door),
     o: h.target,
 }))
-const people = gpu.upload(figure(), limit + 1)
-const distant = gpu.upload(figure(true), limit)
-const trees = [0, 1, 2, 3].map((k) => gpu.upload(tree(k), world.trees.length))
+const costumes = [0, 1, 2, 3].map((s) => gpu.upload(figure(s), s === 3 ? 1 : limit))
+const hands = gpu.upload(tools(), limit + 1)
+const guard = costumes[3]
+if (!guard) {
+    throw new Error('No guard')
+}
+const people = guard
+const distant = gpu.upload(figure(-1), limit)
+const trees = [0, 1, 2, 3, 4].map((k) => gpu.upload(tree(k), world.trees.length))
 const giant = gpu.upload(colossus(), 1)
 const flames = gpu.upload(fire(), world.fires.length)
 const query = new URLSearchParams(location.search)
@@ -187,11 +193,20 @@ function frame(ms: number) {
         ) {
             continue
         }
-        const b = view.depth > 18 ? distant : people
+        const b = view.depth > 21 ? distant : (costumes[a.hat] ?? distant)
+        if (a.tool && b !== distant) {
+            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, a.step, a.left, a.right, a.hat + a.tool * 4)
+        }
         pose(b, o.x, o.y, o.z, a.angle, a.coat, a.pants, a.skin, a.hair, a.step, a.left, a.right, a.hat + a.tool * 4)
     }
     gpu.draw(distant, 1)
-    gpu.draw(people, 1)
+    if (state.tool) {
+        hands.data.set(people.data, hands.size++ * 12)
+    }
+    for (const b of costumes) {
+        gpu.draw(b, 1)
+    }
+    gpu.draw(hands, 1)
     if (t > 32 && Math.floor(t / 74) !== Math.floor((t - dt) / 74)) {
         state.weather = 1
     }

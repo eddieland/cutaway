@@ -118,12 +118,29 @@ export class Mesh {
         for (let j = 0; j < sides; j++) {
             const p = rim(b, t, j)
             const q = rim(b, t, j + 1)
-            const m = shade(c, 0.79 + 0.25 * Math.sin(((j + 0.5) * TAU) / sides))
+            const left = 0.82 + 0.31 * Math.cos((j * TAU) / sides + 0.9)
+            const right = 0.82 + 0.31 * Math.cos(((j + 1) * TAU) / sides + 0.9)
             if (t > 0) {
-                this.quad(rim(a, r, j), rim(a, r, j + 1), q, p, shade(m, 0.83), shade(m, 0.83), m, m)
-                this.tri(p, q, b, shade(c, 1.08))
+                this.quad(
+                    rim(a, r, j),
+                    rim(a, r, j + 1),
+                    q,
+                    p,
+                    shade(c, left * 0.61),
+                    shade(c, right * 0.61),
+                    shade(c, right),
+                    shade(c, left),
+                )
+                this.tri(p, q, b, shade(c, left), shade(c, right), shade(c, 1.19))
             } else {
-                this.tri(rim(a, r, j), rim(a, r, j + 1), b, shade(m, 0.76), m, m)
+                this.tri(
+                    rim(a, r, j),
+                    rim(a, r, j + 1),
+                    b,
+                    shade(c, left * 0.71),
+                    shade(c, right * 0.71),
+                    shade(c, 1.15),
+                )
             }
         }
     }

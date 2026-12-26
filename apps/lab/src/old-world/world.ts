@@ -44,7 +44,16 @@ export function build() {
     }
     function plant(x: number, z: number, type: number) {
         const h = 4 + roll() * 1.8
-        const name = type === 1 ? 'Hoarfir' : type === 3 ? 'Bog willow' : type === 2 ? 'Gilt acacia' : 'Crook oak'
+        const name =
+            type === 4
+                ? 'Blasted oak'
+                : type === 1
+                  ? 'Hoarfir'
+                  : type === 3
+                    ? 'Bog willow'
+                    : type === 2
+                      ? 'Gilt acacia'
+                      : 'Crook oak'
         trees.push(add(x, z, 1.29, h, name, 'Chop', 'The rings are on the inside. Typical.', type))
         land.fence(x, z, 0.4, 0.4)
     }
@@ -209,7 +218,7 @@ export function build() {
             m.tube([0, 0, 0], [0, 0.31, 0], 0.08, 0.21, 0xf197af, 5)
         }
     }
-    for (let i = 0; i < 1450; i++) {
+    for (let i = 0; i < 1060; i++) {
         const x = Math.floor(roll() * 136) - 68
         const z = Math.floor(roll() * 132) - 64
         const v = region(x, z)
@@ -231,7 +240,7 @@ export function build() {
             ores.push(add(x, z, 0.91, 1.22, 'Star ore', 'Mine', 'Mostly rock, if we are honest.'))
             land.fence(x, z, 0.4, 0.4)
         } else if (v !== 2 || roll() < 0.13) {
-            plant(x, z, v === 5 ? 0 : v)
+            plant(x, z, (v === 5 || v === 3) && i % 6 === 0 ? 4 : v === 5 ? 0 : v)
         }
     }
     for (const p of places) {

@@ -31,9 +31,15 @@ export function region(x: number, z: number) {
 function road(x: number, z: number) {
     const a = Math.abs(x)
     const b = Math.abs(z)
-    return a + b < 13 || a < 2.5 || b < 2.5 || (z > 30 && Math.abs(z - 39) < 2.1 && a < 36)
+    const worn = ((x * 71 + z * 131) & 7) < 3
+    return (
+        a + b < (worn ? 12 : 11) ||
+        a < (worn ? 2.1 : 1.9) ||
+        b < (worn ? 2.3 : 1.9) ||
+        (z > 30 && Math.abs(z - 39) < 2.1 && a < 36)
+    )
 }
-const pigments = [0x69832f, 0xaec3c8, 0xcf9043, 0x638449, 0x70534a, 0x427029]
+const pigments = [0x71802d, 0xaec3c8, 0xcf9043, 0x638449, 0x70534a, 0x5a7228]
 const water = 0x247dad
 export class Land {
     color = new Uint32Array(count)
@@ -58,12 +64,12 @@ export class Land {
                 (1.75 + 1.2 * hills + roll() * 0.27 + Math.max(0, -z - 32) * 0.18 + Math.max(0, r - 56) * 0.49) *
                 clamp((r - 21) / 10) *
                 clamp((bank - 3) * 0.32)
-            this.floor[i] = stream && !bridge ? -0.6 : h
+            this.floor[i] = stream && !bridge ? -0.6 : h + (r <= 21 ? (roll() - 0.5) * (path ? 0.042 : 0.123) : 0)
             this.blocked[i] = Number((stream && !bridge) || r >= 69)
             this.wet[i] = Number(stream && !bridge)
-            const base = path ? (r < 17 ? 0xb59e7e : v === 1 ? 0x8e8e89 : 0xa48455) : (pigments[v] ?? 0)
+            const base = path ? (r < 17 ? 0xb49a70 : v === 1 ? 0x8e8e89 : 0xa48455) : (pigments[v] ?? 0)
             const c = stream ? (bridge ? 0x88542c : water) : h > 6 && v === 1 ? 0xe8ece9 : base
-            this.color[i] = shade(c, stream ? 1 : 0.925 + roll() * 0.156 + hills * (path ? 0.025 : 0.084))
+            this.color[i] = shade(c, stream ? 1 : 0.86 + roll() * 0.29 + hills * (path ? 0.05 : 0.115))
         }
         const m = this.paving
         for (let z = -radius; z < radius; z++) {
@@ -90,10 +96,26 @@ export class Land {
                         m.tri([x, -0.585, z], [x + 0.76, -0.585, z], [x + 0.31, -0.585, z + 0.106], 0x83ced2)
                     }
                 } else {
-                    m.quad(a, b, c, d, ca, cb, cc, cd)
+                    // Change the value at each tile edge as well as its shared corner colors.
+                    // The cut across a corner of the road follows the diagonal of the triangle.
+                    const f = 0.902 + roll() * 0.19
+                    const clay = shade(0xaf956c, f)
+                    const edge = road(x, z) !== road(x + 1, z + 1) || road(x + 1, z) !== road(x, z + 1)
+                    if (edge && Math.abs(z) < 21 && Math.abs(x) < 21) {
+                        const grass = shade(0x788837, f)
+                        const paved = road(x + 0.5, z + 0.5)
+                        const a0 = paved ? clay : grass
+                        const a1 = paved ? grass : clay
+                        const b0 = road(x + 1, z) === paved ? a0 : a1
+                        const d0 = road(x, z + 1) === paved ? a0 : a1
+                        m.tri(a, b, c, a0, b0, shade(a0, 0.92))
+                        m.tri(a, c, d, shade(a0, 0.97), a0, d0)
+                    } else {
+                        m.quad(a, b, c, d, shade(ca, f), shade(cb, f), shade(cc, f), shade(cd, f))
+                    }
                 }
                 if (Math.abs(x) + Math.abs(z) < 16 && roll() < 0.58) {
-                    m.at(x + roll(), 0.009, z + roll(), roll() * 6, 0.42 + roll() * 0.86)
+                    m.at(x + roll(), a[1] + 0.021, z + roll(), roll() * 6, 0.42 + roll() * 0.86)
                     m.quad([0, 0, 0.21], [0.33, 0, 0.15], [0.38, 0, 0.42], [0.07, 0, 0.43], shade(ca, 0.84))
                     m.at()
                 }

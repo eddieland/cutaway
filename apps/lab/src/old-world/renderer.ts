@@ -29,22 +29,17 @@ void main(){
         if(dye==2.) c*=unpackDye(clothes.y);
         if(dye==3.) c*=unpackDye(clothes.z);
         if(dye==4.) c*=unpackDye(clothes.w);
-        if(part==5. && dye==5. && hat<3.) c*=unpackDye(clothes.y)*1.3+vec3(.17);
-        if(dye==5. && hat<1.5) p=vec3(0.);
-        if(dye==6. && hat<1.5) p=vec3(0.);
-        if(dye==7. && hat<2.5) p=vec3(0.);
-        if(dye==8. && hat!=1.) p=vec3(0.);
-        if(dye>=9. && tool!=dye-8.) p=vec3(.32,.7,0.);
+        if(dye>=9. && tool!=dye-8.) p=vec3(.28,.78,.091);
         if(part>0. && part<=4.){
             bool leg=part<3.;
             float a=part==1.?pose.x:part==2.?-pose.x:part==3.?pose.y:pose.z;
-            float y=leg?.72:1.18;
+            float y=leg?.848:1.427;
             p.y-=y;
             p.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.yz;
             p.y+=y;
         }
         if(part==5.){
-            p.x+=.22*sin(time*2.+place.x)*(1.35-p.y);
+            p.x+=.22*sin(time*2.+place.x)*(1.54-p.y);
         }
         if(part==6.){
             p.x=p.x*(1.+abs(sun)*.75)+sun*.56;
@@ -78,9 +73,15 @@ void main(){
     vec3 v=p-eye;
     float z=dot(v,forwardDir);
     gl_Position=vec4(dot(v,rightDir)*focal.x,dot(v,upDir)*focal.y,z*1.0005-.16,z);
+    float grey=dot(c,vec3(.32,.56,.12));
+    if(shine<.5 && part!=4.){
+        float tint=mode==1?(hat>2.5||part==5.?1.:.79):.72;
+        c=mix(vec3(grey),c,tint)*(.31+.57*tint);
+        c*=vec3(1.025,.977,.887);
+    }
     vec3 lit=c*mix(vec3(.28,.35,.56),vec3(1.),day);
     if(shine>0.&&day<.95) lit=mix(vec3(1.,.72,.2),c,day);
-    float fog=smoothstep(23.,138.,z)*.95;
+    float fog=smoothstep(18.,125.,z)*.97;
     pigment=mix(lit,haze,fog);
 }`
 const fragmentSource = `#version 300 es
@@ -196,9 +197,9 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const counts = { triangles: 0, calls: 0 }
     function begin(time: number, light: number, shadow: number) {
         gl.viewport(0, 0, canvas.width, canvas.height)
-        const r = 0.09 + 0.56 * light
-        const g = 0.12 + 0.65 * light
-        const b = 0.21 + 0.61 * light
+        const r = 0.065 + 0.48 * light
+        const g = 0.071 + 0.46 * light
+        const b = 0.104 + 0.39 * light
         gl.clearColor(r, g, b, 1)
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
         gl.uniform3f(haze, r, g, b)

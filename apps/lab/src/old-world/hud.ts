@@ -288,7 +288,7 @@ export function hud(
     const said = Array.from({ length: 7 }, () => '')
     function speech(t: number) {
         let n = 0
-        const max = w < 600 ? 3 : 6
+        const max = w < 600 ? 2 : 4
         for (let i = 0; i < state.count; i++) {
             const p = state.people[i]
             if (!p) {
@@ -305,12 +305,12 @@ export function hud(
             }
             const x = v.sx,
                 y = v.sy
-            if (x < 51 || x > w - 51 || y < top + 46 || y > bottom - 23) {
+            if (x < p.line.length * 5 || x > w - p.line.length * 5 || y < top + 46 || y > bottom - 23) {
                 continue
             }
             let fit = true
             for (let j = 0; j < n; j++) {
-                if (said[j] === p.line || (Math.abs(x - (xs[j] ?? 0)) < 138 && Math.abs(y - (ys[j] ?? 0)) < 30)) {
+                if (said[j] === p.line || (Math.abs(x - (xs[j] ?? 0)) < 185 && Math.abs(y - (ys[j] ?? 0)) < 30)) {
                     fit = false
                 }
             }
