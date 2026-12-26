@@ -6,7 +6,7 @@ import { Lights } from '../lights.ts'
 import { wall } from '../masonry.ts'
 import { fabric } from '../materials.ts'
 import { clamp, dice, gold, Mesh, oak, timber } from '../mesh.ts'
-import { bones, impact, period, Rig } from '../motion.ts'
+import { impact, period, Rig } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
 import type { Batch } from '../renderer.ts'
 import { Splats } from '../splats.ts'
@@ -245,17 +245,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         p.row = rig.pose(step, 0, 0, parry ? 6 : p.tool, phase, now, 0, p.travel)
         // Rotate the full joint palette around the planted heel, including the weapon and cloth.
         if (p.drop && !f.beast) {
-            const angle = p.drop * p.drop * 1.51
-            const cs = Math.cos(angle),
-                sn = Math.sin(angle)
-            for (let j = rig.offset; j < rig.offset + 12 * bones; j += 12) {
-                for (let col = j + 4; col < j + 8; col++) {
-                    const y = rig.data[col] ?? 0,
-                        z = rig.data[col + 4] ?? 0
-                    rig.data[col] = y * cs + z * sn
-                    rig.data[col + 4] = z * cs - y * sn
-                }
-            }
+            rig.fall(p.drop)
         }
         field.stamp(p.target.x, 0, 0.17, 0.19, 0.51, 172)
     }

@@ -91,11 +91,25 @@ function mantle(m: Mesh, hero: boolean) {
         }
     }
 }
+// bind rings on both sides of a hinge use the same preblended joint.
 function garmentJoints(m: Mesh) {
     const v = m.vertices
     for (let i = 0; i < v.length; i += 9) {
         const y = v[i + 1] ?? 0
         const part = v[i + 6]
+        const code = v[i + 8] ?? 0
+        const bone = Math.floor(code / 32)
+        if (part === 1 || part === 2) {
+            const side = part - 1
+            if (y > 0.82) v[i + 8] = (code % 32) + (23 + side) * 32
+            else if (y >= 0.4 && y <= 0.46) v[i + 8] = (code % 32) + (25 + side) * 32
+            else if (y < 0.4 && bone === part) v[i + 8] = code + 6 * 32
+        }
+        if (part === 3 || part === 4) {
+            const side = part - 3
+            if (y >= 1.38) v[i + 8] = (code % 32) + (27 + side) * 32
+            else if (y >= 1.045 && y <= 1.11) v[i + 8] = (code % 32) + (29 + side) * 32
+        }
         if (part !== 5 && part !== 21) {
             continue
         }
@@ -175,7 +189,7 @@ export function figure(style: number, close = false) {
         }
         m.dye = 0
         cut(m, 0x452c1b, 6, [0.931, 0.197, 0.174, 0, 0], [1.014, 0.183, 0.152, 0, 0])
-        m.box(0, 0.932, 0.146, 0.083, 0.075, 0.019, gold)
+        m.box(0, 0.932, 0.164, 0.083, 0.075, 0.019, gold)
         if (style >= 2) {
             m.surface = fabric.mail
             cut(m, 0xa2aeb6, 6, [1.053, 0.177, 0.153, 0, 0], [1.362, 0.263, 0.204, 0, 0], [1.49, 0.212, 0.158, 0, 0])
@@ -217,8 +231,9 @@ export function figure(style: number, close = false) {
                     white,
                     5,
                     [0.324, 0.078, 0.093, x, -0.025],
-                    [0.513, 0.082, 0.098, x, 0.022],
-                    [0.883, 0.116, 0.134, x, 0],
+                    [0.42, 0.087, 0.102, x, 0.009],
+                    [0.513, 0.087, 0.105, x, 0.013],
+                    [0.894, 0.113, 0.124, x, 0],
                 )
             }
             m.dye = 0
@@ -227,7 +242,7 @@ export function figure(style: number, close = false) {
                 m,
                 0x55331c,
                 5,
-                [0.106, 0.074, 0.096, x, 0],
+                [0.082, 0.074, 0.096, x, 0],
                 [0.372, 0.098, 0.105, x, -0.012],
                 [0.428, 0.117, 0.117, x, 0],
             )
@@ -259,9 +274,10 @@ export function figure(style: number, close = false) {
                 m,
                 white,
                 5,
-                [1.068, 0.071, 0.085, u, -0.038],
+                [1.059, 0.071, 0.085, u, -0.024],
+                [1.159, 0.076, 0.091, u, -0.014],
                 [1.384, style >= 2 ? 0.071 : 0.094, style >= 2 ? 0.082 : 0.109, u, 0],
-                [style >= 2 ? 1.42 : 1.489, 0.047, 0.062, u * 0.91, 0],
+                [style >= 2 ? 1.42 : 1.492, 0.079, 0.086, u * 0.81, 0],
             )
             if (style >= 2) {
                 m.surface = fabric.metal
@@ -282,7 +298,7 @@ export function figure(style: number, close = false) {
                 m,
                 white,
                 4,
-                [0.788, 0.056, 0.058, u, -0.038],
+                [0.772, 0.056, 0.058, u, -0.038],
                 [0.901, 0.062, 0.063, u, -0.038],
                 [1.102, 0.081, 0.095, u, -0.038],
             )

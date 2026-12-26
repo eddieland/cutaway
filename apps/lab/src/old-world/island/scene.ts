@@ -5,7 +5,7 @@ import { Contacts } from '../contact.ts'
 import { Lights } from '../lights.ts'
 import { fabric } from '../materials.ts'
 import { clamp, gold, Mesh, oak, timber } from '../mesh.ts'
-import { bones, impact, period, Rig } from '../motion.ts'
+import { impact, period, Rig } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
 import type { Batch } from '../renderer.ts'
 import { beat } from '../skills/cut.ts'
@@ -491,19 +491,8 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         rig.count = 0
         poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving))
         if (fallen) {
-            // As in the yard, turn the whole rig about the planted heel, weapon included.
-            const tilt = fallen * fallen * 1.51
-            const c = Math.cos(tilt),
-                s = Math.sin(tilt)
             hero.y += 0.2 * fallen
-            for (let j = rig.offset; j < rig.offset + 12 * bones; j += 12) {
-                for (let i = j + 4; i < j + 8; i++) {
-                    const y = rig.data[i] ?? 0,
-                        z = rig.data[i + 4] ?? 0
-                    rig.data[i] = y * c + z * s
-                    rig.data[i + 4] = z * c - y * s
-                }
-            }
+            rig.fall(fallen)
         }
         visitor = rig.pose(0, 0, 0, 6, f?.guest?.due === (f?.beat ?? 0) + 1 ? state.fraction * impact : 0)
         gpu.uploadRig(rig)
