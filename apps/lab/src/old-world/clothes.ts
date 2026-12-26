@@ -42,8 +42,8 @@ export function skirt(m: Mesh, apron = false) {
 }
 
 export function collar(m: Mesh, style: number) {
-    const coat = style === 0,
-        armor = style === 2 || style === 3
+    const coat = style === 0
+    const armor = style === 2 || style === 3
     m.surface = fabric.cloth
     m.dye = coat ? 7 : 0
     const trim = coat ? 0xffb433 : armor ? 0x9f291a : 0xf1dfb1
@@ -64,7 +64,8 @@ export function collar(m: Mesh, style: number) {
         m.dye = 0
 
         m.quad([s * 0.009, 1.3, 0.183], [s * 0.018, 1.3, 0.183], [s * 0.014, 1, 0.123], [s * 0.006, 1, 0.123], 0x673c22)
-        for (let j = 0; j < 2 && style !== 5; j++) {
+        const stitches = style === 5 ? 0 : 2
+        for (let j = 0; j < stitches; j++) {
             const y = 1.427 - 0.039 * j
             const z = 0.206 - j * 0.004
             m.tube([s * 0.038, y, z], [-s * 0.033, y - 0.033, z - 0.002], 0.005, 0.006, 0xe7ba75, 3)
@@ -184,7 +185,6 @@ export function workwear(m: Mesh, style: number) {
     }
     if (style === 6) {
         // The outer turn and two hanging ends read as a coil from across the quay.
-        const loop = (a: number, r: number): Point => [-0.184 + r * Math.sin(a), 1.224 + r * Math.cos(a), 0.188]
         for (const r of [0.103, 0.142]) {
             for (let i = 0; i < 10; i++) {
                 m.tube(loop((i * TAU) / 10, r), loop(((i + 1) * TAU) / 10, r), 0.021, 0.021, 0xe2aa5e, 4)
@@ -215,3 +215,5 @@ export function workwear(m: Mesh, style: number) {
         cut(m, 0xeee3b8, 8, [1.836, 0.18, 0.193, 0, 0], [1.867, 0.189, 0.195, 0, 0])
     }
 }
+
+const loop = (a: number, r: number): Point => [-0.184 + r * Math.sin(a), 1.224 + r * Math.cos(a), 0.188]

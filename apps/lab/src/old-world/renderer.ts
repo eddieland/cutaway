@@ -4,7 +4,7 @@ import { swatches, swatchBytes } from './materials.ts'
 import type { Mesh } from './mesh.ts'
 import { bones, maxRigs } from './motion.ts'
 import type { Rig } from './motion.ts'
-import { vertexSource, fragmentSource } from './shaders.ts'
+import { vertexSource, fragmentSource, shadowSource } from './shaders.ts'
 import { Sun, shadowBuffer } from './sun.ts'
 
 export class View {
@@ -94,7 +94,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             gl.attachShader(program, shader)
         }
         compile(gl.VERTEX_SHADER, depth ? vertexSource.replace('300 es', '300 es\n#define DEPTH') : vertexSource)
-        compile(gl.FRAGMENT_SHADER, depth ? '#version 300 es\nvoid main(){}' : fragmentSource)
+        compile(gl.FRAGMENT_SHADER, depth ? shadowSource : fragmentSource)
         gl.linkProgram(program)
         if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
             throw new Error('Could not link shaders')

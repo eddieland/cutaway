@@ -302,7 +302,9 @@ export class Rig {
             this.blend(27 + index, 0, 3 + index, 0.62)
             this.blend(29 + index, 3 + index, 9 + index, 0.5)
             // The basket handle stays upright, even when the free arm swings.
-            if (basket && hold) this.ring(31, wx - 0.032, wy, wz)
+            if (basket && hold) {
+                this.ring(31, wx - 0.032, wy, wz)
+            }
         }
         if (tool === 3) {
             this.segment(13, 0.28, 0.79, 0.092, 1, 0.293, 1.15, 0.59, 0.293, 1.73, 1.41)

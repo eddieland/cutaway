@@ -12,7 +12,7 @@ uniform vec2 focal;
 uniform float time;
 uniform mat4 lightSpace;
 out vec3 world;
-flat out float tag, surface,wear;
+flat out float tag, surface,wear,fade;
 out vec3 local;
 uniform int mode;
 uniform highp sampler2D joints;
@@ -23,6 +23,7 @@ vec3 unpackDye(float value){
     return vec3(c>>16,(c>>8)&255u,c&255u)/255.;
 }
 void main(){
+    fade=mode==1?floor(pose.w/1048576.):0.;
     float hat=mod(pose.w,4.);
     float tool=mod(floor(pose.w/4.),8.);
     float seed=mod(floor(pose.w/32.),8192.);
@@ -45,13 +46,6 @@ void main(){
         if(dye==2.) c*=unpackDye(clothes.y);
         if(dye==3.) c*=unpackDye(clothes.z);
         if(dye==4.) c*=unpackDye(clothes.w);
-        if(dye==5.){
-            c*=hat==1.?unpackDye(clothes.x):hat==2.?vec3(.72,.74,.76):unpackDye(clothes.w);
-            if(hat==1.){
-                p.y+=max(0.,p.y-1.79)*1.04;
-                p.xz*=1.66;
-            }
-        }
         if(part>=23. || part==6.){
             bool elder=seed==5. || mod(seed,7.)==0.;
             bool beard=seed==5. || (wear>.54 && seed!=3.);
@@ -93,24 +87,34 @@ void main(){
             p.x*=.95+.04*shape;
         }
         if(dye>=9. && tool!=dye-8.) p=vec3(.28,.78,.091);
-        if(pose.x < -1.){
-            // The negative gait slot selects one row. Upper bits of the surface select its joint.
+        vec3 bind=p;
+        bool rigged=pose.x < -1.;
+        if(rigged){
             ivec2 q=ivec2(int(code.z)/32*3,int(-pose.x-2.));
             vec4 v=vec4(p,1.);
             p=vec3(dot(texelFetch(joints,q,0),v),
                    dot(texelFetch(joints,q+ivec2(1,0),0),v),
                    dot(texelFetch(joints,q+ivec2(2,0),0),v));
-        }else if(part>0. && part<=4.){
-            bool leg=part<3.;
-            float a=part==1.?pose.x:part==2.?-pose.x:part==3.?pose.y:pose.z;
-            float y=leg?.848:1.427;
-            p.y-=y;
-            p.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.yz;
-            if(leg)p.y/=max(.8,cos(a));
-            p.y+=y;
         }
-        if(part==5. && pose.x>=-1.){
-            p.x+=.22*sin(time*2.+place.x)*(1.54-p.y);
+        if(!rigged || pose.y>=8.){
+            vec3 gait=pose.xyz;
+            if(rigged){
+                // The two spare slots on a posed row hold the blend amount
+                // and three quantized angles only in the last two meters.
+                gait=unpackDye(pose.z)*8.-4.;
+            }
+            if(part>0. && part<=4.){
+                bool leg=part<3.;
+                float a=part==1.?gait.x:part==2.?-gait.x:part==3.?gait.y:gait.z;
+                float y=leg?.848:1.427;
+                bind.y-=y;
+                bind.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*bind.yz;
+                if(leg)bind.y/=max(.8,cos(a));
+                bind.y+=y;
+            }
+            if(part==5.)bind.x+=.22*sin(time*2.+place.x)*(1.54-bind.y);
+            bind.y+=.025*abs(gait.x);
+            p=rigged?mix(p,bind,pose.y-8.):bind;
         }
         if(seed>0. && seed!=17. && seed!=23.){
             float scale=.892+.212*fract(seed*.381966);
@@ -120,7 +124,7 @@ void main(){
         {
             float a=place.w;
             p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
-            if(pose.x>=-1.)p.y+=.025*abs(pose.x);
+
         }
         p+=place.xyz;
     }else{
@@ -176,11 +180,28 @@ void main(){
 #endif
 }`
 
+const dissolve = `
+void coverage(){
+    if(fade>0.){
+        // Ordered eight-sample dissolve. Matching thresholds keep the ground
+        // covered wherever the two opaque silhouettes coincide.
+        ivec2 cell=ivec2(gl_FragCoord.xy);
+        int x=cell.x&3;
+        float rank=float(((x^(cell.y&1))&1)*4+(cell.y&1)*2+x/2);
+        if((rank<mod(fade,8.))==(fade<8.))discard;
+    }
+}`
+export const shadowSource = `#version 300 es
+precision highp float;
+flat in float fade;
+${dissolve}
+void main(){coverage();}`
+
 export const fragmentSource = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 world, pigment;
-flat in float tag,surface,wear;
+flat in float tag,surface,wear,fade;
 in vec3 local;
 uniform highp sampler2DArray patterns;
 uniform sampler2D contact;
@@ -198,6 +219,7 @@ uniform int lampCount;
 uniform int tier;
 uniform vec2 texel;
 out vec4 pixel;
+${dissolve}
 
 float visibility(vec3 normal){
     vec3 q=(lightSpace*vec4(world+normal*(texel.y*.65),1.)).xyz*.5+.5;
@@ -342,6 +364,7 @@ vec3 lake(vec3 ray){
 }
 
 void main(){
+    coverage();
     if(tag==10.){
         vec2 offset=world.xy/focal;
         pixel=vec4(heavens(normalize(forwardDir+rightDir*offset.x+upDir*offset.y)),1.);
