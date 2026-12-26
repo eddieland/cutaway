@@ -1,15 +1,14 @@
 import type { Battle } from './battle.ts'
 import { patterns } from './clock.ts'
-import { black, bone } from './fen.ts'
-import { c, colors, controls, path, portrait, push } from './ink.ts'
-import { print } from './paper.ts'
+import { black, bone, c, colors, controls, path, portrait, push } from './ink.ts'
+import { cuts, print } from './paper.ts'
 
 const letters = 'ASJK'
 const orders = ['March', 'Strike', 'Guard', 'Bloom'] as const
 
-function slip(x: number, y: number, r: number, fill: string) {
-    push(x, y, r / 40)
-    path('M-42 -24L-23 -39L23 -42L39 -29L42 21L25 38L-26 41L-40 27Z', fill)
+function slip(x: number, y: number, r: number, fill: string, pad = -1) {
+    push(x, y, r / 50)
+    path(cuts[pad] ?? 'M-41 -38L39 -40L42 36L-38 40Z', fill)
     c.restore()
 }
 
@@ -20,15 +19,17 @@ export function seal(x: number, r: number, pad: number, wrong: boolean, good: bo
         c.restore()
     }
     const fill = wrong ? '#94211a' : (colors[pad] ?? (now ? bone : '#5d4845'))
-    slip(x, 0, r - 5, fill)
+    slip(x, 0, r - 2, fill, wrong ? -1 : pad)
     if (pad >= 0 || wrong) {
-        print(wrong ? '×' : letters.charAt(pad), x, 0, now ? 53 : 40, wrong ? bone : black)
+        const y = pad === 0 && !wrong ? 0.09 * r : 0
+        print(wrong ? '×' : letters.charAt(pad), x, y, now ? 50 : 38, wrong ? bone : black)
     } else {
         slip(x, 0, 6, now ? black : bone)
     }
     if (good) {
-        push(x + 23, -22, 0.82)
-        path('M-12 -3L-2 5L18 -17L1 14L-6 14Z', black)
+        push(x + 31, -33, 0.84)
+        path('M-19 -14L19 -19L18 18L-16 17Z', black)
+        path('M-13 -4L-3 3L12 -13L15 -9L0 13L-6 13Z', bone)
         c.restore()
     }
 }
@@ -70,9 +71,9 @@ export function commands(y: number, active: string, scale: number) {
         print(name, -87, 0, 26, active === name ? black : bone)
         for (let i = 0; i < 4; i++) {
             const idx = Number(patterns[name][i])
-            const x = 8 + i * 38
-            slip(x, 0, 16, colors[idx] ?? bone)
-            print(letters.charAt(idx), x, 0, 21)
+            const x = 4 + i * 40
+            slip(x, 0, 18, colors[idx] ?? bone, idx)
+            print(letters.charAt(idx), x, idx === 0 ? 2 : 0, 20)
         }
         c.restore()
     }
@@ -98,6 +99,7 @@ function meter(x: number, y: number, w: number, ratio: number, enemy: boolean) {
     c.restore()
 }
 
+const lands = ['Marsh', 'Ice', 'Works']
 const turns = Array.from({ length: 22 }, (_, i) => `${i + 1}/22`)
 const gaps = ['In range', '1 to go', '2 to go', '3 to go', '4 to go']
 const scores = new WeakMap<Battle, { points: string; chain: string; damage: string; life: string }>()
@@ -131,11 +133,14 @@ export function report(h: number, t: number, before: Battle, state: Battle, hp: 
     const next = row + h * (tall ? 0.032 : 0.061)
     const reach = tall ? 1190 : right + 145 * scale
     const size = tall ? Math.min(54, h * 0.021) : Math.min(25, h * 0.036)
-    print(turns[before.turn] ?? '', tall ? 240 : 95, row, size)
+    print(turns[before.turn % turns.length] ?? '', tall ? 240 : 95, row, size)
     print(score.points, tall ? 720 : 287, row, size)
     print(wind, tall ? 720 : 275, next, size * 0.86)
     if (glow && state.frenzy) {
-        print(score.chain, tall ? 240 : 113, next, size * 0.85, bone)
+        push(tall ? 240 : 113, next, size / 25)
+        path('M-88 -15L88 -17L82 16L-82 18Z', black)
+        print(score.chain, 0, 0, 21, bone)
+        c.restore()
     }
     if (state.danger) {
         push(reach, tall ? next : row, size / 25)
@@ -154,6 +159,6 @@ export function report(h: number, t: number, before: Battle, state: Battle, hp: 
         }
     }
     if (tall) {
-        print('Marsh', reach, row, size)
+        print(lands[before.stage] ?? '', reach, row, size)
     }
 }

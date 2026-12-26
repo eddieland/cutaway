@@ -1,7 +1,6 @@
-import { c, disk, path, push } from './ink.ts'
+import { black, bone, c, disk, path, portrait, push } from './ink.ts'
+import { paper, sky } from './sky.ts'
 
-export const black = '#000000'
-export const bone = '#fff2bc'
 const ember = '#ff4c23'
 
 // A small set of long, overlapping cuts. Move between dyes on the bass pulse.
@@ -10,22 +9,6 @@ const dusk = [0xb60f42, 0xff6224, 0xffb527, 0xffe792, 0xfa7b14, 0xd63f18, 0x9121
 const flare = [0xa32176, 0xff3958, 0xffb050, 0xffebb5, 0xff6442, 0xd52c51, 0x8c1947]
 const blaze = [0xe40d42, 0xff6838, 0xffcc42, 0xfff6a4, 0xff8520, 0xe33026, 0x9a1436]
 
-function dye(from: number, to: number, ratio: number) {
-    let color = 0
-    for (let i = 0; i < 24; i += 8) {
-        const a = (from >> i) & 255
-        const b = (to >> i) & 255
-        color |= Math.round(a + (b - a) * ratio) << i
-    }
-    return color
-}
-function paper(a: number[], b: number[]) {
-    return Array.from({ length: 65 }, (_, i) => {
-        const tone = a.map((v, j) => dye(v, b[j] ?? v, i / 64))
-        const sky = Array.from({ length: 14 }, (_step, k) => dye(tone[0] ?? 0, tone[1] ?? 0, k / 13))
-        return [...tone, ...sky].map((v) => `#${v.toString(16).padStart(6, '0')}`)
-    })
-}
 const calm = paper(dawn, dusk)
 const fire = paper(blaze, flare)
 
@@ -61,24 +44,11 @@ function birds(t: number, y: number, wind: number, cover: boolean, tall: boolean
     }
 }
 
-export function fen(
-    h: number,
-    y: number,
-    t: number,
-    travel: number,
-    wind: number,
-    frenzy: boolean,
-    cover: boolean,
-    tall: boolean,
-) {
+export function fen(h: number, y: number, t: number, travel: number, wind: number, frenzy: boolean, cover = false) {
+    const tall = portrait.matches
     const bass = Math.exp(-3.6 * (t % 2))
-    const shade = 0.45 - 0.36 * Math.cos((Math.PI * t) / 8) + 0.19 * bass
-    const swatch = (frenzy ? fire : calm)[Math.min(64, Math.floor(shade * 64))] ?? []
     const horizon = y * (tall ? 0.79 : 0.748)
-    for (let i = 0; i < 14; i++) {
-        c.fillStyle = swatch[7 + i] ?? ember
-        c.fillRect(0, (i * horizon) / 14, 1440, horizon / 14 + 1)
-    }
+    const swatch = sky(horizon, t, frenzy ? fire : calm)
     const sun = swatch[3] ?? bone
     const radius = Math.min(tall ? 478 : 309, y * (cover ? 0.404 : 0.448))
     const center = cover ? 1124 : 1094
@@ -150,6 +120,6 @@ export function fen(
     for (let i = 0; i < 4; i++) {
         const side = i % 2 ? 1 : -1
         const scale = (i < 2 ? 0.84 : 0.61) * Math.min(height, 1.4)
-        reed(side * 723 + 720, y + 10, scale, lean * 0.3 + (i < 2 ? 0.04 : 0.23) * side, black)
+        reed(side * 726 + 720, y + 10, scale * 0.82, lean * 0.3 + (i < 2 ? 0.04 : 0.23) * side, near)
     }
 }

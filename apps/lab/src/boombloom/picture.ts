@@ -1,132 +1,121 @@
 import { section } from './clock.ts'
-import { hud, text } from './hud.ts'
-import { cream, red, gold, green, tau, resize, ink, c, push, path, disk, spark, portrait, widePhone } from './ink.ts'
+import { fen } from './fen.ts'
+import { hud } from './hud.ts'
+import { black, bone, c, path, portrait, push, resize, widePhone } from './ink.ts'
+import { mountain, iceFoe } from './mountain.ts'
+import { cutButtons, printTitle } from './paper.ts'
+import { procession } from './procession.ts'
 import type { Round } from './round.ts'
-import { landscape, shore, weather } from './scenery.ts'
-import { cover, shadow } from './shadow.ts'
-import { army, foe } from './troupe.ts'
+import { wader } from './wader.ts'
+import { works, forgeFoe } from './works.ts'
 
-function note(x: number, y: number, s: number): void {
-    push(x, y, s, 0.31)
-    disk(0, 0, 11, ink)
-    path('M8 0V-44Q27 -42 25 -26', '', 7)
-    c.restore()
+const marsh = { backdrop: fen, foe: wader }
+const lands = [marsh, { backdrop: mountain, foe: iceFoe }, { backdrop: works, foe: forgeFoe }]
+
+cutButtons()
+
+export function draw() {
+    const h = resize()
+    const tall = portrait.matches
+    const y = h * (tall ? 0.766 : 0.805)
+    fen(h, y, 1.3, 0, 0, false, true)
+    const size = Math.min(tall ? 1.43 : 1.2, y / (tall ? 742 : 579))
+    wader(1120, y, size, 0.27, true, false, 0)
+    procession(tall ? 639 : 661, y, tall ? 1.6 : Math.min(1.06, h / 793), 4.12, 'March', false, tall)
+    if (tall) {
+        printTitle(720, h * 0.244, Math.min(2.37, h / 1090))
+    } else {
+        printTitle(419, h * 0.303, Math.min(1.39, h / 689))
+    }
 }
-export function draw(): void {
-    cover(resize())
+
+function splinters(x: number, y: number, t: number, size: number, color: string) {
+    for (let i = 0; i < 13; i++) {
+        const angle = i * 2.4
+        const radius = (35 + 140 * t) * size
+        push(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, size * (1 - t), angle)
+        path('M-21 -3L30 -7L71 1L7 5Z', color)
+        c.restore()
+    }
 }
 
 export function scene(round: Round, beat: number): number {
     const h = resize()
-    const t = Math.max(0, beat + 4)
-    const phase = t % 1
     const phrase = round.phrases[Math.max(0, Math.floor(beat / 8))]
     if (!phrase) {
         return -1
     }
     const { before, after, call } = phrase
+    const tall = portrait.matches
+    const t = Math.max(0, beat + 4)
     const step = beat % 8
+    const glow = step >= 5 ? after.frenzy : before.frenzy
     const answer = step >= 4
     const action = answer ? call.order : 'Idle'
-    const glow = step >= 5 ? after.frenzy : before.frenzy
-    document.body.classList.toggle('shadow', before.stage === 0)
-    if (before.stage === 0) {
-        return shadow(h, beat, phrase, round.drums, glow)
-    }
-    const tall = portrait.matches
-    const y = h * (tall ? 0.51 : widePhone.matches ? 0.62 : 0.667)
-    const field = tall ? y / 0.667 : h
-    const lift = answer ? (step - 4) / 4 : 0
-    const travel = phrase.startX + 96 * after.steps * lift
-    const size = tall ? Math.min(1.82, h / 1580) : Math.min(1.13, h / 756)
-    const hit = step >= 6 ? Math.exp(-(step - 6) * 5) : 0
-    const fall = step >= 6 && after.damage >= before.foe && !before.cleared
-    const danger = step >= 6 ? after.danger : before.danger
-    const gap = before.gap - after.steps * lift
-    const foeX = (tall ? 1080 + 19 * gap : 1006 + 52 * gap) + hit * (after.damage ? 62 : 0)
-    const leader = (tall ? 565 - 13 * gap : 654 - 36 * gap) + (action === 'Strike' ? 90 * Math.sin(Math.PI * lift) : 0)
-    landscape(field, y, t, before.stage, travel, glow)
-    weather(field, t, before.stage, before.wind)
-    shore(h, y, before.stage, travel, false, t)
-    // The incoming instrument is already playing, pull its landscape across the last answer.
-    if (before.stage < 2 && beat % section > section - 4) {
-        const slide = ((beat % section) - section + 4) / 4
+    const y = h * (tall ? 0.511 : widePhone.matches ? 0.638 : 0.664)
+    const move = answer ? (step - 4) / 4 : 0
+    const advance = move - 0.025 * Math.sin(move * Math.PI * 8)
+    const travel = phrase.startX + 96 * after.steps * advance
+    const crossing = Math.max(0, ((beat % section) - section + 4) / 4)
+    const gap = Math.max(0, before.gap - after.steps * advance)
+    const spacing = gap + (after.stage === before.stage ? 0 : (after.gap - gap) * crossing * crossing)
+    const size = tall ? Math.min(1.6, y / 635) : Math.min(1.12, y / 438)
+    const impact = step >= 6 ? Math.exp(-5 * (step - 6)) : 0
+    const recoil = (after.hurt ? -40 : after.damage ? 22 : 0) * impact
+    const leader = (tall ? 707 - 14 * spacing : 764 - 31 * spacing) + recoil
+    const lunge = action === 'Strike' ? Math.sin(move * Math.PI) * 68 : 0
+    const rush = before.danger && answer ? Math.max(0, 1 - Math.abs(step - 6) * 2) : 0
+    const boss = before.boss
+    const foeSize = Math.min(tall ? 1.31 : 1.05, y / (tall ? 773 : 658)) * (boss ? 1 : 1.07)
+    const foeX = 1118 + (boss ? 10 : 17) * gap + (after.damage ? 50 * impact : 0) - rush * 92
+    const falling = step >= 6 && after.damage >= before.foe
+    const danger = step < 6 ? before.danger : after.danger
+    const land = lands[before.stage] ?? marsh
+    land.backdrop(h, y, t, travel, before.wind, glow)
+    // The next instrument enters on the last four swung eighths. Unroll its
+    // landscape behind a single continuous line of marchers on the same clock.
+    const next = lands[before.stage + 1]
+    if (crossing > 0 && next) {
+        const x = 1570 - 1700 * crossing * crossing * (3 - 2 * crossing)
         c.save()
         c.beginPath()
-        c.rect(1440 * (1 - slide * slide), 0, 1440, h)
+        c.moveTo(x + 98, 0)
+        c.lineTo(x - 53, y * 0.48)
+        c.lineTo(x + 13, y * 0.44)
+        c.lineTo(x - 110, y + 2)
+        c.lineTo(1440, y + 2)
+        c.lineTo(1440, 0)
         c.clip()
-        landscape(field, y, t, before.stage + 1, travel, glow)
-        weather(field, t, before.stage + 1, after.wind)
-        shore(h, y, before.stage + 1, travel, false, t)
+        next.backdrop(h, y, t, travel, after.wind, glow)
         c.restore()
-    }
-    const foeSize = (before.boss ? 0.82 : 0.53) * size
-    const strike = before.danger && answer ? Math.max(0, 1 - Math.abs(step - 6) * 2) : 0
-    if (before.boss && !before.cleared) {
-        const dust = 1 - Math.exp(-5 * phase)
-        const foot = foeX - 115 * strike + foeSize * (Math.floor(t) % 2 ? 147 : -143)
-        for (let i = -1; i <= 1; i += 2) {
-            disk(foot + i * 60 * dust, y - 34 * Math.sin(Math.PI * dust), 14 * (1 - dust), cream)
-        }
     }
     if (!before.cleared) {
-        foe(
-            foeX - 115 * strike,
-            y,
-            foeSize * (fall ? 2 * (1 - lift) : 1),
-            t,
-            danger ? 0.75 + 0.25 * Math.sin(t * Math.PI) : 0,
-            hit,
-            before.boss,
-            before.stage,
-        )
-    }
-    army(leader - (after.hurt ? 68 * hit : 0), y, 0.96 * size, t, action, answer, false, tall)
-    if (fall && before.boss) {
-        push(foeX, y - 180 - 145 * (step - 6), 0.8 + phase * 0.4, 0.09)
-        path('M-40 21L-56 -30L-19 -11L0 -47L22 -12L58 -32L40 21Z', gold, 7)
-        spark(0, -4, 1)
+        push(foeX, y)
+        if (falling) {
+            c.scale(1, 2 * (1 - move))
+        }
+        land.foe(0, 0, foeSize, t, boss, danger, rush)
         c.restore()
     }
-    if (danger) {
-        text('!', foeX - 221 * foeSize, y - 289 * foeSize, tall ? 118 : 80, red, tall ? 19 : 12)
+    procession(leader + lunge, y, size, t, action, glow, tall)
+    if (answer && action !== 'Miss' && t % 1 < 0.52) {
+        const age = t % 1
+        push(leader + lunge + (62 + age * 33) * size, y - (104 + 25 * age) * size, size * (1 - 1.9 * age))
+        path('M-8 0L2 -25L10 -22ZM0 6L21 -7L25 1Z', black)
+        c.restore()
     }
-    if (after.damage > 0 && answer) {
-        const flight = Math.min(1, Math.max(0, step - 5))
-        const x = leader + flight * (foeX - leader - 40)
-        const sy = y - size * (76 + 112 * Math.sin(flight * Math.PI))
-        if (step < 6) {
-            spark(x, sy, 2.48, gold)
-            disk(x, sy, 11, cream, 5)
-        }
-        if (hit > 0) {
-            for (let i = 0; i < 10; i++) {
-                const angle = (i * tau) / 10
-                spark(
-                    foeX + 129 * (1 - hit) * Math.sin(angle),
-                    sy + 119 * (1 - hit) * Math.cos(angle),
-                    hit * 6,
-                    i % 2 === 0 ? cream : gold,
-                )
-            }
-        }
+    if (answer && after.damage && step >= 5 && step < 6) {
+        const f = step - 5
+        push(leader + 56 + (foeX - leader - 80) * f, y - (86 + 85 * Math.sin(f * Math.PI)) * size, size, f - 0.5)
+        path('M-72 -4L-19 -4V-10L21 0L-21 10V4H-72Z', black)
+        c.restore()
     }
-    if (step >= 6 && beat >= 32) {
-        const font = tall ? 84 : 54
-        const labelY = y - (205 + 46 * (step - 6)) * size
-        if (after.damage) {
-            text(`−${after.damage}`, foeX + 114, labelY - 16, font, gold, 10)
-        }
-        if (after.hurt) {
-            text(`−${after.hurt}`, leader, labelY, font, red, 10)
-        }
-        if (after.heal) {
-            text(`+${after.heal}`, leader - 120, labelY, font, green, 10)
-        }
+    if (step >= 6 && step < 7 && (after.damage || after.hurt)) {
+        const x = after.damage ? foeX - (boss ? 196 : 128) * foeSize : leader
+        splinters(x, y - 92 * size, step - 6, size * 0.56, after.damage ? bone : black)
     }
-    if (answer && call.order !== 'Miss') {
-        note(leader + 105, y - 172 * size - phase * 34, tall ? 1.2 : 0.68)
-        note(leader - 235, y - 150 * size - phase * 39, tall ? 0.95 : 0.5)
+    if (step >= 6 && step < 7 && after.heal) {
+        splinters(leader - 160, y - 90 * size, step - 6, size, bone)
     }
     return hud(h, beat, phrase, round.drums, glow)
 }

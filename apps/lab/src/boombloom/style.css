@@ -1,8 +1,9 @@
 :root {
-    --ink: #211330;
-    --paper: #fffad9;
-    --unit: min(1vw, 1.65vh);
-    font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', Arial, sans-serif;
+    --ink: black;
+    --paper: #fff2bc;
+    --sun: #ffce38;
+    --slice: polygon(0 9%, 96% 0, 100% 76%, 94% 94%, 4% 100%);
+    font-family: Arial, sans-serif;
     color: var(--ink);
     background: var(--ink);
     user-select: none;
@@ -34,13 +35,11 @@ button {
     cursor: pointer;
     touch-action: none;
     background: var(--paper);
-    border: clamp(3px, 0.3vw, 6px) solid var(--ink);
-    border-radius: 5em;
+    border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    box-shadow: 0 0.1em 0 var(--ink);
     font-weight: 1000;
     text-transform: uppercase;
 }
@@ -62,16 +61,22 @@ nav {
     gap: clamp(8px, 1vw, 20px);
 }
 nav button {
+    clip-path: var(--slice);
+    background: black;
+    color: var(--paper);
     width: clamp(40px, 4.2vw, 80px);
     aspect-ratio: 1;
     font-size: clamp(24px, 2.7vw, 52px);
 }
 nav svg {
     width: 68%;
-    fill: var(--paper);
-    stroke: var(--ink);
+    fill: black;
+    stroke: var(--paper);
     stroke-width: 3;
-    stroke-linecap: round;
+    stroke-linecap: square;
+}
+#pause svg {
+    fill: var(--paper);
 }
 #quiet,
 .muted #waves {
@@ -83,25 +88,19 @@ nav svg {
 #play {
     position: absolute;
     left: 50%;
-    top: 68%;
+    top: 90%;
     translate: -50% -50%;
-    font-size: calc(3.2 * var(--unit));
-    letter-spacing: 0.02em;
-    padding: 0.28em 1.04em 0.28em 0.76em;
-    border-width: max(4px, 0.43vw);
-    background: #ff4b42;
-    color: var(--paper);
-    text-shadow: 0 0.055em 0 #bc1937;
-    box-shadow:
-        inset 0 0.085em #ff9d6e,
-        inset 0 -0.12em #d82539,
-        0 0.14em var(--ink);
+    padding: 0.4em 1.3em 0.4em 1em;
+    font-size: min(4vw, 5dvh);
+    letter-spacing: 0.045em;
+    background: var(--sun);
+    clip-path: polygon(0 6%, 100% 0, 95% 54%, 97% 94%, 3% 100%, 5% 66%);
     gap: 0.32em;
     min-height: 55px;
 }
 #play svg {
     width: 0.85em;
-    fill: currentColor;
+    fill: black;
 }
 #pads {
     position: absolute;
@@ -114,21 +113,14 @@ nav svg {
     width: min(11vw, 20.5vh);
     aspect-ratio: 1;
     flex: none;
-    background: var(--tone);
+    position: relative;
+    background: transparent;
     font-size: min(4.8vw, 9vh);
-    font-family: 'Arial Black', Arial, sans-serif;
-    border: 0.46vw solid var(--ink);
-    box-shadow:
-        inset 0 0 0 0.42vw var(--paper),
-        inset 0 -0.16em #21133036,
-        0 0.12em var(--ink);
 }
 #pads button:nth-child(3) {
     margin-left: auto;
 }
 #pads button.beckon {
-    outline: 0.38vw solid var(--paper);
-    outline-offset: 0.3vw;
     translate: 0 -1.2vh;
 }
 #pads button.held,
@@ -140,17 +132,14 @@ nav svg {
 #shade {
     position: absolute;
     inset: 0;
-    background: #200b32ad;
+    background: #000b;
     display: grid;
     place-items: center;
 }
 section {
-    border: 5px solid var(--ink);
     background: var(--paper);
     width: min(94vw, 34em);
-    border-radius: 2em;
     text-align: center;
-    box-shadow: 0 0.44em var(--ink);
     font-size: clamp(15px, 2.4vh, 25px);
     padding: 1.25em 1.8em;
     overflow: auto;
@@ -176,7 +165,7 @@ section p {
 section button {
     font-size: 0.96em;
     padding: 0.6em 1.2em;
-    border-width: 0.2em;
+    clip-path: var(--slice);
     margin: auto;
     background: #ffcf30;
     white-space: nowrap;
@@ -193,7 +182,7 @@ footer button {
 footer button:first-child,
 #end:not([hidden]) ~ footer #restart {
     color: var(--paper);
-    background: #da2d40;
+    background: black;
 }
 label {
     display: flex;
@@ -245,8 +234,8 @@ input {
         padding-inline: 1em;
     }
     #play {
-        top: 74%;
-        font-size: 8vw;
+        top: 87%;
+        font-size: min(9vw, 5dvh);
     }
     #pads {
         top: 66%;
@@ -260,91 +249,38 @@ input {
         width: 100%;
         height: 100%;
         aspect-ratio: auto;
-        border-width: max(4px, 1.2vw);
         font-size: min(14vw, 7dvh);
-        box-shadow:
-            inset 0 0 0 1vw var(--paper),
-            inset 0 -0.2em #21133036,
-            0 0.12em var(--ink);
     }
     #pads button.beckon {
-        outline-width: 0.9vw;
-        outline-offset: 0.55vw;
         translate: 0 -0.55dvh;
     }
 }
 
-/* In the marsh the controls are cut from the same paper as the skyline.
-   Keep the full button boxes for fingers, including the cut-away corners. */
-.shadow {
-    --ink: black;
-    --paper: #fff2bc;
-    --sun: #ffce38;
-    --slice: polygon(0 9%, 96% 0, 100% 76%, 94% 94%, 4% 100%);
-    color: black;
-}
-.shadow button,
-.shadow section {
-    border-radius: 0;
-    border: 0;
-    box-shadow: none;
-}
-.shadow nav button {
-    background: black;
-    clip-path: var(--slice);
-    color: var(--paper);
-}
-.shadow nav svg {
-    fill: black;
-    stroke: var(--paper);
-    stroke-linecap: square;
-}
-.shadow #pause svg {
-    fill: var(--paper);
-}
-.shadow #play {
-    top: 90%;
-    padding: 0.4em 1.3em 0.4em 1em;
-    font-size: min(4vw, 5dvh);
-    letter-spacing: 0.045em;
-    font-weight: 1000;
-    color: black;
-    background: var(--sun);
-    text-shadow: none;
-    box-shadow: none;
-    border: 0;
-    clip-path: polygon(0 6%, 100% 0, 95% 54%, 97% 94%, 3% 100%, 5% 66%);
-}
-.shadow #play:focus-visible,
-.shadow #play:hover {
+#play:focus-visible,
+#play:hover {
     background: var(--paper);
 }
-.shadow #pads button {
-    position: relative;
-    border: none;
-    box-shadow: none;
-    background: none;
-    isolation: isolate;
-    color: black;
-    outline: none;
-}
-.shadow #pads button::before {
-    content: '';
+/* Only the paper face changes shape. The whole rectangle still responds to a thumb. */
+.stamp,
+.face {
+    pointer-events: none;
     position: absolute;
-    inset: 3%;
-    z-index: -1;
-    background: var(--tone);
-    clip-path: polygon(0 23%, 19% 3%, 76% 0, 96% 15%, 100% 73%, 79% 97%, 16% 100%, 3% 79%);
+    display: block;
 }
-.shadow #pads button:nth-child(even)::before {
-    transform: scaleX(-1);
+.face {
+    inset: 2%;
+    width: 96%;
+    height: 96%;
+    fill: var(--tone);
 }
-.shadow #pads button.beckon::before,
-.shadow #pads button:focus-visible::before {
+#pads button.beckon .face,
+#pads button:focus-visible .face {
     inset: 0;
+    width: 100%;
+    height: 100%;
 }
-.shadow #pads button.beckon::after,
-.shadow #pads button:focus-visible::after {
+#pads button.beckon::after,
+#pads button:focus-visible::after {
     content: '';
     position: absolute;
     top: -13%;
@@ -354,45 +290,15 @@ input {
     background: var(--paper);
     clip-path: polygon(0 0, 50% 28%, 100% 0, 50% 100%);
 }
-.shadow #pads button.held::before,
-.shadow #pads button.struck::before {
-    background: var(--paper);
+#pads button.held .face,
+#pads button.struck .face {
+    fill: var(--paper);
 }
-.shadow #shade {
-    background: #000b;
-}
-.shadow section {
-    background: var(--paper);
-    font-family: Arial, sans-serif;
-}
-.shadow section button {
-    border: none;
-    clip-path: var(--slice);
-    background: var(--sun);
-}
-.shadow footer button:first-child,
-.shadow #end:not([hidden]) ~ footer #restart {
-    background: black;
-    color: var(--paper);
-}
-@media (orientation: portrait) {
-    .shadow #play {
-        top: 87%;
-        font-size: min(9vw, 5dvh);
-    }
-}
-.stamp {
-    display: none;
-    pointer-events: none;
-}
-.shadow #pads button,
-.shadow #play {
+#pads button,
+#play {
     color: transparent;
 }
-.shadow #pads .stamp,
-.shadow #play .stamp {
-    display: block;
-    position: absolute;
+.stamp {
     height: 0.97em;
     width: 0.76em;
     left: 50%;
@@ -400,10 +306,10 @@ input {
     transform: translate(-50%, -50%) skew(-4deg);
     fill: black;
 }
-.shadow #play .stamp {
+#pads button:first-child .stamp {
+    top: 55%;
+}
+#play .stamp {
     width: 3em;
     left: 58%;
-}
-.shadow #play svg:first-child {
-    fill: black;
 }

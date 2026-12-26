@@ -1,6 +1,7 @@
-import { black, bone } from './fen.ts'
-import { c, path, push, tau } from './ink.ts'
-import type { Action } from './troupe.ts'
+import type { Call } from './clock.ts'
+import { black, bone, c, path, push, tau } from './ink.ts'
+
+type Action = Call['order'] | 'Idle'
 
 function standard(t: number, high: boolean) {
     const top = high ? -154 : -139
@@ -60,8 +61,8 @@ function marcher(t: number, id: number, action: Action, frenzy: boolean) {
     path('M-9 -18L10 -19L14 -4L6 7L-16 4Z', black)
     push(1, -15, 1, trip ? 0.54 : action !== 'Idle' && !guard ? -0.16 * (1 - spring) : 0)
     path(
-        'M-5 5L-11 -13L-32 -32L-42 -56L-22 -52L-21 -37L-6 -21L4 -22L12 -34L13 -45L28 -46' +
-            'L24 -28L18 -17L35 -10L16 -6L9 3Z',
+        'M-5 5L-14 -9L-37 -18L-23 -23L-45 -43L-29 -40L-37 -54L-11 -46L0 -20L29 -51' +
+            'L21 -31L30 -33L18 -17L37 -6L12 -8L9 4Z',
         black,
     )
     c.restore()
@@ -111,7 +112,7 @@ export function procession(
     for (let i = count - 1; i >= 0; i--) {
         const scale = i === 0 ? size * 1.27 : size * (1 - (i % 3) * 0.082)
         push(x - i * spacing - (i ? room : 0), y, scale)
-        c.scale(i === 0 ? 0.89 : Math.min(0.88, spacing / (scale * 90)), 1)
+        c.scale(i === 0 ? 0.89 : Math.min(0.88, spacing / (scale * 101)), 1)
         marcher(t, i, action, frenzy)
         c.restore()
     }

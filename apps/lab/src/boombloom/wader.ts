@@ -1,5 +1,4 @@
-import { black, bone } from './fen.ts'
-import { c, path, portrait, push } from './ink.ts'
+import { black, bone, c, path, portrait, push } from './ink.ts'
 
 function sentry(t: number, breath: number, blow: number) {
     for (let i = 0; i < 3; i++) {

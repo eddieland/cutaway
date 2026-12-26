@@ -1,5 +1,4 @@
-import { black } from './fen.ts'
-import { c, path, push } from './ink.ts'
+import { black, c, path, push } from './ink.ts'
 
 // The two rows share a baseline but have different widths of type.
 function block(letter: string, x: number, angle: number) {
@@ -113,9 +112,29 @@ export function print(value: string, x: number, y: number, height: number, fill 
     c.restore()
 }
 
-// Keep the buttons' original labels for other lands, keyboard navigation and assistive technology.
+// Use exactly the same cuts for the drum faces, the beat strip and the order guide.
+// The peak, pennant, diamond and cross must still read when all the paper is white.
+export const cuts = [
+    'M-50 47L-35 0L-9 -50L8 -49L32 -8L49 49L-15 46Z',
+    'M-49 -40L49 -46L33 -4L50 45L-47 40Z',
+    'M-50 -5L3 -50L50 1L-4 50Z',
+    'M-22 -50L26 -47L23 -25L50 -25L47 23L25 22L23 50L-24 47L-22 22L-50 24L-48 -22L-24 -23Z',
+]
+
+// Keep the full rectangular buttons and their labels for fingers, keys and assistive technology.
 export function cutButtons() {
     const ns = 'http://www.w3.org/2000/svg'
+    for (const [i, button] of document.querySelectorAll('#pads button').entries()) {
+        const face = document.createElementNS(ns, 'svg')
+        face.setAttribute('viewBox', '-50 -50 100 100')
+        face.setAttribute('preserveAspectRatio', 'none')
+        face.setAttribute('class', 'face')
+        face.setAttribute('aria-hidden', 'true')
+        const cut = document.createElementNS(ns, 'path')
+        cut.setAttribute('d', cuts[i] ?? '')
+        face.append(cut)
+        button.append(face)
+    }
     for (const button of document.querySelectorAll('#pads button, #play')) {
         const value = button.textContent.trim().toUpperCase()
         const stamp = document.createElementNS(ns, 'svg')

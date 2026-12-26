@@ -13,48 +13,30 @@ export const widePhone = matchMedia('(orientation: landscape) and (max-height: 5
 // Cache the navigation's safe-area offsets in canvas units. Only read layout on resize.
 const nav = document.querySelector('nav')
 export const controls = { centerY: 0, width: 0 }
-export const ink = '#211330'
-export const cream = '#fffadd'
-export const red = '#ff4946'
-export const gold = '#ffd535'
-export const green = '#b4ef46'
-export const blue = '#48d8ef'
-export const pink = '#ff84b6'
-export const colors = [red, gold, blue, pink] as const
+export const black = '#000000'
+export const bone = '#fff2bc'
+// Two warm and two cool papers. Within each pair the lightness also changes.
+export const colors = ['#ff6435', '#ffe664', '#73e6ff', '#a080ff'] as const
 export const tau = Math.PI * 2
 const cache = new Map<string, Path2D>()
 
-export function path(d: string, fill: string, width = 0, line = ink): void {
+export function path(d: string, fill: string): void {
     let p = cache.get(d)
     if (!p) {
         p = new Path2D(d)
         cache.set(d, p)
     }
-    if (fill) {
-        c.fillStyle = fill
-        c.fill(p, 'evenodd')
-    }
-    if (width) {
-        c.strokeStyle = line
-        c.lineWidth = width
-        c.stroke(p)
-    }
+    c.fillStyle = fill
+    c.fill(p, 'evenodd')
 }
 
-export function oval(x: number, y: number, w: number, h: number, fill: string, width = 0, angle = 0, line = ink): void {
+export function disk(x: number, y: number, r: number, fill: string): void {
     c.beginPath()
-    c.ellipse(x, y, w, h, angle, 0, tau)
+    c.arc(x, y, r, 0, tau)
     c.fillStyle = fill
     c.fill()
-    if (width) {
-        c.lineWidth = width
-        c.strokeStyle = line
-        c.stroke()
-    }
 }
-export function disk(x: number, y: number, r: number, fill: string, width = 0): void {
-    oval(x, y, r, r, fill, width)
-}
+
 export function push(x: number, y: number, size = 1, angle = 0): void {
     c.save()
     c.translate(x, y)
@@ -62,11 +44,6 @@ export function push(x: number, y: number, size = 1, angle = 0): void {
         c.rotate(angle)
     }
     c.scale(size, size)
-}
-export function spark(x: number, y: number, size: number, color = cream): void {
-    push(x, y, size)
-    path('M0 -17 Q2 -2 12 0Q2 2 0 17 Q-2 2 -12 0 Q-2 -2 0 -17', color)
-    c.restore()
 }
 export function resize(): number {
     const ratio = Math.min(devicePixelRatio, 2)
