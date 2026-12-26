@@ -296,9 +296,12 @@ export function build() {
     const anvil = add(-4, 4, 0.83, 1.21, 'Anvil', 'Smith', 'Has heard all the hits.')
     land.fence(-4, 4, 0, 0)
     m.at()
-    m.part = 10
-    m.quad([-1, -1, 0], [1, -1, 0], [1, 0, 0], [-1, 0, 0], 0)
-    m.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], 0)
+    // Submit the sky at the end of the ground batch. Buildings and people can then reject hidden sky pixels.
+    const sky = land.paving
+    sky.at()
+    sky.part = 10
+    sky.quad([-1, -1, 0], [1, -1, 0], [1, 0, 0], [-1, 0, 0], 0)
+    sky.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], 0)
     m.part = 3
     // Leave a slot just wide enough for the lens on its descent.
     for (const [x, y, z, r] of [
