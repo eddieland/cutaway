@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { read, World } from './world.ts'
+import { Yard } from './yard.ts'
 
 test('cross with a bell in flight: no ghost, reroll, lost turn or stale write', () => {
     const world = new World('reserve', 45)
@@ -56,4 +57,42 @@ test('full square, nearest rail seats, one surviving winner', () => {
             assert.equal(ids[1], (id % n) + 1)
         })
     }
+})
+
+test('two views on a 400 ms line see the same fight, late refusal, and no false bell', () => {
+    const own: DataView[] = []
+    const far: DataView[] = []
+    const replies: string[] = []
+    const yard = new Yard('receipt', [
+        {
+            show: (frame) => {
+                own.push(frame)
+            },
+            reply: () => {},
+        },
+        {
+            show: (frame) => {
+                far.push(frame)
+            },
+            reply: (_action, _at, result) => {
+                replies.push(result)
+            },
+        },
+    ])
+    yard.delay = 400
+    yard.rough = false
+    yard.click(2, 'hunt', 0)
+    yard.advance(600)
+    assert.ok(own[1] && read(own[1], 1).started)
+    assert.equal(far.length, 1)
+    yard.advance(2800)
+    assert.ok(far[4] && read(far[4], 0).due === 5)
+    yard.click(2, 'answer', 5)
+    yard.advance(3599)
+    assert.deepEqual(replies, ['Queued'])
+    yard.advance(3600)
+    assert.deepEqual(replies, ['Queued', 'Late'])
+    assert.ok(far[5] && own[5])
+    assert.deepEqual(read(far[5], 0), read(own[5], 1))
+    assert.equal(read(far[5], 0).bells, 2)
 })
