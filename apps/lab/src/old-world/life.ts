@@ -1,6 +1,7 @@
 import { east, index, places, region, south } from './land.ts'
 import { clamp, dice, shade } from './mesh.ts'
-import { impact, period as cycle, swingTime } from './motion.ts'
+import { impact, parries, period as cycle, swingTime } from './motion.ts'
+import { Splats } from './splats.ts'
 import { thing } from './world.ts'
 import type { Thing, World } from './world.ts'
 
@@ -295,6 +296,7 @@ export function game(world: World, query: URLSearchParams) {
         lastStep: 0,
         started: 0,
         lastHit: -1,
+        hits: new Splats(),
         target: hero,
         weather: 0,
         shift: 0,
@@ -468,6 +470,7 @@ export function game(world: World, query: URLSearchParams) {
             }
         }
     }
+    let lastExchange = -1
     function update(t: number, dt: number) {
         state.time = t
         const beat = t / beatSec
@@ -545,6 +548,21 @@ export function game(world: World, query: URLSearchParams) {
                         person.activity = 'Waiting'
                     }
                 }
+            }
+        }
+        const exchange = Math.floor(t / cycle - impact)
+        if (exchange > lastExchange) {
+            lastExchange = exchange
+            const contact = (exchange + impact) * cycle
+            const defender = state.people[parries(contact, 16) ? 16 : 22]
+            if (
+                state.count > 22 &&
+                defender?.tool === 4 &&
+                state.people[16]?.tool === 4 &&
+                state.people[22]?.tool === 4
+            ) {
+                // A clean block every third exchange. The other guards give way.
+                state.hits.add(defender.target, exchange % 3 === 1 ? 0 : 1 + (exchange % 8), contact)
             }
         }
     }
