@@ -148,12 +148,11 @@ export class Walker {
                 this.path.pop()
             }
         }
-        if (this.path.length === 0 && this.destination) {
-            const key = this.destination
+        const arrived = this.path.length === 0 ? this.destination : undefined
+        if (arrived) {
             this.destination = undefined
             this.yaw = Math.PI
-            return key
         }
-        return void 0
+        return arrived
     }
 }

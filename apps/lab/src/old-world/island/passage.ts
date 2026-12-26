@@ -30,13 +30,14 @@ export class Passage {
         scale: 0,
     }
     sold = { wood: false, roll: false, shafts: false, scale: false }
+    // A packet can hold both provisions and freight. Spend personal goods first in a fight.
+    loose = { roll: 0, shafts: 0 }
     marks = { Cutting: 0, Baking: 0, Binding: 0 }
     flask = new Flask()
     cart = 12
     installed = false
     pole = false
     brass = false
-    won = new Set<Beast>()
     job: Job | undefined
     remaining = 0
     lots = 0
@@ -51,7 +52,6 @@ export class Passage {
     verdict = ''
     message = ''
     poles = 0
-    attempts = 0
     visits = 0
     get max() {
         return 30 + builds[this.build].defense / 2
@@ -77,12 +77,25 @@ export class Passage {
         const n = Math.min(this.cart, this.free)
         this.cart -= n
         this.stock.wood += n
-        return this.free ? `Took ${n} straight wood.` : 'Bag full. Nell buys four lengths.'
+        return this.free
+            ? `Took ${n} straight wood.`
+            : this.sold.wood
+              ? 'Bag full. Bind or leave some wood.'
+              : 'Bag full. Nell buys four lengths.'
     }
     sell(k: Bid) {
         const b = bids[k]
         if (this.sold[k] || this.stock[k] < b.units) {
             return 'Order closed or short.'
+        }
+        if (!this.stock.coins && !this.free && k === 'shafts') {
+            const n = this.stock.shafts
+            if (Math.ceil(n / 12) === Math.ceil((n - b.units) / 12)) {
+                return 'Make room for the coins first.'
+            }
+        }
+        if (k === 'roll' || k === 'shafts') {
+            this.loose[k] = Math.max(0, this.loose[k] - b.units)
         }
         this.stock[k] -= b.units
         this.stock.coins += b.pay
@@ -106,15 +119,19 @@ export class Passage {
         if (!this.hurt || !this.stock.roll) {
             return 'Save the roll.'
         }
-        this.stock.roll--
+        this.spend('roll', 1)
         this.hurt = Math.max(0, this.hurt - 8)
         return 'Warm inside.'
+    }
+    spend(k: 'roll' | 'shafts', count: number) {
+        this.stock[k] -= count
+        this.loose[k] = Math.min(this.loose[k], this.stock[k])
     }
     check(job: Job) {
         if (this.pole) {
             return 'Set the pole down for two-handed work.'
         }
-        const { wood, sheaf, shafts } = this.stock
+        const { wood, sheaf } = this.stock
         if (job === 'wax') {
             if (!wood) {
                 return 'Take straight wood from the cart.'
@@ -135,9 +152,7 @@ export class Passage {
         if (job === 'bake' && this.free < 4) {
             return 'Five rolls need four more empty places.'
         }
-        if (job === 'bind' && Math.ceil((shafts + 6) / 12) - Math.ceil(shafts / 12) > this.free + 1) {
-            return 'No packet space.'
-        }
+        // Binding always fits. The wood frees the one place a new packet might need.
         if ((job === 'cut' || job === 'reap') && !this.free) {
             return 'Bag full. Sell or leave something.'
         }
@@ -152,6 +167,7 @@ export class Passage {
         this.lots = job === 'cut' ? 5 : job === 'reap' ? 5 : job === 'bind' ? 2 : job === 'stem' ? 10 : 1
         this.remaining = this.total
         if (job === 'cap') {
+            this.flask.caught = 0
             this.flask.high = high
             this.flask.strike()
         }
@@ -197,11 +213,13 @@ export class Passage {
         } else if (j === 'bake') {
             this.stock.sheaf--
             this.stock.roll += 5
+            this.loose.roll += 5
             this.marks.Baking++
             note = 'Five Hearth rolls. Nell buys five.'
         } else if (j === 'bind') {
             this.stock.wood--
             this.stock.shafts += 6
+            this.loose.shafts += 6
             this.marks.Binding++
             note = 'Six rook shafts.'
         } else {
@@ -245,7 +263,6 @@ export class Passage {
         g.left.food = Math.min(this.stock.roll, 2)
         this.foe = foe
         this.game = g
-        this.attempts++
         this.last = undefined
         this.order = 'wait'
         this.verdict = ''
@@ -265,9 +282,9 @@ export class Passage {
         this.order = 'wait'
         const spent = a.used[this.style] - used
         this.wear += spent
-        this.stock.roll -= food - a.food
+        this.spend('roll', food - a.food)
         if (this.style === 'Bow') {
-            this.stock.shafts -= spent
+            this.spend('shafts', spent)
         }
         if (this.style === 'Spark') {
             this.stock.chips -= spent
@@ -289,6 +306,10 @@ export class Passage {
             this.stock.wood = 0
             this.stock.sheaf = 0
             this.stock.scale = 0
+            this.stock.roll -= this.loose.roll
+            this.stock.shafts -= this.loose.shafts
+            this.loose.roll = 0
+            this.loose.shafts = 0
             this.flask.sap = 0
             this.pole = false
             this.hurt = 0
@@ -298,7 +319,6 @@ export class Passage {
                 this.verdict = 'mudPie takes the brass'
                 this.message = 'Change one beat. Same dice.'
             } else {
-                this.won.add(this.foe)
                 this.verdict = 'Won'
                 if (g.guest) {
                     this.brass = true

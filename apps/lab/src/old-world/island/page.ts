@@ -42,7 +42,7 @@ const map = find('#map')
 const bag = find('#bag')
 const kit = find('#kit')
 const sound = find('#sound')
-const music = noise()
+const combatSound = noise()
 const fx = workshop()
 const kind = { ...name, chips: 'Kiln chips', sheaf: 'Sheaf' }
 const activity: Record<Job, string> = {
@@ -68,13 +68,16 @@ let shotClock = 0
 let struck = 0
 let touched = false
 let ended = false
-let pile: Good[] = []
+let pile: { good: Good; loose: boolean }[] = []
 let grounded = false
 let droppedX = 0
 let droppedZ = 0
 let progress: HTMLProgressElement | undefined
 let tick: HTMLElement | undefined
 let selected: Good | undefined
+function quantity(n: number, unit: string) {
+    return `${n} ${unit}${n === 1 ? '' : 's'}`
+}
 function note(line: string, seconds = 4) {
     say.textContent = line
     expires = now + seconds
@@ -160,7 +163,7 @@ function job(parent: HTMLElement, key: Job, title: string, high = false) {
                   : key === 'bind'
                     ? Math.min(2, p.stock.wood) * 30
                     : 30
-    const caption = key === 'cap' ? title : `${title} · ${Math.ceil(end)}s`
+    const caption = key === 'cap' || end === 0 ? title : `${title} · ${Number(end.toFixed(1))}s`
     const b = button(
         parent,
         caption,
@@ -191,7 +194,7 @@ function selectGood(k: Good) {
 function satchel() {
     heading(
         `Bag · ${12 - p.free} / 12`,
-        `${p.pole ? 'Waxed pole' : 'Free shoulder'} · ${p.stock.coins} coins · ${p.health} health`,
+        `${p.pole ? 'Waxed pole' : 'Free shoulder'} · ${quantity(p.stock.coins, 'coin')} · ${p.health} health`,
     )
     const slots = add('div', '', 'slots')
     let places = 0
@@ -230,7 +233,11 @@ function satchel() {
                     }
                     droppedX = w.x
                     droppedZ = w.z
-                    pile.push(k)
+                    const loose = k === 'roll' && p.loose.roll > 0
+                    if (loose) {
+                        p.loose.roll--
+                    }
+                    pile.push({ good: k, loose })
                     p.stock[k]--
                     act('Public pile. Anyone can take it.')
                 },
@@ -249,6 +256,9 @@ function satchel() {
         link(actions, 'nell', 'Trade')
     } else {
         add('p', `Cutting ${p.marks.Cutting} · Baking ${p.marks.Baking} · Binding ${p.marks.Binding} · Wear ${p.wear}`)
+    }
+    if (!p.free && p.stock.wood >= 4 && !p.sold.wood && !k) {
+        link(row(), 'nell', 'Nell buys four lengths')
     }
     if (p.pole || grounded || pile.length > 0) {
         const actions = row()
@@ -277,9 +287,12 @@ function satchel() {
         }
         const top = pile.at(-1)
         if (top && nearby()) {
-            button(actions, `Take ${kind[top]}`, () => {
+            button(actions, `Take ${kind[top.good]}`, () => {
                 if (p.free) {
-                    p.stock[top]++
+                    p.stock[top.good]++
+                    if (top.loose) {
+                        p.loose.roll++
+                    }
                     pile.pop()
                     paint()
                 }
@@ -292,9 +305,9 @@ function sleeves() {
     const choices = row()
     const choicesOfBuild: Build[] = ['Pure', 'Half', 'Round']
     for (const type of choicesOfBuild) {
-        button(
+        const choice = button(
             choices,
-            `${type} · ${builds[type].bells} ♢`,
+            `${type} · ${builds[type].bells}`,
             () => {
                 p.build = type
                 paint()
@@ -302,6 +315,7 @@ function sleeves() {
             type,
             p.build === type,
         )
+        badge(choice, 'bell')
     }
     const weapons = row()
     for (const s of styles) {
@@ -319,7 +333,7 @@ function sleeves() {
             s.toLowerCase(),
         )
     }
-    add('p', `${arms[p.style].name} · ${p.health}/${p.max} health · ${builds[p.build].bells} bells`)
+    add('p', `${arms[p.style].name} · ${p.health}/${p.max} health · ${quantity(builds[p.build].bells, 'bell')}`)
     button(
         row(),
         'Wear',
@@ -349,15 +363,16 @@ function fight() {
     }
     const a = g.left,
         b = g.right
-    const race = g.guest ? `You ${55 - b.hp - g.points} · mudPie ${g.points} / 28` : ''
+    const race = g.guest ? `You ${55 - b.hp - g.points}  ·  mudPie ${g.points}  ·  Target 28` : ''
     if (p.verdict) {
         add('h2', p.verdict)
         add('p', p.message)
         if (race) {
             add('p', race)
         }
+        add('p', `Retry with ${p.health}/${a.max} health · ${quantity(p.stock.roll, 'roll')}`)
         const actions = row()
-        button(actions, 'Same dice', () => start(seed), 'retry')
+        button(actions, 'Retry · same dice', () => start(seed), 'retry')
         button(
             actions,
             'Leave',
@@ -368,7 +383,18 @@ function fight() {
             },
             'done',
         )
-        if (p.brass || p.pole) {
+        if (p.foe === 'Fen latch' && p.stock.scale && !p.sold.scale) {
+            button(
+                actions,
+                'Sell scale',
+                () => {
+                    p.game = undefined
+                    go('nell')
+                },
+                'cash',
+                true,
+            )
+        } else if (p.brass || p.pole) {
             button(
                 actions,
                 'Wheel',
@@ -392,6 +418,11 @@ function fight() {
     if (race) {
         add('p', race)
     }
+    if (b.weapon === 'Hoof' || b.weapon === 'Crush') {
+        const retreat =
+            left === 1 && right === 1 && p.style === 'Blade' ? 'Back risks swinging short.' : 'Back dodges on impact.'
+        add('p', a.bells ? `${retreat} Answer risks certain damage.` : retreat, 'risk')
+    }
     const clock = add('div')
     clock.id = 'clock'
     tick = document.createElement('i')
@@ -410,6 +441,12 @@ function fight() {
             },
             id,
         )
+        // Commit on contact. A beat can change between the press and release.
+        node.addEventListener('pointerdown', (e) => {
+            if (enabled && e.button === 0) {
+                p.order = id
+            }
+        })
         node.disabled = !enabled
         node.classList.toggle('due', due && enabled)
         badge(node, sign)
@@ -417,7 +454,13 @@ function fight() {
     order('back', 'Back', 'back', a.tile > 0, right === 1 && (b.weapon === 'Hoof' || b.weapon === 'Crush'))
     order('close', 'Close', 'close')
     order('eat', `Eat ${a.food}`, 'roll', a.food > 0 && a.hp < a.max)
-    order('answer', `Answer ${a.bells}`, 'bell', a.bells > 0 && !a.muted, right === 1)
+    order(
+        'answer',
+        `Answer ${a.bells}`,
+        'bell',
+        a.bells > 0 && !a.muted,
+        right === 1 && b.weapon !== 'Hoof' && b.weapon !== 'Crush',
+    )
     order('flare', a.armed ? 'Armed' : `Flare ${a.charge}`, 'flare', a.charge === 3 && !a.armed, true)
 }
 function work(j: Job) {
@@ -450,20 +493,32 @@ function work(j: Job) {
     )
 }
 function trade() {
-    heading(`Nell · ${p.stock.coins} coins`, 'Each full order buys a berth except wood.')
+    heading(`Nell · ${quantity(p.stock.coins, 'coin')}`, 'Bread, shafts and a scale bring passengers.')
     for (const k of orders) {
         if (!p.sold[k]) {
             const b = bids[k]
+            const source = { roll: 'field', shafts: 'bench', scale: 'latch', wood: 'cart' } as const
+            const ready = p.stock[k] >= b.units
+            const title = ready ? 'Sell' : 'Find'
             const offer = button(
                 row(),
-                `Sell ${b.units} × ${kind[k]} · ${b.pay} coins`,
-                () => act(p.sell(k)),
+                `${title} ${b.units} × ${kind[k]} · ${b.pay} coins`,
+                () => {
+                    if (ready) {
+                        act(p.sell(k))
+                    } else {
+                        go(source[k])
+                    }
+                },
                 `sell-${k}`,
                 p.stock[k] >= b.units,
             )
-            offer.disabled = p.stock[k] < b.units
+
             icon(offer, k)
         }
+    }
+    if (p.installed) {
+        link(row(), 'boat', 'Return to ferry')
     }
     const buy = row()
     for (const k of ['roll', 'shafts', 'chips'] as const) {
@@ -481,8 +536,14 @@ function station(site: Site) {
         const foe = spot.beast
         heading(spot.title, challenges[foe], 'bell')
         const fuel = p.style === 'Blade' ? '' : ` · ${p.ammunition} shots`
-        add('p', `Borrowed ${p.build} · ${p.style} · ${p.health} health${fuel}`)
-        add('small', 'Loose cargo at risk')
+        add('p', `${p.build} · ${p.style} · ${p.health} health${fuel}`)
+        add('small', 'Borrowed · Loose cargo at risk')
+        if (foe === 'Prize bout') {
+            add('p', 'The blue archer shoots every fourth beat.')
+        }
+        if (foe === 'Malt rook') {
+            add('p', 'Answer swings first. Survivors hit back.')
+        }
         const actions = row()
         button(
             actions,
@@ -497,7 +558,11 @@ function station(site: Site) {
     } else if (site === 'wheel') {
         heading('Signal wheel', p.installed ? 'The ferry sails for Bellwick.' : 'One waxed pole turns the wheel.')
         if (p.installed) {
-            link(row(), 'boat', 'Board ferry', true)
+            const actions = row()
+            if (p.passengers < 3) {
+                link(actions, 'nell', 'Bring passengers', true)
+            }
+            link(actions, 'boat', 'Board ferry', p.passengers === 3)
         } else if (p.pole || p.brass) {
             button(
                 row(),
@@ -505,7 +570,7 @@ function station(site: Site) {
                 () => {
                     const line = p.fit()
                     fx.knock(true, 3, true)
-                    music.sound(970, 1, 0.14, true)
+                    combatSound.sound(970, 1, 0.14, true)
                     act(line)
                 },
                 'fit',
@@ -515,6 +580,7 @@ function station(site: Site) {
             const path = row()
             link(path, 'bench', 'Make pole')
             link(path, 'prize', 'Win brass')
+            link(row(), 'nell', 'Three need passage · Nell pays')
         }
     } else if (site === 'boat') {
         heading(
@@ -527,19 +593,28 @@ function station(site: Site) {
         if (p.installed) {
             button(
                 actions,
-                'Cross to Bellwick',
+                p.passengers ? 'Cross to Bellwick' : 'Sail alone',
                 () => {
                     state.sailing = 0.001
                     state.site = undefined
                     paint()
                 },
                 'sail',
-                true,
+                p.passengers === 3,
             )
         } else {
             link(actions, 'wheel', undefined, true)
         }
-        link(actions, 'nell', 'Outfit crew')
+        if (p.passengers < 3) {
+            link(actions, 'nell', 'Outfit crew', true)
+            const wanted = add('div')
+            wanted.id = 'recipe'
+            for (const k of ['roll', 'shafts', 'scale'] as const) {
+                if (!p.sold[k]) {
+                    wanted.insertAdjacentHTML('beforeend', picture(k) + bids[k].units)
+                }
+            }
+        }
     } else if (site === 'nell') {
         trade()
     } else if (site === 'cart') {
@@ -575,7 +650,7 @@ function station(site: Site) {
         } else if (active) {
             job(actions, 'cap', 'High', true)
             job(actions, 'cap', 'Low')
-            add('p', 'Two echoes. Catch gold for double.')
+            add('p', 'Gold cuts softly. Catch late for double.')
             const hz = p.flask.soft ? 880 : 462
             fx.sound(hz, 0.11, 0.14)
             fx.sound(hz, 0.11, 0.14, false, 0.22)
@@ -608,7 +683,23 @@ function station(site: Site) {
     } else if (site === 'field') {
         heading('Low field', 'Borrow a hook. One sheaf bakes five.')
         const actions = row()
-        job(actions, 'reap', 'Cut sheaves')
+        if (p.free) {
+            job(actions, 'reap', 'Cut sheaves')
+            if (p.free >= 5) {
+                button(
+                    actions,
+                    'One · 12s',
+                    () => {
+                        struck = -1
+                        act(p.start('reap'))
+                        p.lots = 1
+                    },
+                    'one',
+                )
+            }
+        } else {
+            add('p', 'Bag full. Bake or leave a sheaf.')
+        }
         link(actions, 'oven')
     } else {
         heading('Common oven', `Peel ready · ${p.stock.sheaf} sheaves · ${p.stock.roll} rolls`)
@@ -644,8 +735,11 @@ function paint() {
     } else if (state.sailing) {
         if (ended) {
             add('h2', 'Bellwick')
-            add('p', `${p.passengers} passengers · ${p.stock.coins} coins · ${p.stock.roll} Hearth rolls`)
-            add('p', 'Tools and trade marks aboard. Sleeves returned.')
+            const aboard = quantity(p.passengers, 'passenger')
+            const purse = quantity(p.stock.coins, 'coin')
+            add('p', `${aboard} · ${purse} · ${quantity(p.stock.roll, 'Hearth roll')}`)
+            add('p', `Cutting ${p.marks.Cutting} · Binding ${p.marks.Binding} · Baking ${p.marks.Baking}`)
+            add('p', 'Sleeves returned. The town opens fresh.')
             const actions = row()
             button(actions, 'First island', () => {
                 location.href = '/island.html'
@@ -821,13 +915,13 @@ let quiet = false
 function audio() {
     if (!touched && !quiet) {
         touched = true
-        music.wake()
+        combatSound.wake()
         fx.unlock()
     }
 }
 document.addEventListener('pointerdown', audio)
 sound.addEventListener('click', () => {
-    quiet = music.toggle()
+    quiet = combatSound.toggle()
     fx.toggle()
     badge(sound, quiet ? 'quiet' : 'sound')
     sound.setAttribute('aria-label', quiet ? 'Enable sound' : 'Mute sound')
@@ -914,10 +1008,10 @@ function update(dt: number) {
             const result = p.last
             if (result) {
                 settle(result)
-                music.play(g.left, result.a)
-                music.play(g.right, result.b)
+                combatSound.play(g.left, result.a)
+                combatSound.play(g.right, result.b)
                 if (result.shot && g.guest) {
-                    music.play(g.guest, result.shot)
+                    combatSound.play(g.guest, result.shot)
                 }
             }
             paint()
@@ -943,6 +1037,13 @@ function stage() {
     if (stageName === 'map') {
         state.overview = true
     }
+    if (stageName === 'cooking') {
+        p.stock.sheaf = 1
+        state.site = 'oven'
+        w.x = -6
+        w.z = -4
+        p.start('bake')
+    }
     if (stageName === 'full') {
         p.load()
         hud = 'bag'
@@ -952,6 +1053,26 @@ function stage() {
     }
     if (stageName === 'boat' || stageName === 'crossing') {
         p.installed = true
+    }
+
+    if (stageName === 'fight' || stageName === 'loss' || stageName === 'brass') {
+        state.site = stageName === 'brass' ? 'prize' : 'ram'
+        const a = sites[state.site]
+        w.x = a.x
+        w.z = a.z + 1
+        if (stageName === 'brass') {
+            p.brass = true
+            state.site = 'wheel'
+            w.x = -2
+            w.z = -5
+        } else {
+            start(seeds['Kiln ram'])
+            if (stageName === 'loss') {
+                for (let i = 0; i < 11; i++) {
+                    p.step()
+                }
+            }
+        }
     }
     if (stageName === 'crossing') {
         state.sailing = 0.01

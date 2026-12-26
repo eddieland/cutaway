@@ -5,7 +5,7 @@ import { Contacts } from '../contact.ts'
 import { Lights } from '../lights.ts'
 import { fabric } from '../materials.ts'
 import { clamp, gold, Mesh, oak, timber } from '../mesh.ts'
-import { impact, period, Rig } from '../motion.ts'
+import { bones, impact, period, Rig } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
 import type { Batch } from '../renderer.ts'
 import { beat } from '../skills/cut.ts'
@@ -17,6 +17,8 @@ import { bellwick, ferry, sail, shore, wheel } from './harbor.ts'
 import type { Passage, Result } from './passage.ts'
 import { sites, trees } from './shore.ts'
 import type { Walker, Site } from './shore.ts'
+
+const coats = [0xe17020, 0x2854c1, 0x8a4698, 0x17856a] as const
 
 // The yard's grip and instance packing are private to its page.
 // Both grips share the resident's weapon joint. Give the bow a bent stave and the rod a hot glass tip.
@@ -90,7 +92,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     const kit = gpu.upload(tools(), 1)
     const bow = gpu.upload(grip(true), 2)
     const rod = gpu.upload(grip(false), 1)
-    const crowd = gpu.upload(figure(1, true), 8)
+    const crowd = gpu.upload(figure(1, true), 10)
     const bird = gpu.upload(maltRook(), 1)
     const wing = gpu.upload(feathers(), 2)
     const ram = gpu.upload(kilnRam(), 2)
@@ -143,7 +145,6 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     let struck = -1
     let angle = 0
     let lift = 0
-    let seated = 0
     let progress = 0
     let sx = 0
     let sy = 0
@@ -158,6 +159,11 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     let visitor = 0
     let tool = 0
     let moving = 0
+    let fallen = 0
+    let sunk = 0
+    let elapsed = 0
+    let beforeHero = 0
+    let beforeFoe = 0
     let boatYaw = 0
     function camera(dt: number) {
         const f = p.game
@@ -184,15 +190,15 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
             zoom = (Math.min(view.width / 34, view.height / 30) * r) / Math.min(view.width * 1.22, view.height)
         } else if (sailing) {
             x = sx
-            z = sz
-            y = 1.4
-            r = small ? 7.4 : 9
-            pitch = 0.16
-            yaw = 0.16
+            z = sz - 0.7
+            y = 2.36
+            r = small ? 9.5 : 12
+            pitch = 0.24
+            yaw = 0.47 - 0.21 * progress
             zoom = 1
         } else if (f) {
             const extra = f.right.home === 'Hoof' ? 1.4 : 0
-            x = (hx + tx + extra) / 2
+            x = (hx + tx + extra) / 2 - fallen * 0.88
             z = tz
             y = 0.87
             pitch = 0.41
@@ -207,9 +213,20 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
             z = a.z + 0.56
             y = wide ? 2.23 : 0.84
             pitch = wide ? 0.16 : 0.37
-            yaw = wide ? 0.21 : -0.58
+            yaw = wide ? 0.21 : s === 'cap' ? -0.94 : -0.58
             r = wide ? 10 : s === 'cap' || s === 'prize' || s === 'ram' ? 6.4 : 5.3
+            if (s === 'wheel') {
+                r = Math.max(r, 13.8 * Math.min(1, (view.width * 1.22) / view.height))
+            }
             zoom = 1
+            if (s === 'prize' || s === 'ram' || s === 'rook' || s === 'latch') {
+                x += 0.46
+                yaw = 0.35
+                r = 7.6
+            }
+            if (s === 'cap') {
+                y = 1.39
+            }
         }
         const n = state.start ? 1 : clamp(dt * (f ? 7 : 4.6))
         state.start = false
@@ -268,11 +285,11 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         if (p.job === 'cap') {
             model(
                 drop,
-                -9.67,
+                -8.52,
                 2.33 - 1.76 * (1 - p.remaining / p.total),
-                4.86,
+                4.71,
                 0,
-                p.remaining <= p.total - p.flask.ripe ? 1.56 : 1,
+                p.remaining <= p.total - p.flask.ripe ? 2.2 : 1.4,
             )
         }
         if (p.job && time - struck < 0.5) {
@@ -285,15 +302,23 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         const at = f ? state.site : undefined
         const flap = at === 'rook' ? lift : 0.38 + Math.sin(time * 4) * 0.25
         const bx = at === 'rook' ? tx : 3
-        const by = 0.12 + flap * 0.26 + Math.sin(time * 5) * 0.052
-        model(bird, bx, by, 4, 0, 1, flap * 0.33)
+        const by = 0.12 - (at === 'rook' ? sunk * 0.48 : 0) + flap * 0.26 + Math.sin(time * 5) * 0.052
+        model(bird, bx, by, 4, 0, 1, flap * 0.33 - (at === 'rook' ? sunk * 1.31 : 0))
         for (let i = -1; i <= 1; i += 2) {
             model(wing, bx, by + 0.91, 4 + i * (0.32 + 0.24 * flap), -i * 0.55, 1, 0.14 - flap * 1.55)
         }
-        model(ram, (at === 'ram' ? tx : 9) + 1.58, 0.176, 3, 0, 0.126, at === 'ram' ? lift * 0.34 : 0)
-        model(ram, (at === 'prize' ? tx : 9) + 1.58, 0.176, -4, 0, 0.126, at === 'prize' ? lift * 0.34 : 0)
+        model(ram, (at === 'ram' ? tx : 9) + 1.58, 0.176, 3, 0, 0.126, at === 'ram' ? lift * 0.34 - sunk * 1.42 : 0)
+        model(
+            ram,
+            (at === 'prize' ? tx : 9) + 1.58,
+            0.176,
+            -4,
+            0,
+            0.126,
+            at === 'prize' ? lift * 0.34 - sunk * 1.42 : 0,
+        )
         const cx = at === 'latch' ? tx + 0.3 : 4
-        model(shell, cx, 0.08, -6, 0, 1)
+        model(shell, cx, 0.08, -6, 0, 1, at === 'latch' ? -sunk * 1.28 : 0)
         const open = f?.beat !== undefined && f.beat > 0 && f.beat <= f.right.openUntil ? -0.56 : 0.12
         const big = f?.right.weapon === 'Crush'
         const raise = at === 'latch' ? lift : 0
@@ -302,7 +327,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         for (const b of props) {
             gpu.draw(b, 2)
         }
-        const outfit = heroes[p.build === 'Pure' ? 2 : p.build === 'Half' ? 1 : 0]
+        const outfit = heroes[f ? f.left.bells : p.build === 'Pure' ? 2 : p.build === 'Half' ? 1 : 0]
         const color = p.style === 'Blade' ? 0xe13519 : p.style === 'Bow' ? 0x109582 : 0x873cc2
         const yaw = f ? 1.57 : state.sailing ? -2.86 : w.yaw
         if (outfit) {
@@ -344,24 +369,59 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         pose(crowd, 0, 0, 0, -0.36, 0x258771, 0x49332e, 0xbc7e45, 0x67371a, 0, 0.08, Math.sin(time * 2) * 0.34, 1, 3)
         pose(crowd, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 0, 23)
         pose(bow, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 24, 23)
-        for (let i = 0; i < seated; i++) {
-            const u = i === 1 ? -1.88 : 1.03 + (i === 2 ? 0.74 : 0)
+        // Each sale empties one place on shore and fills a particular seat.
+        for (let i = 0; i < 3; i++) {
+            const aboard = i === 0 ? p.sold.roll : i === 1 ? p.sold.shafts : p.sold.scale
+            const u = i === 1 ? -1.96 : 1.05 + (i === 2 ? 0.97 : 0)
+            const v = i === 1 ? 0.62 : -0.61
+            const x = aboard
+                ? sx + u * Math.cos(boatYaw) + v * Math.sin(boatYaw)
+                : i === 0
+                  ? -7.5
+                  : i === 1
+                    ? -4.44
+                    : 5.5
+            const z = aboard ? sz - u * Math.sin(boatYaw) + v * Math.cos(boatYaw) : i === 0 ? -5 : i === 1 ? -1 : -7.05
             pose(
                 crowd,
-                sx + u * Math.cos(boatYaw),
-                sy,
-                sz - u * Math.sin(boatYaw),
-                0.3,
-                i === 1 ? 0xee7722 : 0x1e6697,
+                x,
+                aboard ? sy : 0,
+                z,
+                aboard ? 0.16 : i === 2 ? -1.2 : 1.1,
+                coats[i] ?? 0,
                 0x483c4e,
                 0xdb9057,
                 0x33251b,
                 0,
                 0.1,
-                0,
-                2,
+                0.25 * Math.cos(time * 2 + i),
+                i,
                 i + 4,
             )
+        }
+        if (state.sailing) {
+            // A coat on the pier for each arrival. The ferryman waits even for a solo crossing.
+            for (let i = 0; i < 4; i++) {
+                if ((i === 0 && !p.sold.roll) || (i === 1 && !p.sold.shafts) || (i === 2 && !p.sold.scale)) {
+                    continue
+                }
+                pose(
+                    crowd,
+                    i % 2 === 0 ? -1.41 : 1.42,
+                    0,
+                    -38.6 - (i < 3 ? i : 0) * 1.46,
+                    0.2 * i,
+                    coats[i] ?? 0,
+                    0x303c49,
+                    0xd8a57c,
+                    0x59321b,
+                    0,
+                    0.22,
+                    0.76 * Math.sin(time * 4 + i) - 0.88,
+                    1,
+                    9 + i,
+                )
+            }
         }
         for (const b of bodies) {
             gpu.draw(b, 1)
@@ -380,7 +440,6 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         sz = -12.36 - 22 * sailTime
         sy = 0.047 * Math.sin(time * 2)
         boatYaw = 1.55 * clamp(state.sailing / 2.4)
-        seated = p.passengers
         if (p.installed) {
             angle += dt * 0.59
         }
@@ -396,10 +455,16 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
             const phase = state.fraction
             const a = f.left,
                 b = f.right
-            const weight = clamp((phase - 0.57) / 0.43)
+            const weight = clamp(phase / 0.44)
+            const shift = weight * weight * (3 - 2 * weight)
+            const left = f.beat ? beforeHero + (a.tile - beforeHero) * shift : a.tile
+            const right = f.beat ? beforeFoe + (b.tile - beforeFoe) * shift : b.tile
+            elapsed += dt
+            fallen = a.hp ? 0 : clamp(elapsed * 2.86)
+            sunk = b.hp ? 0 : clamp(elapsed * 2.86)
             recoil = clamp(1 - phase * 3)
-            hx = site.x + a.tile - 4 - ((p.last?.b.damage ?? 0) ? 0.18 * recoil : 0)
-            tx = site.x + b.tile - 4 - (p.last?.b.attempt ? 0.21 * recoil : 0)
+            hx = site.x + left - 4 - ((p.last?.b.damage ?? 0) ? 0.18 * recoil : 0)
+            tx = site.x + right - 4 - (p.last?.b.attempt ? 0.21 * recoil : 0)
             tz = hz = site.z
             tool = p.style === 'Blade' ? 4 : p.style === 'Bow' ? 6 : 7
             if (!p.verdict) {
@@ -411,16 +476,35 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                         : p.last?.a.attempt
                           ? clamp(impact + (phase * beat) / period)
                           : 0
-                moving = weight * (1 - weight) * 2.3
+                moving = weight * (1 - weight) * 2.3 * clamp(Math.abs(beforeHero - a.tile))
             }
             target.x = tx
             target.z = tz
+        }
+        if (!f) {
+            fallen = 0
+            sunk = 0
         }
         hero.x = hx
         hero.z = hz
         camera(dt)
         rig.count = 0
         poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving))
+        if (fallen) {
+            // As in the yard, turn the whole rig about the planted heel, weapon included.
+            const tilt = fallen * fallen * 1.51
+            const c = Math.cos(tilt),
+                s = Math.sin(tilt)
+            hero.y += 0.2 * fallen
+            for (let j = rig.offset; j < rig.offset + 12 * bones; j += 12) {
+                for (let i = j + 4; i < j + 8; i++) {
+                    const y = rig.data[i] ?? 0,
+                        z = rig.data[i + 4] ?? 0
+                    rig.data[i] = y * c + z * s
+                    rig.data[i + 4] = z * c - y * s
+                }
+            }
+        }
         visitor = rig.pose(0, 0, 0, 6, f?.guest?.due === (f?.beat ?? 0) + 1 ? state.fraction * impact : 0)
         gpu.uploadRig(rig)
         field.x = -16
@@ -432,10 +516,18 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         pass(false)
         ink.clearRect(0, 0, view.width, view.height)
         if (f) {
+            if (p.last?.a.ringing && elapsed < 0.59) {
+                view.project(hx, 1.04, hz)
+                ink.beginPath()
+                ink.arc(view.sx, view.sy, 19 + elapsed * 74, 0, Math.PI * 2)
+                ink.strokeStyle = p.last.a.first ? '#ffe089' : '#c9c7bd'
+                ink.lineWidth = 4 - elapsed * 6
+                ink.stroke()
+            }
             if (f.guest) {
                 view.project(7.37, 2.15, -5.61)
                 text(ink, 'mudPie', view.sx, view.sy, '#c0ecff', 15)
-                if (p.last?.shot && state.fraction < 0.32) {
+                if (p.last?.shot && elapsed < 0.19) {
                     view.project(7.37, 1.24, -5.61)
                     ink.beginPath()
                     ink.moveTo(view.sx, view.sy)
@@ -459,6 +551,12 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         splats.draw(ink, view, time)
     }
     function settle(result: Result) {
+        elapsed = 0
+        const site = state.site
+        if (site) {
+            beforeHero = hero.x - sites[site].x + 4
+            beforeFoe = target.x - sites[site].x + 4
+        }
         if (result.a.attempt || result.a.first) {
             splats.add(target, result.a.damage, time)
         }

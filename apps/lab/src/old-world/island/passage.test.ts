@@ -102,3 +102,36 @@ test('One Answer changes ownership on the same rolls. Nothing else is needed to 
         assert.equal(p.installed, ring)
     }
 })
+test('Nell leaves a full packet alone if her coins would take a thirteenth place', () => {
+    const p = new Passage()
+    p.stock.coins = 0
+    p.load()
+    assert.match(p.sell('shafts'), /room/u)
+    assert.equal(p.stock.shafts, 12)
+    assert.equal(p.sold.shafts, false)
+    p.spend('shafts', 6)
+    p.sell('shafts')
+    assert.equal(p.stock.coins, 12)
+    assert.equal(p.free, 0)
+})
+test('Shoot personal shafts first and spill only the loose shares on a fall', () => {
+    const p = new Passage()
+    p.stock.shafts = 8
+    p.stock.wood = 1
+    p.start('bind')
+    p.finishLot()
+    p.spend('shafts', 3)
+    assert.equal(p.stock.shafts, 11)
+    p.stock.sheaf = 1
+    p.start('bake')
+    p.finishLot()
+    assert.equal(p.stock.roll, 7)
+    p.engage('Kiln ram')
+    for (let i = 0; i < 11; i++) {
+        p.step()
+    }
+    assert.equal(p.verdict, 'Fell')
+    assert.equal(p.stock.shafts, 5)
+    assert.equal(p.stock.roll, 2)
+    assert.equal(p.marks.Binding + p.marks.Baking, 2)
+})

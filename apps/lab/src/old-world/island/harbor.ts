@@ -52,7 +52,21 @@ export function bellwick() {
     }
     gate(m, -46)
     m.at()
-    m.box(0, -1, -40, 4, 1, 6, oak)
+    m.surface = fabric.cobble
+    m.box(0, 0, -53, 4.9, 0.06, 22, 0xcca56d)
+    m.surface = fabric.plank
+    for (let i = 0; i < 21; i++) {
+        m.box(0, -0.5, -37.37 - 0.26 * i, 4.3 + random() * 0.15, 0.53, 0.249, shade(oak, 0.88 + random() * 0.56))
+    }
+    for (const side of sides) {
+        for (let j = 0; j < 3; j++) {
+            m.box(2.13 * side, -0.72, -37.5 - j * 2.4, 0.27, 1.34, 0.27, timber)
+            m.box(2.13 * side, 0.58, -37.5 - j * 2.4, 0.31, 0.15, 0.31, gold)
+        }
+        m.at(side * 2.15, 0, -41.87)
+        lamp(m)
+        m.at()
+    }
     return m
 }
 function wharf(m: Mesh) {

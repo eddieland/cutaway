@@ -430,3 +430,13 @@ progress {
         top: 18%;
     }
 }
+.risk {
+    font-size: 14px;
+    color: var(--gold);
+}
+#Pure svg,
+#Half svg,
+#Round svg {
+    width: 19px;
+    height: 19px;
+}
