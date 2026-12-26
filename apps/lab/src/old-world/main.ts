@@ -3,6 +3,7 @@ import { playerBody } from './bodies.ts'
 import { Contacts } from './contact.ts'
 import { hud } from './hud.ts'
 import { controls } from './input.ts'
+import { index } from './land.ts'
 import { game, limit } from './life.ts'
 import { Lights } from './lights.ts'
 import { clamp } from './mesh.ts'
@@ -130,7 +131,7 @@ const trails = new Float32Array(limit + 1)
 function garmentMotion(id: number, yaw: number, moving: boolean, dt: number) {
     const last = lastAngle[id] ?? yaw
     const delta = Number.isNaN(last) ? 0 : yaw - last
-    const turn = Math.atan2(Math.sin(delta), Math.cos(delta))
+    const turn = Math.abs(delta) <= Math.PI ? delta : Math.atan2(Math.sin(delta), Math.cos(delta))
     inertia[id] = clamp((inertia[id] ?? 0) * Math.exp(-dt * 5) + turn, -1, 1)
     trails[id] = moving ? 1 : (trails[id] ?? 0) * Math.exp(-dt * 4.7)
     lastAngle[id] = yaw
@@ -141,8 +142,59 @@ function rigRadius(level: number) {
 function angleByte(angle: number) {
     return Math.round(((angle + 4) * 255) / 8)
 }
+// Reconsider attention five times a second. The coarse cells avoid comparing
+// every face against all the other people, and the neck eases between samples.
+const runners = new Int16Array(world.land.blocked.length)
+const cells = [-1, 0, 1].flatMap((x) => [-1, 0, 1].map((z) => index(x, z) - index(0, 0)))
+const attention = new Float32Array(limit + 1)
+let nextLook = 0
+let playerLook = 0
+function passing(observer: Thing, yaw: number) {
+    let target = hero
+    let best = Math.min(16, (hero.x - observer.x) ** 2 + (hero.z - observer.z) ** 2)
+    if (observer === hero || best > 4) {
+        if (observer === hero) {
+            best = 16
+        }
+        const center = index(observer.x * 0.4, observer.z * 0.4)
+        for (const cell of cells) {
+            const id = runners[center + cell] ?? 0
+            if (!id) {
+                continue
+            }
+            const o = state.people[id - 1]?.target
+            if (!o || o === observer) {
+                continue
+            }
+            const d = (o.x - observer.x) ** 2 + (o.z - observer.z) ** 2
+            if (d < best) {
+                best = d
+                target = o
+            }
+        }
+    }
+    if (best >= 16 || best < 0.04) {
+        return 0
+    }
+    const angle = Math.atan2(target.x - observer.x, target.z - observer.z) - yaw
+    return Math.sin(angle) * clamp(0.64 + Math.cos(angle)) * clamp((16 - best) * 0.1)
+}
 function animate(t: number, swing: number, dt: number) {
     rig.count = 0
+    const scan = t >= nextLook
+    const tracking = 1 - Math.exp(-dt * 6)
+    if (scan) {
+        nextLook = t + 0.2
+        runners.fill(0)
+        for (let i = 0; i < state.count; i++) {
+            const p = state.people[i]
+            if (p?.moving) {
+                runners[index(p.target.x * 0.4, p.target.z * 0.4)] = i + 1
+            }
+        }
+        attention[0] = state.tool ? 0 : passing(hero, state.angle)
+    }
+    playerLook += ((attention[0] ?? 0) - playerLook) * tracking
     const dance = state.dance > t
     const phase = ((t - state.started) / period) % 1
     garmentMotion(0, state.angle, state.walking, dt)
@@ -157,10 +209,10 @@ function animate(t: number, swing: number, dt: number) {
         trails[0],
         0,
         playerBody,
+        playerLook,
     )
     strike(hero, state.target, state.angle, state.tool, phase, t)
     const radius = rigRadius(quality.level)
-    const tracking = 1 - Math.exp(-dt * 6)
     for (let i = 0; i < state.count; i++) {
         const a = state.people[i]
         if (!a) {
@@ -175,13 +227,10 @@ function animate(t: number, swing: number, dt: number) {
         const clock = swingTime(t, i) % 1
         const tool = a.tool === 4 && parries(t, i) ? 6 : a.tool
         garmentMotion(i + 1, a.angle, a.moving, dt)
-        // Track a passer-by in front, relaxing to neutral at the edge of sight.
-        const dx = hero.x - o.x,
-            dz = hero.z - o.z
-        const near = clamp((16 - dx * dx - dz * dz) * 0.1)
-        const bearing = near && !tool ? Math.atan2(dx, dz) - a.angle : 0
-        const glance = near ? Math.sin(bearing) * clamp(0.64 + Math.cos(bearing)) * near : 0
-        a.look += (glance - a.look) * tracking
+        if (scan) {
+            attention[i + 1] = tool ? 0 : passing(o, a.angle)
+        }
+        a.look += ((attention[i + 1] ?? 0) - a.look) * tracking
         const point = !a.moving && a.speech > t - 1.6 ? 1 : 0
         rows[i] = rig.pose(
             a.step,
