@@ -40,6 +40,7 @@ void main(){
         return;
     }
     if(mode==1){
+        if(dye==7. && seed!=17. && seed!=0.)c=vec3(.44,.28,.21);
         if(dye==1.) c*=unpackDye(clothes.x);
         if(dye==2.) c*=unpackDye(clothes.y);
         if(dye==3.) c*=unpackDye(clothes.z);
@@ -73,7 +74,11 @@ void main(){
             }
             if(part==24.||part==25.){
                 p.y=1.74+(p.y-1.74)*(mood==2.?.7:mood==1.?.81:1.);
-                if(part==25.)p.x+=mood==1.?.005:mood==2.?-.003:.001;
+                if(part==25.){
+                    float gaze=sign(p.x)*.006+(mood==1.?.004:mood==2.?-.002:.001);
+                    p.x+=gaze;
+                    p.z-=gaze*sign(p.x)*.36;
+                }
             }
             if(part==26.){
                 p.y+=smile*(side*.44-.004);
@@ -368,6 +373,12 @@ void main(){
     if(tag==20.)lit+=c*vec3(.31,.246,.18)*(.67+.33*day);
     lit+=metal*vec3(.93,.87,.74)*light*pow(max(0.,dot(reflected,sun)),16.);
     lit+=metal*vec3(.12,.15,.2)*max(0.,reflected.y);
+    if(surface==BRASS){
+        float band=smoothstep(.16,.56,reflected.y);
+        vec3 skyBand=vec3(1.,.84,.48)*band;
+        lit=lit*(.71+.26*n.y)+(.34+.37*day)*skyBand;
+        lit+=vec3(.05,.102,.086)*wear*max(0.,-n.y);
+    }
     if(wet>0.){
         float fresnel=pow(1.-abs(dot(ray,n)),2.);
         float streak=texture(patterns,vec3(world.xz*vec2(.33,1.12),GRASS)).y;

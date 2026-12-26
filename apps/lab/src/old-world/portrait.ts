@@ -66,7 +66,7 @@ function locks(m: Mesh, style: number) {
         [1.795, 0.15, 0.123, 0, -0.051],
         [1.854, 0.114, 0.126, 0, -0.031],
     )
-    if (style === 0) {
+    if (style === 0 || style === 5) {
         cut(
             m,
             white,
@@ -84,7 +84,7 @@ function locks(m: Mesh, style: number) {
             z = -Math.cos(a)
         const length = 0.08 + 0.05 * Math.cos(7 * a)
         m.tube(
-            [x * 0.113, style === 0 ? 1.887 : 1.801, z * 0.125 - 0.026],
+            [x * 0.113, style === 0 || style === 5 ? 1.887 : 1.801, z * 0.125 - 0.026],
             [x * 0.143 - 0.023, 1.7 - length, z * 0.168 - 0.032],
             0.065,
             0,
@@ -94,7 +94,7 @@ function locks(m: Mesh, style: number) {
     }
     for (const s of [-1, 1]) {
         m.tube([s * 0.116, 1.792, 0.063], [s * 0.123, 1.652, 0.07], 0.042, 0, white, 4)
-        if (style === 0) {
+        if (style === 0 || style === 5) {
             for (let j = 0; j < 3; j++) {
                 m.tube(
                     [s * (0.044 + j * 0.034), 1.91 - j * 0.014, 0.086 - j * 0.018],
@@ -107,7 +107,7 @@ function locks(m: Mesh, style: number) {
             }
         }
     }
-    if (style === 0) m.tube([-0.019, 1.929, 0.041], [0.133, 2.004, -0.044], 0.092, 0, white, 5)
+    if (style === 0 || style === 5) m.tube([-0.019, 1.929, 0.041], [0.133, 2.004, -0.044], 0.092, 0, white, 5)
     m.part = 6
     for (const s of [-1, 1]) {
         m.tube([s * 0.112, 1.695, 0.067], [s * 0.056, 1.558, 0.128], 0.043, 0.031, white, 4)

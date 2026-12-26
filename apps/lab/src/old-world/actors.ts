@@ -1,4 +1,4 @@
-import { skirt, collar, hand } from './clothes.ts'
+import { skirt, collar, hand, workwear } from './clothes.ts'
 import { fabric } from './materials.ts'
 import { Mesh, gold, iron, shade, timber } from './mesh.ts'
 import type { Point } from './mesh.ts'
@@ -25,7 +25,7 @@ function face(m: Mesh, style: number) {
         m.dye = 0
         m.surface = fabric.metal
         cut(m, 0xd8a659, 7, [1.863, 0.183, 0.194, 0, 0], [1.907, 0.164, 0.18, -0.01, -0.005])
-    } else if (style >= 2) {
+    } else if (style === 2 || style === 3) {
         m.surface = fabric.metal
         m.dye = 0
         m.part = 22
@@ -159,6 +159,8 @@ function cloak(m: Mesh, hero: boolean) {
 export function figure(style: number, close = false) {
     const m = new Mesh()
     m.surface = fabric.cloth
+    const long = style === 1 || style === 4
+    const armor = style === 2 || style === 3
     const far = style === -1
     m.dye = 1
     if (far) {
@@ -172,16 +174,16 @@ export function figure(style: number, close = false) {
             m,
             white,
             6,
-            [style === 1 && close ? 0.938 : 0.759, style === 1 ? 0.16 : 0.205, style === 1 ? 0.13 : 0.169, 0, 0],
+            [long && close ? 0.938 : 0.759, long ? 0.16 : 0.205, long ? 0.13 : 0.169, 0, 0],
             [1.051, 0.151, 0.127, 0, 0],
             [1.402, 0.244, 0.179, 0, 0.018],
             [1.474, 0.248, 0.167, 0, 0],
             [1.537, 0.089, 0.102, 0, 0],
         )
-        if (style === 1) {
+        if (long) {
             m.part = 21
             if (close) {
-                skirt(m)
+                skirt(m, style === 4)
             } else {
                 cut(m, white, 6, [0.196, 0.341, 0.314, 0, 0], [0.54, 0.247, 0.206, 0, 0], [0.976, 0.173, 0.153, 0, 0])
             }
@@ -190,7 +192,7 @@ export function figure(style: number, close = false) {
         m.dye = 0
         cut(m, 0x452c1b, 6, [0.931, 0.197, 0.174, 0, 0], [1.014, 0.183, 0.152, 0, 0])
         m.box(0, 0.932, 0.164, 0.083, 0.075, 0.019, gold)
-        if (style >= 2) {
+        if (armor) {
             m.surface = fabric.mail
             cut(m, 0xa2aeb6, 6, [1.053, 0.177, 0.153, 0, 0], [1.362, 0.263, 0.204, 0, 0], [1.49, 0.212, 0.158, 0, 0])
             if (close) {
@@ -202,10 +204,11 @@ export function figure(style: number, close = false) {
         m.part = 0
         face(m, style)
         collar(m, style)
+        workwear(m, style)
         if (close) {
             m.dye = 0
             m.surface = fabric.plank
-            if (style !== 1) {
+            if (!long) {
                 m.box(-0.184, 0.815, 0.102, 0.124, 0.18, 0.133, 0x714527, 0.85)
                 m.box(-0.184, 0.936, 0.117, 0.144, 0.068, 0.136, 0x94562b)
                 m.surface = fabric.metal
@@ -225,7 +228,7 @@ export function figure(style: number, close = false) {
         if (far) {
             cut(m, white, 4, [0.018, 0.074, 0.084, x, 0], [0.91, 0.13, 0.143, x, 0])
         } else {
-            if (style !== 1 || !close) {
+            if (!long || !close) {
                 cut(
                     m,
                     white,
@@ -267,19 +270,20 @@ export function figure(style: number, close = false) {
         m.bone = m.part
         m.dye = 1
         const u = s * 0.278
+        if (style === 6) m.dye = 0
         if (far) {
             cut(m, white, 4, [0.84, 0.061, 0.061, u, 0.073], [1.462, 0.104, 0.112, u, 0])
         } else {
             cut(
                 m,
-                white,
+                style === 6 ? 0x365574 : white,
                 5,
                 [1.059, 0.071, 0.085, u, -0.024],
                 [1.159, 0.076, 0.091, u, -0.014],
-                [1.384, style >= 2 ? 0.071 : 0.094, style >= 2 ? 0.082 : 0.109, u, 0],
-                [style >= 2 ? 1.42 : 1.492, 0.079, 0.086, u * 0.81, 0],
+                [1.384, armor ? 0.071 : 0.094, armor ? 0.082 : 0.109, u, 0],
+                [armor ? 1.42 : 1.492, 0.079, 0.086, u * 0.81, 0],
             )
-            if (style >= 2) {
+            if (armor) {
                 m.surface = fabric.metal
                 m.dye = 0
                 cut(
@@ -291,9 +295,9 @@ export function figure(style: number, close = false) {
                     [1.522, 0.033, 0.066, u * 0.79, 0],
                 )
             }
-            m.surface = style === 1 ? fabric.cloth : fabric.plain
+            m.surface = long || style === 6 ? fabric.cloth : fabric.plain
             m.bone = m.part + 6
-            m.dye = style === 1 ? 1 : 3
+            m.dye = long || style === 6 ? 1 : 3
             cut(
                 m,
                 white,
@@ -304,7 +308,7 @@ export function figure(style: number, close = false) {
             )
             m.dye = 0
             m.surface = fabric.plain
-            cut(m, timber, 4, [0.822, 0.075, 0.077, u, -0.038], [0.978, 0.093, 0.096, u, -0.038])
+            if (style !== 5) cut(m, timber, 4, [0.822, 0.075, 0.077, u, -0.038], [0.978, 0.093, 0.096, u, -0.038])
             m.bone = m.part + 8
             m.surface = fabric.plain
             m.dye = 3
@@ -315,7 +319,7 @@ export function figure(style: number, close = false) {
             m.bone = m.part + 6
             m.surface = fabric.cloth
             cut(m, white, 5, [1.03, 0.085, 0.105, u, -0.032], [1.108, 0.097, 0.105, u, -0.033])
-            if (style >= 2) {
+            if (armor) {
                 m.bone = m.part
                 m.dye = 0
                 m.surface = fabric.metal

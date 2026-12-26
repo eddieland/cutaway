@@ -20,6 +20,7 @@ export const fabric = {
     path: 14,
     metal: 15,
     cloud: 16,
+    brass: 17,
 } as const
 const side = 128
 const layers = Object.keys(fabric).length
@@ -56,6 +57,7 @@ export function patterns() {
             const link = (x + Math.floor(y / 4) * 3) % 8
             dot(fabric.mail, x, y, (y + Math.abs(link - 4)) % 4 === 0 ? 73 : link === 2 ? 175 : 126, random() * 210)
             dot(fabric.metal, x, y, 129 + grain * 11 + wave * 3, random() * 104)
+            dot(fabric.brass, x, y, 125 + grain * 17 + wave * 5, 126 + patch * 113)
             dot(fabric.grass, x, y, 123 + grain * 24 + patch * 12, 122 + grain * 87 + patch * 68 + wave * 33)
             dot(fabric.path, x, y, 127 + grain * 14 + patch * 6, random() * 150)
             dot(fabric.snow, x, y, 134 + grain * 6 + patch * 4)

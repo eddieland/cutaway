@@ -243,9 +243,9 @@ export class Rig {
             const hold = side === 1
             const wx =
                 basket && hold
-                    ? 0.56
+                    ? 0.602
                     : sack && hold
-                      ? 0.24
+                      ? 0.36
                       : pack
                         ? 0.248 * side
                         : sit
