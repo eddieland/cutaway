@@ -157,41 +157,6 @@ export function square(m: Mesh) {
     m.at()
 }
 
-export function tower(m: Mesh, h: number) {
-    m.box(0, -0.12, 0, 4.18, h, 4.18, stone, 0.94)
-    m.box(0, 0, 0, 4.48, 0.65, 4.48, 0x6c685e)
-    m.box(0, h - 0.58, 0, 4.5, 0.6, 4.5, 0xaaa291)
-    for (const side of [-1, 1]) {
-        for (let i = -2; i <= 2; i++) {
-            m.box(i, h, side * 2, 0.54, 0.78, 0.52, stone)
-            if (Math.abs(i) < 2) {
-                m.box(side * 2, h, i, 0.52, 0.78, 0.54, stone)
-            }
-        }
-        m.box(0.86, h - 2.66, side * 2.036, 0.29, 1.25, 0.11, iron)
-        m.box(side * 2.036, h - 2.66, 0.86, 0.11, 1.25, 0.29, iron)
-        for (let j = 1; j < h - 1; j++) {
-            m.box(side * (1.17 + (j % 2) * 0.53), j, 2.024, 0.72, 0.33, 0.074, j % 3 === 0 ? 0x747267 : 0xa59c88)
-        }
-    }
-    m.box(0, h, 0, 0.12, 3.47, 0.12, timber)
-    m.part = 2
-    m.dye = 1
-    m.tri([0, h + 3.51, 0], [2, h + 3.19, 0], [0, h + 2.46, 0], red)
-    m.part = 0
-    m.dye = 0
-    banner(m, -0.73, h - 3.29, 2.14, 2.26)
-}
-
-export function wall(m: Mesh) {
-    m.box(0, 0, 0, 14, 3.32, 0.91, stone)
-    m.box(0, 3.22, 0, 14, 0.35, 1.13, 0x756f67)
-    for (let j = -6; j <= 6; j++) {
-        m.box(j, 3.57, 0, 0.58, 0.79, 0.91, stone)
-        m.box(j, 1 + (j % 3) * 0.29, 0.442, 0.72, 0.33, 0.089, j % 3 === 0 ? 0x77776e : 0xa09787)
-    }
-}
-
 export function bridge(m: Mesh) {
     for (let j = -5; j <= 5; j++) {
         m.box(0, 0.01, j, 4.6, 0.08, 0.95, j % 2 === 0 ? oak : 0x9a6132)

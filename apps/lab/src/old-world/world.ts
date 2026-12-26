@@ -1,6 +1,7 @@
 import { Land, east, index, places, region, river, south } from './land.ts'
+import { gate, tower, wall } from './masonry.ts'
 import { Mesh, TAU, dice, iron, oak, timber } from './mesh.ts'
-import { bridge, door, house, lamp, square, tower, wall, well } from './town.ts'
+import { bridge, door, house, lamp, square, well } from './town.ts'
 import { kindling, obelisk, peak, shrine, mushroom, stilt } from './wild.ts'
 
 export interface Thing {
@@ -102,7 +103,7 @@ export function build() {
             add(side * 19, s * 12, 2, 4, 'Curtain wall', 'Look at', 'The moss has a firm grip.')
             for (const x of [s * 5, s * 19]) {
                 m.at(x, 0, side * 19)
-                tower(m, Math.abs(x) === 5 ? 8 : 6)
+                tower(m, Math.abs(x) === 5 ? 8 : 6, x === -5 && side === -1)
                 land.fence(x, side * 19, 2, 2)
                 add(x, side * 19, 2.25, 8, 'Watchtower', 'Look at', 'Drafty at both ends.')
             }
@@ -121,6 +122,8 @@ export function build() {
         }
         add(s * 7, 9, 3, 1.2, 'Paddock fence', 'Look at', 'It keeps the grass in.')
     }
+    const arch = new Mesh()
+    gate(arch, -19)
     m.at(5, 0, -16.64)
     for (const s of [-1, 1]) {
         m.box(s * 0.49, 0, 0, 0.13, 8.54, 0.15, oak)
@@ -302,6 +305,6 @@ export function build() {
             jobs.push(station)
         }
     }
-    return { land, scenery, houses, objects, trees, giant, horn, ladder, fires, pools, anvil, routes, jobs }
+    return { land, arch, scenery, houses, objects, trees, giant, horn, ladder, fires, pools, anvil, routes, jobs }
 }
 export type World = ReturnType<typeof build>

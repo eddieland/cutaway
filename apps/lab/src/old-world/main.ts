@@ -23,6 +23,7 @@ const gpu = renderer(canvas, view)
 const world = build()
 const ground = gpu.landscape(world.land.paving)
 const scenery = gpu.landscape(world.scenery)
+const arch = gpu.upload(world.arch)
 const houses = world.houses.map((h) => ({
     walls: gpu.upload(h.wall),
     roof: gpu.upload(h.roof),
@@ -145,6 +146,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
     gpu.begin(t, day, phase, distance, depth)
     ground()
     scenery()
+    if (gpu.visible(0, 4, -19, 5.6) && (depth || state.flight || !view.obstructs(0, -19, 3.2, distance))) {
+        gpu.draw(arch)
+    }
     for (const h of houses) {
         const inside = Math.abs(hero.x - h.o.x) < 2.58 && Math.abs(hero.z - h.o.z + 2.38) < 2.58
         if (!gpu.visible(h.o.x, 3, h.o.z - 2.38, 5.4)) {
