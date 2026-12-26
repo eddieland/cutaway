@@ -99,3 +99,45 @@ export function colossus() {
     banner(m, 2.45, 16.1, 1.3, 2.47)
     return m
 }
+
+export function shrine(m: Mesh) {
+    for (let j = 0; j < 6; j++) {
+        m.box(0, j * 0.91 - 1, 0, 16 - j * 2, 1.2, 16 - j * 2, j % 2 ? 0xe0a253 : 0xca7333)
+    }
+    for (const s of [-1, 1]) {
+        m.box(2 * s, 4.8, 0, 1.19, 4.2, 2, 0xc3742b)
+        m.box(2 * s, 8.46, 0, 1.53, 0.31, 2.3, blue)
+        m.box(2 * s, 8.88, 0, 1.62, 0.39, 2.36, gold)
+    }
+    m.box(0, 9.24, 0, 6.4, 0.71, 2.6, 0xeea544)
+    m.tube([0, 8.86, 1.3], [0, 8.86, 1.68], 1.16, 1.13, gold, 8)
+    m.tube([0, 8.86, 1.69], [0, 8.86, 1.77], 0.68, 0.64, 0x1b8d96, 8)
+}
+
+export function mushroom(m: Mesh) {
+    m.tube([0, -0.6, 0], [0.36, 2.45, 0], 0.48, 0.3, 0xdcbf9a)
+    m.tube([0.36, 2.34, 0], [0.26, 3.46, 0], 1.56, 0.77, 0xb52d17, 7)
+    m.tube([0.36, 2.29, 0], [0.36, 2.41, 0], 1.58, 1.59, linen, 7)
+    for (let i = 0; i < 6; i++) {
+        const a = i * 1.047
+        m.box(0.33 + Math.sin(a) * 1.13, 2.91, Math.cos(a) * 1.13, 0.29, 0.23, 0.28, linen, 0.62)
+    }
+}
+export function stilt(m: Mesh) {
+    for (const s of [-1, 1]) {
+        for (const k of [-1, 1]) {
+            m.box(s * 1.6, -1, k * 1.6, 0.29, 4, 0.29, timber)
+        }
+        m.tube([1.72 * s, -0.34, 1.74], [-1.72 * s, 2.3, 1.74], 0.16, 0.16, oak, 4)
+    }
+    m.box(0, 2, 0, 5.2, 0.36, 4.7, timber)
+    m.box(0, 2.36, 0, 3.52, 2.32, 3.52, oak)
+    m.part = 1
+    for (const s of [-1, 1]) {
+        m.box(0.81 * s, 3, 0, 0.75, 1, 3.56, 0xffaa21)
+        m.box(0, 3, 0.81 * s, 3.56, 1, 0.75, 0xffaa21)
+    }
+    m.part = 0
+    m.box(0, 4.67, 0, 5.1, 2.98, 5.1, 0x2e5d50, 0.26)
+    m.box(0, 7.58, 0, 1.41, 0.88, 1.41, timber, 0.21)
+}

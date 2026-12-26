@@ -189,7 +189,7 @@ export function hud(
         } else {
             text(c, places[state.area]?.name ?? '', x + 30, y - 2, brass, 16, 'left')
         }
-        const hour = (8 + Math.floor(state.time / 7.5)) % 24
+        const hour = (12 + Math.floor((state.time + state.shift) / 7.5)) % 24
         const minute = Math.floor(state.time * 8) % 60
         const sky = state.weather ? (state.area === 1 ? 'Snow' : 'Rain') : day < 0.25 ? 'Night' : 'Clear'
         text(
@@ -285,6 +285,7 @@ export function hud(
     let avg = 16.67
     const xs = new Float32Array(7),
         ys = new Float32Array(7)
+    const said = Array.from({ length: 7 }, () => '')
     function speech(t: number) {
         let n = 0
         const max = w < 600 ? 3 : 6
@@ -309,19 +310,20 @@ export function hud(
             }
             let fit = true
             for (let j = 0; j < n; j++) {
-                if (Math.abs(x - (xs[j] ?? 0)) < 138 && Math.abs(y - (ys[j] ?? 0)) < 30) {
+                if (said[j] === p.line || (Math.abs(x - (xs[j] ?? 0)) < 138 && Math.abs(y - (ys[j] ?? 0)) < 30)) {
                     fit = false
                 }
             }
             if (fit || hover) {
+                said[n] = p.line
                 xs[n] = x
                 ys[n++] = y
                 text(c, p.line, x, y, '#fff51a', w < 600 ? 13 : 16)
             }
         }
-        const fighter = state.people[28]?.target
+        const fighter = state.people[16]?.target
         if (
-            state.count > 28 &&
+            state.count > 16 &&
             fighter &&
             v.project(fighter.x, fighter.y + 1.28, fighter.z) &&
             v.depth < 19 &&

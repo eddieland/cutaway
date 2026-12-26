@@ -10,11 +10,11 @@ export const south = (i: number) => Math.floor(i / stride) - radius
 export const river = (x: number) => 28 + 4 * Math.sin(x * 0.126)
 export const places = [
     { id: 'town', name: 'Bellwick', x: 0, z: 4, yaw: 0 },
-    { id: 'frost', name: 'Crownfrost', x: 0, z: -39, yaw: 0.24 },
-    { id: 'dunes', name: 'Ochre Reach', x: 40, z: 2, yaw: 1.24 },
-    { id: 'fen', name: 'Lantern Fen', x: 32, z: 39, yaw: 1.8 },
-    { id: 'cinder', name: 'Cinder Scar', x: -28, z: 41, yaw: -2.3 },
-    { id: 'wood', name: 'Brambleholt', x: -37, z: -3, yaw: -1.46 },
+    { id: 'frost', name: 'Crownfrost', x: 0, z: -27, yaw: 0.079 },
+    { id: 'dunes', name: 'Ochre Reach', x: 35, z: 0, yaw: 1.58 },
+    { id: 'fen', name: 'Lantern Fen', x: 24, z: 40, yaw: 2.13 },
+    { id: 'cinder', name: 'Cinder Scar', x: -14, z: 36, yaw: -2.12 },
+    { id: 'wood', name: 'Brambleholt', x: -37, z: 0, yaw: -1.64 },
 ]
 export function region(x: number, z: number) {
     if (Math.max(Math.abs(x), Math.abs(z)) < 23) {
@@ -31,7 +31,7 @@ export function region(x: number, z: number) {
 function road(x: number, z: number) {
     const a = Math.abs(x)
     const b = Math.abs(z)
-    return a + b < 13 || a < 2.5 || b < 2.5 || (z > 23 && Math.abs(z - a - 10) < 1.6)
+    return a + b < 13 || a < 2.5 || b < 2.5 || (z > 30 && Math.abs(z - 39) < 2.1 && a < 36)
 }
 const pigments = [0x69832f, 0xaec3c8, 0xcf9043, 0x638449, 0x70534a, 0x427029]
 const water = 0x247dad

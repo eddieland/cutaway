@@ -120,6 +120,7 @@ export function act(person: Resident, i: number, t: number, call: number, world:
     let walk = 0
     let tool = 0
     let dance = false
+    person.offset = 0
     let x: number
     let z: number
     const n = person.role
@@ -144,8 +145,8 @@ export function act(person: Resident, i: number, t: number, call: number, world:
             person.angle = x > 0 ? 1.46 : -1.46
             person.activity = 'Trading'
         } else if (n === 4) {
-            x = -4 + (row % 2 === 0 ? -1 : 1)
-            z = row === 0 || row === 1 ? 4 : row < 4 ? 7 : -11
+            x = row < 4 ? -4 + (row % 2 === 0 ? -1 : 1) : row === 4 ? 4 : -4
+            z = row === 0 || row === 1 ? 4 : row < 4 ? 7 : -10
             tool = row < 2 ? 2 : row < 4 ? 4 : 1
             person.angle = row % 2 === 0 ? 1.57 : -1.57
             person.activity = tool === 4 ? 'Sparring' : tool === 2 ? 'Smithing' : 'Chopping'
@@ -157,8 +158,8 @@ export function act(person: Resident, i: number, t: number, call: number, world:
             person.activity = tool ? 'Chopping' : 'Guarding'
             if (tool === 1 && Math.floor(beat + row * 7) % 54 === 21) {
                 const tree = world.trees[(row % 2 === 0 ? 2 : 0) + (row < 2 ? 0 : 1)]
-                if (tree && tree.until < t) {
-                    tree.until = t + 13
+                if (tree && tree.until + 4 < t) {
+                    tree.until = t + 17
                 }
             }
         }
@@ -170,11 +171,11 @@ export function act(person: Resident, i: number, t: number, call: number, world:
         const clock = (beat + person.phase) % period
         let d = end - Math.max(0, range - Math.abs(clock - range))
         const elapsed = t - call
-        const joins = i % 6 === 0 || end < 38
+        const joins = i % 5 === 0 || end < 38
         if (joins && elapsed >= 0 && elapsed < 37) {
             const before = (call / beatSec + person.phase) % period
             const at = end - Math.max(0, range - Math.abs(before - range))
-            const meet = 2 + (i % 9)
+            const meet = Math.min(at, 2 + (i % 9))
             const approach = Math.max(meet, at - elapsed * 5)
             const release = clamp((elapsed - 18) / 19)
             d = approach + (d - approach) * release
@@ -195,10 +196,10 @@ export function act(person: Resident, i: number, t: number, call: number, world:
             person.activity = dance ? 'Dancing' : station.verb
             if (!dance) {
                 tool = station.verb === 'Chop' ? 1 : station.verb === 'Mine' ? 2 : station.verb === 'Fish' ? 3 : 0
-                if (tool === 1 && clock > range * 2 + 7 && station.until < t) {
-                    station.until = t + 15
+                if (tool === 1 && clock > range * 2 + 7 && station.until + 5 < t) {
+                    station.until = t + 17
                 }
-                if (station.verb === 'Light' && station.until < t) {
+                if (station.verb === 'Light' && station.until + 5 < t) {
                     station.until = t + 18
                 }
             }
@@ -209,7 +210,16 @@ export function act(person: Resident, i: number, t: number, call: number, world:
     a.y = world.land.height(x, z)
     person.tool = tool
     person.step = walk * s * 0.69
-    person.left = tool ? -1.42 + 0.91 * s : dance ? -2.21 + s * 0.68 : walk ? -person.step : -0.61 - s * 0.49
+    person.left =
+        tool === 3
+            ? -1.17 + s * 0.12
+            : tool
+              ? -1.42 + 0.91 * s
+              : dance
+                ? -2.21 + s * 0.68
+                : walk
+                  ? -person.step
+                  : -0.61 - s * 0.49
     person.right = dance ? -2.3 - s * 0.61 : tool ? -0.65 : person.step
     if (dance) {
         person.angle += 0.72 * s
@@ -233,8 +243,8 @@ export function game(world: World, query: URLSearchParams) {
         time: 0,
         angle: Math.PI - spawn.yaw,
         yaw: spawn.yaw,
-        pitch: 0.175,
-        distance: 11.8,
+        pitch: spawn.id === 'town' ? 0.175 : spawn.id === 'frost' ? 0 : 0.345,
+        distance: spawn.id === 'town' ? 11.8 : spawn.id === 'frost' ? 17 : 14,
         altitude: 0,
         flight: !(query.has('skip') || query.has('region')),
         count: clamp(Number(query.get('people') || 1200) || 1, 1, limit),
@@ -279,7 +289,7 @@ export function game(world: World, query: URLSearchParams) {
             }
             case 'Chop': {
                 o.until = t + 17
-                learn('The oak gives up a log.', 4, 12)
+                learn('You cut a log.', 4, 12)
                 break
             }
             case 'Fish': {
@@ -320,9 +330,11 @@ export function game(world: World, query: URLSearchParams) {
                 break
             }
             case 'Climb': {
+                hero.x = 5
+                hero.z = -19
                 state.altitude = 8
-                state.distance = 23
-                state.pitch = 0.61
+                state.distance = 16
+                state.pitch = 0.53
                 state.yaw = Math.PI
                 tell('Tap the ground to climb down.')
                 break
@@ -345,6 +357,8 @@ export function game(world: World, query: URLSearchParams) {
     }
     function walk(x: number, z: number, target?: Thing) {
         if (state.altitude > 0) {
+            hero.x = 5
+            hero.z = -16
             state.altitude = 0
             state.distance = 10
             state.pitch = 0.39
@@ -356,6 +370,12 @@ export function game(world: World, query: URLSearchParams) {
         const start = index(hero.x, hero.z)
         land.flood(start)
         route = land.route(Math.round(x), Math.round(z), start)
+        if (target?.verb === 'Greet') {
+            route = land.route(2, -40, start)
+        }
+        if (target?.verb === 'Climb') {
+            route = land.route(5, -16, start)
+        }
         if (target?.verb === 'Enter') {
             target.until = state.time + 90
             route = land.route(Math.round(x), Math.round(z) - 2, start)

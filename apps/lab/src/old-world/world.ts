@@ -1,7 +1,7 @@
 import { Land, east, index, places, region, river, south } from './land.ts'
 import { Mesh, TAU, dice, iron, oak, timber } from './mesh.ts'
 import { bridge, door, house, lamp, square, tower, wall, well } from './town.ts'
-import { obelisk, peak } from './wild.ts'
+import { obelisk, peak, shrine, mushroom, stilt } from './wild.ts'
 
 export interface Thing {
     x: number
@@ -144,16 +144,21 @@ export function build() {
     const giant = add(2, -51, 7.4, 22, 'Cairnback', 'Greet', 'The last tenant left the chimney.')
     land.fence(2, -51, 5, 5)
     for (let i = -60; i <= 60; i += 12) {
-        m.at(i, land.height(i, -63) - 1, -63, roll() * 4, 0.81 + roll() * 0.85)
+        const ridge = -64 + Math.floor(Math.sin(i * 2.7) * 4)
+        const scale = 0.54 + roll() * 1.12
+        m.at(i, land.height(i, ridge) - 3, ridge, roll() * 4, scale)
+        m.tube([0, -3, 0], [-6, 10, -4], 12, 1.68, 0x536574, 5)
+        m.tube([-6, 10, -4], [-9, 12, -6], 1.74, 0, 0xe9e6df, 5)
         peak(m, true)
-        add(i, -63, 6, 16, 'Frost peak', 'Look at', 'Quite a long way down.')
+        land.fence(i, ridge, 6, 6)
+        add(i, ridge, 6, 16, 'Frost peak', 'Look at', 'Quite a long way down.')
     }
     for (let i = 0; i < 5; i++) {
         const x = -58 + i * 8
-        const z = 52 + Math.round(roll() * 11)
-        m.at(x, land.height(x, z), z, roll() * 3, 1 + roll())
+        const z = 58 + Math.round(roll() * 6)
+        m.at(x, land.height(x, z), z, 2.52 + roll() * 0.45, 0.71 + roll() * 0.57)
         peak(m, false)
-        land.fence(x, z, 5, 5)
+        land.fence(x, z, 8, 9)
         add(x, z, 6, 17, 'Cinder vent', 'Look at', 'Excellent for toast.')
     }
     for (let j = 0; j < 14; j++) {
@@ -167,6 +172,43 @@ export function build() {
         land.fence(x, z, 1, 1)
         add(x, z, 1.46, 8, 'Sun needle', 'Look at', 'A sundial with very ambitious plans.')
     }
+    m.at(60, land.height(60, 0) - 0.46, 0, -Math.PI * 0.5)
+    shrine(m)
+    land.fence(60, 0, 8, 8)
+    add(60, 0, 7.5, 10, 'Solar vault', 'Look at', 'Closed on sunny days.')
+    for (const [x, z] of [
+        [37, 46],
+        [33, 52],
+        [45, 39],
+        [48, 53],
+        [39, 61],
+    ] as const) {
+        m.at(x, 0, z, 0.6)
+        stilt(m)
+        land.fence(x, z, 2, 2)
+        add(x, z, 2.25, 8, 'Lantern lodge', 'Look at', 'The stairs washed away last winter.')
+    }
+    for (let j = 0; j < 29; j++) {
+        const x = -45 - Math.round(roll() * 18)
+        const z = Math.round(roll() * 42) - 19
+        if (Math.abs(z) < 3) {
+            continue
+        }
+        const scale = 0.42 + roll() * 1.41
+        m.at(x, land.height(x, z), z, roll(), scale)
+        mushroom(m)
+        land.fence(x, z, 1, 1)
+        add(x, z, scale, scale * 3.5, 'Roost cap', 'Look at', 'Enough mushroom for a very large pie.')
+    }
+    for (let i = 0; i < 147; i++) {
+        const x = Math.floor(roll() * 60) + 7
+        const z = Math.floor(roll() * 32) + 34
+        if (land.wet[index(x, z)] === 1) {
+            m.at(x, -0.56, z, roll())
+            m.patch(0, 0, 0, 0.68, 0.46, 0x469855)
+            m.tube([0, 0, 0], [0, 0.31, 0], 0.08, 0.21, 0xf197af, 5)
+        }
+    }
     for (let i = 0; i < 1450; i++) {
         const x = Math.floor(roll() * 136) - 68
         const z = Math.floor(roll() * 132) - 64
@@ -176,7 +218,8 @@ export function build() {
             land.blocked[index(x, z)] === 1 ||
             Math.abs(x) < 4 ||
             Math.abs(z) < 4 ||
-            Math.abs(z - Math.abs(x) - 10) < 3
+            (z >= 37 && z <= 41 && Math.abs(x) < 38) ||
+            (x > 9 && z > 31 && Math.abs(z - 40 - (x - 24) * 0.58) < 4)
         ) {
             continue
         }
@@ -209,6 +252,25 @@ export function build() {
     m.box(0, 0.97, 0, 1.31, 0.19, 0.65, iron)
     const anvil = add(-4, 4, 0.83, 1.21, 'Anvil', 'Smith', 'Has heard all the hits.')
     land.fence(-4, 4, 0, 0)
+    m.part = 7
+    m.at()
+    // A swept footprint stays on the paving while its outer edge follows the sun.
+    for (const h of houses) {
+        const x = h.target.x
+        const z = h.target.z - 2.38
+        for (const sign of [-1, 1]) {
+            const edge = x + sign * 2.46
+            const n = m.vertices.length / 8
+            m.dye = 0
+            m.vertex([edge, 0.013, z - 2.46], 0x485125)
+            m.vertex([edge, 0.013, z + 2.46], 0x485125)
+            m.dye = 2.45
+            m.vertex([edge, 0.013, z + 3.9], 0x4e5727)
+            m.vertex([edge, 0.013, z - 1.02], 0x485125)
+            m.indices.push(n, n + 1, n + 2, n, n + 2, n + 3)
+        }
+    }
+    m.dye = 0
     m.part = 3
     for (let i = 0; i < 58; i++) {
         const x = roll() * 290 - 212

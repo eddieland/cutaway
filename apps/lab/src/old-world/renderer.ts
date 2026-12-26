@@ -112,6 +112,24 @@ export class View {
         this.y = y + this.sp * r
         this.z = z + this.co * this.cp * r
     }
+    visible(x: number, y: number, z: number, r: number) {
+        const dx = x - this.x
+        const dz = z - this.z
+        const dy = y - this.y
+        const along = dx * this.si - dz * this.co
+        const depth = along * this.cp - dy * this.sp
+        return (
+            depth + r > 0 &&
+            Math.abs(dx * this.co + dz * this.si) < ((depth + r) * 0.5 * this.width) / this.f + r &&
+            Math.abs(dy * this.cp + along * this.sp) < ((depth + r) * 0.5 * this.height) / this.f + r
+        )
+    }
+    obstructs(x: number, z: number, r: number, depth: number) {
+        const along = (x - this.x) * this.si - (z - this.z) * this.co
+        return (
+            along > -r && along < depth * this.cp - 0.9 && Math.abs((x - this.x) * this.co + (z - this.z) * this.si) < r
+        )
+    }
     project(x: number, y: number, z: number) {
         const dx = x - this.x
         const dy = y - this.y
@@ -237,5 +255,66 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         counts.calls++
         batch.size = 0
     }
-    return { begin, upload, draw, counts }
+    // Reorder triangle indices once. Coalesce adjacent visible sectors into a single draw without
+    // copying or rebuilding the vertex buffer when the camera moves.
+    function landscape(mesh: Mesh) {
+        const bins = Array.from({ length: 82 }, () => ({ x: 0, z: 0, start: 0, count: 0, faces: [] as number[] }))
+        const { indices, vertices } = mesh
+        for (let i = 0; i < indices.length; i += 3) {
+            const a = indices[i] ?? 0
+            const x = Math.floor(((vertices[a * 8] ?? 0) + 72) / 16)
+            const z = Math.floor(((vertices[a * 8 + 2] ?? 0) + 72) / 16)
+            const sky = vertices[a * 8 + 6] === 3
+            const bin = bins[x < 0 || x >= 9 || z < 0 || z >= 9 || sky ? 81 : z * 9 + x]
+            if (bin) {
+                bin.x = x * 16 - 64
+                bin.z = z * 16 - 64
+                bin.faces.push(a, indices[i + 1] ?? 0, indices[i + 2] ?? 0)
+            }
+        }
+        indices.length = 0
+        for (const bin of bins) {
+            bin.start = indices.length
+            bin.count = bin.faces.length
+            for (const n of bin.faces) {
+                indices.push(n)
+            }
+            bin.faces.length = 0
+        }
+        const batch = upload(mesh)
+        vertices.length = 0
+        indices.length = 0
+        return () => {
+            gl.bindVertexArray(batch.vao)
+            gl.uniform1i(mode, 0)
+            let count = 0
+            let start = 0
+            for (let i = 0; i < bins.length; i++) {
+                const b = bins[i]
+                if (!b) {
+                    continue
+                }
+                const r = Math.abs(b.z) > 45 ? 31 : 18
+                if (i === 81 || view.visible(b.x, 5, b.z, r)) {
+                    if (count === 0) {
+                        start = b.start
+                    }
+                    count += b.count
+                } else if (count === 0) {
+                    continue
+                } else {
+                    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4)
+                    counts.calls++
+                    counts.triangles += count / 3
+                    count = 0
+                }
+            }
+            if (count) {
+                gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, start * 4)
+                counts.calls++
+                counts.triangles += count / 3
+            }
+        }
+    }
+    return { begin, upload, draw, counts, landscape }
 }
