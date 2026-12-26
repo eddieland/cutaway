@@ -79,7 +79,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         throw new Error('Brasswake needs WebGL 2.')
     }
     const gl = context
-    function link(depth: boolean) {
+    function link(depth: boolean, figures = false) {
         const program = gl.createProgram()
         function compile(type: number, source: string) {
             const shader = gl.createShader(type)
@@ -93,8 +93,11 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             }
             gl.attachShader(program, shader)
         }
-        compile(gl.VERTEX_SHADER, depth ? vertexSource.replace('300 es', '300 es\n#define DEPTH') : vertexSource)
-        compile(gl.FRAGMENT_SHADER, depth ? shadowSource : fragmentSource)
+        // Keeping discard out of the landscape programs lets the driver reject
+        // covered pixels before running the lighting and material shader.
+        const flags = (depth ? '\n#define DEPTH' : '') + (figures ? '\n#define FIGURES' : '')
+        compile(gl.VERTEX_SHADER, vertexSource.replace('300 es', `300 es${  flags}`))
+        compile(gl.FRAGMENT_SHADER, (depth ? shadowSource : fragmentSource).replace('300 es', `300 es${  flags}`))
         gl.linkProgram(program)
         if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
             throw new Error('Could not link shaders')
@@ -103,8 +106,13 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.enable(gl.DEPTH_TEST)
         const u = (s: string) => gl.getUniformLocation(program, s)
         gl.uniform1i(u('joints'), 3)
+        gl.uniform1i(u('patterns'), 1)
+        gl.uniform1i(u('contact'), 2)
         return {
             program,
+            lamps: u('lamps[0]'),
+            lampCount: u('lampCount'),
+            rain: u('rain'),
             eye: u('eye'),
             right: u('rightDir'),
             up: u('upDir'),
@@ -123,17 +131,19 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const sun = new Sun()
     const shadow = shadowBuffer(gl)
     const caster = link(true)
+    const castFigures = link(true, true)
+    const litFigures = link(false, true)
     const color = link(false)
+    const cameras = [litFigures, color] as const
+    const shadows = [castFigures, caster] as const
     swatches(gl)
-    gl.uniform1i(gl.getUniformLocation(color.program, 'patterns'), 1)
-    gl.uniform1i(gl.getUniformLocation(color.program, 'contact'), 2)
-    const lamps = gl.getUniformLocation(color.program, 'lamps[0]')
-    const lampCount = gl.getUniformLocation(color.program, 'lampCount')
-    const rainfall = gl.getUniformLocation(color.program, 'rain')
     function illuminate(lights: Lights, rain: number, level: number) {
-        gl.uniform1i(lampCount, Math.min(lights.count, level === 0 ? 4 : level === 1 ? 9 : 18))
-        gl.uniform4fv(lamps, lights.data)
-        gl.uniform1f(rainfall, rain)
+        for (const pass of cameras) {
+            gl.useProgram(pass.program)
+            gl.uniform1i(pass.lampCount, Math.min(lights.count, level === 0 ? 4 : level === 1 ? 9 : 18))
+            gl.uniform4fv(pass.lamps, lights.data)
+            gl.uniform1f(pass.rain, rain)
+        }
     }
     gl.activeTexture(gl.TEXTURE3)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
@@ -157,15 +167,22 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.uniform2f(origin, field.x, field.z)
         gl.activeTexture(gl.TEXTURE0)
     }
+    let passes = cameras
     let active = color
+    let inFigures = false
+    function select(figures: boolean) {
+        if (figures !== inFigures) {
+            inFigures = figures
+            active = figures ? passes[0] : passes[1]
+            gl.useProgram(active.program)
+        }
+    }
     const counts = { triangles: 0, calls: 0, shadowTriangles: 0, shadowCalls: 0, passes: 2, bytes: 0 }
 
     function begin(time: number, light: number, phase: number, distance: number, depth: boolean, level: number) {
         const size = level === 2 ? 2048 : level === 1 ? 1280 : 768
-        active = depth ? caster : color
-        gl.useProgram(active.program)
+        inFigures = false
         shadow(depth ? size : 0)
-        gl.uniform1i(active.tier, level)
         if (depth) {
             counts.triangles = 0
             counts.calls = 0
@@ -181,27 +198,35 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             gl.disable(gl.POLYGON_OFFSET_FILL)
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-            const dusk = 1 - Math.abs(2 * light - 1)
-            gl.uniform3f(
-                active.haze,
-                0.18 + 0.54 * light + 0.52 * dusk,
-                0.24 + 0.56 * light + 0.031 * dusk,
-                0.38 + 0.45 * light - 0.115 * dusk,
-            )
-            gl.uniform3fv(active.sun, sun.direction)
-            gl.uniform2f(active.texel, 1 / size, sun.span / size)
-            gl.uniform1f(active.day, light)
-            gl.uniform3f(active.eye, view.x, view.y, view.z)
-            gl.uniform3f(active.right, view.co, 0, view.si)
-            gl.uniform3f(active.up, view.si * view.sp, view.cp, -view.co * view.sp)
-            gl.uniform3f(active.forward, view.si * view.cp, -view.sp, -view.co * view.cp)
-            gl.uniform2f(active.focal, (2 * view.f) / view.width, (2 * view.f) / view.height)
         }
-        gl.uniformMatrix4fv(active.matrix, false, sun.matrix)
-        gl.uniform1f(active.clock, time)
+        passes = depth ? shadows : cameras
+        for (const pass of passes) {
+            active = pass
+            gl.useProgram(active.program)
+            gl.uniform1i(active.tier, level)
+            if (!depth) {
+                const dusk = 1 - Math.abs(2 * light - 1)
+                gl.uniform3f(
+                    active.haze,
+                    0.18 + 0.54 * light + 0.52 * dusk,
+                    0.24 + 0.56 * light + 0.031 * dusk,
+                    0.38 + 0.45 * light - 0.115 * dusk,
+                )
+                gl.uniform3fv(active.sun, sun.direction)
+                gl.uniform2f(active.texel, 1 / size, sun.span / size)
+                gl.uniform1f(active.day, light)
+                gl.uniform3f(active.eye, view.x, view.y, view.z)
+                gl.uniform3f(active.right, view.co, 0, view.si)
+                gl.uniform3f(active.up, view.si * view.sp, view.cp, -view.co * view.sp)
+                gl.uniform3f(active.forward, view.si * view.cp, -view.sp, -view.co * view.cp)
+                gl.uniform2f(active.focal, (2 * view.f) / view.width, (2 * view.f) / view.height)
+            }
+            gl.uniformMatrix4fv(active.matrix, false, sun.matrix)
+            gl.uniform1f(active.clock, time)
+        }
     }
     function visible(x: number, y: number, z: number, r: number) {
-        return active === caster ? sun.visible(x, y, z, r) : view.visible(x, y, z, r)
+        return passes === shadows ? sun.visible(x, y, z, r) : view.visible(x, y, z, r)
     }
     function attr(index: number, n: number, stride: number, offset: number) {
         gl.enableVertexAttribArray(index)
@@ -234,6 +259,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         if (n === 0) {
             return
         }
+        select(kind === 1)
         gl.bindVertexArray(batch.vao)
         if (kind) {
             gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer)
@@ -275,6 +301,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         vertices.length = 0
         indices.length = 0
         return () => {
+            select(false)
             gl.bindVertexArray(batch.vao)
             gl.uniform1i(active.mode, 0)
             let count = 0

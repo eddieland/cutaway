@@ -40,7 +40,8 @@ void main(){
         world=pos;
         return;
     }
-    if(mode==1){
+#ifdef FIGURES
+    {
         if(dye==7. && seed!=17. && seed!=0.)c=vec3(.44,.28,.21);
         if(dye==1.) c*=unpackDye(clothes.x);
         if(dye==2.) c*=unpackDye(clothes.y);
@@ -127,7 +128,9 @@ void main(){
 
         }
         p+=place.xyz;
-    }else{
+    }
+#else
+    {
         if(mode==2){
             float a=place.w;
             {
@@ -168,6 +171,7 @@ void main(){
         if(part==8. || part==9.) p.z+=(part==8.?1.:-1.)*.86*sin(time*1.4);
 
     }
+#endif
     world=p;
 #ifdef DEPTH
     gl_Position=lightSpace*vec4(p,1.);
@@ -182,6 +186,7 @@ void main(){
 
 const dissolve = `
 void coverage(){
+#ifdef FIGURES
     if(fade>0.){
         // Ordered eight-sample dissolve. Matching thresholds keep the ground
         // covered wherever the two opaque silhouettes coincide.
@@ -190,6 +195,7 @@ void coverage(){
         float rank=float(((x^(cell.y&1))&1)*4+(cell.y&1)*2+x/2);
         if((rank<mod(fade,8.))==(fade<8.))discard;
     }
+#endif
 }`
 export const shadowSource = `#version 300 es
 precision highp float;
@@ -396,12 +402,14 @@ void main(){
     if(tag==20.)lit+=c*vec3(.31,.246,.18)*(.67+.33*day);
     lit+=metal*vec3(.93,.87,.74)*light*pow(max(0.,dot(reflected,sun)),16.);
     lit+=metal*vec3(.12,.15,.2)*max(0.,reflected.y);
+#ifdef FIGURES
     if(surface==BRASS){
         float band=smoothstep(.16,.56,reflected.y);
         vec3 skyBand=vec3(1.,.84,.48)*band;
         lit=lit*(.71+.26*n.y)+(.34+.37*day)*skyBand;
         lit+=vec3(.05,.102,.086)*wear*max(0.,-n.y);
     }
+#endif
     if(wet>0.){
         float fresnel=pow(1.-abs(dot(ray,n)),2.);
         float streak=texture(patterns,vec3(world.xz*vec2(.33,1.12),GRASS)).y;
