@@ -28,7 +28,6 @@ export function banner(m: Mesh, x: number, y: number, z: number, h = 1.7) {
     m.dye = 0
 }
 function stall(m: Mesh, c: number) {
-    m.patch(0.48, 0.012, 0.11, 2.11, 1.21, 0x766044)
     m.box(0, 0, 0.45, 3, 0.81, 0.83, oak)
     for (let j = -3; j <= 3; j++) {
         const x = j * 0.5
@@ -55,7 +54,6 @@ function stall(m: Mesh, c: number) {
     }
 }
 export function lamp(m: Mesh) {
-    m.patch(0.25, 0.012, 0, 0.5, 0.36, 0x695339)
     m.box(0, 0, 0, 0.42, 0.41, 0.42, stone, 0.71)
     m.box(0, 0.4, 0, 0.136, 1.74, 0.136, timber)
     m.box(0, 2, 0, 0.42, 0.13, 0.42, iron)
@@ -65,7 +63,6 @@ export function lamp(m: Mesh) {
     m.box(0, 2.57, 0, 0.55, 0.29, 0.55, iron, 0.12)
 }
 function horn(m: Mesh) {
-    m.patch(0.24, 0.016, 0.14, 1.32, 1.17, 0x675236)
     for (let i = 0; i < 3; i++) {
         m.box(0, i * 0.23, 0, 2.1 - i * 0.38, 0.23, 1.63 - i * 0.34, stone)
     }

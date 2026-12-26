@@ -129,19 +129,32 @@ function frame(ms: number) {
     )
     const phase = ((t + state.shift) * Math.PI) / 90
     const day = clamp(0.48 + Math.cos(phase) * 0.78)
-    gpu.begin(t, day, 0.4 + Math.sin(phase) * 1.4)
+    if (t > 32 && Math.floor(t / 74) !== Math.floor((t - dt) / 74)) {
+        state.weather = 1
+    }
+    if (Math.floor((t + 52) / 74) !== Math.floor((t - dt + 52) / 74)) {
+        state.weather = 0
+    }
+    scene(t, day, phase, distance, true)
+    scene(t, day, phase, distance, false)
+    paint(t, dt, day)
+    requestAnimationFrame(frame)
+}
+
+function scene(t: number, day: number, phase: number, distance: number, depth: boolean) {
+    gpu.begin(t, day, phase, distance, depth)
     ground()
     scenery()
     for (const h of houses) {
         const inside = Math.abs(hero.x - h.o.x) < 2.58 && Math.abs(hero.z - h.o.z + 2.38) < 2.58
-        if (!view.visible(h.o.x, 3, h.o.z - 2.38, 5.4)) {
+        if (!gpu.visible(h.o.x, 3, h.o.z - 2.38, 5.4)) {
             continue
         }
-        if (!inside && !state.flight && view.obstructs(h.o.x, h.o.z - 2.38, 3.1, distance)) {
+        if (!depth && !inside && !state.flight && view.obstructs(h.o.x, h.o.z - 2.38, 3.1, distance)) {
             continue
         }
         gpu.draw(h.walls)
-        if (!inside) {
+        if (depth || !inside) {
             gpu.draw(h.roof)
         }
         if (!inside && h.o.until < t) {
@@ -150,7 +163,7 @@ function frame(ms: number) {
     }
     for (const o of world.trees) {
         const b = trees[o.kind]
-        if (!b || !view.visible(o.x, o.y + 2.3, o.z, 3.4) || view.obstructs(o.x, o.z, 2.45, distance)) {
+        if (!b || !gpu.visible(o.x, o.y + 2.3, o.z, 3.4) || (!depth && view.obstructs(o.x, o.z, 2.45, distance))) {
             continue
         }
         const remain = o.until - t
@@ -176,23 +189,27 @@ function frame(ms: number) {
     }
     gpu.draw(stumps, 2)
     const g = world.giant
-    instance(
-        giant,
-        g.x,
-        g.y + 0.2 * Math.sin(t * 2.8),
-        g.z,
-        0.21,
-        0.8,
-        g.until > t ? 0.105 * Math.sin((g.until - t) * 0.52) : 0,
-        1,
-    )
-    gpu.draw(giant, 2)
-    for (const o of world.fires) {
-        if (t < o.until) {
-            instance(flames, o.x, o.y, o.z, t * 2, 1 + Math.sin(t * 14 + o.x) * 0.17, 0, 1)
-        }
+    if (gpu.visible(g.x, g.y + 9, g.z, 16)) {
+        instance(
+            giant,
+            g.x,
+            g.y + 0.2 * Math.sin(t * 2.8),
+            g.z,
+            0.21,
+            0.8,
+            g.until > t ? 0.105 * Math.sin((g.until - t) * 0.52) : 0,
+            1,
+        )
+        gpu.draw(giant, 2)
     }
-    gpu.draw(flames, 2)
+    if (!depth) {
+        for (const o of world.fires) {
+            if (t < o.until) {
+                instance(flames, o.x, o.y, o.z, t * 2, 1 + Math.sin(t * 14 + o.x) * 0.17, 0, 1)
+            }
+        }
+        gpu.draw(flames, 2)
+    }
     const swing = Math.sin((t * Math.PI) / 0.6)
     const dance = state.dance > t
     pose(
@@ -217,8 +234,8 @@ function frame(ms: number) {
         }
         const o = a.target
         if (
-            !view.visible(o.x, o.y + 0.9, o.z, 1.26) ||
-            !view.project(o.x, o.y + 0.9, o.z) ||
+            !gpu.visible(o.x, o.y + 0.9, o.z, 1.26) ||
+            (!view.project(o.x, o.y + 0.9, o.z) && !depth) ||
             view.depth > 82 ||
             (Math.abs(hero.x - o.x) < 0.59 && Math.abs(hero.z - o.z) < 0.83)
         ) {
@@ -238,13 +255,5 @@ function frame(ms: number) {
         gpu.draw(b, 1)
     }
     gpu.draw(hands, 1)
-    if (t > 32 && Math.floor(t / 74) !== Math.floor((t - dt) / 74)) {
-        state.weather = 1
-    }
-    if (Math.floor((t + 52) / 74) !== Math.floor((t - dt + 52) / 74)) {
-        state.weather = 0
-    }
-    paint(t, dt, day)
-    requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

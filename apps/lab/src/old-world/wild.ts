@@ -4,9 +4,6 @@ import { banner } from './town.ts'
 
 export function tree(kind: number) {
     const m = new Mesh()
-    m.part = 6
-    m.patch(0, 0.02, 0, 1.23, 1.07, 0x38431c)
-    m.part = 0
     const pine = kind === 1
     m.tube([0, -0.36, 0], [0.39, 1.47, -0.11], 0.43, 0.237, timber, 5)
     m.tube([0.39, 1.44, -0.11], [-0.22, 2.94, 0.13], 0.28, 0.187, oak, 5)

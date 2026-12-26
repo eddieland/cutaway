@@ -140,9 +140,6 @@ function cloak(m: Mesh, hero: boolean) {
 export function figure(style: number) {
     const m = new Mesh()
     const far = style === -1
-    m.part = 6
-    m.patch(0, 0.029, 0, 0.368, 0.21, 0x403524)
-    m.part = 0
     m.dye = 1
     if (far) {
         cut(m, white, 4, [0.78, 0.191, 0.182, 0, 0], [1.51, 0.319, 0.213, 0, 0])

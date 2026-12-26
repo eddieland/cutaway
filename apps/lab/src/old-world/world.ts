@@ -263,25 +263,7 @@ export function build() {
     m.box(0, 0.97, 0, 1.31, 0.19, 0.65, iron)
     const anvil = add(-4, 4, 0.83, 1.21, 'Anvil', 'Smith', 'Has heard all the hits.')
     land.fence(-4, 4, 0, 0)
-    m.part = 7
     m.at()
-    // A swept footprint stays on the paving while its outer edge follows the sun.
-    for (const h of houses) {
-        const x = h.target.x
-        const z = h.target.z - 2.38
-        for (const sign of [-1, 1]) {
-            const edge = x + sign * 2.46
-            const n = m.vertices.length / 8
-            m.dye = 0
-            m.vertex([edge, 0.013, z - 2.46], 0x485125)
-            m.vertex([edge, 0.013, z + 2.46], 0x485125)
-            m.dye = 2.45
-            m.vertex([edge, 0.013, z + 3.9], 0x4e5727)
-            m.vertex([edge, 0.013, z - 1.02], 0x485125)
-            m.indices.push(n, n + 1, n + 2, n, n + 2, n + 3)
-        }
-    }
-    m.dye = 0
     m.part = 10
     m.quad([-1, -1, 0], [1, -1, 0], [1, 0, 0], [-1, 0, 0], 0)
     m.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], 0)
