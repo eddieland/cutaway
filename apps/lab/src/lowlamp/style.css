@@ -689,6 +689,15 @@ button:focus-visible {
     }
 }
 
+/* A phone on its side: the words go below, clear of the buttons in the corner. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+    .say {
+        top: auto;
+        bottom: 12px;
+        max-width: 36vw;
+    }
+}
+
 /* Four buttons in a row on the narrowest phones. */
 @media (max-width: 359px) {
     .act {

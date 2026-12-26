@@ -43,7 +43,23 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
             save(game)
         }
     }
+    /** What a key or a button asks for, unless the map or the stick's page lies over the game. */
+    const ask = (what: 'home' | 'bomb' | 'shed' | 'balloon') => (): void => {
+        hands[what] ||= finale === null && !tuner.open
+    }
+    const purchase = (line: Line): void => {
+        if (finale === null && !tuner.open && buy(game, line)) {
+            keep()
+            if (line === 'way') {
+                view.paintAll(game)
+            }
+        }
+    }
     const toggleMap = (): void => {
+        if (tuner.open) {
+            tuner.close()
+            return
+        }
         if (finale === null) {
             if (game.mode === 'free') {
                 finale = new Finale(view, game, 'map')
@@ -61,30 +77,15 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
         view.resize()
     }
     const ui = panel({
-        buy: (line: Line) => {
-            if (buy(game, line)) {
-                keep()
-                if (line === 'way') {
-                    view.paintAll(game)
-                }
-            }
-        },
+        buy: purchase,
         down: () => {
             // The button does what a held thumb does, as far as the first tile.
             downS = 0.6
         },
-        home: () => {
-            hands.home = true
-        },
-        bomb: () => {
-            hands.bomb = true
-        },
-        shed: () => {
-            hands.shed = true
-        },
-        balloon: () => {
-            hands.balloon = true
-        },
+        home: ask('home'),
+        bomb: ask('bomb'),
+        shed: ask('shed'),
+        balloon: ask('balloon'),
         map: toggleMap,
         stick: () => {
             tuner.show(stickStep())
@@ -109,27 +110,12 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
         first: () => {
             sound.wake()
         },
-        bomb: () => {
-            hands.bomb = true
-        },
-        home: () => {
-            hands.home = true
-        },
-        shed: () => {
-            hands.shed = true
-        },
-        balloon: () => {
-            hands.balloon = true
-        },
+        bomb: ask('bomb'),
+        home: ask('home'),
+        shed: ask('shed'),
+        balloon: ask('balloon'),
         map: toggleMap,
-        buy: (line) => {
-            if (buy(game, line)) {
-                keep()
-                if (line === 'way') {
-                    view.paintAll(game)
-                }
-            }
-        },
+        buy: purchase,
     })
     const tuner = new StickSetting(root, (size) => {
         setStickStep(size)
@@ -152,14 +138,10 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
                 if (layer !== undefined) {
                     ui.say(layer.name, layer.rule, 6)
                 }
-            } else if (type === 'full' && game.trip <= 3) {
+            } else if (type === 'full' && game.hauls <= 2) {
                 ui.say('The bag is full', 'Go back up and sell.', 4)
             } else if (type === 'out') {
-                ui.say(
-                    'The lamp is out',
-                    game.lost === null ? 'You feel your way home.' : 'Half the bag stayed below.',
-                    4,
-                )
+                ui.say('The lamp is out', n > 0 ? 'Your bag stayed below.' : 'You feel your way home.', 4)
             } else if (type === 'blocked') {
                 ui.say('The way is closed', 'Dig up through what fell.', 3)
             } else if (type === 'lamp-lit') {
@@ -189,7 +171,7 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
             ui.say('Lowlamp', page.keys ? 'Hold the down arrow to dig.' : 'Drag down and hold to dig.', 60)
         } else if (nudged === 1 && game.y > 1) {
             nudged = 2
-            ui.say('Fill the bag', 'Be home before the lamp is down to the white mark.', 6)
+            ui.say('Fill the bag', 'Turn back when the lamp is down to the white mark.', 6)
         }
     }
 

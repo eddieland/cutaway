@@ -25,6 +25,7 @@ export function startLower(game: Game, layer: number): void {
     game.coins = coins
     game.earned = coins
     game.trip = 6 * n
+    game.hauls = 6 * n
     game.layersMet = n
     refill(game)
     const rng = createRng(game.world.seed).fork('head start')

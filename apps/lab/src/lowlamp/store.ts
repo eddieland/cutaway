@@ -92,6 +92,7 @@ export function fromText(text: string): Game {
     game.world.lamps = lamps
     Object.assign(game, rest)
     if (!('shed' in rest)) {
+        game.hauls = game.trip
         game.bag = fromOldBag(game.bag)
         game.lost = game.lost === null ? null : { ...fromOldBag(game.lost), x: game.lost.x, y: game.lost.y }
     }

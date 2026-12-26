@@ -115,6 +115,8 @@ export const NERVES = {
     careful: { marks: 2, bag: 0.5, sheds: true },
     /** Always one more vein, and never lets go of anything. */
     greedy: { marks: 0.85, bag: 1, sheds: false },
+    /** Never looks at the mark: home with a full bag, or dark. */
+    blind: { marks: 0, bag: 1, sheds: false },
     /** One more vein too, but pays for it by throwing off the worst. */
     'greedy who sheds': { marks: 0.85, bag: 1, sheds: true },
 } as const satisfies Record<string, Nerve>

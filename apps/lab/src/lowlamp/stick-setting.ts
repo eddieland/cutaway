@@ -48,7 +48,7 @@ export class StickSetting {
         done.className = 'down'
         done.textContent = 'Done'
         done.addEventListener('click', () => {
-            this.#box.hidden = true
+            this.close()
         })
         this.#box.append(this.#pad, row, done)
         root.append(this.#box)
@@ -57,6 +57,10 @@ export class StickSetting {
 
     get open(): boolean {
         return this.#box.hidden === false
+    }
+
+    close(): void {
+        this.#box.hidden = true
     }
 
     show(step: number): void {

@@ -54,7 +54,7 @@ function shaft(game: Game, depth: number): void {
 
 /** Stands `depth` down the shaft on a later trip, with `count` pieces of copper in the bag. */
 function below(game: Game, depth: number, count: number): void {
-    game.trip = 9
+    game.hauls = 9
     game.y = depth
     game.fromY = depth
     const pieces = Array.from({ length: count }, () => pieceOf(0, ORE))
@@ -113,17 +113,17 @@ test('water runs down a shaft', () => {
     assert.ok(waterAt(game.world, CAMP_X, 12) > 0)
 })
 
-test('a lamp that burns out below leaves half the bag there, brings half home and takes no coins', () => {
+test('a lamp that burns out below leaves the bag there but for a handful, and takes no coins', () => {
     const game = createGame(1)
     shaft(game, 12)
     game.coins = 9
     below(game, 10, 4)
     run(game, 45)
     assert.equal(game.y, 0)
-    assert.equal(game.coins, 9 + 4)
+    assert.equal(game.coins, 9 + 2)
     assert.equal(game.bag.count, 0)
-    assert.equal(game.lost?.count, 2)
-    assert.equal(game.lost.value, 4)
+    assert.equal(game.lost?.count, 3)
+    assert.equal(game.lost.value, 6)
 })
 
 test('the winch pulls home from below with one tap, and the bag is sold', () => {
@@ -184,8 +184,22 @@ test('the first trip pays nothing for the weight', () => {
     shaft(game, 20)
     below(game, 20, 8)
     const later = homeCost(game)
-    game.trip = 1
+    game.hauls = 0
     assert.ok(homeCost(game) < later * 0.7)
+})
+
+test('stepping in and out of the daylight does not use up the kind trips', () => {
+    const game = createGame(1)
+    shaft(game, 12)
+    for (let n = 0; n < 4; n++) {
+        run(game, 0.3, { dy: 1 })
+        run(game, 1.5, { dy: -1 })
+    }
+    assert.ok(game.trip >= 3)
+    assert.equal(game.hauls, 0)
+    run(game, 1, { dy: 1 })
+    run(game, 4, { dy: -1 })
+    assert.equal(game.hauls, 1)
 })
 
 test('one touch throws off the least valuable piece, which lies where it fell until you walk over it', () => {
@@ -257,10 +271,11 @@ function playedBy(nerve: keyof typeof NERVES): number {
     return times.reduce((sum, time) => sum + time, 0)
 }
 
-test('who judges well ends sooner than the careful one and the greedy one', () => {
+test('who judges well ends sooner than the careful one, the greedy one and the one who never looks', () => {
     const judge = playedBy('judge')
     assert.ok(playedBy('careful') > judge * 1.1)
     assert.ok(playedBy('greedy') > judge * 1.1)
+    assert.ok(playedBy('blind') > judge * 1.05)
 })
 
 test('a game saved before anything could be thrown off still opens, with its bag', () => {

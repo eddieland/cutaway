@@ -55,8 +55,10 @@ const HAUL_EMPTY_S = 0.03
 const HAUL_FULL_S = 0.25
 /** The share of your speed that a full bag takes from you when you climb by yourself. */
 const HEAVY_SLOWS = 0.3
-/** The first two trips stay kind: what they pay of the haul. */
-const FIRST_HAULS = [0, 0, 0.5] as const
+/** The first two trips stay kind: what they pay for the weight. */
+const FIRST_HAULS = [0, 0.5] as const
+/** One piece in this many comes home in your hands when the lamp goes out. */
+const HANDFUL = 4
 /** This many rows down there is light from above, and a lamp that fails there does no harm. */
 const DAYLIGHT_ROWS = 5
 const FALL_S = 0.07
@@ -180,6 +182,8 @@ export interface Game {
     bombs: number
     balloons: number
     trip: number
+    /** Trips that went out of the daylight and are over. */
+    hauls: number
     tripS: number
     /** The longest and the last trip, in seconds. */
     trips: number[]
@@ -244,6 +248,7 @@ export function createGame(seed: number): Game {
         bombs: 0,
         balloons: 0,
         trip: 0,
+        hauls: 0,
         tripS: 0,
         trips: [],
         deepest: 0,
@@ -822,7 +827,7 @@ function climbing(game: Game, load: number): number {
 
 /** Seconds of lamp that the weight takes for one tile up. The last pieces weigh the most. */
 function haul(game: Game, load: number): number {
-    return (HAUL_EMPTY_S + HAUL_FULL_S * load * load) * (FIRST_HAULS[game.trip] ?? 1)
+    return (HAUL_EMPTY_S + HAUL_FULL_S * load * load) * (FIRST_HAULS[game.hauls] ?? 1)
 }
 
 /**
@@ -925,6 +930,10 @@ function arrive(game: Game): void {
         game.bag = emptyBag()
     }
     game.shy = false
+    if (game.tripDeepest > DAYLIGHT_ROWS) {
+        game.hauls += 1
+        game.tripDeepest = 0
+    }
     if (game.tripS > 0) {
         game.trips.push(game.tripS)
         game.tripS = 0
@@ -1232,14 +1241,14 @@ function stepRide(game: Game): void {
 }
 
 /**
- * The lamp is out. Every second piece falls and waits there until you come for it, or until the next lamp fails. The
- * others come home in your hands. The coins and all you bought are safe.
+ * The lamp is out. The bag falls and waits there until you come for it, or until the next lamp fails: only a handful
+ * comes home with you. The coins and all you bought are safe.
  */
 function goOut(game: Game): void {
     const kept = emptyBag()
     const fallen = emptyBag()
     for (const [n, piece] of game.bag.pieces.entries()) {
-        putIn(n % 2 === 0 ? fallen : kept, piece)
+        putIn(n % HANDFUL === HANDFUL - 1 ? kept : fallen, piece)
     }
     if (fallen.count > 0) {
         game.lost = { ...fallen, x: game.x, y: game.y }

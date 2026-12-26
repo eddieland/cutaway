@@ -8,7 +8,7 @@ const PUSH = 32
 /** Once it moves, it stops only this far inside the edge, as a share, so that a thumb on the edge does not flicker. */
 const STOPS_AT = 0.6
 /** How much farther across than along the thumb must lean before it turns, so that a shaking one keeps its way. */
-const TURNS_AT = 1.7
+const TURNS_AT = 1.5
 
 export class Stick {
     dead: number

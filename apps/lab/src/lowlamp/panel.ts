@@ -44,6 +44,19 @@ function make<K extends keyof HTMLElementTagNameMap>(
     return element
 }
 
+/**
+ * For what is pressed while the other thumb holds the stick: a browser makes no click of a second finger, so the button
+ * acts as soon as it is touched. A click without a finger comes from the keyboard.
+ */
+function atOnce(button: HTMLButtonElement, press: () => void): void {
+    button.addEventListener('pointerdown', press)
+    button.addEventListener('click', (event) => {
+        if (event.detail === 0) {
+            press()
+        }
+    })
+}
+
 function setText(element: HTMLElement, text: string): void {
     if (element.textContent !== text) {
         element.textContent = text
@@ -141,7 +154,7 @@ export class Panel {
         this.#shed.append(shedCanvas)
         this.#shedPicture = shedPicture
         this.#shedText = make('span', '', this.#shed)
-        this.#shed.addEventListener('click', presses.shed)
+        atOnce(this.#shed, presses.shed)
 
         const acts = make('div', 'acts', root)
         this.#balloon = make('button', 'act', acts)
@@ -151,15 +164,15 @@ export class Panel {
         balloonCanvas.className = 'icon'
         this.#balloon.append(balloonCanvas)
         this.#balloonText = make('span', '', this.#balloon)
-        this.#balloon.addEventListener('click', presses.balloon)
+        atOnce(this.#balloon, presses.balloon)
         this.#bomb = make('button', 'act', acts)
         this.#bomb.append(this.#icon('icon-bomb'))
         this.#bombText = make('span', '', this.#bomb)
-        this.#bomb.addEventListener('click', presses.bomb)
+        atOnce(this.#bomb, presses.bomb)
         this.#home = make('button', 'act', acts)
         this.#home.append(this.#icon('icon-way'))
         this.#homeText = make('span', '', this.#home, 'Home')
-        this.#home.addEventListener('click', presses.home)
+        atOnce(this.#home, presses.home)
 
         this.#say = make('div', 'say', root)
         this.#say.setAttribute('role', 'status')
