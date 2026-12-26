@@ -31,7 +31,7 @@ Try the west road for sap, a scale and a ladder. These ground rules apply in **e
   provisions, installed work and discoveries. Count spent goods and wear even on a draw. The yard loses no items. Mark
   cargo through swaps and gifts until delivery. A borrowed coat can't turn a new coat into insured gear.
 - Drop here in sight, open to anyone. Offer directly to a neighbor instead and transfer only on acceptance with room. At
-  a pile settle the first valid claim once, draw lots on a tied beat, leave excess in place. Show both the result. Keep
+  a pile settle the first valid claim once, draw lots on a tied tick, leave excess in place. Show both the result. Keep
   the rope contest, shared installations and sheltered route in [SKILLS](SKILLS.md). No fighting over a key.
 - Town holds personal stores apart from Nell's limited public bids. A road bench takes just its current order and
   returns it here. Leave unfinished work after twelve lots. Paid collection goes to the named buyer. No remote chest.
@@ -212,7 +212,7 @@ sketches.
   gives skill zero and can't wedge the shell. Let any carrier plant the long load at their feet before engaging,
   tethered for that bout. Lift it again there on victory. On defeat it spills. Deliberately dropping it invites a claim
   immediately. A friend can take it on without stopping. While actually shouldering it, no bow or two-handed work. No
-  change to a beat, a seal or a bell.
+  change to a tick, a seal or a bell.
 - **One packet can have two owners' marks.** Shoot personal supplies first. Eight personal shafts plus four found, shoot
   three and fall, keep five and lose four. Preserve origin through merges, sales pending delivery, gifts and work.
   Pending offers stay in the giver's capacity. Recheck both sides at settlement. Reserve the last five paid holes and

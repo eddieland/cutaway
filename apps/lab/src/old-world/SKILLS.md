@@ -423,9 +423,9 @@ yourself or sell for 18 and watch Nell set it. The flag stays where the pole wen
 This is one installation with a fixed offer and an empty bag on replay.
 
 The Pure hears the soft ring twice. High and low have different pitches, with the same two rings visible when muted.
-Point there for two blows 0.6 seconds apart. The bead runs back into the wood after five, six or seven beats from the
-start. Catch it during the last two beats for two drops. The first time **Drawn** reaches ten, hear the extra note and
-see the second echo. Future double catches open a beat earlier. Count drops drawn before theft. Keep the count on
+Point there for two blows 0.6 seconds apart. The bead runs back into the wood after five, six or seven ticks from the
+start. Catch it during the last two ticks for two drops. The first time **Drawn** reaches ten, hear the extra note and
+see the second echo. Future double catches open a tick earlier. Count drops drawn before theft. Keep the count on
 Replay, forget it on reload. There are no saves, no bout and no seal changes.
 
 Run `node tools/capture/src/skills.ts` after the lab build. It clicks and taps the production page and writes stills and

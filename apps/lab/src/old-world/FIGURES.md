@@ -1,6 +1,6 @@
 # Brasswake figures
 
-Run `npm run dev` and open `/figures.html`. Drag to turn, or use the arrows for 45° steps. Beat scrubs the action and
+Run `npm run dev` and open `/figures.html`. Drag to turn, or use the arrows for 45° steps. Tick scrubs the action and
 stops playback. Rotate runs independently. Automatic uses the displayed height, while Near, Middle and Far hold a
 particular mesh at any distance. Counts include tools and loads and exclude the floor, backdrop and shadow pass. During
 a dissolve both meshes count. The scene uses the game renderer, clothes, pose palette and light sources.

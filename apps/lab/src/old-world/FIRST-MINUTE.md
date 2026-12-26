@@ -9,7 +9,7 @@ control for good at 20, or immediately on Skip. No dialogue blocks the walk.
 | 05–09   | The camera banks         | Cross the water            | Slate and rust roofs separate  | A pennant fills out                | Pass the wall              |
 | 10–14   | Dip toward the street    | The striped stands resolve | Someone runs past              | A gold horn catches light          | The square fills the frame |
 | 15–19   | Swing behind a red cloak | A dancer waves             | A sales pitch in yellow        | The boots come into view           | Settle on the road north   |
-| 20–24   | A map and satchel        | Tap the square             | A cross shrinks                | A stride on the beat               | A hawker steps aside       |
+| 20–24   | A map and satchel        | Tap the square             | A cross shrinks                | A stride on the tick               | A hawker steps aside       |
 | 25–29   | Hold on the horn         | Read its choices           | Blow it                        | Turn toward the sound              | The first runners arrive   |
 | 30–34   | A knot of capes          | Someone heckles            | A second wave                  | Turn toward a tree                 | Tap its trunk              |
 | 35–39   | Walk round a stall       | Draw the axe               | A broad swing                  | Chips fly                          | The crown tips             |

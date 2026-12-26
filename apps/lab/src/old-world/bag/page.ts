@@ -252,16 +252,16 @@ function fight() {
     }
     const a = g.left
     title.textContent = 'Malt rook'
-    tip.textContent = `Beat ${g.beat} · ${run.shots} shafts`
+    tip.textContent = `Tick ${g.beat} · ${run.shots} shafts`
     const due = g.right.due - g.beat
     status(
         `You ${a.hp}/30 · Rook ${g.right.hp}/23`,
-        `Peck in ${due} ${due === 1 ? 'beat' : 'beats'} · Shot in ${a.due - g.beat}<br>
+        `Peck in ${due} ${due === 1 ? 'tick' : 'ticks'} · Shot in ${a.due - g.beat}<br>
  ${a.bells} bells · ${a.food} rolls ready · Flare ${a.armed ? 'armed' : `${a.charge}/3`}`,
     )
     const queue = (order: 'answer' | 'eat' | 'flare') => {
         run.order = order
-        run.report = `Next beat · ${order}`
+        run.report = `Next tick · ${order}`
     }
     action('Answer', () => queue('answer'), Boolean(a.bells) && !a.muted)
     action('Eat', () => queue('eat'), Boolean(a.food) && a.hp < a.max)

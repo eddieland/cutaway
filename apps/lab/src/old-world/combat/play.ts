@@ -109,7 +109,7 @@ function forecast() {
         return b.openUntil > game.beat ? 'Shell pinned open' : 'Shell shut · Flare pierces'
     }
     if (b.home === 'Hoof' && b.due - game.beat === 2) {
-        return 'Hooves rising · 2 beats'
+        return 'Hooves rising · 2 ticks'
     }
     return ''
 }
@@ -223,7 +223,7 @@ function show() {
                       : locked
                         ? 'Switch home to ring'
                         : `Auto · ${gap} tile${gap === 1 ? '' : 's'} apart`
-                : `Beat ${beat + 1} · ${names[queued]} queued`
+                : `Tick ${beat + 1} · ${names[queued]} queued`
     } else {
         message.textContent =
             !a.hp && !b.hp ? 'Double fall' : a.hp && b.hp ? 'You yielded' : a.hp ? 'Victory' : 'Defeat'
@@ -234,7 +234,7 @@ function show() {
         if (!a.hp && !game.guest) {
             lesson.textContent = hint()
         }
-        order.textContent = `${beat} beats`
+        order.textContent = `${beat} ticks`
     }
 }
 function reset() {

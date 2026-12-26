@@ -317,7 +317,7 @@ export class Passage {
         } else if (!g.right.hp) {
             if (g.guest && g.points >= 28) {
                 this.verdict = 'mudPie takes the brass'
-                this.message = 'Change one beat. Same dice.'
+                this.message = 'Change one tick. Same dice.'
             } else {
                 this.verdict = 'Won'
                 if (g.guest) {

@@ -2,14 +2,14 @@
 
 Give me a reason to look across the water, a mistake I can own and some work I can point to from the boat. Kill the
 first fifteen minutes with a lecture, a guiding hand, a rigged win, a wait or a prophecy. Start live. In all three try
-borrowed Pure and Round sleeves freely. Answer on their beat, risk a sure hit. Leave all combat marks in the sleeves.
+borrowed Pure and Round sleeves freely. Answer on their tick, risk a sure hit. Leave all combat marks in the sleeves.
 Falls spill loose freight. Keep tools, coins, trade marks and unspent provisions across to Bellwick. No vows here.
 
 ## A · The missing tooth
 
 Becalmed under a broken wheel. “Bellwick needs a flag.” Look out. Walk to the dripping tree or tap the Malt rook. Load
 cart wood to fill twelve places. Sell lengths or drop one. Draw sap, wax a pole, shoulder it, match the gap above. Seat
-it and the wheel turns, flag high, sail answering. No clock. Or wear bells. Peck pairs teach the beat. Eat between,
+it and the wheel turns, flag high, sail answering. No clock. Or wear bells. Peck pairs teach the tick. Eat between,
 Answer the lift. Lose to a Kiln ram, step back on raised hooves, arm Flare after three swings. Race mudPie for brass.
 Win first and buy a fitted flag in two minutes. Return for the Fen latch. Idle gulls roost.
 

@@ -414,7 +414,7 @@ function fight() {
     const right = Math.max(b.due - g.beat, 1)
     const incoming =
         b.weapon === 'Hoof' ? 'Stomp' : b.weapon === 'Peck' ? 'Peck' : b.weapon === 'Claw' ? 'Nip' : 'Crush'
-    add('p', `You in ${left}  ·  ${incoming} in ${right}  ·  Beat ${g.beat + 1}`)
+    add('p', `You in ${left}  ·  ${incoming} in ${right}  ·  Tick ${g.beat + 1}`)
     if (race) {
         add('p', race)
     }
@@ -441,7 +441,7 @@ function fight() {
             },
             id,
         )
-        // Commit on contact. A beat can change between the press and release.
+        // Commit on contact. A tick can change between the press and release.
         node.addEventListener('pointerdown', (e) => {
             if (enabled && e.button === 0) {
                 p.order = id
@@ -539,7 +539,7 @@ function station(site: Site) {
         add('p', `${p.build} · ${p.style} · ${p.health} health${fuel}`)
         add('small', 'Borrowed · Loose cargo at risk')
         if (foe === 'Prize bout') {
-            add('p', 'The blue archer shoots every fourth beat.')
+            add('p', 'The blue archer shoots every fourth tick.')
         }
         if (foe === 'Malt rook') {
             add('p', 'Answer swings first. Survivors hit back.')

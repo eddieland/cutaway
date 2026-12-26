@@ -1,7 +1,7 @@
 # First island · Four crossings
 
 The missing spoke frames Bellwick from the first step. Wax wood and shoulder it, or outscore mudPie against the same ram
-and spend the brass on a ready pole. A borrowed Pure can hear the cap and risk going first on a hoof beat without ever
+and spend the brass on a ready pole. A borrowed Pure can hear the cap and risk going first on a hoof tick without ever
 marking a seal. A load of five logs fills the bag, and Nell wants four. Turn the wheel and sail alone or bring three
 neighbors to the people waiting for them across the water.
 
@@ -80,7 +80,7 @@ three pictures tested the sleeves and reach separately. Neither saw the route na
 
 - The first strips caught the wheel clipped on wide screens, grain in water and markers sharing phone space. Pull the
   camera back, use leaders on the small map and keep the wheel gap in view. Put the passenger in a particular seat.
-- Settle a combat order on press, before the release can straddle a beat. Move feet between the resolver's tiles. Show
+- Settle a combat order on press, before the release can straddle a tick. Move feet between the resolver's tiles. Show
   the fall, let the survivor stand up and keep the archer in the fight. Show the winner and both shares.
 - After the stills, put Nell in reach of a full bag, replace diamonds with bells and show retry health and food.
   Identify the archer by coat and cadence. On the stomp light Back alone and show both risks. Answer can still win it.
