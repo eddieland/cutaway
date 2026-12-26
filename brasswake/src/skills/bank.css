@@ -1,0 +1,133 @@
+#land {
+    cursor: default;
+}
+.roll header {
+    position: absolute;
+    left: max(14px, env(safe-area-inset-left));
+    top: max(14px, env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    gap: 10px;
+}
+header strong {
+    font:
+        normal 1.24em 'Bellwick Cut',
+        serif;
+}
+#total {
+    color: var(--muted);
+    padding: 0 10px;
+    border-left: 1px solid var(--seam);
+}
+#bag {
+    color: var(--thread);
+}
+#bottle svg {
+    width: 42px;
+    display: block;
+}
+.world {
+    position: absolute;
+    background: none;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.world:focus-visible {
+    position: absolute;
+    border-radius: 12px;
+}
+.roll section {
+    position: absolute;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: max(18px, env(safe-area-inset-left));
+    width: min(450px, 100% - 36px);
+    padding: 16px 18px;
+    animation: bw-settle 180ms ease-out;
+    max-height: 48dvh;
+    overflow: auto;
+    touch-action: pan-y;
+}
+section:has(footer[hidden]):has(h1:empty),
+p:empty,
+h1:empty {
+    display: none;
+}
+.roll section h1 {
+    line-height: 1.35;
+}
+section .gate {
+    float: left;
+    margin: 0 12px 0 0;
+}
+.roll section p {
+    margin: 10px 0;
+    clear: both;
+    line-height: 1.23;
+}
+footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    clear: both;
+}
+footer button {
+    flex: 1;
+}
+#quote {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 0;
+    border-block: 1px solid var(--seam);
+    flex-wrap: wrap;
+}
+#other:has(.bw-price) {
+    padding: 4px;
+}
+#quote svg {
+    width: 38px;
+}
+@media (max-width: 650px) {
+    .roll header {
+        left: 8px;
+        top: max(8px, env(safe-area-inset-top));
+        right: 8px;
+        gap: 6px;
+        padding: 7px;
+        flex-wrap: wrap;
+    }
+    header strong {
+        display: none;
+    }
+    #bottle svg {
+        width: 32px;
+    }
+    #total {
+        padding: 0 0 0 7px;
+    }
+    body[data-stage='pole'] #bottle {
+        display: none;
+    }
+    header .keys {
+        margin-left: auto;
+    }
+    .roll section {
+        left: 9px;
+        width: calc(100% - 18px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+        padding: 11px 14px;
+    }
+    .roll section .gate {
+        width: 50px;
+        padding: 8px 4px 14px;
+    }
+    #quote svg {
+        width: 32px;
+    }
+    #quote {
+        gap: 5px;
+    }
+}

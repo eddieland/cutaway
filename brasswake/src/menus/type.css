@@ -1,0 +1,10 @@
+@font-face {
+    font-family: 'Bellwick Book';
+    src: url('./book.woff') format('woff');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Bellwick Cut';
+    src: url('./cut.woff') format('woff');
+    font-display: swap;
+}

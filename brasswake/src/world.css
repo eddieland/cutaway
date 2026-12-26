@@ -1,0 +1,207 @@
+* {
+    box-sizing: border-box;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+body {
+    margin: 0;
+    background: #161310;
+    color: #ffdb84;
+    overflow: hidden;
+}
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+#ink {
+    pointer-events: none;
+}
+body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#land {
+    cursor: crosshair;
+}
+.roll #town header {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 9px;
+    align-items: center;
+    padding: 10px 14px;
+    pointer-events: none;
+}
+#town header div {
+    font:
+        normal 1.22em 'Bellwick Cut',
+        serif;
+}
+#town header small {
+    color: var(--muted);
+}
+#town header svg {
+    width: 36px;
+    grid-row: 1/3;
+}
+#town nav,
+#town .bw-panel,
+#town .bw-toast,
+#intro,
+#skip {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+}
+#town nav {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    width: min(640px, 98vw);
+}
+#town nav button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 2px;
+}
+#town .bw-panel {
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    padding: 15px;
+    width: min(450px, 96vw);
+    max-height: calc(100dvh - 240px);
+    scrollbar-gutter: auto;
+    touch-action: pan-y;
+}
+#town .bw-panel h2 {
+    margin: 0 48px 13px 0;
+}
+#town .exit {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    font-size: 1.3em;
+}
+#town .bw-row button {
+    flex: auto;
+}
+#town .bw-toast {
+    width: max-content;
+    max-width: 93%;
+    bottom: 116px;
+    text-align: center;
+}
+#town:has(.bw-panel:not([hidden])) .bw-toast {
+    bottom: auto;
+    top: 106px;
+}
+#town .bw-toast:empty {
+    display: none;
+}
+#atlas {
+    display: block;
+    position: relative;
+    aspect-ratio: 1;
+    width: min(265px, 100%, 31dvh);
+    margin: 0 auto 12px;
+    padding: 0;
+}
+#atlas canvas {
+    border-radius: 8px;
+}
+#atlas span {
+    position: absolute;
+    translate: -50% -50%;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border: 3px solid #24314e;
+    border-radius: 50%;
+    pointer-events: none;
+}
+#population {
+    accent-color: #ffd283;
+    width: 100%;
+    height: 44px;
+    margin: 3px auto;
+    touch-action: none;
+}
+#town .bw-panel:has(input) > div:first-of-type {
+    white-space: pre-line;
+}
+#intro {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    top: 9%;
+    bottom: auto;
+    padding: 13px 22px;
+    font:
+        normal clamp(36px, 6vw, 82px) 'Bellwick Cut',
+        serif;
+    color: var(--thread);
+    pointer-events: none;
+}
+#skip {
+    padding: 8px 20px;
+}
+@media (min-width: 1000px) {
+    #town .bw-panel {
+        left: 22px;
+        translate: none;
+        bottom: 28px;
+        max-height: calc(100dvh - 160px);
+    }
+    #town:has(.bw-panel:not([hidden])) nav {
+        left: auto;
+        right: 22px;
+        translate: none;
+        width: min(47vw, 620px);
+    }
+    #town:has(.bw-panel:not([hidden])) .bw-toast {
+        right: 20px;
+        left: auto;
+        translate: none;
+        max-width: 44%;
+        top: auto;
+        bottom: 128px;
+    }
+}
+@media (max-width: 600px) {
+    #town nav {
+        padding: 7px;
+        gap: 4px;
+    }
+    #town nav button {
+        min-width: 0;
+        overflow-wrap: normal;
+        line-height: 1.05;
+        font-size: var(--size);
+    }
+    .bw-large #town nav {
+        flex-wrap: wrap;
+    }
+    .bw-large #town nav button {
+        font-size: var(--size);
+        min-width: 27%;
+        flex-direction: row;
+    }
+    .bw-large #town nav button svg {
+        display: none;
+    }
+    .bw-large #town .bw-panel {
+        bottom: 145px;
+        max-height: calc(100dvh - 285px);
+    }
+}
+@media (max-height: 540px) {
+    #town .bw-panel {
+        max-height: calc(100dvh - 135px);
+    }
+}

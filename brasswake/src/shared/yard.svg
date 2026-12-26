@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+    <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#528aa0"/><stop offset=".37" stop-color="#ffe49e"/>
+            <stop offset=".6" stop-color="#ec8b48"/>
+        </linearGradient>
+        <linearGradient id="sand" x2="0" y2="1">
+            <stop stop-color="#c37d49"/><stop offset=".5" stop-color="#f3bf76"/>
+            <stop offset="1" stop-color="#945437"/>
+        </linearGradient>
+        <g id="house">
+            <path fill="#995139" d="M0 8L32-32L85 14V95H0Z"/>
+            <path fill="#774139" d="M32-26L120 7V95H66V10Z"/>
+            <path fill="#432f35" d="M0 12L34-39L96-38L130 13H63L33-21L6 13Z"/>
+            <path fill="#b7492b" d="M35-38H94L125 7H68Z"/>
+            <path fill="#eb8948" d="M36-39H95L104-26H47Z"/>
+            <path fill="#d29359" d="M7 14L33-15L59 14V76H7Z"/>
+            <path fill="#512f2a" d="M10 39H57V45H10ZM30-11H36V77H30ZM5 10H11V80H5ZM53 8H60V80H53Z"/>
+            <path fill="#482a29" d="M16 18H26V36H16ZM38 18H48V36H38ZM76 24H92V44H76ZM102 24H115V44H102Z"/>
+            <path fill="#ffc465" d="M18 20H22V31H18ZM40 20H44V31H40ZM78 26H84V39H78ZM104 26H109V39H104Z"/>
+        </g>
+        <g id="pine">
+            <path fill="#30464b" d="M0 0L-26 1L-15-11L-22-10L-11-26L-18-26L-6-39H-12L0-63L11-40H6L19-26H12L24-10
+                H17L31 1Z"/>
+            <path fill="#40605d" d="M0-61L3-46L-4-37L0-38L-15-25L-7-25L-19-12L-9-11L-26 1L-15-11L-22-10L-11-26
+                L-18-26L-6-39H-12Z"/>
+        </g>
+        <pattern id="rail" width="60" height="40" patternUnits="userSpaceOnUse">
+            <rect y="11" width="60" height="6" fill="#693e2e"/>
+            <rect y="10" width="60" height="2" fill="#d2813c"/>
+            <rect y="25" width="60" height="5" fill="#683926"/>
+            <rect x="25" y="4" width="11" height="36" fill="#512c25"/>
+            <rect x="25" y="4" width="5" height="36" fill="#91492d"/>
+            <rect x="23" y="4" width="15" height="6" fill="#c68540"/>
+            <rect x="26" y="2" width="9" height="3" fill="#ffe294"/>
+        </pattern>
+        <pattern id="tile" width="72" height="48" patternUnits="userSpaceOnUse" x="12">
+            <rect width="71" height="48" rx="4" fill="#b56f43"/>
+            <rect width="71" height="41" rx="4" fill="#e9ac63"/>
+            <path fill="#ffcf80" d="M1 2H68L43 4L9 5L3 28Z"/>
+            <path fill="#925538" d="M25 33H47V35H25ZM33 30H39V38H33Z"/>
+        </pattern>
+    </defs>
+    <path fill="url(#sky)" d="M0 0H600V245H0Z"/>
+    <circle fill="#fff3b2" cx="347" cy="86" r="35"/>
+    <path fill="#fff2c580" d="M56 63L135 60L149 50H200L217 55H280L172 63ZM401 88L445 80H550V89Z"/>
+    <path fill="#937d77" d="M0 157L120 27L172 76L201 58L314 136L407 64L456 88L493 44L600 124V210H0Z"/>
+    <path fill="#f5c293" d="M120 27L111 58L135 48L172 76ZM200 58L233 96L221 78L243 88ZM407 64L394 92L413 78
+        L420 90L455 88L422 74ZM493 44L483 84L505 54Z"/>
+    <path fill="#555767" d="M0 127L148 87L221 136L318 114L405 132L542 67L600 110V197H0Z"/>
+    <g fill="#545065">
+        <path d="M233 130V76L241 68L250 76V98H265V54L279 32L294 54V87H301V69L310 53L319 69V149H233Z"/>
+        <path d="M274 46V18L303 23L275 27V46Z"/>
+    </g>
+    <path fill="#ffcc78" d="M279 62H283V72H279ZM310 76H313V83H310ZM241 82H244V91H241Z"/>
+    <use href="#pine" transform="translate(427 152) scale(1.4)"/>
+    <use href="#pine" transform="translate(214 150) scale(1.25)"/>
+    <use href="#pine" transform="translate(450 150) scale(2)"/>
+    <use href="#pine" transform="translate(84 140) scale(2)"/>
+    <use href="#house" transform="translate(94 111) scale(.77)"/>
+    <use href="#house" transform="translate(-28 88) scale(1.18)"/>
+    <use href="#house" transform="translate(613 93) scale(-1.27 1.27)"/>
+    <use href="#pine" transform="translate(128 171) scale(1.5)"/>
+    <use href="#pine" transform="translate(515 184) scale(1.43)"/>
+    <path fill="#765332" d="M0 158L211 143L400 148L600 138V200H0Z"/>
+    <path fill="url(#sand)" d="M0 161H600V320H0Z"/>
+    <path fill="#ffd99977" d="M35 167H570L368 183L454 220L151 233L268 199L86 184L305 182Z"/>
+    <path fill="url(#rail)" d="M0 120H600V160H0ZM0 200H600V240H0Z"/>
+    <path fill="#502f29" d="M38 53H45V225H38ZM555 53H562V225H555Z"/>
+    <path fill="#a83221" d="M33 62H84V147L58 133L33 149ZM568 62H518V147L544 133L568 149Z"/>
+    <path fill="#ffc758" d="M31 58H86V64H31ZM514 58H570V64H514ZM58 74L65 93L78 100L65 105L58 126L51 105L38 100L51 93Z
+        M543 74L550 93L563 100L550 105L543 126L536 105L523 100L536 93Z"/>
+    <path fill="url(#tile)" transform="translate(0 17)" d="M12 240H588V288H12Z"/>
+    <path fill="#79472e" d="M0 320V286L30 313L89 316L105 320ZM600 320H464L541 311L600 277Z"/>
+</svg>
