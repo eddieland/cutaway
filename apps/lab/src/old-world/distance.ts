@@ -1,7 +1,7 @@
 import { fabric } from './materials.ts'
 import { Mesh, gold, timber, shade } from './mesh.ts'
 import type { Point } from './mesh.ts'
-import { cut, white } from './tailoring.ts'
+import { band, cut, white } from './tailoring.ts'
 
 // Closed triangular sections share their three corners with the caps. At 30
 // pixels the changes of color are more valuable than a fourth side.
@@ -129,10 +129,10 @@ export function outline(style: number, far: boolean) {
     )
     m.dye = 0
 
-    cut(m, 0x412819, 5, [0.929, 0.216, 0.19, 0, 0], [1.015, 0.202, 0.166, 0, 0])
+    band(m, 0x412819, 5, [0.929, 0.216, 0.19, 0, 0], [1.015, 0.202, 0.166, 0, 0])
     m.quad([-0.047, 0.935, 0.177], [0.047, 0.935, 0.177], [0.047, 1.01, 0.164], [-0.047, 1.01, 0.164], gold)
     m.dye = style === 0 ? 7 : 0
-    cut(
+    band(
         m,
         style === 0 ? 0xffb433 : mail ? 0xab2013 : 0xf1dfb1,
         5,
@@ -147,7 +147,7 @@ export function outline(style: number, far: boolean) {
         // Dye the front panel itself so a swinging hem cannot cut through an apron.
         for (let i = 0; i < 8; i++) {
             const panel = style === 4 && (i === 0 || i === 7)
-            m.dye = panel ? 0 : 1
+            m.dye = panel ? 8 : 1
             const tone = panel ? 0xffedc9 : white
             const waist = panelPoint(i, 0.963, 0.179, 0.156)
             const hip = panelPoint(i, 0.557, 0.289, 0.266)
@@ -191,7 +191,7 @@ export function outline(style: number, far: boolean) {
             [2.29, 0, 0, -0.144, -0.16],
         )
         m.dye = 0
-        cut(m, 0xeabe73, 6, [1.868, 0.194, 0.211, 0, 0], [1.914, 0.182, 0.195, 0, 0])
+        band(m, 0xeabe73, 6, [1.868, 0.194, 0.211, 0, 0], [1.914, 0.182, 0.195, 0, 0])
     } else {
         cut(m, cap, 4, [1.788, 0.218, 0.236, 0, 0], [1.976, 0.125, 0.146, 0, -0.015])
     }
