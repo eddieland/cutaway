@@ -6,6 +6,7 @@ export const loads = ['Free', 'Shoulder sack', 'Full pack', 'Side basket', 'Seat
 
 export function freight(load: number) {
     const m = new Mesh()
+    m.bone = 36
     if (load === 1) {
         m.surface = fabric.cloth
         cut(

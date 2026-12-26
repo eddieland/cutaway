@@ -30,7 +30,7 @@ function silhouette(style: number) {
     wedge(m, 0, robe ? 0.915 : 0.78, robe ? 0.625 : 0.76, 0.17, 0.246, mail ? 0x9caeb4 : white)
     if (robe) {
         m.part = 21
-        wedge(m, 0, 0.04, 0.928, 0.384, 0.187, white)
+        wedge(m, 0, 0.04, 0.928, 0.316, 0.187, white)
         m.part = 0
     }
     m.dye = 0
@@ -51,11 +51,12 @@ function silhouette(style: number) {
     m.dye = 3
     // A shared rim between the head and cap saves two buried faces. The
     // wizard's brim still needs its own underside and a wider silhouette.
+    m.bone = 32
     const left: Point = [-0.16, 1.81, 0.126]
     const right: Point = [0.16, 1.81, 0.126]
     const back: Point = [0, 1.81, -0.19]
-    const chin: Point = [0, 1.495, 0.098],
-        nape: Point = [0, 1.496, -0.101]
+    const chin: Point = [0, 1.39, 0.098],
+        nape: Point = [0, 1.39, -0.101]
     m.tri(left, right, chin, white)
     for (const p of [left, right]) {
         m.quad(p, chin, nape, back, 0xdcdcdc, 0x999999, 0x999999, 0xc7c7c7)
@@ -149,12 +150,12 @@ export function outline(style: number, far: boolean) {
             m.dye = panel ? 0 : 1
             const tone = panel ? 0xffedc9 : white
             const waist = panelPoint(i, 0.963, 0.179, 0.156)
-            const hip = panelPoint(i, 0.557, 0.327, 0.284)
-            const hem = panelPoint(i, 0.201, 0.424, 0.33)
+            const hip = panelPoint(i, 0.557, 0.289, 0.266)
+            const hem = panelPoint(i, 0.201, 0.318, 0.303)
             const j = i + 1
             const w = panelPoint(j, 0.963, 0.179, 0.156)
-            const h = panelPoint(j, 0.557, 0.327, 0.284)
-            const e = panelPoint(j, 0.201, 0.424, 0.33)
+            const h = panelPoint(j, 0.557, 0.289, 0.266)
+            const e = panelPoint(j, 0.201, 0.318, 0.303)
             m.quad(waist, w, h, hip, shade(tone, 0.59), shade(tone, 0.59), tone, tone)
             m.quad(hip, h, e, hem, tone, tone, shade(tone, 0.74), shade(tone, 0.74))
             m.tri(hem, e, [0, 0.201, 0], shade(tone, 0.39))
@@ -173,7 +174,8 @@ export function outline(style: number, far: boolean) {
 
     m.surface = fabric.plain
     m.dye = 3
-    cut(m, white, n, [1.51, 0.112, 0.13, 0, 0.017], [1.853, 0.183, 0.191, 0, 0])
+    m.bone = 32
+    cut(m, white, n, [1.433, 0.083, 0.089, 0, 0], [1.633, 0.126, 0.145, 0, 0.016], [1.853, 0.183, 0.191, 0, 0])
     m.dye = style === 1 ? 1 : mail || crew || style === 4 ? 0 : 4
     const cap = mail ? 0xadb7ba : crew ? 0x365574 : style === 4 ? 0xffedc7 : white
     if (style === 1) {
@@ -224,7 +226,7 @@ export function outline(style: number, far: boolean) {
         }
         m.dye = 0
         m.bone = part + 6
-        cut(m, timber, 4, [0.012, 0.129, 0.206, x, 0.073], [0.146, 0.113, 0.145, x, 0.037], [0.423, 0.132, 0.141, x, 0])
+        cut(m, timber, 4, [0.012, 0.109, 0.181, x, 0.073], [0.146, 0.113, 0.145, x, 0.037], [0.423, 0.132, 0.141, x, 0])
         const u = 0.278 * s
         m.part = part + 2
         m.bone = part + 2
@@ -235,8 +237,8 @@ export function outline(style: number, far: boolean) {
             m,
             sleeve,
             4,
-            [1.05, 0.108, 0.115, u, -0.026],
-            [1.412, 0.134, 0.137, u, 0],
+            [1.05, 0.096, 0.107, u, -0.026],
+            [1.412, 0.115, 0.12, u, 0],
             [1.481, 0.081, 0.09, 0.22 * s, 0],
         )
         m.dye = style === 5 ? 3 : 0

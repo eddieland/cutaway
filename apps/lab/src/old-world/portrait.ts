@@ -121,7 +121,9 @@ function locks(m: Mesh, style: number) {
 export function portrait(m: Mesh, style: number) {
     m.surface = fabric.plain
     m.dye = 3
+    m.bone = 35
     cut(m, white, 7, [1.46, 0.092, 0.084, 0, 0], [1.656, 0.078, 0.088, 0, 0.022])
+    m.bone = 32
     m.part = 29
     // Chin, jaw, high cheek, socket, temple.
     cut(

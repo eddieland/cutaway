@@ -1,3 +1,4 @@
+import { standard } from './bodies.ts'
 import { clamp } from './mesh.ts'
 
 // A strike lasts a beat and a half. Values are hand height, reach, shaft angle from vertical,
@@ -72,7 +73,7 @@ export function swingTime(t: number, id: number) {
 export function parries(t: number, id: number) {
     return (id === 22 && Math.floor(t / period) % 2 === 0) || (id === 16 && Math.floor(t / period) % 2 === 1)
 }
-export const bones = 32
+export const bones = 38
 export const maxRigs = 256
 const stride = bones * 12
 
@@ -111,6 +112,7 @@ export class Rig {
         bx: number,
         by: number,
         bz: number,
+        girth = 1,
     ) {
         const i = this.offset + bone * 12
         const d = this.data
@@ -119,25 +121,58 @@ export class Rig {
             w = (az - bz) / len
         const r = Math.hypot(v, w) || 1
         const l = Math.hypot(u, r)
-        d[i] = r / l
+        const k = girth / r
+        const h = (k * u) / l
+        d[i] = (girth * r) / l
         d[i + 1] = u
         d[i + 2] = 0
-        d[i + 4] = (-u * v) / (l * r)
+        d[i + 4] = -h * v
         d[i + 5] = v
-        d[i + 6] = -w / r
-        d[i + 8] = (-u * w) / (l * r)
+        d[i + 6] = -k * w
+        d[i + 8] = -h * w
         d[i + 9] = w
-        d[i + 10] = v / r
-        d[i + 3] = ax - (x * r) / l - y * u
-        d[i + 7] = ay + (x * u * v) / (l * r) - y * v + (z * w) / r
-        d[i + 11] = az + (x * u * w) / (l * r) - y * w - (z * v) / r
+        d[i + 10] = k * v
+        d[i + 3] = ax - (x * girth * r) / l - y * u
+        d[i + 7] = ay + x * h * v - y * v + z * k * w
+        d[i + 11] = az + x * h * w - y * w - z * k * v
+    }
+    // Map one horizontal part of the tailor's pattern about a shared spine.
+    trunk(
+        bone: number,
+        width: number,
+        height: number,
+        depth: number,
+        pivot: number,
+        x: number,
+        y: number,
+        z: number,
+        cy: number,
+        sy: number,
+        cp: number,
+        sp: number,
+        shift = 0,
+    ) {
+        const d = this.data,
+            i = this.offset + bone * 12
+        d[i] = cy * width
+        d[i + 1] = (shift + sy * sp) * height
+        d[i + 2] = sy * cp * depth
+        d[i + 3] = x - (shift + sy * sp) * height * pivot
+        d[i + 4] = 0
+        d[i + 5] = cp * height
+        d[i + 6] = -sp * depth
+        d[i + 7] = y - cp * height * pivot
+        d[i + 8] = -sy * width
+        d[i + 9] = cy * sp * height
+        d[i + 10] = cy * cp * depth
+        d[i + 11] = z - cy * sp * height * pivot
     }
     // Horizontal rings below the belt. The upper cape follows chest twist. The lower
     // panels trail independently and stop at the swept volume of the knees and heels.
-    ring(index: number, x: number, y: number, z: number, scale = 1, twist = 0) {
+    ring(index: number, x: number, y: number, z: number, scale = 1, twist = 0, width = 1) {
         const i = this.offset + index * 12
         const d = this.data
-        d[i] = 1
+        d[i] = width
         d[i + 1] = 0
         d[i + 2] = 0
         d[i + 3] = x
@@ -182,6 +217,9 @@ export class Rig {
         turn = 0,
         trail = 0,
         load = 0,
+        body = standard,
+        look = 0,
+        gesture = 0,
     ) {
         const row = this.count++
         this.offset = row * stride
@@ -192,29 +230,100 @@ export class Rig {
         const pole = load === 5
         const sack = load === 1 || pole
         const basket = load === 3
-        const shift = basket ? -0.087 : sack ? -0.033 : 0
+        const free = !load && !tool
+        const rest = free ? Math.max(0, 1 - 3 * Math.abs(step) - trail) : 0
+        const support = body.lean * rest
+        const hipX = support * 0.056 + step * 0.041
+        const shift = basket ? -0.087 : sack ? -0.033 : -hipX * 0.68
         const weight = pack ? 0.077 : strike ? (this.key[3] ?? 0) : 0
-        const pitch = pack ? 0.34 : sack ? 0.116 : sit ? 0.09 : strike ? (this.key[5] ?? 0) : 0.042 * Math.abs(step)
-        const yaw = strike ? (this.key[4] ?? 0) : step * 0.21
+        const pitch =
+            body.pitch * (strike || load ? 0.42 : 1) +
+            (pack
+                ? 0.34
+                : sack
+                  ? 0.116
+                  : sit
+                    ? 0.09
+                    : strike
+                      ? (this.key[5] ?? 0)
+                      : (0.024 + body.weight * 0.088) * Math.abs(step))
+        const yaw = strike ? (this.key[4] ?? 0) : step * (0.23 - body.weight * 0.07) + support * 0.095
         const cp = Math.cos(pitch),
             cy = Math.cos(yaw),
             sp = Math.sin(pitch),
             sy = Math.sin(yaw)
-        const lift = sit ? -0.376 : strike ? -0.058 - 0.28 * Math.abs(weight) : -0.21 * step * step
-        const d = this.data,
-            i = this.offset
-        d[i] = cy
-        d[i + 1] = shift + sy * sp
-        d[i + 2] = sy * cp
-        d[i + 3] = -shift * 0.85 - sy * sp * 0.85
-        d[i + 4] = 0
-        d[i + 5] = cp
-        d[i + 6] = -sp
-        d[i + 7] = lift + 0.85 * (1 - cp)
-        d[i + 8] = -sy
-        d[i + 9] = cy * sp
-        d[i + 10] = cy * cp
-        d[i + 11] = weight - cy * sp * 0.85
+        const torso = (body.height - body.head - 0.089 - body.legs) / 0.687
+        const drop = strike ? 0.058 + 0.28 * Math.abs(weight) : (0.17 + 0.09 * body.weight) * step * step * body.legs
+        const pelvis = sit ? 0.474 : body.legs - drop
+        const lift = pelvis - 0.85
+        const span = body.shoulder
+        const shoulder = pelvis + 0.577 * cp * torso
+        const shoulderX = hipX + 0.577 * torso * (shift + sp * sy)
+        const shoulderZ = weight + 0.577 * torso * sp * cy
+        this.trunk(0, span, torso, body.chest, 0.85, hipX, pelvis, weight, cy, sy, cp, sp, shift)
+        const belly = 0.072 * Math.max(0, body.waist - 0.95)
+        this.trunk(33, body.waist, torso, body.waist, 0.85, hipX, pelvis, weight + belly, cy, sy, cp, sp, shift)
+        this.trunk(
+            34,
+            body.hip,
+            torso,
+            0.5 * (body.hip + body.waist),
+            0.85,
+            hipX,
+            pelvis,
+            weight,
+            cy,
+            sy,
+            cp,
+            sp,
+            shift,
+        )
+        // Keep the chin above the collar. The eyes level out against a tilted spine.
+        const neck = 0.11 * torso + 0.089
+        const chin = shoulder + cp * neck
+        const chinX = shoulderX + sy * sp * neck
+        const chinZ = shoulderZ + cy * sp * neck + 0.032 + body.pitch * 0.32
+        this.segment(
+            35,
+            0,
+            1.656,
+            0.022,
+            0.196,
+            chinX,
+            chin + 0.071,
+            chinZ,
+            shoulderX,
+            shoulder,
+            shoulderZ,
+            0.79 + 0.15 * body.weight,
+        )
+        const faceScale = body.head / 0.302
+        const turnHead = yaw * 0.48 + look
+        const nod = pitch * 0.45
+        this.trunk(
+            32,
+            faceScale * 0.93,
+            faceScale,
+            faceScale,
+            1.59,
+            chinX,
+            chin,
+            chinZ,
+            Math.cos(turnHead),
+            Math.sin(turnHead),
+            Math.cos(nod),
+            Math.sin(nod),
+        )
+        if (pack || sack) {
+            this.trunk(36, pack ? 0.74 + 0.31 * span : 1, 1, 1, 1.427, shoulderX, shoulder, shoulderZ, cy, sy, cp, sp)
+        }
+        // The final texel carries per-resident traits for just the close mesh.
+        const meta = this.offset + 37 * 12
+        this.data[meta] = body.age
+        this.data[meta + 1] = body.weight
+        this.data[meta + 2] = body.nose
+        this.data[meta + 3] = pack || tool === 1 || tool === 2 || tool === 5 ? 2 : tool || basket || sack ? 3 : gesture
+        const sweep = step * body.legs * (0.73 - 0.102 * body.weight)
         const y = this.key[0] ?? 0,
             z = this.key[1] ?? 0
         const angle = this.key[2] ?? 0
@@ -227,80 +336,92 @@ export class Rig {
         for (let side = -1; side <= 1; side += 2) {
             const index = side === 1 ? 0 : 1
             const hip = side * 0.102
-            const ankleY = 0.106 + 0.118 * Math.max(0, -step * side)
-            const ankleZ = sit ? 0.487 : strike ? 0.235 * side : -0.68 * step * side
-            const kneeY = sit ? 0.48 : (ankleY + 0.85 + lift) * 0.5
-            const kneeZ = sit ? 0.41 : (ankleZ + weight) * 0.5 + 0.06 + 0.088 * Math.abs(step)
-            this.segment(1 + index, hip, 0.85, 0, 0.43, hip, 0.85 + lift, weight, hip, kneeY, kneeZ)
-            this.segment(7 + index, hip, 0.42, 0, 0.31, hip, kneeY, kneeZ, hip, ankleY, ankleZ)
-            this.segment(14 + index, hip, 0.112, 0, 1, hip, ankleY, ankleZ, hip, ankleY - 1, ankleZ)
+            const relaxed = side * support < 0 ? rest : 0
+            const ankleY = 0.112 + (0.145 - 0.048 * body.weight) * Math.max(0, -step * side)
+            const ankleZ = sit ? 0.487 : strike ? 0.235 * side : -sweep * side + relaxed * 0.075
+            const kneeY = sit ? 0.48 : (ankleY + pelvis) * 0.5 - 0.018 * relaxed
+            const kneeZ = sit ? 0.41 : (ankleZ + weight) * 0.5 + 0.048 + 0.088 * Math.abs(step) + 0.031 * relaxed
+            const leg = 0.64 + 0.36 * body.hip
+            const thigh = hipX + hip * body.hip
+            const foot = hip * leg + side * (relaxed * 0.041 + 0.015 * body.weight)
+            const knee = (foot + thigh) * 0.5
+            this.segment(1 + index, hip, 0.85, 0, 0.43, thigh, pelvis, weight, knee, kneeY, kneeZ, leg)
+            this.segment(7 + index, hip, 0.42, 0, 0.31, knee, kneeY, kneeZ, foot, ankleY, ankleZ, leg)
+            this.segment(14 + index, hip, 0.112, 0, 1, foot, ankleY, ankleZ, foot, ankleY - 1, ankleZ, leg)
             const u = side * 0.278
-            const sx = 0.577 * shift + u * cy + 0.577 * sp * sy
-            const shoulder = 0.85 + lift + 0.577 * cp
-            const sz = weight - u * sy + 0.577 * sp * cy
+            const sx = shoulderX + u * cy * span
+            const sz = shoulderZ - u * sy * span
+            const point = free && gesture === 1 && side === 1
+            const arm = 0.68 * body.arm
+            const ease = Math.max(0.278 * span + 0.042, 0.219 * body.hip + 0.114, 0.19 * body.waist + 0.106)
             const grip = tool === 3 ? side === 1 : strike && (!sword || side === 1)
-            const a = side === 1 ? left : right
+            const a = (side === 1 ? left : right) + side * support * 0.103
             const slide = sword ? 0 : side * 0.091
             const hold = side === 1
-            const wx =
-                basket && hold
-                    ? 0.602
-                    : sack && hold
-                      ? pole
-                          ? 0.315
-                          : 0.36
-                      : pack
-                        ? 0.248 * side
-                        : sit
-                          ? 0.215 * side
+            const wx = point
+                ? sx
+                : basket && hold
+                  ? 0.58 + 0.24 * Math.max(0, body.hip - 1)
+                  : sack && hold
+                    ? pole
+                        ? 0.315
+                        : shoulderX + 0.362 * cy + 0.275 * sy
+                    : pack
+                      ? shoulderX + 0.248 * side
+                      : sit
+                        ? 0.215 * side
+                        : grip
+                          ? hx + side * 0.032
+                          : hipX + side * (sack ? ease + 0.09 : ease)
+            const wy = point
+                ? shoulder + 0.025
+                : basket && hold
+                  ? shoulder - arm + 0.08
+                  : sack && hold
+                    ? shoulder + (pole ? 0.105 : 0.05) - 0.27 * sp
+                    : pack
+                      ? shoulder - 0.154
+                      : sit
+                        ? 0.62
+                        : tool === 3 && grip
+                          ? 1.15
                           : grip
-                            ? hx + side * 0.032
-                            : sx + side * (sack ? 0.13 : 0.046)
-            const wy =
-                basket && hold
-                    ? 0.89
-                    : sack && hold
-                      ? 1.49
-                      : pack
-                        ? 1.293
-                        : sit
-                          ? 0.62
-                          : tool === 3 && grip
-                            ? 1.15
-                            : grip
-                              ? y + slide * vy
-                              : shoulder - 0.605 * Math.cos(a)
-            const wz =
-                basket && hold
-                    ? 0.108
-                    : sack && hold
-                      ? 0.334
-                      : pack
-                        ? 0.427
-                        : sit
-                          ? 0.337
-                          : tool === 3 && grip
-                            ? 0.59
-                            : grip
-                              ? z + slide * vz
-                              : sz - 0.605 * Math.sin(a) + 0.082
+                            ? y + slide * vy
+                            : shoulder - arm * Math.cos(a)
+            const wz = point
+                ? sz + arm
+                : basket && hold
+                  ? 0.108
+                  : sack && hold
+                    ? shoulderZ + 0.313 * cy - 0.335 * sy
+                    : pack
+                      ? shoulderZ + 0.26
+                      : sit
+                        ? 0.337
+                        : tool === 3 && grip
+                          ? 0.59
+                          : grip
+                            ? z + slide * vz
+                            : sz - arm * Math.sin(a) + 0.082
             const dy = wy - shoulder,
                 dz = wz - sz
             const reach = Math.hypot(dy, dz) || 1
-            const bendArm = Math.sqrt(Math.max(0.001, 0.327 ** 2 - (reach ** 2 + (wx - sx) ** 2) * 0.25)) / reach
-            const ex = (sx + wx) * 0.5 + side * (grip ? 0.143 : 0.038)
+            const bendArm =
+                Math.sqrt(Math.max(0.001, (0.355 * body.arm) ** 2 - (reach ** 2 + (wx - sx) ** 2) * 0.25)) / reach
+            const ex = (sx + wx) * 0.5 + side * (grip ? 0.164 : 0.026 + 0.047 * Math.abs(step))
             const ey = (shoulder + wy) * 0.5 - dz * bendArm
             const ez = (sz + wz) * 0.5 + dy * bendArm
-            this.segment(3 + index, u, 1.427, 0, 0.343, sx, shoulder, sz, ex, ey, ez)
-            this.segment(9 + index, u, 1.084, -0.038, 0.286, ex, ey, ez, wx, wy, wz)
-            const hand =
-                (basket || pole) && hold
-                    ? pole
-                        ? 0.18
-                        : 0
-                    : grip
-                      ? (tool === 3 ? Math.atan2(0.82, 0.58) : angle) + Math.PI * 0.5
-                      : Math.atan2(ez - wz, ey - wy)
+            this.segment(3 + index, u, 1.427, 0, 0.343, sx, shoulder, sz, ex, ey, ez, body.thickness)
+            this.segment(9 + index, u, 1.084, -0.038, 0.286, ex, ey, ez, wx, wy, wz, 0.32 + 0.68 * body.thickness)
+            const hand = point
+                ? -1.59
+                : (basket || pole) && hold
+                  ? pole
+                      ? 0.18
+                      : 0
+                  : grip
+                    ? (tool === 3 ? Math.atan2(0.82, 0.58) : angle) + Math.PI * 0.5
+                    : Math.atan2(ez - wz, ey - wy)
             this.segment(11 + index, u, 0.798, 0.095, 1, wx, wy, wz, wx, wy - Math.cos(hand), wz - Math.sin(hand))
             this.blend(23 + index, 0, 1 + index, 0.54)
             this.blend(25 + index, 1 + index, 7 + index, 0.5)
@@ -318,26 +439,51 @@ export class Rig {
         }
         const wind = 0.038 * Math.sin(time * 2.41) + 0.016 * Math.cos(time * 5.13)
         const drift = wind + 0.115 * turn
-        const strideZ = strike ? 0.235 : Math.abs(0.68 * step)
+        const strideZ = strike ? 0.235 : Math.abs(sweep) + 0.049 * rest
         const knee = (weight + strideZ) * 0.5 + 0.06 + 0.088 * Math.abs(step)
         const flare = Math.max(0.04 * trail + 0.52 * strideZ, 0.09 * trail)
-        this.ring(16, -sy * 0.137, lift, weight + 0.31 * sp - 0.055 * trail, 1, -sy * 0.71)
-        this.ring(17, drift * 0.11 - sy * 0.064, lift, weight * 0.61 - 0.063 * trail, 1, -sy * 0.43)
-        this.ring(18, drift * 0.48, lift * 0.69, Math.min(0.39 * weight, -flare * 0.53) - 0.037 * trail, 1, -sy * 0.14)
+        this.ring(
+            16,
+            hipX - sy * 0.137,
+            lift + 0.3 * (torso - 1),
+            weight + 0.31 * sp - 0.055 * trail - 0.047,
+            1,
+            -sy * 0.71,
+            span,
+        )
+        this.ring(17, hipX + drift * 0.11 - sy * 0.064, lift, weight * 0.61 - 0.063 * trail - 0.053, 1, -sy * 0.43)
+        this.ring(
+            18,
+            drift * 0.48,
+            lift * 0.69,
+            Math.min(0.39 * weight, -flare * 0.53) - 0.037 * trail - 0.049,
+            1,
+            -sy * 0.14,
+        )
         this.ring(19, drift, lift * 0.29 + flare * 0.42, -flare - 0.088 * trail + wind * 0.52, 1, 0.15 * turn)
-        this.ring(20, 0, lift, weight, 0.98 + 0.29 * strideZ)
-        this.ring(21, drift * 0.16, lift * 0.53, knee - strideZ * 0.5, 1.02 + 2.02 * strideZ)
+        const drape = 0.43 + 0.57 * body.hip
+        this.ring(20, hipX, lift, weight, 0.61 + 0.4 * body.hip + 0.29 * strideZ, 0, body.hip)
+        this.ring(
+            21,
+            hipX * 0.55 + drift * 0.16,
+            lift * 0.59,
+            knee - strideZ * 0.5 - 0.012 * rest,
+            0.99 + 2.27 * strideZ,
+            0,
+            drape,
+        )
         this.ring(
             22,
-            drift * 0.24,
-            0.3 * strideZ,
-            0.065 - 0.03 * trail + 0.017 * trail * Math.sin(time * 5.24 - 1.15),
+            hipX * 0.24 + drift * 0.24,
+            0.29 * strideZ + 0.13 * lift,
+            0.049 - 0.03 * trail + 0.017 * trail * Math.sin(time * 5.24 - 1.15),
             1 + 2.26 * strideZ,
             0.09 * turn - 0.32 * step,
+            drape,
         )
         if (sit) {
-            this.ring(20, 0, -0.245, 0.197, 1.49)
-            this.ring(21, 0, -0.067, 0.324, 1.36)
+            this.ring(20, 0, -0.154, 0.245, 1.91, 0, 1.21)
+            this.ring(21, 0, -0.066, 0.33, 1.45, 0, 1.044)
             this.ring(22, 0, 0, 0.423, 1.15)
         }
         return -row - 2
