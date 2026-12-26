@@ -70,6 +70,11 @@ export function lamp(m: Mesh) {
     m.part = 1
     m.box(0, 2.13, 0, 0.31, 0.44, 0.31, 0xffc12c, 1.3)
     m.part = 0
+    for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+            m.box(sx * 0.181, 2.09, sz * 0.181, 0.047, 0.51, 0.047, iron, 1, 0.024 * sx, 0.024 * sz)
+        }
+    }
     m.box(0, 2.57, 0, 0.55, 0.29, 0.55, iron, 0.12)
 }
 function horn(m: Mesh) {

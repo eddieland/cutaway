@@ -457,10 +457,17 @@ export function hud(
         c.clearRect(0, 0, w, h)
         avg += (dt * 1000 - avg) * 0.06
         if (state.weather) {
-            c.fillStyle = '#c8edff99'
+            c.fillStyle = '#c8edff75'
             for (let i = 0; i < w * 0.35; i++) {
                 const y = (t * (state.area === 1 ? 59 : 540) + i * 317) % h
-                c.fillRect((i * 173.51 - y * 0.17 + w) % w, y, 2, state.area === 1 ? 2 : 8)
+                const x = (i * 173.51 - y * 0.17 + w) % w
+                if (state.area === 1) {
+                    c.fillRect(x, y, 2, 2)
+                } else {
+                    const length = 2 + (i % 5)
+                    c.fillRect(x, y, 1.2, length)
+                    c.fillRect(x - 1, y + length, 1.2, length)
+                }
             }
         }
         if (state.flight) {

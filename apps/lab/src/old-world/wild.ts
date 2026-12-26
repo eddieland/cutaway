@@ -142,9 +142,22 @@ export function kindling(m: Mesh) {
 }
 export function fire() {
     const m = new Mesh()
-    m.part = 1
+    m.part = 14
     m.tube([0, 0.11, 0], [0.08, 1.04, 0], 0.39, 0, 0xf43d09, 5)
     m.tube([0.1, 0.1, 0.11], [-0.14, 0.75, 0.14], 0.36, 0, gold, 5)
+    const random = dice(813)
+    for (let i = 0; i < 24; i++) {
+        m.dye = random()
+        m.part = i < 8 ? 15 : 16
+        const r = i < 8 ? 0.118 : 0.017
+        const x = (random() - 0.5) * 0.64,
+            z = (random() - 0.5) * 0.64
+        m.quad([x - r, 0, z], [x + r, 0, z], [x + r * 0.6, r * 2.4, z], [x - r, r * 1.71, z], i < 8 ? 0x746965 : gold)
+        m.part = 14
+        if (i < 6) {
+            m.tube([x, 0.11, z], [x + 0.14, 0.51 + random() * 0.62, z], 0.16, 0, i % 2 ? 0xff7614 : 0xffad20, 4)
+        }
+    }
     return m
 }
 
@@ -224,13 +237,28 @@ export function stilt(m: Mesh) {
         m.tube([1.72 * s, -0.34, 1.74], [-1.72 * s, 2.3, 1.74], 0.16, 0.16, oak, 4)
     }
     m.box(0, 2, 0, 5.2, 0.36, 4.7, timber)
+    for (const s of [-1, 1]) {
+        m.box(1.74 * s, 2.34, 0, 0.19, 2.52, 3.68, timber)
+        for (const k of [-1, 1]) {
+            m.box(1.77 * s, 2.23, 1.77 * k, 0.25, 2.68, 0.25, timber)
+            m.tube([1.6 * s, 1.03, 1.6 * k], [0.62 * s, 2.14, 1.6 * k], 0.11, 0.12, oak, 4)
+        }
+    }
     m.box(0, 2.36, 0, 3.52, 2.32, 3.52, oak)
     m.part = 1
     for (const s of [-1, 1]) {
-        m.box(0.81 * s, 3, 0, 0.75, 1, 3.56, 0xffaa21)
-        m.box(0, 3, 0.81 * s, 3.56, 1, 0.75, 0xffaa21)
+        m.box(0.81 * s, 3, 0, 0.75, 1, 3.89, 0xffaa21)
+        m.box(0, 3, 0.81 * s, 3.89, 1, 0.75, 0xffaa21)
     }
     m.part = 0
+    for (const s of [-1, 1]) {
+        m.box(0, 3.42, 1.96 * s, 3.54, 0.073, 0.06, timber)
+        m.box(1.96 * s, 3.42, 0, 0.06, 0.073, 3.54, timber)
+        for (const k of [-1, 1]) {
+            m.box(0.81 * k, 3, 1.96 * s, 0.075, 1.05, 0.064, timber)
+            m.box(1.96 * s, 3, 0.81 * k, 0.064, 1.05, 0.075, timber)
+        }
+    }
     m.surface = fabric.straw
     m.box(0, 4.67, 0, 5.1, 2.98, 5.1, 0x2e5d50, 0.26)
     m.box(0, 7.58, 0, 1.41, 0.88, 1.41, timber, 0.21)

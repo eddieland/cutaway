@@ -3,6 +3,7 @@ import { Contacts } from './contact.ts'
 import { hud } from './hud.ts'
 import { controls } from './input.ts'
 import { game, limit } from './life.ts'
+import { Lights } from './lights.ts'
 import { clamp } from './mesh.ts'
 import { music } from './music.ts'
 import { Quality, levels } from './quality.ts'
@@ -24,6 +25,7 @@ const ink = surface('#ink')
 const view = new View()
 const gpu = renderer(canvas, view)
 const world = build()
+const lights = new Lights()
 const field = new Contacts()
 const leaves = gpu.upload(tuft(), 729)
 const rocks = gpu.upload(pebble(), 729)
@@ -155,12 +157,13 @@ function frame(ms: number) {
 function scene(t: number, day: number, phase: number, distance: number, depth: boolean) {
     const level = quality.level
     gpu.begin(t, day, phase, distance, depth, level)
+    if (!depth) {
+        lights.update(world, view, t, day)
+        gpu.illuminate(lights, state.area === 1 ? 0 : state.weather, level)
+    }
     if (!depth && level > 0) {
         field.update(world, state)
         gpu.occlusion(field)
-    }
-    if (!depth || level > 0) {
-        ground()
     }
     if (!depth && level === 2) {
         verge(world.land, view, leaves, rocks)
@@ -238,7 +241,6 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
                 instance(flames, o.x, o.y, o.z, t * 2, 1 + Math.sin(t * 14 + o.x) * 0.17, 0, 1)
             }
         }
-        gpu.draw(flames, 2)
     }
     const swing = Math.sin((t * Math.PI) / 0.6)
     const dance = state.dance > t
@@ -290,5 +292,11 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         gpu.draw(b, 1)
     }
     gpu.draw(hands, 1)
+    if (!depth || level > 0) {
+        ground()
+    }
+    if (!depth) {
+        gpu.flames(flames)
+    }
 }
 requestAnimationFrame(frame)

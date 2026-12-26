@@ -36,6 +36,7 @@ export function build() {
     const objects: Thing[] = []
     const houses: { wall: Mesh; roof: Mesh; door: Mesh; target: Thing }[] = []
     const fires: Thing[] = []
+    const lamps: { x: number; y: number; z: number }[] = []
     const ores: Thing[] = []
     const pools: Thing[] = []
     const m = scenery
@@ -68,6 +69,13 @@ export function build() {
             land.fence(x, z, 1.5, 1)
             add(x, z, 1.75, 2.6, 'Apple stand', 'Trade', 'Every apple polished on the same sleeve.')
         }
+        lamps.push({ x: s * 3.8, y: 2.34, z: -7 }, { x: s * 12, y: 2.34, z: -1 })
+        m.at(s * 2.91, 1, -17.52)
+        lamp(m)
+        lamps.push({ x: s * 2.91, y: 3.34, z: -17.52 })
+        m.at(s * 4, 0, 9)
+        lamp(m)
+        lamps.push({ x: s * 4, y: 2.34, z: 9 })
         land.fence(s * 4, -7, 0.3, 0.3)
         add(s * 3.8, -7, 0.45, 2.83, 'Brass lantern', 'Look at', 'A moth has put down a deposit.')
         for (const j of [0, 1, 2, 3]) {
@@ -197,9 +205,24 @@ export function build() {
     ] as const) {
         m.at(x, 0, z, 0.6)
         stilt(m)
+        lamps.push({ x: x - 1.44, y: 3.12, z: z - 1.72 })
         land.fence(x, z, 2, 2)
         add(x, z, 2.25, 8, 'Lantern lodge', 'Look at', 'The stairs washed away last winter.')
     }
+    for (const p of places) {
+        if (p.id === 'town') {
+            continue
+        }
+        const x = p.id === 'fen' ? 22.5 : p.x + 0.5 + Math.round(Math.sin(p.yaw) * 4 + Math.cos(p.yaw) * 2.68)
+        const z = p.id === 'fen' ? 41.5 : p.z + 0.5 + Math.round(-Math.cos(p.yaw) * 4 + Math.sin(p.yaw) * 2.68)
+        const y = land.height(x, z)
+        if (land.blocked[index(x, z)] === 0) {
+            m.at(x, y, z)
+            lamp(m)
+            lamps.push({ x, y: y + 2.34, z })
+        }
+    }
+    m.surface = fabric.plain
     for (let j = 0; j < 29; j++) {
         const x = -45 - Math.round(roll() * 18)
         const z = Math.round(roll() * 42) - 19
@@ -296,6 +319,22 @@ export function build() {
             jobs.push(station)
         }
     }
-    return { land, arch, scenery, houses, objects, trees, giant, horn, ladder, fires, pools, anvil, routes, jobs }
+    return {
+        land,
+        lamps,
+        arch,
+        scenery,
+        houses,
+        objects,
+        trees,
+        giant,
+        horn,
+        ladder,
+        fires,
+        pools,
+        anvil,
+        routes,
+        jobs,
+    }
 }
 export type World = ReturnType<typeof build>

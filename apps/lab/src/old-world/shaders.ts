@@ -70,13 +70,22 @@ void main(){
             p+=place.xyz;
             c*=clothes.z;
         }
+        if(part==15.||part==16.){
+            float smoke=part==15.?1.:0.;
+            float age=fract(time*(1.26-smoke*.79)+dye);
+            p.y+=.56+age*(1.41+smoke*1.54);
+            p.x+=age*(.47+.26*sin(7.*age+dye*24.));
+            p.z+=age*.19*cos(13.*age+dye*21.);
+            c*=1.-age*.38;
+        }
+        if(part==14.)p.x+=sin(time*9.+dye*11.)*pos.y*.14;
         if(part==12.){
             p.x+=.053*sin(time*1.54+.83*p.z+p.y*.74);
             p.z+=.04*cos(time*1.24+.61*p.x);
         }
         if(part==2.) p.x+=.14*sin(3.*time+p.x*2.+p.y)*dye;
         if(part==3.) p.x+=mod(time*.38,230.);
-        if(part==4.) c+=.047*sin(p.z*4.+p.x*3.+time*2.);
+
         if(part==8. || part==9.) p.z+=(part==8.?1.:-1.)*.86*sin(time*1.4);
 
     }
@@ -109,6 +118,8 @@ uniform float day,time;
 uniform vec3 rightDir,upDir,forwardDir;
 uniform vec2 focal;
 uniform float rain;
+uniform vec4 lamps[10];
+uniform int lampCount;
 uniform int tier;
 uniform vec2 texel;
 out vec4 pixel;
@@ -193,6 +204,36 @@ vec3 heavens(vec3 ray){
     sky=mix(sky,mix(haze,edge,cloud.x),cloud.y*smoothstep(.01,.13,ray.y));
     return mix(sky,vec3(.21,.26,.35)*(.61+day*.79),rain*.55);
 }
+vec3 pools(vec3 n,vec3 c,vec3 reflected,float gloss){
+    vec3 glow=vec3(0.);
+    for(int i=0;i<lampCount;i++){
+        vec3 v=lamps[i].xyz-world;
+        float d=dot(v,v);
+        if(d>54.)continue;
+        vec3 l=v*inversesqrt(max(.002,d));
+        float power=lamps[i].w*max(0.,1.-d/54.)/(1.+.41*d);
+        float sparkle=pow(max(0.,dot(l,reflected)),26.)*gloss;
+        glow+=vec3(1.,.477,.127)*power*(c*(.48+1.99*max(0.,dot(n,l)))+sparkle*3.5);
+    }
+    return glow;
+}
+
+vec3 lake(vec3 ray){
+    vec2 p=world.xz;
+    float ripple=sin(p.y*1.76+p.x*2.+time)*.89+sin(p.x*.79-time*.34);
+    float wave=sin(p.x*3.+p.y*7.+time*1.7+ripple)+sin(p.y*11.-p.x*2.2-time*1.37-ripple);
+    float chop=texture(patterns,vec3(p*.19+vec2(.018*time,0.),GRASS)).g-.5;
+    vec3 n=normalize(vec3(wave*.048,1.,.15*chop+.045*sin(p.y*7.+time)));
+    vec3 reflected=reflect(ray,n);
+    vec3 base=mix(vec3(.025,.123,.21),vec3(.075,.365,.437),day);
+    float rim=pow(1.-abs(dot(ray,n)),3.);
+    vec3 reflection=heavens(reflected);
+    vec3 water=mix(base,reflection,.24+.51*rim+wave*.034);
+    water+=vec3(1.,.79,.46)*smoothstep(.982,1.,dot(sun,reflected))*(.46+chop);
+    water+=vec3(.15,.21,.24)*smoothstep(1.77,2.35,wave+chop);
+    return water+pools(n,base,reflected,.95);
+}
+
 void main(){
     if(tag==10.){
         vec2 offset=world.xy/focal;
@@ -208,14 +249,43 @@ void main(){
         float snow=smoothstep(.44,.53,n.y+.017*(world.y-16.))*smoothstep(8.,13.,world.y);
         c=mix(c,vec3(.92,.95,.99),max(snow,smoothstep(19.,25.,world.y)*.92));
     }
-    vec3 lit=c*(sky+light*vec3(.83,.707,.52));
-    lit=lit/(1.+max(lit-vec3(.76),0.)*.61);
-    lit*=mix(vec3(.42,.55,.84),vec3(1.),day);
-    if(tag==1.) lit=mix(vec3(1.,.75,.28),pigment,day);
-    if(tag==3.) lit=mix(haze,vec3(.97,.94,.85),day);
+    float dusk=1.-abs(2.*day-1.);
+    vec3 ray=normalize(world-eye);
+    vec3 reflected=reflect(ray,n);
+    float metal=surface==METAL||surface==MAIL?1.:0.;
+    float wet=rain*seal;
+    float gloss=metal*.61+wet;
+    vec3 direct=mix(vec3(.25,.34,.61),vec3(.83,.707,.52),day);
+    direct+=dusk*vec3(.53,.09,-.12);
+    vec3 fill=mix(vec3(.51,.68,1.07),vec3(1.),day);
+    vec3 lit=c*(sky*fill+light*direct*(1.-rain*.57));
+    lit+=metal*vec3(.93,.87,.74)*light*pow(max(0.,dot(reflected,sun)),16.);
+    lit+=metal*vec3(.12,.15,.2)*max(0.,reflected.y);
+    if(wet>0.){
+        float fresnel=pow(1.-abs(dot(ray,n)),2.);
+        float streak=texture(patterns,vec3(world.xz*vec2(.33,1.12),GRASS)).y;
+        lit=mix(lit,haze,wet*(.11+.63*fresnel));
+        lit+=vec3(.13,.18,.23)*wet*streak*streak;
+        lit+=wet*vec3(.09,.14,.2)*(.33+fresnel);
+    }
+    lit+=pools(n,c,reflected,gloss);
+    lit+=vec3(.037,.049,.084)*(1.-day);
+    lit+=vec3(.08,.067,.061)*dusk;
+    if(tag==4.)lit=lake(ray);
+    if(tag==11. && world.y<-.31){
+        float edge=1.-smoothstep(.012,.094,abs(world.y+.558+.057*sin(world.x*4.+world.z*7.+time)));
+        lit=mix(lit,lake(ray)+vec3(.18,.235,.24)*edge,1.-smoothstep(-.55,-.31,world.y));
+    }
+    lit=lit/(1.+max(lit-vec3(.76),0.)*.64);
+    if(tag==1.)lit=mix(vec3(1.,.77,.32)+.24*pigment,pigment,day);
+    if(tag==14.)lit=pigment*vec3(1.56,1.2,.58)+vec3(.31,.1,.03);
+    if(tag==15.)lit=pigment*.66+haze*.34;
+    if(tag==16.)lit=vec3(1.,.71,.23);
+    if(tag==3.)lit=mix(haze,vec3(.97,.94,.85),day);
     float distanceM=length(world-eye);
     float fog=smoothstep(14.,114.,distanceM)*.71;
     fog+=.18*exp(-max(0.,world.y)*.13)*smoothstep(20.,88.,distanceM);
     if(tag==13.)fog=max(fog,.23+smoothstep(23.,95.,distanceM)*.39);
-    pixel=vec4(mix(lit,haze,fog),1.);
+    fog+=rain*.31*smoothstep(7.,61.,distanceM);
+    pixel=vec4(mix(lit,haze,min(1.,fog)),tag==15.?.32:1.);
 }`

@@ -1,4 +1,5 @@
 import type { Contacts } from './contact.ts'
+import type { Lights } from './lights.ts'
 import { swatches, swatchBytes } from './materials.ts'
 import type { Mesh } from './mesh.ts'
 import { vertexSource, fragmentSource } from './shaders.ts'
@@ -123,6 +124,14 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     swatches(gl)
     gl.uniform1i(gl.getUniformLocation(color.program, 'patterns'), 1)
     gl.uniform1i(gl.getUniformLocation(color.program, 'contact'), 2)
+    const lamps = gl.getUniformLocation(color.program, 'lamps[0]')
+    const lampCount = gl.getUniformLocation(color.program, 'lampCount')
+    const rainfall = gl.getUniformLocation(color.program, 'rain')
+    function illuminate(lights: Lights, rain: number, level: number) {
+        gl.uniform1i(lampCount, Math.min(lights.count, level === 0 ? 4 : level === 1 ? 7 : 10))
+        gl.uniform4fv(lamps, lights.data)
+        gl.uniform1f(rainfall, rain)
+    }
     const origin = gl.getUniformLocation(color.program, 'origin')
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
@@ -159,7 +168,13 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             gl.disable(gl.POLYGON_OFFSET_FILL)
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-            gl.uniform3f(active.haze, 0.16 + 0.61 * light, 0.21 + 0.56 * light, 0.32 + 0.41 * light)
+            const dusk = 1 - Math.abs(2 * light - 1)
+            gl.uniform3f(
+                active.haze,
+                0.18 + 0.54 * light + 0.52 * dusk,
+                0.24 + 0.56 * light + 0.031 * dusk,
+                0.38 + 0.45 * light - 0.115 * dusk,
+            )
             gl.uniform3fv(active.sun, sun.direction)
             gl.uniform2f(active.texel, 1 / size, sun.span / size)
             gl.uniform1f(active.day, light)
@@ -278,5 +293,11 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             }
         }
     }
-    return { occlusion, begin, visible, upload, draw, counts, landscape }
+    function flames(batch: Batch) {
+        gl.enable(gl.BLEND)
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+        draw(batch, 2)
+        gl.disable(gl.BLEND)
+    }
+    return { flames, illuminate, occlusion, begin, visible, upload, draw, counts, landscape }
 }
