@@ -203,7 +203,7 @@ function press(index: number, ms: number): void {
     if (ctx?.state === 'running' && round && !paused && !document.hidden) {
         const sec = heard(ctx, ms) - round.epoch - offset.valueAsNumber / 1000
         round.drums.hit(index, sec)
-        band?.drum(ctx.currentTime + 0.005, index)
+        band?.drum('live', index)
     }
 }
 for (const [i, button] of pads.entries()) {

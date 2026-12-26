@@ -51,17 +51,12 @@ export function createMusic(ctx: BaseAudioContext, destination: AudioNode) {
         walls.connect(delay).connect(level).connect(side).connect(mix)
     }
 
-    function sound(buffer: AudioBuffer, at: number, level: number, rate = 1, pan = 0, gate = 0) {
+    function prepare(buffer: AudioBuffer, level: number, rate = 1, pan = 0) {
         const source = ctx.createBufferSource()
         source.buffer = buffer
         source.playbackRate.value = rate
         const amp = ctx.createGain()
         amp.gain.value = level
-        if (gate > 0) {
-            // Low notes last longer when pitched down. Leave air for the next consonant.
-            amp.gain.setValueAtTime(level, at + gate - 0.065)
-            amp.gain.linearRampToValueAtTime(0, at + gate)
-        }
         source.connect(amp)
         if (pan === 0) {
             amp.connect(mix)
@@ -70,15 +65,28 @@ export function createMusic(ctx: BaseAudioContext, destination: AudioNode) {
             side.pan.value = pan
             amp.connect(side).connect(room)
         }
+        return { source, amp }
+    }
+
+    function sound(buffer: AudioBuffer, at: number, level: number, rate = 1, pan = 0, gate = 0) {
+        const { source, amp } = prepare(buffer, level, rate, pan)
+        if (gate > 0) {
+            // Low notes last longer when pitched down. Leave air for the next consonant.
+            amp.gain.setValueAtTime(level, at + gate - 0.065)
+            amp.gain.linearRampToValueAtTime(0, at + gate)
+        }
         source.start(at)
         return source
     }
 
-    function drum(at: number, pad: number) {
-        sound(kit.pads[pad] ?? kit.kick, at, pad === 1 || pad === 2 ? 0.53 : 0.46)
-        if (pad === 3) {
-            sound(kit.rain, at, 0.19, 0.54)
-        }
+    function drum(at: number | 'live', pad: number) {
+        const skin = prepare(kit.pads[pad] ?? kit.kick, pad === 1 || pad === 2 ? 0.53 : 0.46)
+        const rattle = pad === 3 ? prepare(kit.rain, 0.19, 0.54) : undefined
+        // Building the graph can cross a hardware buffer boundary. Read the live clock last,
+        // leaving three render quanta to start both layers together. The score keeps its exact date.
+        const when = at === 'live' ? ctx.currentTime + 384 / ctx.sampleRate : at
+        skin.source.start(when)
+        rattle?.source.start(when)
     }
 
     function tick(at: number) {
