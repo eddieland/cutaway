@@ -100,8 +100,8 @@ grow, shrink or exchange in place. No clicks for rearranging, walking, fighting,
   coming back can instead stay installed. Put the pole down at the pool and the bench on the roof before work. No losses
   or detours in this count. Shelter adds two chips and five minutes. For P at the pole this needs a second chip packet.
   M already has the two.
-- A maker's full kit would take **13** on the ladder. Leave one spare roll. There are still two for the first fight. The
-  Pure can leave the jig with a binder, or bring it and do the work. Neither earns Defense.
+- A maker's full kit under A would take **13** on the ladder. Leave one spare roll. There are still two for the first
+  fight. The Pure can leave the jig with a binder, or bring it and do the work. Neither earns Defense.
 
 | Project      | Further kit and inputs → load                          | P        | R        | M        |
 | ------------ | ------------------------------------------------------ | -------- | -------- | -------- |
@@ -174,9 +174,9 @@ Packing once per project and then refilling cuts 2,719 to 762 transfers. Never r
 
 The obvious pack is real. Even a Round with both spare weapons, two packets and two rolls has six holes. Take it to one
 fight in town. On the roof that kit plus four site places and four for the job would need fourteen. Leave the rod and
-merge its chips with the site's one by taking eleven. Conversely the timer that sticks to Blade never needs a bow. A
-shell, purse or second tool has no taker on these funded walks. Leave them optional for a fitting, a private sale or a
-second job. Never give an errand a key just to fill a hole.
+its chips at home. Or take eleven chips and eleven shafts so the site's one of each fits. Conversely the timer that
+sticks to Blade never needs a bow. A shell, purse or duplicate tool has no taker on these funded walks. Leave them
+optional for a fitting, a private sale or a second job. Never give an errand a key just to fill a hole.
 
 ### Without a second kit
 
@@ -232,3 +232,55 @@ sketches.
 - Keep the bypass available on sight. Replace hindsight in a future town run with stock reserved up front, releasing
   unused units on return. A fresh second kit exaggerates safety even when all six places are available. Try the same
   siege with actual packs before touching prices or creature health.
+
+### When I supply the paid berth myself
+
+With the tool packed, P has eight places for inputs, R seven and M six. Keep each set together. Even with the buyer
+taking everything at the machine, **six** advertised runs can be cut short. Each cell gives the longest uninterrupted
+work in seconds, then the number of deliveries for the original order, then the remaining places on the fullest walk.
+One feed trip per delivery with no relay. The machine stays at zero tiles from collection. Feeding it now takes a
+separate walk of unknown length. Each trip costs one transfer per ingredient plus the kit, tool and one unload.
+
+| Paid run           | Input for the whole run   | P       | R       | M       |
+| ------------------ | ------------------------- | ------- | ------- | ------- |
+| Bath, 60 s         | 20 wood, 20 flasks of sap | 12/5/0  | 9/7/1   | 9/7/0   |
+| Ladder, 180 s      | 8 wood, 4 fiber           | 90/2/2  | 90/2/1  | 90/2/0  |
+| Shields, 180 s     | 4 scales, 4 fiber         | 180/1/0 | 135/2/1 | 135/2/0 |
+| Reed knives, 216 s | 6 stone, 3 wood           | 144/2/2 | 144/2/1 | 144/2/0 |
+| Kiln rods, 216 s   | 6 stone, 3 wood           | 144/2/2 | 144/2/1 | 144/2/0 |
+| Pins, 180 s        | 4 castings, 4 rime        | 180/1/0 | 135/2/1 | 135/2/0 |
+
+All three can supply the other thirteen. The five cutting berths need only their tools. Take five sheaves for Baking,
+four wood and two pins for benches, four stone each for chips, shells, jars and castings, three castings for flues or
+two castings and two scales for stoves. The active seam has its own cart. These limits are the case for a local delivery
+business. At the bath a worker with nothing but a hot knife in hand still needs four deliveries.
+
+## At the west gate
+
+Open `/bag.html`. A Bow Pure leaves Bellwick with both bells. Hold a picture for the name and use, or hover. The first
+axe or bow goes in hand. Tap another item to pack it or drag it to a particular place. At the gate a tap sends it back.
+On the road the same tap leaves it here. The ground lasts until you walk on. Tap **Swap for scale** and the thing to
+give up, or drag the scale over it. The ladder uses the shoulder even at twelve. A bow comes out for the fight after
+bracing. An escort takes forty coins. Slip past for free by leaving the long load.
+
+This short walk puts a cart from the dunes and a river jig under the roost. It compresses gathering into collection and
+skips travel between regions. The spout is lined. Loose salvage earns no trade practice. The escort covers one rook. No
+shared world, town accounts, saves or changes to a seal. Pack again for the same dice and fresh stock.
+
+After building, run `node tools/capture/src/bag.ts` for the three trips. These are Chromium inputs on the built page.
+The first is mouse at 1152 × 768. The others are touch at 390 × 844. Stills go in `.lab/bag-check/`.
+
+| At the chest                                                             | At the cart and roost                                                                       | At home                                               |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Too much. Axe, three flasks, eight rolls, coins, pole. No room for wedge | Fill one flask. Leave a roll for the scale, trade the shoulder for the ladder and hire help | All three, no wood, seven unused rolls, 40 coins gone |
+| Nothing                                                                  | Load twelve wood. Drag a scale over one. Shoulder the ladder, abandon it to slip by         | One scale, eleven wood                                |
+| Know the road. Axe, flask, bow, twelve shafts, wedge                     | Load eight wood. Exchange one for the loose scale. Brace and let the bow work               | All three, seven wood, five shafts                    |
+
+The practiced run kept a wedge it never used. Leave it behind for one more wood or use it and leave the wedge itself for
+a second scale. A second six costs nothing in places once the first six are aboard. With only six, ordinary shots run
+out and the ladder stays behind. Answer on three and eight instead and four shafts finish the bird. This is a
+deliberately hard draw, seed 298. It cannot tell us how often to offer that choice.
+
+In the first plays the home report beat the traveler to the gate. Wait for the boots. The cart hid a failed pickup
+behind a button that sounded certain. Give the exchange its own verb and keep the displaced thing in sight. Setting down
+a pole for the axe and lifting it again also made the cost of carrying one clear before the fight.

@@ -50,6 +50,7 @@ export class Run {
     loose = true
     stuck = true
     drew = 0
+    trading = false
     hired = false
     fled = false
     fell = false
@@ -66,7 +67,7 @@ export class Run {
         return Boolean(this.count('bow') && this.count('shafts'))
     }
     get ready() {
-        return this.count('axe') && this.count('flask')
+        return !this.shoulder && this.count('axe') > 0 && this.count('flask') > 0
     }
     get scale() {
         return this.loose || (this.stuck && Boolean(this.count('wedge')))
@@ -136,6 +137,23 @@ export class Run {
             this.hand = item
         }
     }
+    exchange(index: number) {
+        if (this.stage !== 'cart' || !this.scale || !this.bag[index]) {
+            return
+        }
+        // Keep the wedge through the lift, even if it's the thing we're trading out.
+        const old = this.bag[index]
+        if (old === 'wedge' && !this.loose) {
+            this.stuck = false
+            this.trading = false
+            this.release(index)
+            this.bag[index] = 'scale'
+            this.report = 'You left your wedge under the rim.'
+        } else {
+            this.release(index)
+            this.gather('scale', index)
+        }
+    }
     gather(item: Item, to?: number) {
         if (this.stage === 'stem' && item === 'sap' && this.ready) {
             this.bag[this.bag.indexOf('flask')] = 'sap'
@@ -152,9 +170,11 @@ export class Run {
                 : 'Full. Tap a thing to leave it here.'
         } else if (this.stage === 'cart' && item === 'scale' && this.scale) {
             if (!this.put('scale', to)) {
-                this.report = 'Full. Tap a thing to drop it or drag the scale over it.'
+                this.trading = true
+                this.report = 'Tap what to leave for the scale, or drag the scale over it.'
                 return
             }
+            this.trading = false
             if (this.loose) {
                 this.loose = false
             } else {
@@ -174,6 +194,7 @@ export class Run {
         if (this.ground.includes('shafts')) {
             this.shots = 0
         }
+        this.trading = false
         this.stage = stage
         this.ground = []
         this.report = ''

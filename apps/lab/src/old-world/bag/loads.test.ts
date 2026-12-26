@@ -187,3 +187,45 @@ test('Ten installations and one ordinary return basket of every good for each ca
     study('B')
     study('C')
 })
+
+test('Paid collection takes the output. How much can one worker supply?', () => {
+    // Number of whole recipes in the advertised run. No cart carries the worker's personal kit.
+    const lots: Record<string, number> = {
+        sheaf: 20,
+        wood: 12,
+        fiber: 10,
+        scale: 4,
+        rime: 10,
+        rolls: 5,
+        wax: 20,
+        ladder: 4,
+        shield: 4,
+        bench: 2,
+        chips: 4,
+        knife: 3,
+        rod: 3,
+        shell: 2,
+        jar: 4,
+        casting: 4,
+        flue: 3,
+        stove: 2,
+        pin: 4,
+    }
+    let orders = 0
+    for (const [id, , tool, inputs] of work) {
+        const count = lots[id]
+        if (count === undefined) {
+            continue
+        }
+        orders++
+        const rows = kits.map((kit) => {
+            const slots = 12 - pack([...kit, tool]).length
+            const size = words(inputs).length
+            const carry = size ? Math.min(count, Math.floor(slots / size)) : count
+            assert.ok(carry)
+            return [carry, Math.ceil(count / carry), slots - carry * size].join('/')
+        })
+        console.log(id, ...rows)
+    }
+    assert.equal(orders, 19)
+})

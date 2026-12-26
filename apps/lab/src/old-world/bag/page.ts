@@ -39,8 +39,15 @@ const places: Record<Stage, string> = {
 }
 let run = new Run()
 let elapsed = 0
+let walking = false
+function go(stage: Stage) {
+    run.travel(stage)
+    walking = true
+}
+
 function reset() {
     run = new Run()
+    walking = false
     paint()
 }
 find('#reset').addEventListener('click', reset)
@@ -79,6 +86,9 @@ function move(from: From, index: number, k: Item, target?: HTMLElement) {
     const to = gap ? Number(gap.dataset['index']) : undefined
     const equip = Boolean(target?.closest('#gear'))
     const source = Boolean(target?.closest('#source'))
+    if (run.stage === 'home' || walking) {
+        return
+    }
     if (target && !gap && !equip && !source) {
         return
     }
@@ -89,6 +99,8 @@ function move(from: From, index: number, k: Item, target?: HTMLElement) {
             run.bag[index] = other
         } else if (equip) {
             run.equip(index)
+        } else if (run.trading) {
+            run.exchange(index)
         } else {
             run.release(index)
         }
@@ -107,9 +119,10 @@ function move(from: From, index: number, k: Item, target?: HTMLElement) {
             run.pack(k, to)
         } else if (from === 'find') {
             if (to !== undefined && run.bag[to] && k === 'scale' && run.scale) {
-                run.release(to)
+                run.exchange(to)
+            } else {
+                run.gather(k, to)
             }
-            run.gather(k, to)
         } else if (from === 'ground') {
             giveBack(index)
         }
@@ -209,7 +222,10 @@ function tile(parent: HTMLElement, k: Slot, from: From, index = 0, count = 1) {
     const verb =
         from === 'chest' ? 'Pack' : from === 'find' || from === 'ground' ? 'Take' : run.atGate ? 'Return' : 'Drop'
     el.setAttribute('aria-label', `${verb} ${name[k]} ${amount}`)
-    el.disabled = run.stage === 'fight' || run.stage === 'home'
+    if (run.stage === 'home') {
+        el.setAttribute('aria-label', name[k])
+    }
+    el.disabled = run.stage === 'fight'
     if (!el.disabled) {
         wire(el, k, from, index)
     }
@@ -226,11 +242,14 @@ function showBag() {
         const group = document.createElement('div')
         gear.append(group)
         tile(group, k, where)
-        const text = document.createElement('div')
-        const braced = where === 'shoulder' && run.stage === 'fight' && Boolean(k)
-        text.innerHTML = `<section><span>${where === 'hand' ? 'In hand' : braced ? 'Braced' : 'Shoulder'}</span>
-   ${k ? name[k] : 'Empty'}</section>`
-        group.append(text.firstElementChild ?? text)
+        const text = document.createElement('section')
+        const braced =
+            where === 'shoulder' &&
+            (run.stage === 'fight' || (run.stage === 'clear' && run.game !== undefined)) &&
+            Boolean(k)
+        text.innerHTML = `<span>${where === 'hand' ? 'In hand' : braced ? 'Braced' : 'Shoulder'}</span>
+   ${k ? name[k] : 'Empty'}`
+        group.append(text)
     }
     goals.innerHTML = '<b>Bring home</b>'
     for (const k of ['sap', 'scale', 'ladder'] as const) {
@@ -271,12 +290,19 @@ function fight() {
 function paint() {
     hide()
     const s = run.stage
-    heading.textContent = places[s]
+    heading.textContent = walking ? 'West road' : places[s]
     showBag()
     shelf.replaceChildren()
     shelf.classList.remove('compact')
     actions.replaceChildren()
     tip.textContent = ''
+    if (walking) {
+        title.textContent = 'On the road'
+        status(places[s], s === 'home' ? 'The gate is in sight.' : 'Follow the road through the trees.')
+        note.textContent = `Satchel · ${12 - run.free} of 12 places filled.`
+        action('Walking…', reset, false)
+        return
+    }
     let hint = ''
     switch (s) {
         case 'gate': {
@@ -290,15 +316,19 @@ function paint() {
                 tile(shelf, run.chest[k] ? k : undefined, 'chest', 0, run.chest[k])
             }
             hint = 'Tap to pack or return an item. Bring an axe, a flask and a way past the rook.'
-            action('Set out', () => run.travel('stem'))
+            action('Set out', () => go('stem'))
             break
         }
         case 'stem': {
             title.textContent = 'Lined stem'
             hint = run.ready
-                ? 'Tap the spout to fill a flask. The shaft is already in place.'
+                ? 'Draw sap into your flask. The shaft is already in place.'
                 : 'An axe and an empty flask draw ten drops.'
-            if (run.ready) {
+            if (run.shoulder && run.count('axe') && run.count('flask')) {
+                status('Both hands needed', 'Put the pole down to cut the stem.')
+                hint = 'Take the pole back before you leave.'
+                action('Set pole down', () => run.release('shoulder'))
+            } else if (run.ready) {
                 tile(shelf, 'sap', 'find')
                 action('Draw sap', () => run.gather('sap'))
             } else {
@@ -307,7 +337,7 @@ function paint() {
                     run.drew ? 'Ten drops per flask.' : 'The tap needs an axe and an empty flask.',
                 )
             }
-            action('To the cart', () => run.travel('cart'))
+            action('To the cart', () => go('cart'))
             break
         }
         case 'cart': {
@@ -325,12 +355,19 @@ function paint() {
                 action('Load wood', () => run.gather('wood'))
             }
             if (run.scale) {
-                action('Take scale', () => run.gather('scale'))
+                action(run.free ? 'Take scale' : run.trading ? 'Cancel' : 'Swap for scale', () => {
+                    if (run.trading) {
+                        run.trading = false
+                        run.report = ''
+                    } else {
+                        run.gather('scale')
+                    }
+                })
             }
             if (!run.scale && run.stuck) {
                 hint = 'A wedge would free another scale.'
             }
-            action('To the jig', () => run.travel('jig'))
+            action('To the jig', () => go('jig'))
             break
         }
         case 'jig': {
@@ -344,7 +381,7 @@ function paint() {
             } else {
                 hint = 'A long load leaves no room to draw a bow.'
             }
-            action('Head back', () => run.travel('rook'))
+            action('Head back', () => go('rook'))
             break
         }
         case 'rook': {
@@ -357,7 +394,11 @@ function paint() {
                     : 'Bring a bow and shafts, or pay 40 coins for an escort.',
             )
             hint = carry
-                ? 'Brace the load to fight. Slipping by means leaving it here.'
+                ? run.armed
+                    ? 'Brace the load to fight. Slipping by means leaving it here.'
+                    : run.count('coins')
+                      ? 'Hire a guard to keep your load.'
+                      : 'Leave the load and slip past with your satchel.'
                 : 'Slip past quietly or stand your ground.'
             if (run.armed) {
                 action(carry ? 'Brace & shoot' : 'Shoot', () => {
@@ -388,25 +429,30 @@ function paint() {
                     ? `${run.used} shafts spent · ${run.game.left.hp} health left.`
                     : run.hired
                       ? 'Paid 40 coins.'
-                      : 'The heavy load would have given you away.',
+                      : 'The rook stays on the path behind you.',
             )
             hint =
                 run.fled && run.used
                     ? 'Out of shafts. You escaped with your satchel.'
                     : `${run.goals} of 3 finds secured.`
-            action(run.shoulder && run.game ? 'Lift & return' : 'Return home', () => run.travel('home'))
+            action(run.shoulder && run.game ? 'Lift & return' : 'Return home', () => go('home'))
             break
         }
         case 'home': {
+            const scales = run.count('scale')
             title.textContent = run.fell ? 'Back after a fall' : 'Home again'
             status(
                 `${run.goals} of 3 brought home`,
-                `${run.count('sap') * 10} drops · ${run.count('scale')} scales ·
-     ${run.count('ladder')} ladders · ${run.count('wood')} wood`,
+                `${run.count('sap') * 10} drops · ${scales} scale${scales === 1 ? '' : 's'} · ` +
+                    `${run.count('ladder')} ladder${run.shoulder === 'ladder' ? '' : 's'} · ${run.count('wood')} wood`,
             )
             hint = run.fell
                 ? 'Loose finds lost. Your gear came home.'
-                : `${run.used} shafts spent. Try another load on the same road.`
+                : run.hired
+                  ? '40 coins paid to the escort. Try another load.'
+                  : run.fled
+                    ? 'The rook kept the path. You kept your satchel.'
+                    : `${run.used} shafts spent. Try another load on the same road.`
             action('Pack again', reset)
             break
         }
@@ -422,18 +468,23 @@ function paint() {
 }
 let last = 0
 function frame(ms: number) {
-    const dt = last ? Math.min(0.12, (ms - last) / 1000) : 0
+    const dt = last ? Math.min(0.35, (ms - last) / 1000) : 0
     last = ms
     if (!document.hidden) {
         if (run.stage === 'fight') {
-            elapsed += dt
+            elapsed += Math.min(0.16, dt)
             if (elapsed >= beatSec) {
                 elapsed -= beatSec
                 run.beat()
+                walking = run.fell
                 paint()
             }
         }
-        draw(run, dt, elapsed / beatSec)
+        const arrived = draw(run, dt, elapsed / beatSec)
+        if (walking && arrived) {
+            walking = false
+            paint()
+        }
     }
     requestAnimationFrame(frame)
 }

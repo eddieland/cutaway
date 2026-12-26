@@ -67,6 +67,8 @@ function road() {
             peak(m, true)
         }
     }
+    m.at(2, -1, -62, 1, 0.79)
+    peak(m, true)
     gate(m, -10)
     // A wide lip, metal corners and the open lid keep the chest legible in the shadow of the gate.
     m.at(0.76, 0, 0, -0.28)
@@ -103,6 +105,18 @@ function road() {
     for (const s of sides) {
         m.box(s * 0.56, 0.36, 0, 0.12, 0.44, 1.24, oak)
         m.box(s * 0.56, 0.27, 1.04, 0.073, 0.091, 1.67, timber)
+        const x = s * 0.72
+        m.tube([0, 0.41, 0], [s * 0.83, 0.41, 0], 0.075, 0.075, iron)
+        for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6
+            const b = ((i + 1) * Math.PI) / 6
+            const y = 0.41 + 0.42 * Math.sin(a)
+            const z = 0.42 * Math.cos(a)
+            m.tube([x, y, z], [x, 0.41 + 0.42 * Math.sin(b), 0.42 * Math.cos(b)], 0.061, 0.061, oak)
+            if (i % 2 === 0) {
+                m.tube([x, 0.41, 0], [x, y, z], 0.04, 0.035, timber)
+            }
+        }
     }
     m.at(1.29, 0, -29)
     for (const s of sides) {
@@ -193,6 +207,12 @@ export function scene(canvas: HTMLCanvasElement) {
     const log = new Mesh()
     log.tube([-0.74, 0, 0], [0.74, 0, 0], 0.093, 0.082, 0xd38542)
     const stack = gpu.upload(log, 12)
+    const shard = new Mesh()
+    shard.surface = fabric.metal
+    shard.tube([0, -0.2, 0], [0, 0, 0], 0.01, 0.2, 0x28bdb2, 5)
+    shard.tube([0, 0, 0], [0, 0.12, 0], 0.2, 0.11, 0x97fff4, 5)
+    const scales = gpu.upload(shard, 2)
+    const escort = gpu.upload(figure(3, true), 1)
     function resize() {
         const scale = Math.min(devicePixelRatio, 1.5)
         view.width = canvas.width = Math.round(canvas.clientWidth * scale)
@@ -213,6 +233,7 @@ export function scene(canvas: HTMLCanvasElement) {
     let bob = 0
     let x = 0
     let yaw = 0
+    let drawBow = false
     function draw(run: Run, depth: boolean) {
         gpu.begin(time, 0.91, 0.18, 5, depth, 1)
         if (!depth) {
@@ -255,18 +276,33 @@ export function scene(canvas: HTMLCanvasElement) {
             item(stack, 0.92, 0.53 + Math.floor(i / 4) * 0.169, -22 + (i % 4) * 0.212, -0.29)
         }
         gpu.draw(stack, 2)
-        const braced = run.stage === 'fight'
+        if (run.loose) {
+            item(scales, 0.73, 0.54 + Math.ceil(run.wood / 4) * 0.17, -21.42, time, 1, 0.27)
+        }
+        if (run.stuck) {
+            item(scales, 0.39, 0.24, -21.67, 0.51, 0.85, -0.56)
+        }
+        gpu.draw(scales, 2)
+        if (run.hired && z < -31) {
+            pose(escort, 0.91, 0, -35, -0.86, 0xb23412, 0x393143, 0xcb8e64, 0x512c14, row, 0, 0, 3)
+            gpu.draw(escort, 1)
+        }
+        const braced = run.stage === 'fight' || (run.stage === 'clear' && run.game !== undefined)
         const shoulder = run.shoulder
         if (shoulder === 'ladder') {
             if (braced) {
                 item(steps, -0.78, 0.078, -34.3, 0.12)
             } else {
-                item(steps, x + 0.19, 1.51 + bob, z - 0.22, 0.41 + yaw * 0.42, 1, -0.41 + tilt)
+                item(steps, x + 0.24, 1.54 + bob, z - 0.36, 0.26 + Math.sin(yaw) * 0.4, 1, -0.35 + tilt)
             }
-        } else if (run.stage === 'jig' || target > -29) {
+        } else if ((run.stage === 'jig' && !run.ground.includes('ladder')) || (target > -29 && run.stage !== 'home')) {
             item(steps, 1.22, 1, -29, -1.1)
         }
         gpu.draw(steps, 2)
+        if (run.ground.includes('pole')) {
+            item(staff, -1.54, 0, z - 0.61, 0, 1, 0.06)
+            gpu.draw(staff, 2)
+        }
         if (shoulder === 'pole') {
             if (braced) {
                 item(staff, -1.51, 0, -34.33)
@@ -288,7 +324,7 @@ export function scene(canvas: HTMLCanvasElement) {
             gpu.draw(wings, 2)
         }
         pose(hero, x, 0, z, yaw, 0x16977d, 0x3e434c, 0xf7bd83, 0x6e3626, row, 0, 0, hand * 4)
-        if (hand) {
+        if (hand && (hand !== 6 || drawBow)) {
             const active = hand === 1 ? kit : stave
             active.data.set(hero.data)
             active.size = 1
@@ -314,13 +350,15 @@ export function scene(canvas: HTMLCanvasElement) {
         bob = 0.023 * Math.sin(time * 3) + 0.05 * Math.abs(gait)
         const fighting = run.stage === 'fight'
         turn = fighting && run.game?.right.due === 1 + (run.game?.beat ?? 0) ? beat : 0
+        drawBow = !run.shoulder || fighting || (run.stage === 'clear' && Boolean(run.game))
         hand = run.hand === 'bow' ? 6 : run.hand === 'axe' ? 1 : 0
         const swing = fighting && run.game?.left.due === 1 + (run.game?.beat ?? 0) ? beat * 0.45 : 0
         rig.count = 0
-        row = rig.pose(gait, -gait, gait, hand, swing, time, 0, Math.abs(gait))
+        row = rig.pose(gait, -gait, gait, hand === 6 && !drawBow ? 0 : hand, swing, time, 0, Math.abs(gait))
         gpu.uploadRig(rig)
         view.orbit(0, 1.34, z, 0, 0.135, 4.36)
         draw(run, true)
         draw(run, false)
+        return travel === 1
     }
 }
