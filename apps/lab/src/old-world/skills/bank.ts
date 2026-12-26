@@ -227,10 +227,7 @@ function choose(second: boolean) {
             if (beadReady) {
                 flask.catchDrop(ripe)
                 beadReady = false
-                audio.sound(1140, 0.11, 0.19)
-                if (ripe) {
-                    audio.sound(1790, 0.055, 0.34, false, 0.05)
-                }
+                audio.sound(ripe ? 'ripe' : 'drop')
                 stir()
             }
             break
@@ -242,8 +239,7 @@ function choose(second: boolean) {
         case 'pole': {
             sold = second
             if (sold) {
-                audio.sound(2400, 0.08, 0.32)
-                audio.sound(2010, 0.066, 0.29, false, 0.08)
+                audio.sound('small')
             }
             enter('raise')
             break
@@ -294,26 +290,21 @@ function stir() {
     surprised = time
     if (flask.eyes === 3 && flying < start) {
         flying = time
-        for (let i = 0; i < 3; i++) {
-            audio.sound(494 - i * 50, 0.13, 0.23, false, i * 0.085)
-            audio.sound(1560, 0.27, 0.26, true, i * 0.085)
-        }
+        audio.sound('cloth')
+        audio.sound('second', 0.69, 0.04)
     } else if (flask.eyes) {
-        audio.sound(306, 0.08, 0.16)
+        audio.sound('cloth', 0.4)
     }
 }
 function chime() {
     echo = time
-    const hz = flask.soft ? 1160 : 580
-    audio.sound(hz, 0.063, 0.39)
-    audio.sound(hz * 1.48, 0.049, 0.48, false, 0.23)
+    audio.sound(flask.soft ? 'high' : 'low')
 }
 function collect(active: boolean) {
     const learned = flask.drawn >= 10
     const n = flask.pour(active)
     marks.add(active ? sap : cup, n, time, n === 2)
-    audio.sound(724, 0.09, 0.19)
-    audio.sound(1084, 0.067, 0.28, false, 0.05)
+    audio.sound(flask.full ? 'full' : 'drop')
     if (!learned && flask.drawn >= 10) {
         reveal = time
     }
@@ -343,7 +334,7 @@ function strike(elapsed: number, cutting: boolean, active = false) {
     tool = cutting ? 1 : 5
     if (swish !== index && phase >= 0.19) {
         swish = index
-        audio.sound(770, 0.13, 0.24, true)
+        audio.sound('cloth', 0.33)
     }
     if (hits === index && phase >= impact) {
         phase = impact
@@ -359,7 +350,7 @@ function strike(elapsed: number, cutting: boolean, active = false) {
             } else {
                 flask.strike()
                 stir()
-                audio.sound(91, 0.26, 0.33)
+                audio.sound('split')
             }
         }
         if (!cutting && hits === count) {
@@ -394,15 +385,16 @@ function workCap(age: number) {
             growth = ease((age - (1 + impact) * beat) / (flask.ripe - (1 + impact) * beat))
             if (!ripe && age >= flask.ripe) {
                 ripe = true
-                audio.sound(1470, 0.095, 0.38)
+                audio.sound('ripe')
                 if (flask.drawn >= 10) {
-                    audio.sound(2200, 0.055, 0.31, false, 0.14)
+                    audio.sound('high', 0.5, 0.21)
                 }
             }
         }
     }
 }
 function update(dt: number) {
+    audio.bank(time)
     const age = time - start
     tool = 0
     if (time - flying >= 3.6 && flask.eyes === 3 && stage !== 'cut') {
@@ -425,12 +417,11 @@ function update(dt: number) {
         lift = ease((age - 1.18) / 1.9)
         if (!opened && lift > 0) {
             opened = true
-            audio.sound(260, 0.4, 0.48, true)
-            audio.sound(112, 0.09, 0.6)
+            audio.sound('rope')
         }
         if (lift > 0.5 && !splash) {
             splash = time
-            audio.sound(630, 0.3, 0.48, true)
+            audio.sound('water')
         }
         if (lift === 1 && !passed) {
             passed = time

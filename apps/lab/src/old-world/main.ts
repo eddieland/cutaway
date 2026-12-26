@@ -65,7 +65,7 @@ quality.select(levels.findIndex((name) => name.toLowerCase() === query.get('qual
 const play = game(world, query)
 const { state } = play
 const { hero } = state
-const song = music()
+const song = music(state)
 state.sound = song.sound
 const input = controls(canvas, view, world, play, song.unlock)
 const paint = hud(ink, view, world, play, input.ui, song, gpu.counts, quality)
@@ -188,7 +188,7 @@ function frame(ms: number) {
     previous = t
     play.update(t, dt)
     input.update(dt)
-    song.update(state.area)
+    song.update()
     const arrival = state.flight ? clamp(t / 20) : 1
     if (arrival >= 1) {
         state.flight = false

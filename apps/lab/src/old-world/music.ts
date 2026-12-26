@@ -1,121 +1,93 @@
-// Two little oscillators per voice. Six local rounds share a pulse so the bars can overlap at the border.
-const rounds = [
-    [7, 12, 14, 16, 19, -1, 16, 14, 12, 9, 7, -1, 4, 7, 9, -1, 5, 9, 12, 16, 14, -1, 11, 7, 9, 5, 4, 2, 0, -1, 4, -1],
-    [
-        16, -1, 19, 23, -1, 26, -1, -1, 19, -1, 16, 14, 11, -1, -1, -1, 12, 16, -1, 23, 21, -1, 16, -1, 14, 11, -1, 7,
-        9, -1, -1, -1,
-    ],
-    [4, 5, 8, -1, 11, 12, 8, 5, 4, -1, 0, 4, 5, -1, 8, -1, 11, 12, 16, 17, 16, 12, 11, -1, 8, 5, 4, -1, 0, -1, 5, -1],
-    [
-        9, -1, 12, -1, 14, 15, 14, -1, 9, 7, -1, 3, 5, -1, 7, -1, 12, -1, 15, 17, 19, -1, 14, 12, 10, -1, 9, -1, 3, 5,
-        7, -1,
-    ],
-    [0, 0, -1, 7, 6, -1, 3, -1, 2, 2, -1, 9, 8, -1, 3, -1, 0, 12, 0, 7, 6, -1, 10, -1, 8, 7, 3, 2, 0, -1, -1, -1],
-    [12, 7, 9, 4, 7, -1, 2, 4, 5, 9, 5, 4, 7, -1, -1, -1, 9, 12, 16, 14, 12, 7, 4, -1, 5, -1, 2, 7, 4, 2, 0, -1],
-]
-const bass = [
-    [0, 9, 5, 7],
-    [4, 7, 0, 2],
-    [4, 0, 5, 4],
-    [9, 3, 5, 7],
-    [0, 2, 0, 8],
-    [0, 5, 9, 7],
-]
-export function music() {
-    let audio: AudioContext | undefined
-    let bus: GainNode | undefined
-    let noise: AudioBuffer | undefined
-    let muted = false
-    let tick = 0
-    let next = 0
-    const weight = new Float32Array(6)
-    function unlock() {
-        if (!audio) {
-            audio = new AudioContext()
-            bus = audio.createGain()
-            bus.connect(audio.destination)
-            noise = audio.createBuffer(1, audio.sampleRate * 0.42, audio.sampleRate)
-            const data = noise.getChannelData(0)
-            for (let i = 0; i < data.length; i++) {
-                data[i] = (((i * 1511) % 173) * 0.012 - 1) * Math.sin(i * i)
+import { river } from './land.ts'
+import type { Game } from './life.ts'
+import { note } from './sound/mix.ts'
+import { Output } from './sound/output.ts'
+import type { Place } from './sound/place.ts'
+import type { Ground } from './sound/steps.ts'
+import { step } from './sound/voices.ts'
+
+type State = Game['state']
+function surface(state: State): Ground {
+    const { x, z } = state.hero
+    const bank = Math.abs(z - river(x))
+    if (bank < 4) {
+        return Math.abs(x) <= 2 ? 'planks' : 'shallows'
+    }
+    if (state.area === 0 && Math.abs(x) + Math.abs(z) < 12) {
+        return 'paving'
+    }
+    if (state.area === 4 || state.area === 1) {
+        return 'gravel'
+    }
+    return Math.min(Math.abs(x), Math.abs(z)) <= 2 || state.area === 2 ? 'earth' : 'grass'
+}
+function location(state: State, hour: number): Place {
+    const { x, z } = state.hero
+    if (Math.abs(z - river(x)) < 7 || state.area === 3) {
+        return 'river'
+    }
+    if (Math.hypot(x + 4, z - 7) < 2.5) {
+        return 'yard'
+    }
+    if (x < -12 || state.area !== 0) {
+        return 'road'
+    }
+    return hour >= 17 && hour < 20 ? 'dusk' : hour >= 20 || hour < 6 ? 'night' : 'noon'
+}
+export function music(state: State) {
+    const out = new Output()
+    let last = -1
+    function sound(name: string) {
+        if (name === 'step') {
+            let count = 0
+            for (const n of state.bag) {
+                count += n
+            }
+            out.send([note(step(surface(state), count >= 12), 'ground', 0, 0.82, state.lastStep % 2 ? 1 : 0.92)])
+        } else if (name === 'axe') {
+            out.send([note(state.tool === 1 ? 'wood' : 'stone')])
+        } else {
+            out.send([note(name === 'horn' ? 'horn' : 'water')])
+        }
+    }
+    function update() {
+        const tick = Math.floor(state.time / 0.6)
+        if (!out.awake || tick === last) {
+            return
+        }
+        last = tick
+        const hour = (12 + Math.floor((state.time + state.shift) / 7.5)) % 24
+        const place = location(state, hour)
+        let traffic = false
+        let nearest = 6
+        let tool = 0
+        for (let i = 0; i < state.count; i++) {
+            const person = state.people[i]
+            if (person) {
+                const dx = person.target.x - state.hero.x
+                const dz = person.target.z - state.hero.z
+                const d = dx * dx + dz * dz
+                if (person.moving && d < 81) {
+                    traffic = true
+                }
+                if (person.tool && d < nearest) {
+                    nearest = d
+                    tool = person.tool
+                }
             }
         }
-        if (audio.state === 'suspended') {
-            void audio.resume()
+        out.environment(place, state.time, false, hour, traffic)
+        if (tool && tick % 4 === 0) {
+            const id = tool === 1 ? 'wood' : tool === 3 ? 'water' : tool === 4 ? 'parry' : 'stone'
+            out.send([note(id, 'crowd', 0, 1 / (1 + nearest * 0.2))])
         }
     }
     function toggle() {
-        if (!audio) {
-            unlock()
-            return
-        }
-        muted = !muted
-        if (bus) {
-            bus.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, 0.03)
+        if (out.awake) {
+            out.toggle()
+        } else {
+            out.wake()
         }
     }
-    function note(time: number, hz: number, sec: number, gain: number, wave: OscillatorType) {
-        if (!audio || !bus) {
-            return
-        }
-        const osc = audio.createOscillator()
-        osc.type = wave
-        osc.frequency.value = hz
-        const volume = audio.createGain()
-        volume.gain.setValueAtTime(0, time)
-        volume.gain.linearRampToValueAtTime(gain, time + 0.012)
-        volume.gain.exponentialRampToValueAtTime(0.0001, time + sec)
-        osc.connect(volume).connect(bus)
-        osc.start(time)
-        osc.stop(time + sec)
-    }
-    function sound(name: string) {
-        if (!audio || !bus || !noise || muted) {
-            return
-        }
-        const now = audio.currentTime
-        if (name === 'horn') {
-            note(now, 146.83, 1.96, 0.14, 'sawtooth')
-            note(now + 0.32, 220, 2.41, 0.125, 'sawtooth')
-            return
-        }
-        const source = audio.createBufferSource()
-        const filter = audio.createBiquadFilter()
-        const volume = audio.createGain()
-        source.buffer = noise
-        filter.frequency.value = name === 'step' ? 421 : name === 'axe' ? 1381 : 3120
-        volume.gain.setValueAtTime(name === 'axe' ? 0.18 : 0.056, now)
-        volume.gain.exponentialRampToValueAtTime(0.0001, now + (name === 'water' ? 0.39 : 0.138))
-        source.connect(filter).connect(volume).connect(bus)
-        source.start()
-        if (name === 'axe') {
-            note(now, 122, 0.12, 0.14, 'triangle')
-        }
-    }
-    function update(area: number) {
-        if (!audio || muted) {
-            return
-        }
-        next = Math.max(next, audio.currentTime)
-        while (next < audio.currentTime + 0.16) {
-            for (let i = 0; i < 6; i++) {
-                const mix = (weight[i] ?? 0) * 0.81 + (i === area ? 0.19 : 0)
-                weight[i] = mix
-                if (mix < 0.015) {
-                    continue
-                }
-                const n = rounds[i]?.[tick % 32] ?? -1
-                const root = bass[i]?.[Math.floor((tick % 32) / 8)] ?? 0
-                if (n >= 0) {
-                    note(next, 261.63 * 2 ** (n / 12), 0.32, 0.035 * mix, i % 2 === 0 ? 'square' : 'triangle')
-                }
-                if (tick % 2 === 0) {
-                    note(next, 65.41 * 2 ** ((root + (tick % 4 === 2 ? 7 : 0)) / 12), 0.51, 0.069 * mix, 'triangle')
-                }
-            }
-            tick++
-            next += 0.1875
-        }
-    }
-    return { unlock, toggle, sound, update, enabled: () => Boolean(audio) && !muted }
+    return { unlock: out.wake, toggle, sound, update, enabled: () => out.awake && !out.muted }
 }
