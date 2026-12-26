@@ -172,6 +172,9 @@ export class Output {
     }
     // During combat the resolver owns the next downbeat. Keep the place's phrase index and every ringing tail.
     battle(events: Note[]) {
+        if (!this.awake) {
+            return
+        }
         if (this.previous) {
             events.push(...this.score.beat(this.previous, true))
         }
