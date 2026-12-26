@@ -1,0 +1,322 @@
+import { bout, builds } from '../combat/bout.ts'
+import type { Bout, Build, Style, Order } from '../combat/bout.ts'
+import { Flask, stemTime } from '../skills/cut.ts'
+import type { Beast } from './shore.ts'
+
+export type Good = 'roll' | 'wood' | 'sheaf' | 'scale' | 'shafts' | 'coins' | 'chips' | 'axe' | 'flask'
+export type Job = 'stem' | 'cap' | 'bake' | 'bind' | 'wax' | 'cut' | 'reap'
+export const duration = { stem: stemTime, cap: 0, bake: 30, bind: 30, wax: 3.6, cut: 12, reap: 12 }
+export const goods: Good[] = ['axe', 'flask', 'coins', 'roll', 'shafts', 'chips', 'wood', 'sheaf', 'scale']
+export const bids = {
+    wood: { units: 4, pay: 8 },
+    roll: { units: 5, pay: 30 },
+    shafts: { units: 6, pay: 12 },
+    scale: { units: 1, pay: 24 },
+}
+export type Bid = keyof typeof bids
+export const orders: Bid[] = ['wood', 'roll', 'shafts', 'scale']
+export const seeds: Record<Beast, number> = { 'Malt rook': 298, 'Kiln ram': 121, 'Prize bout': 106, 'Fen latch': 42 }
+export type Result = ReturnType<Bout['step']>
+export class Passage {
+    stock: Record<Good, number> = {
+        axe: 1,
+        flask: 1,
+        coins: 1,
+        roll: 2,
+        shafts: 12,
+        chips: 12,
+        wood: 0,
+        sheaf: 0,
+        scale: 0,
+    }
+    sold = { wood: false, roll: false, shafts: false, scale: false }
+    marks = { Cutting: 0, Baking: 0, Binding: 0 }
+    flask = new Flask()
+    cart = 12
+    installed = false
+    pole = false
+    brass = false
+    won = new Set<Beast>()
+    job: Job | undefined
+    remaining = 0
+    lots = 0
+    style: Style = 'Blade'
+    build: Build = 'Pure'
+    hurt = 0
+    wear = 0
+    game: Bout | undefined
+    foe: Beast = 'Malt rook'
+    order: Order = 'wait'
+    last: Result | undefined
+    verdict = ''
+    message = ''
+    poles = 0
+    attempts = 0
+    visits = 0
+    get max() {
+        return 30 + builds[this.build].defense / 2
+    }
+    get health() {
+        return Math.max(1, this.max - this.hurt)
+    }
+    get free() {
+        let n = 12
+        for (const k of goods) {
+            const q = this.stock[k]
+            n -= k === 'coins' ? Number(q > 0) : k === 'shafts' || k === 'chips' ? Math.ceil(q / 12) : q
+        }
+        return n
+    }
+    get passengers() {
+        return Number(this.sold.roll) + Number(this.sold.shafts) + Number(this.sold.scale)
+    }
+    get total() {
+        return this.job === 'cap' ? this.flask.end : this.job ? duration[this.job] : 0
+    }
+    load() {
+        const n = Math.min(this.cart, this.free)
+        this.cart -= n
+        this.stock.wood += n
+        return this.free ? `Took ${n} straight wood.` : 'Bag full. Nell buys four lengths.'
+    }
+    sell(k: Bid) {
+        const b = bids[k]
+        if (this.sold[k] || this.stock[k] < b.units) {
+            return 'Order closed or short.'
+        }
+        this.stock[k] -= b.units
+        this.stock.coins += b.pay
+        this.sold[k] = true
+        return k === 'wood' ? '+8 coins. Four lengths delivered.' : `+${b.pay} coins. Another passenger boards.`
+    }
+    buy(k: 'roll' | 'chips' | 'shafts') {
+        const cost = k === 'roll' ? 7 : 3
+        if (this.stock.coins < cost) {
+            return 'Short of coins.'
+        }
+        const room = this.free + Number(this.stock.coins === cost)
+        if (!room && (k === 'roll' || this.stock[k] % 12 === 0)) {
+            return 'Bag full.'
+        }
+        this.stock.coins -= cost
+        this.stock[k]++
+        return `Paid ${cost} coins.`
+    }
+    eat() {
+        if (!this.hurt || !this.stock.roll) {
+            return 'Save the roll.'
+        }
+        this.stock.roll--
+        this.hurt = Math.max(0, this.hurt - 8)
+        return 'Warm inside.'
+    }
+    check(job: Job) {
+        if (this.pole) {
+            return 'Set the pole down for two-handed work.'
+        }
+        const { wood, sheaf, shafts } = this.stock
+        if (job === 'wax') {
+            if (!wood) {
+                return 'Take straight wood from the cart.'
+            }
+            if (!this.flask.full) {
+                return 'Fill the flask at either stem.'
+            }
+        }
+        if ((job === 'stem' || job === 'cap') && this.flask.full) {
+            return 'Flask full. Wax wood at the bench.'
+        }
+        if (job === 'bind' && !wood) {
+            return 'Bring straight wood to the jig.'
+        }
+        if (job === 'bake' && !sheaf) {
+            return 'Cut a sheaf in the field.'
+        }
+        if (job === 'bake' && this.free < 4) {
+            return 'Five rolls need four more empty places.'
+        }
+        if (job === 'bind' && Math.ceil((shafts + 6) / 12) - Math.ceil(shafts / 12) > this.free + 1) {
+            return 'No packet space.'
+        }
+        if ((job === 'cut' || job === 'reap') && !this.free) {
+            return 'Bag full. Sell or leave something.'
+        }
+        return ''
+    }
+    start(job: Job, high = false) {
+        const block = this.check(job)
+        if (block) {
+            return block
+        }
+        this.job = job
+        this.lots = job === 'cut' ? 5 : job === 'reap' ? 5 : job === 'bind' ? 2 : job === 'stem' ? 10 : 1
+        this.remaining = this.total
+        if (job === 'cap') {
+            this.flask.high = high
+            this.flask.strike()
+        }
+        return ''
+    }
+    // A stop cancels just the unfinished conversion. No input or place was spent on it.
+    finishLot() {
+        const j = this.job
+        if (!j) {
+            return ''
+        }
+        const block = this.check(j)
+        if (block) {
+            this.job = undefined
+            return block
+        }
+        const f = this.flask
+        let note: string
+        if (j === 'cap' || j === 'stem') {
+            const stolen = f.taken
+            const before = f.drawn
+            f.pour(j === 'cap')
+            if (Math.floor(before / 10) < Math.floor(f.drawn / 10)) {
+                this.marks.Cutting++
+            }
+            if (f.eyes === 3) {
+                f.eyes = 0
+            }
+            note = f.full
+                ? 'Ten drops. Wax wood at the bench.'
+                : f.taken > stolen
+                  ? 'The rook stole the extra drop.'
+                  : `Sap ${f.sap} / 10`
+        } else if (j === 'wax') {
+            this.stock.wood--
+            f.sap = 0
+            this.pole = true
+            this.poles++
+            if (this.poles % 10 === 0) {
+                this.marks.Binding++
+            }
+            note = 'On your shoulder. Match the wheel.'
+        } else if (j === 'bake') {
+            this.stock.sheaf--
+            this.stock.roll += 5
+            this.marks.Baking++
+            note = 'Five Hearth rolls. Nell buys five.'
+        } else if (j === 'bind') {
+            this.stock.wood--
+            this.stock.shafts += 6
+            this.marks.Binding++
+            note = 'Six rook shafts.'
+        } else {
+            this.stock[j === 'cut' ? 'wood' : 'sheaf']++
+            this.marks.Cutting++
+            note = j === 'cut' ? 'Straight wood.' : 'A sheaf. The oven is warm.'
+        }
+        this.lots--
+        const stop = this.check(j)
+        if (!this.lots || stop) {
+            this.job = undefined
+        } else {
+            this.remaining += this.total
+        }
+        return stop.startsWith('Bag full') ? stop : note
+    }
+    fit() {
+        if (this.installed) {
+            return 'The flag is flying.'
+        }
+        if (!this.pole && !this.brass) {
+            return 'Wax a pole or win the brass.'
+        }
+        if (this.pole) {
+            this.pole = false
+        } else {
+            this.brass = false
+        }
+        this.installed = true
+        return 'Bellwick answers. The ferry can sail.'
+    }
+    get ammunition() {
+        return this.style === 'Bow' ? this.stock.shafts : this.style === 'Spark' ? this.stock.chips : Infinity
+    }
+    engage(foe: Beast, seed = seeds[foe]) {
+        if (!this.ammunition) {
+            return 'Empty packet. Borrow a Reed knife.'
+        }
+        const g = bout(this.style, this.build, foe, seed)
+        g.left.hp = this.health
+        g.left.food = Math.min(this.stock.roll, 2)
+        this.foe = foe
+        this.game = g
+        this.attempts++
+        this.last = undefined
+        this.order = 'wait'
+        this.verdict = ''
+        this.message = ''
+        return ''
+    }
+    step() {
+        const g = this.game
+        if (!g || this.verdict) {
+            return
+        }
+        const a = g.left
+        const food = a.food,
+            used = a.used[this.style]
+        const result = g.step(this.order, 'wait')
+        this.last = result
+        this.order = 'wait'
+        const spent = a.used[this.style] - used
+        this.wear += spent
+        this.stock.roll -= food - a.food
+        if (this.style === 'Bow') {
+            this.stock.shafts -= spent
+        }
+        if (this.style === 'Spark') {
+            this.stock.chips -= spent
+        }
+        this.hurt = a.max - a.hp
+        this.message = result.a.first
+            ? 'Answer strikes first!'
+            : result.a.ringing
+              ? 'Bell spent on air.'
+              : result.b.contact === 'Short'
+                ? 'Out of reach!'
+                : result.a.flare
+                  ? 'Flare!'
+                  : food > a.food
+                    ? 'Ate a roll.'
+                    : ''
+        if (!a.hp) {
+            this.verdict = 'Fell'
+            this.stock.wood = 0
+            this.stock.sheaf = 0
+            this.stock.scale = 0
+            this.flask.sap = 0
+            this.pole = false
+            this.hurt = 0
+            this.message = 'Loose cargo lost. Kit and seal safe.'
+        } else if (!g.right.hp) {
+            if (g.guest && g.points >= 28) {
+                this.verdict = 'mudPie takes the brass'
+                this.message = 'Change one beat. Same dice.'
+            } else {
+                this.won.add(this.foe)
+                this.verdict = 'Won'
+                if (g.guest) {
+                    this.brass = true
+                    this.message = 'Brass buys a pole at the wheel.'
+                } else if (this.foe === 'Fen latch' && !this.sold.scale && !this.stock.scale) {
+                    if (this.free) {
+                        this.stock.scale++
+                        this.message = 'Mirror scale. Nell wants one.'
+                    } else {
+                        this.message = 'Bag full. Leave room for a scale.'
+                    }
+                } else {
+                    this.message = 'Bells refill. Spent supplies stay spent.'
+                }
+            }
+        } else if (!this.ammunition) {
+            this.verdict = 'Out of shots'
+            this.message = 'Bind more or borrow the knife.'
+        }
+    }
+}

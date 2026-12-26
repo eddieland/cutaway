@@ -112,6 +112,7 @@ export default defineConfig(async (): Promise<UserConfig> => ({
         rolldownOptions: {
             input: {
                 oldWorld: fileURLToPath(new URL('./old-world.html', import.meta.url)),
+                island: fileURLToPath(new URL('./island.html', import.meta.url)),
                 skills: fileURLToPath(new URL('./skills.html', import.meta.url)),
                 bag: fileURLToPath(new URL('./bag.html', import.meta.url)),
                 combat: fileURLToPath(new URL('./combat.html', import.meta.url)),

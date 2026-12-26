@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#152623" />
+        <meta name="robots" content="noindex" />
+        <title>Brasswake · The first island</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/src/old-world/island/island.css" />
+    </head>
+    <body>
+        <canvas id="sea" aria-label="Walk by tapping the ground. Drag to look around."></canvas>
+        <canvas id="ink"></canvas>
+        <header>
+            <div id="title">
+                <span id="sun"></span>
+                <div>
+                    <small>Brasswake</small>
+                    <h1>First island</h1>
+                </div>
+            </div>
+            <button id="sound" aria-label="Mute sound"></button>
+        </header>
+        <div id="markers"></div>
+        <div id="vitals"></div>
+        <div id="say" role="status"></div>
+        <main>
+            <section hidden></section>
+            <nav>
+                <button id="map">
+                    <svg viewBox="0 0 32 32" fill="#ecb35b" stroke="#28170d" stroke-width="1.5">
+                        <path d="M2 6l10-3 8 4 10-3v22l-10 3-8-4-10 3Z" />
+                        <path fill="#ffdf97" d="M12 3v22l8 4V7Z" />
+                        <path fill="none" d="M5 21q5-10 13-7t8-5" stroke-dasharray="3 2" />
+                        <path stroke="#ab381b" stroke-width="3" d="m6 12 5 6m-5 0 5-6" /></svg
+                    ><span>Map</span>
+                </button>
+                <button id="kit"></button>
+                <button id="bag">
+                    <svg viewBox="0 0 32 32" fill="#a5562d" stroke="#2f160a" stroke-width="1.6">
+                        <rect
+                            x="10"
+                            y="3"
+                            width="12"
+                            height="10"
+                            rx="4"
+                            fill="none"
+                            stroke="#f7c261"
+                            stroke-width="3"
+                        />
+                        <rect x="2" y="8" width="28" height="21" rx="5" />
+                        <path d="M3 8Q16 4 29 8v10Q16 23 3 18Z" fill="#dc8738" />
+                        <path d="M12 16h8v7h-8z" fill="#ffe87b" />
+                        <path d="M6 10h20" stroke="#ffcf6e" /></svg
+                    ><span></span>
+                </button>
+            </nav>
+        </main>
+        <script type="module" src="/src/old-world/island/page.ts"></script>
+    </body>
+</html>

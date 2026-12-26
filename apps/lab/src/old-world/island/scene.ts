@@ -1,0 +1,476 @@
+import { figure, fragments, pose, tools } from '../actors.ts'
+import { text } from '../art.ts'
+import { feathers, fenLatch, kilnRam, maltRook, pincer } from '../combat/quarry.ts'
+import { Contacts } from '../contact.ts'
+import { Lights } from '../lights.ts'
+import { fabric } from '../materials.ts'
+import { clamp, gold, Mesh, oak, timber } from '../mesh.ts'
+import { impact, period, Rig } from '../motion.ts'
+import { renderer, View } from '../renderer.ts'
+import type { Batch } from '../renderer.ts'
+import { beat } from '../skills/cut.ts'
+import { bead, cap, pole, sleeper, stem } from '../skills/wharf.ts'
+import { Splats } from '../splats.ts'
+import { tree, fire } from '../wild.ts'
+import { thing } from '../world.ts'
+import { bellwick, ferry, sail, shore, wheel } from './harbor.ts'
+import type { Passage, Result } from './passage.ts'
+import { sites, trees } from './shore.ts'
+import type { Walker, Site } from './shore.ts'
+
+// The yard's grip and instance packing are private to its page.
+// Both grips share the resident's weapon joint. Give the bow a bent stave and the rod a hot glass tip.
+function grip(bow: boolean) {
+    const m = new Mesh()
+    m.bone = 13
+    m.surface = fabric.plank
+    if (bow) {
+        for (const s of [-1, 1]) {
+            m.tube([0.28, 0.79, 0.092], [0.28, 0.79 + s * 0.42, 0.12], 0.039, 0.033, oak)
+            m.tube([0.28, 0.79 + s * 0.42, 0.12], [0.28, 0.79 + s * 0.74, 0.32], 0.034, 0.017, 0xffc666)
+            m.tube([0.28, 0.79 + s * 0.74, 0.32], [0.28, 0.79, 0.42], 0.008, 0.008, 0xffecc7, 3)
+        }
+    } else {
+        m.tube([0.28, 1.55, 0.09], [0.28, 0.18, 0.09], 0.038, 0.03, timber)
+        m.surface = fabric.metal
+        m.box(0.28, 0.13, 0.09, 0.24, 0.09, 0.24, gold, 0.61)
+        m.box(0.28, -0.07, 0.09, 0.16, 0.2, 0.16, 0x3adfda, 1.28)
+        m.box(0.28, -0.2, 0.09, 0.02, 0.13, 0.02, 0xa5fff9, 8)
+    }
+    return m
+}
+function model(b: Batch, x: number, y: number, z: number, yaw: number, size: number, tilt = 0, age = 0) {
+    const i = b.size++ * 12
+    b.data[i] = x
+    b.data[i + 1] = y
+    b.data[i + 2] = z
+    b.data[i + 3] = yaw
+    b.data[i + 4] = size
+    b.data[i + 5] = tilt
+    b.data[i + 6] = 1
+    b.data[i + 7] = age
+}
+
+function sleeve(count: number) {
+    const m = figure(count === 0 ? 2 : 0, true)
+    m.dye = 0
+    m.bone = 10
+    for (let i = 0; i < count; i++) {
+        const y = 0.87 + i * 0.139
+        m.tube([-0.28, y, 0], [-0.28, y + 0.091, 0], 0.118, 0.12, gold)
+        m.tube([-0.398, y, 0], [-0.398, y + 0.09, 0], 0.077, 0.031, 0xffd344)
+    }
+    return m
+}
+
+export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, p: Passage, w: Walker) {
+    const view = new View()
+    const gpu = renderer(canvas, view)
+    const field = new Contacts()
+    const lights = new Lights()
+    const rig = new Rig()
+    const far = gpu.upload(bellwick())
+    const land = gpu.upload(shore())
+    const pine = gpu.upload(tree(0, true), 12)
+    const yellow = gpu.upload(tree(2, true), 12)
+    const disk = gpu.upload(wheel(), 1)
+    const hull = gpu.upload(ferry(), 1)
+    const sheet = gpu.upload(sail(), 1)
+    const staff = gpu.upload(pole(true), 2)
+    const stump = gpu.upload(stem(), 1)
+    const drop = gpu.upload(bead(), 2)
+    const mushroom = gpu.upload(cap(), 1)
+    const roost = [0, 1, 2].map((i) => gpu.upload(sleeper(i), 1))
+    const oven = gpu.upload(fire(), 1)
+    const chips = gpu.upload(fragments(1), 1)
+    const log = new Mesh()
+    log.tube([-0.8, 0, 0], [0.8, 0, 0], 0.119, 0.104, 0xe19646)
+    const wood = gpu.upload(log, 12)
+    const heroes = [0, 1, 2].map((n) => gpu.upload(sleeve(n), 1))
+    const kit = gpu.upload(tools(), 1)
+    const bow = gpu.upload(grip(true), 2)
+    const rod = gpu.upload(grip(false), 1)
+    const crowd = gpu.upload(figure(1, true), 8)
+    const bird = gpu.upload(maltRook(), 1)
+    const wing = gpu.upload(feathers(), 2)
+    const ram = gpu.upload(kilnRam(), 2)
+    const shell = gpu.upload(fenLatch(), 1)
+    const claw = gpu.upload(pincer(), 2)
+    const props = [
+        pine,
+        yellow,
+        disk,
+        hull,
+        sheet,
+        staff,
+        stump,
+        drop,
+        mushroom,
+        ...roost,
+        chips,
+        wood,
+        bird,
+        wing,
+        ram,
+        shell,
+        claw,
+    ]
+    const bodies = [...heroes, kit, bow, rod, crowd]
+    const splats = new Splats()
+    const hero = thing(0, 0, 0, 1, 2, 'You', '', '')
+    const target = thing(0, 0, 0, 1, 2, '', '', '')
+    const cam = { x: 0, y: 1, z: 5, yaw: 0, pitch: 0.38, r: 10, zoom: 1 }
+    const state = {
+        site: undefined as Site | undefined,
+        overview: false,
+        yaw: 0,
+        pitch: 0.38,
+        zoom: 1,
+        sailing: 0,
+        fraction: 0,
+        start: true,
+    }
+    function resize() {
+        const scale = Math.min(1.5, devicePixelRatio)
+        view.width = ink.canvas.width = canvas.clientWidth
+        view.height = ink.canvas.height = canvas.clientHeight
+        canvas.width = Math.round(view.width * scale)
+        canvas.height = Math.round(view.height * scale)
+    }
+    new ResizeObserver(resize).observe(canvas)
+    resize()
+    let time = 0
+    let struck = -1
+    let angle = 0
+    let lift = 0
+    let seated = 0
+    let progress = 0
+    let sx = 0
+    let sy = 0
+    let sz = 0
+    let hx = 0
+    let hz = 0
+    let tx = 0
+    let tz = 0
+    let swing = 0
+    let recoil = 0
+    let poseId = 0
+    let visitor = 0
+    let tool = 0
+    let moving = 0
+    let boatYaw = 0
+    function camera(dt: number) {
+        const f = p.game
+        const small = view.width < 650
+        const s = state.site
+        const focused = Boolean(s && w.path.length === 0)
+        const overview = state.overview
+        const sailing = state.sailing > 0
+        const wide = s === 'wheel' || s === 'boat'
+        let x = w.x,
+            y = 1.24,
+            z = w.z - 1.42
+        let pitch = state.pitch - (small ? 0 : 0.115),
+            r = small ? 9 : 10,
+            yaw = state.yaw,
+            zoom = state.zoom * (small ? 1 : 0.85)
+        if (overview) {
+            x = 0
+            z = 0
+            y = 0
+            pitch = 1.36
+            yaw = 0
+            r = 40
+            zoom = (Math.min(view.width / 34, view.height / 30) * r) / Math.min(view.width * 1.22, view.height)
+        } else if (sailing) {
+            x = sx
+            z = sz
+            y = 1.4
+            r = small ? 7.4 : 9
+            pitch = 0.16
+            yaw = 0.16
+            zoom = 1
+        } else if (f) {
+            const extra = f.right.home === 'Hoof' ? 1.4 : 0
+            x = (hx + tx + extra) / 2
+            z = tz
+            y = 0.87
+            pitch = 0.41
+            yaw = 0.22
+            r = 8
+            zoom =
+                (Math.min(view.height * (extra ? 0.139 : 0.185), view.width / (tx - hx + extra + 2.63)) * 8) /
+                Math.min(view.width * 1.22, view.height)
+        } else if (focused && s) {
+            const a = sites[s]
+            x = a.x
+            z = a.z + 0.56
+            y = wide ? 2.23 : 0.84
+            pitch = wide ? 0.16 : 0.37
+            yaw = wide ? 0.21 : -0.58
+            r = wide ? 10 : s === 'cap' || s === 'prize' || s === 'ram' ? 6.4 : 5.3
+            zoom = 1
+        }
+        const n = state.start ? 1 : clamp(dt * (f ? 7 : 4.6))
+        state.start = false
+        cam.x += (x - cam.x) * n
+        cam.y += (y - cam.y) * n
+        cam.z += (z - cam.z) * n
+        cam.r += (r - cam.r) * n
+        cam.zoom += (zoom - cam.zoom) * n
+        cam.pitch += (pitch - cam.pitch) * n
+        cam.yaw += Math.atan2(Math.sin(yaw - cam.yaw), Math.cos(yaw - cam.yaw)) * n
+        view.f = Math.min(view.width * 1.22, view.height) * cam.zoom
+        view.orbit(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.r)
+    }
+    function pass(depth: boolean) {
+        gpu.begin(time, 0.93, 0.19, cam.r, depth, state.overview ? 0 : 1)
+        if (!depth) {
+            lights.count = 0
+            lights.add(view, -6, 1.3, -4, 1)
+            lights.add(view, -3, 1.2, -0.8, 0.5)
+            gpu.illuminate(lights, 0, 1)
+            gpu.occlusion(field)
+            gpu.draw(far)
+        }
+        gpu.draw(land)
+        for (const [x, z] of trees) {
+            if (!state.overview && view.obstructs(x, z, 2.2, cam.r)) {
+                continue
+            }
+            model(x % 3 === 0 ? yellow : pine, x, 0, z, z * 2, 0.73 + Math.abs(x % 4) * 0.08)
+        }
+        if (state.overview || !view.obstructs(-2, -6, 3.5, cam.r - 1)) {
+            model(disk, -2, 4.21, -6, 0, 1, angle)
+            if (p.installed) {
+                model(staff, -2 + 0.94 * Math.sin(angle), 4.21 + 0.94 * Math.cos(angle), -6, 0, 1.15, angle)
+            }
+        }
+        model(hull, sx, sy, sz, boatYaw, 1)
+        if (p.installed) {
+            model(sheet, sx, sy, sz, boatYaw, 1)
+        }
+        if (p.pole) {
+            if (p.game) {
+                model(staff, tz === 4 ? 0.5 : tx - 2.4, 0.05, tz + 0.8, 0, 1, 1.56)
+            } else {
+                model(staff, hx - 1.07, 1.05 + 0.04 * Math.sin(time * 6), hz, 0, 1, 1.19)
+            }
+        }
+        model(stump, -3, 0, 4, 0, 1)
+        const falling = p.job === 'stem' ? 1 - p.remaining / 5.4 : time % 1
+        model(drop, -2.84, 0.74 - falling * 0.39, 4.57, 0, 0.86)
+        model(mushroom, -10, 0, 4, 0, 1)
+        const sleeping = roost[Math.min(p.flask.eyes, 2)]
+        if (sleeping) {
+            model(sleeping, -9.71, 3.41, 4, 0.71, 0.75)
+        }
+        if (p.job === 'cap') {
+            model(
+                drop,
+                -9.67,
+                2.33 - 1.76 * (1 - p.remaining / p.total),
+                4.86,
+                0,
+                p.remaining <= p.total - p.flask.ripe ? 1.56 : 1,
+            )
+        }
+        if (p.job && time - struck < 0.5) {
+            model(chips, hx, 1, hz - 0.68, 0, 1, 0, time - struck)
+        }
+        for (let i = 0; i < p.cart; i++) {
+            model(wood, -6, 0.59 + Math.floor(i / 4) * 0.21, -0.36 + (i % 4) * 0.25, 0.15, 1)
+        }
+        const f = p.game
+        const at = f ? state.site : undefined
+        const flap = at === 'rook' ? lift : 0.38 + Math.sin(time * 4) * 0.25
+        const bx = at === 'rook' ? tx : 3
+        const by = 0.12 + flap * 0.26 + Math.sin(time * 5) * 0.052
+        model(bird, bx, by, 4, 0, 1, flap * 0.33)
+        for (let i = -1; i <= 1; i += 2) {
+            model(wing, bx, by + 0.91, 4 + i * (0.32 + 0.24 * flap), -i * 0.55, 1, 0.14 - flap * 1.55)
+        }
+        model(ram, (at === 'ram' ? tx : 9) + 1.58, 0.176, 3, 0, 0.126, at === 'ram' ? lift * 0.34 : 0)
+        model(ram, (at === 'prize' ? tx : 9) + 1.58, 0.176, -4, 0, 0.126, at === 'prize' ? lift * 0.34 : 0)
+        const cx = at === 'latch' ? tx + 0.3 : 4
+        model(shell, cx, 0.08, -6, 0, 1)
+        const open = f?.beat !== undefined && f.beat > 0 && f.beat <= f.right.openUntil ? -0.56 : 0.12
+        const big = f?.right.weapon === 'Crush'
+        const raise = at === 'latch' ? lift : 0
+        model(claw, cx - 0.27, 0.78, -6.51, 0, 0.85, open + (big ? 0 : raise))
+        model(claw, cx - 0.26, 0.8, -5.44, 0, 1.16, open + (big ? raise * 1.56 : 0))
+        for (const b of props) {
+            gpu.draw(b, 2)
+        }
+        const outfit = heroes[p.build === 'Pure' ? 2 : p.build === 'Half' ? 1 : 0]
+        const color = p.style === 'Blade' ? 0xe13519 : p.style === 'Bow' ? 0x109582 : 0x873cc2
+        const yaw = f ? 1.57 : state.sailing ? -2.86 : w.yaw
+        if (outfit) {
+            pose(
+                outfit,
+                hx,
+                hero.y,
+                hz,
+                yaw,
+                color,
+                0x404354,
+                0xebae77,
+                0x532f1f,
+                poseId,
+                0,
+                0,
+                p.build === 'Round' ? 2 : 0,
+                17,
+            )
+            if (tool) {
+                pose(
+                    tool === 6 ? bow : tool === 7 ? rod : kit,
+                    hx,
+                    hero.y,
+                    hz,
+                    yaw,
+                    color,
+                    0x404354,
+                    0xebae77,
+                    0x532f1f,
+                    poseId,
+                    0,
+                    0,
+                    4 * tool,
+                    17,
+                )
+            }
+        }
+        pose(crowd, 0, 0, 0, -0.36, 0x258771, 0x49332e, 0xbc7e45, 0x67371a, 0, 0.08, Math.sin(time * 2) * 0.34, 1, 3)
+        pose(crowd, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 0, 23)
+        pose(bow, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 24, 23)
+        for (let i = 0; i < seated; i++) {
+            const u = i === 1 ? -1.88 : 1.03 + (i === 2 ? 0.74 : 0)
+            pose(
+                crowd,
+                sx + u * Math.cos(boatYaw),
+                sy,
+                sz - u * Math.sin(boatYaw),
+                0.3,
+                i === 1 ? 0xee7722 : 0x1e6697,
+                0x483c4e,
+                0xdb9057,
+                0x33251b,
+                0,
+                0.1,
+                0,
+                2,
+                i + 4,
+            )
+        }
+        for (const b of bodies) {
+            gpu.draw(b, 1)
+        }
+        if (!depth) {
+            model(oven, -6, 0.68, -4.12, 0, 0.64)
+            gpu.flames(oven)
+        }
+    }
+    function draw(dt: number) {
+        time += dt
+        const f = p.game
+        progress = clamp(state.sailing / 9)
+        const sailTime = progress * progress * (3 - 2 * progress)
+        sx = 1.59 - 1.59 * sailTime
+        sz = -12.36 - 22 * sailTime
+        sy = 0.047 * Math.sin(time * 2)
+        boatYaw = 1.55 * clamp(state.sailing / 2.4)
+        seated = p.passengers
+        if (p.installed) {
+            angle += dt * 0.59
+        }
+        moving = w.path.length > 0 ? Math.sin(w.steps * 3.7) * 0.6 : 0
+        hx = state.sailing ? sx - 0.77 * Math.cos(boatYaw) : w.x
+        hz = state.sailing ? sz + 0.77 * Math.sin(boatYaw) : w.z
+        hero.y = state.sailing ? sy : 0.035
+        tool = p.job ? (p.job === 'bake' || p.job === 'bind' || p.job === 'wax' ? 5 : 1) : 0
+        swing = p.job ? ((p.total - p.remaining) / (p.job === 'cap' ? beat : period)) % 1 : 0
+        lift = 0
+        if (f && state.site) {
+            const site = sites[state.site]
+            const phase = state.fraction
+            const a = f.left,
+                b = f.right
+            const weight = clamp((phase - 0.57) / 0.43)
+            recoil = clamp(1 - phase * 3)
+            hx = site.x + a.tile - 4 - ((p.last?.b.damage ?? 0) ? 0.18 * recoil : 0)
+            tx = site.x + b.tile - 4 - (p.last?.b.attempt ? 0.21 * recoil : 0)
+            tz = hz = site.z
+            tool = p.style === 'Blade' ? 4 : p.style === 'Bow' ? 6 : 7
+            if (!p.verdict) {
+                const span = b.home === 'Hoof' || b.weapon === 'Crush' ? 2 : 1
+                lift = clamp(1 - (b.due - f.beat - phase) / span)
+                swing =
+                    a.due <= f.beat + 1 || p.order === 'answer'
+                        ? phase * impact
+                        : p.last?.a.attempt
+                          ? clamp(impact + (phase * beat) / period)
+                          : 0
+                moving = weight * (1 - weight) * 2.3
+            }
+            target.x = tx
+            target.z = tz
+        }
+        hero.x = hx
+        hero.z = hz
+        camera(dt)
+        rig.count = 0
+        poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving))
+        visitor = rig.pose(0, 0, 0, 6, f?.guest?.due === (f?.beat ?? 0) + 1 ? state.fraction * impact : 0)
+        gpu.uploadRig(rig)
+        field.x = -16
+        field.z = -16
+        field.pixels.fill(0)
+        field.stamp(hx, hz, 0.26, 0.24, 0.47, 172)
+        field.stamp(0, 0, 0.32, 0.3, 0.52, 160)
+        pass(true)
+        pass(false)
+        ink.clearRect(0, 0, view.width, view.height)
+        if (f) {
+            if (f.guest) {
+                view.project(7.37, 2.15, -5.61)
+                text(ink, 'mudPie', view.sx, view.sy, '#c0ecff', 15)
+                if (p.last?.shot && state.fraction < 0.32) {
+                    view.project(7.37, 1.24, -5.61)
+                    ink.beginPath()
+                    ink.moveTo(view.sx, view.sy)
+                    view.project(tx, 1.42, tz)
+                    ink.lineTo(view.sx, view.sy)
+                    ink.strokeStyle = '#ffeda7'
+                    ink.lineWidth = 3
+                    ink.stroke()
+                }
+            }
+        } else if (w.path.length > 0) {
+            const end = w.path[0]
+            if (end && view.project(end.x, 0.02, end.z)) {
+                ink.strokeStyle = '#ffe173'
+                ink.lineWidth = 3
+                ink.beginPath()
+                ink.ellipse(view.sx, view.sy, 14, 6, 0, 0, Math.PI * 2)
+                ink.stroke()
+            }
+        }
+        splats.draw(ink, view, time)
+    }
+    function settle(result: Result) {
+        if (result.a.attempt || result.a.first) {
+            splats.add(target, result.a.damage, time)
+        }
+        if (result.b.attempt) {
+            splats.add(hero, result.b.damage, time)
+        }
+        if (result.shot) {
+            splats.add(target, result.shot.damage, time + 0.11)
+        }
+    }
+    function knock() {
+        struck = time
+    }
+    return { view, state, draw, settle, knock }
+}
