@@ -135,7 +135,9 @@ export function controls(canvas: HTMLCanvasElement, v: View, w: World, play: Gam
         { passive: false },
     )
     canvas.addEventListener('pointerdown', (e) => {
-        unlock()
+        if (state.flight || ui.hint(e.clientX, e.clientY) !== 'Sound') {
+            unlock()
+        }
         canvas.setPointerCapture(e.pointerId)
         fingers.set(e.pointerId, e)
         originX = e.clientX

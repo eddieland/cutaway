@@ -1,4 +1,5 @@
-import { Mesh, blue, gold, iron, linen, oak, red, timber } from './mesh.ts'
+import type { Point } from './mesh.ts'
+import { Mesh, TAU, shade, blue, gold, iron, linen, oak, red, timber } from './mesh.ts'
 import { banner } from './town.ts'
 
 export function tree(kind: number) {
@@ -25,9 +26,24 @@ export function tree(kind: number) {
         }
     } else {
         const green = kind === 3 ? 0x476738 : kind === 2 ? 0x907326 : 0x677824
-        m.tube([-1.31, 2.96, -0.52], [-1.46, 3.62, -0.49], 1.35, 0.72, green, 6)
-        m.tube([0.36, 3.88, 0.23], [0.53, 4.67, 0.36], 2.16, 1.39, green, 7)
-        m.tube([0.53, 4.65, 0.36], [0.86, 4.95, 0.31], 1.42, 0.78, 0x88923a, 7)
+        // Lobed silhouettes share light along the ragged outer rim, with a dark underside.
+        const crown = (x: number, y: number, z: number, r: number, pigment: number) => {
+            const top: Point = [x + r * 0.19, y + r * 0.5, z - 0.19]
+            const base: Point = [x, y - r * 0.35, z]
+            const rim = (j: number): Point => {
+                const a = (TAU * j) / 9 + x
+                const span = r * (0.94 + 0.17 * Math.sin(a * 4))
+                return [x + span * Math.cos(a), y + r * 0.105 * Math.cos(a * 3), z + span * 0.796 * Math.sin(a)]
+            }
+            const light = (j: number) => shade(pigment, 0.78 + 0.27 * Math.cos((TAU * j) / 9 + x + 1))
+            for (let j = 0; j < 9; j++) {
+                m.tri(rim(j), rim(j + 1), top, light(j), light(j + 1), shade(pigment, 1.47))
+                m.tri(rim(j), rim(j + 1), base, light(j), light(j + 1), shade(pigment, 0.31))
+            }
+        }
+        crown(-1.39, 3.23, -0.46, 1.32, green)
+        crown(1.38, 3.61, 0.61, 1.17, green)
+        crown(0.16, 4.18, 0.14, 1.86, kind === 2 ? 0xb88d2b : 0x798735)
     }
     return m
 }
@@ -53,11 +69,20 @@ export function peak(m: Mesh, snow: boolean) {
     }
 }
 
-export function fire() {
+export function stump() {
     const m = new Mesh()
+    m.tube([0, -0.24, 0], [0.08, 0.38, 0], 0.44, 0.35, timber, 5)
+    m.tube([0.08, 0.38, 0], [0.08, 0.4, 0], 0.29, 0.29, 0xc69951, 5)
+    return m
+}
+
+export function kindling(m: Mesh) {
     for (const s of [-1, 1]) {
         m.tube([-0.49, 0.12, 0.39 * s], [0.49, 0.12, -0.39 * s], 0.13, 0.13, timber, 4)
     }
+}
+export function fire() {
+    const m = new Mesh()
     m.part = 1
     m.tube([0, 0.11, 0], [0.08, 1.04, 0], 0.39, 0, 0xf43d09, 5)
     m.tube([0.1, 0.1, 0.11], [-0.14, 0.75, 0.14], 0.36, 0, gold, 5)

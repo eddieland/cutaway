@@ -156,9 +156,9 @@ export function act(person: Resident, i: number, t: number, call: number, world:
             tool = row < 4 ? 1 : 0
             person.angle = row < 2 ? 0 : Math.PI
             person.activity = tool ? 'Chopping' : 'Guarding'
-            if (tool === 1 && Math.floor(beat + row * 7) % 54 === 21) {
+            if (tool === 1 && Math.floor(beat + row * 7) % 54 === 38) {
                 const tree = world.trees[(row % 2 === 0 ? 2 : 0) + (row < 2 ? 0 : 1)]
-                if (tree && tree.until + 4 < t) {
+                if (row !== 1 && tree && tree.until + 4 < t) {
                     tree.until = t + 17
                 }
             }
@@ -204,6 +204,19 @@ export function act(person: Resident, i: number, t: number, call: number, world:
                 }
             }
         }
+    }
+    if (tool === 1) {
+        const tree = n < 0 ? station : world.trees[(x > 0 ? 2 : 0) + (z < 0 ? 1 : 0)]
+        if (tree && tree.until > t) {
+            tool = 0
+            person.activity = 'Stacking logs'
+        }
+    }
+    if (n >= 0 && walk === 0 && t - call < 8) {
+        tool = 0
+        person.angle = Math.atan2(world.horn.x - x, world.horn.z - z)
+        person.activity = 'Cheering'
+        dance = true
     }
     a.x = x
     a.z = z
@@ -373,6 +386,9 @@ export function game(world: World, query: URLSearchParams) {
         route = land.route(Math.round(x), Math.round(z), start)
         if (target?.verb === 'Greet') {
             route = land.route(2, -40, start)
+            state.yaw = 0
+            state.pitch = 0.17
+            state.distance = 16
         }
         if (target?.verb === 'Climb') {
             route = land.route(5, -16, start)
@@ -404,7 +420,7 @@ export function game(world: World, query: URLSearchParams) {
     // Stationary figures reserve a tile in identity order. Runners may pass through on the beat.
     const occupied = new Uint8Array(land.blocked.length)
     const offsets: number[] = []
-    for (let i = 0; i <= 15; i++) {
+    for (let i = 0; i <= 28; i++) {
         for (let dx = -i; dx <= i; dx++) {
             for (let dz = -i; dz <= i; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) === i) {
@@ -423,7 +439,7 @@ export function game(world: World, query: URLSearchParams) {
         }
         for (const offset of offsets) {
             const j = i + offset
-            if (occupied[j] === 0 && Math.abs(east(j) - a.x) < 16) {
+            if (occupied[j] === 0 && Math.abs(east(j) - a.x) < 29) {
                 occupied[j] = 1
                 a.x = east(j)
                 a.z = south(j)

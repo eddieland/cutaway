@@ -1,7 +1,7 @@
 import { Land, east, index, places, region, river, south } from './land.ts'
 import { Mesh, TAU, dice, iron, oak, timber } from './mesh.ts'
 import { bridge, door, house, lamp, square, tower, wall, well } from './town.ts'
-import { obelisk, peak, shrine, mushroom, stilt } from './wild.ts'
+import { kindling, obelisk, peak, shrine, mushroom, stilt } from './wild.ts'
 
 export interface Thing {
     x: number
@@ -77,7 +77,7 @@ export function build() {
             walls.at(x, 0, z)
             roof.at(x, 0, z)
             panel.at(x, 0, z + 2.38)
-            house(walls, roof, (s === 1) === (j % 2 === 0) ? 0xa6391c : 0x4e5359)
+            house(walls, roof, (s === 1) === (j % 2 === 0) ? 0xa6391c : 0x4e5359, (j + (s > 0 ? 1 : 0)) % 4)
             door(panel)
             const target = add(x, z + 2.38, 0.79, 2.4, 'Oak door', 'Enter', 'No lock. No valuables either.')
             houses.push({ wall: walls, roof, door: panel, target })
@@ -252,6 +252,8 @@ export function build() {
         if (land.blocked[index(x, z)] === 1) {
             continue
         }
+        m.at(x, land.height(x, z), z)
+        kindling(m)
         fires.push(add(x, z, 0.63, 1.16, 'Kindling', 'Light', 'Someone sorted the sticks by length.'))
     }
     m.at(-4, 0, 4)
@@ -280,6 +282,9 @@ export function build() {
         }
     }
     m.dye = 0
+    m.part = 10
+    m.quad([-1, -1, 0], [1, -1, 0], [1, 0, 0], [-1, 0, 0], 0)
+    m.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], 0)
     m.part = 3
     for (let i = 0; i < 58; i++) {
         const x = roll() * 290 - 212
@@ -287,13 +292,26 @@ export function build() {
         const z = roll() * 190 - 90
         if (z < 0 || x > 12 || x < -55) {
             m.at(x, y, z)
-            m.box(0, 0, 0, 8 + roll() * 16, 2 + roll() * 3, 6 + roll() * 8, 0xd0dbe1, 0.71)
+            const r = 4 + roll() * 5
+            m.tube([0, 0, 0], [0.26, 1.31, 0], r, r * 0.59, 0xe1e6e4, 6)
+            m.tube([r * 0.85, 0.2, 0], [r * 0.95, 1.02, 0], r * 0.63, r * 0.31, 0xe1e6e4, 5)
         }
+    }
+    // Leave a slot just wide enough for the lens on its descent.
+    for (const [x, y, z, r] of [
+        [-27, 30, 34, 5.3],
+        [-8, 28, 36, 4.1],
+        [-21, 26, 32, 2.8],
+        [-11.8, 28.6, 38, 2.2],
+    ] as const) {
+        m.at(x, y, z)
+        m.tube([0, 0, 0], [0, 0.91, 0], r, r * 0.63, 0xfaf7eb, 7)
+        m.tube([r * 0.64, 0.12, 0], [r * 0.69, 1.43, 0], r * 0.57, r * 0.32, 0xfaf7eb, 5)
     }
     land.flood(index(0, 0))
     const routes: number[][] = []
     const jobs: Thing[] = []
-    const stations = [horn, anvil, ...ores, ...trees, ...pools, ...fires]
+    const stations = [horn, anvil, ...ores, ...trees.slice(1), ...pools, ...fires]
     for (const station of stations) {
         const path = land.route(station.x, station.z, index(0, 0))
         const end = path.at(-1) ?? 0

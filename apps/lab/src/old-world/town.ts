@@ -81,17 +81,18 @@ function horn(m: Mesh) {
     m.box(-0.5, 0.795, 0, 0.64, 0.84, 0.12, blue)
     m.tri([-0.77, 1.24, 0.065], [-0.22, 1.24, 0.065], [-0.5, 0.93, 0.065], gold)
 }
-export function house(m: Mesh, roof: Mesh, tile: number) {
+export function house(m: Mesh, roof: Mesh, tile: number, style: number) {
+    const plaster = style === 1 ? 0xcfa265 : style === 2 ? 0xc1baa0 : 0xdfc389
     m.box(0, 0, 0, 4.96, 0.066, 4.96, oak)
-    m.box(0, 0, -2.31, 4.96, 3.72, 0.34, 0xdfc389)
+    m.box(0, 0, -2.31, 4.96, 3.72, 0.34, plaster)
     for (const s of [-1, 1]) {
-        m.box(2.31 * s, 0, 0, 0.34, 3.72, 4.93, 0xdfc389)
+        m.box(2.31 * s, 0, 0, 0.34, 3.72, 4.93, plaster)
     }
     m.box(-0.85, 0.07, -0.8, 1.66, 0.79, 0.81, timber)
     m.box(-0.85, 0.86, -0.8, 1.84, 0.1, 0.92, oak)
     m.box(1.34, 0.07, -1, 1.12, 0.56, 2, red)
     for (const s of [-1, 1]) {
-        m.box(1.55 * s, 0.36, 2.23, 1.9, 3.36, 0.5, 0xdfc389)
+        m.box(1.55 * s, 0.36, 2.23, 1.9, 3.36, 0.5, plaster)
         for (const x of [0.65, 2.4]) {
             m.box(s * x, 0.14, 2.5, 0.2, 3.59, 0.19, timber)
         }
@@ -106,7 +107,14 @@ export function house(m: Mesh, roof: Mesh, tile: number) {
         m.box(s * 1.5, 1.12, 2.617, 0.078, 1.21, 0.057, timber)
         m.box(s * 1.5, 1.74, 2.618, 0.92, 0.08, 0.065, timber)
         m.box(s * 1.5, 1.02, 2.568, 1.25, 0.14, 0.36, oak)
-        roof.tri([-2.57, 3.68, 2.5 * s], [2.57, 3.68, 2.5 * s], [0, 6.13, 2.5 * s], 0xc5a675)
+        roof.tri([-2.57, 3.68, 2.5 * s], [2.57, 3.68, 2.5 * s], [0, 6.13, 2.5 * s], shade(plaster, 0.93))
+        if (style % 2 === 1) {
+            roof.tube([0, 4.83, 2.54 * s], [-1.32, 3.68, 2.54 * s], 0.11, 0.11, timber, 4)
+            roof.tube([0, 4.83, 2.54 * s], [1.32, 3.68, 2.54 * s], 0.11, 0.11, timber, 4)
+        }
+        if (style >= 2) {
+            m.box(s * 2.15, 1.19, 2.61, 0.39, 1.11, 0.09, 0x345938)
+        }
         roof.box(0, 3.64, 2.51 * s, 0.2, 2.35, 0.18, timber)
         roof.tube([0, 6.03, 2.56 * s], [2.67, 3.65, 2.56 * s], 0.16, 0.16, timber, 4)
         roof.tube([0, 6.03, 2.56 * s], [-2.67, 3.65, 2.56 * s], 0.16, 0.16, timber, 4)
@@ -127,7 +135,7 @@ export function house(m: Mesh, roof: Mesh, tile: number) {
         }
         roof.box(2.68 * s, 3.43, 0, 0.37, 0.24, 5.81, timber)
     }
-    m.box(0, 2.49, 2.23, 1.27, 1.17, 0.5, 0xdfc389)
+    m.box(0, 2.49, 2.23, 1.27, 1.17, 0.5, plaster)
     m.box(0, 2.4, 2.5, 1.66, 0.19, 0.35, timber)
     roof.box(0, 3.43, 0, 5.26, 0.28, 5.26, timber)
     roof.box(0, 6.2, 0, 0.28, 0.21, 5.93, timber)

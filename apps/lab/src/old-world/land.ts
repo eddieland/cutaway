@@ -98,7 +98,7 @@ export class Land {
                 } else {
                     // Change the value at each tile edge as well as its shared corner colors.
                     // The cut across a corner of the road follows the diagonal of the triangle.
-                    const f = 0.902 + roll() * 0.19
+                    const f = 0.943 + roll() * 0.112
                     const clay = shade(0xaf956c, f)
                     const edge = road(x, z) !== road(x + 1, z + 1) || road(x + 1, z) !== road(x, z + 1)
                     if (edge && Math.abs(z) < 21 && Math.abs(x) < 21) {
@@ -175,6 +175,7 @@ export class Land {
     route(x: number, z: number, start: number) {
         let best = start
         let score = Infinity
+        let approach = Infinity
         for (let k = 0; k <= radius * 2; k++) {
             for (let dx = -k; dx <= k; dx++) {
                 for (let dz = -k; dz <= k; dz += Math.abs(dx) === k ? 1 : k * 2) {
@@ -183,7 +184,9 @@ export class Land {
                         continue
                     }
                     const d = (east(i) - x) ** 2 + (south(i) - z) ** 2
-                    if (d < score) {
+                    const a = (east(i) - east(start)) ** 2 + (south(i) - south(start)) ** 2
+                    if (d < score || (d === score && a < approach)) {
+                        approach = a
                         best = i
                         score = d
                     }

@@ -6,7 +6,7 @@ import { clamp } from './mesh.ts'
 import { music } from './music.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
-import { colossus, fire, tree } from './wild.ts'
+import { colossus, fire, stump, tree } from './wild.ts'
 import { build } from './world.ts'
 
 function surface(id: string) {
@@ -38,6 +38,7 @@ if (!guard) {
 const people = guard
 const distant = gpu.upload(figure(-1), limit)
 const trees = [0, 1, 2, 3, 4].map((k) => gpu.upload(tree(k), world.trees.length))
+const stumps = gpu.upload(stump(), world.trees.length)
 const giant = gpu.upload(colossus(), 1)
 const flames = gpu.upload(fire(), world.fires.length)
 const query = new URLSearchParams(location.search)
@@ -68,6 +69,31 @@ function instance(b: Batch, x: number, y: number, z: number, a: number, scale: n
     d[i + 5] = fall
     d[i + 6] = value
 }
+// Tilt up over steep banks and curtain walls when the line to the player would go through them.
+let lift = 0
+function clearance(yaw: number, pitch: number, distance: number, dt: number) {
+    const dx = -Math.sin(yaw)
+    const dz = Math.cos(yaw)
+    let needed = 0
+    for (let d = 0.5; d < distance * Math.cos(pitch) + 0.5; d += 0.5) {
+        const x = hero.x + d * dx
+        const z = hero.z + d * dz
+        const a = Math.abs(x)
+        const b = Math.abs(z)
+        let y = world.land.height(x, z)
+        if (Math.abs(b - 19) < 2.17 && (Math.abs(a - 5) < 2.17 || Math.abs(a - 19) < 2.17)) {
+            y = a < 8 ? 8.9 : 6.9
+        } else if ((Math.abs(a - 19) < 0.75 && b > 4.65 && b < 19) || (Math.abs(b - 19) < 0.75 && a > 4.65 && a < 19)) {
+            y = 4.9
+        }
+        if (Math.abs(x - world.giant.x) < 4.6 && z > -57 && z < -43) {
+            y = 15
+        }
+        needed = Math.max(needed, Math.atan2(y - hero.y - 0.52, d) - pitch)
+    }
+    lift = Math.max(needed, lift - dt * 1.8)
+    return Math.min(pitch + lift, 1.46)
+}
 function frame(ms: number) {
     if (start < 0) {
         start = ms
@@ -90,8 +116,9 @@ function frame(ms: number) {
         }
     }
     const focus = clamp((Math.hypot(hero.x - world.giant.x, hero.z - world.giant.z) - 9) / 14)
-    const pitch = indoors ? 1.21 : state.pitch + 0.487 * fly - 0.145 * (1 - focus)
+    const base = state.pitch + 0.487 * fly - 0.145 * (1 - focus)
     const distance = indoors ? 8 : state.distance + fly * 45 + (1 - focus) * 7
+    const pitch = indoors ? 1.21 : state.flight ? base : clearance(state.yaw, base, distance, dt)
     view.orbit(
         hero.x,
         hero.y + (indoors ? 1 : Math.min(2.76, distance * 0.24) + 2.25 * (1 - focus)),
@@ -127,6 +154,9 @@ function frame(ms: number) {
             continue
         }
         const remain = o.until - t
+        if (remain > -1.6 && remain < 16.6) {
+            instance(stumps, o.x, o.y, o.z, o.x * 4.23, 1, 0, 1)
+        }
         if (remain > 0 && remain < 15.65) {
             continue
         }
@@ -144,6 +174,7 @@ function frame(ms: number) {
     for (const b of trees) {
         gpu.draw(b, 2)
     }
+    gpu.draw(stumps, 2)
     const g = world.giant
     instance(
         giant,

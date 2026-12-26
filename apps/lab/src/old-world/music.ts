@@ -45,8 +45,12 @@ export function music() {
         }
     }
     function toggle() {
+        if (!audio) {
+            unlock()
+            return
+        }
         muted = !muted
-        if (bus && audio) {
+        if (bus) {
             bus.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, 0.03)
         }
     }

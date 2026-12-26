@@ -24,6 +24,12 @@ void main(){
     float shine=0.;
     float part=code.x;
     float dye=code.y;
+    if(part==10. && mode==0){
+        gl_Position=vec4(pos.xy,.99999,1.);
+        vec3 sky=mix(vec3(.025,.03,.075),vec3(.44,.51,.56),day);
+        pigment=mix(haze,sky,clamp(pos.y,0.,1.));
+        return;
+    }
     if(mode==1){
         if(dye==1.) c*=unpackDye(clothes.x);
         if(dye==2.) c*=unpackDye(clothes.y);
@@ -74,14 +80,15 @@ void main(){
     float z=dot(v,forwardDir);
     gl_Position=vec4(dot(v,rightDir)*focal.x,dot(v,upDir)*focal.y,z*1.0005-.16,z);
     float grey=dot(c,vec3(.32,.56,.12));
-    if(shine<.5 && part!=4.){
+    if(shine<.5 && (mode==1 || part!=4.)){
         float tint=mode==1?(hat>2.5||part==5.?1.:.79):.72;
         c=mix(vec3(grey),c,tint)*(.31+.57*tint);
         c*=vec3(1.025,.977,.887);
     }
-    vec3 lit=c*mix(vec3(.28,.35,.56),vec3(1.),day);
+    vec3 lit=c*mix(vec3(.39,.45,.69),vec3(1.),day);
     if(shine>0.&&day<.95) lit=mix(vec3(1.,.72,.2),c,day);
-    float fog=smoothstep(18.,125.,z)*.97;
+    float fog=smoothstep(24.,120.,z)*.97;
+    if(mode==0 && part==3.) lit=mix(haze,vec3(.907,.887,.825),day*clamp(c.r,.18,1.));
     pigment=mix(lit,haze,fog);
 }`
 const fragmentSource = `#version 300 es
@@ -197,9 +204,9 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const counts = { triangles: 0, calls: 0 }
     function begin(time: number, light: number, shadow: number) {
         gl.viewport(0, 0, canvas.width, canvas.height)
-        const r = 0.065 + 0.48 * light
-        const g = 0.071 + 0.46 * light
-        const b = 0.104 + 0.39 * light
+        const r = 0.065 + 0.643 * light
+        const g = 0.071 + 0.621 * light
+        const b = 0.104 + 0.534 * light
         gl.clearColor(r, g, b, 1)
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
         gl.uniform3f(haze, r, g, b)
@@ -265,7 +272,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             const a = indices[i] ?? 0
             const x = Math.floor(((vertices[a * 8] ?? 0) + 72) / 16)
             const z = Math.floor(((vertices[a * 8 + 2] ?? 0) + 72) / 16)
-            const sky = vertices[a * 8 + 6] === 3
+            const sky = vertices[a * 8 + 6] === 3 || vertices[a * 8 + 6] === 10
             const bin = bins[x < 0 || x >= 9 || z < 0 || z >= 9 || sky ? 81 : z * 9 + x]
             if (bin) {
                 bin.x = x * 16 - 64
