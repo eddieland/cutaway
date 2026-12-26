@@ -1,6 +1,9 @@
 import { figure, pose } from './actors.ts'
+import { hud } from './hud.ts'
+import { controls } from './input.ts'
 import { game, limit } from './life.ts'
 import { clamp } from './mesh.ts'
+import { music } from './music.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
 import { colossus, fire, tree } from './wild.ts'
@@ -35,6 +38,10 @@ const query = new URLSearchParams(location.search)
 const play = game(world, query)
 const { state } = play
 const { hero } = state
+const song = music()
+state.sound = song.sound
+const input = controls(canvas, view, world, play, song.unlock)
+const paint = hud(ink, view, world, play, input.ui, song, gpu.counts)
 let start = -1
 let previous = 0
 function resize() {
@@ -63,6 +70,8 @@ function frame(ms: number) {
     const dt = Math.min(0.25, t - previous)
     previous = t
     play.update(t, dt)
+    input.update(dt)
+    song.update(state.area)
     const arrival = state.flight ? clamp(t / 20) : 1
     if (arrival >= 1) {
         state.flight = false
@@ -76,7 +85,7 @@ function frame(ms: number) {
         state.pitch + 0.487 * fly,
         state.distance + fly * 45,
     )
-    const phase = (t * Math.PI) / 90
+    const phase = ((t + state.shift) * Math.PI) / 90
     const day = clamp(0.48 + Math.cos(phase) * 0.78)
     gpu.begin(t, day, 0.4 + Math.sin(phase) * 1.4)
     gpu.draw(ground)
@@ -163,6 +172,7 @@ function frame(ms: number) {
     }
     gpu.draw(distant, 1)
     gpu.draw(people, 1)
+    paint(t, dt, day)
     requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

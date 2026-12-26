@@ -254,6 +254,7 @@ export function game(world: World, query: URLSearchParams) {
         sound: (_name: string) => {},
         lastStep: 0,
         weather: 0,
+        shift: 0,
     }
     function tell(line: string) {
         state.line = line
