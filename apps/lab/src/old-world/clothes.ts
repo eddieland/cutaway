@@ -30,6 +30,7 @@ export function skirt(m: Mesh, apron = false) {
     for (let i = 0; i < n; i++) {
         for (let j = 0; j < rows.length - 1; j++) {
             const panel = apron && Math.min(i, n - 1 - i) < n / 6
+            m.surface = panel ? fabric.linen : fabric.cloth
             m.dye = panel ? 0 : 1
             const tone = panel ? 0xffefc7 : j === 3 ? 0xc7c9c8 : white
             const fold = (i % 2 ? 0.74 : 1) * (0.8 + 0.17 * Math.cos((TAU * i) / n + 0.7))
@@ -44,7 +45,7 @@ export function skirt(m: Mesh, apron = false) {
 export function collar(m: Mesh, style: number) {
     const coat = style === 0
     const armor = style === 2 || style === 3
-    m.surface = fabric.cloth
+    m.surface = fabric.linen
     m.dye = coat ? 7 : 0
     const trim = coat ? 0xffb433 : armor ? 0x9f291a : 0xf1dfb1
     cut(m, trim, 8, [1.435, 0.208, 0.196, 0, 0.014], [1.512, 0.163, 0.155, 0, 0], [1.574, 0.13, 0.131, 0, 0])
@@ -120,7 +121,7 @@ export function hand(m: Mesh, s: number) {
 export const outfits = ['Coat', 'Robe', 'Mail', 'Guard', 'Dairy', 'Forge', 'Ferry'] as const
 export function workwear(m: Mesh, style: number) {
     m.dye = 0
-    m.surface = fabric.cloth
+    m.surface = fabric.linen
     if (style === 4) {
         // A linen coif and the broad apron leave the dark sides of the skirt showing.
         cut(
@@ -154,7 +155,7 @@ export function workwear(m: Mesh, style: number) {
         }
     }
     if (style === 5) {
-        m.surface = fabric.plank
+        m.surface = fabric.leather
         const bib = 0x45291e
         m.quad(
             [-0.134, 1.409, 0.212],

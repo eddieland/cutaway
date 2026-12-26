@@ -21,6 +21,8 @@ export const fabric = {
     metal: 15,
     cloud: 16,
     brass: 17,
+    linen: 18,
+    leather: 19,
 } as const
 const side = 128
 const layers = Object.keys(fabric).length
@@ -53,7 +55,12 @@ export function patterns() {
             )
             dot(fabric.bark, x, y, 119 + grain * 25 + wave * 6 + Math.cos(x * 1.57 + wave) * 15)
             dot(fabric.straw, x, y, 125 + grain * 23 + Math.sin(x * 2.36) * 12 - (y % 24 < 3 ? 21 : 0))
-            dot(fabric.cloth, x, y, 127 + grain * 14 + ((x + y) % 2 ? 6 : -6), random() * 150 + patch * 40)
+            // Keep the same random stream for the landscape. No bright wear mask on wool.
+            const thread = random() - 0.5
+            const weave = (x + y) % 2 ? 1 : -1
+            dot(fabric.cloth, x, y, 128 + thread * 3 + weave * 1.4 + patch * 2)
+            dot(fabric.linen, x, y, 130 + grain * 3 + weave * 2 + wave * 1.5)
+            dot(fabric.leather, x, y, 124 + thread * 4 + patch * 8 + wave * 3)
             const link = (x + Math.floor(y / 4) * 3) % 8
             dot(fabric.mail, x, y, (y + Math.abs(link - 4)) % 4 === 0 ? 73 : link === 2 ? 175 : 126, random() * 210)
             dot(fabric.metal, x, y, 129 + grain * 11 + wave * 3, random() * 104)

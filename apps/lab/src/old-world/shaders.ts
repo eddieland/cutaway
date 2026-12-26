@@ -293,21 +293,13 @@ vec3 finish(vec3 c){
     float freq=surface==CLOTH||surface==METAL||surface==MAIL?.92:surface==TILE?.356:.43;
     vec2 tex=texture(patterns,vec3(uv*freq,surface)).rg;
     c*=tex.r*1.98;
-    if(surface==MAIL||surface==METAL||surface==CLOTH){
+    if(surface==MAIL||surface==METAL){
         c=mix(c,vec3(.34,.235,.149),wear*wear*(.18+.41*smoothstep(.48,.81,tex.y)));
     }
     if(surface==STONE){
         float moss=1.-smoothstep(.31,1.38,world.y+(.5-tex.y)*1.45);
         c*=.87+.23*tex.y;
         c=mix(c,c*vec3(.53,.66,.28),moss);
-    }
-    if(surface==CLOTH){
-        float hem=1.-smoothstep(.0,.059,abs(local.y-.396));
-        hem=max(hem,1.-smoothstep(.0,.076,abs(local.y-.21)));
-        c=mix(c,c*vec3(1.35,1.25,1.12)+vec3(.079,.055,.01),hem*tex.y);
-
-        c*=.91+.088*sin(uv.x*39.+uv.y*2.);
-        c=mix(c,vec3(.86,.69,.47),.24*smoothstep(.61,.89,tex.y));
     }
     if(surface==PLASTER){
         float stain=1.-smoothstep(.06,.88,local.y+tex.r*.37);
@@ -413,6 +405,21 @@ void main(){
     lit+=metal*vec3(.93,.87,.74)*light*pow(max(0.,dot(reflected,sun)),16.);
     lit+=metal*vec3(.12,.15,.2)*max(0.,reflected.y);
 #ifdef FIGURES
+    if(surface==CLOTH || surface==LINEN){
+        // Broad, dark folds at compression points in garment space. No additive flecks.
+        float t=local.y;
+        float seam=1.-smoothstep(.0,.19,abs(t-1.03));
+        float sleeve=smoothstep(.155,.245,abs(local.x))*smoothstep(.96,1.07,t);
+        float pull=sin(49.*t+local.x*13.+abs(local.z)*23.);
+        float fold=pow(max(0.,pull),3.)*max(seam,sleeve);
+        lit*=1.-.19*fold;
+        if(surface==LINEN)lit+=c*.07;
+    }
+    if(surface==LEATHER){
+        lit*=vec3(1.04,.89,.76);
+        lit+=vec3(.29,.17,.086)*pow(max(0.,dot(reflected,sun)),7.)*light;
+        lit+=vec3(.085,.046,.022)*pow(1.-abs(dot(ray,n)),3.);
+    }
     if(surface==BRASS){
         float band=smoothstep(.16,.56,reflected.y);
         vec3 skyBand=vec3(1.,.84,.48)*band;

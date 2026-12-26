@@ -173,7 +173,9 @@ export function figure(style: number, close = false) {
         m.part = 0
     }
     m.dye = 0
+    m.surface = fabric.leather
     cut(m, 0x452c1b, 6, [0.931, 0.197, 0.174, 0, 0], [1.014, 0.183, 0.152, 0, 0])
+    m.surface = fabric.brass
     m.box(0, 0.932, 0.164, 0.083, 0.075, 0.019, gold)
     if (armor) {
         m.surface = fabric.mail
@@ -187,7 +189,7 @@ export function figure(style: number, close = false) {
     workwear(m, style)
 
     m.dye = 0
-    m.surface = fabric.plank
+    m.surface = fabric.leather
     if (!long) {
         m.box(-0.184, 0.815, 0.102, 0.124, 0.18, 0.133, 0x714527, 0.85)
         m.box(-0.184, 0.936, 0.117, 0.144, 0.068, 0.136, 0x94562b)
@@ -217,6 +219,7 @@ export function figure(style: number, close = false) {
             )
         }
         m.dye = 0
+        m.surface = fabric.leather
         m.bone += 6
         cut(m, 0x55331c, 5, [0.082, 0.074, 0.096, x, 0], [0.372, 0.098, 0.105, x, -0.012], [0.428, 0.117, 0.117, x, 0])
         m.bone = m.part + 13
@@ -276,7 +279,7 @@ export function figure(style: number, close = false) {
             [1.102, 0.081, 0.095, u, -0.038],
         )
         m.dye = 0
-        m.surface = fabric.plain
+        m.surface = fabric.leather
         if (style !== 5) {
             cut(m, timber, 4, [0.822, 0.075, 0.077, u, -0.038], [0.978, 0.093, 0.096, u, -0.038])
         }
