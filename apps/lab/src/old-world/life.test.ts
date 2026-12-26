@@ -85,3 +85,26 @@ test('Walkers leave space for both fencers and their blades', () => {
         }
     }
 })
+
+test('Sparring marks start on contact and share the player’s two-hit spacing', () => {
+    const play = game(build(), new URLSearchParams('skip&people=36'))
+    const { hero, hits, people } = play.state
+    play.update(0.413, 0.01)
+    assert.equal(hits.next, 0)
+    play.update(0.415, 0.002)
+    assert.equal(hits.next, 1)
+    assert.equal(hits.marks[0]?.target, people[22]?.target)
+    play.update(0.8, 0.2)
+    assert.equal(hits.next, 1)
+    play.update(1.32, 0.2)
+    assert.equal(hits.marks[1]?.value, 0)
+    assert.equal(hits.marks[1].target, people[16]?.target)
+    for (const target of [hero, people[5]?.target]) {
+        assert.ok(target)
+        hits.add(target, 4, 2)
+        hits.add(target, 8, 2.16)
+        assert.equal(hits.marks[hits.next - 2]?.offset, 0)
+        assert.ok((hits.marks[hits.next - 1]?.offset ?? 0) >= 50)
+        assert.ok(hits.marks[hits.next - 1]?.heavy)
+    }
+})
