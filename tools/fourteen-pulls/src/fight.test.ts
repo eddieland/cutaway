@@ -89,3 +89,19 @@ test('the visible prediction more than pays for the attacks spent teaching it', 
     assert.ok(random.mean > repeat.mean + 1)
     assert.ok(betray.mean > random.mean * 1.5)
 })
+
+test('rehearsing the opener does not change the roll or the next fight', () => {
+    const player = new Fight(8)
+    const bot = new Fight(8)
+    for (const move of MOVES) {
+        player.prepare()
+        bot.prepare()
+        player.cast('Slam')
+        player.cast(move)
+        bot.cast(move)
+        player.strike()
+        bot.strike()
+        assert.deepEqual(player.guild, bot.guild)
+        assert.equal(player.hp, bot.hp)
+    }
+})

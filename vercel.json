@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/lab/dist",
+  "rewrites": [{ "source": "/fourteen-pulls", "destination": "/fourteen-pulls.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",

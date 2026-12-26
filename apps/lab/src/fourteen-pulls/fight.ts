@@ -5,7 +5,7 @@ export const MOVES = ['Slam', 'Ring', 'Cross', 'Cleave'] as const
 export type Move = (typeof MOVES)[number]
 export type Role = 'guard' | 'bow' | 'medic'
 export const BEATS = 12
-export const BOSS_HP = 129
+export const BOSS_HP = 132
 export const WARNING = { Slam: 1.24, Ring: 1.08, Cross: 1.35, Cleave: 1.16 }
 export const REVERSE = { Slam: 'Ring', Ring: 'Slam', Cross: 'Cleave', Cleave: 'Cross' } as const
 export const INSIDE = 0.77
@@ -56,6 +56,7 @@ export class Raider {
     readonly goal: Spot
     readonly impact: Spot
     hp: number
+    jitterS = 0
     delayS = 0
     travelS = 0
     fooled = false
@@ -155,6 +156,10 @@ export class Fight {
         this.guess = null
         this.move = null
         for (const r of this.guild) {
+            // Roll once before the choice. A rehearsal of the opener in the huddle consumes no extra rolls.
+            if (r.hp) {
+                r.jitterS = this.rng.range(-0.11, 0.11)
+            }
             r.hit = false
             r.healed = false
             r.fooled = false
@@ -162,7 +167,7 @@ export class Fight {
                 r.hp &&
                 clue.move &&
                 clue.count >= 3 + Math.floor(r.trust * 1.25) &&
-                r.practice[clue.move] + r.seen[clue.move] * 0.4 >= 1.18 + r.trust * 1.3
+                r.practice[clue.move] + r.seen[clue.move] * 0.4 >= 0.66 + r.trust * 0.81
             ) {
                 refuge(r, clue.move, r.start)
                 this.guess = clue.move
@@ -191,9 +196,9 @@ export class Fight {
                 ((r.goal.angle - r.start.angle) * (r.goal.radius + r.start.radius)) / 2,
             )
             r.fooled = threatened && (r.start.radius !== r.home.radius || r.start.angle !== r.home.angle)
-            const hesitation = r.fooled ? Math.max(0, 1.11 + r.talent * 0.56 - r.doubts * 0.0075) : 0
+            const hesitation = r.fooled ? Math.max(0, 1.11 + r.talent * 0.56 - r.doubts * 0.008) : 0
             const reaction = 1.27 + r.talent - r.practice[move] * 0.14 - r.seen[move] * 0.053
-            r.delayS = Math.max(0.05, reaction + this.rng.range(-0.11, 0.11)) + hesitation
+            r.delayS = Math.max(0.05, reaction + r.jitterS) + hesitation
             r.travelS = 0.08 + distance * 1.07
             dodge(r, WARNING[move], r.impact)
         }

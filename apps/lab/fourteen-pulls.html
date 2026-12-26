@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#151027" />
+        <link rel="icon" href="data:," />
+        <title>Fourteen Pulls</title>
+    </head>
+    <body>
+        <main>
+            <canvas id="world" aria-label="Your fortress and the raiding guild"></canvas>
+            <header>
+                <h1 aria-label="Fourteen Pulls"></h1>
+                <nav>
+                    <button id="sound" aria-label="Mute sound"></button>
+                    <button id="pause" aria-label="Pause"></button>
+                </nav>
+                <section id="hud">
+                    <div id="pull"></div>
+                    <div id="health">
+                        <div id="bar"></div>
+                        <span id="percent"></span>
+                    </div>
+                    <div id="alive"></div>
+                </section>
+                <div id="beats"></div>
+            </header>
+            <footer>
+                <div id="message" aria-live="polite"></div>
+                <div id="clock"><div></div></div>
+                <div id="moves"></div>
+            </footer>
+            <aside hidden>
+                <section id="report">
+                    <h2></h2>
+                    <div id="recap"></div>
+                    <button id="continue"></button>
+                    <button id="reset">Restart run</button>
+                </section>
+            </aside>
+        </main>
+        <script type="module" src="/src/fourteen-pulls/main.ts"></script>
+    </body>
+</html>
