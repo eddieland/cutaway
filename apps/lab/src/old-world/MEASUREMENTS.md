@@ -53,8 +53,7 @@ gate masonry, the beast from both approaches, the snow transition and the lanter
 With 1,200 residents at noon, High at 1440 × 900 submitted 407,574 triangles and 114 calls over two passes, including
 184,600 triangles and 59 calls for shadows. At 390 × 844, Low, Medium and High submitted 287,053, 325,628 and 351,857
 triangles in 90, 101 and 103 calls. Their textures use 2.17, 4.17 and 9.04 MiB excluding the display buffers. The
-standalone Vite build totals 45,548 bytes gzipped. These are software WebGL counts. No physical phone was measured. The
-owner reported 120 fps on desktop hardware for `9446479` in sun and rain, before the motion changes.
+standalone Vite build totals 45,548 bytes gzipped. These are software WebGL counts. No physical phone was measured.
 
 ### Five ideas for a later pass
 
