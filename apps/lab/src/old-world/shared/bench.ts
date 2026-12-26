@@ -100,7 +100,7 @@ function serve() {
         input += packet.length
         if (action) {
             const due = beat + (action === 'answer' ? 2 : 1)
-            if (world.order(id, packet.readUInt32BE(10), due, action) === 'Queued') {
+            if (clock() < start + due * beatMs && world.order(id, packet.readUInt32BE(10), due, action) === 'Queued') {
                 accepted++
             }
         }
@@ -155,11 +155,11 @@ function clients(port: number) {
             const command =
                 !me.started || !me.hp || !me.ram
                     ? 'hunt'
-                    : me.bells && me.due === beat + 2
+                    : me.bells && !me.muted && me.due === beat + 2
                       ? 'answer'
                       : me.food && me.hp <= 22
                         ? 'eat'
-                        : me.charge === 3
+                        : me.charge === 3 && !me.armed
                           ? 'flare'
                           : undefined
             const out = new DataView(new ArrayBuffer(9))

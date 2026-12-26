@@ -11,7 +11,7 @@ export const actions: Action[] = ['hunt', 'answer', 'back', 'eat', 'flare']
 export function transit(random: () => number, delayMs: number, rough: boolean) {
     const jitter = Math.round((random() * 2 - 1) * 30)
     const retry = random() < 0.02 ? 250 : 0
-    return rough ? Math.max(0, delayMs + jitter) + retry : delayMs
+    return rough ? Math.max(0, delayMs + jitter + retry) : delayMs
 }
 
 // A clock client reveals a previously announced tell on its estimate of the last beat.
