@@ -1,4 +1,8 @@
+import { noise } from '../combat/noise.ts'
 import { beatSec } from '../life.ts'
+import { note as cue } from '../sound/mix.ts'
+import { Output } from '../sound/output.ts'
+import { step } from '../sound/voices.ts'
 import { picture } from './pictures.ts'
 import { Run, held, stocked, long, name, purpose, stock } from './run.ts'
 import type { Item, Slot, Stage } from './run.ts'
@@ -37,6 +41,12 @@ const places: Record<Stage, string> = {
     clear: 'Roost path',
     home: 'Bellwick',
 }
+const output = new Output()
+const sound = noise(output)
+document.addEventListener('click', output.wake, true)
+document.addEventListener('pointerdown', output.wake)
+let prior: Stage = 'gate'
+let sap = 0
 let run = new Run()
 let elapsed = 0
 function reset() {
@@ -261,6 +271,7 @@ function fight() {
     )
     const queue = (order: 'answer' | 'eat' | 'flare') => {
         run.order = order
+        sound.seat()
         run.report = `Next beat · ${order}`
     }
     action('Answer', () => queue('answer'), Boolean(a.bells) && !a.muted)
@@ -271,6 +282,14 @@ function fight() {
 function paint() {
     hide()
     const s = run.stage
+    if (s !== prior && s !== 'fight') {
+        output.send([cue(step(s === 'jig' ? 'planks' : 'earth', Boolean(run.shoulder) || !run.free), 'ground')])
+    }
+    if (run.drew > sap) {
+        output.send([cue('full')])
+    }
+    sap = run.drew
+    prior = s
     heading.textContent = places[s]
     showBag()
     shelf.replaceChildren()
@@ -363,6 +382,9 @@ function paint() {
                 action(carry ? 'Brace & shoot' : 'Shoot', () => {
                     elapsed = 0
                     run.start()
+                    if (run.game) {
+                        sound.play(run.game)
+                    }
                 })
             }
             if (run.count('coins')) {
@@ -425,11 +447,17 @@ function frame(ms: number) {
     const dt = last ? Math.min(0.12, (ms - last) / 1000) : 0
     last = ms
     if (!document.hidden) {
+        const place = run.stage === 'jig' ? 'river' : run.atGate || run.stage === 'home' ? 'dusk' : 'road'
+        output.environment(place, ms / 1000, run.stage === 'fight', -1, run.stage === 'cart')
         if (run.stage === 'fight') {
             elapsed += dt
             if (elapsed >= beatSec) {
                 elapsed -= beatSec
-                run.beat()
+                const before = run.game?.left.food ?? 0
+                const hit = run.beat()
+                if (hit && run.game) {
+                    sound.play(run.game, hit, 'wait', run.game.left.food < before, !run.shots)
+                }
                 paint()
             }
         }

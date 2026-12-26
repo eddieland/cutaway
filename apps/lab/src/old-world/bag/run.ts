@@ -232,6 +232,7 @@ export class Run {
         } else if (!this.shots) {
             this.flee()
         }
+        return result
     }
     used = 0
     flee() {

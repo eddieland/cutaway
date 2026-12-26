@@ -258,25 +258,22 @@ function begin() {
     prior = seed
     seed = (seed + 0x9e3779b9) >>> 0
     sound.wake()
-    sound.sound(1023, 0.31, 0.08, true)
+    sound.play(game)
     scene.say(build === 'Round' ? 'nice coat' : build === 'Half' ? 'sold a bell?' : 'two bells again!')
     show()
 }
 function tick() {
     const { left: a, right: b } = game
     const before = a.hp
+    const ate = queued === 'eat' && a.food > 0 && a.hp < a.max
     const result = game.step(queued, plan)
     scene.resolve(result.a, result.b, result.shot)
-    sound.play(a, result.a)
-    sound.play(b, result.b)
     const log = []
     if (game.guest && result.shot) {
-        sound.play(game.guest, result.shot)
         log.push(outcome(result.shot, 'mudPie'))
     }
     if (queued === 'eat') {
         log.push(`Ate +${Math.min(8, a.max - before)}`)
-        sound.sound(2218, 0.25, 0.13)
     }
     if (plan === 'eat') {
         log.push(`${name} ate`)
@@ -317,10 +314,10 @@ function tick() {
     if (!a.hp || !b.hp) {
         phase = 'ended'
         scene.say(!a.hp && !b.hp ? 'call it even?' : a.hp ? 'again again!' : a.food ? 'rolls in pocket!' : 'so close')
-        sound.sound(103, 0.37, 0.18, true)
     }
     queued = 'wait'
     plan = rivals[name].smart ? timer(b, a, game.beat) : 'wait'
+    sound.play(game, result, plan, ate)
     show()
 }
 function command(action: Order) {
@@ -333,7 +330,7 @@ function command(action: Order) {
         return
     }
     queued = queued === action ? 'wait' : action
-    sound.sound(410, 0.048, 0.075, true)
+    sound.seat()
     show()
 }
 
@@ -402,6 +399,7 @@ function frame(ms: number) {
     const dt = lastFrame < 0 ? 0 : Math.min(0.25, (ms - lastFrame) * 0.001)
     lastFrame = ms
     if (!guide.open && !document.hidden) {
+        sound.yard(ms / 1000, phase === 'running')
         if (phase === 'running') {
             fraction += dt / beatSec
             if (fraction >= 1) {

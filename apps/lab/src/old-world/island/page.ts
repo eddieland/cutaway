@@ -7,6 +7,9 @@ import { noise } from '../combat/noise.ts'
 import { clamp } from '../mesh.ts'
 import { beat } from '../skills/cut.ts'
 import { workshop } from '../skills/knock.ts'
+import { note as cue } from '../sound/mix.ts'
+import { Output } from '../sound/output.ts'
+import { step } from '../sound/voices.ts'
 import { bids, goods, orders, Passage, seeds } from './passage.ts'
 import type { Good, Job } from './passage.ts'
 import { scene } from './scene.ts'
@@ -42,8 +45,9 @@ const map = find('#map')
 const bag = find('#bag')
 const kit = find('#kit')
 const sound = find('#sound')
-const combatSound = noise()
-const fx = workshop()
+const output = new Output()
+const combatSound = noise(output)
+const fx = workshop(output)
 const kind = { ...name, chips: 'Kiln chips', sheaf: 'Sheaf' }
 const activity: Record<Job, string> = {
     stem: 'Drawing sap',
@@ -352,6 +356,9 @@ function start(seedValue: number) {
     }
     seed = seedValue
     const error = p.engage(foe, seed)
+    if (!error && p.game) {
+        combatSound.play(p.game)
+    }
     shotClock = 0
     state.fraction = 0
     act(error)
@@ -435,6 +442,7 @@ function fight() {
             label,
             () => {
                 p.order = id
+                combatSound.seat()
                 for (const key of actions.children) {
                     key.classList.toggle('hot', node === key)
                 }
@@ -476,7 +484,7 @@ function work(j: Job) {
             () => {
                 const late = p.remaining <= p.total - p.flask.ripe
                 p.flask.catchDrop(late)
-                fx.sound(late ? 1290 : 623, 0.13, 0.17)
+                fx.sound(late ? 'ripe' : 'drop')
                 note(late ? 'Double catch' : 'One drop')
             },
             'catch',
@@ -570,7 +578,7 @@ function station(site: Site) {
                 () => {
                     const line = p.fit()
                     fx.knock(true, 3, true)
-                    combatSound.sound(970, 1, 0.14, true)
+                    fx.sound('small', 0.84, 0.12)
                     act(line)
                 },
                 'fit',
@@ -651,9 +659,7 @@ function station(site: Site) {
             job(actions, 'cap', 'High', true)
             job(actions, 'cap', 'Low')
             add('p', 'Gold cuts softly. Catch late for double.')
-            const hz = p.flask.soft ? 880 : 462
-            fx.sound(hz, 0.11, 0.14)
-            fx.sound(hz, 0.11, 0.14, false, 0.22)
+            fx.sound(p.flask.soft ? 'high' : 'low')
         } else {
             job(actions, 'stem', 'Draw sap')
             link(actions, 'cap', 'Try the cap')
@@ -916,13 +922,13 @@ function audio() {
     if (!touched && !quiet) {
         touched = true
         combatSound.wake()
-        fx.unlock()
     }
 }
 document.addEventListener('pointerdown', audio)
+document.addEventListener('click', audio, true)
 sound.addEventListener('click', () => {
     quiet = combatSound.toggle()
-    fx.toggle()
+
     badge(sound, quiet ? 'quiet' : 'sound')
     sound.setAttribute('aria-label', quiet ? 'Enable sound' : 'Mute sound')
 })
@@ -958,7 +964,13 @@ function update(dt: number) {
     if (expires <= now && say.textContent) {
         say.textContent = ''
     }
+    const strides = Math.floor(w.steps)
     const arrived = w.move(dt)
+    output.environment('island', now, Boolean(p.game && !p.verdict))
+    if (Math.floor(w.steps) !== strides) {
+        const ground = w.z < -7 ? 'planks' : w.z > 6 ? 'shallows' : w.x < -7 ? 'grass' : 'earth'
+        output.send([cue(step(ground, p.pole || !p.free), 'ground', 0, 0.8, strides % 2 ? 1 : 0.92)])
+    }
     if ((grounded || pile.length > 0) && !nearby()) {
         grounded = false
         pile = []
@@ -990,11 +1002,16 @@ function update(dt: number) {
             b.classList.toggle('hot', ready)
             if (ready && b.textContent === 'Catch') {
                 b.textContent = 'Catch ×2'
+                fx.sound('ripe')
             }
         }
         if (p.remaining <= 0) {
             const message = p.finishLot()
-            fx.knock(false, 1, !p.job)
+            if (j === 'stem' || j === 'cap') {
+                fx.sound(p.flask.full ? 'full' : 'drop')
+            } else {
+                fx.knock(false, 1, !p.job)
+            }
             struck = -1
             act(message)
         }
@@ -1003,16 +1020,13 @@ function update(dt: number) {
         shotClock += dt
         if (shotClock >= beat) {
             shotClock -= beat
+            const food = p.game.left.food
             p.step()
             const g = p.game
             const result = p.last
             if (result) {
                 settle(result)
-                combatSound.play(g.left, result.a)
-                combatSound.play(g.right, result.b)
-                if (result.shot && g.guest) {
-                    combatSound.play(g.guest, result.shot)
-                }
+                combatSound.play(g, result, 'wait', g.left.food < food, !p.ammunition)
             }
             paint()
             if (!p.verdict && p.message) {
