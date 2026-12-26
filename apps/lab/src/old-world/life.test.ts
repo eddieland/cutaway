@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { index, places } from './land.ts'
+import { game, limit } from './life.ts'
+import { build } from './world.ts'
+
+test('All six starting tiles can be reached on foot from the market', () => {
+    const { land } = build()
+    const start = index(0, 4)
+    land.flood(start)
+    for (const p of places) {
+        const route = land.route(p.x, p.z, start)
+        assert.equal(route.at(-1), index(p.x, p.z), p.name)
+        assert.ok(route.every((i) => land.blocked[i] === 0))
+    }
+})
+
+test('At full population the horn fills the square without stacking stationary figures', () => {
+    const world = build()
+    const play = game(world, new URLSearchParams('skip&people=5000'))
+    const { state } = play
+    assert.equal(state.count, limit)
+    play.update(7.2, 0)
+    play.finish(world.horn)
+    let gathered = 0
+    for (const time of [7.2, 14.4, 20.4, 23, 29, 40]) {
+        play.update(time, 0.05)
+        const taken = new Set([index(state.hero.x, state.hero.z)])
+        let square = 0
+        for (const person of state.people) {
+            if (person.moving) {
+                continue
+            }
+            const { x, z, name } = person.target
+            const tile = index(x, z)
+            assert.equal(world.land.blocked[tile], 0, name)
+            assert.ok(!taken.has(tile), name)
+            taken.add(tile)
+            if (Math.abs(x) < 14 && Math.abs(z) < 14) {
+                square++
+            }
+        }
+        gathered = Math.max(gathered, square)
+    }
+    assert.ok(gathered > 400)
+})
+
+test('Chopping, waiting for regrowth and trading a log change the same world and bag', () => {
+    const world = build()
+    const play = game(world, new URLSearchParams('skip&people=20'))
+    const tree = world.trees[0]
+    const stall = world.objects.find((o) => o.verb === 'Trade')
+    assert.ok(tree && stall)
+    const { state } = play
+    const advance = (seconds: number) => {
+        for (let i = 0; i < seconds * 10; i++) {
+            play.update(state.time + 0.1, 0.1)
+        }
+    }
+    play.use(tree)
+    advance(6)
+    assert.equal(state.bag[4], 1)
+    assert.ok(tree.until > state.time)
+    play.use(tree)
+    advance(3)
+    assert.equal(state.bag[4], 1)
+    play.use(stall)
+    advance(16)
+    assert.equal(state.bag[4], 0)
+    assert.equal(state.bag[8], 1)
+    assert.ok(tree.until < state.time)
+})

@@ -1,0 +1,325 @@
+import { Land, east, index, places, region, river, south } from './land.ts'
+import { Mesh, TAU, dice, iron, oak, timber } from './mesh.ts'
+import { bridge, door, house, lamp, square, tower, wall, well } from './town.ts'
+import { kindling, obelisk, peak, shrine, mushroom, stilt } from './wild.ts'
+
+export interface Thing {
+    x: number
+    y: number
+    z: number
+    w: number
+    h: number
+    name: string
+    verb: string
+    note: string
+    until: number
+    kind: number
+}
+export const thing = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    name: string,
+    verb: string,
+    note: string,
+    kind = 0,
+): Thing => ({ x, y, z, w, h, name, verb, note, until: -100, kind })
+export function build() {
+    const land = new Land()
+    const roll = dice(172)
+    const scenery = new Mesh()
+    const trees: Thing[] = []
+    const objects: Thing[] = []
+    const houses: { wall: Mesh; roof: Mesh; door: Mesh; target: Thing }[] = []
+    const fires: Thing[] = []
+    const ores: Thing[] = []
+    const pools: Thing[] = []
+    const m = scenery
+    function add(x: number, z: number, w: number, h: number, name: string, verb: string, note: string, kind = 0) {
+        const t = thing(x, land.height(x, z), z, w, h, name, verb, note, kind)
+        objects.push(t)
+        return t
+    }
+    function plant(x: number, z: number, type: number) {
+        const h = 4 + roll() * 1.8
+        const name =
+            type === 4
+                ? 'Blasted oak'
+                : type === 1
+                  ? 'Hoarfir'
+                  : type === 3
+                    ? 'Bog willow'
+                    : type === 2
+                      ? 'Gilt acacia'
+                      : 'Crook oak'
+        trees.push(add(x, z, 1.29, h, name, 'Chop', 'The rings are on the inside. Typical.', type))
+        land.fence(x, z, 0.4, 0.4)
+    }
+    square(m)
+    const horn = add(-4, -2, 1.35, 2.37, 'Muster horn', 'Blow', 'The town has one volume.')
+    land.fence(-4, -2, 1, 0.6)
+    for (const s of [-1, 1]) {
+        for (const z of [1, -5]) {
+            const x = s * (z === 1 ? 7 : 8)
+            land.fence(x, z, 1.5, 1)
+            add(x, z, 1.75, 2.6, 'Apple stand', 'Trade', 'Every apple polished on the same sleeve.')
+        }
+        land.fence(s * 4, -7, 0.3, 0.3)
+        add(s * 3.8, -7, 0.45, 2.83, 'Brass lantern', 'Look at', 'A moth has put down a deposit.')
+        for (const j of [0, 1, 2, 3]) {
+            const x = s * (j === 1 || j === 2 ? 14 : 9)
+            const z = j === 0 ? -12 : j === 1 ? -6 : j === 2 ? 5 : 13
+            const walls = new Mesh()
+            const roof = new Mesh()
+            const panel = new Mesh()
+            walls.at(x, 0, z)
+            roof.at(x, 0, z)
+            panel.at(x, 0, z + 2.38)
+            house(walls, roof, (s === 1) === (j % 2 === 0) ? 0xa6391c : 0x4e5359, (j + (s > 0 ? 1 : 0)) % 4)
+            door(panel)
+            const target = add(x, z + 2.38, 0.79, 2.4, 'Oak door', 'Enter', 'No lock. No valuables either.')
+            houses.push({ wall: walls, roof, door: panel, target })
+            add(x, z, 2.49, 5.7, 'Weaver’s house', 'Look at', 'The rent includes the draft.')
+            for (let k = -2; k <= 2; k++) {
+                land.fence(x + k, z - 2, 0, 0)
+                if (k !== 0) {
+                    land.fence(x + k, z + 2, 0, 0)
+                }
+                land.fence(x - 2, z + k, 0, 0)
+                land.fence(x + 2, z + k, 0, 0)
+            }
+        }
+        for (const side of [-1, 1]) {
+            m.at(s * 12, 0, side * 19)
+            wall(m)
+            land.fence(s * 12, side * 19, 7, 0.5)
+            add(s * 12, side * 19, 7, 4, 'Curtain wall', 'Look at', 'Still waiting for the curtains.')
+            m.at(side * 19, 0, s * 12, Math.PI * 0.5)
+            wall(m)
+            land.fence(side * 19, s * 12, 0.5, 7)
+            add(side * 19, s * 12, 2, 4, 'Curtain wall', 'Look at', 'The moss has a firm grip.')
+            for (const x of [s * 5, s * 19]) {
+                m.at(x, 0, side * 19)
+                tower(m, Math.abs(x) === 5 ? 8 : 6)
+                land.fence(x, side * 19, 2, 2)
+                add(x, side * 19, 2.25, 8, 'Watchtower', 'Look at', 'Drafty at both ends.')
+            }
+        }
+        plant(s * 5, 6, 0)
+        plant(s * 5, -10, 0)
+        m.at(s * 12, 0, -1)
+        lamp(m)
+        add(s * 12, -1, 0.39, 2.9, 'Brass lantern', 'Look at', 'So far, no genie.')
+        for (let j = 0; j < 7; j++) {
+            m.at(s * (4 + j), 0, 9)
+            m.box(0, 0, 0, 0.14, 1.11, 0.14, timber)
+            m.box(0, 0.49, 0, 1, 0.16, 0.081, oak)
+            m.box(0, 0.86, 0, 1, 0.16, 0.081, oak)
+            land.fence(s * (4 + j), 9, 0, 0)
+        }
+        add(s * 7, 9, 3, 1.2, 'Paddock fence', 'Look at', 'It keeps the grass in.')
+    }
+    m.at(5, 0, -16.64)
+    for (const s of [-1, 1]) {
+        m.box(s * 0.49, 0, 0, 0.13, 8.54, 0.15, oak)
+    }
+    for (let i = 0; i < 21; i++) {
+        m.box(0, i * 0.39 + 0.2, 0, 1, 0.086, 0.11, timber)
+    }
+    const ladder = add(5, -16.53, 0.73, 8.2, 'Tower ladder', 'Climb', 'Twenty-one chances to reconsider.')
+    m.at(4, 0, -3)
+    well(m)
+    land.fence(4, -3, 1, 1)
+    add(4, -3, 1.18, 2.85, 'Town well', 'Look at', 'There is a wish stuck halfway down.')
+    m.at(0, 0, 28)
+    bridge(m)
+    add(0, 28, 2, 0.76, 'Toll bridge', 'Look at', 'The collector went fishing.')
+    for (const p of places) {
+        land.fence(p.x, p.z, 0, 0)
+    }
+    for (let x = -65; x <= 65; x += 5) {
+        if (Math.abs(x) > 2) {
+            const z = Math.round(river(x))
+            pools.push(add(x, z, 2.8, 0.56, 'River bream', 'Fish', 'It looks just as surprised as you.'))
+            for (let j = 0; j < 4; j++) {
+                m.at(x + roll(), -0.57, z + roll())
+                m.tube([0, 0, 0], [0, 0.024, 0], 0.31, 0.32, 0x9ad6e5)
+                m.tube([0, 0.026, 0], [0, 0.028, 0], 0.23, 0.24, 0x247dad)
+            }
+        }
+    }
+    const giant = add(2, -51, 7.4, 22, 'Cairnback', 'Greet', 'The last tenant left the chimney.')
+    land.fence(2, -51, 5, 5)
+    for (let i = -60; i <= 60; i += 12) {
+        const ridge = -64 + Math.floor(Math.sin(i * 2.7) * 4)
+        const scale = 0.54 + roll() * 1.12
+        m.at(i, land.height(i, ridge) - 3, ridge, roll() * 4, scale)
+        m.tube([0, -3, 0], [-6, 10, -4], 12, 1.68, 0x536574, 5)
+        m.tube([-6, 10, -4], [-9, 12, -6], 1.74, 0, 0xe9e6df, 5)
+        peak(m, true)
+        land.fence(i, ridge, 6, 6)
+        add(i, ridge, 6, 16, 'Frost peak', 'Look at', 'Quite a long way down.')
+    }
+    for (let i = 0; i < 5; i++) {
+        const x = -58 + i * 8
+        const z = 58 + Math.round(roll() * 6)
+        m.at(x, land.height(x, z), z, 2.52 + roll() * 0.45, 0.71 + roll() * 0.57)
+        peak(m, false)
+        land.fence(x, z, 8, 9)
+        add(x, z, 6, 17, 'Cinder vent', 'Look at', 'Excellent for toast.')
+    }
+    for (let j = 0; j < 14; j++) {
+        const x = 36 + Math.round(roll() * 28)
+        const z = Math.round(roll() * 40) - 19
+        if (Math.abs(z) < 4) {
+            continue
+        }
+        m.at(x, land.height(x, z), z, roll(), 0.71 + roll() * 0.72)
+        obelisk(m)
+        land.fence(x, z, 1, 1)
+        add(x, z, 1.46, 8, 'Sun needle', 'Look at', 'A sundial with very ambitious plans.')
+    }
+    m.at(60, land.height(60, 0) - 0.46, 0, -Math.PI * 0.5)
+    shrine(m)
+    land.fence(60, 0, 8, 8)
+    add(60, 0, 7.5, 10, 'Solar vault', 'Look at', 'Closed on sunny days.')
+    for (const [x, z] of [
+        [37, 46],
+        [33, 52],
+        [45, 39],
+        [48, 53],
+        [39, 61],
+    ] as const) {
+        m.at(x, 0, z, 0.6)
+        stilt(m)
+        land.fence(x, z, 2, 2)
+        add(x, z, 2.25, 8, 'Lantern lodge', 'Look at', 'The stairs washed away last winter.')
+    }
+    for (let j = 0; j < 29; j++) {
+        const x = -45 - Math.round(roll() * 18)
+        const z = Math.round(roll() * 42) - 19
+        if (Math.abs(z) < 3) {
+            continue
+        }
+        const scale = 0.42 + roll() * 1.41
+        m.at(x, land.height(x, z), z, roll(), scale)
+        mushroom(m)
+        land.fence(x, z, 1, 1)
+        add(x, z, scale, scale * 3.5, 'Roost cap', 'Look at', 'Enough mushroom for a very large pie.')
+    }
+    for (let i = 0; i < 147; i++) {
+        const x = Math.floor(roll() * 60) + 7
+        const z = Math.floor(roll() * 32) + 34
+        if (land.wet[index(x, z)] === 1) {
+            m.at(x, -0.56, z, roll())
+            m.patch(0, 0, 0, 0.68, 0.46, 0x469855)
+            m.tube([0, 0, 0], [0, 0.31, 0], 0.08, 0.21, 0xf197af, 5)
+        }
+    }
+    for (let i = 0; i < 1060; i++) {
+        const x = Math.floor(roll() * 136) - 68
+        const z = Math.floor(roll() * 132) - 64
+        const v = region(x, z)
+        if (
+            v === 0 ||
+            land.blocked[index(x, z)] === 1 ||
+            Math.abs(x) < 4 ||
+            Math.abs(z) < 4 ||
+            (z >= 37 && z <= 41 && Math.abs(x) < 38) ||
+            (x > 9 && z > 31 && Math.abs(z - 40 - (x - 24) * 0.58) < 4)
+        ) {
+            continue
+        }
+        const y = land.height(x, z)
+        m.at(x, y, z, roll() * TAU)
+        if (i % 8 === 0 || v === 4) {
+            m.tube([0, -0.26, 0], [0.26, 0.92, 0.12], 0.91, 0.54, iron, 5)
+            m.tube([0.36, 0.26, 0.15], [0.42, 1.14, 0.22], 0.37, 0.183, v === 4 ? 0xc7511b : 0x88acb6, 4)
+            ores.push(add(x, z, 0.91, 1.22, 'Star ore', 'Mine', 'Mostly rock, if we are honest.'))
+            land.fence(x, z, 0.4, 0.4)
+        } else if (v !== 2 || roll() < 0.13) {
+            plant(x, z, (v === 5 || v === 3) && i % 6 === 0 ? 4 : v === 5 ? 0 : v)
+        }
+    }
+    for (const p of places) {
+        land.blocked[index(p.x, p.z)] = 0
+    }
+    for (let i = 0; i < 48; i++) {
+        const x = i === 0 ? 3 : Math.round(roll() * 110 - 55)
+        const z = i === 0 ? 1 : Math.round(roll() * 110 - 55)
+        if (land.blocked[index(x, z)] === 1) {
+            continue
+        }
+        m.at(x, land.height(x, z), z)
+        kindling(m)
+        fires.push(add(x, z, 0.63, 1.16, 'Kindling', 'Light', 'Someone sorted the sticks by length.'))
+    }
+    m.at(-4, 0, 4)
+    m.box(0, 0, 0, 0.74, 0.59, 0.7, timber)
+    m.box(0, 0.59, 0, 1.08, 0.17, 0.72, iron)
+    m.box(0, 0.76, 0, 0.61, 0.23, 0.43, iron)
+    m.box(0, 0.97, 0, 1.31, 0.19, 0.65, iron)
+    const anvil = add(-4, 4, 0.83, 1.21, 'Anvil', 'Smith', 'Has heard all the hits.')
+    land.fence(-4, 4, 0, 0)
+    m.part = 7
+    m.at()
+    // A swept footprint stays on the paving while its outer edge follows the sun.
+    for (const h of houses) {
+        const x = h.target.x
+        const z = h.target.z - 2.38
+        for (const sign of [-1, 1]) {
+            const edge = x + sign * 2.46
+            const n = m.vertices.length / 8
+            m.dye = 0
+            m.vertex([edge, 0.013, z - 2.46], 0x485125)
+            m.vertex([edge, 0.013, z + 2.46], 0x485125)
+            m.dye = 2.45
+            m.vertex([edge, 0.013, z + 3.9], 0x4e5727)
+            m.vertex([edge, 0.013, z - 1.02], 0x485125)
+            m.indices.push(n, n + 1, n + 2, n, n + 2, n + 3)
+        }
+    }
+    m.dye = 0
+    m.part = 10
+    m.quad([-1, -1, 0], [1, -1, 0], [1, 0, 0], [-1, 0, 0], 0)
+    m.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], 0)
+    m.part = 3
+    for (let i = 0; i < 58; i++) {
+        const x = roll() * 290 - 212
+        const y = 29 + roll() * 21
+        const z = roll() * 190 - 90
+        if (z < 0 || x > 12 || x < -55) {
+            m.at(x, y, z)
+            const r = 4 + roll() * 5
+            m.tube([0, 0, 0], [0.26, 1.31, 0], r, r * 0.59, 0xe1e6e4, 6)
+            m.tube([r * 0.85, 0.2, 0], [r * 0.95, 1.02, 0], r * 0.63, r * 0.31, 0xe1e6e4, 5)
+        }
+    }
+    // Leave a slot just wide enough for the lens on its descent.
+    for (const [x, y, z, r] of [
+        [-27, 30, 34, 5.3],
+        [-8, 28, 36, 4.1],
+        [-21, 26, 32, 2.8],
+        [-11.8, 28.6, 38, 2.2],
+    ] as const) {
+        m.at(x, y, z)
+        m.tube([0, 0, 0], [0, 0.91, 0], r, r * 0.63, 0xfaf7eb, 7)
+        m.tube([r * 0.64, 0.12, 0], [r * 0.69, 1.43, 0], r * 0.57, r * 0.32, 0xfaf7eb, 5)
+    }
+    land.flood(index(0, 0))
+    const routes: number[][] = []
+    const jobs: Thing[] = []
+    const stations = [horn, anvil, ...ores, ...trees.slice(1), ...pools, ...fires]
+    for (const station of stations) {
+        const path = land.route(station.x, station.z, index(0, 0))
+        const end = path.at(-1) ?? 0
+        if (Math.hypot(east(end) - station.x, south(end) - station.z) < 4.4) {
+            routes.push(path)
+            jobs.push(station)
+        }
+    }
+    return { land, scenery, houses, objects, trees, giant, horn, ladder, fires, pools, anvil, routes, jobs }
+}
+export type World = ReturnType<typeof build>
