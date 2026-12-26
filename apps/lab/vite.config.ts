@@ -112,6 +112,7 @@ export default defineConfig(async (): Promise<UserConfig> => ({
         rolldownOptions: {
             input: {
                 oldWorld: fileURLToPath(new URL('./old-world.html', import.meta.url)),
+                combat: fileURLToPath(new URL('./combat.html', import.meta.url)),
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
                 spike: fileURLToPath(new URL('./spike-s3.html', import.meta.url)),
                 spikeSr1: fileURLToPath(new URL('./spike-sr1.html', import.meta.url)),
