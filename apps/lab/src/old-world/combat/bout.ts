@@ -171,6 +171,24 @@ function strike(a: Fighter, b: Fighter, beat: number, own: Blow, other: Blow, hi
         }
     }
 }
+// Both the preview and the resolver use these orders. Only resolution advances the dice.
+function declare(left: Fighter, right: Fighter, one: Order, two: Order, beat: number, yielded: boolean) {
+    prepare(left, one, beat)
+    prepare(right, two, beat)
+    const gap = distance(left, right)
+    const l = movement(left, gap, one)
+    const r = movement(right, gap, two)
+    // A pursuing boot can take a stone vacated on the very same beat.
+    const concede = gap === 2 && l === 1 && r === 1 && yielded
+    left.tile = clamp(left.tile + (concede ? 0 : l), 0, Math.min(6, right.tile - 1 + Number(r < 0)))
+    right.tile = clamp(right.tile - r, left.tile + 1, 7)
+
+    const a = swing(left, right, beat, one, gap)
+    const b = swing(right, left, beat, two, gap)
+    a.first = a.ringing && a.inside && b.attempt && b.inside
+    b.first = b.ringing && b.inside && a.attempt && a.inside
+    return { a, b, yielded: l < 0, left, right }
+}
 export function bout(style: Style, build: Build, name: Rival, seed: number) {
     const foe = rivals[name]
     const left = fighter(style, build, 2)
@@ -181,20 +199,9 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
     let yielded = false
     function step(one: Order, two: Order) {
         beat++
-        prepare(left, one, beat)
-        prepare(right, two, beat)
-        const gap = distance(left, right)
-        const l = movement(left, gap, one)
-        const r = movement(right, gap, two)
-        // A pursuing boot can take a stone vacated on the very same beat.
-        const concede = gap === 2 && l === 1 && r === 1 && yielded
-        left.tile = clamp(left.tile + (concede ? 0 : l), 0, Math.min(6, right.tile - 1 + Number(r < 0)))
-        right.tile = clamp(right.tile - r, left.tile + 1, 7)
-        yielded = l < 0
-        const a = swing(left, right, beat, one, gap)
-        const b = swing(right, left, beat, two, gap)
-        a.first = a.ringing && a.inside && b.attempt && b.inside
-        b.first = b.ringing && b.inside && a.attempt && a.inside
+        const intent = declare(left, right, one, two, beat, yielded)
+        const { a, b } = intent
+        yielded = intent.yielded
         const lh = random()
         const lw = random()
         const rh = random()
@@ -216,6 +223,9 @@ export function bout(style: Style, build: Build, name: Rival, seed: number) {
         left,
         right,
         step,
+        preview(one: Order, two: Order) {
+            return declare({ ...left }, { ...right }, one, two, beat + 1, yielded)
+        },
         get beat() {
             return beat
         },
