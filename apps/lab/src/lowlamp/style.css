@@ -1,0 +1,724 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #0b0a14;
+    color: #fff3c8;
+    font:
+        14px/1.3 ui-monospace,
+        'SF Mono',
+        Menlo,
+        Consolas,
+        monospace;
+    -webkit-text-size-adjust: 100%;
+}
+
+#lowlamp {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.picture {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    image-rendering: pixelated;
+    touch-action: none;
+}
+
+.icon {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    image-rendering: pixelated;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+    outline: 2px solid #ffd76a;
+    outline-offset: 2px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* What you carry and what you have left */
+.top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 0;
+    pointer-events: none;
+}
+
+.bars {
+    display: grid;
+    gap: 4px;
+    width: min(58vw, 300px);
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bar .icon,
+.coins .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.track {
+    position: relative;
+    flex: 1;
+    height: 12px;
+    background: #0b0a14;
+    border: 2px solid #4a4e63;
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: #f0a040;
+}
+
+.bag .fill {
+    background: #7a8296;
+}
+
+.owed {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: #8a4a2c;
+}
+
+.notch {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    width: 3px;
+    margin-left: -1px;
+    background: #fff3c8;
+    transition: left 0.12s;
+}
+
+.notch.off {
+    opacity: 0;
+}
+
+.late .track {
+    border-color: #e0452c;
+    animation: late 0.5s steps(2) infinite;
+}
+
+.late .fill,
+.late .owed {
+    background: #e0452c;
+}
+
+@keyframes late {
+    50% {
+        border-color: #fff3c8;
+    }
+}
+
+.count {
+    min-width: 5ch;
+    font-weight: 700;
+    text-shadow: 0 2px #0b0a14;
+}
+
+.count.full {
+    color: #ffd76a;
+}
+
+.purse {
+    text-align: right;
+    font-weight: 700;
+    text-shadow: 0 2px #0b0a14;
+}
+
+.coins {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 20px;
+    line-height: 24px;
+    color: #ffd76a;
+    font-variant-numeric: tabular-nums;
+}
+
+.depth {
+    font-size: 14px;
+    line-height: 24px;
+    color: #c9bfae;
+}
+
+.corner {
+    position: absolute;
+    top: calc(66px + env(safe-area-inset-top));
+    right: 12px;
+    display: flex;
+    gap: 6px;
+}
+
+.small {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #c9bfae;
+    background: rgb(11 10 20 / 70%);
+    border: 2px solid #4a4e63;
+}
+
+.small.off {
+    color: #7a8296;
+    text-decoration: line-through;
+}
+
+.small.sure {
+    color: #ff8a5c;
+    border-color: #e0452c;
+}
+
+.acts {
+    position: absolute;
+    right: 14px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 10px;
+}
+
+/* In the corner across from the others, under the thumb that does not dig. */
+.act.shed {
+    position: absolute;
+    left: 14px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+}
+
+.shed.urge {
+    border-color: #ff8a5c;
+    background: #5a2430;
+}
+
+.shed.urge .icon {
+    animation: let-go 0.6s cubic-bezier(0.5, 0, 1, 0.6) infinite;
+}
+
+@keyframes let-go {
+    from {
+        transform: translateY(-9px);
+    }
+
+    to {
+        transform: translateY(9px);
+    }
+}
+
+.act {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 76px;
+    height: 76px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgb(26 22 48 / 88%);
+    border: 2px solid #7a8296;
+    box-shadow: 0 4px #0b0a14;
+}
+
+.act:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px #0b0a14;
+}
+
+.act:disabled {
+    opacity: 0.45;
+}
+
+/* Words over the picture */
+.say {
+    position: absolute;
+    top: calc(118px + env(safe-area-inset-top));
+    left: 50%;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    max-width: min(88vw, 420px);
+    padding: 8px 14px 10px;
+    text-align: center;
+    text-wrap: balance;
+    background: rgb(11 10 20 / 84%);
+    border: 2px solid #5a3a5e;
+    opacity: 0;
+    transform: translate(-50%, -8px);
+    transition:
+        opacity 0.2s,
+        transform 0.2s;
+    pointer-events: none;
+}
+
+.say.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.say strong {
+    font-size: 16px;
+    color: #ffd76a;
+}
+
+/* The camp */
+.shop {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(100%, 560px);
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+    background: #1a1630;
+    border-top: 4px solid #6b4632;
+    transform: translate(-50%, 102%);
+    visibility: hidden;
+    transition:
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
+        visibility 0s 0.2s;
+}
+
+.shop.open {
+    transform: translate(-50%, 0);
+    visibility: visible;
+    transition:
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
+        visibility 0s;
+}
+
+.cards {
+    display: grid;
+    gap: 6px;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 12px 9px 8px;
+    text-align: left;
+    background: #2d2f42;
+    border: 2px solid #2d2f42;
+}
+
+.card:disabled {
+    cursor: default;
+    color: #94897f;
+}
+
+.card:disabled .icon {
+    opacity: 0.55;
+}
+
+.card.enough {
+    background: #33274e;
+    border-color: #f0a040;
+}
+
+.card.enough:active {
+    background: #5a3a5e;
+}
+
+.words {
+    flex: 1;
+    min-width: 0;
+}
+
+.words strong {
+    display: block;
+}
+
+.enough .words strong,
+.enough .price {
+    color: #ffd76a;
+}
+
+.does {
+    display: block;
+    font-size: 12px;
+    line-height: 1.25;
+    color: #c9bfae;
+}
+
+.card:disabled .does {
+    color: #94897f;
+}
+
+.price {
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.saved {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: #1a1630;
+}
+
+.saved i {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: #c8703c;
+}
+
+.done .saved {
+    display: none;
+}
+
+.go {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.down {
+    flex: 1;
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0a14;
+    background: #f0a040;
+    box-shadow: inset 0 -4px #c8703c;
+}
+
+.down:active {
+    background: #ffd76a;
+}
+
+/* The thumb: the outer ring is a full push, the inner one the edge where it starts to move. Both are true to size. */
+.stick {
+    position: absolute;
+    inset: 0 auto auto 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.stick.on {
+    opacity: 0.55;
+}
+
+.stick::before,
+.stick b,
+.stick i {
+    content: '';
+    position: absolute;
+    border: 2px solid #c9bfae;
+    border-radius: 50%;
+}
+
+.stick::before {
+    box-sizing: border-box;
+    inset: calc(-1 * var(--leash)) auto auto calc(-1 * var(--leash));
+    width: calc(2 * var(--leash));
+    height: calc(2 * var(--leash));
+}
+
+.stick b {
+    inset: calc(-1 * var(--dead)) auto auto calc(-1 * var(--dead));
+    width: calc(2 * var(--dead));
+    height: calc(2 * var(--dead));
+    border-style: dashed;
+    border-width: 1px;
+}
+
+.stick i {
+    inset: -9px auto auto -9px;
+    width: 18px;
+    height: 18px;
+    background: #c9bfae;
+}
+
+.stick.moves i {
+    background: #f0a040;
+    border-color: #ffd76a;
+}
+
+/* A mouse has keys beside it. */
+@media not all and (any-pointer: coarse) {
+    .stick-button {
+        display: none;
+    }
+}
+
+.tuner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    gap: 14px;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    background: rgb(11 10 20 / 92%);
+}
+
+.pad {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    background: #1a1630;
+    border: 2px solid #4a4e63;
+}
+
+.pad .stick {
+    opacity: 1;
+}
+
+.arrow {
+    position: absolute;
+    border: 14px solid transparent;
+    pointer-events: none;
+}
+
+.arrow.to-up {
+    top: 8px;
+    left: calc(50% - 14px);
+    border-bottom-color: #4a4e63;
+}
+
+.arrow.to-down {
+    bottom: 8px;
+    left: calc(50% - 14px);
+    border-top-color: #4a4e63;
+}
+
+.arrow.to-left {
+    left: 8px;
+    top: calc(50% - 14px);
+    border-right-color: #4a4e63;
+}
+
+.arrow.to-right {
+    right: 8px;
+    top: calc(50% - 14px);
+    border-left-color: #4a4e63;
+}
+
+.arrow.to-up.on {
+    border-bottom-color: #ffd76a;
+}
+
+.arrow.to-down.on {
+    border-top-color: #ffd76a;
+}
+
+.arrow.to-left.on {
+    border-right-color: #ffd76a;
+}
+
+.arrow.to-right.on {
+    border-left-color: #ffd76a;
+}
+
+.sizes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.sizes button {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    max-width: 72px;
+    height: 56px;
+    background: #2d2f42;
+    border: 2px solid #2d2f42;
+}
+
+.sizes button.on {
+    background: #33274e;
+    border-color: #f0a040;
+}
+
+.sizes i {
+    background: #7a8296;
+    border-radius: 50%;
+}
+
+.sizes .on i {
+    background: #ffd76a;
+}
+
+/* The camera pulled out */
+.pulled .top,
+.pulled .corner,
+.pulled .acts,
+.pulled .shed,
+.pulled .say,
+.pulled .shop {
+    display: none;
+}
+
+.whole {
+    position: absolute;
+    inset: auto 0 0;
+    display: none;
+    justify-items: center;
+    gap: 8px;
+    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+    text-align: center;
+    text-wrap: balance;
+}
+
+.whole.on {
+    display: grid;
+}
+
+.whole.end {
+    padding-top: 64px;
+    background: linear-gradient(transparent, rgb(11 10 20 / 92%) 45%);
+    animation: rise 1.4s;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+    }
+}
+
+.whole h1 {
+    margin: 0;
+    max-width: 24ch;
+    font-size: 21px;
+    line-height: 1.2;
+    color: #ffd76a;
+}
+
+.whole p {
+    margin: 0;
+    max-width: 44ch;
+}
+
+.whole small {
+    color: #94897f;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.row .down {
+    flex: none;
+    min-width: 140px;
+}
+
+.labels span {
+    position: absolute;
+    padding: 1px 5px;
+    font-size: 11px;
+    color: #c9bfae;
+    background: rgb(11 10 20 / 72%);
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .whole.end ~ .labels {
+        display: none;
+    }
+}
+
+@media (min-aspect-ratio: 1/1) {
+    .shop {
+        left: auto;
+        right: 0;
+        bottom: 0;
+        width: 400px;
+        max-height: 100%;
+        overflow: auto;
+        border-left: 4px solid #6b4632;
+        transform: translateX(102%);
+    }
+
+    .shop.open {
+        transform: none;
+    }
+
+    .say {
+        top: 26px;
+    }
+
+    .whole.end {
+        inset: auto auto 0 0;
+        justify-items: start;
+        width: 36vw;
+        min-width: 320px;
+        padding: 24px 24px 40px 40px;
+        text-align: left;
+        background: none;
+    }
+}
+
+/* A phone on its side: the words go below, clear of the buttons in the corner. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+    .say {
+        top: auto;
+        bottom: 12px;
+        max-width: 36vw;
+    }
+}
+
+/* Four buttons in a row on the narrowest phones. */
+@media (max-width: 359px) {
+    .act {
+        width: 64px;
+    }
+}
+
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+    .card {
+        min-height: 46px;
+        padding-block: 3px 6px;
+    }
+
+    .shop {
+        padding-top: 8px;
+    }
+
+    /* The figure and the coins stay in sight; the last cards are a flick away. */
+    .cards {
+        max-height: calc(100dvh - 250px);
+        overflow-y: auto;
+        touch-action: pan-y;
+    }
+}
