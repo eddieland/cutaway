@@ -209,6 +209,12 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
             splats.add(p.target, taken.damage, now, taken.damage >= 10 || taken.flare)
         }
     }
+    // Advance before resolution so a fresh splat and the weapon both start at contact age zero.
+    function advance(dt: number) {
+        now += dt
+        a.age += dt
+        b.age += dt
+    }
     function resolve(one: Blow, two: Blow, shot: Blow | undefined) {
         if (shot?.contact) {
             shotAt = now
@@ -264,48 +270,51 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         const angle = p.dir * Math.PI * 0.5
         const land = p.blow?.contact ? clamp(1 - p.age / 0.25) : 0
         if (f.home === 'Hoof') {
-            const lift = clamp(windup * 1.36) * clamp((1 - windup) * 7)
-            model(ram, x + 1.58, 0.174 + lift * 0.08, 0, 0, 0.126, lift * 0.32 - land * 0.065 - p.drop * 1.42)
+            const lift = clamp(windup * 1.36) * clamp((1 - windup) * 13)
+            model(ram, x + 1.58, 0.174 + lift * 0.08, 0, 0, 0.126, lift * 0.32 - land * 0.065 - p.drop * 0.33)
         } else if (f.home === 'Peck') {
-            const flap = clamp(windup * 2.6) * clamp((1 - windup) * 4)
-            const y = 0.15 + 0.073 * Math.sin(now * 6) + 0.22 * flap - 0.48 * p.drop
-            const u = x + 0.1 - 0.36 * land
-            model(rook, u, y, 0, 0, 1, 0.32 * flap - 0.44 * land - p.drop * 1.31)
+            const flap = clamp(windup * 2.6) * clamp((1 - windup) * 7)
+            const y = 0.086 + 0.039 * Math.sin(now * 6) * (1 - p.drop) + (f.second ? 0.01 : 0.38) * flap + 0.65 * p.drop
+            const u = x + 0.12 - 0.11 * land + 0.18 * p.drop + (f.second ? 0.36 * flap : 0)
+            const tilt = (f.second ? -0.36 : 0.26) * flap - 0.24 * land - p.drop * 1.38
+            model(rook, u, y, 0, 0, 1, tilt)
             for (let sign = -1; sign <= 1; sign += 2) {
                 model(
                     wings,
-                    u,
-                    y + 0.9,
-                    sign * (0.37 + 0.27 * flap),
+                    u + 0.86 * Math.sin(tilt),
+                    y + 0.86 * Math.cos(tilt),
+                    sign * (0.37 + (f.second ? 0.16 : 0.27) * flap),
                     -sign * 0.46,
                     1,
-                    0.15 - flap * (f.second ? 1.62 : 1.22),
+                    0.15 + flap * (f.second ? 0.61 : -1.59) + 0.6 * p.drop,
                 )
             }
         } else if (f.home === 'Claw') {
             const large = f.weapon === 'Crush'
-            const rise = clamp(windup * 1.86) * clamp((1 - windup) * 7)
+            const rise = clamp(windup * 1.86) * clamp((1 - windup) * 13)
             const base = x + 0.32
-            const y = 0.06 + 0.045 * Math.sin(now * 4)
-            model(latch, base, y, 0, 0, 1, 0.16 * rise - p.drop * 1.6)
+            const y = 0.06 + 0.045 * Math.sin(now * 4) * (1 - p.drop) - 0.49 * p.drop
+            model(latch, base, y, 0, 0, 1, 0.09 * rise - p.drop * 0.32)
             const big = large ? rise : 0
             const small = large ? 0 : rise
             const open = gameBeat <= f.openUntil && f.openUntil > 0
             model(
                 claws,
-                base - 0.27 - (large ? land * 0.54 : 0),
-                y + 0.66 + 0.25 * small - p.drop,
-                -0.51,
-                0.85,
-                0.9 * small + (open ? -0.64 : 0.04),
+                base - 0.39 - (large ? land * 0.59 : 0) - 0.2 * small,
+                y + 0.66 + 0.23 * small,
+                0.55,
+                0.28,
+                0.86,
+                0.81 * small + (open ? -0.56 : 0.01),
             )
             model(
                 claws,
-                base - 0.25 - (large ? 0 : land * 0.57),
-                y + 0.75 + 0.48 * big - p.drop,
-                0.5,
-                1.14,
-                1.29 * big + (open ? -0.58 : 0.07),
+                base - 0.08 - (large ? 0 : land * 0.24) - 0.21 * big,
+                y + 0.68 + 0.38 * big,
+                -0.34,
+                -0.16,
+                1.3,
+                1.66 * big + (open ? -0.42 : -0.19),
             )
         } else {
             const body =
@@ -440,7 +449,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
             c.stroke()
         }
         if (p.age < 0.58 && p.taken?.contact && !p.taken.damage && p.taken.contact !== 'Hush') {
-            text(c, p.taken.contact, u, v - 22 - p.age * 25, '#fff6e4', 16)
+            text(c, p.taken.contact, u, v + 39 - p.age * 19, '#fff6e4', 16)
         }
     }
     function trail(p: Actor, q: Actor, f: Fighter) {
@@ -466,7 +475,6 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         remaining: number,
         dt: number,
     ) {
-        now += dt
         a.telegraph = intent ? intent.a.attempt || intent.a.first : false
         b.telegraph = intent ? intent.b.attempt || intent.b.first : false
         rig.count = 0
@@ -535,8 +543,6 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
                 14,
             )
         }
-        a.age += dt
-        b.age += dt
     }
-    return { draw, reset, say, resolve }
+    return { advance, draw, reset, say, resolve }
 }

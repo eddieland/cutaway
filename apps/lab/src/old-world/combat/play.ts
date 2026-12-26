@@ -3,6 +3,7 @@ import { badge } from './badges.ts'
 import { arms, bout, skill, distance, edge, rivals, styles, timer, until } from './bout.ts'
 import type { Blow, Build, Fighter, Order, Rival, Style } from './bout.ts'
 import { noise } from './noise.ts'
+import { defeat } from './recap.ts'
 import { yard } from './yard.ts'
 
 function node<T extends HTMLElement>(selector: string, kind: new () => T): T {
@@ -20,6 +21,7 @@ const land = node('#land', HTMLCanvasElement)
 const scene = yard(land, node('#ink', HTMLCanvasElement))
 const sound = noise()
 const guide = node('#guide', HTMLDialogElement)
+const captions = node('#captions', HTMLInputElement)
 const rival = node('#rival', HTMLSelectElement)
 const pace = node('#pace div', HTMLElement)
 const fight = key('fight')
@@ -53,6 +55,7 @@ let lastFrame = -1
 let intent = game.preview('wait', 'wait')
 let quiet = 0
 let hits = ''
+let lastBlow = ''
 let prior = seed
 const next = key('next')
 const retry = key('retry')
@@ -65,13 +68,17 @@ function hint() {
         return 'Outshoot mudPie. Deal 28 and survive to win the brass.'
     }
     if (name === 'Malt rook') {
-        return 'Two pecks in a row. Answer as the wings lift.'
+        return build === 'Round'
+            ? 'Wings high, then low. Two pecks in a row.'
+            : 'Wings high, then low. Answer either peck.'
     }
     if (name === 'Kiln ram') {
-        return 'Back out of the stomp. Ring to finish it first.'
+        return build === 'Round' ? 'Step Back as the hooves rise.' : 'Back out of the stomp. Ring to finish it first.'
     }
     if (name === 'Fen latch') {
-        return 'Answer the small claw. Back away from the big one.'
+        return build === 'Round'
+            ? 'Flare pierces the shell. Back away from the big claw.'
+            : 'Answer the small claw. Back away from the big one.'
     }
     return build === 'Round'
         ? 'Switch freely or train Defense with Guard.'
@@ -118,7 +125,8 @@ function score(id: string, f: Fighter, label: string, due: number) {
     node(`#${id} strong`, HTMLElement).textContent = label
     node(`#${id} b`, HTMLElement).textContent = `${f.hp} / ${f.max}`
     node(`#${id} i`, HTMLElement).style.width = `${(100 * f.hp) / f.max}%`
-    node(`#${id} span`, HTMLElement).textContent = `${f.weapon} · ${f.armed ? 'Flare' : f.beast ? 'Wild' : f.build}`
+    node(`#${id} span`, HTMLElement).textContent =
+        f.beast && !captions.checked ? 'Wild' : `${f.weapon} · ${f.armed ? 'Flare' : f.beast ? 'Wild' : f.build}`
     const mark = node(`#${id} em`, HTMLElement)
     mark.classList.toggle('now', due === 1 && phase === 'running')
     mark.textContent =
@@ -135,14 +143,24 @@ function score(id: string, f: Fighter, label: string, due: number) {
                 : `In ${due}`
 }
 function outcome(blow: Blow, who: string) {
-    if (blow.ringing && !blow.first) {
+    if (blow.contact === 'Hush') {
         return `${who} rang empty`
     }
     if (!blow.contact) {
         return ''
     }
     const what = blow.flare ? `${who} · Flare` : blow.first ? `${who} · Answer` : who
-    return blow.damage ? `${what} hit ${blow.damage}` : `${what} · ${blow.contact}`
+    const defender = who === target() ? 'You' : target()
+    const miss =
+        blow.contact === 'Dodge'
+            ? `${defender} dodged`
+            : blow.contact === 'Parry'
+              ? `${defender} parried`
+              : blow.contact === 'Short'
+                ? `${who} fell short`
+                : `${who === 'You' ? 'Your' : `${who}'s`} blow bounced off`
+    const result = blow.damage ? `${what} hit ${blow.damage}` : miss
+    return blow.ringing && !blow.first ? `Empty ring · ${result}` : result
 }
 function show() {
     const { left: a, right: b, beat } = game
@@ -189,6 +207,7 @@ function show() {
     }
     key('answer').classList.toggle('live', rivalNext && !key('answer').disabled)
     node('#answer b', HTMLElement).textContent = String(a.bells)
+    node('#back b', HTMLElement).textContent = String(a.tile)
     node('#eat b', HTMLElement).textContent = String(a.food)
     node('#flare b', HTMLElement).textContent = a.armed ? 'On' : `${a.charge}/3`
     const trained = a.stance === 'Guard' ? 'Defense' : a.weapon === 'Bow' || a.weapon === 'Spark' ? a.weapon : 'Blade'
@@ -208,11 +227,12 @@ function show() {
     const gap = distance(a, b)
     if (phase === 'ready') {
         message.textContent = game.guest ? 'Race for the brass' : `Tap ${name} to ${b.beast ? 'hunt' : 'duel'}`
-        note.textContent = hint()
+        note.textContent = b.beast && !captions.checked && !game.guest ? '' : hint()
         order.textContent = `${names[style]} · ${matchup}`
     } else if (active) {
         message.textContent =
-            forecast() || (youNext ? 'Your swing next' : `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`)
+            (b.beast && !captions.checked ? '' : forecast()) ||
+            (youNext ? 'Your swing next' : `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`)
         note.textContent = hits || 'Locked on · Your fighter attacks automatically'
         order.textContent =
             queued === 'wait'
@@ -231,8 +251,8 @@ function show() {
         if (game.guest && won) {
             message.textContent = game.points >= 28 ? 'mudPie wins the brass' : 'The brass is yours'
         }
-        if (!a.hp && !game.guest) {
-            lesson.textContent = hint()
+        if (!a.hp) {
+            note.textContent = lastBlow
         }
         order.textContent = `${beat} beats`
     }
@@ -315,8 +335,11 @@ function tick() {
         scene.say('felt that from here')
     }
     if (!a.hp || !b.hp) {
+        if (!a.hp) {
+            lastBlow = defeat(intent, result, queued)
+        }
         phase = 'ended'
-        scene.say(!a.hp && !b.hp ? 'call it even?' : a.hp ? 'again again!' : a.food ? 'rolls in pocket!' : 'so close')
+        scene.say(!a.hp && !b.hp ? 'call it even?' : a.hp ? 'again again!' : 'down!')
         sound.sound(103, 0.37, 0.18, true)
     }
     queued = 'wait'
@@ -394,6 +417,7 @@ key('sound').addEventListener('click', () => {
     badge(key('sound'), muted ? 'quiet' : 'sound')
     key('sound').setAttribute('aria-label', muted ? 'Enable sound' : 'Mute')
 })
+captions.addEventListener('change', show)
 key('help').addEventListener('click', () => guide.showModal())
 document.addEventListener('visibilitychange', () => {
     lastFrame = -1
@@ -402,6 +426,7 @@ function frame(ms: number) {
     const dt = lastFrame < 0 ? 0 : Math.min(0.25, (ms - lastFrame) * 0.001)
     lastFrame = ms
     if (!guide.open && !document.hidden) {
+        scene.advance(dt)
         if (phase === 'running') {
             fraction += dt / beatSec
             if (fraction >= 1) {

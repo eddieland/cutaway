@@ -148,6 +148,28 @@ apparent skill payoff hides 49.6% stalled mirrors between different pures. Borro
 slipping out of reach. Borrow the plate's public countdown for a lethal windup. Leave death final. The plate's pure duel
 is a warning that a dramatic ending can have very little player influence.
 
+## Play the same loss twice
+
+On a fresh page choose Pure, Blade. One tap beats the Malt rook in 11 beats. Next beast, Hunt. Stand still and the Kiln
+ram kills you on 17 with 9 left. Same rolls. Back on 5, 11 and 17, Flare on 21, Answer on 23, eat on 24 and Answer
+on 29. Next beast, Hunt.
+
+Here is a small argument for keeping the clock. Answer on 4 and 10, Back on 6, 12 and 18, Flare on 7 and 17, eat on 11
+and 13. The Fen latch kills you on 24 with 5 left. Tap Same rolls. Move only the bite on 13 to 9. Now you win on 22 with
+15 left. Taking the first bite with just seven missing costs a point of healing, moves a cut off a crush and keeps a
+later attack inside the opening. The entire difference is visible on the same dice.
+
+I played ten duels and hunts through the controls, then six more on the creature ladder, including those two repeats and
+the contested ram. A Chromium script stepped the animation clock, waited 150–300 ms into a beat and tapped at 390 × 844
+or clicked with a mouse. It checked for the queue before resolution, an audio source start and a splat on the frame of a
+health drop. The ladder run saw 25 orders and 41 such frames. This checks scheduling. Speaker latency and phone frame
+rate still need a device.
+
+I compared six frames per action at half width with all overlays hidden. The near claw now reaches across the chest for
+the nip. The far one rises over the eyes for the crush. A rook jumps with high wings, draws low with folded wings, then
+lunges. The ram walks level and tips onto its rear feet for a stomp. The guide can turn attack captions off. After a
+fall the line under the result reads the weapon, beat and circumstance from that exchange.
+
 ## For skills and economy
 
 Treat these names as the handoff. The yard supplies temporary kits and keeps practice only for this bout. No jobs,
@@ -236,3 +258,71 @@ is cuts + shafts + chips. The hour estimate keeps the same six-second turnaround
 | Kiln ram   |        7.84 |       84.16 |  15.84 | 30.52 |  1.75 | 4.06 |   2.56 |  2.16 |       0.89 |   1.85 |      148 |
 | Fen latch  |        0.03 |       32.33 |  67.67 | 24.83 |  1.88 | 3.17 |   2.27 |  1.90 |       1.00 |   1.43 |      172 |
 | Prize bout |       36.13 |       64.83 |   0.06 | 18.42 |  0.62 | 2.44 |   1.57 |  1.34 |       0.56 |   1.01 |      211 |
+
+#### 2026-12-26 · A second encounter on the road
+
+The road's fresh second kit hides most of the danger. Of 7,342 Kiln ram wins with a finite pack, 5,619 left no bread.
+Only 248 beat the next resident (3.38%). On the same resident and dice with health and supplies restored, 3,173 did
+(43.22%). After the Fen latch that comparison is 48 against 1,121 out of 2,849 (1.68% against 39.35%). After the Malt
+rook it is 1,963 against 3,908 out of 9,000 (21.81% against 43.42%). Those are conditional rates for an exposed trip. A
+second attack immediately after a hard creature plays like a death sentence. Give the player a chance to see the rival
+and turn back.
+
+- The **Yard** column splits the previous table by starting kit, 1,000 timed fights per row. **First** uses the same
+  creature, player and dice with a finite road pack. For this stress test I took two Hearth rolls and one six-piece lot
+  each of rook shafts and kiln chips from the skills study at `c568039`. A dry hand switches to Reed knife on the next
+  order. The seal still applies. In the uncapped yard 3,851 of 9,000 ram starts would have needed a seventh shaft or
+  chip. No prices, repairs, new carrying rules or changes to the playable kit here.
+- **Onward** counts wins out of 1,000. Each winner immediately meets a timed resident from the skills study (MrsKnife,
+  SirSock, teaTax or oldMoss, rotated evenly before conditioning). No healing, food, ammunition or repair between
+  fights. Keep the wear. Bells refill per bout as agreed. Both sides start on their home weapon, fresh clocks and empty
+  Flare. Both use the original resident timer. **Empty** is the percentage arriving without bread.
+- **Second** counts only that additional encounter, conditional on arrival. **Win** and **Fresh** are percentages of
+  arrivals beating that resident, with the remaining kit and with a fresh pack and health on identical dice. **Both** is
+  the percentage of all starts winning twice without a refill. The prize variant requires winning the brass to go on.
+  Small onward counts are noisy. This tests a guaranteed second fight on a win. The frequency of exposure belongs to the
+  road.
+- Each bill is **Hearth rolls / cuts / rook shafts / kiln chips** per start of that fight. Add the last three for wear.
+  Misses, losses and double falls count. For cost per departure add First to Second × Onward / 1,000. For exact loads
+  use `loads(name)` from [road.ts](combat/road.ts). Each record pairs the uncapped yard ledger with both road bills,
+  seeds and the matched fresh result. The hunt test prints this table and checks the pack never goes negative. A new
+  sealed player gets the first bells free. Replacement fittings remain optional.
+
+| Encounter  | Start       | Yard                 | First                  | Onward | Empty % | Second                    | Win % | Fresh % | Both % |
+| ---------- | ----------- | -------------------- | ---------------------- | -----: | ------: | ------------------------- | ----: | ------: | -----: |
+| Malt rook  | Pure Blade  | 0.15 / 3.77 / 0 / 0  | 0.15 / 3.77 / 0 / 0    |   1000 |     0.9 | 1.81 / 5.57 / 0 / 0       |  25.2 |    36.4 |   25.2 |
+| Malt rook  | Pure Bow    | 0.14 / 0 / 3.50 / 0  | 0.14 / 0.01 / 3.50 / 0 |   1000 |     1.1 | 1.83 / 2.57 / 2.50 / 0    |   7.8 |    34.8 |    7.8 |
+| Malt rook  | Pure Spark  | 0.13 / 0 / 0 / 3.02  | 0.13 / 0.01 / 0 / 3.01 |   1000 |     0.5 | 1.77 / 1.97 / 0 / 2.97    |  27.9 |    50.9 |   27.9 |
+| Malt rook  | Half Blade  | 0.28 / 4.22 / 0 / 0  | 0.28 / 4.22 / 0 / 0    |   1000 |     3.5 | 1.72 / 5.56 / 0 / 0       |  17.8 |    34.3 |   17.8 |
+| Malt rook  | Half Bow    | 0.53 / 0 / 3.79 / 0  | 0.53 / 0.02 / 3.77 / 0 |   1000 |     5.8 | 1.46 / 3.10 / 2.23 / 0    |   8.0 |    26.7 |    8.0 |
+| Malt rook  | Half Spark  | 0.35 / 0 / 0 / 3.26  | 0.35 / 0.02 / 0 / 3.24 |   1000 |     2.1 | 1.64 / 2.16 / 0 / 2.68    |  15.2 |    37.0 |   15.2 |
+| Malt rook  | Round Blade | 0.76 / 4.78 / 0 / 0  | 0.76 / 4.78 / 0 / 0    |   1000 |    11.6 | 1.23 / 2.10 / 1.75 / 1.71 |  35.2 |    53.2 |   35.2 |
+| Malt rook  | Round Bow   | 0.90 / 0 / 4.15 / 0  | 0.90 / 0.07 / 4.08 / 0 |   1000 |    19.7 | 1.09 / 3.17 / 0.90 / 1.41 |  28.0 |    60.0 |   28.0 |
+| Malt rook  | Round Spark | 0.82 / 0 / 0 / 3.63  | 0.82 / 0.03 / 0 / 3.60 |   1000 |    14.3 | 1.18 / 2.69 / 1.82 / 1.08 |  31.2 |    57.5 |   31.2 |
+| Kiln ram   | Pure Blade  | 1.74 / 11.12 / 0 / 0 | 1.74 / 11.12 / 0 / 0   |    931 |    72.5 | 0.27 / 3.33 / 0 / 0       |   3.0 |    36.7 |    2.8 |
+| Kiln ram   | Pure Bow    | 1.42 / 0 / 6.97 / 0  | 1.56 / 1.39 / 5.88 / 0 |    816 |    60.3 | 0.54 / 2.81 / 0.14 / 0    |   1.7 |    35.0 |    1.4 |
+| Kiln ram   | Pure Spark  | 1.53 / 0 / 0 / 5.91  | 1.50 / 0.72 / 0 / 5.48 |    893 |    56.4 | 0.54 / 2.72 / 0 / 0.58    |   1.6 |    51.1 |    1.4 |
+| Kiln ram   | Half Blade  | 1.90 / 12.13 / 0 / 0 | 1.90 / 12.13 / 0 / 0   |    783 |    86.6 | 0.13 / 2.83 / 0 / 0       |   2.6 |    34.4 |    2.0 |
+| Kiln ram   | Half Bow    | 1.75 / 0 / 7.66 / 0  | 1.81 / 2.38 / 5.99 / 0 |    798 |    77.1 | 0.24 / 2.80 / 0.01 / 0    |   1.9 |    25.9 |    1.5 |
+| Kiln ram   | Half Spark  | 1.81 / 0 / 0 / 6.41  | 1.82 / 0.90 / 0 / 5.74 |    806 |    79.9 | 0.22 / 2.60 / 0 / 0.32    |   1.5 |    36.4 |    1.2 |
+| Kiln ram   | Round Blade | 1.88 / 13.30 / 0 / 0 | 1.88 / 13.30 / 0 / 0   |    769 |    90.2 | 0.15 / 0.86 / 0.80 / 0.96 |   6.6 |    53.1 |    5.1 |
+| Kiln ram   | Round Bow   | 1.86 / 0 / 8.45 / 0  | 1.85 / 2.99 / 6.00 / 0 |    807 |    87.5 | 0.18 / 2.03 / 0 / 0.76    |   6.2 |    59.6 |    5.0 |
+| Kiln ram   | Round Spark | 1.82 / 0 / 0 / 7.08  | 1.81 / 1.55 / 0 / 5.91 |    739 |    82.7 | 0.25 / 1.75 / 1.00 / 0.05 |   6.0 |    58.3 |    4.4 |
+| Fen latch  | Pure Blade  | 1.90 / 8.48 / 0 / 0  | 1.90 / 8.48 / 0 / 0    |    801 |    87.5 | 0.12 / 3.66 / 0 / 0       |   2.5 |    36.5 |    2.0 |
+| Fen latch  | Pure Bow    | 1.69 / 0 / 6.43 / 0  | 1.69 / 0.76 / 5.82 / 0 |    595 |    47.6 | 0.51 / 2.59 / 0.31 / 0    |   0.5 |    35.0 |    0.3 |
+| Fen latch  | Pure Spark  | 1.59 / 0 / 0 / 5.58  | 1.59 / 0.27 / 0 / 5.37 |    573 |    37.5 | 0.66 / 2.76 / 0 / 1.02    |   2.4 |    49.4 |    1.4 |
+| Fen latch  | Half Blade  | 1.92 / 9.94 / 0 / 0  | 1.92 / 9.94 / 0 / 0    |    245 |    72.7 | 0.31 / 2.64 / 0 / 0       |   2.9 |    31.4 |    0.7 |
+| Fen latch  | Half Bow    | 1.98 / 0 / 7.20 / 0  | 1.99 / 1.42 / 5.99 / 0 |    137 |    94.9 | 0.05 / 1.57 / 0.09 / 0    |   0.0 |    29.2 |    0.0 |
+| Fen latch  | Half Spark  | 1.89 / 0 / 0 / 5.87  | 1.89 / 0.16 / 0 / 5.72 |    247 |    59.1 | 0.47 / 2.23 / 0 / 0.50    |   1.2 |    33.6 |    0.3 |
+| Fen latch  | Round Blade | 2.00 / 10.12 / 0 / 0 | 2.00 / 10.12 / 0 / 0   |     77 |    97.4 | 0.04 / 0.58 / 0.66 / 0.83 |   0.0 |    54.5 |    0.0 |
+| Fen latch  | Round Bow   | 2.00 / 0 / 6.84 / 0  | 2.00 / 0.94 / 5.99 / 0 |    110 |    96.4 | 0.05 / 1.29 / 0 / 0.67    |   0.9 |    54.5 |    0.1 |
+| Fen latch  | Round Spark | 2.00 / 0 / 0 / 5.65  | 2.00 / 0.25 / 0 / 5.42 |     64 |    98.4 | 0.02 / 1.08 / 0.77 / 0    |   0.0 |    56.3 |    0.0 |
+| Prize bout | Pure Blade  | 0.55 / 6.93 / 0 / 0  | 0.55 / 6.93 / 0 / 0    |    521 |    17.3 | 1.35 / 5.21 / 0 / 0       |  18.4 |    33.6 |    9.6 |
+| Prize bout | Pure Bow    | 0.57 / 0 / 4.53 / 0  | 0.58 / 0.02 / 4.50 / 0 |    904 |    16.4 | 1.44 / 3.33 / 1.52 / 0    |   5.5 |    35.0 |    5.0 |
+| Prize bout | Pure Spark  | 0.34 / 0 / 0 / 3.92  | 0.34 / 0.03 / 0 / 3.90 |    861 |     8.7 | 1.64 / 2.57 / 0 / 2.13    |  15.0 |    50.8 |   12.9 |
+| Prize bout | Half Blade  | 0.66 / 7.30 / 0 / 0  | 0.66 / 7.30 / 0 / 0    |    370 |    23.2 | 1.19 / 5.49 / 0 / 0       |  17.3 |    30.5 |    6.4 |
+| Prize bout | Half Bow    | 0.77 / 0 / 4.80 / 0  | 0.77 / 0.08 / 4.74 / 0 |    840 |    22.0 | 1.30 / 4.34 / 1.30 / 0    |   8.7 |    26.7 |    7.3 |
+| Prize bout | Half Spark  | 0.46 / 0 / 0 / 4.05  | 0.46 / 0.01 / 0 / 4.05 |    813 |    11.8 | 1.58 / 3.26 / 0 / 1.97    |  11.8 |    36.7 |    9.6 |
+| Prize bout | Round Blade | 0.63 / 7.69 / 0 / 0  | 0.63 / 7.69 / 0 / 0    |    219 |    31.5 | 1.21 / 2.06 / 1.59 / 1.55 |  32.4 |    53.0 |    7.1 |
+| Prize bout | Round Bow   | 0.95 / 0 / 4.79 / 0  | 0.95 / 0.09 / 4.71 / 0 |    636 |    26.3 | 1.21 / 3.61 / 0.65 / 1.33 |  31.1 |    59.9 |   19.8 |
+| Prize bout | Round Spark | 0.65 / 0 / 0 / 4.12  | 0.65 / 0.02 / 0 / 4.10 |    667 |    17.2 | 1.45 / 2.70 / 1.74 / 0.90 |  25.9 |    57.0 |   17.3 |
