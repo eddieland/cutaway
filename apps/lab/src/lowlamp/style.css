@@ -111,6 +111,13 @@ button:focus-visible {
     background: #7a8296;
 }
 
+.owed {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: #8a4a2c;
+}
+
 .notch {
     position: absolute;
     top: -5px;
@@ -118,6 +125,7 @@ button:focus-visible {
     width: 3px;
     margin-left: -1px;
     background: #fff3c8;
+    transition: left 0.12s;
 }
 
 .notch.off {
@@ -129,7 +137,8 @@ button:focus-visible {
     animation: late 0.5s steps(2) infinite;
 }
 
-.late .fill {
+.late .fill,
+.late .owed {
     background: #e0452c;
 }
 
@@ -205,6 +214,32 @@ button:focus-visible {
     bottom: calc(22px + env(safe-area-inset-bottom));
     display: flex;
     gap: 10px;
+}
+
+/* In the corner across from the others, under the thumb that does not dig. */
+.act.shed {
+    position: absolute;
+    left: 14px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+}
+
+.shed.urge {
+    border-color: #ff8a5c;
+    background: #5a2430;
+}
+
+.shed.urge .icon {
+    animation: let-go 0.6s cubic-bezier(0.5, 0, 1, 0.6) infinite;
+}
+
+@keyframes let-go {
+    from {
+        transform: translateY(-9px);
+    }
+
+    to {
+        transform: translateY(9px);
+    }
 }
 
 .act {
@@ -428,6 +463,7 @@ button:focus-visible {
 .pulled .top,
 .pulled .corner,
 .pulled .acts,
+.pulled .shed,
 .pulled .say,
 .pulled .shop {
     display: none;
@@ -530,6 +566,13 @@ button:focus-visible {
         padding: 24px 24px 40px 40px;
         text-align: left;
         background: none;
+    }
+}
+
+/* Four buttons in a row on the narrowest phones. */
+@media (max-width: 359px) {
+    .act {
+        width: 64px;
     }
 }
 

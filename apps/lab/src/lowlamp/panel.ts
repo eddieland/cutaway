@@ -1,9 +1,10 @@
 /** Everything on the page that is not the picture: the lamp and the bag, the shop, the buttons, the words. */
 import { canvasOf, drawSprite } from './art.ts'
 import type { Art } from './art.ts'
+import type { Mark } from './mark.ts'
 import { LINES, SHOP, nextTier } from './shop.ts'
 import type { Line } from './shop.ts'
-import { bagSize, homeTime, lampFull } from './sim.ts'
+import { bagSize, lampFull, leastOf, pieceLayer } from './sim.ts'
 import type { Game } from './sim.ts'
 import { SPRITES } from './sprites.ts'
 import type { SpriteName } from './sprites.ts'
@@ -22,6 +23,8 @@ export interface Presses {
     down: () => void
     home: () => void
     bomb: () => void
+    shed: () => void
+    balloon: () => void
     map: () => void
     quiet: () => boolean
     over: () => void
@@ -56,6 +59,8 @@ interface Card {
     fill: HTMLElement
 }
 
+const ORE_ART = ['ore-1', 'ore-2', 'ore-3', 'ore-4', 'ore-5'] as const
+
 export class Panel {
     /** CSS pixels from the bottom of the page that the open shop covers. */
     covered = 0
@@ -64,7 +69,15 @@ export class Panel {
     readonly #root: HTMLElement
     readonly #lamp: HTMLElement
     readonly #lampFill: HTMLElement
+    readonly #owed: HTMLElement
     readonly #notch: HTMLElement
+    readonly #shed: HTMLButtonElement
+    readonly #shedPicture: CanvasRenderingContext2D
+    readonly #shedText: HTMLElement
+    #shedPiece = -1
+    #bagCount = 0
+    readonly #balloon: HTMLButtonElement
+    readonly #balloonText: HTMLElement
     readonly #bag: HTMLElement
     readonly #bagFill: HTMLElement
     readonly #coins: HTMLElement
@@ -82,8 +95,6 @@ export class Panel {
     readonly #whole: HTMLElement
     readonly #labels: HTMLElement
     #sayLeft = 0
-    #homeAge = 0
-    #homeS = 0
     #shownCoins = 0
     readonly #art: Art
 
@@ -96,6 +107,8 @@ export class Panel {
         this.#lamp.append(this.#icon('icon-lamp'))
         const lampTrack = make('div', 'track', this.#lamp)
         this.#lampFill = make('i', 'fill', lampTrack)
+        // The part of the lamp that the way home has already spoken for.
+        this.#owed = make('i', 'owed', lampTrack)
         this.#notch = make('b', 'notch', lampTrack)
         this.#notch.title = 'What the way home takes'
         const bagRow = make('div', 'bar bag', bars)
@@ -118,7 +131,24 @@ export class Panel {
         })
         this.quietButton = quiet
 
+        // In the corner of the other thumb. It shows the piece that would go.
+        this.#shed = make('button', 'act shed', root)
+        const [shedCanvas, shedPicture] = canvasOf(16, 16)
+        shedCanvas.className = 'icon'
+        this.#shed.append(shedCanvas)
+        this.#shedPicture = shedPicture
+        this.#shedText = make('span', '', this.#shed)
+        this.#shed.addEventListener('click', presses.shed)
+
         const acts = make('div', 'acts', root)
+        this.#balloon = make('button', 'act', acts)
+        const [balloonCanvas, balloonPicture] = canvasOf(16, 16)
+        // Its paper only: the upper half of the picture.
+        drawSprite(balloonPicture, art, 'balloon', 0, 0, 0)
+        balloonCanvas.className = 'icon'
+        this.#balloon.append(balloonCanvas)
+        this.#balloonText = make('span', '', this.#balloon)
+        this.#balloon.addEventListener('click', presses.balloon)
         this.#bomb = make('button', 'act', acts)
         this.#bomb.append(this.#icon('icon-bomb'))
         this.#bombText = make('span', '', this.#bomb)
@@ -183,7 +213,7 @@ export class Panel {
         this.#say.classList.remove('on')
     }
 
-    update(game: Game, shopOpen: boolean, dt: number): void {
+    update(game: Game, mark: Mark, shopOpen: boolean, dt: number, keys: boolean): void {
         if (this.#sayLeft > 0) {
             this.#sayLeft -= dt
             if (this.#sayLeft <= 0) {
@@ -193,17 +223,18 @@ export class Panel {
         const full = lampFull(game)
         const share = Math.max(0, game.lampS / full)
         this.#lampFill.style.transform = `scaleX(${share})`
-        // The way home is flooded a few times a second, not each frame.
-        this.#homeAge -= dt
-        if (this.#homeAge <= 0) {
-            this.#homeAge = 0.25
-            this.#homeS = homeTime(game)
-        }
-        const home = Number.isFinite(this.#homeS) ? this.#homeS : full
-        this.#notch.style.left = `${Math.min(100, (home / full) * 100)}%`
+        const owed = Math.min(1, mark.costS / full)
+        this.#notch.style.left = `${owed * 100}%`
+        // What is spoken for is dark, and what is left of the lamp beyond it is yours to dig with.
+        this.#owed.style.transform = `scaleX(${Math.min(owed, share)})`
         this.#notch.classList.toggle('off', game.y === 0)
-        const late = game.y > 0 && game.lampS < home + 4
-        this.#lamp.classList.toggle('late', late)
+        this.#lamp.classList.toggle('late', mark.over)
+        if (game.bag.count !== this.#bagCount) {
+            if (game.y > 0) {
+                this.#notch.animate([{ transform: 'scale(2.6, 1.7)' }, { transform: 'none' }], 320)
+            }
+            this.#bagCount = game.bag.count
+        }
         const size = bagSize(game)
         this.#bagFill.style.transform = `scaleX(${game.bag.count / size})`
         setText(this.#bag, `${game.bag.count}/${size}`)
@@ -214,6 +245,19 @@ export class Panel {
         setText(this.#coins, String(Math.round(this.#shownCoins)))
         setText(this.#depth, game.y === 0 ? 'camp' : `${game.y} m`)
         const below = game.y > 0 && game.mode === 'free'
+        const outside = game.y > 0 && (game.mode === 'free' || game.mode === 'ride')
+        this.#shed.hidden = !(outside && game.bag.count > 0)
+        this.#shed.classList.toggle('urge', mark.over)
+        setText(this.#shedText, keys ? 'Drop (X)' : 'Drop')
+        const piece = game.bag.pieces[leastOf(game.bag)] ?? -1
+        if (piece !== this.#shedPiece && piece >= 0) {
+            this.#shedPiece = piece
+            this.#shedPicture.clearRect(0, 0, 16, 16)
+            drawSprite(this.#shedPicture, this.#art, ORE_ART[pieceLayer(piece)] ?? 'ore-1', 2, 0, 0)
+        }
+        this.#balloon.hidden = !(outside && game.levels.bag >= 4)
+        this.#balloon.disabled = game.balloons === 0 || game.bag.count === 0
+        setText(this.#balloonText, `Fly ${game.balloons}${keys ? ' (F)' : ''}`)
         this.#home.hidden = !(below && game.levels.way >= 2)
         this.#bomb.hidden = !(below && game.levels.bomb >= 1)
         this.#bomb.disabled = game.bombs === 0

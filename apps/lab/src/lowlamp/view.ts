@@ -5,7 +5,7 @@ import { Dark } from './dark.ts'
 import { wordWidth, writeWord } from './letters.ts'
 import { INK } from './palette.ts'
 import type { Ink } from './palette.ts'
-import { BOMB_FUSE_S, GAS_FUSE_S, glints, isHot, lampReach, spreadLight, toughness } from './sim.ts'
+import { BOMB_FUSE_S, GAS_FUSE_S, glints, isHot, lampReach, loadOf, pieceLayer, spreadLight, toughness } from './sim.ts'
 import type { Game, Helper } from './sim.ts'
 import { SPRITES } from './sprites.ts'
 import type { SpriteName } from './sprites.ts'
@@ -32,6 +32,8 @@ import {
 
 export const TILE = 16
 const SKY_ROWS = 15
+/** How long the light gasps, and the ring runs, when the mark is passed or safe again. */
+const GASP_S = 0.55
 const GROUND_ART = ['ground-1', 'ground-2', 'ground-3', 'ground-4', 'ground-5'] as const
 const DUG_ART = ['dug-1', 'dug-2', 'dug-3', 'dug-4', 'dug-5'] as const
 const RIM_ART = ['rim-1', 'rim-2', 'rim-3', 'rim-4', 'rim-5'] as const
@@ -81,6 +83,8 @@ export class View {
     height = 0
     shake = 0
     flash = 0
+    /** The lamp no longer reaches home: its light draws in. */
+    over = false
     /** How far up the page the shop reaches, in pixels of the game: the camera makes room for it. */
     coveredPx = 0
     /** And how far in from the right, on a wide screen. */
@@ -102,6 +106,8 @@ export class View {
     #balloons: { x: number; y: number; age: number }[] = []
     #time = 0
     #calm: boolean
+    /** The ring around the figure: inward and red over the mark, outward and gold once safe. */
+    #ring: { age: number; inward: boolean } | null = null
 
     constructor(canvas: HTMLCanvasElement, art: Art) {
         this.canvas = canvas
@@ -283,6 +289,28 @@ export class View {
                     this.#burst(GREAT_LAMP.x * TILE, (HEIGHT - 12) * TILE, 60, ['c', 'o', 'i'], 80, 1.2)
                     break
                 }
+                case 'over': {
+                    this.#ring = { age: 0, inward: true }
+                    this.shake = Math.max(this.shake, 4)
+                    break
+                }
+                case 'safe': {
+                    this.#ring = { age: 0, inward: false }
+                    break
+                }
+                case 'shed': {
+                    this.#words.push({ text: `-${n}`, x: px, y: py - 6, left: 0.8, ink: 'L' })
+                    this.#burst(px, py, 4, inks, 34, 0.3)
+                    break
+                }
+                case 'out': {
+                    // What falls out of the bag in the last of the light.
+                    if (n > 0) {
+                        this.#words.push({ text: `-${n}`, x: px, y: py - 10, left: 2.2, ink: 'm' })
+                        this.#burst(px, py, 26, [ORE_SHINE[layerAt(game.world, x, y)] ?? 'w', 'L'], 70, 1.1)
+                    }
+                    break
+                }
                 case 'bought': {
                     this.#burst(px, py, 24, ['w', 'y', 'J'], 60, 0.9, -40)
                     break
@@ -290,7 +318,6 @@ export class View {
                 case 'full':
                 case 'blocked':
                 case 'fuse':
-                case 'out':
                 case 'woke':
                 case 'layer':
                 case 'fetched': {
@@ -323,8 +350,11 @@ export class View {
         this.#time += dt
         const ctx = this.#ctx
         const time = this.#time
-        const heroX = (game.fromX + (game.x - game.fromX) * game.p) * TILE
-        const heroY = (game.fromY + (game.y - game.fromY) * game.p) * TILE
+        const climbs = game.mode === 'free' && game.p < 1 && game.y < game.fromY
+        // With a heavy bag every tile up is one heave: a slow start, a pull, a slow end.
+        const p = climbs ? game.p - ((loadOf(game) * 0.85) / (Math.PI * 2)) * Math.sin(game.p * Math.PI * 2) : game.p
+        const heroX = (game.fromX + (game.x - game.fromX) * p) * TILE
+        const heroY = (game.fromY + (game.y - game.fromY) * p) * TILE
         this.#follow(heroX, heroY, game, dt)
         this.shake = Math.max(0, this.shake - dt * 22)
         this.flash = Math.max(0, this.flash - dt * 3)
@@ -353,11 +383,17 @@ export class View {
         this.#shine(game, dt)
         const reach = lampReach(game)
         const low = game.y === 0 ? 1 : Math.min(1, game.lampS / 7)
+        if (this.#ring !== null) {
+            this.#ring.age += dt / GASP_S
+            this.#ring = this.#ring.age < 1 ? this.#ring : null
+        }
+        const gasp = this.#ring?.inward === true ? 1 - this.#ring.age : 0
+        const drawnIn = this.over ? 0.8 + Math.sin(time * 5) * 0.04 - gasp * 0.35 : 1
         const flicker = Math.sin(time * 9) * 0.03 + (low < 1 ? Math.sin(time * 31) * 0.07 : 0)
         this.#dark.draw(ctx, this.#lit, this.#other, camX, camY, TILE, {
             x: heroX + 8 - camX,
             y: heroY + 6 - camY,
-            reachPx: reach * TILE * (0.45 + 0.55 * low) * (1 + flicker),
+            reachPx: reach * TILE * (0.45 + 0.55 * low) * (1 + flicker) * drawnIn,
             power: game.y === 0 ? 0 : game.mode === 'out' ? Math.max(0, 1 - game.modeS * 1.5) : 0.72 + 0.28 * low,
         })
 
@@ -473,6 +509,11 @@ export class View {
         if (game.lost !== null) {
             drawSprite(ctx, art, 'lost-bag', 0, game.lost.x * TILE, game.lost.y * TILE)
         }
+        for (const { x, y, piece } of game.shed) {
+            if (kindAt(world, x, y) === OPEN) {
+                drawSprite(ctx, art, ORE_ART[pieceLayer(piece)] ?? 'ore-1', 2, x * TILE, y * TILE)
+            }
+        }
         for (const fuse of game.fuses) {
             if (!fuse.gas) {
                 drawSprite(ctx, art, 'bomb', time * 12, fuse.x * TILE, fuse.y * TILE)
@@ -516,7 +557,9 @@ export class View {
         const upright = game.x === game.fromX && game.y !== game.fromY
         const hanging = game.y > 0 && kindAt(game.world, game.x, game.y + 1) === OPEN
         if (game.y > 0 && ((moving && upright) || hanging)) {
-            drawSprite(ctx, art, 'hero-climb', moving ? time * 9 : 0, px, py)
+            // The hands keep step with the tiles, so that a heavy climb looks like one.
+            const reach = game.mode === 'ride' ? time * 9 : (y / TILE) * 2
+            drawSprite(ctx, art, 'hero-climb', moving ? reach : 0, px, py)
         } else if (moving) {
             drawSprite(ctx, art, 'hero-walk', time * 11, px, py, flip)
         } else {
@@ -616,6 +659,13 @@ export class View {
         }
         if (game.lost !== null) {
             sparkle(ctx, game.lost.x * TILE + 8, game.lost.y * TILE + 10, Math.sin(time * 4) > 0 ? 2 : 1, 'o')
+        }
+        if (this.#ring !== null) {
+            const { age, inward } = this.#ring
+            const r = Math.round(inward ? 52 - age * 42 : 8 + age * 40)
+            const at = [Math.round(heroX) + 8, Math.round(heroY) + 8] as const
+            ring(ctx, ...at, r, inward ? 'm' : 'y')
+            ring(ctx, ...at, r + 1, inward ? 'q' : 'w')
         }
         if (isHot(game) && Math.sin(time * 26) > 0) {
             ctx.globalAlpha = 0.6

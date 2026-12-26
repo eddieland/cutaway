@@ -17,14 +17,14 @@ export const SHOP: Readonly<Record<Line, readonly Tier[]>> = {
     pick: [
         { name: 'Iron pick', does: 'One blow where you needed two.', price: 12 },
         { name: 'Long pick', does: 'A blow goes through and breaks the tile behind.', price: 120 },
-        { name: 'Drill', does: 'No more blows. Lean on the rock and walk.', price: 2900 },
-        { name: 'Wide drill', does: 'Cuts a road three tiles wide, even through the old walls.', price: 11600 },
+        { name: 'Drill', does: 'No more blows. Lean on the rock and walk.', price: 2600 },
+        { name: 'Wide drill', does: 'Cuts a road three tiles wide, even through the old walls.', price: 10400 },
     ],
     bag: [
         { name: 'Satchel', does: 'Holds 12. Ore beside your path jumps in.', price: 12 },
         { name: 'Basket', does: 'Holds 20. Touch one piece and its whole vein comes.', price: 75 },
         { name: 'Long arm', does: 'Holds 26. Ore two tiles away comes too.', price: 900 },
-        { name: 'Balloon', does: 'Holds 34. Once a trip a full bag flies home and sells.', price: 1800 },
+        { name: 'Balloon', does: 'Holds 34. Once a trip it flies a bag home and sells it.', price: 1500 },
         { name: 'Three balloons', does: 'Holds 46. Three times a trip.', price: 12000 },
     ],
     lamp: [
@@ -40,7 +40,7 @@ export const SHOP: Readonly<Record<Line, readonly Tier[]>> = {
     ],
     way: [
         { name: 'Rope', does: 'Hangs in your shaft. Climb twice as fast.', price: 45 },
-        { name: 'Winch', does: 'One tap pulls you home from anywhere.', price: 640 },
+        { name: 'Winch', does: 'One tap pulls you home, fast. The lamp pays the same.', price: 640 },
         { name: 'Lift', does: 'One tap also takes you back down to where you left.', price: 6900 },
     ],
     bomb: [
@@ -48,9 +48,9 @@ export const SHOP: Readonly<Record<Line, readonly Tier[]>> = {
         { name: 'Big bombs', does: 'Four a trip, and you will want to run.', price: 9000 },
     ],
     help: [
-        { name: 'A helper', does: 'Small, made of clay. Digs while you watch.', price: 8200 },
-        { name: 'Two more', does: 'Three candles in the dark that are not yours.', price: 10400 },
-        { name: 'Three more', does: 'Six. They hum.', price: 22000 },
+        { name: 'A helper', does: 'Small, made of clay. Digs while you watch.', price: 4800 },
+        { name: 'Two more', does: 'Three candles in the dark that are not yours.', price: 8600 },
+        { name: 'Three more', does: 'Six. They hum.', price: 16000 },
     ],
 }
 

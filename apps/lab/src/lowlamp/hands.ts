@@ -21,6 +21,8 @@ export interface Calls {
     first: () => void
     bomb: () => void
     home: () => void
+    shed: () => void
+    balloon: () => void
     map: () => void
     buy: (line: Line) => void
 }
@@ -106,6 +108,10 @@ export class HandsOnPage {
                 calls.bomb()
             } else if (key === 'h' || key === 'e') {
                 calls.home()
+            } else if (key === 'x' || key === 'q') {
+                calls.shed()
+            } else if (key === 'f') {
+                calls.balloon()
             } else if (key === 'm' || key === 'Escape') {
                 calls.map()
             }

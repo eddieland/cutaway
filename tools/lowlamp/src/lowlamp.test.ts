@@ -2,16 +2,37 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 
+import { Mark } from '../../../apps/lab/src/lowlamp/mark.ts'
 import { BAG_SIZE, LINES, SHOP, nextTier } from '../../../apps/lab/src/lowlamp/shop.ts'
-import { STEP_S, bagSize, buy, createGame, step } from '../../../apps/lab/src/lowlamp/sim.ts'
+import {
+    STEP_S,
+    bagSize,
+    buy,
+    createGame,
+    homeCost,
+    pieceOf,
+    pieceWorth,
+    step,
+} from '../../../apps/lab/src/lowlamp/sim.ts'
 import type { Game, Hands } from '../../../apps/lab/src/lowlamp/sim.ts'
 import { SPRITES } from '../../../apps/lab/src/lowlamp/sprites.ts'
 import { fromText, toText } from '../../../apps/lab/src/lowlamp/store.ts'
-import { CAMP_X, GROUND, OPEN, SAND, cell, createWorld, kindAt, waterAt } from '../../../apps/lab/src/lowlamp/world.ts'
-import { cheap, greedy, play } from './bot.ts'
+import {
+    CAMP_X,
+    GROUND,
+    OPEN,
+    ORE,
+    RICH,
+    SAND,
+    cell,
+    createWorld,
+    kindAt,
+    waterAt,
+} from '../../../apps/lab/src/lowlamp/world.ts'
+import { NERVES, cheap, greedy, play } from './bot.ts'
 
 const ART = new URL('../../../apps/lab/src/lowlamp/', import.meta.url)
-const still = (): Hands => ({ dx: 0, dy: 0, bomb: false, home: false })
+const still = (): Hands => ({ dx: 0, dy: 0, bomb: false, home: false, shed: false, balloon: false })
 
 function run(game: Game, seconds: number, hands: Partial<Hands> = {}): void {
     for (let n = 0; n < seconds / STEP_S; n++) {
@@ -28,6 +49,15 @@ function shaft(game: Game, depth: number): void {
             game.world.water[cell(x, y)] = 0
         }
     }
+}
+
+/** Stands `depth` down the shaft on a later trip, with `count` pieces of copper in the bag. */
+function below(game: Game, depth: number, count: number): void {
+    game.trip = 9
+    game.y = depth
+    game.fromY = depth
+    const pieces = Array.from({ length: count }, () => pieceOf(0, ORE))
+    game.bag = { pieces, count, value: count * pieceWorth(pieceOf(0, ORE)) }
 }
 
 for (const [name, taste] of Object.entries({ cheap, greedy })) {
@@ -82,31 +112,167 @@ test('water runs down a shaft', () => {
     assert.ok(waterAt(game.world, CAMP_X, 12) > 0)
 })
 
-test('a lamp that burns out below costs the bag but not the coins', () => {
+test('a lamp that burns out below leaves half the bag there, brings half home and takes no coins', () => {
     const game = createGame(1)
     shaft(game, 12)
     game.coins = 9
-    game.y = 10
-    game.fromY = 10
-    game.bag = { pieces: [3, 0, 0, 0, 0], count: 3, value: 6 }
+    below(game, 10, 4)
     run(game, 45)
     assert.equal(game.y, 0)
-    assert.equal(game.coins, 9)
+    assert.equal(game.coins, 9 + 4)
     assert.equal(game.bag.count, 0)
-    assert.equal(game.lost?.count, 3)
+    assert.equal(game.lost?.count, 2)
+    assert.equal(game.lost.value, 4)
 })
 
 test('the winch pulls home from below with one tap, and the bag is sold', () => {
     const game = createGame(1)
     shaft(game, 30)
     game.levels.way = 2
-    game.y = 30
-    game.fromY = 30
-    game.bag = { pieces: [3, 0, 0, 0, 0], count: 3, value: 6 }
+    below(game, 30, 3)
     step(game, { ...still(), home: true })
     run(game, 5)
     assert.equal(game.y, 0)
     assert.equal(game.coins, 6)
+})
+
+test('the mark is what the climb really takes, with an empty bag and a full one, by hand, rope and winch', () => {
+    for (const way of [0, 1, 2]) {
+        for (const count of [0, 4, 8]) {
+            const game = createGame(1)
+            shaft(game, 30)
+            game.levels.way = way
+            game.levels.lamp = 4
+            game.lampS = 120
+            below(game, 30, count)
+            const mark = homeCost(game)
+            step(game, { ...still(), home: way >= 2, dy: -1 })
+            while (game.y > 1) {
+                step(game, { ...still(), dy: -1 })
+            }
+            const rest = homeCost(game)
+            assert.ok(Math.abs(120 - game.lampS + rest - mark) < 0.1, `way ${way}, ${count} pieces: ${mark}`)
+        }
+    }
+})
+
+/** What the way home from 30 deep takes. */
+function trip(way: number, count: number): { mark: number; seconds: number } {
+    const game = createGame(1)
+    shaft(game, 30)
+    game.levels.way = way
+    below(game, 30, count)
+    const mark = homeCost(game)
+    const from = game.timeS
+    step(game, { ...still(), home: way >= 2, dy: -1 })
+    while (game.y > 0) {
+        step(game, { ...still(), dy: -1 })
+    }
+    return { mark, seconds: game.timeS - from }
+}
+
+test('a full bag makes the way home dearer and slower, and the winch saves the time but not the price', () => {
+    assert.ok(trip(1, 8).mark > 2.5 * trip(1, 0).mark)
+    assert.ok(trip(1, 8).seconds > 1.2 * trip(1, 0).seconds)
+    assert.ok(Math.abs(trip(2, 8).mark - trip(1, 8).mark) < 0.1)
+    assert.ok(trip(2, 8).seconds < 0.5 * trip(1, 8).seconds)
+})
+
+test('the first trip pays nothing for the weight', () => {
+    const game = createGame(1)
+    shaft(game, 20)
+    below(game, 20, 8)
+    const later = homeCost(game)
+    game.trip = 1
+    assert.ok(homeCost(game) < later * 0.7)
+})
+
+test('one touch throws off the least valuable piece, which lies where it fell until you walk over it', () => {
+    const game = createGame(1)
+    shaft(game, 12)
+    below(game, 6, 0)
+    const pieces = [pieceOf(1, ORE), pieceOf(0, ORE), pieceOf(0, RICH)]
+    game.bag = { pieces, count: 3, value: 18 }
+    const before = homeCost(game)
+    step(game, { ...still(), shed: true })
+    assert.deepEqual(game.bag, { pieces: [pieceOf(1, ORE), pieceOf(0, RICH)], count: 2, value: 16 })
+    assert.ok(homeCost(game) < before)
+    run(game, 2)
+    assert.deepEqual(game.shed, [{ x: CAMP_X, y: 12, piece: pieceOf(0, ORE) }])
+    assert.equal(game.bag.count, 2)
+    run(game, 1, { dy: 1 })
+    assert.equal(game.bag.count, 3)
+    assert.equal(game.shed.length, 0)
+})
+
+test('the mark is passed once, and one throw or more brings it back', () => {
+    const game = createGame(1)
+    shaft(game, 40)
+    below(game, 40, 8)
+    game.lampS = homeCost(game) + 0.5
+    const mark = new Mark()
+    const heard: string[] = []
+    const watch = (seconds: number, hands = still()): void => {
+        for (let n = 0; n < seconds / STEP_S; n++) {
+            step(game, hands)
+            const said = mark.update(game, STEP_S)
+            if (said !== null) {
+                heard.push(said)
+            }
+        }
+    }
+    watch(1)
+    assert.deepEqual(heard, ['over'])
+    watch(STEP_S, { ...still(), shed: true })
+    assert.deepEqual(heard, ['over', 'safe'])
+})
+
+test('a balloon takes the bag as it is, and with it the weight', () => {
+    const game = createGame(1)
+    shaft(game, 30)
+    game.levels.bag = 4
+    game.balloons = 1
+    below(game, 30, 20)
+    const heavy = homeCost(game)
+    step(game, { ...still(), balloon: true })
+    assert.equal(game.coins, 40)
+    assert.equal(game.balloons, 0)
+    assert.ok(homeCost(game) < heavy * 0.8)
+})
+
+test('a lamp that fails within sight of the surface does no harm', () => {
+    const game = createGame(1)
+    shaft(game, 12)
+    below(game, 4, 4)
+    game.lampS = 0.1
+    run(game, 3, { dy: -1 })
+    assert.equal(game.lost, null)
+    assert.equal(game.coins, 8)
+})
+
+/** Seconds for three whole games. */
+function playedBy(nerve: keyof typeof NERVES): number {
+    const times = [1, 2, 3].map((seed) => play(seed, cheap, undefined, undefined, NERVES[nerve]).game.timeS)
+    return times.reduce((sum, time) => sum + time, 0)
+}
+
+test('who judges well ends sooner than the careful one and the greedy one', () => {
+    const judge = playedBy('judge')
+    assert.ok(playedBy('careful') > judge * 1.1)
+    assert.ok(playedBy('greedy') > judge * 1.1)
+})
+
+test('a game saved before anything could be thrown off still opens, with its bag', () => {
+    const game = createGame(1)
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `toText` just wrote it
+    const old = JSON.parse(toText(game)) as Record<string, unknown>
+    delete old['shed']
+    old['bag'] = { pieces: [2, 1, 0, 0, 0], count: 3, value: 18 }
+    old['lost'] = { pieces: [0, 1, 0, 0, 0], count: 1, value: 8, x: 30, y: 9 }
+    const back = fromText(JSON.stringify(old))
+    assert.equal(back.bag.count, 3)
+    assert.equal(back.bag.value, 18)
+    assert.deepEqual(back.lost, { pieces: [pieceOf(1, ORE)], count: 1, value: 8, x: 30, y: 9 })
 })
 
 test('the shop sells only what the purse can pay for, and only at the camp', () => {

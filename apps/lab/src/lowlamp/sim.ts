@@ -24,6 +24,7 @@ import {
     GREAT_LAMP,
     HEIGHT,
     OPEN,
+    ORE,
     RICH,
     SAND,
     SEAL,
@@ -49,11 +50,22 @@ const DROP = 11
 const CLIMB = 4.2
 const ROPE_CLIMB = 9
 const WINCH = 24
+/** Seconds of lamp for every tile up, on top of the time: with nothing in the bag, and what a full one adds. */
+const HAUL_EMPTY_S = 0.03
+const HAUL_FULL_S = 0.25
+/** The share of your speed that a full bag takes from you when you climb by yourself. */
+const HEAVY_SLOWS = 0.3
+/** The first two trips stay kind: what they pay of the haul. */
+const FIRST_HAULS = [0, 0, 0.5] as const
+/** This many rows down there is light from above, and a lamp that fails there does no harm. */
+const DAYLIGHT_ROWS = 5
 const FALL_S = 0.07
 const WATER_S = 0.08
 export const GAS_FUSE_S = 1.2
 const GAS_REACH = 2.4
 export const BOMB_FUSE_S = 1.3
+const WATER_BURN = 2.2
+const WATER_SLOWS = 0.55
 const BLAST_COST_S = 9
 /** How long you can stand on one hot tile before it bites. */
 export const HOT_AFTER_S = 0.9
@@ -65,6 +77,10 @@ export interface Hands {
     /** Pressed since the last step, not held. */
     bomb: boolean
     home: boolean
+    /** Throw the least valuable piece off. */
+    shed: boolean
+    /** Send the bag home as it is. A full one goes by itself. */
+    balloon: boolean
 }
 
 export interface Fuse {
@@ -94,6 +110,12 @@ export type Happening =
     | { type: 'sold' | 'balloon' | 'helper-sold'; x: number; y: number; n: number }
     | { type: 'fuse' | 'blast' | 'hurt'; x: number; y: number; n: number }
     | {
+          type: 'shed' | 'over' | 'safe'
+          x: number
+          y: number
+          n: number
+      }
+    | {
           type: 'out' | 'woke' | 'lamp-lit' | 'seal' | 'found' | 'layer' | 'bought' | 'fetched'
           x: number
           y: number
@@ -103,9 +125,17 @@ export type Happening =
 export type HappeningType = Happening['type']
 
 export interface Bag {
+    /** One number for each piece: see `pieceOf`. */
     pieces: number[]
     count: number
     value: number
+}
+
+/** What was thrown off. It falls as far as it can and waits there. */
+export interface Shed {
+    x: number
+    y: number
+    piece: number
 }
 
 export interface Purchase {
@@ -139,6 +169,10 @@ export interface Game {
     lampS: number
     bag: Bag
     lost: (Bag & { x: number; y: number }) | null
+    shed: Shed[]
+    shedS: number
+    /** After throwing something off, nothing jumps into the bag by itself until you break ore again. */
+    shy: boolean
     coins: number
     earned: number
     helped: number
@@ -178,7 +212,7 @@ export interface Game {
     foundS: number
 }
 
-const emptyBag = (): Bag => ({ pieces: [0, 0, 0, 0, 0], count: 0, value: 0 })
+const emptyBag = (): Bag => ({ pieces: [], count: 0, value: 0 })
 
 export function createGame(seed: number): Game {
     const game: Game = {
@@ -200,6 +234,9 @@ export function createGame(seed: number): Game {
         lampS: LAMP_S[0],
         bag: emptyBag(),
         lost: null,
+        shed: [],
+        shedS: 0,
+        shy: false,
         coins: 0,
         earned: 0,
         helped: 0,
@@ -342,6 +379,91 @@ function shine(game: Game): void {
 export const oreWorth = (layer: number, ore: number): number =>
     (ORE_VALUE[layer] ?? 0) * (ore === RICH ? RICH_TIMES : 1)
 
+/** A piece of ore as one number: where it comes from and whether it is rich. */
+export const pieceOf = (layer: number, ore: number): number => layer * 2 + (ore === RICH ? 1 : 0)
+export const pieceLayer = (piece: number): number => piece >> 1
+export const pieceWorth = (piece: number): number => oreWorth(piece >> 1, (piece & 1) === 1 ? RICH : ORE)
+
+function putIn(bag: Bag, piece: number): void {
+    bag.pieces.push(piece)
+    bag.count += 1
+    bag.value += pieceWorth(piece)
+}
+
+/** The place in the bag of the piece that is worth least, or -1. */
+export function leastOf(bag: Bag): number {
+    let least = -1
+    for (const [n, piece] of bag.pieces.entries()) {
+        if (least < 0 || pieceWorth(piece) < pieceWorth(bag.pieces[least] ?? 0)) {
+            least = n
+        }
+    }
+    return least
+}
+
+function sendBalloon(game: Game): void {
+    const { bag } = game
+    if (game.balloons === 0 || bag.count === 0 || game.y === 0) {
+        return
+    }
+    game.balloons -= 1
+    game.coins += bag.value
+    game.earned += bag.value
+    tell(game, 'balloon', game.x, game.y, bag.value)
+    game.bag = emptyBag()
+    game.shy = false
+}
+
+function throwOff(game: Game): void {
+    const { bag } = game
+    const least = leastOf(bag)
+    if (least < 0 || game.y === 0) {
+        return
+    }
+    const piece = bag.pieces[least] ?? 0
+    bag.pieces.splice(least, 1)
+    bag.count -= 1
+    bag.value -= pieceWorth(piece)
+    // It falls behind you, not into your next step.
+    const behind = game.p < 1 && game.fromY > 0
+    const x = behind ? game.fromX : game.x
+    const y = behind ? game.fromY : game.y
+    game.shed.push({ x, y, piece })
+    game.shy = true
+    game.pulls = []
+    tell(game, 'shed', x, y, pieceWorth(piece))
+}
+
+function stepShed(game: Game): void {
+    game.shedS -= STEP_S
+    if (game.shedS > 0) {
+        return
+    }
+    game.shedS = FALL_S
+    for (const one of game.shed) {
+        if (kindAt(game.world, one.x, one.y + 1) === OPEN) {
+            one.y += 1
+        }
+    }
+}
+
+/** Whoever walks over something thrown off takes it up again. */
+function pickUpShed(game: Game): void {
+    if (game.shed.length === 0) {
+        return
+    }
+    const left: Shed[] = []
+    for (const one of game.shed) {
+        if (one.x === game.x && one.y === game.y && game.bag.count < bagSize(game)) {
+            putIn(game.bag, one.piece)
+            tell(game, 'pocket', one.x, one.y, pieceWorth(one.piece))
+        } else {
+            left.push(one)
+        }
+    }
+    game.shed = left
+}
+
 /** Takes the ore out of a tile if the bag has room. The tile itself stays as it is. */
 function pocket(game: Game, x: number, y: number): boolean {
     const ore = oreAt(game.world, x, y)
@@ -355,11 +477,9 @@ function pocket(game: Game, x: number, y: number): boolean {
     const layer = layerAt(game.world, x, y)
     game.world.ore[cell(x, y)] = 0
     touch(game, cell(x, y))
-    bag.count += 1
-    bag.value += oreWorth(layer, ore)
-    bag.pieces[layer] = (bag.pieces[layer] ?? 0) + 1
+    putIn(bag, pieceOf(layer, ore))
     tell(game, 'pocket', x, y, oreWorth(layer, ore))
-    if (game.levels.bag >= 2) {
+    if (game.levels.bag >= 2 && !game.shy) {
         for (let dy = -1; dy <= 1; dy++) {
             for (let dx = -1; dx <= 1; dx++) {
                 if (oreAt(game.world, x + dx, y + dy) !== 0) {
@@ -370,11 +490,7 @@ function pocket(game: Game, x: number, y: number): boolean {
     }
     if (bag.count >= bagSize(game)) {
         if (game.balloons > 0) {
-            game.balloons -= 1
-            game.coins += bag.value
-            game.earned += bag.value
-            tell(game, 'balloon', game.x, game.y, bag.value)
-            game.bag = emptyBag()
+            sendBalloon(game)
         } else {
             tell(game, 'full', game.x, game.y)
         }
@@ -386,7 +502,7 @@ function reachForOre(game: Game): void {
     if (oreAt(game.world, game.x, game.y) !== 0) {
         pocket(game, game.x, game.y)
     }
-    if (game.levels.bag >= 1) {
+    if (game.levels.bag >= 1 && !game.shy) {
         const arm = game.levels.bag >= 3 ? 2 : 1
         for (let dy = -arm; dy <= arm; dy++) {
             for (let dx = -arm; dx <= arm; dx++) {
@@ -398,17 +514,21 @@ function reachForOre(game: Game): void {
     }
     const { lost } = game
     if (lost !== null && Math.abs(lost.x - game.x) + Math.abs(lost.y - game.y) <= 1) {
-        const room = bagSize(game) - game.bag.count
-        if (room > 0) {
-            // What fits, as an even share of what lay there.
-            const share = Math.min(1, room / lost.count)
-            game.bag.value += Math.round(lost.value * share)
-            game.bag.count += Math.min(room, lost.count)
-            for (let layer = 0; layer < 5; layer++) {
-                game.bag.pieces[layer] = (game.bag.pieces[layer] ?? 0) + Math.round((lost.pieces[layer] ?? 0) * share)
-            }
+        // What fits, the best of it first. The rest stays where it is.
+        lost.pieces.sort((one, other) => pieceWorth(other) - pieceWorth(one))
+        const took = lost.pieces.splice(0, bagSize(game) - game.bag.count)
+        let worth = 0
+        for (const piece of took) {
+            putIn(game.bag, piece)
+            worth += pieceWorth(piece)
+        }
+        lost.count -= took.length
+        lost.value -= worth
+        if (lost.count === 0) {
             game.lost = null
-            tell(game, 'fetched', game.x, game.y, Math.round(lost.value * share))
+        }
+        if (took.length > 0) {
+            tell(game, 'fetched', game.x, game.y, worth)
         }
     }
 }
@@ -490,6 +610,9 @@ function wear(game: Game, x: number, y: number, power: number): void {
     world.worn[i] = (world.worn[i] ?? 0) + power
     if ((world.worn[i] ?? 0) >= tough - 1e-6) {
         open(game, x, y, false)
+        if (oreAt(world, x, y) !== 0) {
+            game.shy = false
+        }
         pocket(game, x, y)
     }
 }
@@ -689,43 +812,74 @@ function stepNature(game: Game): void {
 
 // ---- ways home ------------------------------------------------------------------------------------------------------
 
-export function speed(game: Game, dy: number): number {
-    const climb = game.levels.way >= 1 ? ROPE_CLIMB : CLIMB
-    const dry = dy < 0 ? climb : dy > 0 ? DROP : game.levels.feet >= 1 ? RUN : WALK
-    return waterAt(game.world, game.x, game.y) > 3 && game.levels.feet < 2 ? dry * 0.55 : dry
+/** How full the bag is, 0 to 1. A bigger bag carries the same piece more easily. */
+export const loadOf = (game: Game): number => game.bag.count / bagSize(game)
+
+/** Tiles a second up a shaft by hand and rope. */
+function climbing(game: Game, load: number): number {
+    return (game.levels.way >= 1 ? ROPE_CLIMB : CLIMB) * (1 - HEAVY_SLOWS * load)
 }
+
+/** Seconds of lamp that the weight takes for one tile up. The last pieces weigh the most. */
+function haul(game: Game, load: number): number {
+    return (HAUL_EMPTY_S + HAUL_FULL_S * load * load) * (FIRST_HAULS[game.trip] ?? 1)
+}
+
+/**
+ * Seconds of lamp for one tile up. The winch and the lift pay what the rope would: they save time and danger, and
+ * not the price.
+ */
+export function upCost(game: Game, load = loadOf(game)): number {
+    return 1 / climbing(game, load) + haul(game, load)
+}
+
+export function speed(game: Game, dy: number): number {
+    const dry = dy < 0 ? climbing(game, loadOf(game)) : dy > 0 ? DROP : game.levels.feet >= 1 ? RUN : WALK
+    return inWater(game, game.x, game.y) ? dry * WATER_SLOWS : dry
+}
+
+/** In water that slows you and eats the lamp. */
+const inWater = (game: Game, x: number, y: number): boolean => game.levels.feet < 2 && waterAt(game.world, x, y) > 3
 
 const homeFlood = new Flood()
 
-/** Floods every open tile from the surface. The time in it is the time to climb back from there. */
+/** Floods every open tile from the surface. What it counts is the lamp that the way back takes, in seconds. */
 export function floodHome(game: Game, flood: Flood = homeFlood): Flood {
     const surface: number[] = []
     for (let x = 1; x < WIDTH - 1; x++) {
         surface.push(cell(x, 0))
     }
-    const up = 1 / (game.levels.way >= 1 ? ROPE_CLIMB : CLIMB)
-    const walk = 1 / (game.levels.feet >= 1 ? RUN : WALK)
+    const pulled = game.levels.way >= 2
+    const weight = haul(game, loadOf(game))
+    const up = upCost(game) - weight
+    const walk = 1 / (pulled ? WINCH : game.levels.feet >= 1 ? RUN : WALK)
+    const drop = 1 / (pulled ? WINCH : DROP)
+    const wet = pulled ? 1 : WATER_BURN / WATER_SLOWS
     flood.run(surface, (x, y, dx, dy) => {
         const kind = kindAt(game.world, x + dx, y + dy)
-        // The winch is strong enough to pull you through sand that fell into the shaft.
-        if (kind !== OPEN && !(kind === SAND && game.levels.way >= 2)) {
+        // Sand that fell into the shaft can be dug, and the winch pulls you through it.
+        if (kind !== OPEN && kind !== SAND) {
             return Infinity
         }
+        const sand = kind === SAND && !pulled ? 1.5 * BLOW_S : 0
         // The flood runs away from home, so a step down in it is a step up for whoever comes back.
-        return dy > 0 ? up : dy < 0 ? 1 / DROP : walk
+        const time = dy > 0 ? up : dy < 0 ? drop : walk
+        return time * (inWater(game, x, y) ? wet : 1) + sand + (dy > 0 ? weight : 0)
     })
     return flood
 }
 
-/** Seconds of lamp that the way home takes from here. */
-export function homeTime(game: Game): number {
-    if (game.y === 0) {
-        return 0
-    }
-    const flood = floodHome(game)
-    return game.levels.way >= 2 && Number.isFinite(flood.timeTo(game.x, game.y))
-        ? flood.trace(game.x, game.y).length / WINCH
-        : flood.timeTo(game.x, game.y)
+/** What the way home takes from here with this bag, in seconds of lamp, out of a flood that is still good. */
+export function homeCostIn(game: Game, flood: Flood): number {
+    // Half into the next tile up, half of its price is still to pay.
+    // The winch takes the weight's part as each tile begins.
+    const price = game.mode === 'ride' ? 1 / WINCH : upCost(game)
+    const rest = game.y < game.fromY ? (1 - Math.min(1, game.p)) * price : 0
+    return game.y === 0 ? rest : flood.timeTo(game.x, game.y) + rest
+}
+
+export function homeCost(game: Game): number {
+    return game.y === 0 ? 0 : homeCostIn(game, floodHome(game))
 }
 
 function ride(game: Game, path: number[]): void {
@@ -770,6 +924,7 @@ function arrive(game: Game): void {
         tell(game, 'sold', game.x, game.y, bag.value)
         game.bag = emptyBag()
     }
+    game.shy = false
     if (game.tripS > 0) {
         game.trips.push(game.tripS)
         game.tripS = 0
@@ -926,12 +1081,12 @@ function stepHelper(game: Game, helper: Helper): void {
 
 // ---- the one who digs -----------------------------------------------------------------------------------------------
 
-function enter(game: Game, x: number, y: number, rate: number): void {
+function enter(game: Game, x: number, y: number, p: number): void {
     game.fromX = game.x
     game.fromY = game.y
     game.x = x
     game.y = y
-    game.p = rate * STEP_S
+    game.p = p
     game.stillS = 0
     if (x !== game.fromX) {
         game.face = Math.sign(x - game.fromX)
@@ -965,6 +1120,7 @@ function settle(game: Game): void {
         game.layersMet = layer + 1
         tell(game, 'layer', game.x, game.y, layer)
     }
+    pickUpShed(game)
     reachForOre(game)
     for (const lamp of game.world.lamps) {
         if (!lamp.lit && Math.hypot(lamp.x - game.x, lamp.y - game.y) < 2.3) {
@@ -984,11 +1140,16 @@ function settle(game: Game): void {
 }
 
 function stepFree(game: Game, hands: Hands): void {
+    let leftS = STEP_S
     if (game.p < 1) {
-        game.p = Math.min(1, game.p + speed(game, game.y - game.fromY) * STEP_S)
-        if (game.p < 1) {
+        const rate = speed(game, game.y - game.fromY)
+        const p = game.p + rate * STEP_S
+        game.p = Math.min(1, p)
+        if (p < 1) {
             return
         }
+        // What is left of this step goes into the next tile, so that a climb takes just what the mark says.
+        leftS = (p - 1) / rate
         settle(game)
         // `settle` may have ended the game.
         if (game.mode !== 'free') {
@@ -1032,7 +1193,8 @@ function stepFree(game: Game, hands: Hands): void {
         game.trip += 1
         game.tripDeepest = 0
     }
-    enter(game, x, y, speed(game, dy))
+    enter(game, x, y, 0)
+    game.p = speed(game, dy) * leftS
 }
 
 function stepRide(game: Game): void {
@@ -1062,21 +1224,32 @@ function stepRide(game: Game): void {
             game.tripDeepest = 0
         }
         const over = game.p - 1
-        enter(game, x, y, 0)
-        game.p = over
+        if (y < game.y) {
+            game.lampS -= upCost(game) - 1 / WINCH
+        }
+        enter(game, x, y, over)
     }
 }
 
+/**
+ * The lamp is out. Every second piece falls and waits there until you come for it, or until the next lamp fails. The
+ * others come home in your hands. The coins and all you bought are safe.
+ */
 function goOut(game: Game): void {
-    if (game.bag.count > 0) {
-        game.lost = { ...game.bag, x: game.x, y: game.y }
+    const kept = emptyBag()
+    const fallen = emptyBag()
+    for (const [n, piece] of game.bag.pieces.entries()) {
+        putIn(n % 2 === 0 ? fallen : kept, piece)
     }
-    game.bag = emptyBag()
+    if (fallen.count > 0) {
+        game.lost = { ...fallen, x: game.x, y: game.y }
+    }
+    game.bag = kept
     game.mode = 'out'
     game.modeS = 0
     game.lampS = 0
     game.digging = false
-    tell(game, 'out', game.x, game.y)
+    tell(game, 'out', game.x, game.y, fallen.value)
 }
 
 function stepLamp(game: Game): void {
@@ -1085,13 +1258,17 @@ function stepLamp(game: Game): void {
     }
     game.tripS += STEP_S
     game.stillS += STEP_S
-    const { world, levels } = game
+    const { world } = game
     let burn = 1
-    if (levels.feet < 2 && waterAt(world, game.x, game.y) > 3) {
-        burn = 2.2
+    const pulled = game.mode === 'ride'
+    if (!pulled && inWater(game, game.x, game.y)) {
+        burn = WATER_BURN
     }
     if (isHot(game)) {
         burn = 4
+    }
+    if (!pulled && game.p < 1 && game.y < game.fromY) {
+        burn += haul(game, loadOf(game)) * speed(game, -1)
     }
     game.lampS -= burn * STEP_S
     for (const lamp of world.lamps) {
@@ -1100,7 +1277,10 @@ function stepLamp(game: Game): void {
         }
     }
     if (game.lampS <= 0) {
-        goOut(game)
+        game.lampS = 0
+        if (game.y > DAYLIGHT_ROWS) {
+            goOut(game)
+        }
     }
 }
 
@@ -1128,6 +1308,14 @@ function wakeUp(game: Game): void {
 
 export function step(game: Game, hands: Hands): void {
     game.timeS += STEP_S
+    if (game.mode === 'free' || game.mode === 'ride') {
+        if (hands.shed) {
+            throwOff(game)
+        }
+        if (hands.balloon) {
+            sendBalloon(game)
+        }
+    }
     switch (game.mode) {
         case 'free': {
             stepFree(game, hands)
@@ -1158,6 +1346,7 @@ export function step(game: Game, hands: Hands): void {
             stepHelper(game, helper)
         }
         stepFuses(game)
+        stepShed(game)
     }
     stepNature(game)
     shine(game)

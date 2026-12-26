@@ -1,6 +1,7 @@
 /** The game, as text in the browser and back. */
-import { createGame } from './sim.ts'
-import type { Game } from './sim.ts'
+import { createGame, pieceOf, pieceWorth } from './sim.ts'
+import type { Bag, Game } from './sim.ts'
+import { ORE, RICH } from './world.ts'
 
 const KEY = 'lowlamp.2'
 const MUTE = 'lowlamp.quiet'
@@ -60,6 +61,22 @@ export function toText(game: Game): string {
     return JSON.stringify(saved)
 }
 
+/** Before anything could be thrown off, a bag knew only how many pieces came from each layer, and their worth. */
+function fromOldBag({ pieces, value }: Bag): Bag {
+    const each = pieces.flatMap((count, layer) => Array.from({ length: count }, () => pieceOf(layer, ORE)))
+    let missing = value - each.reduce((sum, piece) => sum + pieceWorth(piece), 0)
+    const out = each.toReversed().map((piece) => {
+        const rich = pieceOf(piece >> 1, RICH)
+        const more = pieceWorth(rich) - pieceWorth(piece)
+        if (more > missing) {
+            return piece
+        }
+        missing -= more
+        return rich
+    })
+    return { pieces: out, count: out.length, value: out.reduce((sum, piece) => sum + pieceWorth(piece), 0) }
+}
+
 export function fromText(text: string): Game {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `toText` wrote it, under a key with a version
     const { seed, lamps, ground, ...rest } = JSON.parse(text) as Saved
@@ -69,6 +86,10 @@ export function fromText(text: string): Game {
     }
     game.world.lamps = lamps
     Object.assign(game, rest)
+    if (!('shed' in rest)) {
+        game.bag = fromOldBag(game.bag)
+        game.lost = game.lost === null ? null : { ...fromOldBag(game.lost), x: game.lost.x, y: game.lost.y }
+    }
     game.lightAt = -1
     game.stir = 60
     game.stirTop = 0

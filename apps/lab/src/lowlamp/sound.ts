@@ -1,4 +1,5 @@
 /** Every sound, made in the page: thuds, a rising chime for ore, a heartbeat for a low lamp, a chord at the end. */
+import type { Mark } from './mark.ts'
 import type { Game } from './sim.ts'
 
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] as const
@@ -78,7 +79,7 @@ export class Sound {
         source.stop(ctx.currentTime + lastS + 0.05)
     }
 
-    react(game: Game): void {
+    react(game: Game, mark: Mark): void {
         for (const { type, x, n } of game.happenings) {
             switch (type) {
                 case 'blow': {
@@ -103,6 +104,21 @@ export class Sound {
                 case 'full': {
                     this.#tone(330, 0.16, 0.2, 'square')
                     this.#tone(247, 0.24, 0.2, 'square', 0.15)
+                    break
+                }
+                case 'over': {
+                    this.#tone(208, 0.3, 0.32, 'sawtooth', 0, 175)
+                    this.#tone(139, 0.55, 0.34, 'sawtooth', 0.17, 104)
+                    break
+                }
+                case 'safe': {
+                    this.#tone(392, 0.2, 0.18)
+                    this.#tone(587, 0.4, 0.2, 'triangle', 0.1)
+                    break
+                }
+                case 'shed': {
+                    this.#tone(620, 0.22, 0.22, 'triangle', 0, 170)
+                    this.#hiss(1800, 0.08, 0.16, 0.3)
                     break
                 }
                 case 'sold': {
@@ -175,9 +191,10 @@ export class Sound {
                 }
             }
         }
-        // Two soft beats a second while the lamp is nearly out, faster as it fails.
-        if (game.mode === 'free' && game.y > 0 && game.lampS < 8 && game.timeS > this.#beatAt) {
-            this.#beatAt = game.timeS + 0.45 + game.lampS * 0.07
+        // Two soft beats while the lamp does not reach home, faster the less of it there is.
+        const below = game.y > 0 && (game.mode === 'free' || game.mode === 'ride')
+        if (below && (mark.over || game.lampS < 4) && game.timeS > this.#beatAt) {
+            this.#beatAt = game.timeS + 0.45 + Math.min(1, game.lampS / 24) * 0.55
             this.#tone(70, 0.16, 0.6, 'sine', 0, 45)
             this.#tone(62, 0.14, 0.4, 'sine', 0.14, 40)
         }

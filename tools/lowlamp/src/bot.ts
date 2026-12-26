@@ -2,7 +2,7 @@
  * A player without eyes for beauty: it digs, watches its lamp, comes home and buys. It sets the prices in
  * apps/lab/src/lowlamp/shop.ts. It only knows what its lamp has shown it.
  *
- * Run: node tools/lowlamp/src/bot.ts [seeds] [tastes, with commas between]
+ * Run: node tools/lowlamp/src/bot.ts [seeds] [tastes, with semicolons between: 'cheap; greedy, careful']
  */
 import { execFile } from 'node:child_process'
 import { availableParallelism } from 'node:os'
@@ -18,11 +18,14 @@ import {
     createGame,
     digTime,
     floodHome,
-    homeTime,
+    homeCost,
     isHome,
+    lampFull,
+    loadOf,
     oreWorth,
     speed,
     step,
+    upCost,
 } from '../../../apps/lab/src/lowlamp/sim.ts'
 import type { Game, Hands } from '../../../apps/lab/src/lowlamp/sim.ts'
 import {
@@ -77,6 +80,14 @@ export const without =
         return first !== undefined && first.price <= game.coins ? first.line : undefined
     }
 
+/** Everything, as cheap as can be, but one line only as far as `level`. */
+const upTo =
+    (line: Line, level: number): Taste =>
+    (game) => {
+        const first = onSale(game).find((one) => one.line !== line || game.levels[line] < level)
+        return first !== undefined && first.price <= game.coins ? first.line : undefined
+    }
+
 export interface Person {
     /** Seconds at the shop on each visit. */
     shopS: number
@@ -86,6 +97,27 @@ export interface Person {
 
 const QUICK: Person = { shopS: 6, dawdle: 0.1 }
 const STEADY: Person = { shopS: 10, dawdle: 0.25 }
+
+/** When someone turns for home. */
+export interface Nerve {
+    /** Goes once the lamp is down to this many times the mark, */
+    marks: number
+    /** or once this share of the bag is full. */
+    bag: number
+    /** Sheds weight, by hand or by balloon, once over the mark. */
+    sheds: boolean
+}
+
+export const NERVES = {
+    /** Digs until the mark, and throws off what an accident makes too heavy. */
+    judge: { marks: 1.05, bag: 1, sheds: true },
+    /** Turns with half a bag, or with twice the lamp that the way takes. */
+    careful: { marks: 2, bag: 0.5, sheds: true },
+    /** Always one more vein, and never lets go of anything. */
+    greedy: { marks: 0.85, bag: 1, sheds: false },
+    /** One more vein too, but pays for it by throwing off the worst. */
+    'greedy who sheds': { marks: 0.85, bag: 1, sheds: true },
+} as const satisfies Record<string, Nerve>
 
 export interface Run {
     game: Game
@@ -136,9 +168,9 @@ function workingLayer(game: Game): number {
         const power = PICK_POWER[game.levels.pick] ?? 1
         const tough = [2, 5, 14, 50, 240][layer] ?? 2
         const seconds = (tough / power) * 0.32
-        const reach = y / 11 + (game.levels.way >= 2 ? y / 24 : y / speed(game, -1))
-        const lamp = [30, 45, 65, 90, 120][game.levels.lamp] ?? 30
-        if (seconds <= (limit[layer] ?? 1) && reach < lamp * 0.45) {
+        // Down, and up again with a bag that is mostly full.
+        const reach = y / 11 + y * upCost(game, 0.7)
+        if (seconds <= (limit[layer] ?? 1) && reach < lampFull(game) * 0.6) {
             best = layer
         }
     }
@@ -172,6 +204,14 @@ function targetIn(game: Game, budgetS: number, layer: number): number {
         }
     }
     const usual = oreWorth(layer, 1)
+    const { lost } = game
+    if (lost !== null) {
+        const time = flood.timeTo(lost.x, lost.y)
+        if (time <= budgetS) {
+            best = cell(lost.x, lost.y)
+            bestRate = lost.value / (time + 0.35)
+        }
+    }
     for (let y = 1; y < HEIGHT; y++) {
         for (let x = 1; x < WIDTH - 1; x++) {
             const time = flood.timeTo(x, y)
@@ -200,7 +240,7 @@ function targetIn(game: Game, budgetS: number, layer: number): number {
 /** Someone at the game: what they are about to do, and how long they take over it. */
 export class Player {
     readonly game: Game
-    readonly hands: Hands = { dx: 0, dy: 0, bomb: false, home: false }
+    readonly hands: Hands = { dx: 0, dy: 0, bomb: false, home: false, shed: false, balloon: false }
     stuckS = 0
     readonly #taste: Taste
     readonly #person: Person
@@ -209,9 +249,13 @@ export class Player {
     #shopS: number
     #planS = 0
     #clock = 0
+    #lookS = 0
+    #shedS = 0
+    readonly #nerve: Nerve
 
-    constructor(seed: number, taste: Taste, person: Person) {
+    constructor(seed: number, taste: Taste, person: Person, nerve: Nerve = NERVES.judge) {
         this.game = createGame(seed)
+        this.#nerve = nerve
         this.#taste = taste
         this.#person = person
         this.#shopS = person.shopS - 3
@@ -227,8 +271,11 @@ export class Player {
         hands.dx = 0
         hands.dy = 0
         hands.home = false
+        hands.shed = false
+        hands.balloon = false
         this.#clock += STEP_S
         this.#planS -= STEP_S
+        this.#letGo()
         if (game.mode !== 'free' || game.p < 1) {
             return
         }
@@ -255,13 +302,7 @@ export class Player {
 
     #move(): void {
         const { game, hands } = this
-        if (!this.#going && game.y > 0 && (this.#planS <= 0 || this.#path.length <= 1)) {
-            const back = (homeTime(game) * 1.15) / (1 - this.#person.dawdle)
-            if (game.bag.count >= bagSize(game) || game.lampS < back + 4) {
-                this.#going = true
-                this.#path = []
-            }
-        }
+        this.#look()
         if (this.#path.at(-1) === cell(game.x, game.y)) {
             this.#path.pop()
         }
@@ -282,6 +323,44 @@ export class Player {
             }
         }
         this.stuckS = this.#path.length === 0 ? this.stuckS + STEP_S : 0
+    }
+
+    #mark(): number {
+        const { game } = this
+        return homeCost(game) / (1 - (game.levels.way >= 2 ? 0 : 0.6 * this.#person.dawdle))
+    }
+
+    /** On the way up, by hand or on the winch: a piece goes, as long as the lamp does not reach. */
+    #letGo(): void {
+        const { game } = this
+        if (!this.#nerve.sheds || !this.#going || game.y === 0 || game.mode === 'out') {
+            return
+        }
+        this.#shedS -= STEP_S
+        if (this.#shedS <= 0) {
+            this.#shedS = 0.3
+            this.hands.shed = game.bag.count > 0 && game.lampS < this.#mark()
+        }
+    }
+
+    /** A look at the lamp, the bag and the mark, a few times a second: is it time to go? */
+    #look(): void {
+        const { game, hands } = this
+        this.#lookS -= STEP_S
+        if (this.#lookS > 0 || game.y === 0) {
+            return
+        }
+        this.#lookS = 0.25
+        const { marks, bag, sheds } = this.#nerve
+        const mark = this.#mark()
+        const full = game.bag.count >= bagSize(game) * bag
+        const late = game.lampS < mark * marks + (marks > 1 ? 1 : 0)
+        if (!this.#going && sheds && game.balloons > 0 && (full || (late && loadOf(game) > 0.3))) {
+            hands.balloon = true
+        } else if (!this.#going && (full || late)) {
+            this.#going = true
+            this.#path = []
+        }
     }
 
     #wayHome(): number[] {
@@ -311,8 +390,14 @@ export class Player {
 }
 
 /** Plays one whole game, or gives up after `limitS`. */
-export function play(seed: number, taste: Taste, person: Person = QUICK, limitS = 6000): Run {
-    const player = new Player(seed, taste, person)
+export function play(
+    seed: number,
+    taste: Taste,
+    person: Person = QUICK,
+    limitS = 6000,
+    nerve: Nerve = NERVES.judge,
+): Run {
+    const player = new Player(seed, taste, person, nerve)
     const { game, hands } = player
     let blackouts = 0
     const minutesPerLayer = [0, 0, 0, 0, 0]
@@ -343,6 +428,10 @@ const TASTES: Readonly<Record<string, Taste>> = {
     'bag first': firstly('bag'),
     'lamp first': firstly('lamp'),
     'rope first': firstly('way'),
+    'no long pick': upTo('pick', 1),
+    'no bag': without('bag'),
+    'no lamp': without('lamp'),
+    'no feet': without('feet'),
     'no rope or winch': without('way'),
     'no bombs': without('bomb'),
     'no helpers': without('help'),
@@ -372,10 +461,18 @@ interface Summary {
 const clockText = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 function playOne(taste: string, seed: number): Summary {
-    const run = play(seed, TASTES[taste.replace(' (steady)', '')] ?? cheap, taste.endsWith('(steady)') ? STEADY : QUICK)
+    const steady = taste.endsWith(' (steady)')
+    const [what = '', nerve = 'judge'] = taste.replace(' (steady)', '').split(', ')
+    const run = play(
+        seed,
+        TASTES[what] ?? cheap,
+        steady ? STEADY : QUICK,
+        6000,
+        Object.entries(NERVES).find(([name]) => name === nerve)?.[1],
+    )
     const { game } = run
     const longestS = Math.max(...run.waits)
-    const what = game.purchases[run.waits.indexOf(longestS)]
+    const last = game.purchases[run.waits.indexOf(longestS)]
     return {
         taste,
         seed,
@@ -384,7 +481,7 @@ function playOne(taste: string, seed: number): Summary {
         deepest: game.deepest,
         firstS: run.waits[0] ?? 0,
         longestS,
-        longestFor: `${what?.line} ${what?.level}`,
+        longestFor: `${last?.line} ${last?.level}`,
         thirdS: game.purchases[2]?.atS ?? Infinity,
         tenthS: game.purchases[9]?.atS ?? Infinity,
         trips: game.trips,
@@ -419,6 +516,7 @@ async function all(jobs: readonly (readonly [string, number])[]): Promise<Summar
     return out.toSorted((a, b) => a.seed - b.seed)
 }
 
+const mean = (list: readonly number[]): number => list.reduce((sum, n) => sum + n, 0) / list.length
 const middle = (list: readonly number[]): number => list.toSorted((a, b) => a - b)[list.length >> 1] ?? 0
 
 function report(taste: string, runs: readonly Summary[]): void {
@@ -429,6 +527,8 @@ function report(taste: string, runs: readonly Summary[]): void {
     const mid = (of: (run: Summary) => number): number => middle(mine.map((run) => of(run)))
     const layers = [0, 1, 2, 3, 4].map((n) => mid((run) => run.layers[n] ?? 0).toFixed(0))
     const ends = done.map((run) => run.timeS)
+    const dark = mean(mine.map((run) => run.blackouts))
+    const trips = mean(mine.map((run) => run.trips.length))
     const worst = mine.toSorted((a, b) => b.longestS - a.longestS)[0]
     console.log(
         `${taste.padEnd(18)} ends ${done.length}/${mine.length} at ${clockText(middle(ends))} ` +
@@ -439,7 +539,7 @@ function report(taste: string, runs: readonly Summary[]): void {
             `3rd buy ${clockText(mid((run) => run.thirdS))}, 10th ${clockText(mid((run) => run.tenthS))} | ` +
             `${mid((run) => run.trips.length)} trips, ${clockText(middle(early))} early, ` +
             `${clockText(middle(late))} late | bought ${mid((run) => run.bought)} | ` +
-            `dark ${mid((run) => run.blackouts)} | ` +
+            `dark ${dark.toFixed(1)} a game, ${Math.round((100 * dark) / trips)} % of trips | ` +
             `helpers ${Math.round((100 * mid((run) => run.helped)) / mid((run) => run.earned))} % | ` +
             `layers ${layers.join('/')} min`,
     )
@@ -451,7 +551,7 @@ if (import.meta.main) {
         console.log(JSON.stringify(playOne(taste ?? 'cheap', Number(seed))))
     } else {
         const seeds = Number(first ?? 4)
-        const names = taste?.split(',') ?? [...Object.keys(TASTES), 'cheap (steady)', 'greedy (steady)']
+        const names = taste?.split(';') ?? [...Object.keys(TASTES), 'cheap (steady)', 'greedy (steady)']
         const runs = await all(names.flatMap((name) => Array.from({ length: seeds }, (_, i) => [name, i + 1] as const)))
         for (const name of names) {
             report(name, runs)

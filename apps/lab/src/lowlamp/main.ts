@@ -3,6 +3,7 @@ import { loadArt } from './art.ts'
 import { Finale } from './finale.ts'
 import { HandsOnPage } from './hands.ts'
 import { startLower } from './head-start.ts'
+import { Mark } from './mark.ts'
 import { LAYERS, Panel } from './panel.ts'
 import type { Line } from './shop.ts'
 import { STEP_S, buy, createGame, isHome, step } from './sim.ts'
@@ -26,7 +27,8 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
     if (from > 0) {
         startLower(game, from)
     }
-    const hands: Hands = { dx: 0, dy: 0, bomb: false, home: false }
+    const hands: Hands = { dx: 0, dy: 0, bomb: false, home: false, shed: false, balloon: false }
+    const mark = new Mark()
     let finale: Finale | null = null
     let labelled = false
     let restS = 1
@@ -75,6 +77,12 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
         bomb: () => {
             hands.bomb = true
         },
+        shed: () => {
+            hands.shed = true
+        },
+        balloon: () => {
+            hands.balloon = true
+        },
         map: toggleMap,
         quiet: () => {
             sound.quiet = !sound.quiet
@@ -101,6 +109,12 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
         },
         home: () => {
             hands.home = true
+        },
+        shed: () => {
+            hands.shed = true
+        },
+        balloon: () => {
+            hands.balloon = true
         },
         map: toggleMap,
         buy: (line) => {
@@ -132,7 +146,11 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
             } else if (type === 'full' && game.trip <= 3) {
                 ui.say('The bag is full', 'Go back up and sell.', 4)
             } else if (type === 'out') {
-                ui.say('The lamp is out', game.lost === null ? 'You feel your way home.' : 'Your bag stays here.', 4)
+                ui.say(
+                    'The lamp is out',
+                    game.lost === null ? 'You feel your way home.' : 'Half the bag stayed below.',
+                    4,
+                )
             } else if (type === 'blocked') {
                 ui.say('The way is closed', 'Dig up through what fell.', 3)
             } else if (type === 'lamp-lit') {
@@ -151,7 +169,7 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
                     ui.say('Bombs', page.keys ? 'Press space, then run.' : 'Tap Bomb, then run.', 4)
                 }
             } else if (type === 'fetched') {
-                ui.say('Your lost bag', `${n} coins' worth, still there.`, 3)
+                ui.say('What you lost', `${n} coins' worth, still there.`, 3)
             }
         }
     }
@@ -201,19 +219,26 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
             step(game, hands)
             hands.bomb = false
             hands.home = false
+            hands.shed = false
+            hands.balloon = false
+        }
+        const crossed = mark.update(game, dt)
+        if (crossed !== null) {
+            game.happenings.push({ type: crossed, x: game.x, y: game.y, n: 0 })
         }
         restS = isHome(game) && page.dx === 0 && page.dy === 0 && downS <= 0 ? restS + dt : 0
         const shopOpen = restS > 0.28 && (game.earned > 0 || game.trip > 0)
         teach()
         speak()
+        view.over = mark.over
         view.react(game)
-        sound.react(game)
+        sound.react(game, mark)
         if (game.happenings.some((one) => one.type === 'sold' || one.type === 'lamp-lit' || one.type === 'found')) {
             saveS = 0
         }
         game.happenings.length = 0
         view.mend(game)
-        ui.update(game, shopOpen, dt)
+        ui.update(game, mark, shopOpen, dt, page.keys)
         const pagePx = (view.scale * view.width) / view.canvas.clientWidth
         view.coveredPx = (ui.covered * pagePx) / view.scale
         view.coveredRightPx = (ui.coveredRight * pagePx) / view.scale
