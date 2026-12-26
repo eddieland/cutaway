@@ -20,7 +20,7 @@ export const people = {
 export const roles = ['weekly', 'regular', 'maker', 'fighter', 'dealer', 'helper', 'keeper', 'raider'] as const
 type Role = keyof typeof people
 const sum = (a: number[]) => a.reduce((s, n) => s + n, 0)
-export const options = ['old', 'punt', 'lights', 'bell', 'together', 'orders'] as const
+export const options = ['old', 'punt', 'lights', 'bell', 'together', 'paired', 'orders'] as const
 type Plan = (typeof options)[number]
 const stages = [1, 3, 5, 7, 8, 9, 10, 11, 12, 13]
 const costs = [
@@ -64,10 +64,13 @@ function visitor(role: Role, id: number, seed: number) {
         work: 0,
         trips: 0,
         fail: 0,
+        idle: 0,
         blocked: 0,
         lots: 0,
         employed: 0,
         ten: -1,
+        kit: 0,
+        doors: new Array<number>(),
         weapon: false,
         shell: false,
         back: false,
@@ -82,8 +85,10 @@ function visitor(role: Role, id: number, seed: number) {
 type Visitor = ReturnType<typeof visitor>
 
 export function town(plan: Plan, seed = 17, willingness = 1) {
+    const funded = plan === 'orders' || plan === 'paired'
+    const loadsPerJob = plan === 'paired' ? 2 : 1
     const enabled = (which: Plan) =>
-        plan === which || plan === 'together' || (plan === 'orders' && (which === 'lights' || which === 'bell'))
+        plan === which || plan === 'together' || (funded && (which === 'lights' || which === 'bell'))
     const cast: Visitor[] = []
     const schedule = dice(seed)
     const weather = dice(seed + 1151)
@@ -114,7 +119,7 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
         dispatch: 0,
     }
     const road = { west: 0, east: 0 }
-    // Two successful resident loads need one return carrier this shift.
+    // The day crew posts one return order per load or per pair, payable this shift.
     // One public order, paid once on success. Unclaimed coin stays in the co-op.
     const manifest = sites.map(() => 0)
     const jobs = { posted: 0, claimed: 0, empty: 0, repeatFares: 0 }
@@ -194,7 +199,7 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
         const escort = who.role === 'maker' ? 40 : 0
         const loan = who.weapon ? 0 : 3
         const sponsored = who.coins < price + 4 + loan + escort
-        if (plan === 'orders' && who.circuit) {
+        if (funded && who.circuit) {
             if (!sponsored) {
                 ledger.bought += price
                 ledger.dues += 4
@@ -204,7 +209,7 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
                 till += price
             }
             if (a.win) {
-                manifest[region] = (manifest[region] ?? 0) - 2
+                manifest[region] = (manifest[region] ?? 0) - loadsPerJob
                 jobs.claimed++
                 const reward = sponsored ? 18 : 90
                 ledger.dispatch += reward
@@ -229,7 +234,7 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             ledger.bought += price
             who.coins += fare - price - 4 - escort - loan
         }
-        if (plan !== 'orders' || !who.circuit) {
+        if (!funded || !who.circuit) {
             till += price
         }
         who.wait = sheltered
@@ -254,6 +259,7 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
                     order('shield', 2)
                     order('casting')
                 }
+                who.doors.push(who.employed * 5)
                 who.stage++
                 who.work = 0
                 if (who.stage === stages.length) {
@@ -361,7 +367,9 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
                 run(i, (tick + i) % 5)
             }
         }
-        jobs.posted += sum(manifest.map((n) => Math.floor(n / 2)))
+        if (funded) {
+            jobs.posted += sum(manifest.map((n) => Math.floor(n / loadsPerJob)))
+        }
         const winter = Math.floor(Math.max(0, till - 6000) / 3)
         till -= winter
         ledger.imports += winter
@@ -429,17 +437,30 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             p.home[g] += batches * lot[g]
             sell(p, g)
         }
-        if (plan === 'orders' && p.circuit) {
+        if (funded && p.circuit) {
             // Each reservation settles synchronously before another claimant can see it.
             const largest = Math.max(...manifest)
-            if (largest < 2 || till < 90) {
+            if (largest < loadsPerJob || till < 90) {
                 jobs.empty++
+                p.idle++
                 return
             }
             run(0, manifest.indexOf(largest), p)
         } else {
             run(0, Math.min(4, Math.floor(p.stage / 2)), p)
         }
+    }
+
+    // A real counter quote, unit by unit. No removal and no quote for missing goods.
+    function quoteKit() {
+        if (stock.roll < 2 || stock.chip < 12 || stock.mend < 1) {
+            return 0
+        }
+        let price = ask('roll', stock.roll) + ask('roll', stock.roll - 1) + ask('mend', stock.mend)
+        for (let n = 0; n < 12; n++) {
+            price += ask('chip', stock.chip - n)
+        }
+        return price
     }
 
     for (let day = 1; day <= 60; day++) {
@@ -473,6 +494,7 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
                 visit(p)
                 if (p.employed === 120) {
                     p.ten = p.coins
+                    p.kit = quoteKit()
                 }
             }
         }
@@ -482,7 +504,9 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             coins: sum(purses),
             top: sum(purses.slice(0, 30)),
             till,
-            prices: [...goods.map((g) => ask(g, stock[g])), 120, 600],
+            prices: [...goods.map((g) => (stock[g] ? ask(g, stock[g]) : 0)), 120, 600],
+            // Price the next harvested input by the rack proceeds for its finished lot.
+            bids: goods.slice(0, 3).map((g) => sum(Array.from({ length: lot[g] }, (_, i) => bid(g, stock[g] + i)))),
         })
     }
     for (const g of goods) {

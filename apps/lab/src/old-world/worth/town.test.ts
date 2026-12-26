@@ -16,13 +16,13 @@ test('Unmodified one-person control and marginal prices on every shelf', () => {
     }
 })
 
-test('All six towns balance to the coin, the drop and the last repair', () => {
+test('All seven towns balance to the coin, the drop and the last repair', () => {
     for (const option of options) {
         const { jobs, ledger, book, stock, cast, till, road, daily } = town(option)
         const { freight, fares, dues, relief, imports, sold, bought, gear, punt, lights, bell, escort, loan } = ledger
         const end = daily.at(-1)
         assert.ok(end)
-        if (option === 'orders') {
+        if (option === 'orders' || option === 'paired') {
             assert.equal(jobs.repeatFares, 0)
             assert.ok(jobs.claimed > 0 && jobs.claimed <= jobs.posted && jobs.empty > 0)
             assert.ok(ledger.dispatch <= jobs.claimed * 90)
@@ -57,7 +57,9 @@ test('All six towns balance to the coin, the drop and the last repair', () => {
         for (const name of ['punt', 'lights', 'bell'] as const) {
             assert.equal(
                 ledger[name] > 0,
-                option === name || option === 'together' || (option === 'orders' && name !== 'punt'),
+                option === name ||
+                    option === 'together' ||
+                    ((option === 'orders' || option === 'paired') && name !== 'punt'),
             )
         }
     }
