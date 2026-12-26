@@ -124,7 +124,9 @@ function write(frame: DataView, p: number, seat: Seat, policy: Policy) {
             (Number(hit?.a.ringing) << 1) |
             (Number(hit?.a.first) << 2) |
             (Number(hit?.a.attempt) << 3) |
-            (Number(hit?.b.attempt) << 4),
+            (Number(hit?.b.attempt) << 4) |
+            (Number(left.muted) << 5) |
+            (Number(left.armed) << 6),
     )
     frame.setUint8(p + 8, Math.max(0, hunt.tell(policy) - hunt.beat))
     frame.setUint8(p + 9, left.bells)
@@ -149,6 +151,8 @@ export function read(frame: DataView, index: number) {
         first: Boolean(flags & 4),
         swung: Boolean(flags & 8),
         struck: Boolean(flags & 16),
+        muted: Boolean(flags & 32),
+        armed: Boolean(flags & 64),
         due: due ? frame.getUint32(0) + due : 0,
         bells: frame.getUint8(p + 9),
         food: frame.getUint8(p + 10),

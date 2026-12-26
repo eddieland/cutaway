@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#15191c" />
+        <meta name="robots" content="noindex" />
+        <title>Brasswake · The brass race</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/src/old-world/shared/shared.css" />
+    </head>
+    <body>
+        <main>
+            <header>
+                <div class="brand"><i data-icon="bell"></i>Brasswake</div>
+                <span>Bellwick Yard</span>
+                <button id="reset">↻ &nbsp; Same rolls</button>
+            </header>
+            <div class="title">
+                <div>
+                    <h1>The brass race</h1>
+                    <p>Tap a ram to hunt. First to kill one and stay standing wins the brass.</p>
+                </div>
+                <button id="start">Race both</button>
+            </div>
+            <div id="lanes"></div>
+            <section class="settings" aria-label="Simulated connection">
+                <label class="wire" for="delay"
+                    >Pip’s line <output for="delay"></output>
+                    <input type="range" id="delay" min="0" max="400" step="10" value="200" />
+                </label>
+                <label class="rough"><input type="checkbox" id="rough" checked /> ±30 ms jitter · 2% loss</label>
+                <label class="policy"
+                    >Answer rule
+                    <select id="policy">
+                        <option value="receipt">Last beat</option>
+                        <option value="clock">Local clock</option>
+                        <option value="reserve" selected>Two-beat queue</option>
+                    </select>
+                </label>
+            </section>
+            <footer>
+                <i data-icon="bell"></i>
+                <div>
+                    <strong>Answer the rising hooves.</strong> Strike first. If the ram survives, it hits for sure.
+                    <span id="explain"></span>
+                </div>
+            </footer>
+        </main>
+
+        <template>
+            <section class="pane">
+                <div class="ribbon"><strong></strong><span class="link"></span><span class="beat"></span></div>
+                <div class="scene">
+                    <div class="health">
+                        <div>Blade <b></b><meter min="0" max="30" value="30"></meter></div>
+                        <div>Kiln ram <b></b><meter min="0" max="55" value="55"></meter></div>
+                    </div>
+                    <div class="far">
+                        <svg class="player" viewBox="0 0 100 100"><use href="#blade" /></svg>
+                        <svg class="ram" viewBox="0 0 125 100"><use href="#beast" /></svg>
+                        <span></span>
+                    </div>
+                    <div class="near">
+                        <svg class="player" viewBox="0 0 100 100"><use href="#blade" /></svg>
+                        <button class="ram">
+                            <svg viewBox="0 0 125 100"><use href="#beast" /></svg>
+                        </button>
+                        <b class="damage"></b><b class="damage"></b>
+                    </div>
+                    <strong class="message"></strong>
+                </div>
+                <div class="pulse"><div></div></div>
+                <div class="buttons">
+                    <button data-icon="bell" class="answer">Answer <b></b></button>
+                    <button data-icon="back" class="back">Back</button>
+                    <button data-icon="roll" class="eat">Eat <b></b></button>
+                    <button data-icon="flare" class="flare">Flare <b></b></button>
+                </div>
+                <div class="receipt" role="status"></div>
+            </section>
+        </template>
+
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+                <g id="blade" stroke="#291e24" stroke-width="2" stroke-linejoin="round">
+                    <ellipse cx="45" cy="94" rx="33" ry="4" stroke="none" fill="#39222266" />
+                    <path d="M36 32Q22 48 7 46L2 75L31 72L45 39Z" fill="currentColor" />
+                    <path d="M31 46L8 70L26 64Z" fill="#2b152955" stroke="none" />
+                    <path d="M33 61L17 84V94H36L31 88L45 72L53 87V94H72L70 89L62 84L57 63Z" fill="#372a31" />
+                    <path d="M18 83L30 86M52 83L62 81" stroke="#edaa4c" stroke-width="4" />
+                    <path d="M31 37L24 60L43 71L61 61L55 37Z" fill="currentColor" />
+                    <path d="M31 40L50 66M28 57L59 54" stroke="#51322c" stroke-width="6" />
+                    <path d="M27 55L60 52" stroke="#efad48" stroke-width="3" />
+                    <path d="M50 38L65 54L76 50L77 60L61 65L43 48Z" fill="#ae643b" />
+                    <path d="M40 38L26 39L19 55L35 59L43 49Z" fill="#8b5126" />
+                    <path d="M34 40L26 43L25 49L38 47Z" fill="#ffd274" stroke="none" />
+                    <path d="M29 53L31 66L47 60L42 51Z" fill="#e99850" />
+                    <path d="M35 35L57 36L60 20L50 10L32 21Z" fill="#35242c" />
+                    <path d="M26 31L25 18L36 7L50 5L62 16L64 22L42 24L40 37Z" fill="#85969a" />
+                    <path d="M24 19L42 18L56 8L46 6L34 10Z" fill="#fff1c5" stroke="none" />
+                    <path d="M26 22L64 17L65 23L48 25L45 35L38 39L36 26L26 28Z" fill="#d7963e" />
+                    <path d="M49 28L57 27" stroke="#ffec9f" stroke-width="3" />
+                    <path d="M28 31L45 36L57 34L59 41L37 46L23 36Z" fill="currentColor" />
+                    <path d="M70 49L84 15L95 5L94 21L76 54Z" fill="#8dabbc" />
+                    <path d="M72 49L87 14L94 8L77 49Z" fill="#fff6ce" stroke="none" />
+                    <path d="M66 44L86 54L81 58L65 49Z" fill="#ffc556" />
+                    <circle cx="72" cy="55" r="6" fill="#b96e29" />
+                    <circle cx="35" cy="59" r="5" fill="#ffd460" />
+                </g>
+                <g id="beast" stroke="#2b2022" stroke-width="2" stroke-linejoin="round">
+                    <ellipse cx="68" cy="94" rx="51" ry="5" fill="#41202a66" stroke="none" />
+                    <path d="M107 29L122 23L119 39L103 43Z" fill="#64342b" />
+                    <path d="M53 52L40 90H56L66 65L91 60L104 91H119L110 47Z" fill="#3d2929" />
+                    <path d="M40 24L76 13L107 21L116 39L106 65L96 70L61 65L37 52Z" fill="#974832" />
+                    <path d="M71 16L102 21L112 35L84 30L73 45Z" fill="#da7841" stroke="none" />
+                    <path d="M94 41L108 54L99 76L101 89H84L80 73L87 60Z" fill="#693b32" />
+                    <path d="M31 46L54 59L41 85L42 94H24L27 82Z" fill="#874434" />
+                    <path d="M48 10L77 15L89 31L74 64L56 79L44 65L25 63L8 45L20 22Z" fill="#553133" />
+                    <path d="M55 13L77 16L85 30L69 36L61 47Z" fill="#c06332" stroke="none" />
+                    <path d="M17 29L3 55L7 68L27 66L41 48L33 26Z" fill="#342631" />
+                    <path d="M7 47L31 36L21 49L9 53Z" fill="#ba522f" />
+                    <path d="M12 48L20 46" stroke="#fff08d" stroke-width="4" />
+                    <path d="M31 21L14 20L2 14L10 32L30 37Z" fill="#efa942" />
+                    <path d="M61 41L79 35L65 52L51 48Z" fill="#793b30" />
+                    <path
+                        d="M16 37L17 19L34 4L56 6L69 19L66 42L54 56L36 53L29 41L35 27L45 26L47 33L42 40L50 42
+                L56 31L52 21L41 17L29 21L23 36Z"
+                        fill="#efa03a"
+                    />
+                    <path d="M19 26L23 16L34 6L54 7L62 14L35 12Z" fill="#ffdf89" stroke="none" />
+                    <path d="M24 14L33 20M39 5L42 16M56 7L51 19M68 21L56 25M66 37L54 34M53 54L49 42" stroke="#97512b" />
+                    <path d="M80 22L77 45L63 65L72 72L88 46L91 24Z" fill="#e0a447" />
+                    <path d="M27 83L43 86L44 94H23ZM83 82L101 80L104 93H82Z" fill="#39282c" />
+                    <path d="M81 81L100 79M28 82L43 85" stroke="#ffb039" stroke-width="4" />
+                </g>
+            </defs>
+        </svg>
+        <script type="module" src="/src/old-world/shared/page.ts"></script>
+    </body>
+</html>
