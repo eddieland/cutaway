@@ -335,6 +335,7 @@ export function createShore(scene: Scene) {
     return {
         draw,
         forecast,
+        limit,
         travel: uniforms.travel,
         warning: uniforms.warning,
         size: uniforms.size.value,

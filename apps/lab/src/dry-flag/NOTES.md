@@ -6,6 +6,10 @@ Use `?seed=15` to return to a particular beach. A restart advances the seed. The
 Drag the shovel across the beach for a ditch or down the slope for a channel. The bucket heaps sand and the hand pats it
 firm. Keys 1 through 4 select tools, including a washed-up find when one is available. R starts another beach.
 
+Each run waits for a valid shovel or bucket mark before starting the tide. The first mark also unlocks the palm and
+dismisses the blue line label. That dismissal persists in local storage. The headless bot clock starts immediately so
+the idle baseline still measures wave survival without any edits.
+
 ## What to watch
 
 - The bulge in the offshore foam shows where the next wave is strongest. A high wall can send the water around its ends.

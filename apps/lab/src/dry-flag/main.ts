@@ -46,7 +46,7 @@ let farewell = 0
 let active = -1
 let muted = false
 let started = false
-let acted = false
+let waiting = true
 let previousMs = 0
 let dirty = true
 const pointer = new Vector3(-200, 0, -200)
@@ -66,6 +66,8 @@ const stock = get('stock')
 const bonus = get('bonus')
 const refill = get('refill')
 const goal = get('goal')
+const note = get('forecast-note')
+const palm = document.querySelector<HTMLButtonElement>('[data-tool="pat"]')
 const unit = get('unit')
 const best = get('best')
 const focus = get('focus')
@@ -83,9 +85,11 @@ const ending = get('ending')
 const result = ending.querySelector('strong')
 const dock = get('dock')
 
+let explain = true
 let high = 0
 let previousBest = 0
 try {
+    explain = !localStorage.getItem('dry-flag-started')
     high = Number(localStorage.getItem('dry-flag-best')) || 0
 } catch {
     // Private browsing can disable storage. Keep a session best in memory.
@@ -110,6 +114,9 @@ lookout.addEventListener('message', (event: MessageEvent<Float32Array>) => {
         shore.forecast(event.data)
         danger = (event.data[FLAG] ?? 0) > 0.12
         ready = true
+        if (explain && waiting && firstBeach) {
+            positionNote()
+        }
     }
 })
 
@@ -168,7 +175,27 @@ function finish() {
     lesson.hidden = true
 }
 
+// Point to a real sample of the foam edge outside the castle silhouette. In portrait
+// the text sits below the gate, while in landscape it fits beside the castle.
+function positionNote() {
+    const wide = innerWidth > 950 || innerHeight < 540
+    const x = wide ? 13 : -8
+    const z = shore.limit[x + HALF] ?? 0
+    marker.set(x, sand(x, z), z).project(camera)
+    const u = ((marker.x + 1) * innerWidth) / 2
+    const v = ((1 - marker.y) * innerHeight) / 2
+    const center = wide ? Math.min(innerWidth - 164, u + 30) : innerWidth / 2
+    const y = wide ? v + 39 : Math.min(innerHeight * 0.758, innerHeight - 176)
+    note.style.left = `${center}px`
+    note.style.top = `${y}px`
+    note.style.setProperty('--pin', `${u - center}px`)
+    note.style.setProperty('--length', `${Math.max(0, y - v)}px`)
+}
+
 function choose(next: Tool) {
+    if (waiting && next === 'pat') {
+        return
+    }
     if (next === 'gift' && !beach.gift) {
         return
     }
@@ -219,6 +246,11 @@ function restart() {
     enable()
     seed++
     firstBeach = false
+    waiting = true
+    note.hidden = true
+    if (palm) {
+        palm.disabled = true
+    }
     previousBest = high
     outpost = 1
     route.hidden = true
@@ -307,6 +339,9 @@ function fit() {
     camera.fov = (Math.atan((0.5 * span) / distance) * 360) / Math.PI
     camera.setViewOffset(w, h, 0, -h * (0.196 - 0.039 * portrait), w, h)
     camera.updateMatrixWorld()
+    if (note.hidden === false) {
+        positionNote()
+    }
     if (beach.lost) {
         finish()
     }
@@ -347,7 +382,21 @@ function stroke() {
     }
     const { x, z } = target
     spray.toss(clock.timeS, x, sand(x, z) + water(x, z) + (tool === 'dig' ? 1 : 0), z, tool === 'pat')
-    acted = true
+    if (waiting) {
+        waiting = false
+        note.hidden = true
+        if (palm) {
+            palm.disabled = false
+        }
+        if (explain) {
+            explain = false
+            try {
+                localStorage.setItem('dry-flag-started', '1')
+            } catch {
+                // A restart still keeps the note dismissed in the current tab.
+            }
+        }
+    }
     lastMove = clock.timeS
     teach(x, z)
     sound.pat(tool)
@@ -412,8 +461,10 @@ function signals(timeS: number) {
         pending = true
         lookout.postMessage(beach, [])
     }
-    const start = firstBeach && beach.score === 0
-    const run = Math.min(1, Math.max(0, (age - (start ? 0.65 : 0.25)) * 1.23))
+    const approach = beach.score === 0 ? timeS - 0.65 : age - 0.25
+    const run = Math.min(1, Math.max(0, approach * 1.23))
+    note.hidden = !(waiting && firstBeach && explain && ready && run === 1)
+    refill.hidden = waiting
     shore.travel.value = (1 - run) ** 2
     const fade = Math.min(1, run * 4, Math.max(0, (4.6 - age) * 1.6))
     shore.warning.value = plan && ready ? fade : 0
@@ -423,7 +474,7 @@ function signals(timeS: number) {
         place(bonus, 2.1, 9.3, -0.45, -34 - age * 31)
         bonus.style.opacity = String(Math.min(1, (1.05 - age) * 4))
     }
-    const intro = start && !beach.lost && age < 2.55
+    const intro = firstBeach && waiting
     goal.hidden = !intro
     focus.hidden = !intro && !fear
     alarm.hidden = !fear
@@ -446,7 +497,7 @@ function signals(timeS: number) {
     }
     const countdown = Math.max(0, Math.ceil(4 - age))
     const call = beach.score * 10 + countdown
-    incoming.hidden = beach.lost || intro || age >= 5.4
+    incoming.hidden = waiting || beach.lost || age >= 5.4
     if (call !== lastCall) {
         lastCall = call
         wave.textContent = `Wave ${beach.score + 1}${beach.score ? ' ↑' : ''}`
@@ -472,7 +523,9 @@ function frame(ms: number) {
     const steps = clock.beginFrame(dt)
     for (let i = 0; i < steps; i++) {
         clock.step()
-        if (clock.tick % 2 !== 0) {
+        // Wind and surf keep moving while the player looks around. Only an accepted
+        // shovel or bucket mark starts the tide and the ten-second sand budget.
+        if (waiting || clock.tick % 2 !== 0) {
             continue
         }
         dirty ||= farewell < 1
@@ -507,7 +560,7 @@ function frame(ms: number) {
     }
     const timeS = clock.timeS
     const fear = signals(timeS)
-    const showHint = firstBeach && !acted && timeS > 1 && timeS < 2.94
+    const showHint = firstBeach && waiting && tool === 'dig' && timeS > 1 && timeS < 2.94
     if (hint.hidden === showHint) {
         hint.hidden = !showHint
     }

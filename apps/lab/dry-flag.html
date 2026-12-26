@@ -114,6 +114,9 @@
                 <path id="check" d="M42 46L48 52L58 40" />
             </svg>
         </div>
+        <div id="forecast-note" hidden>
+            <span aria-hidden="true"></span>The <b>blue line</b> marks the next wave’s reach.
+        </div>
         <div id="hint" aria-hidden="true">
             <svg viewBox="0 0 60 60">
                 <path
@@ -131,7 +134,7 @@
                     <i></i>
                 </div>
                 <span id="amount">18/18</span>
-                <span id="refill" aria-label="Time to refill">↻ 10s</span>
+                <span id="refill" hidden aria-label="Time to refill">↻ 10s</span>
             </div>
             <nav aria-label="Tools">
                 <button data-tool="dig" aria-pressed="true" aria-label="Dig" title="Dig (1)">
@@ -172,7 +175,7 @@
                     </svg>
                     <span>Build wall</span>
                 </button>
-                <button data-tool="pat" aria-pressed="false" title="Pat firm (3)" aria-label="Pat firm">
+                <button disabled data-tool="pat" aria-pressed="false" title="Pat firm (3)" aria-label="Pat firm">
                     <svg
                         id="palm"
                         viewBox="0 0 64 64"
