@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="theme-color" content="#1a1517" />
+        <title>Fourteen Pulls</title>
+        <script type="module" src="./src/fourteen-pulls/main.ts"></script>
+    </head>
+    <body>
+        <main class="court">
+            <header class="masthead">
+                <h1>Fourteen <em>Pulls</em></h1>
+                <div class="utilities">
+                    <button
+                        id="sound"
+                        class="utility"
+                        type="button"
+                        aria-pressed="true"
+                        aria-label="Sound"
+                        title="Toggle sound"
+                    >
+                        <span aria-hidden="true">♪</span>
+                    </button>
+                    <button id="restart" class="utility" type="button" aria-label="Restart" title="Restart · R">
+                        <span aria-hidden="true">↺</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="combat">
+                <section class="theater" aria-label="Raid arena">
+                    <div class="score">
+                        <div class="pull"><span>Pull</span><strong id="pull">01</strong><small>/ 14</small></div>
+                        <div class="heart">
+                            <div><span>The Core</span><strong id="hp">100%</strong></div>
+                            <div
+                                class="health"
+                                role="progressbar"
+                                aria-label="Core health"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="100"
+                            >
+                                <i id="health"></i>
+                            </div>
+                        </div>
+                        <div class="survivors">
+                            <span>Raiders</span><strong id="alive">12</strong><small>/ 12</small>
+                        </div>
+                    </div>
+                    <div id="stage" class="stage">
+                        <canvas id="arena" aria-label="The core surrounded by twelve raiders"></canvas>
+                        <div id="signal" class="signal" aria-hidden="true">
+                            <span id="signal-icon" class="glyph"></span><strong id="signal-name"></strong>
+                            <i id="signal-fill"></i>
+                        </div>
+                        <div id="verdict" class="verdict" hidden>
+                            <span id="verdict-count"></span>
+                            <strong>The core is broken.</strong>
+                            <small id="verdict-detail"></small>
+                        </div>
+                    </div>
+                    <div class="rhythm" aria-label="Spell timing and the guild's predictions">
+                        <span id="rhythm-label">Next spell</span>
+                        <div id="beats"></div>
+                        <output id="clock">0:35</output>
+                    </div>
+                </section>
+
+                <section id="desk" class="desk" aria-label="Boss controls">
+                    <div class="desk-heading">
+                        <h2 id="desk-title">Choose a spell</h2>
+                        <span id="hint" aria-hidden="true">1–4</span>
+                    </div>
+                    <div class="moves" id="moves">
+                        <button type="button" data-move="pyre">
+                            <i class="glyph" aria-hidden="true"></i>
+                            <span><strong>Pyre</strong><small>Burn the center</small></span
+                            ><kbd>1</kbd>
+                        </button>
+                        <button type="button" data-move="crown">
+                            <i class="glyph" aria-hidden="true"></i>
+                            <span><strong>Crown</strong><small>Burn the rim</small></span
+                            ><kbd>2</kbd>
+                        </button>
+                        <button type="button" data-move="fault">
+                            <i class="glyph" aria-hidden="true"></i>
+                            <span><strong>Fault</strong><small>Split the floor</small></span
+                            ><kbd>3</kbd>
+                        </button>
+                        <button type="button" data-move="pinch">
+                            <i class="glyph" aria-hidden="true"></i>
+                            <span><strong>Pinch</strong><small>Crush the flanks</small></span
+                            ><kbd>4</kbd>
+                        </button>
+                    </div>
+                    <button id="continue" class="continue" type="button" hidden>
+                        <span id="continue-text">Next pull</span><span aria-hidden="true">→</span>
+                    </button>
+                    <div class="legend" aria-label="Raider roles">
+                        <span><i class="ward"></i> Wards</span><span><i class="knife"></i> Knives</span>
+                        <span><i class="mender"></i> Menders</span><span><i class="bolt"></i> Bolts</span>
+                    </div>
+                    <div id="history" class="history" role="img" aria-label="Pull history"></div>
+                </section>
+                <p id="announce" class="sr-only" aria-live="polite"></p>
+            </div>
+        </main>
+    </body>
+</html>
