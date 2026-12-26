@@ -173,7 +173,7 @@ void main(){
     float h = max(0.,at.y);
     at.xz += h * fall * (0.10*at.xz + 0.12*sin(at.zx*3.) + vec2(0.06,-0.14));
     at.y -= (h + 1.) * fall;
-    p = mat3(modelMatrix)*at;
+    p = mat3(modelMatrix)*at / length(modelMatrix[0].xyz);
     shade = uv.x * (1.-0.42*fall);
     gl_Position = projectionMatrix*modelViewMatrix*vec4(at,1.);
 }
@@ -270,7 +270,7 @@ const ease = (x: number): number => {
     return t * t * (3 - 2 * t)
 }
 
-export function createCastle(scene: Scene): (timeS: number, baseY: number, farewell: number) => void {
+export function createCastle(scene: Scene) {
     const tide = { value: 0 }
     const time = { value: 0 }
     const afloat = { value: 0 }
@@ -299,7 +299,34 @@ export function createCastle(scene: Scene): (timeS: number, baseY: number, farew
     flag.frustumCulled = false
     scene.add(walls, flag)
 
-    return (timeS, baseY, farewell) => {
+    // A little companion at the water's edge teaches the stakes using the same molds
+    // and the same local water depth as the big keep.
+    const little = new Mesh(walls.geometry, walls.material.clone())
+    const streamer = new Mesh(flag.geometry, flag.material.clone())
+    little.name = 'dry-flag-outpost'
+    streamer.name = 'dry-flag-outpost-pennant'
+    little.scale.setScalar(0.41)
+    streamer.scale.setScalar(0.55)
+    little.rotation.y = 0.18
+    const sink = { value: 0 }
+    const drift = { value: 0 }
+    little.material.uniforms = { farewell: sink }
+    streamer.material.uniforms = { time, afloat: drift }
+    scene.add(little, streamer)
+
+    function outpost(fall: number, base: number, surface: number) {
+        little.visible = fall < 0.72
+        streamer.visible = fall < 1
+        sink.value = ease(fall * 2.1)
+        drift.value = ease(fall * 2.4)
+        const x = 10
+        const z = -13
+        little.position.set(x, base, z)
+        const y = (base + 2.23) * (1 - drift.value) + drift.value * (surface + 0.16)
+        streamer.position.set(x + fall * 2, y - ease((fall - 0.8) * 5), z + 2.9 * Math.sin(fall * 4))
+        streamer.rotation.set(-1.48 * drift.value, 0, -0.07 - 0.5 * drift.value)
+    }
+    function draw(timeS: number, baseY: number, farewell: number, fear: number) {
         time.value = timeS
         tide.value = farewell
         walls.position.y = baseY
@@ -310,6 +337,8 @@ export function createCastle(scene: Scene): (timeS: number, baseY: number, farew
         const adrift = ease((farewell - 0.61) / 0.39)
         const y = KEEP_TOP * (1 - release) + (2.3 * farewell + 0.14 + 0.04 * Math.sin(timeS * 3.8)) * release
         flag.position.set(0.08 + adrift * 1.4, baseY + y, KEEP_Z + adrift * 3.6)
-        flag.rotation.set(-release * 1.56, 0, -0.067 + release * (-0.39 + 0.13 * Math.sin(timeS * 2.19)))
+        const tremble = 0.085 * fear * Math.sin(timeS * 32)
+        flag.rotation.set(-release * 1.56, 0, tremble - 0.067 + release * (-0.39 + 0.13 * Math.sin(timeS * 2.19)))
     }
+    return { draw, outpost }
 }

@@ -40,7 +40,7 @@
                 </svg>
             </h1>
             <div id="score" aria-label="Waves survived">
-                <svg viewBox="0 0 48 48" aria-hidden="true">
+                <svg id="breaker" viewBox="0 0 48 48" aria-hidden="true">
                     <path
                         fill="#218baa"
                         d="M3 37C10 30 8 10 25 8Q39 6 44 22C30 15 30 34 46 34Q44 43 32 40T15 39Q11 41 3 37"
@@ -48,7 +48,10 @@
                     <path fill="#6cd4ce" d="M9 34Q20 9 32 15Q20 18 26 34Q21 29 21 25Q15 34 9 34" />
                     <path fill="#fff" d="M12 17Q19 1 36 8Q47 14 44 23Q41 29 37 23Q34 19 31 24Q31 14 37 16Q28 8 12 17" />
                 </svg>
-                <output id="count">0</output>
+                <div>
+                    <output id="count">0</output> <span id="unit">dry waves</span>
+                    <small>Best <b id="best">0</b></small>
+                </div>
             </div>
             <button id="audio" aria-label="Sound" aria-pressed="false">
                 <svg
@@ -77,6 +80,40 @@
                 </svg>
             </button>
         </header>
+        <div id="call" aria-live="polite">
+            <div id="goal">Keep the flag dry as waves rise</div>
+            <div id="incoming" hidden>
+                <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#breaker" /></svg>
+                <span id="wave"></span>
+                <span id="timer"></span>
+            </div>
+        </div>
+        <div hidden id="focus">
+            <svg aria-hidden="true" viewBox="-60 -60 120 120">
+                <path d="M-38 1l-13 -3M-31 -18l-10 -10M-12 -31l-5 -13M15 -29l6 -12M36 -14l12 -5M39 8l12 6" />
+            </svg>
+        </div>
+        <div id="bonus" hidden>+1 dry wave</div>
+        <div id="alarm" aria-hidden="true" hidden>!</div>
+        <div id="route" hidden aria-hidden="true">
+            <svg>
+                <path />
+                <path />
+                <circle r="16" />
+            </svg>
+        </div>
+        <div id="lesson" hidden aria-hidden="true">
+            <svg viewBox="0 0 100 82">
+                <path id="bank" d="M4 63 Q50 54 96 63" />
+                <g id="drop">
+                    <use href="#spade" x="25" width="50" height="50" />
+                    <use href="#pail" x="25" width="50" height="50" />
+                    <use href="#palm" x="25" width="50" height="50" />
+                </g>
+                <path id="shield" d="M50 29L66 34V46Q66 57 50 67Q34 57 34 46V34Z" />
+                <path id="check" d="M42 46L48 52L58 40" />
+            </svg>
+        </div>
         <div id="hint" aria-hidden="true">
             <svg viewBox="0 0 60 60">
                 <path
@@ -88,12 +125,23 @@
             </svg>
         </div>
         <div id="dock">
-            <div id="supply" role="meter" aria-label="Sand left" aria-valuemin="0" aria-valuemax="18">
-                <i></i><span id="refill"></span>
+            <div id="stock">
+                <span>Sand</span>
+                <div id="supply" role="meter" aria-label="Sand left" aria-valuemin="0" aria-valuemax="18">
+                    <i></i>
+                </div>
+                <span id="amount">18/18</span>
+                <span id="refill" aria-label="Time to refill">↻ 10s</span>
             </div>
             <nav aria-label="Tools">
                 <button data-tool="dig" aria-pressed="true" aria-label="Dig" title="Dig (1)">
-                    <svg viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+                    <svg
+                        id="spade"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                    >
                         <g transform="rotate(37 32 32)" stroke="#49384a" stroke-width="3">
                             <path d="M29 19H35V39H29Z" fill="#ffd780" />
                             <path d="M23 5H41V11C41 24 23 24 23 11Z" fill="#36b8d0" />
@@ -103,9 +151,11 @@
                             <path d="M25 39Q25 44 29 47" fill="none" stroke="#fffad6" />
                         </g>
                     </svg>
+                    <span>Dig moat</span>
                 </button>
                 <button data-tool="heap" aria-pressed="false" title="Heap (2)" aria-label="Heap">
                     <svg
+                        id="pail"
                         viewBox="0 0 64 64"
                         aria-hidden="true"
                         stroke="#683d37"
@@ -120,9 +170,11 @@
                         <path d="M51 30C58 -1 21 -7 16 33" fill="none" />
                         <circle cx="16" cy="33" r="3" fill="#fff4ab" />
                     </svg>
+                    <span>Build wall</span>
                 </button>
                 <button data-tool="pat" aria-pressed="false" title="Pat firm (3)" aria-label="Pat firm">
                     <svg
+                        id="palm"
                         viewBox="0 0 64 64"
                         aria-hidden="true"
                         stroke="#734137"
@@ -137,6 +189,7 @@ L43 15Q47 8 52 15L56 35Q58 53 42 55Q29 59 10 43Q3 37 9 33Z"
                         <path d="M12 37Q28 55 42 49M28 38Q30 32 38 33" fill="none" stroke="#ffe5a7" />
                         <path d="M14 56L20 52M7 47L13 46M55 56L51 51" fill="none" />
                     </svg>
+                    <span>Pack firm</span>
                 </button>
                 <button data-tool="gift" aria-label="Place a beach find" aria-pressed="false" hidden>
                     <svg
@@ -155,11 +208,14 @@ M31 50L18 17M32 50L31 12M33 50L44 17"
                         />
                         <path id="stone" d="M6 40Q4 29 21 17Q41 8 52 29Q58 42 40 45Q16 51 6 40Z" fill="#899aaa" />
                     </svg>
+                    <span>Anchor</span>
                 </button>
             </nav>
         </div>
         <div id="ending" hidden>
             <strong></strong>
+            <div id="record"></div>
+            <div id="why"></div>
             <button id="again">One more</button>
         </div>
         <script type="module" src="/src/dry-flag/main.ts"></script>

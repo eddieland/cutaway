@@ -3,11 +3,12 @@ import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { FixedClock, ResolutionGovernor } from '@cutaway/core'
 
 import { createCastle } from './castle.ts'
+import { breach } from './forecast.ts'
 import { createLife, createSpray } from './life.ts'
 import { createShore } from './shore.ts'
 import { sky } from './sky.ts'
 import { createSound } from './sound.ts'
-import { Beach, BUDGET, HZ, PERIOD, SPACING, sample } from './tide.ts'
+import { Beach, BUDGET, HZ, PERIOD, SPACING, FLAG, WIDTH, HALF, OFFSHORE, sample } from './tide.ts'
 import type { Tool } from './tide.ts'
 
 import './style.css'
@@ -60,12 +61,112 @@ const find = document.querySelector<HTMLButtonElement>('[data-tool="gift"]')
 const supply = get('supply')
 const fill = supply.querySelector('i')
 const audioButton = get('audio')
+const amount = get('amount')
+const stock = get('stock')
+const bonus = get('bonus')
 const refill = get('refill')
+const goal = get('goal')
+const unit = get('unit')
+const best = get('best')
+const focus = get('focus')
+const alarm = get('alarm')
+const incoming = get('incoming')
+const wave = get('wave')
+const timer = get('timer')
+const lesson = get('lesson')
+const why = get('why')
+const record = get('record')
+const route = get('route')
 const hint = get('hint')
 const count = get('count')
 const ending = get('ending')
 const result = ending.querySelector('strong')
 const dock = get('dock')
+
+let high = 0
+let previousBest = 0
+try {
+    high = Number(localStorage.getItem('dry-flag-best')) || 0
+} catch {
+    // Private browsing can disable storage. Keep a session best in memory.
+}
+const lookout = new Worker(new URL('./lookout.worker.ts', import.meta.url), { type: 'module' })
+let pending = false
+let changed = true
+let ready = false
+let danger = false
+let outpost = 0
+let firstBeach = true
+let lastCall = -1
+let lastSecond = -1
+let lastMove = -1
+const shown = new Set<Tool>()
+const marker = new Vector3()
+
+// Coalesce drags into a single latest snapshot. Ignore stale replies after a reset or edit.
+lookout.addEventListener('message', (event: MessageEvent<Float32Array>) => {
+    pending = false
+    if (!changed) {
+        shore.forecast(event.data)
+        danger = (event.data[FLAG] ?? 0) > 0.12
+        ready = true
+    }
+})
+
+function place(el: HTMLElement, x: number, y: number, z: number, offset = 0) {
+    marker.set(x, y, z).project(camera)
+    el.style.left = `${Math.max(32, Math.min(innerWidth - 32, ((marker.x + 1) * innerWidth) / 2))}px`
+    el.style.top = `${((1 - marker.y) * innerHeight) / 2 + offset}px`
+}
+
+function teach(x: number, z: number) {
+    if (tool === 'gift' || shown.has(tool)) {
+        return
+    }
+    shown.add(tool)
+    lesson.hidden = false
+    lesson.className = tool
+    place(lesson, x, sand(x, z) + water(x, z), z, -52)
+    const bank = lesson.querySelector('#bank')
+    const profile = {
+        dig: 'M4 54H23Q50 99 77 54H96',
+        heap: 'M4 73Q50 19 96 73',
+        pat: 'M4 68L25 59H75L96 68',
+    }
+    bank?.setAttribute('d', profile[tool])
+    for (const effect of lesson.getAnimations({ subtree: true })) {
+        effect.cancel()
+        effect.play()
+    }
+}
+
+function finish() {
+    const { path, reason } = breach(beach)
+    if (result) {
+        result.textContent = `${beach.score} dry ${beach.score === 1 ? 'wave' : 'waves'}`
+    }
+    record.textContent = `${beach.score > previousBest ? 'New best' : 'Best'} · ${high}`
+    why.textContent = reason
+    let trace = ''
+    for (const i of path.toReversed()) {
+        const x = (i % WIDTH) - HALF
+        const z = Math.floor(i / WIDTH) - OFFSHORE
+        marker.set(x, sand(x, z) + water(x, z), z).project(camera)
+        const u = ((marker.x + 1) * innerWidth) / 2
+        const v = ((1 - marker.y) * innerHeight) / 2
+        if (!trace) {
+            const circle = route.querySelector('circle')
+            circle?.setAttribute('cx', String(u))
+            circle?.setAttribute('cy', String(v))
+        }
+        trace += `${trace ? 'L' : 'M'}${u} ${v}`
+    }
+    for (const line of route.querySelectorAll('path')) {
+        line.setAttribute('d', trace)
+    }
+    route.hidden = false
+    lesson.hidden = true
+}
 
 function choose(next: Tool) {
     if (next === 'gift' && !beach.gift) {
@@ -79,7 +180,19 @@ function choose(next: Tool) {
 
 function updateHud() {
     dirty = true
+    changed = true
+    if (beach.score > high) {
+        high = beach.score
+        try {
+            localStorage.setItem('dry-flag-best', String(high))
+        } catch {
+            // The in-memory score is still available.
+        }
+    }
+    best.textContent = String(high)
     count.textContent = String(beach.score)
+    unit.textContent = beach.score === 1 ? 'dry wave' : 'dry waves'
+    amount.textContent = `${beach.budget}/${BUDGET}`
     supply.setAttribute('aria-valuenow', String(beach.budget))
     if (fill) {
         fill.style.transform = `scaleX(${beach.budget / BUDGET})`
@@ -105,6 +218,18 @@ function enable() {
 function restart() {
     enable()
     seed++
+    firstBeach = false
+    previousBest = high
+    outpost = 1
+    route.hidden = true
+    lesson.hidden = true
+    lastCall = -1
+    lastSecond = -1
+    bonus.hidden = true
+    changed = true
+    lastMove = -1
+    danger = false
+    ready = false
     beach = new Beach(seed)
     clock.reset()
     spray.reset()
@@ -182,6 +307,9 @@ function fit() {
     camera.fov = (Math.atan((0.5 * span) / distance) * 360) / Math.PI
     camera.setViewOffset(w, h, 0, -h * (0.196 - 0.039 * portrait), w, h)
     camera.updateMatrixWorld()
+    if (beach.lost) {
+        finish()
+    }
     const dpr = Math.min(2, devicePixelRatio, Math.sqrt(1550000 / (w * h)))
     resolution = new ResolutionGovernor(dpr, 1000 / 60, Math.min(1, Math.sqrt(245000 / (w * h))))
     resizeSurface()
@@ -220,6 +348,8 @@ function stroke() {
     const { x, z } = target
     spray.toss(clock.timeS, x, sand(x, z) + water(x, z) + (tool === 'dig' ? 1 : 0), z, tool === 'pat')
     acted = true
+    lastMove = clock.timeS
+    teach(x, z)
     sound.pat(tool)
     if (tool === 'gift') {
         choose('dig')
@@ -274,6 +404,65 @@ game.addEventListener('pointerleave', () => {
     pointer.set(-200, 0, -200)
 })
 
+function signals(timeS: number) {
+    const age = beach.tick / HZ
+    const plan = !beach.lost && age < 4.6
+    if (plan && !pending && changed && timeS - lastMove > 0.09) {
+        changed = false
+        pending = true
+        lookout.postMessage(beach, [])
+    }
+    const start = firstBeach && beach.score === 0
+    const run = Math.min(1, Math.max(0, (age - (start ? 0.65 : 0.25)) * 1.23))
+    shore.travel.value = (1 - run) ** 2
+    const fade = Math.min(1, run * 4, Math.max(0, (4.6 - age) * 1.6))
+    shore.warning.value = plan && ready ? fade : 0
+    const fear = !beach.lost && danger && ready && age < 6.2 ? 1 : 0
+    bonus.hidden = beach.lost || beach.score === 0 || age > 1.05
+    if (!bonus.hidden) {
+        place(bonus, 2.1, 9.3, -0.45, -34 - age * 31)
+        bonus.style.opacity = String(Math.min(1, (1.05 - age) * 4))
+    }
+    const intro = start && !beach.lost && age < 2.55
+    goal.hidden = !intro
+    focus.hidden = !intro && !fear
+    alarm.hidden = !fear
+    if (intro || fear) {
+        place(focus, 1.95, 9.2, -0.45)
+        focus.style.width = `${(innerWidth < 650 ? 102 : 156) * (1 + Math.sin(timeS * 8) * 0.09)}px`
+        if (fear) {
+            place(alarm, -1, 9.3, -0.45, -13 + 4 * Math.sin(timeS * 16))
+        }
+    }
+    if (outpost < 1 && !beach.lost) {
+        castle.outpost(outpost, sand(10, -13), sand(10, -13) + water(10, -13))
+    } else {
+        castle.outpost(1, 0, 0)
+    }
+    const topUp = Math.ceil((PERIOD - beach.tick) / HZ)
+    if (topUp !== lastSecond) {
+        lastSecond = topUp
+        refill.textContent = `↻ ${topUp}s`
+    }
+    const countdown = Math.max(0, Math.ceil(4 - age))
+    const call = beach.score * 10 + countdown
+    incoming.hidden = beach.lost || intro || age >= 5.4
+    if (call !== lastCall) {
+        lastCall = call
+        wave.textContent = `Wave ${beach.score + 1}${beach.score ? ' ↑' : ''}`
+        timer.textContent = countdown ? `${countdown}s` : ''
+        incoming.animate([{ transform: 'translateY(7px) scale(.92)' }, { transform: 'none' }], { duration: 280 })
+    }
+    return Math.max(fear, !beach.lost && water(0, -3) > 0.09 ? 0.55 : 0)
+}
+
+function advance() {
+    beach.step()
+    if (beach.lost) {
+        finish()
+    }
+}
+
 function frame(ms: number) {
     const dt = previousMs ? (ms - previousMs) / 1000 : 0
     previousMs = ms
@@ -289,16 +478,23 @@ function frame(ms: number) {
         dirty ||= farewell < 1
         if (beach.lost) {
             farewell = Math.min(1, farewell + 1 / (HZ * 5))
-            if (farewell >= 0.76 && ending.hidden === true) {
-                if (result) {
-                    result.textContent = `${beach.score} ${beach.score === 1 ? 'wave' : 'waves'}`
-                }
+            if (farewell >= 0.29) {
                 ending.hidden = false
             }
+            if (farewell >= 0.74) {
+                route.hidden = true
+            }
         } else {
-            beach.step()
+            advance()
+            if (outpost < 1 && (outpost > 0 || water(10, -13) > 0.12)) {
+                outpost = Math.min(1, outpost + 1 / (HZ * 2.3))
+            }
             if (beach.tick === 0) {
+                ready = false
+                danger = false
                 updateHud()
+                stock.animate([{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 400 })
+                fill?.animate([{ filter: 'brightness(2)' }, { filter: 'none' }], { duration: 600 })
                 count.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], {
                     duration: 460,
                     easing: 'ease-out',
@@ -310,15 +506,13 @@ function frame(ms: number) {
         }
     }
     const timeS = clock.timeS
-    if (steps > 0 && !beach.lost) {
-        refill.style.transform = `scaleX(${beach.tick / PERIOD})`
-    }
-    const showHint = !acted && timeS < 3.8
+    const fear = signals(timeS)
+    const showHint = firstBeach && !acted && timeS > 1 && timeS < 2.94
     if (hint.hidden === showHint) {
         hint.hidden = !showHint
     }
     if (showHint) {
-        const t = (timeS % 1.92) / 1.92
+        const t = (timeS - 1) / 1.94
         const x = -12 + 8 * t
         const z = -11 + 2 * t
         locationOfHint.set(x, sand(x, z), z).project(camera)
@@ -327,12 +521,12 @@ function frame(ms: number) {
         hint.style.opacity = String(Math.min(1, Math.sin(t * Math.PI) * 3))
         shore.brush.set(x, z, 1 + Math.sin(t * Math.PI))
     } else {
-        const ready = tool === 'gift' || beach.budget > 0
-        shore.brush.set(pointer.x, pointer.z, !beach.lost && ready ? 0.8 : 0)
+        const canAct = tool === 'gift' || beach.budget > 0
+        shore.brush.set(pointer.x, pointer.z, !beach.lost && canAct ? 0.8 : 0)
     }
     shore.draw(beach, timeS, farewell, dirty)
     dirty = false
-    castle(timeS, 0.29, farewell)
+    castle.draw(timeS, 0.29, farewell, fear)
     life(timeS, sand, water, pointer.x, pointer.z, farewell, beach.gifts)
     spray.draw(timeS)
     sound.update(timeS, beach.surf, beach.hiss, farewell)
@@ -342,5 +536,6 @@ function frame(ms: number) {
 
 addEventListener('resize', fit)
 fit()
+previousBest = high
 updateHud()
 requestAnimationFrame(frame)

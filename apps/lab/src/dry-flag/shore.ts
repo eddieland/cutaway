@@ -73,12 +73,15 @@ const vertexShader = `
 attribute vec4 state;
 attribute vec4 slope;
 attribute vec2 current;
+attribute float reach;
+varying float peak;
 varying vec4 land;
 varying vec2 drift;
 varying vec4 sea;
 varying vec2 p;
 void main(){
     p = position.xz;
+    peak=reach;
     land=slope;
     drift=current;
     sea=state;
@@ -92,6 +95,8 @@ uniform sampler2D grain;
 uniform vec2 size;
 uniform float time, aim, phase, end;
 uniform vec3 brush;
+uniform float warning, travel;
+varying float peak;
 varying vec4 land;
 varying vec2 drift;
 varying vec4 sea;
@@ -206,6 +211,17 @@ void main(){
         color+=vec3(.06,.18,.12)*focus*bell((p.y-breaker+1.9)*.48)*lift;
         color=mix(color,vec3(1.,.986,.87),sat(laceLine*.94));
     }
+    // Broken edge of the predicted high-water mark. Keep the ordinary swash solid white.
+    if(warning>0. && y>.32 && abs(p.x)<39.){
+        float gap=mix(peak,-19.,travel)-p.y+.24*(fine.r-.5);
+        float fleck=smoothstep(.09,.18,fract(.43*p.x+.04*sin(2.4*p.y)+.18*time));
+        float w=.92-.33*travel;
+        float wash=(1.-smoothstep(.0,3.,gap))*step(0.,gap);
+        float mark=1.-smoothstep(.035,.145,abs(gap)*w);
+        float halo=1.-smoothstep(.01,.39,abs(gap)*w);
+        color=mix(color,vec3(.018,.57,.66),(.32*wash+.63*halo)*warning);
+        color=mix(color,vec3(.94,1.,.91),fleck*mark*warning);
+    }
     if(brush.z>1.){
         vec2 a=p-vec2(-12.,-11.);
         float f=clamp(dot(a,vec2(8.,2.))/68.,0.,(brush.x+12.)/8.);
@@ -226,6 +242,8 @@ export function createShore(scene: Scene) {
         phase: { value: 0 },
         end: { value: 0 },
         size: { value: new Vector2() },
+        warning: { value: 0 },
+        travel: { value: 0 },
         grain: { value: makeNoise() },
         brush: { value: new Vector3() },
     }
@@ -247,6 +265,27 @@ export function createShore(scene: Scene) {
                 indices.push(i - cols - 1, i - 1, i - cols, i - 1, i, i - cols)
             }
         }
+    }
+    const reach = new BufferAttribute(new Float32Array(rows * cols), 1).setUsage(DynamicDrawUsage)
+    geo.setAttribute('reach', reach)
+    // Interpolate the furthest crossing per column and round one-cell corners.
+    const limit = new Float32Array(WIDTH)
+    function forecast(peak: Float32Array) {
+        for (let x = 0; x < WIDTH; x++) {
+            let z = ROWS - 1
+            while (z > 0 && (peak[z * WIDTH + x] ?? 0) < 0.12) {
+                z--
+            }
+            const high = peak[z * WIDTH + x] ?? 0
+            const low = peak[(z + 1) * WIDTH + x] ?? 0
+            limit[x] = z - OFFSHORE + (high - 0.12) / Math.max(0.001, high - low)
+        }
+        for (let k = 0; k < rows * cols; k++) {
+            const x = Math.max(0, Math.min(WIDTH - 1, (k % cols) - 1))
+            const here = limit[x] ?? 0
+            reach.setX(k, 0.6 * here + 0.2 * ((limit[x - 1] ?? here) + (limit[x + 1] ?? here)))
+        }
+        reach.needsUpdate = true
     }
     geo.setIndex(indices)
     geo.setAttribute('position', position)
@@ -293,5 +332,12 @@ export function createShore(scene: Scene) {
         slope.needsUpdate = true
         current.needsUpdate = true
     }
-    return { draw, size: uniforms.size.value, brush: uniforms.brush.value }
+    return {
+        draw,
+        forecast,
+        travel: uniforms.travel,
+        warning: uniforms.warning,
+        size: uniforms.size.value,
+        brush: uniforms.brush.value,
+    }
 }

@@ -10,10 +10,13 @@ firm. Keys 1 through 4 select tools, including a washed-up find when one is avai
 
 - The bulge in the offshore foam shows where the next wave is strongest. A high wall can send the water around its ends.
   Close the back before the two streams meet. Pale streaks of loose sand slump and scour more readily.
-- The orange meter holds 18 brush marks per wave. A blue line tracks time to the next refill. A find anchors a patch of
-  ground for free. It can be saved. Separate random streams keep that choice from changing future waves.
+- The orange meter holds 18 brush marks per wave. The blue countdown beside it shows time to refill. A find anchors a
+  patch of ground for free. It can be saved. Separate random streams keep that choice from changing future waves.
 - The score counts full waves survived. Water reaching the foundation under the pole ends the round. The five-second
-  farewell then raises the surface, sinks the castle in pieces and releases the flag.
+  farewell then raises the surface, sinks the castle in pieces and releases the flag. The red trail follows the
+  strongest incoming current upstream at the losing tick. It highlights one path even if two sides flooded together.
+- The first beach introduces a second, tiny castle. It falls when the real flow reaches its base. The hand traces a
+  practice cut without changing the terrain or spending sand. The best score stays in local storage if available.
 
 ## Model and tests
 
@@ -21,6 +24,10 @@ firm. Keys 1 through 4 select tools, including a washed-up find when one is avai
 prevents a cell from sending more than it holds. Water infiltrates, so even isolated pools eventually disappear. Moving
 water entrains sand and carries it to a downstream neighbor. Sediment settles where the flow slows. This is an inertial
 height-field model. It cannot represent an overturning wave or water under an overhang.
+
+The dotted foam line marks the high-water estimate if the player stops editing. A worker runs the same solver on a
+snapshot after the stroke, up to the end of this wave. The line smooths the furthest reach in each column. The warning
+over the flag uses the unsmoothed depth at the pole. Keep the RNGs in private fields so snapshots can be cloned.
 
 The standalone page uses Three.js WebGL 2. A single mesh carries sand and water, with a depth-dependent color blend for
 the shallows. The distant panorama is painted at resize. The governor can reduce the drawing buffer under load while

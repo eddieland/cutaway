@@ -51,8 +51,8 @@ export class Beach {
     readonly packed = field()
     readonly armor = field()
     readonly gifts: Treasure[] = []
-    private readonly rng: Rng
-    private readonly finds: Rng
+    readonly #rng: Rng
+    readonly #finds: Rng
     readonly east = field()
     readonly south = field()
     private readonly level = field()
@@ -73,13 +73,13 @@ export class Beach {
     hiss = 0
 
     constructor(seed: number) {
-        this.rng = createRng(seed)
-        this.finds = this.rng.fork('finds')
-        const phase = this.rng.range(0, 6.28)
-        const inlet = this.rng.range(-13, 13)
-        const slope = this.rng.range(0.068, 0.087)
+        this.#rng = createRng(seed)
+        this.#finds = this.#rng.fork('finds')
+        const phase = this.#rng.range(0, 6.28)
+        const inlet = this.#rng.range(-13, 13)
+        const slope = this.#rng.range(0.068, 0.087)
         // Broad streaks of pale, loose sand cut across firmer ochre banks.
-        const soil = this.rng.fork('bars')
+        const soil = this.#rng.fork('bars')
         const ridge = soil.range(-8, 8)
         const skew = soil.range(-1.2, 1.2)
         const width = soil.range(2, 6)
@@ -91,7 +91,7 @@ export class Beach {
                 0.19 * Math.cos(x * 0.25 + z * 0.13 + phase) +
                 0.08 * Math.sin(z * 0.42 - x * 0.21 + phase) -
                 0.38 * bell((x - inlet - 3 * Math.sin(z * 0.23)) / 4)
-            const h = z * slope + (1 - bell(r2 / 31)) * (bars + this.rng.range(-0.04, 0.04)) + 0.29 * bell(r2 / 42)
+            const h = z * slope + (1 - bell(r2 / 31)) * (bars + this.#rng.range(-0.04, 0.04)) + 0.29 * bell(r2 / 42)
             this.loose[i] = bell((x + skew * z - ridge) / width)
             this.bed[i] = h
             this.sand[i] = h
@@ -104,8 +104,8 @@ export class Beach {
     }
 
     private forecast(): void {
-        this.aim = this.rng.range(-14, 14)
-        const spread = this.rng.range(9, 23)
+        this.aim = this.#rng.range(-14, 14)
+        const spread = this.#rng.range(9, 23)
         const amplitude = 3.56 + 0.2 * this.score + 0.05 * Math.max(0, this.score - 4) ** 2
         for (let j = 0; j < WIDTH; j++) {
             const dx = j - HALF - this.aim
@@ -351,7 +351,7 @@ export class Beach {
             this.tick = 0
             this.budget = BUDGET
             if (this.score % 2 === 0) {
-                const find = (['stick', 'shell', 'stone'] as const)[this.finds.int(3)]
+                const find = (['stick', 'shell', 'stone'] as const)[this.#finds.int(3)]
                 this.gift ??= find
             }
             this.forecast()

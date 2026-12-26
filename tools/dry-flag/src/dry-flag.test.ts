@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 
+import { breach, runUp } from '../../../apps/lab/src/dry-flag/forecast.ts'
 import { Beach, BUDGET, FLAG, PERIOD, SPACING, WIDTH, sample } from '../../../apps/lab/src/dry-flag/tide.ts'
 import { play } from './bot.ts'
 
@@ -101,4 +102,25 @@ test('the stronger defense depends on the beach', () => {
 
 test('a flow of sediment cannot raise the flag above every wave', () => {
     assert.ok(play(38, 'wall') < 20)
+})
+
+test('the visible crest predicts a breach and moves after the player builds', () => {
+    const beach = new Beach(13)
+    advance(beach, 2 * PERIOD)
+    const copy = new Beach(0)
+    const snapshot = () => runUp(Object.assign(copy, structuredClone(beach)))
+    assert.ok((snapshot()[FLAG] ?? 0) > 0.12)
+    assert.equal(beach.tick, 0)
+    assert.equal(beach.score, 2)
+    const guarded = Object.assign(new Beach(13), structuredClone(beach))
+    for (let j = 0; j < BUDGET; j++) {
+        guarded.dab('heap', (j - (BUDGET - 1) / 2) * SPACING, -7)
+    }
+    assert.equal(runUp(guarded)[FLAG], 0)
+    advance(beach, PERIOD)
+    assert.ok(beach.lost)
+    const { path, reason } = breach(beach)
+    assert.equal(path[0], FLAG)
+    assert.ok(path.length >= 9)
+    assert.match(reason, /right/u)
 })

@@ -80,9 +80,7 @@ button,
     pointer-events: auto;
 }
 button {
-    transition:
-        transform 0.13s ease-out,
-        background 0.2s;
+    transition: transform 0.13s ease-out;
 }
 button:active {
     transform: translateY(3px) scale(0.93);
@@ -106,8 +104,9 @@ header button {
     gap: 7px;
     align-items: center;
     border-radius: 40px;
-    padding: 3px 17px 3px 7px;
-    font-size: 26px;
+    padding: 5px 17px 5px 8px;
+    font-size: 16px;
+    pointer-events: none;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
 }
@@ -129,9 +128,11 @@ header button {
 }
 nav {
     display: flex;
-    gap: 13px;
-    padding: 8px 14px 10px;
-    border-radius: 60px;
+    gap: 8px;
+    padding: 0 10px 9px;
+}
+#dock {
+    border-radius: 34px;
     background: #fff0c5;
     box-shadow:
         0 6px 0 #c57a49,
@@ -139,9 +140,13 @@ nav {
         inset 0 4px 0 #fff9e0;
 }
 nav button {
-    width: 67px;
-    height: 67px;
-    padding: 6px;
+    width: 84px;
+    height: 76px;
+    padding: 4px;
+    border-radius: 23px;
+    font:
+        bold 14px 'Trebuchet MS',
+        sans-serif;
     box-shadow: none;
     background: none;
 }
@@ -155,13 +160,14 @@ nav button:hover svg {
     transform: rotate(-6deg);
 }
 nav svg {
+    height: 49px;
+    margin: 0 auto 3px;
     transition: transform 0.15s;
 }
 #supply {
     position: relative;
-    margin: 0 auto 9px;
+    flex: 1;
     border-radius: 20px;
-    width: 76%;
     height: 14px;
     background: #a26446;
     box-shadow: 0 2px 3px #9a593a80;
@@ -187,9 +193,9 @@ nav svg {
 }
 #ending {
     color: #fff2c7;
-    bottom: 9%;
+    bottom: 6%;
     font:
-        bold clamp(36px, 6vw, 75px) Georgia,
+        bold clamp(41px, 6vw, 76px) Georgia,
         serif;
     text-shadow:
         0 3px #983e38,
@@ -223,18 +229,30 @@ nav svg {
         height: 42px;
     }
     #score {
-        font-size: 22px;
-        padding-right: 12px;
+        font-size: 13px;
+        gap: 3px;
+        padding: 5px 11px 5px 5px;
     }
     #score svg {
-        width: 36px;
+        width: 30px;
     }
     nav {
-        gap: 7px;
+        gap: 4px;
     }
     nav button {
-        width: 60px;
-        height: 60px;
+        width: min(21vw, 75px);
+        height: 64px;
+        font-size: 12px;
+    }
+    nav svg {
+        height: 39px;
+    }
+    h1 {
+        width: clamp(90px, 34vw, 145px);
+    }
+    header {
+        gap: 6px;
+        padding-inline: 11px;
     }
     #hint {
         width: 39px;
@@ -252,9 +270,16 @@ nav svg {
         left: 19%;
     }
     nav button {
-        width: 42px;
-        height: 42px;
+        width: 58px;
+        height: 48px;
         padding: 2px;
+        font-size: 11px;
+    }
+    nav svg {
+        height: 29px;
+    }
+    #dock {
+        left: max(19%, 145px);
     }
     nav {
         gap: 6px;
@@ -292,20 +317,290 @@ nav svg {
     display: block;
     margin: 0 auto;
 }
-#refill {
+[hidden] {
+    display: none !important;
+}
+#stock {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 18px;
+    padding: 9px 0 7px;
+    font-size: 14px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+#amount {
+    min-width: 35px;
+}
+#supply[aria-valuenow='0'] {
+    background: #b54832;
+}
+#score small {
+    font-size: 0.85em;
+    display: block;
+    color: #9a5534;
+    font-weight: bold;
+}
+#score div {
+    white-space: nowrap;
+}
+#count {
+    display: inline-block;
+    color: #077695;
+}
+#hint,
+#focus,
+#alarm,
+#call,
+#lesson,
+#route {
     position: absolute;
-    height: 2px;
+    pointer-events: none;
+    top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
-    background: #a2f4e7;
-    transform: scaleX(0);
-    transform-origin: left;
 }
-#supply[aria-valuenow='0'] #refill {
+#call {
+    top: 27%;
+    width: 100%;
+    text-align: center;
+    color: #fff7d3;
+    font:
+        italic bold clamp(32px, 5vw, 57px) Georgia,
+        serif;
+    text-shadow:
+        0 3px 0 #94432a,
+        0 4px 13px #471917a1;
+}
+#incoming {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font:
+        bold clamp(19px, 2.1vw, 28px) 'Trebuchet MS',
+        sans-serif;
+    color: #fffbe0;
+    text-shadow:
+        0 2px 1px #15596b,
+        0 2px 6px #023c54;
+}
+#incoming svg {
+    width: 1.7em;
+    filter: drop-shadow(0 2px 1px #0d405d);
+}
+#timer:not(:empty) {
+    border-radius: 30px;
+    padding: 3px 10px;
+    background: #095972cb;
+    border: 2px solid #c6fff9;
+    font-size: 0.87em;
+}
+#focus,
+#alarm,
+#lesson {
+    transform: translate(-50%, -50%);
+}
+#focus,
+#route {
+    fill: none;
+    stroke: #fff9b9;
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 2px 1px #9243338c);
+}
+#alarm {
+    font:
+        italic bold 36px Georgia,
+        serif;
+    color: #fff9ce;
+    -webkit-text-stroke: 5px #d73724;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 2px 1px #78312780);
+}
+#route {
     height: 100%;
-    background: linear-gradient(#8de3dc, #329ab9);
+    stroke-linejoin: round;
 }
-#supply[aria-valuenow='18'] #refill {
-    visibility: hidden;
+#route path:first-child {
+    stroke: #c7492d;
+    stroke-width: 9;
+}
+#route path + path {
+    stroke: #fff5ce;
+    stroke-dasharray: 3 12;
+    animation: stream 0.6s linear infinite;
+}
+@keyframes stream {
+    to {
+        stroke-dashoffset: -15;
+    }
+}
+#route circle {
+    stroke: #fff2ca;
+    fill: #ed563b80;
+}
+#lesson {
+    width: clamp(68px, 9vw, 91px);
+    filter: drop-shadow(0 2px 1px #62293b55);
+}
+#lesson:not([hidden]) {
+    animation: touch 1.35s ease-out forwards;
+}
+#bank {
+    fill: #f4af51;
+    stroke: #ffefbc;
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+#lesson use,
+#shield,
+#check {
+    display: none;
+}
+#lesson.dig use:first-child,
+#lesson.heap use:nth-child(2),
+#lesson.pat use:last-child,
+#lesson.pat #shield,
+#lesson.pat #check {
+    display: block;
+}
+#drop {
+    transform-origin: 50% 32%;
+    animation: press 0.65s ease-out both;
+}
+#lesson.heap #drop {
+    animation-name: tip;
+}
+#shield,
+#check {
+    fill: #168e9b;
+    stroke: #fff1b1;
+    stroke-width: 4;
+    animation: seal 0.32s 0.4s ease-out both;
+}
+#check {
+    fill: none;
+}
+@keyframes seal {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes touch {
+    0% {
+        opacity: 0;
+        translate: 0 8px;
+    }
+    12%,
+    68% {
+        opacity: 1;
+        translate: 0 0;
+    }
+    100% {
+        opacity: 0;
+        translate: 0 -18px;
+    }
+}
+@keyframes press {
+    35% {
+        transform: translateY(19px);
+    }
+    to {
+        transform: translateY(-4px);
+    }
+}
+@keyframes tip {
+    55%,
+    80% {
+        transform: rotate(-115deg) translateY(5px);
+    }
+}
+#ending {
+    width: 100%;
+    text-shadow:
+        0 3px #8e3d31,
+        0 3px 14px #103344;
+    pointer-events: none;
+}
+#ending strong {
+    margin-bottom: 2px;
+}
+#why,
+#record {
+    font:
+        bold clamp(16px, 2vw, 23px) 'Trebuchet MS',
+        sans-serif;
+    text-shadow:
+        0 2px 3px #063047,
+        0 1px 8px #00212a;
+    white-space: normal;
+    text-wrap: balance;
+    margin: 0 auto;
+    max-width: 92%;
+}
+#record {
+    color: #ffde8a;
+    margin-bottom: 8px;
+}
+#again {
+    margin-top: 16px;
+}
+@media (max-height: 530px) {
+    #ending {
+        bottom: 4%;
+    }
+    #why,
+    #record {
+        font-size: 15px;
+    }
+    #again {
+        font-size: 17px;
+        padding: 10px 22px;
+    }
+}
+#route,
+#route svg {
+    width: 100%;
+    height: 100%;
+}
+#bonus {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(-5deg);
+    color: #fff9cf;
+    font:
+        bold italic clamp(19px, 3vw, 31px) Georgia,
+        serif;
+    text-shadow:
+        0 2px 0 #a74928,
+        0 3px 7px #54334b;
+    pointer-events: none;
+    white-space: nowrap;
+}
+#refill {
+    min-width: 39px;
+    font-size: 13px;
+    color: #0c6f86;
+    white-space: nowrap;
+}
+#goal {
+    font-size: clamp(17px, 6.35vw, 50px);
+    -webkit-text-stroke: 3px #5a2e2561;
+    paint-order: stroke fill;
+}
+@media (max-width: 370px) {
+    #stock {
+        gap: 4px;
+        margin: 0 12px;
+        font-size: 12px;
+    }
+    #score svg {
+        display: none;
+    }
+    #score {
+        padding: 6px 10px;
+    }
+    #amount {
+        min-width: 30px;
+    }
 }
