@@ -1,5 +1,6 @@
 import { east, index, places, region, south } from './land.ts'
 import { clamp, dice, shade } from './mesh.ts'
+import { impact, period as cycle, swingTime } from './motion.ts'
 import { thing } from './world.ts'
 import type { Thing, World } from './world.ts'
 
@@ -147,9 +148,9 @@ export function act(person: Resident, i: number, t: number, call: number, world:
         } else if (n === 4) {
             x = row < 4 ? -4 + (row % 2 === 0 ? -1 : 1) : row === 4 ? 4 : -4
             z = row === 0 || row === 1 ? 4 : row < 4 ? 7 : -10
-            tool = row < 2 ? 2 : row < 4 ? 4 : 1
-            person.angle = row % 2 === 0 ? 1.57 : -1.57
-            person.activity = tool === 4 ? 'Sparring' : tool === 2 ? 'Smithing' : 'Chopping'
+            tool = row < 2 ? 5 : row < 4 ? 4 : 1
+            person.angle = row % 2 === 0 ? Math.PI / 2 : -Math.PI / 2
+            person.activity = tool === 4 ? 'Sparring' : tool === 5 ? 'Smithing' : 'Chopping'
         } else {
             x = row % 2 === 0 ? 5 : -5
             z = row < 2 ? 5 : row < 4 ? -9 : -15
@@ -158,7 +159,13 @@ export function act(person: Resident, i: number, t: number, call: number, world:
             person.activity = tool ? 'Chopping' : 'Guarding'
             if (tool === 1 && Math.floor(beat + row * 7) % 54 === 38) {
                 const tree = world.trees[(row % 2 === 0 ? 2 : 0) + (row < 2 ? 0 : 1)]
-                if (row !== 1 && tree && tree.until + 4 < t) {
+                if (
+                    row !== 1 &&
+                    tree &&
+                    tree.until + 4 < t &&
+                    swingTime(t, i) % 1 >= impact &&
+                    swingTime(t, i) % 1 < impact + 0.16
+                ) {
                     tree.until = t + 17
                 }
             }
@@ -196,7 +203,13 @@ export function act(person: Resident, i: number, t: number, call: number, world:
             person.activity = dance ? 'Dancing' : station.verb
             if (!dance) {
                 tool = station.verb === 'Chop' ? 1 : station.verb === 'Mine' ? 2 : station.verb === 'Fish' ? 3 : 0
-                if (tool === 1 && clock > range * 2 + 7 && station.until + 5 < t) {
+                if (
+                    tool === 1 &&
+                    clock > range * 2 + 7 &&
+                    station.until + 5 < t &&
+                    swingTime(t, i) % 1 >= impact &&
+                    swingTime(t, i) % 1 < impact + 0.16
+                ) {
                     station.until = t + 17
                 }
                 if (station.verb === 'Light' && station.until + 5 < t) {
@@ -207,7 +220,7 @@ export function act(person: Resident, i: number, t: number, call: number, world:
     }
     if (tool === 1) {
         const tree = n < 0 ? station : world.trees[(x > 0 ? 2 : 0) + (z < 0 ? 1 : 0)]
-        if (tree && tree.until > t) {
+        if (tree && tree.until > t && tree.until < t + 16.76) {
             tool = 0
             person.activity = 'Stacking logs'
         }
@@ -277,6 +290,9 @@ export function game(world: World, query: URLSearchParams) {
         destination: -1,
         sound: (_name: string) => {},
         lastStep: 0,
+        started: 0,
+        lastHit: -1,
+        target: hero,
         weather: 0,
         shift: 0,
     }
@@ -302,7 +318,9 @@ export function game(world: World, query: URLSearchParams) {
                 break
             }
             case 'Chop': {
-                o.until = t + 17
+                if (o.until < t) {
+                    o.until = t + 17
+                }
                 learn('You cut a log.', 4, 12)
                 break
             }
@@ -469,9 +487,22 @@ export function game(world: World, query: URLSearchParams) {
                     state.angle = Math.atan2(next.x - hero.x, next.z - hero.z)
                     action = next
                     const v = action.verb
-                    state.tool = v === 'Chop' ? 1 : v === 'Mine' || v === 'Smith' ? 2 : v === 'Fish' ? 3 : 0
+                    state.started = t
+                    state.lastHit = -1
+                    state.target = action
+                    state.tool = v === 'Chop' ? 1 : v === 'Mine' ? 2 : v === 'Smith' ? 5 : v === 'Fish' ? 3 : 0
                     until = t + (state.tool ? 1.8 : 0)
                     next = undefined
+                }
+            }
+        }
+        if (action && state.tool && state.tool !== 3) {
+            const hit = Math.floor((t - state.started) / cycle - impact)
+            if (hit > state.lastHit && hit < 2) {
+                state.lastHit = hit
+                state.sound('axe')
+                if (hit === 1 && state.tool === 1) {
+                    action.until = t + 17
                 }
             }
         }
@@ -483,9 +514,7 @@ export function game(world: World, query: URLSearchParams) {
         state.walking = route.length > 0
         if (Math.floor(beat * 2) > state.lastStep) {
             state.lastStep = Math.floor(beat * 2)
-            if (state.tool) {
-                state.sound(state.tool === 3 ? 'water' : 'axe')
-            } else if (state.walking) {
+            if (state.walking) {
                 state.sound('step')
             }
         }
@@ -496,12 +525,22 @@ export function game(world: World, query: URLSearchParams) {
         occupied[index(hero.x, hero.z)] = 1
         for (let i = 0; i < state.count; i++) {
             const person = state.people[i]
-            if (person) {
-                act(person, i, t, state.call, world)
-                const a = person.target
-                if (!person.moving) {
-                    settle(a)
-                    a.y = land.height(a.x, a.z)
+            if (!person) {
+                continue
+            }
+            act(person, i, t, state.call, world)
+            const a = person.target
+            if (!person.moving) {
+                settle(a)
+                a.y = land.height(a.x, a.z)
+                if (person.role < 0 && person.tool) {
+                    const dx = person.job.x - a.x,
+                        dz = person.job.z - a.z
+                    person.angle = Math.atan2(dx, dz)
+                    if (dx * dx + dz * dz > 2.01) {
+                        person.tool = 0
+                        person.activity = 'Waiting'
+                    }
                 }
             }
         }

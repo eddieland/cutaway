@@ -32,6 +32,7 @@ export class Mesh {
     surface = 0
     part = 0
     dye = 0
+    bone = 0
     x = 0
     y = 0
     z = 0
@@ -56,7 +57,7 @@ export class Mesh {
             c & 255,
             this.part,
             this.dye,
-            this.surface,
+            this.surface + this.bone * 32,
         )
     }
     tri(a: Point, b: Point, c: Point, ca: number, cb = ca, cc = ca) {

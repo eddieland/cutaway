@@ -15,6 +15,7 @@ out vec3 world;
 flat out float tag, surface,wear;
 out vec3 local;
 uniform int mode;
+uniform highp sampler2D joints;
 out vec3 pigment;
 
 vec3 unpackDye(float value){
@@ -28,7 +29,7 @@ void main(){
     wear=fract(seed*.75487766);
     vec3 p=pos, c=color/255.;
     local=pos;
-    surface=code.z;
+    surface=mod(code.z,32.);
     tag=mode==1?0.:code.x;
     float part=code.x;
     float dye=code.y;
@@ -54,7 +55,14 @@ void main(){
             else p.y=1.7+(p.y-1.7)*(.51+wear*.6);
         }
         if(dye>=9. && tool!=dye-8.) p=vec3(.28,.78,.091);
-        if(part>0. && part<=4.){
+        if(pose.x < -1.){
+            // The negative gait slot selects one row. Upper bits of the surface select its joint.
+            ivec2 q=ivec2(int(code.z)/32*3,int(-pose.x-2.));
+            vec4 v=vec4(p,1.);
+            p=vec3(dot(texelFetch(joints,q,0),v),
+                   dot(texelFetch(joints,q+ivec2(1,0),0),v),
+                   dot(texelFetch(joints,q+ivec2(2,0),0),v));
+        }else if(part>0. && part<=4.){
             bool leg=part<3.;
             float a=part==1.?pose.x:part==2.?-pose.x:part==3.?pose.y:pose.z;
             float y=leg?.848:1.427;
@@ -66,7 +74,7 @@ void main(){
         if(part==5.){
             p.x+=.22*sin(time*2.+place.x)*(1.54-p.y);
         }
-        if(seed>0.){
+        if(seed>0. && seed!=17. && seed!=23.){
             float scale=.892+.212*fract(seed*.381966);
             float width=.81+.43*fract(seed*.236068);
             p*=vec3(width,scale,.79+width*.21);
@@ -74,7 +82,7 @@ void main(){
         {
             float a=place.w;
             p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
-            p.y+=.025*abs(pose.x);
+            if(pose.x>=-1.)p.y+=.025*abs(pose.x);
         }
         p+=place.xyz;
     }else{
@@ -92,6 +100,12 @@ void main(){
             }
             p+=place.xyz;
             c*=clothes.z;
+        }
+        if(part>=17. && part<=19.){
+            float age=clothes.w;
+            float a=dye*2.4+place.w;
+            p+=vec3(cos(a),.69+.14*dye,sin(a))*age*(1.+fract(dye*.76));
+            p.y-=age*age*9.;
         }
         if(part==15.||part==16.){
             float smoke=part==15.?1.:0.;
@@ -342,6 +356,7 @@ void main(){
     }
     if(tag==14.)lit=pigment*vec3(1.56,1.2,.58)+vec3(.31,.1,.03);
     if(tag==15.)lit=pigment*.66+haze*.34;
+    if(tag==19.)lit=vec3(1.,.87,.41);
     if(tag==16.)lit=vec3(1.,.71,.23);
     if(tag==3.)lit=mix(haze,vec3(.97,.94,.85),day);
     float distanceM=length(world-eye);

@@ -4,6 +4,7 @@ import { east, places, south } from './land.ts'
 import type { Game } from './life.ts'
 import { itemNames } from './life.ts'
 import { TAU, clamp } from './mesh.ts'
+import { impact, period, parries } from './motion.ts'
 import type { music } from './music.ts'
 import { levels } from './quality.ts'
 import type { Quality } from './quality.ts'
@@ -355,16 +356,19 @@ export function hud(
                 text(c, p.line, x, y, '#fff51a', w < 600 ? 13 : 16)
             }
         }
-        const fighter = state.people[16]?.target
+        const age = ((t / period) % 1) - impact
+        const fighter = state.people[parries(t, 16) ? 16 : 22]?.target
         if (
-            state.count > 16 &&
+            age >= 0 &&
+            age < 0.38 &&
+            state.count > 22 &&
+            state.people[16]?.tool === 4 &&
             fighter &&
-            v.project(fighter.x, fighter.y + 1.28, fighter.z) &&
-            v.depth < 19 &&
-            t % 1.8 < 0.8
+            v.project(fighter.x, fighter.y + 1.88 + age, fighter.z) &&
+            v.depth < 19
         ) {
             disk(c, v.sx, v.sy, 10, '#9e120b')
-            text(c, String(1 + (Math.floor(t / 1.8) % 8)), v.sx, v.sy + 5, '#fff', 14)
+            text(c, String(1 + (Math.floor(t / period) % 8)), v.sx, v.sy + 5, '#fff', 14)
         }
         if (t - state.rise < 1.7 && v.project(hero.x, hero.y + 2, hero.z)) {
             text(c, state.pop, v.sx + 15, v.sy - 31 * (t - state.rise), '#8cffb4', 18)

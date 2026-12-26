@@ -187,7 +187,9 @@ export function figure(style: number, close = false) {
             [1.537, 0.089, 0.102, 0, 0],
         )
         if (style === 1) {
+            m.part = 21
             cut(m, white, 6, [0.196, 0.341, 0.314, 0, 0], [0.54, 0.247, 0.206, 0, 0], [0.976, 0.173, 0.153, 0, 0])
+            m.part = 0
         }
         m.dye = 0
         cut(m, 0x452c1b, 6, [0.931, 0.197, 0.174, 0, 0], [1.014, 0.183, 0.152, 0, 0])
@@ -215,6 +217,7 @@ export function figure(style: number, close = false) {
         m.surface = fabric.cloth
         const x = s * 0.102
         m.part = s === 1 ? 1 : 2
+        m.bone = m.part
         m.dye = 2
         if (far) {
             cut(m, white, 4, [0.018, 0.074, 0.084, x, 0], [0.91, 0.13, 0.143, x, 0])
@@ -228,6 +231,7 @@ export function figure(style: number, close = false) {
                 [0.883, 0.116, 0.134, x, 0],
             )
             m.dye = 0
+            m.bone += 6
             cut(
                 m,
                 0x55331c,
@@ -236,6 +240,7 @@ export function figure(style: number, close = false) {
                 [0.372, 0.098, 0.105, x, -0.012],
                 [0.428, 0.117, 0.117, x, 0],
             )
+            m.bone = m.part + 13
             cut(
                 m,
                 0x4c301d,
@@ -248,9 +253,11 @@ export function figure(style: number, close = false) {
         if (close) {
             m.surface = fabric.plain
             cut(m, 0x301e16, 5, [0.006, 0.112, 0.187, x, 0.073], [0.047, 0.113, 0.19, x, 0.075])
+            m.bone = m.part + 6
             cut(m, 0x935826, 5, [0.326, 0.104, 0.12, x, -0.015], [0.365, 0.12, 0.121, x, -0.012])
         }
         m.part += 2
+        m.bone = m.part
         m.dye = 1
         const u = s * 0.278
         if (far) {
@@ -277,10 +284,12 @@ export function figure(style: number, close = false) {
                 )
             }
             m.surface = fabric.plain
+            m.bone = m.part + 6
             m.dye = style === 1 ? 1 : 3
-            cut(m, white, 4, [0.848, 0.059, 0.064, u, 0.073], [1.102, 0.086, 0.1, u, -0.038])
+            cut(m, white, 4, [0.788, 0.059, 0.064, u, -0.038], [1.102, 0.086, 0.1, u, -0.038])
             m.dye = 0
-            cut(m, timber, 4, [0.837, 0.075, 0.077, u, 0.071], [0.978, 0.093, 0.096, u, 0.012])
+            cut(m, timber, 4, [0.822, 0.075, 0.077, u, -0.038], [0.978, 0.093, 0.096, u, -0.038])
+            m.bone = m.part + 8
             m.dye = 3
             cut(
                 m,
@@ -295,9 +304,11 @@ export function figure(style: number, close = false) {
             m.dye = 3
             m.tube([u, 0.82, 0.123], [u - 0.081 * s, 0.781, 0.171], 0.039, 0.032, white, 4)
             m.dye = 1
+            m.bone = m.part + 6
             m.surface = fabric.cloth
             cut(m, white, 5, [1.03, 0.085, 0.105, u, -0.032], [1.108, 0.097, 0.105, u, -0.033])
             if (style >= 2) {
+                m.bone = m.part
                 m.dye = 0
                 m.surface = fabric.metal
                 cut(m, 0xb2b8bb, 5, [1.255, 0.143, 0.142, u, 0], [1.313, 0.149, 0.15, u, 0])
@@ -307,23 +318,62 @@ export function figure(style: number, close = false) {
     return m
 }
 
+export function fragments(tool: number) {
+    const m = new Mesh()
+    m.part = tool === 1 ? 17 : tool === 2 ? 18 : 19
+    for (let j = 0; j < 12; j++) {
+        m.dye = j
+        const c = tool === 1 ? (j % 2 ? 0xffcb73 : 0xaa692d) : tool === 2 && j < 7 ? 0xb9956b : 0xffd563
+        const r = tool === 1 ? 0.034 : tool === 2 && j < 7 ? 0.052 : 0.017
+        m.tri([-r, 0, 0], [0, r * 1.6, 0], [r * 0.7, -r, 0], c)
+        m.tri([0, 0, -r], [0, r * 1.6, 0], [0, -r, r], c)
+    }
+    return m
+}
 export function tools() {
     const m = new Mesh()
     m.part = 3
-    for (let i = 1; i <= 4; i++) {
+    m.bone = 13
+    for (let i = 1; i <= 5; i++) {
         m.dye = 8 + i
-        m.box(0.28, 0.053, 0.092, 0.049, 0.77, 0.048, i === 4 ? 0xb7c8cd : timber)
+        m.surface = fabric.plank
+        m.box(0.28, i === 4 ? 0.59 : 0.14, 0.092, 0.047, i === 4 ? 0.34 : 0.831, 0.048, timber)
+        m.surface = fabric.metal
         if (i === 1) {
-            m.box(0.28, 0.106, 0.16, 0.104, 0.21, 0.336, 0xa1b4be, 0.74)
-        }
-        if (i === 2) {
-            m.box(0.28, 0.116, 0.11, 0.091, 0.114, 0.51, 0x8b98a6)
-        }
-        if (i === 3) {
+            m.box(0.28, 0.103, 0.062, 0.118, 0.172, 0.22, iron)
+            for (const s of [-1, 1]) {
+                m.quad(
+                    [0.28 + s * 0.057, 0.116, 0.052],
+                    [0.28 + s * 0.057, 0.245, 0.052],
+                    [0.28, 0.34, -0.157],
+                    [0.28, 0.035, -0.157],
+                    0x7e8b93,
+                    0x525c66,
+                    0xcad1d1,
+                    0xe6dfbd,
+                )
+            }
+        } else if (i === 2) {
+            for (const s of [-1, 1]) {
+                m.tube([0.28, 0.142, 0.092], [0.28, 0.187, 0.092 + s * 0.24], 0.082, 0.047, 0x7f8994, 4)
+                m.tube([0.28, 0.187, 0.092 + s * 0.24], [0.28, 0.327, 0.092 + s * 0.37], 0.05, 0.003, 0xb1bdc4, 4)
+            }
+        } else if (i === 3) {
             m.box(0.28, -1.09, 0.092, 0.035, 1.31, 0.036, timber)
-        }
-        if (i === 4) {
+        } else if (i === 4) {
             m.box(0.28, 0.568, 0.094, 0.07, 0.052, 0.34, gold)
+            m.box(0.28, 0.89, 0.092, 0.082, 0.08, 0.086, gold, 0.62)
+            cut(
+                m,
+                0xe1e4ed,
+                4,
+                [-0.11, 0, 0, 0.28, 0.092],
+                [0.066, 0.036, 0.058, 0.28, 0.092],
+                [0.58, 0.041, 0.081, 0.28, 0.092],
+            )
+        } else {
+            m.box(0.28, 0.115, 0.092, 0.178, 0.174, 0.369, 0x777885)
+            m.box(0.28, 0.111, 0.092, 0.19, 0.18, 0.087, gold)
         }
     }
     return m

@@ -15,6 +15,7 @@ export interface Thing {
     verb: string
     note: string
     until: number
+    shake: number
     kind: number
 }
 export const thing = (
@@ -27,7 +28,7 @@ export const thing = (
     verb: string,
     note: string,
     kind = 0,
-): Thing => ({ x, y, z, w, h, name, verb, note, until: -100, kind })
+): Thing => ({ x, y, z, w, h, name, verb, note, until: -100, shake: -100, kind })
 export function build() {
     const land = new Land()
     const roll = dice(172)

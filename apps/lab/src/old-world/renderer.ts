@@ -2,6 +2,8 @@ import type { Contacts } from './contact.ts'
 import type { Lights } from './lights.ts'
 import { swatches, swatchBytes } from './materials.ts'
 import type { Mesh } from './mesh.ts'
+import { bones, maxRigs } from './motion.ts'
+import type { Rig } from './motion.ts'
 import { vertexSource, fragmentSource } from './shaders.ts'
 import { Sun, shadowBuffer } from './sun.ts'
 
@@ -100,6 +102,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.useProgram(program)
         gl.enable(gl.DEPTH_TEST)
         const u = (s: string) => gl.getUniformLocation(program, s)
+        gl.uniform1i(u('joints'), 3)
         return {
             program,
             eye: u('eye'),
@@ -132,6 +135,16 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.uniform4fv(lamps, lights.data)
         gl.uniform1f(rainfall, rain)
     }
+    gl.activeTexture(gl.TEXTURE3)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, bones * 3, maxRigs)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    function uploadRig(rig: Rig) {
+        gl.activeTexture(gl.TEXTURE3)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, bones * 3, rig.count, gl.RGBA, gl.FLOAT, rig.data)
+        gl.activeTexture(gl.TEXTURE0)
+    }
     const origin = gl.getUniformLocation(color.program, 'origin')
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
@@ -156,7 +169,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         if (depth) {
             counts.triangles = 0
             counts.calls = 0
-            counts.bytes = size * size * 2 + swatchBytes + 256 * 256
+            counts.bytes = size * size * 2 + swatchBytes + 256 * 256 + bones * 48 * maxRigs
             sun.fit(view, distance, phase, size)
             gl.viewport(0, 0, size, size)
             gl.clear(gl.DEPTH_BUFFER_BIT)
@@ -299,5 +312,5 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         draw(batch, 2)
         gl.disable(gl.BLEND)
     }
-    return { flames, illuminate, occlusion, begin, visible, upload, draw, counts, landscape }
+    return { uploadRig, flames, illuminate, occlusion, begin, visible, upload, draw, counts, landscape }
 }

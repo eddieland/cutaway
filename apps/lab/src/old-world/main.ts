@@ -1,16 +1,18 @@
-import { figure, pose, tools } from './actors.ts'
+import { figure, fragments, pose, tools } from './actors.ts'
 import { Contacts } from './contact.ts'
 import { hud } from './hud.ts'
 import { controls } from './input.ts'
 import { game, limit } from './life.ts'
 import { Lights } from './lights.ts'
 import { clamp } from './mesh.ts'
+import { Rig, maxRigs, swingTime, impact, period, parries } from './motion.ts'
 import { music } from './music.ts'
 import { Quality, levels } from './quality.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
 import { tuft, pebble, verge } from './verge.ts'
 import { colossus, fire, stump, tree } from './wild.ts'
+import type { Thing } from './world.ts'
 import { build } from './world.ts'
 
 function surface(id: string) {
@@ -41,6 +43,11 @@ const houses = world.houses.map((h) => ({
 const costumes = [0, 1, 2, 3].map((s) => gpu.upload(figure(s, s === 3), s === 3 ? 1 : limit))
 const close = [0, 1, 2].map((s) => gpu.upload(figure(s, true), limit))
 const hands = gpu.upload(tools(), limit + 1)
+const chips = gpu.upload(fragments(1), maxRigs)
+const dust = gpu.upload(fragments(2), maxRigs)
+const sparks = gpu.upload(fragments(4), maxRigs)
+const rig = new Rig()
+const rows = new Float32Array(limit)
 const guard = costumes[3]
 if (!guard) {
     throw new Error('No guard')
@@ -107,6 +114,46 @@ function clearance(yaw: number, pitch: number, distance: number, dt: number) {
     lift = Math.max(needed, lift - dt * 1.8)
     return Math.min(pitch + lift, 1.46)
 }
+function strike(o: Thing, target: Thing, angle: number, tool: number, phase: number, t: number) {
+    const age = (phase - impact) * period
+    if (age < 0 || age > 0.31 || tool === 0 || tool === 3 || tool === 6) {
+        return
+    }
+    const b = tool === 1 ? chips : tool === 2 ? dust : sparks
+    const h = tool === 1 ? 0.79 : tool === 2 ? 0.42 : tool === 4 ? 1.35 : 1.17
+    const reach = tool === 1 ? 0.86 : tool === 2 ? 0.94 : 1
+    if (tool === 1) {
+        target.shake = t - age
+    }
+    instance(b, o.x + Math.sin(angle) * reach, o.y + h, o.z + Math.cos(angle) * reach, angle, 1 - age * 2, 0, 1)
+    b.data[b.size * 12 - 5] = age
+}
+function animate(t: number, swing: number) {
+    rig.count = 0
+    const dance = state.dance > t
+    const phase = ((t - state.started) / period) % 1
+    rig.pose(state.step, dance ? -2.2 + swing : -state.step, dance ? -2.2 - swing : state.step, state.tool, phase)
+    strike(hero, state.target, state.angle, state.tool, phase, t)
+    const radius = quality.level === 2 ? 16 : quality.level === 1 ? 10 : 7
+    for (let i = 0; i < state.count; i++) {
+        const a = state.people[i]
+        if (!a) {
+            continue
+        }
+        rows[i] = a.step
+        const o = a.target
+        const r = (o.x - view.x) ** 2 + (o.z - view.z) ** 2 + (o.y - view.y) ** 2
+        if (rig.count >= maxRigs || r > (a.tool ? 18 : radius) ** 2) {
+            continue
+        }
+        const clock = swingTime(t, i) % 1
+        const tool = a.tool === 4 && parries(t, i) ? 6 : a.tool
+        rows[i] = rig.pose(a.step, a.left, a.right, tool, clock)
+        const target = a.role < 0 ? a.job : (world.trees[(o.x > 0 ? 2 : 0) + (o.z < 0 ? 1 : 0)] ?? a.job)
+        strike(o, target, a.angle, tool, clock, t)
+    }
+    gpu.uploadRig(rig)
+}
 function frame(ms: number) {
     if (start < 0) {
         start = ms
@@ -151,6 +198,7 @@ function frame(ms: number) {
     if (Math.floor((t + 52) / 74) !== Math.floor((t - dt + 52) / 74)) {
         state.weather = 0
     }
+    animate(t, Math.sin((t * Math.PI) / 0.6))
     scene(t, day, phase, distance, true)
     scene(t, day, phase, distance, false)
     paint(t, dt, day)
@@ -213,7 +261,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             o.z,
             o.x * 4.23,
             (o.h / 5.2) * clamp(-remain / 3 + 0.02, 0.02, 1) + (remain > 0 ? 0.87 : 0),
-            remain > 0 ? clamp((17 - remain) * 0.78) * 1.51 : 0,
+            remain > 0
+                ? clamp((17 - remain) * 0.78) * 1.51
+                : 0.043 * Math.sin((t - o.shake) * 36) * clamp(1 - (t - o.shake) * 3),
             0.84 + Math.abs(o.x % 7) * 0.046,
         )
     }
@@ -257,9 +307,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         0x364057,
         0xe1ac7f,
         0x473326,
-        state.step,
-        dance ? -2.2 + swing : state.tool ? -1.51 + swing : -state.step,
-        dance ? -2.2 - swing : state.step,
+        -2,
+        0,
+        0,
         3 + 4 * state.tool,
     )
     const near = depth ? 9 + level * 3 : 16 + level * 2.5
@@ -276,7 +326,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             !gpu.visible(o.x, o.y + 0.9, o.z, 1.26) ||
             (!view.project(o.x, o.y + 0.9, o.z) && !depth) ||
             view.depth > 82 ||
-            (!depth &&
+            (view.depth > 0 &&
                 view.depth < focusDepth &&
                 Math.abs(view.sx - view.width * 0.5) * view.depth < 0.52 * view.f &&
                 Math.abs(view.sy - focusY) * view.depth < 1.29 * view.f) ||
@@ -289,9 +339,13 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             continue
         }
         const detailed = !depth && level > 0 && range < (level === 2 ? 16 : 10) ** 2
-        const b = range > near * near ? distant : ((detailed ? close : costumes)[a.hat] ?? distant)
-        if (a.tool && b !== distant && !depth) {
-            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, a.step, a.left, a.right, a.hat + a.tool * 4, i + 1)
+        const b =
+            range > near * near && !(a.tool && range < 324)
+                ? distant
+                : ((detailed ? close : costumes)[a.hat] ?? distant)
+        const step = b === distant ? a.step : (rows[i] ?? a.step)
+        if (a.tool && b !== distant) {
+            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, step, a.left, a.right, a.hat + a.tool * 4, i + 1)
         }
         pose(
             b,
@@ -303,7 +357,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             a.pants,
             a.skin,
             a.hair,
-            a.step,
+            step,
             a.left,
             a.right,
             a.hat + a.tool * 4,
@@ -325,6 +379,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         ground()
     }
     if (!depth) {
+        gpu.draw(chips, 2)
+        gpu.draw(dust, 2)
+        gpu.draw(sparks, 2)
         gpu.flames(flames)
     }
 }
