@@ -59,9 +59,9 @@ function giant(t: number, breath: number, blow: number) {
 }
 
 export function wader(x: number, y: number, size: number, t: number, boss: boolean, danger: boolean, blow: number) {
-    push(x, y, size)
+    push(x + (boss ? 38 : 0), y, size)
     if (portrait.matches && boss) {
-        c.scale(0.83, 1.08)
+        c.scale(0.79, 1.08)
     }
     const breath = danger ? 0.81 - 0.19 * Math.cos(t * Math.PI) : 0
     if (boss) {

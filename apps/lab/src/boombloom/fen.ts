@@ -39,7 +39,7 @@ function birds(t: number, y: number, wind: number, cover: boolean, tall: boolean
         const dy = Math.sin(i * 42) * 34 - rise * (21 + (i % 4) * 7) + (i % 3) * 9
         push(wind < 0 ? 1440 - x : x, y + dy, (tall ? 0.93 : 0.54) + (i % 4) * 0.16, -rise * 0.26)
         c.scale(1, 0.58 + 0.41 * Math.sin(2 * Math.PI * (t - i * 0.061)))
-        path('M-29 -9L-9 -8L1 -1L15 -13L29 -13L14 -8L0 7L-12 -3Z', black)
+        path('M-29 -9L-9 -8L1 -1L15 -13L29 -13L14 -8L0 7L-12 -3Z', cover ? black : '#902b22')
         c.restore()
     }
 }
