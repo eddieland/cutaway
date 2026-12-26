@@ -124,7 +124,10 @@ function frame(ms: number) {
     const step = mode === 1 || (load > 0 && load < 4) ? 0.64 * Math.sin(phase * TAU) : 0
     const r = 3.9 * Math.exp((distance.valueAsNumber - 34) * 0.037)
     view.f = Math.min(height * 1.15, width * 1.42)
-    view.orbit(0, 1.125 + 0.58 * clamp((3.9 - r) / 2.4) - fall * 0.52, 0, 0, 0.12, r)
+    // Keep the soles above the turn controls on short landscape displays.
+    const lift = canvas.clientHeight < 430 ? 0.12 * clamp(r - 2) : 0
+    const focus = 1.125 + 0.58 * clamp((3.9 - r) / 2.4) - fall * 0.52 - lift
+    view.orbit(0, focus, 0, 0, 0.12, r)
     const level = detail.selectedIndex === 0 ? detailAt((2 * view.f) / (ratio * r)) : 3 - detail.selectedIndex
     rig.count = 0
     const row = rig.pose(step, -step, step, tool, phase, phase * TAU, 0, Math.abs(step), load)
@@ -173,7 +176,8 @@ function frame(ms: number) {
     const { triangles, calls } = gpu.counts
     if (oldCount !== triangles) {
         const draws = (calls - 1) / 2
-        output.textContent = `${(triangles - stage.count / 3) / 2} triangles · ${draws} draw${draws === 1 ? '' : 's'} per pass`
+        const faces = (triangles - stage.count / 3) / 2
+        output.textContent = `${faces} triangles · ${draws} draw${draws === 1 ? '' : 's'} per pass`
         oldCount = triangles
     }
 }
