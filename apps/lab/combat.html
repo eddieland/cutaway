@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#211915" />
+        <meta name="robots" content="noindex" />
+        <title>Brasswake · Bellwick Yard</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/src/old-world/combat/yard.css" />
+    </head>
+    <body>
+        <main id="stage">
+            <canvas id="land" aria-label="Dueling lane. Tap your rival to fight."></canvas>
+            <canvas id="ink"></canvas>
+            <header>
+                <div id="crest">
+                    <i data-icon="sun"></i>
+                    <div><small>Brasswake</small>Bellwick Yard</div>
+                </div>
+                <div id="options">
+                    <button id="sound" aria-label="Mute" data-icon="sound"></button>
+                    <button id="help" aria-label="How to fight">?</button>
+                </div>
+            </header>
+            <section id="scores" aria-label="Fighters">
+                <div class="score" id="hero">
+                    <div><strong>You</strong><b></b></div>
+                    <div class="life"><i></i></div>
+                    <div><span></span><em></em></div>
+                </div>
+                <div id="dial"><small>Beat</small><strong id="beat">0</strong></div>
+                <div class="score" id="foe">
+                    <div><strong></strong><b></b></div>
+                    <div class="life"><i></i></div>
+                    <div><span></span><em></em></div>
+                </div>
+            </section>
+            <div id="message">
+                <strong id="event" role="status"></strong>
+                <span id="note"></span>
+                <span id="lesson"></span>
+            </div>
+        </main>
+        <footer>
+            <section id="deck" aria-label="Combat controls">
+                <div id="pace"><div></div></div>
+                <div class="setup">
+                    <div class="build">
+                        <button id="Pure">Pure</button>
+                        <button id="Half">Half</button>
+                        <button id="Round">Round</button>
+                    </div>
+                    <label id="picker">
+                        <select id="rival" aria-label="Opponent">
+                            <option value="Malt rook">1 · Malt rook</option>
+                            <option value="Kiln ram">2 · Kiln ram</option>
+                            <option value="Fen latch">3 · Fen latch</option>
+                            <option value="Prize bout">Prize · Ram race</option>
+                            <option value="mudPie">mudPie · Clicker</option>
+                            <option value="MrsKnife">MrsKnife · Timer</option>
+                        </select>
+                    </label>
+                    <button id="fight">Duel</button>
+                </div>
+                <div id="kit">
+                    <div id="weapons">
+                        <button id="Blade" data-icon="blade">
+                            <span>Blade<small>3 beats · 1 tile</small></span>
+                        </button>
+                        <button id="Bow" data-icon="bow">
+                            <span>Bow<small>4 beats · 5 tiles</small></span>
+                        </button>
+                        <button id="Spark" data-icon="spark">
+                            <span>Spark<small>5 beats · 3 tiles</small></span>
+                        </button>
+                    </div>
+                    <div id="actions">
+                        <button id="answer" data-icon="bell">Answer<b></b></button>
+                        <button id="eat" data-icon="roll">Eat<b></b></button>
+                        <button id="flare" data-icon="flare">Flare<b></b></button>
+                        <button id="back" data-icon="back">Back<b></b></button>
+                        <button id="close" data-icon="close">Close</button>
+                    </div>
+                </div>
+                <div id="line">
+                    <button id="stance" title="Change training stance"></button>
+                    <button id="retry" hidden>Same rolls</button><button id="next" hidden>Next</button
+                    ><span id="order"></span>
+                </div>
+            </section>
+        </footer>
+        <dialog id="guide">
+            <form method="dialog"><button aria-label="Close guide">×</button></form>
+            <h1>Bellwick Yard</h1>
+            <label><input type="checkbox" id="captions" checked /> Name creature attacks before they land</label>
+            <p>
+                Start with the Malt rook. Answer either peck. Watch the ram lift its front feet and step Back on the
+                stomp. The Fen latch shows a small claw, then a large one. Ring on the small claw to pin its shell open,
+                save Back for the crush. Flare goes through a shut shell.
+            </p>
+            <p>
+                In the prize bout, mudPie shoots from the rail while you face the ram. Survive and deal at least 28 of
+                its 55 health to claim the brass. Your blow counts first on ties. Same rolls replays the same dice on
+                each beat. Pick Again for fresh rolls.
+            </p>
+            <p>Pick a weapon and tap the figure once. Your fighter pursues and attacks automatically.</p>
+            <p>
+                Every <b>0.6 seconds</b> the bar fills. One order fits in the gap. Tap again to replace it. The chevrons
+                above the fighters show who swings next. A ring can interrupt that plan.
+            </p>
+            <p>
+                <b>Answer</b> on an incoming swing within reach. Strike first, even while recovering. If they survive
+                they hit for sure. A feint burns your bell. A normal swing frees the next bell.
+            </p>
+            <p>
+                <b>Eat</b> for 8 health before blows. Your strike slips one beat. Arm <b>Flare</b> after three swings
+                for a more accurate blow with 5 extra damage. A miss still spends it.
+            </p>
+            <p>
+                <b>Back</b> gives up one tile. The number counts tiles left behind you. <b>Close</b> follows a retreat.
+                A weapon change keeps the next strike date. Blade beats Bow, Bow beats Spark, Spark beats Blade.
+            </p>
+            <p>
+                <b>Pure</b> has two bells and 30 health. <b>Half</b> has one and 35. Both need their starting weapon to
+                ring. Other weapons stay untrained. <b>Round</b> gets 40 health, three trained weapons and access to
+                Guard.
+            </p>
+            <p>
+                Each landed blow earns one practice mark. Guard sends it to Defense. Change stance in the bottom left.
+                All practice and gear reset between bouts.
+            </p>
+            <form method="dialog"><button class="gold">Back to the yard</button></form>
+        </dialog>
+        <script type="module" src="/src/old-world/combat/play.ts"></script>
+    </body>
+</html>
