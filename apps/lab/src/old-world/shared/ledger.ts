@@ -35,10 +35,10 @@ export class Ledger {
     constructor(path: string) {
         this.db = new DatabaseSync(path)
         this.db.exec(`
-            PRAGMA journal_mode=WAL;
+            PRAGMA busy_timeout=3000;
             PRAGMA synchronous=FULL;
             PRAGMA foreign_keys=ON;
-            PRAGMA busy_timeout=3000;
+            BEGIN IMMEDIATE;
             CREATE TABLE IF NOT EXISTS purse (
                 actor INTEGER PRIMARY KEY, coins INTEGER NOT NULL CHECK(coins BETWEEN 0 AND 1000000000)
             ) STRICT;
@@ -52,6 +52,7 @@ export class Ledger {
                 actor INTEGER REFERENCES purse, seq INTEGER, body TEXT NOT NULL, result TEXT NOT NULL,
                 PRIMARY KEY(actor,seq)
             ) STRICT;
+            COMMIT;
         `)
     }
 
