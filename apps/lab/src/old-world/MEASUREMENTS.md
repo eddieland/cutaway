@@ -8,6 +8,7 @@ Run `npm run dev` and use the paths below on the lab server. The flight takes 20
 | --------------- | ------------------------------- |
 | Above the river | `/old-world.html`               |
 | Bellwick        | `/old-world.html?skip`          |
+| Figure study    | `/figures.html`                 |
 | Crownfrost      | `/old-world.html?region=frost`  |
 | Ochre Reach     | `/old-world.html?region=dunes`  |
 | Lantern Fen     | `/old-world.html?region=fen`    |
@@ -48,7 +49,9 @@ gate masonry, the beast from both approaches, the snow transition and the lanter
 - Run `node --test apps/lab/src/old-world/*.test.ts` separately from `npm run verify`. The frame drawer offers Auto,
   Low, Medium and High. Auto samples the first 1.8 seconds and can drop a tier after a run of late frames.
 
-### Current costs
+### Earlier costs before the figure pass
+
+See [the figure study](FIGURES.md) for the current costs, comparison and turntable controls.
 
 With 1,200 residents at noon, High at 1440 × 900 submitted 407,574 triangles and 114 calls over two passes, including
 184,600 triangles and 59 calls for shadows. At 390 × 844, Low, Medium and High submitted 287,053, 325,628 and 351,857
