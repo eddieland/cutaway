@@ -141,3 +141,31 @@ test('process crash: before commit or after commit, never half a trade', () => {
         rmSync(dir, { recursive: true })
     }
 })
+
+test('a large revision cannot strand a sale or give a stale claimant a second ticket', () => {
+    const book = open()
+    book.db.exec('UPDATE good SET version=1000000000 WHERE id=1')
+    const sale = { actor: 1, body: [5, 'offer', 1, 1e9, 2, 18] }
+    assert.deepEqual(book.settle([offer, sale], random), ['Stale', 'Busy'])
+    assert.deepEqual(book.settle([{ ...sale, body: [6, 'offer', 1, 1e9, 2, 18] }], random), ['Offered'])
+    assert.deepEqual(book.settle([{ actor: 2, body: [2, 'accept', 1, 1e9 + 1] }], random), ['Taken'])
+    book.db.close()
+})
+
+test('an automatic SQLite rollback preserves the original error and retry', () => {
+    const book = open()
+    book.settle([offer], random)
+    const before = state(book)
+    assert.throws(
+        () =>
+            book.settle([buy], random, (step) => {
+                if (step === 'move') {
+                    book.db.exec('INSERT OR ROLLBACK INTO purse VALUES (1,0)')
+                }
+            }),
+        /UNIQUE/u,
+    )
+    assert.deepEqual(state(book), before)
+    assert.deepEqual(book.settle([buy], random), ['Taken'])
+    book.db.close()
+})

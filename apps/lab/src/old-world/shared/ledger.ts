@@ -8,7 +8,7 @@ export interface Request {
 }
 export type Fault = (where: 'debit' | 'credit' | 'move' | 'receipt' | 'commit') => void
 
-const natural = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 1e9
+const natural = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
 
 function parse(body: unknown) {
     if (!Array.isArray(body)) {
@@ -19,7 +19,7 @@ function parse(body: unknown) {
     if (!natural(seq) || !natural(id) || !natural(version)) {
         return null
     }
-    if (verb === 'offer' && body.length === 6 && natural(buyer) && natural(price)) {
+    if (verb === 'offer' && body.length === 6 && natural(buyer) && natural(price) && price <= 1e9) {
         return { seq, verb, id, version, buyer, price } as const
     }
     if (body.length === 4 && (verb === 'take' || verb === 'accept' || verb === 'drop' || verb === 'cancel')) {
@@ -59,7 +59,7 @@ export class Ledger {
     settle(requests: Request[], random: () => number, fault?: Fault) {
         const db = this.db
         const answers = requests.map(() => 'Invalid')
-        const lottery = new Map<number, { command: Command; indices: number[] }>()
+        const lottery = new Map<number, { command: Command; indices: number[]; current: boolean }>()
         const save = db.prepare('INSERT INTO receipt VALUES (?,?,?,?)')
         db.exec('BEGIN IMMEDIATE')
         try {
@@ -85,12 +85,10 @@ export class Ledger {
                     }
                     continue
                 }
-                if (!db.prepare('SELECT 1 FROM good WHERE id=? AND version=?').get(command.id, command.version)) {
-                    save.run(actor, command.seq, JSON.stringify(command), 'Stale')
-                    answers[i] = 'Stale'
-                    continue
-                }
-                lottery.set(actor, { command, indices: [i] })
+                const current = Boolean(
+                    db.prepare('SELECT 1 FROM good WHERE id=? AND version=?').get(command.id, command.version),
+                )
+                lottery.set(actor, { command, indices: [i], current })
             }
             const tickets = [...lottery.keys()]
             while (tickets.length > 0) {
@@ -101,7 +99,7 @@ export class Ledger {
                 }
                 const { command, indices } = ticket
                 db.exec('SAVEPOINT exchange')
-                const result = this.apply(actor, command, fault)
+                const result = ticket.current ? this.apply(actor, command, fault) : 'Stale'
                 db.exec('RELEASE exchange')
                 save.run(actor, command.seq, JSON.stringify(command), result)
                 fault?.('receipt')
@@ -111,7 +109,9 @@ export class Ledger {
             }
             db.exec('COMMIT')
         } catch (error) {
-            db.exec('ROLLBACK')
+            if (db.isTransaction) {
+                db.exec('ROLLBACK')
+            }
             throw error
         }
         fault?.('commit')
@@ -121,6 +121,10 @@ export class Ledger {
     private apply(actor: number, order: Command, fault?: Fault) {
         const db = this.db
         const { id, version, verb } = order
+        // Never emit an unrepresentable revision or open an offer that cannot be canceled.
+        if (version >= Number.MAX_SAFE_INTEGER - Number(verb === 'offer' || verb === 'drop')) {
+            return 'Exhausted'
+        }
         const item = db.prepare('SELECT * FROM good WHERE id=? AND version=?').get(id, version)
         if (!item) {
             return 'Stale'
