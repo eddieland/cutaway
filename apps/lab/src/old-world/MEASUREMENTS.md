@@ -18,7 +18,53 @@ Tap ground or either map to walk. Hold or right-click for options. Drag or use a
 to zoom. The first press starts the local score. Use the speaker to mute it. The last button opens the frame meter,
 weather, clock and crowd controls. The default is 1,200 residents plus the player.
 
-## The market, facing north
+## Graphics handoff
+
+Keep the noon cobbles, faceted silhouettes, muted palette, overhead lettering and tile camera. The owner approved the
+gate masonry, the beast from both approaches, the snow transition and the lantern positions. Swings are lower priority.
+
+1. `sun.ts` fits one filtered directional shadow map to the camera. Both passes use the same moving joint palette.
+2. `shaders.ts` shades facets per pixel with warm sun, cool sky, ground fill and a local contact field in `contact.ts`.
+3. `materials.ts` generates mipmapped pixel swatches. `masonry.ts` and `town.ts` model chipped walls and timber fronts.
+4. `verge.ts` adds close blades and stones. The ground shader draws broken paths, cobbles, snow patches and boot prints.
+5. `renderer.ts` requests multisampling. The capture browser supplied four samples.
+6. `wild.ts` builds layered, gapped tree crowns. The shader moves foliage in both passes.
+7. Faceted ridges, strata, slope snow, height haze, a solar disc and painted clouds replace the smooth peaks and bare
+   sky.
+8. `lights.ts` selects nearby warm lights. Fire spits sparks and smoke. Water and wet cobbles reflect sky or lights.
+9. `actors.ts` varies bodies, skin, hair, helmets, beards, fabric wear and metal. Distant figures keep heads and hats.
+
+### Motion and remaining limits
+
+- `motion.ts` keys the four attacks, grip, weight shift, contact hold and parry. Walkers skirt the duel. `splats.ts`
+  draws one-second marks on any target. Only sparring currently emits damage. Every third exchange blocks. Seven and
+  eight get brass rims. Gathering keeps chips and sparks. The player has no damage loop.
+- Close cape and robe panels follow the torso and clear the legs. The test samples 48 frames each of walking, turning,
+  stopping, four strikes, fishing and parrying for all four outfits. Against the rigid clothes at `e34c301`, sampled
+  breaches over 0.001 units fell from 23,299 to zero. Worst depth fell from 0.475 to zero for robes and from 0.186 to
+  zero for capes. This checks mesh vertices against panels, cuffs, headwear and plates, not every edge crossing.
+- Weak spots are the robe spreading wide in a full stride, abrupt distant poses, repeated desert pillars and steep
+  shadow falloff beyond the map. Wet stone reflects local lights but omits passing silhouettes.
+- Run `node --test apps/lab/src/old-world/*.test.ts` separately from `npm run verify`. The frame drawer offers Auto,
+  Low, Medium and High. Auto samples the first 1.8 seconds and can drop a tier after a run of late frames.
+
+### Current costs
+
+With 1,200 residents at noon, High at 1440 × 900 submitted 407,574 triangles and 114 calls over two passes, including
+184,600 triangles and 59 calls for shadows. At 390 × 844, Low, Medium and High submitted 287,053, 325,628 and 351,857
+triangles in 90, 101 and 103 calls. Their textures use 2.17, 4.17 and 9.04 MiB excluding the display buffers. The
+standalone Vite build totals 45,548 bytes gzipped. These are software WebGL counts. No physical phone was measured. The
+owner reported 120 fps on desktop hardware for `9446479` in sun and rain, before the motion changes.
+
+### Five ideas for a later pass
+
+1. Let the giant leave deep, slowly filling impressions in the snow.
+2. Reflect red capes and moving boots in shallow puddles.
+3. Send a shadow across the valley as a cloud crosses the sun.
+4. Let a horn call ripple through the crowd in waves of turning heads and raised weapons.
+5. Cast narrow shafts through the gate as morning mist lifts.
+
+## Earlier measurements of the market, facing north
 
 Measured `af029d1` and `1c9bbfe` in separate runs of the same scene, first the earlier version, then the revision. Each
 run used the lab dev server and Chromium 156.0.8078.79 with WebGL 2 via SwiftShader. The viewport was 390 × 844 at pixel
