@@ -16,6 +16,7 @@ import {
 } from '../../../apps/lab/src/lowlamp/sim.ts'
 import type { Game, Hands } from '../../../apps/lab/src/lowlamp/sim.ts'
 import { SPRITES } from '../../../apps/lab/src/lowlamp/sprites.ts'
+import { DEAD_STEPS, Stick, USUAL_STEP } from '../../../apps/lab/src/lowlamp/stick.ts'
 import { fromText, toText } from '../../../apps/lab/src/lowlamp/store.ts'
 import {
     CAMP_X,
@@ -285,6 +286,30 @@ test('the shop sells only what the purse can pay for, and only at the camp', () 
     for (const line of LINES) {
         assert.ok((nextTier(game.levels, line)?.price ?? 0) > 0)
     }
+})
+
+test('the stick starts at its edge, stops only well inside it, and a shaking thumb keeps its way', () => {
+    for (const dead of DEAD_STEPS) {
+        const stick = new Stick(dead)
+        const way = (x: number, y: number): [number, number] => {
+            stick.move(x, y)
+            return [stick.dx, stick.dy]
+        }
+        stick.down(0, 0)
+        assert.deepEqual(way(0, dead - 1), [0, 0])
+        assert.deepEqual(way(0, dead + 1), [0, 1])
+        assert.deepEqual(way(0, dead - 3), [0, 1])
+        // A little past the diagonal is a shake. Well past it is a turn.
+        assert.deepEqual(way(dead * 1.2, dead), [0, 1])
+        assert.deepEqual(way(dead * 1.3, dead * 0.6), [1, 0])
+        assert.deepEqual(way(dead * 0.4, 0), [0, 0])
+        // A push far past the leash drags the foot along, and a full push is as deep at every size.
+        way(400, 0)
+        assert.equal(400 - stick.footX, dead + 32)
+        stick.up()
+        assert.deepEqual([stick.dx, stick.dy], [0, 0])
+    }
+    assert.equal(DEAD_STEPS[USUAL_STEP], 20)
 })
 
 test('SPRITES.md lists every picture with its size', () => {

@@ -9,7 +9,9 @@ import type { Line } from './shop.ts'
 import { STEP_S, buy, createGame, isHome, step } from './sim.ts'
 import type { Game, Hands } from './sim.ts'
 import { Sound } from './sound.ts'
-import { forget, isQuiet, load, save, setQuiet } from './store.ts'
+import { StickSetting } from './stick-setting.ts'
+import { DEAD_STEPS } from './stick.ts'
+import { forget, isQuiet, load, save, setQuiet, setStickStep, stickStep } from './store.ts'
 import { View } from './view.ts'
 
 import './style.css'
@@ -84,6 +86,9 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
             hands.balloon = true
         },
         map: toggleMap,
+        stick: () => {
+            tuner.show(stickStep())
+        },
         quiet: () => {
             sound.quiet = !sound.quiet
             setQuiet(sound.quiet)
@@ -100,7 +105,7 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
         },
     })
     ui.quietButton.classList.toggle('off', sound.quiet)
-    const page = new HandsOnPage(view.canvas, root, {
+    const page = new HandsOnPage(view.canvas, root, DEAD_STEPS[stickStep()] ?? DEAD_STEPS[0], {
         first: () => {
             sound.wake()
         },
@@ -125,6 +130,10 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
                 }
             }
         },
+    })
+    const tuner = new StickSetting(root, (size) => {
+        setStickStep(size)
+        page.setDead(DEAD_STEPS[size] ?? DEAD_STEPS[0])
     })
     document.addEventListener('pointerdown', () => {
         sound.wake()
@@ -201,6 +210,10 @@ function begin(root: HTMLElement, view: View, panel: (calls: Calls) => Panel, so
         requestAnimationFrame(frame)
         const dt = Math.min(0.1, (now - last) / 1000)
         last = now
+        // The lamp does not burn while the stick is being set.
+        if (tuner.open) {
+            return
+        }
         if (finale !== null) {
             finale.draw(dt)
             if (finale.rests && !labelled) {

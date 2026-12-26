@@ -32,6 +32,13 @@ The rule is four numbers at the top of `sim.ts`: `HAUL_EMPTY_S`, `HAUL_FULL_S`, 
   the whole bag stays (as before), and half gone with the rest staying below. With both, someone who is always too
   greedy lost several trips in a row and needed three times as long.
 
+## The stick
+
+`stick.ts` holds the rules, `stick-setting.ts` the page behind the button Stick, which shows only where there is a touch
+screen. Sizes are in points of the screen: 12 (the first version), 16, 20 (now usual), 26 and 34. The leash is always 32
+more. It stops at 0.6 of the edge and turns once the thumb leans 1.7 times as far across as along. The size is kept
+under `lowlamp.stick`, apart from the game, so a new ground does not reset it. The game stands still while it is set.
+
 ## The bots
 
 `node tools/lowlamp/src/bot.ts 12 "cheap, judge;cheap, careful;cheap, greedy;cheap, greedy who sheds"` compares when to

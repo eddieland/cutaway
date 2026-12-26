@@ -1,10 +1,7 @@
-/** Thumbs and keys. A thumb set down anywhere is a stick: drag, hold, and turn without lifting. */
+/** Thumbs and keys. A thumb set down anywhere is a stick: see stick.ts. */
 import { LINES } from './shop.ts'
 import type { Line } from './shop.ts'
-
-const DEAD_PX = 12
-/** Past this the stick's foot follows the thumb, so that turning back is always a short way. */
-const LEASH_PX = 44
+import { Ring, Stick } from './stick.ts'
 
 const KEYS: Readonly<Record<string, readonly [number, number]>> = {
     ArrowLeft: [-1, 0],
@@ -34,45 +31,33 @@ export class HandsOnPage {
     keys = matchMedia('(hover: hover) and (pointer: fine)').matches
     #held: string[] = []
     #thumb: number | null = null
-    #footX = 0
-    #footY = 0
-    readonly #ring: HTMLElement
+    readonly #stick: Stick
+    readonly #ring: Ring
 
-    constructor(ground: HTMLElement, root: HTMLElement, calls: Calls) {
-        this.#ring = document.createElement('div')
-        this.#ring.className = 'stick'
-        this.#ring.append(document.createElement('i'))
-        root.append(this.#ring)
+    constructor(ground: HTMLElement, root: HTMLElement, dead: number, calls: Calls) {
+        this.#stick = new Stick(dead)
+        this.#ring = new Ring(root)
 
         ground.addEventListener('pointerdown', (event) => {
             calls.first()
             this.#thumb = event.pointerId
-            this.#footX = event.clientX
-            this.#footY = event.clientY
+            this.#stick.down(event.clientX, event.clientY)
+            this.#follow()
             ground.setPointerCapture(event.pointerId)
             this.keys = event.pointerType === 'mouse'
-            this.#showRing(0, 0)
         })
         ground.addEventListener('pointermove', (event) => {
             if (event.pointerId !== this.#thumb) {
                 return
             }
-            let x = event.clientX - this.#footX
-            let y = event.clientY - this.#footY
-            const far = Math.hypot(x, y)
-            if (far > LEASH_PX) {
-                this.#footX += x * (1 - LEASH_PX / far)
-                this.#footY += y * (1 - LEASH_PX / far)
-                x *= LEASH_PX / far
-                y *= LEASH_PX / far
-            }
-            this.#lean(x, y)
-            this.#showRing(x, y)
+            this.#stick.move(event.clientX, event.clientY)
+            this.#follow()
         })
         const lift = (event: PointerEvent): void => {
             if (event.pointerId === this.#thumb) {
                 this.#thumb = null
-                this.#ring.classList.remove('on')
+                this.#stick.up()
+                this.#follow()
                 this.#fromKeys()
             }
         }
@@ -134,25 +119,13 @@ export class HandsOnPage {
         }
     }
 
-    #lean(x: number, y: number): void {
-        if (Math.hypot(x, y) < DEAD_PX) {
-            this.dx = 0
-            this.dy = 0
-            return
-        }
-        // The way it already leans is held a little longer, so that a diagonal thumb does not flutter.
-        const across = Math.abs(x) * (this.dx === 0 ? 1 : 1.35)
-        const along = Math.abs(y) * (this.dy === 0 ? 1 : 1.35)
-        this.dx = across > along ? Math.sign(x) : 0
-        this.dy = across > along ? 0 : Math.sign(y)
+    setDead(dead: number): void {
+        this.#stick.dead = dead
     }
 
-    #showRing(x: number, y: number): void {
-        this.#ring.classList.add('on')
-        this.#ring.style.transform = `translate(${this.#footX}px, ${this.#footY}px)`
-        const knob = this.#ring.firstElementChild
-        if (knob instanceof HTMLElement) {
-            knob.style.transform = `translate(${x}px, ${y}px)`
-        }
+    #follow(): void {
+        this.dx = this.#stick.dx
+        this.dy = this.#stick.dy
+        this.#ring.show(this.#stick)
     }
 }

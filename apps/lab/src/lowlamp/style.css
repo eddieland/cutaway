@@ -426,7 +426,7 @@ button:focus-visible {
     background: #ffd76a;
 }
 
-/* The thumb */
+/* The thumb: the outer ring is a full push, the inner one the edge where it starts to move. Both are true to size. */
 .stick {
     position: absolute;
     inset: 0 auto auto 0;
@@ -439,6 +439,7 @@ button:focus-visible {
 }
 
 .stick::before,
+.stick b,
 .stick i {
     content: '';
     position: absolute;
@@ -447,16 +448,135 @@ button:focus-visible {
 }
 
 .stick::before {
-    inset: -44px auto auto -44px;
-    width: 88px;
-    height: 88px;
+    box-sizing: border-box;
+    inset: calc(-1 * var(--leash)) auto auto calc(-1 * var(--leash));
+    width: calc(2 * var(--leash));
+    height: calc(2 * var(--leash));
+}
+
+.stick b {
+    inset: calc(-1 * var(--dead)) auto auto calc(-1 * var(--dead));
+    width: calc(2 * var(--dead));
+    height: calc(2 * var(--dead));
+    border-style: dashed;
+    border-width: 1px;
 }
 
 .stick i {
-    inset: -16px auto auto -16px;
-    width: 32px;
-    height: 32px;
+    inset: -9px auto auto -9px;
+    width: 18px;
+    height: 18px;
     background: #c9bfae;
+}
+
+.stick.moves i {
+    background: #f0a040;
+    border-color: #ffd76a;
+}
+
+/* A mouse has keys beside it. */
+@media not all and (any-pointer: coarse) {
+    .stick-button {
+        display: none;
+    }
+}
+
+.tuner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    gap: 14px;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    background: rgb(11 10 20 / 92%);
+}
+
+.pad {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    background: #1a1630;
+    border: 2px solid #4a4e63;
+}
+
+.pad .stick {
+    opacity: 1;
+}
+
+.arrow {
+    position: absolute;
+    border: 14px solid transparent;
+    pointer-events: none;
+}
+
+.arrow.to-up {
+    top: 8px;
+    left: calc(50% - 14px);
+    border-bottom-color: #4a4e63;
+}
+
+.arrow.to-down {
+    bottom: 8px;
+    left: calc(50% - 14px);
+    border-top-color: #4a4e63;
+}
+
+.arrow.to-left {
+    left: 8px;
+    top: calc(50% - 14px);
+    border-right-color: #4a4e63;
+}
+
+.arrow.to-right {
+    right: 8px;
+    top: calc(50% - 14px);
+    border-left-color: #4a4e63;
+}
+
+.arrow.to-up.on {
+    border-bottom-color: #ffd76a;
+}
+
+.arrow.to-down.on {
+    border-top-color: #ffd76a;
+}
+
+.arrow.to-left.on {
+    border-right-color: #ffd76a;
+}
+
+.arrow.to-right.on {
+    border-left-color: #ffd76a;
+}
+
+.sizes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.sizes button {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    max-width: 72px;
+    height: 56px;
+    background: #2d2f42;
+    border: 2px solid #2d2f42;
+}
+
+.sizes button.on {
+    background: #33274e;
+    border-color: #f0a040;
+}
+
+.sizes i {
+    background: #7a8296;
+    border-radius: 50%;
+}
+
+.sizes .on i {
+    background: #ffd76a;
 }
 
 /* The camera pulled out */

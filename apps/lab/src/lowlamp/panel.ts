@@ -26,6 +26,7 @@ export interface Presses {
     shed: () => void
     balloon: () => void
     map: () => void
+    stick: () => void
     quiet: () => boolean
     over: () => void
 }
@@ -125,6 +126,8 @@ export class Panel {
         const corner = make('div', 'corner', root)
         const map = make('button', 'small', corner, 'Map')
         map.addEventListener('click', presses.map)
+        const stick = make('button', 'small stick-button', corner, 'Stick')
+        stick.addEventListener('click', presses.stick)
         const quiet = make('button', 'small', corner, 'Sound')
         quiet.addEventListener('click', () => {
             quiet.classList.toggle('off', presses.quiet())

@@ -1,10 +1,15 @@
 /** The game, as text in the browser and back. */
 import { createGame, pieceOf, pieceWorth } from './sim.ts'
 import type { Bag, Game } from './sim.ts'
+import { DEAD_STEPS, USUAL_STEP } from './stick.ts'
 import { ORE, RICH } from './world.ts'
 
 const KEY = 'lowlamp.2'
 const MUTE = 'lowlamp.quiet'
+const STICK = 'lowlamp.stick'
+
+/** The size of the stick for as long as the page is open, if the browser stores nothing. */
+let step = USUAL_STEP
 
 /** Runs of the same number: `value,count` pairs. The ground is mostly runs. */
 function pack(list: Uint8Array): string {
@@ -136,6 +141,25 @@ export function isQuiet(): boolean {
 export function setQuiet(quiet: boolean): void {
     try {
         localStorage.setItem(MUTE, quiet ? '1' : '0')
+    } catch {
+        // It holds until the page is closed.
+    }
+}
+
+export function stickStep(): number {
+    try {
+        const kept = localStorage.getItem(STICK)
+        const n = kept === null ? step : Number(kept)
+        return DEAD_STEPS[n] === undefined ? USUAL_STEP : n
+    } catch {
+        return step
+    }
+}
+
+export function setStickStep(next: number): void {
+    step = next
+    try {
+        localStorage.setItem(STICK, String(next))
     } catch {
         // It holds until the page is closed.
     }
