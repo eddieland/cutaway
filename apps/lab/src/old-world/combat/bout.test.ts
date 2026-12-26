@@ -2,6 +2,21 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { bout, timer } from './bout.ts'
+import { forecast } from './forecast.ts'
+
+test('The yard and island forecast the queued beat before any supplies are spent', () => {
+    const game = bout('Blade', 'Pure', 'Malt rook', 729)
+    game.step('wait', 'wait')
+    game.step('wait', 'wait')
+    game.left.hp = 23
+    const before = structuredClone(game.left)
+    const next = (order: 'wait' | 'eat' | 'back' | 'answer') => forecast(game.preview(order, 'wait'), game.beat)
+    assert.deepEqual(next('wait'), { left: 3, right: 1, warning: 'First peck next!' })
+    assert.equal(next('eat').left, 4)
+    assert.equal(next('back').warning, 'Clear of the strike')
+    assert.deepEqual(next('answer'), { left: 1, right: 1, warning: 'You go first · Risk a sure hit' })
+    assert.deepEqual(game.left, before)
+})
 
 test('Predicting the windup cannot change contact, weight, orders or supplies', () => {
     const game = bout('Blade', 'Pure', 'mudPie', 729)

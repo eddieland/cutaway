@@ -6,6 +6,14 @@ const shine = '<path fill="none" stroke="#fffce0" stroke-width="3" d="m20 25-4 4
 const shaft = `<path stroke="#ffdaa0" stroke-width="2" d="M9 39 37 8"/>
 <path fill="#c0e4ec" d="M29 10 42 4l-5 14-2-6z"/><path fill="#de5237" d="m15 31-7 1-5 9 8-2 1 5 6-8z"/>`
 const pictures = {
+    sheaf: `<path fill="#ce7632" d="M6 16 13 8l12 22L20 45l-7-4 8-12zM31 9l10 4-13 18 7 10-8 4-5-16z"/>
+ <path fill="#ffc455" d="M18 9 24 2l7 6-4 21 1 16h-8l2-16z"/>
+ <path fill="#ffdf7e" d="M9 6l6 2 1 8-7-2zM32 7l6-4 1 8-7 5zM15 14l6-3v11l-6-3zM27 11l6 7-7 5z"/>
+ <path fill="#b74434" d="M16 27l16-4 2 6-14 4-4-1z"/><path stroke="#ffa576" d="m18 29 13-3"/>`,
+    chips: `<path fill="#597995" d="M4 30l9-12 16 4 2 13-15 8-12-5z"/>
+ <path fill="#91bbc3" d="M4 30l10-11 15 3-12 11z"/><path fill="#314663" d="m17 33 12-11 2 13-15 8z"/>
+ <path fill="#e66c32" d="m21 24 3-13 10-5 10 9-7 15-11 1z"/>
+ <path fill="#ffd782" d="m24 11 10-5 10 9-12 4z"/><path fill="#a34531" d="m32 19 12-4-7 15-11 1z"/>`,
     axe: `<path fill="#c07943" d="m5 39 27-30 5 4-26 31-6-1z"/><path stroke="#ffcb78" d="M9 38 30 14"/>
  <path fill="#82989a" d="m17 12 7-8 12 9 6 1 2 5-5 9-8 4-3-9z"/>
  <path fill="#c4d6d3" stroke="none" d="m19 12 5-6 12 9 6 1-6 6-6 1z"/>

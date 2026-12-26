@@ -3,8 +3,9 @@ import { gate } from '../menus/gate.ts'
 import { cues, icons } from '../menus/index.ts'
 import { picture, sizeKey, volume } from '../menus/roll.ts'
 import { isolate, poseName } from '../studies/scene.ts'
-import { arms, bout, skill, distance, edge, rivals, styles, timer, until } from './bout.ts'
+import { bout, distance, edge, rivals, styles, timer } from './bout.ts'
 import type { Blow, Build, Fighter, Order, Rival, Style } from './bout.ts'
+import { forecast } from './forecast.ts'
 import { noise } from './noise.ts'
 import { yard } from './yard.ts'
 
@@ -88,43 +89,6 @@ function hint() {
         ? 'Switch freely or train Defense with Guard.'
         : 'Answer their swing to strike first. Risk a sure hit.'
 }
-function forecast() {
-    const { right: b, left: a } = intent
-    const alert = a.hp <= arms[b.weapon].low + arms[b.weapon].spread - 1 + Math.floor(skill(b) / 10) + (b.armed ? 5 : 0)
-    if (intent.a.first) {
-        return intent.b.first ? 'Bells clash · Both hit' : 'You go first · Risk a sure hit'
-    }
-    if (intent.b.attempt && !intent.b.inside) {
-        return 'Clear of the strike'
-    }
-    if (intent.b.first || intent.b.attempt) {
-        let danger = intent.b.first ? 'Answer' : b.armed ? 'Flare' : arms[b.weapon].name
-        if (b.weapon === 'Peck') {
-            danger = b.second ? 'Second peck' : 'First peck'
-        }
-        if (b.weapon === 'Claw') {
-            danger = 'Small claw'
-        }
-        if (b.weapon === 'Crush') {
-            danger = 'Crush'
-        }
-        if (b.weapon === 'Hoof') {
-            danger = 'Stomp'
-        }
-        return alert ? `Lethal · ${danger}!` : `${danger} next!`
-    }
-    if (b.home === 'Claw') {
-        if (b.weapon === 'Crush') {
-            return 'Big claw rising'
-        }
-        return b.openUntil > game.beat ? 'Shell pinned open' : 'Shell shut · Flare pierces'
-    }
-    if (b.home === 'Hoof' && b.due - game.beat === 2) {
-        return 'Hooves rising · 2 beats'
-    }
-    return ''
-}
-
 function score(id: string, f: Fighter, label: string, due: number) {
     node(`#${id} strong`, HTMLElement).textContent = label
     node(`#${id} b`, HTMLElement).textContent = `${f.hp} / ${f.max}`
@@ -162,10 +126,10 @@ function show() {
     const active = phase === 'running'
     document.body.dataset['phase'] = phase
     intent = game.preview(queued, plan)
-    const youNext = intent.a.first || intent.a.attempt
-    const rivalNext = intent.b.first || intent.b.attempt
-    score('hero', a, 'You', youNext ? 1 : 1 + until(intent.left, intent.right, beat + 1))
-    score('foe', b, target(), rivalNext ? 1 : 1 + until(intent.right, intent.left, beat + 1))
+    const { left, right, warning } = forecast(intent, beat)
+    const rivalNext = right === 1
+    score('hero', a, 'You', left)
+    score('foe', b, target(), right)
     node('#beat', HTMLElement).textContent = String(beat)
     fight.textContent = active ? 'Yield' : phase === 'ended' ? 'Again' : b.beast ? 'Hunt' : 'Duel'
     fight.classList.toggle('running', active)
@@ -233,8 +197,7 @@ function show() {
         note.textContent = hint()
         order.textContent = `${names[style]} · ${matchup}`
     } else if (active) {
-        message.textContent =
-            forecast() || (youNext ? 'Your swing next' : `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`)
+        message.textContent = warning || `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`
         note.textContent = hits || 'Auto attack'
         order.textContent =
             queued === 'wait'

@@ -2,11 +2,12 @@
 
 Use [index.ts](index.ts) from the first island or any of the four pages. It loads the CSS, icons and two local WOFFs.
 There is no mount step. Add the returned elements to the page and keep game state in the game. The comparison materials
-in `studies/` are separate. The island can use the same parts and opt into the roll.
+in `studies/` are separate. See [the first island](../island/page.ts) for a working example with the roll.
 
 Try [the working example](../studies/parts.ts) at `/menu-parts.html`. The load is local to this page. Hold a thing to
 inspect it, tap it to open the choice, cancel or drop it, then switch to the yard. Aa enlarges letters. The second tab
-shows [all drawings at both sizes](../../../../../docs/brasswake/drawings.png). Use `fishing` for the fishing rod and
+shows all drawings, including the new sheaf and kiln chips. See
+[the original drawings at both sizes](../../../../../docs/brasswake/drawings.png). Use `fishing` for the fishing rod and
 `rod` for the kiln rod. `close` means step toward a rival.
 
 ```ts
@@ -33,6 +34,8 @@ Import [roll.ts](roll.ts) alongside the parts, then add `roll` to the body. For 
   sound switch changes. The game owns the sound state.
 - Call `identify(button, name, purpose, heldBefore)` once per item button. A false last argument prints a name under the
   picture. Hover, focus and hold give the purpose either way. Keep a set of things held in this session.
+- Call `price(action, coins)` once on a fresh Sell or Buy button. It adds the amount and coin drawing to the key and
+  names the price for screen readers. Add the tooltip afterwards.
 - Call `label(context, words, x, y, ink?)` for moving overhead text on a canvas in CSS pixels. It paints a solid indigo
   backing and keeps the label inside the stage. Leave space between heads before drawing.
 - Use [gate.ts](gate.ts) for the twin towers on a pennant. See [the west road](../bag/page.ts) for a full example.
