@@ -97,19 +97,24 @@ export class Mixer {
             v.wait = Math.max(0, v.wait - out.length)
             const volume = v.priority === rank.music ? this.music : this.effects
             const gain = v.level * volume * (v.priority <= rank.ground ? this.duck : 1)
+            // Guard both reads. Even one out-of-bounds interpolation makes V8 box subsequent samples.
+            let pos = v.pos
+            let last = v.last
             for (let i = start; i < out.length; i++) {
-                const k = Math.floor(v.pos)
-                if (k >= v.pcm.length) {
+                const k = Math.floor(pos)
+                if (k + 1 >= v.pcm.length) {
                     v.priority = -1
-                    v.last = 0
+                    last = 0
                     this.count--
                     break
                 }
                 const a = v.pcm[k] ?? 0
-                v.last = gain * (a + (v.pos - k) * ((v.pcm[k + 1] ?? 0) - a))
-                out[i] = (out[i] ?? 0) + v.last
-                v.pos += v.step
+                last = gain * (a + (pos - k) * ((v.pcm[k + 1] ?? 0) - a))
+                out[i] = (out[i] ?? 0) + last
+                pos += v.step
             }
+            v.pos = pos
+            v.last = last
         }
         const seconds = out.length / this.hz
         const fade = 1 - Math.exp(-seconds / 0.009)
@@ -120,15 +125,21 @@ export class Mixer {
         this.hold = Math.max(0, this.hold - out.length)
         const bass = 1 - Math.exp((-2 * Math.PI * 380) / this.hz)
         const top = 1 - Math.exp((-2 * Math.PI * 4200) / this.hz)
+        let tail = this.tail
+        let low = this.low
+        let middle = this.middle
         for (let i = 0; i < out.length; i++) {
-            let x = (out[i] ?? 0) + this.tail
-            this.tail *= 0.966
+            let x = (out[i] ?? 0) + tail
+            tail *= 0.966
             if (this.target.phone) {
-                this.low += bass * (x - this.low)
-                this.middle += top * (x - this.low - this.middle)
-                x = this.middle
+                low += bass * (x - low)
+                middle += top * (x - low - middle)
+                x = middle
             }
             out[i] = x / (1 + Math.abs(x))
         }
+        this.tail = Math.abs(tail) < 1e-9 ? 0 : tail
+        this.low = low
+        this.middle = middle
     }
 }
