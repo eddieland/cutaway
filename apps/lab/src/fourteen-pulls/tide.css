@@ -1,0 +1,559 @@
+* {
+    box-sizing: border-box;
+}
+:root {
+    color-scheme: dark;
+    --sea: #7dcbc1;
+    --iron: #102c38;
+    --ink: #081e2a;
+    --brass: #ffbe56;
+    --foam: #fff9ea;
+    --line: #326072;
+    --pad: clamp(14px, 3vw, 54px);
+    background: var(--ink);
+    color: var(--foam);
+    font:
+        16px Arial,
+        sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+body,
+h1,
+h2 {
+    margin: 0;
+}
+main {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top);
+}
+button {
+    appearance: none;
+    font: inherit;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    touch-action: manipulation;
+}
+button:focus-visible {
+    outline: 3px solid var(--foam);
+    outline-offset: 3px;
+}
+header,
+nav,
+h1,
+#status,
+#status div,
+#rack,
+#keys button,
+#score,
+#score span,
+#score i {
+    display: flex;
+    align-items: center;
+}
+header {
+    position: relative;
+    background: #0a2330;
+    justify-content: space-between;
+    padding: 0 var(--pad);
+    min-height: clamp(66px, 9svh, 96px);
+    border-bottom: 2px solid var(--line);
+    text-transform: uppercase;
+}
+h1 {
+    gap: 10px;
+    font-size: clamp(24px, 2.5vw, 38px);
+    white-space: nowrap;
+}
+h1 span,
+#keys span,
+h2 {
+    transform: scaleX(0.78);
+    transform-origin: left;
+    font-family: Impact, 'Arial Narrow', Arial, sans-serif;
+    font-weight: 1000;
+    letter-spacing: -0.025em;
+    -webkit-text-stroke: 0.025em;
+}
+h1 svg {
+    width: 1.14em;
+    fill: var(--brass);
+}
+h1 b {
+    color: var(--brass);
+    font-weight: inherit;
+}
+nav {
+    gap: 12px;
+}
+nav button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid #467585;
+    color: var(--foam);
+    display: grid;
+    place-content: center;
+}
+nav button:active {
+    background: var(--line);
+}
+nav svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+#off,
+.mute #on {
+    display: none;
+}
+.mute #off {
+    display: block;
+}
+#status {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #a4cec9;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+#status div {
+    gap: 12px;
+}
+#status div + div {
+    border-left: 1px solid var(--line);
+    margin-left: 24px;
+    padding-left: 24px;
+}
+#status strong {
+    font-size: 25px;
+    color: var(--foam);
+    letter-spacing: 0.03em;
+}
+#status i {
+    font-style: normal;
+    letter-spacing: 0.04em;
+    font-size: 16px;
+    margin-left: -6px;
+}
+#rack {
+    gap: 5px;
+}
+#rack i {
+    display: grid;
+    place-items: center;
+    width: clamp(20px, 2vw, 34px);
+    height: 20px;
+    background: #04171e;
+    box-shadow:
+        inset 0 2px 2px #021821,
+        0 1px 0 #285264;
+    border-radius: 3px;
+}
+#rack i:after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: #468292;
+    border-radius: 50%;
+}
+#rack .won:after,
+#rack .split:after {
+    width: 88%;
+    height: 78%;
+    background: var(--brass);
+    clip-path: polygon(0 100%, 100% 4%, 100% 100%);
+    border-radius: 0;
+}
+#rack .scrap:after {
+    background: linear-gradient(105deg, var(--brass) 48%, transparent 49% 55%, var(--brass) 56%);
+}
+#rack .split:after {
+    width: 45%;
+    height: 46%;
+    align-self: end;
+    justify-self: start;
+}
+#floor {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    touch-action: none;
+    cursor: pointer;
+}
+canvas {
+    display: block;
+    width: 100%;
+    height: 0;
+    flex: auto;
+    min-height: 0;
+}
+#console {
+    padding: 0 var(--pad) max(24px, env(safe-area-inset-bottom));
+    position: relative;
+    background: var(--ink);
+    text-align: center;
+}
+#order {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    height: clamp(64px, 9vh, 88px);
+    line-height: 1.2;
+    font-size: clamp(16px, 1.4vw, 23px);
+}
+#call {
+    color: var(--brass);
+    font-weight: 800;
+}
+#hint {
+    color: #e2ede6;
+}
+#keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(9px, 2.2vw, 42px);
+}
+#keys button,
+dialog button,
+#again {
+    position: relative;
+    background: linear-gradient(180deg, #ffcd73, var(--brass));
+    color: #102c38;
+    height: clamp(60px, 8vh, 86px);
+    border-radius: 8px;
+    box-shadow:
+        inset 0 2px #ffe2a5,
+        0 5px #b85e30,
+        0 8px #03171f;
+    justify-content: center;
+    gap: 14px;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(21px, 1.9vw, 29px);
+}
+#keys button:after {
+    content: '';
+    width: 18px;
+    height: 16px;
+    background: currentColor;
+    clip-path: polygon(32% 0, 68% 0, 68% 41%, 100% 41%, 50% 100%, 0 41%, 32% 41%);
+}
+#keys span {
+    transform-origin: center;
+    letter-spacing: 0.045em;
+    margin: 0 -6px;
+}
+kbd {
+    font: 700 17px/26px monospace;
+    width: 28px;
+    border: 2px solid;
+    border-radius: 5px;
+}
+#keys button.pressed,
+#keys button:active,
+#again:active {
+    transform: translateY(4px);
+    box-shadow: inset 0 2px #fee29d;
+}
+#keys button.pressed {
+    background: var(--foam);
+}
+#keys button:disabled {
+    background: #204456;
+    color: #8fc1c4;
+    box-shadow:
+        inset 0 2px #335e6b,
+        0 5px #03171f;
+    cursor: default;
+}
+#keys button.pressed:disabled {
+    background: var(--foam);
+    color: var(--iron);
+}
+#score {
+    justify-content: space-between;
+    color: var(--sea);
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    position: absolute;
+    inset: 0 var(--pad) auto;
+    pointer-events: none;
+    height: clamp(64px, 9vh, 88px);
+}
+#score span {
+    gap: 10px;
+}
+#score span + span {
+    color: var(--brass);
+}
+#score i {
+    gap: 4px;
+}
+#score b {
+    width: 8px;
+    height: 16px;
+    background: #274859;
+    transform: skewX(-12deg);
+}
+#score .lit {
+    background: currentColor;
+}
+#again,
+dialog button {
+    display: none;
+    margin: auto;
+    width: min(96%, 360px);
+    height: clamp(60px, 8vh, 86px);
+    font-size: 18px;
+    letter-spacing: 0.09em;
+}
+[data-phase='home'] #again,
+dialog button {
+    display: block;
+}
+[data-phase='home'] #keys,
+.ending #keys button + button,
+.ending kbd {
+    display: none;
+}
+.ending #score {
+    visibility: hidden;
+}
+.ending #keys {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+    margin: auto;
+}
+.ending #keys button:after {
+    transform: rotate(180deg);
+}
+#keys:has(button:disabled) {
+    pointer-events: none;
+}
+dialog {
+    background: var(--iron);
+    color: var(--foam);
+    border: 1px solid #3d707e;
+    padding: 26px;
+    max-width: min(90vw, 410px);
+    line-height: 1.45;
+    border-radius: 12px;
+}
+dialog::backdrop {
+    background: #041722cd;
+}
+h2 {
+    text-transform: uppercase;
+    font-size: 32px;
+    color: var(--brass);
+}
+#restart {
+    background: none;
+    color: var(--foam);
+    margin-top: 14px;
+    box-shadow: none;
+    font-size: 14px;
+    height: 42px;
+}
+@media (max-width: 1280px) {
+    #status {
+        left: auto;
+        right: 152px;
+        transform: none;
+    }
+    #score {
+        position: static;
+        height: 24px;
+        margin: 0 0 12px;
+    }
+}
+@media (max-width: 940px) {
+    header {
+        padding-bottom: 44px;
+        padding-top: 10px;
+        min-height: 106px;
+    }
+    nav {
+        gap: 8px;
+    }
+    nav button {
+        width: 38px;
+        height: 38px;
+    }
+    #status {
+        left: var(--pad);
+        right: var(--pad);
+        bottom: 0;
+        height: 42px;
+        border-top: 1px solid #244954;
+        justify-content: space-between;
+        font-size: 11px;
+    }
+    #status div {
+        gap: 8px;
+    }
+    #status strong {
+        font-size: 19px;
+    }
+    #status i {
+        font-size: 13px;
+        margin-left: -3px;
+    }
+    #status div + div {
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+    #rack {
+        gap: 3px;
+    }
+    #rack i {
+        width: clamp(15px, 4.55vw, 22px);
+        height: 15px;
+    }
+    #rack i:after {
+        width: 6px;
+        height: 6px;
+    }
+    #order {
+        flex-direction: column;
+        gap: 4px;
+        height: 76px;
+        font-size: 15px;
+    }
+    #call {
+        font-size: 20px;
+    }
+    #keys button {
+        gap: 9px;
+    }
+    #keys button:after {
+        height: 14px;
+        width: 15px;
+    }
+    kbd {
+        display: none;
+    }
+    #score {
+        font-size: 10px;
+        height: 18px;
+    }
+    #score b {
+        width: 6px;
+        height: 12px;
+    }
+}
+@media (max-width: 480px) {
+    h1 {
+        width: 230px;
+        font-size: 23px;
+        gap: 8px;
+    }
+    h1 svg {
+        flex-shrink: 0;
+    }
+    #keys button {
+        font-size: 18px;
+        gap: 5px;
+    }
+    #keys span {
+        letter-spacing: 0.025em;
+    }
+    #keys button:after {
+        width: 12px;
+        height: 12px;
+    }
+
+    #score span {
+        gap: 7px;
+    }
+    #score i {
+        gap: 3px;
+    }
+}
+@media (max-width: 360px) {
+    h1 {
+        font-size: 19px;
+        width: 185px;
+    }
+    #order {
+        font-size: 13px;
+    }
+    #keys button {
+        font-size: 16px;
+    }
+}
+@media (max-height: 570px) and (min-width: 600px) {
+    header {
+        min-height: 42px;
+        padding: 0 var(--pad);
+    }
+    h1 {
+        font-size: 17px;
+        width: 188px;
+    }
+    nav button {
+        width: 32px;
+        height: 32px;
+    }
+    nav svg {
+        width: 18px;
+    }
+    #status {
+        inset: auto 122px auto auto;
+        gap: 10px;
+        border: none;
+        font-size: 10px;
+    }
+    #status div + div {
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+    #order {
+        flex-direction: row;
+        font-size: 14px;
+        height: 36px;
+        gap: 6px;
+    }
+    #call {
+        font-size: 14px;
+    }
+    #keys button,
+    #again {
+        height: 36px;
+        font-size: 16px;
+    }
+    #console {
+        padding-bottom: 12px;
+    }
+    #score {
+        height: 14px;
+        margin-bottom: 6px;
+        font-size: 10px;
+    }
+    #score b {
+        height: 9px;
+    }
+    kbd {
+        display: none;
+    }
+}
