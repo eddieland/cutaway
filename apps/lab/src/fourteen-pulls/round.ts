@@ -1,5 +1,5 @@
-import { Fight } from './fight.ts'
-import type { Bay, Crew, Hand } from './fight.ts'
+import { crossing, Fight } from './fight.ts'
+import type { Bay, Crew, Hand, Play } from './fight.ts'
 
 export type Phase =
     | 'start'
@@ -20,10 +20,41 @@ export const recoilMs = 520
 function pace(visit: number, turn: number) {
     const rush = turn >= 7
     const pressure = [0, 0.12, 0.14, 0.42, 0.34, 0.86, 0.74, 1, 0.87, 0.72, 0.9, 0.55, 0.38, 0][visit - 1] ?? 0
-    const periodMs = rush ? 1830 : 3360
-    const windowMs = (rush ? 1000 : 1890) - pressure * 220
+    const periodMs = rush ? 1890 : 3360
+    const windowMs = (rush ? 1140 : 1890) - pressure * 220
     return { periodMs, windowMs }
 }
+
+export function visitNumber(value: string | null) {
+    return value && /^(?:[1-9]|1[0-4])$/u.test(value) ? Number(value) : 1
+}
+
+// Count presentations, never repaints. In a crowded formation teach the new gesture on its own.
+function lesson(p: Play) {
+    if (p.swing !== undefined) {
+        return 'swing'
+    }
+    if (p.pier !== undefined) {
+        return 'pier'
+    }
+    if (p.brace) {
+        return 'brace'
+    }
+    if (p.water !== undefined && (p.climb ?? (p.catch && p.crew[p.catch]?.bay)) === p.water) {
+        return 'wash'
+    }
+    if (p.climb !== undefined) {
+        return 'ladder'
+    }
+    if (p.bait) {
+        return 'lamp'
+    }
+    if (p.catch) {
+        return 'slide'
+    }
+    return p.taut ? 'pull' : 'wedge'
+}
+type Lesson = ReturnType<typeof lesson> | 'slip'
 
 export class Round {
     fight: Fight
@@ -37,12 +68,38 @@ export class Round {
     victim: Hand | undefined
     saved = false
     cut = false
-    rope = false
+    private seen = new Map<Lesson, number>()
+    teach: Lesson | undefined
+    result: ReturnType<typeof crossing> | undefined
+    timedOut = false
     paused = false
     sound = true
 
-    constructor(seed: number) {
-        this.fight = new Fight(seed)
+    constructor(seed: number, visit = 1) {
+        const f = new Fight(seed)
+        this.fight = f
+        this.observe()
+        // Use real prior decisions, including scrap pins, torn boards and the last crew's injuries.
+        while (f.visit < Math.min(14, visit)) {
+            f.drop(crossing(f.play).bay)
+            f.next()
+            this.observe()
+        }
+    }
+
+    private observe() {
+        const { play } = this.fight
+        const key = lesson(play)
+        const count = this.seen.get(key) ?? 0
+        this.teach = count < 2 ? key : undefined
+        this.seen.set(key, count + 1)
+        if (play.slipped) {
+            const slips = this.seen.get('slip') ?? 0
+            if (!this.teach && slips < 2) {
+                this.teach = 'slip'
+            }
+            this.seen.set('slip', slips + 1)
+        }
     }
 
     get progress() {
@@ -74,7 +131,8 @@ export class Round {
         const wedges = fight.hall.pins.length
         const { stopped, victim } = fight.drop(bay)
         this.victim = victim
-        this.rope = fight.play.taut
+        this.result = crossing(fight.play)
+        this.timedOut = bay === undefined
         this.saved = stopped
         this.cut = fight.hall.pins.length > wedges
         if (fight.over) {
@@ -88,6 +146,7 @@ export class Round {
         const f = this.fight
         this.previous = f.drained ? {} : f.play.crew
         f.next()
+        this.observe()
         this.bay = undefined
         // Charge an early decision to the next approach. There is never a delay between tap and lift.
         const { periodMs } = pace(f.visit, f.turn)
@@ -132,7 +191,7 @@ export class Round {
                 break
             }
             case 'cross': {
-                this.enter('ready', Math.max(720, this.readyMs + pace(f.visit, f.turn).windowMs - this.elapsedMs))
+                this.enter('ready', Math.max(930, this.readyMs + pace(f.visit, f.turn).windowMs - this.elapsedMs))
                 break
             }
             case 'pin': {

@@ -72,13 +72,13 @@ export function scene(canvas: HTMLCanvasElement) {
         boards(p, l, r)
         p.restore()
         if (phase === 'impact' && !r.saved) {
-            wedge(p, (r.fight.play.carrier + 0.5) * l.bay, l.deck - l.foot * (1 + progress), l.foot)
+            wedge(p, ((r.result?.bay ?? r.fight.play.carrier) + 0.5) * l.bay, l.deck - l.foot * (1 + progress), l.foot)
         }
         if (phase === 'pin') {
             wedge(p, l.bay * ((r.bay ?? 1) + 0.5), l.deck - l.foot * 1.15, l.foot)
         }
-        if (r.fight.play.flooded && !r.fight.over) {
-            flood(p, l, t, r)
+        if (r.fight.play.water !== undefined && !r.fight.over) {
+            flood(p, l, t, r, r.fight.play.water * l.bay)
         }
         if (paper) {
             p.globalAlpha = 0.096
@@ -89,11 +89,16 @@ export function scene(canvas: HTMLCanvasElement) {
     }
 }
 
-function flood(p: Pen, l: Layout, t: number, r: Round) {
+function flood(p: Pen, l: Layout, t: number, r: Round, x: number) {
     const recede = r.phase === 'drain' ? clamp(1 - r.progress) : 1
     for (let i = 0; i < 20; i++) {
-        const y = l.deck - recede * l.foot * (0.19 + Math.sin(t * 4 + i) * 0.04)
-        rect(p, '#417d8cd9', (l.bay * i) / 20, y, l.bay * 0.05, l.deck - y + 4)
-        rect(p, i % 3 === 0 ? light : sea, (l.bay * i) / 20, y, l.bay * 0.05, 1.5)
+        const y =
+            l.deck -
+            recede *
+                l.foot *
+                ((r.fight.play.brace || r.fight.play.pier !== undefined ? 0.21 : 0.44) +
+                    Math.sin(t * 5 + i * 0.7) * 0.07)
+        rect(p, '#417d8cd9', x + (l.bay * i) / 20, y, l.bay * 0.05, l.deck - y + 4)
+        rect(p, i % 3 === 0 ? light : sea, x + (l.bay * i) / 20, y, l.bay * 0.05, 1.5)
     }
 }

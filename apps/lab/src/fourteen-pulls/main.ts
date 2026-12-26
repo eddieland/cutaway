@@ -1,7 +1,7 @@
 import { bays, amount } from './fight.ts'
-import type { Bay } from './fight.ts'
+import type { Bay, Play } from './fight.ts'
 import { scene } from './hall.ts'
-import { Round } from './round.ts'
+import { Round, visitNumber } from './round.ts'
 import { soundscape } from './sound.ts'
 
 import './tide.css'
@@ -37,7 +37,7 @@ const runs = notches('#runs', 'b')
 
 function newRound() {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1
-    return new Round(seed)
+    return new Round(seed, visitNumber(new URLSearchParams(location.search).get('visit')))
 }
 
 let r = newRound()
@@ -47,22 +47,100 @@ function order(title: string, detail: string) {
     hint.textContent = detail
 }
 
+function place(bay?: Bay) {
+    return label[bay ?? 1]
+}
+
+function describe(p: Play) {
+    const parts = [`${p.driver} with wedge ${place(p.carrier)}`]
+    if (p.taut || p.slack) {
+        parts.push(`${p.taut ? 'tight' : 'slack'} rope to ${p.mate} ${place(p.other)}`)
+    }
+    if (p.catch) {
+        parts.push(`low throw to ${p.catch} ${place(p.crew[p.catch]?.bay)}`)
+    }
+    if (p.bait) {
+        parts.push('lantern raised')
+    }
+    if (p.climb !== undefined) {
+        parts.push(`Rung climbing ${place(p.climb)}`)
+    }
+    if (p.water !== undefined) {
+        parts.push(`flood ${place(p.water)}${p.brace ? ', Pack braced' : ''}`)
+    }
+    if (p.pier !== undefined) {
+        parts.push(`Hook anchored ${place(p.pier)}`)
+    }
+    if (p.swing !== undefined) {
+        parts.push(`Mallet swinging ${place(p.swing)}`)
+    }
+    return parts.join(', ')
+}
+
 function cue() {
     const { phase, fight: f } = r
     const { play } = f
-    if (phase === 'start') {
+    if (phase === 'start' && f.visit === 1) {
         order('You are the gate.', 'Tap a bay to crush the wedge carrier.')
+    } else if (phase === 'start' || phase === 'ready') {
+        switch (r.teach) {
+            case 'wedge': {
+                order('Stop the carrier.', `${play.driver} has the wedge.`)
+                break
+            }
+            case 'pull': {
+                order('Rope tight!', 'Strike the hand pulling back.')
+                break
+            }
+            case 'slip': {
+                order('The rope slipped!', 'A slack line can’t pull.')
+                break
+            }
+            case 'slide': {
+                order('Brim dives low.', 'Catch the pass at the open hands.')
+                break
+            }
+            case 'lamp': {
+                order('Lamp is bait.', 'A lantern can’t take the wedge.')
+                break
+            }
+            case 'ladder': {
+                order('Rung climbs ahead.', 'The ladder beats a throw.')
+                break
+            }
+            case 'brace': {
+                order('Pack digs in.', 'The load holds them in the flood.')
+                break
+            }
+            case 'wash': {
+                order('No footing!', 'The tide sweeps receivers away.')
+                break
+            }
+            case 'pier': {
+                order('Hook takes the strain.', 'Follow the flood line to the pier.')
+                break
+            }
+            case 'swing': {
+                order('Mallet swings first.', 'A dry hammer beats them all.')
+                break
+            }
+            case undefined: {
+                order('', '')
+                break
+            }
+        }
     } else if (phase === 'drop') {
-        order(`Dropping ${label[r.bay ?? 0] ?? 'left'}`, '')
+        order('', '')
     } else if (phase === 'drain') {
         if (!r.cut) {
-            order('You held.', 'Two piles of scrap make a wedge.')
+            order('You held.', f.visit <= 2 ? 'Two piles of scrap make a wedge.' : 'They took the scrap.')
         } else if (r.saved) {
-            order('Scraps pin a catch.', 'Their next rope will slip.')
+            order('Scraps pinned a catch.', f.visit <= 4 ? 'Their next rope will slip.' : '')
         } else {
             order('They crossed.', 'One catch lost.')
         }
     } else if (phase === 'impact' || (phase === 'cross' && f.turn > 0)) {
+        const title = r.timedOut ? 'Too late.' : r.saved ? 'Stopped!' : 'They crossed.'
         if (f.visit === 1 && f.turn >= 2 && f.turn <= 5) {
             const lesson = [
                 '',
@@ -72,36 +150,34 @@ function cue() {
                 'Seven wedges pin the gate open.',
                 'Seven stops hold them off.',
             ]
-            order(r.saved ? 'Stopped!' : 'They crossed.', lesson[f.turn] ?? '')
-        } else if (r.saved) {
-            const fall = r.victim ? `${r.victim} fell.` : ''
-            const count = f.visit === 1 ? 'Seven stops hold the gate.' : f.stops === 6 ? 'One more stop.' : ''
-            order(r.rope ? 'Rope cut!' : 'Stopped!', `${fall} ${count}`.trim())
-        } else if (r.bay === undefined && phase === 'impact') {
-            order('Too late.', 'They crossed.')
+            order(title, lesson[f.turn] ?? '')
+        } else if (r.result && f.visit >= 4) {
+            const { bay, move, hand } = r.result
+            const verb = {
+                haul: 'hauled',
+                pass: 'caught the pass',
+                carry: 'kept the wedge',
+                climb: 'climbed',
+                anchor: 'held the line',
+                swing: 'swung',
+            }[move]
+            order(title, `${hand} ${verb} ${bay === 1 ? 'in' : 'on'} the ${label[bay]}.`)
         } else {
-            order('They crossed.', r.rope ? 'The rope pulled them clear.' : 'Seven crossings cost a catch.')
+            order(
+                title,
+                r.victim
+                    ? `${r.victim} fell.`
+                    : r.result?.move === 'haul'
+                      ? r.saved
+                          ? 'Rope cut!'
+                          : 'They pulled clear.'
+                      : '',
+            )
         }
     } else if (phase === 'cross') {
-        const returnCue =
-            f.visit === 2 ? 'Watch for a taut rope.' : f.hall.scrap ? 'They only need the scraps.' : 'The seven return.'
-        order(`Visit ${String(f.visit)}`, returnCue)
-    } else if (phase === 'ready') {
-        if (f.visit === 1) {
-            order('Stop the carrier.', `${play.driver} has the wedge.`)
-        } else if (play.slipped) {
-            order('The wedge slipped!', 'Strike the wedge carrier.')
-        } else if (f.visit <= 3 && play.taut) {
-            order('Rope tight!', `Drop on ${play.mate} at the far end.`)
-        } else if (f.visit <= 3) {
-            order('No rope.', 'Strike the wedge carrier.')
-        } else if (play.taut) {
-            order('Rope tight!', 'Hit the hauler.')
-        } else if (play.slack) {
-            order('Rope slack.', 'Strike the wedge carrier.')
-        } else {
-            order('Stop the carrier.', 'Follow the wedge.')
-        }
+        const { sore } = f.memory
+        const past = f.visit >= 4 && sore ? `${sore} took the most blows.` : ''
+        order(`Visit ${String(f.visit)}`, past || 'The seven return.')
     } else if (phase === 'pin') {
         order('The seventh wedge.', '')
     } else if (phase === 'heave') {
@@ -126,10 +202,8 @@ function sync(changed: boolean) {
     sound.setAttribute('aria-label', r.sound ? 'Mute sound' : 'Enable sound')
     visit.textContent = String(f.visit).padStart(2, '0')
     const { play } = f
-    const mover = play.taut ? play.mate : play.driver
-    const where = label[play.taut ? play.other : play.carrier]
     if (r.phase === 'ready' || r.phase === 'start') {
-        floor.setAttribute('aria-label', `${mover} ${play.taut ? 'hauls' : 'carries the wedge'} in the ${where} bay.`)
+        floor.setAttribute('aria-label', describe(play))
     } else {
         floor.removeAttribute('aria-label')
     }

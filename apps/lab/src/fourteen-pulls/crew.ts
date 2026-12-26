@@ -1,10 +1,11 @@
-import { hands } from './fight.ts'
-import type { Hand, Position } from './fight.ts'
+import { crossing, hands } from './fight.ts'
+import type { Hand } from './fight.ts'
 import { black, blend, clamp, dot, ease, gold, ink, light, line, rect, rust, sea, steel, tri } from './paint.ts'
 import type { Layout, Pen } from './paint.ts'
+import { flight, ladder, mooring, place, tools, washed } from './poses.ts'
 import type { Round } from './round.ts'
 
-function person(p: Pen, h: Hand, c: string, stride: number, lean: number, work: number, lamp: boolean) {
+function person(p: Pen, h: Hand, c: string, stride: number, lean: number, work: number, lamp: boolean, busy: boolean) {
     const front = 5 * stride
     p.lineCap = 'round'
     line(p, c, 6, -1, -12, -6 - front, -3)
@@ -18,6 +19,10 @@ function person(p: Pen, h: Hand, c: string, stride: number, lean: number, work: 
     line(p, c, 4, 4, -12, 10 + work * 3, -5 - work * 6)
     line(p, c, 4, -5, -12, -9, -5)
     p.lineCap = 'butt'
+    if (busy) {
+        p.restore()
+        return
+    }
     switch (h) {
         case 'Mallet': {
             p.rotate(work * 0.56)
@@ -76,8 +81,8 @@ export function wedge(p: Pen, x: number, y: number, s: number) {
     line(p, rust, s * 0.07, x - s * 0.5, y, x + s * 0.46, y)
 }
 
-function place(l: Layout, pos: Position) {
-    return (pos.bay + 0.5 + pos.offset) * l.bay
+function climbHeight(l: Layout) {
+    return Math.min(l.gap * 0.83, l.foot * 3.96)
 }
 
 function actor(p: Pen, l: Layout, r: Round, h: Hand, index: number) {
@@ -90,7 +95,16 @@ function actor(p: Pen, l: Layout, r: Round, h: Hand, index: number) {
     const winding = phase === 'cross'
     const time = elapsedMs * 0.001
     const onRope = h === play.mate && play.taut
-    const dive = h === play.driver && play.taut
+    const active = !end && fight.visit >= 4 && working
+    const climb = active && play.climb !== undefined && h === 'Rung'
+    const swingNow = active && play.swing !== undefined && h === 'Mallet'
+    const brace = active && play.brace && h === 'Pack'
+    const anchor = active && play.pier !== undefined && h === 'Hook'
+    const bait = active && play.bait && h === 'Lamp'
+    const slide = active && play.catch && h === play.driver
+    const catching = active && h === play.catch
+    const loose = active && washed(play, h)
+    const dive = h === play.driver && play.taut && !slide && play.mate !== 'Lamp'
     const step = winding ? ease((progress - index * 0.023) * 1.36) : 1
     const group = (index - 3) * Math.min(l.bay * 0.34, l.foot * 1.6)
     const restX = l.w * 0.5 + group
@@ -138,12 +152,50 @@ function actor(p: Pen, l: Layout, r: Round, h: Hand, index: number) {
             lean = -0.5
         }
     }
+    const fall = phase === 'drop' ? ease(progress * 1.3) : 0
+    const above = play.pier === undefined ? climbHeight(l) : l.foot * 1.92
+    if (climb) {
+        face = u < l.w / 2 ? 1 : -1
+        p.save()
+        p.translate(u, v)
+        p.scale(scale * face, scale)
+        ladder(p, above / scale, loose)
+        p.restore()
+        v -= loose ? 0 : above - l.foot * (1.04 - 0.37 * fall) + Math.sin(time * 5) * scale * 2
+        stride = 0.25 * Math.sin(time * 5)
+        lean = loose ? -0.93 : 0.15
+    } else if (swingNow) {
+        v -= loose ? 0 : l.foot * (0.58 + 0.05 * Math.sin(time * 6) - 0.46 * fall)
+        lean = -0.55 + 0.9 * fall
+    } else if (anchor) {
+        face = play.pier === 2 ? 1 : -1
+        lean = 0.36
+        stride = 0.48
+    } else if (brace) {
+        v -= l.foot * 0.07
+        lean = 0.33
+        stride = 0.73
+    } else if (catching || bait) {
+        face = play.carrier > (post?.bay ?? 0) ? 1 : -1
+        lean = loose ? -0.91 : 0
+        stride = 0.52
+    } else if (slide && play.catch) {
+        face = (play.crew[play.catch]?.bay ?? 0) > play.carrier ? 1 : -1
+        lean = 0.78 + 0.35 * fall
+        stride = 0.9
+        v += l.foot * 0.12
+    }
     if (!end && (phase === 'drop' || close)) {
-        const fall = close ? 1 : ease(progress * 1.3)
+        const roll = close ? 1 : fall
         if (struck && (dive || (play.bait && h === 'Lamp'))) {
             // The two ends of the pull are in different bays. Clear the tooth before contact.
-            u += face * (dive ? 0.235 * l.bay : l.foot * 0.72) * fall
-            lean = blend(lean, 1.18, fall)
+            u += face * (dive ? 0.235 * l.bay : l.foot * 0.72) * roll
+            lean = blend(lean, 1.18, roll)
+        }
+        if (close && fight.visit >= 4 && struck) {
+            const duck = phase === 'impact' ? 1 - ease((r.ageMs - 100) / 420) : 0
+            lean = blend(lean, 1.3, duck)
+            v += duck * l.foot * 0.3
         }
         if (close && h === r.victim) {
             if (phase === 'drain') {
@@ -165,28 +217,61 @@ function actor(p: Pen, l: Layout, r: Round, h: Hand, index: number) {
         scale *= 0.89 + step * 0.11
     }
     p.scale(scale * face, scale)
-    const lamp = h === 'Lamp' && (play.bait || end)
-    const swing = h === 'Mallet' && phase === 'drop' ? progress : 0
+    const lamp = h === 'Lamp' && end
+    const swing = h === 'Mallet' && phase === 'drop' && !active ? progress : 0
+    const busy = climb || swingNow || anchor || catching || bait || Boolean(brace)
+    const standBy = active && !busy && !onRope && h !== play.driver
     const dark = phase === 'home' || phase === 'raise'
     // An ink keyline keeps the silhouettes readable against the foam and the rails.
     for (let j = 0; j < 5; j++) {
         p.save()
         const offset = 1.55
         p.translate(j === 0 ? -offset : j === 1 ? offset : 0, j === 2 ? -offset : j === 3 ? offset : 0)
-        person(p, h, j < 4 ? black : dark ? ink : light, stride, lean, swing, lamp)
+        person(p, h, j < 4 ? black : dark ? ink : standBy ? '#a3c7bc' : light, stride, lean, swing, lamp, busy)
         p.restore()
     }
+    if (active) {
+        tools(p, play, h, time, fall)
+    }
     p.restore()
-    if (!end && h === play.driver && working) {
-        const s = Math.min(l.foot * 1.07, l.bay * 0.26)
+    if (climb && !loose && play.pier === undefined && phase !== 'drop') {
+        wedge(p, u, v - l.foot * 1.11, l.foot * 0.92)
+        for (const side of [-1, 1]) {
+            for (let j = 0; j < 3; j++) {
+                const x0 = u + side * (0.45 + j * 0.08) * l.foot
+                const y0 = v - l.foot * (0.85 - j * 0.16)
+                line(p, black, 4 * scale, x0, y0, x0, y0 - l.foot * 0.36)
+                line(p, gold, 2.3 * scale, x0, y0, x0, y0 - l.foot * 0.36)
+            }
+        }
+    }
+    if (!end && h === play.driver && working && !(active && phase === 'drop')) {
+        const loaded = play.pier !== undefined || (play.climb !== undefined && !washed(play, 'Rung'))
+        const thrown = play.catch && play.catch !== 'Lamp' && !washed(play, play.catch) && play.pier === undefined
+        const s = Math.min(l.foot * 1.07, l.bay * 0.26) * (loaded || thrown ? 0.67 : 1)
         const slip = dive && phase === 'drop' ? ease(progress * 1.3) : 0
-        const y = l.deck - l.foot * (1.12 - slip * 0.91) + Math.sin(time * 4) * 1.4
+        const y = l.deck - l.foot * ((slide ? 0.88 : 1.12) - slip * 0.91) + Math.sin(time * 4) * 1.4
+        if (thrown) {
+            line(p, black, scale * 8, u, l.deck - 17 * scale, u + face * 17 * scale, y)
+            line(p, light, scale * 5, u, l.deck - 17 * scale, u + face * 17 * scale, y)
+        }
         const grip = u + face * s * 0.25
         line(p, black, scale * 7, u + face * scale * 4, l.deck - l.foot * 0.54, grip, y + 2)
         line(p, light, scale * 4.5, u + face * scale * 4, l.deck - l.foot * 0.54, grip, y + 2)
         dot(p, light, grip, y + 3, 3 * scale)
-        wedge(p, u, y, s)
-        if (phase === 'drop') {
+        p.save()
+        p.translate(u, y)
+        if (slide && face === 1) {
+            p.scale(-1, 1)
+        }
+        if (loaded) {
+            tri(p, black, -s * 0.67, 2, s * 0.5, -s * 0.55, s * 0.5, 2)
+            tri(p, '#cd8948', -s * 0.55, 0, s * 0.43, -s * 0.43, s * 0.43, 0)
+        } else {
+            wedge(p, 0, 0, s)
+        }
+        p.restore()
+        if (phase === 'drop' || slide || loaded) {
             return
         }
         const flare = 1 + Math.sin(time * 4) * 0.1
@@ -204,6 +289,11 @@ export function gang(p: Pen, l: Layout, r: Round) {
     p.beginPath()
     p.rect(0, 0, l.w, l.deck + l.foot * 0.15)
     p.clip()
+    const relay = !fight.over && fight.visit >= 4 && (phase === 'start' || phase === 'ready' || phase === 'drop')
+    if (relay) {
+        flight(p, l, play, r.elapsedMs / 1000, phase === 'drop')
+        mooring(p, l, play, r.elapsedMs / 1000)
+    }
     let index = 0
     for (const h of hands) {
         actor(p, l, r, h, index++)
@@ -215,7 +305,7 @@ export function gang(p: Pen, l: Layout, r: Round) {
         p.restore()
         return
     }
-    if (play.slack && driver && hook && (phase === 'ready' || phase === 'drop')) {
+    if (play.slack && driver && hook && (phase === 'start' || phase === 'ready' || phase === 'drop')) {
         const x = place(l, driver)
         const z = place(l, hook)
         p.beginPath()
@@ -232,15 +322,28 @@ export function gang(p: Pen, l: Layout, r: Round) {
         const z = place(l, hook)
         if (phase !== 'drain' && !(phase === 'impact' && r.saved)) {
             line(p, black, 6, x, y, z, y)
-            line(p, gold, 3.6, x, y, z, y)
+            const feint = play.mate === 'Lamp'
+            line(p, gold, feint ? 2 : 3.6, x, y, z, y)
             const d = l.foot * 0.72
             dot(p, ink, z, y, d * 0.26)
             dot(p, gold, z, y, d * 0.18)
-            for (let j = 0; j < 3; j++) {
+            for (let j = 0; j < (feint ? 0 : 3); j++) {
                 const m = blend(x, z, 0.35 + j * 0.1 + clamp(Math.sin(r.elapsedMs * 0.008)) * 0.03)
                 tri(p, light, m, y - 5, m, y + 5, m + Math.sign(z - x) * 6, y)
             }
         }
+    }
+    if (relay && phase === 'drop' && driver) {
+        const { hand, move } = crossing(play)
+        const destination = play.crew[hand] ?? driver
+        const t = ease(r.progress * 1.35)
+        const v = move === 'climb' ? climbHeight(l) : l.foot
+        const low = move === 'pass'
+        const x = place(l, driver)
+        const z = place(l, destination)
+        const from = low ? z - Math.sign(z - x) * l.foot * 0.13 : move === 'climb' ? z : x
+        const rise = move === 'climb' ? v + l.foot * 0.37 * t : blend(l.foot * (low ? 1.46 : 1.12), v, t)
+        wedge(p, blend(from, z, t), l.deck - rise, l.foot * 0.85)
     }
     p.restore()
 }
@@ -270,7 +373,7 @@ export function boards(p: Pen, l: Layout, r: Round) {
         }
         const x = bay * (cut.bay + 0.5)
         const tip = bay * 0.38
-        const c = j === hall.cuts.length - 1 ? gold : steel
+        const c = j === hall.cuts.length - 1 ? sea : steel
         line(p, c, 2, x - tip, deck + edge, x, deck + edge * 1.8)
         line(p, c, 2, x, deck + edge * 1.8, x + tip, deck + edge)
         const u = x + cut.offset * bay
