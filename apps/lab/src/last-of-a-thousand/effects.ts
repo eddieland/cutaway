@@ -87,7 +87,7 @@ class Spots {
 }
 
 const wind = createRng(42)
-const air = Array.from({ length: 108 }, () => ({
+const air = Array.from({ length: 48 }, () => ({
     phase: wind.next(),
     side: wind.chance(0.5) ? -1 : 1,
     spread: wind.next(),
@@ -168,7 +168,7 @@ export class Effects {
                 continue
             }
             const { side, phase, spread, lift } = seed
-            if (j < 36 && tire > 0.15) {
+            if (j < 18 && tire > 0.15) {
                 const k = (race.timeS * 4 + phase) % 1
                 const l = side * (0.84 + spread * k * 1.58)
                 const back = 1.94 + k * 4
@@ -183,7 +183,7 @@ export class Effects {
                     0.48 * (1 - k) * tire,
                 )
             }
-            if (j < 26 && race.hit > 0.1) {
+            if (j < 14 && race.hit > 0.1) {
                 const k = 1 - race.hit + phase * 0.33
                 const l = side * (0.99 + spread * k * 2.1)
                 this.glow.spot(

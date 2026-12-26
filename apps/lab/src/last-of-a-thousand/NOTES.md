@@ -32,11 +32,18 @@ ignores traffic.
 
 | Driver     | Mean place | Median | Best | Worst | Wins |
 | ---------- | ---------: | -----: | ---: | ----: | ---: |
-| Gap finder |       32.7 |     29 |    1 |   105 |   11 |
-| Cruiser    |      375.0 |    381 |  287 |   480 |    0 |
+| Gap finder |       86.1 |     89 |    1 |   203 |    1 |
+| Cruiser    |      464.4 |    471 |  342 |   638 |    0 |
 
-The gap finder finished ahead in 50 of 50 pairs. Its smallest lead was 240 places. These are steering comparisons. A
+The gap finder finished ahead in 50 of 50 pairs. Its smallest lead was 238 places. These are steering comparisons. A
 human has less precise information and less time to react.
 
-For a visual check, the gap finder on seed 8 is mid-pack at 70 seconds and among the leaders at 160 seconds. Check the
+For a visual check, the gap finder on seed 8 passes through midfield near 100 seconds and finishes 141st. Check the
 first crest for the long view, the first lane change for the wake and the late packs for side contact.
+
+## Input and motion checks
+
+Run `node tools/last-of-a-thousand/src/touch.ts` with Playwright Chromium installed. It drives the browser at 390 × 844,
+844 × 390 and 1440 × 900. It supplies frame timestamps so a race can finish quickly. Chromium delivers the touch events
+and decides where each click lands. The test reads the game through a Vite plugin used only during this check. See
+[the driving audit](FEEL.md) for the problems these checks cover and the limits of software rendering.

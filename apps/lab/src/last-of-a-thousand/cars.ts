@@ -4,6 +4,7 @@ import { east, grade, heading, height, north } from './course.ts'
 import { Effects } from './effects.ts'
 import { Batch, BODY, FLAME, LIGHT, Paint } from './paint.ts'
 import type { Point } from './paint.ts'
+import { freeTravelS } from './race.ts'
 import type { Car, Race } from './race.ts'
 
 const INK = 0x141122
@@ -14,19 +15,20 @@ const colors = [
     0x42d7b5, 0xfd3c43,
 ]
 
-function far(): Paint {
+function far(fin: boolean): Paint {
+    const roof = fin ? 1.205 : 1.295
     const art = new Paint()
     art.quad(0xbdb2cd, [-1, 0.25, 2.12], [1, 0.25, 2.12], [1, 0.824, 2.12], [-1, 0.824, 2.12], BODY)
     art.quad(0xffedd9, [-1, 0.824, 2.12], [1, 0.824, 2.12], [1, 0.824, -2], [-1, 0.824, -2], BODY)
-    art.quad(0x362344, [-0.82, 0.82, 1.42], [0.82, 0.82, 1.42], [0.67, 1.25, 0.44], [-0.67, 1.25, 0.44])
-    art.quad(0xfff3cd, [-0.67, 1.25, 0.44], [0.67, 1.25, 0.44], [0.67, 1.25, -0.5], [-0.67, 1.25, -0.5], BODY)
+    art.quad(0x362344, [-0.82, 0.82, 1.42], [0.82, 0.82, 1.42], [0.67, roof, 0.44], [-0.67, roof, 0.44])
+    art.quad(0xfff3cd, [-0.67, roof, 0.44], [0.67, roof, 0.44], [0.67, roof, -0.5], [-0.67, roof, -0.5], BODY)
     for (const d of [-1, 1]) {
         art.quad(0xac8fa2, [d, 0.1, 2.12], [d, 0.824, 2.12], [d, 0.824, -2], [d, 0.1, -2], BODY)
         art.quad(
             0x23192e,
             [0.82 * d, 0.82, 1.42],
-            [0.67 * d, 1.25, 0.44],
-            [0.67 * d, 1.25, -0.5],
+            [0.67 * d, roof, 0.44],
+            [0.67 * d, roof, -0.5],
             [0.82 * d, 0.82, -1.1],
         )
     }
@@ -41,16 +43,19 @@ function far(): Paint {
             LIGHT,
         )
     }
+    if (fin) {
+        art.quad(INK, [-1.04, 1.03, 2.1], [1.04, 1.03, 2.1], [1.04, 1.1, 2.1], [-1.04, 1.1, 2.1])
+    }
     return art
 }
 
-function wheel(a: Paint, side: number, z: number): void {
+function wheel(a: Paint, side: number, z: number, steps: number): void {
     const rim = (x: number, r: number, i: number): Point => [
         side * x,
-        0.355 + r * Math.cos((i * Math.PI) / 7),
-        z + r * Math.sin((i * Math.PI) / 7),
+        0.355 + r * Math.cos((i * Math.PI * 2) / steps),
+        z + r * Math.sin((i * Math.PI * 2) / steps),
     ]
-    for (let j = 0; j < 14; j++) {
+    for (let j = 0; j < steps; j++) {
         a.quad(
             j < 3 || j > 11 ? 0x342c3b : INK,
             rim(0.705, 0.35, j),
@@ -139,11 +144,17 @@ function coupe(hero: boolean, fin: boolean, detailed = true): Paint {
         a.box(1.031 * side, 0.814, -0.6, 0.194, 0.08, 0.18, INK, 0xffdc9e)
         for (const z of [-1.355, 1.41]) {
             if (detailed) {
-                wheel(a, side, z)
+                wheel(a, side, z, hero ? 14 : 8)
             } else {
                 const x = side * 1.01
                 a.quad(INK, [x, 0.04, z - 0.29], [x, 0.04, z + 0.29], [x, 0.62, z + 0.29], [x, 0.62, z - 0.29])
             }
+        }
+        if (!detailed) {
+            const l = 0.34 * side
+            const r = 0.93 * side
+            a.quad(0xff1736, [l, 0.53, 2.18], [r, 0.53, 2.18], [r, 0.68, 2.18], [l, 0.68, 2.18], LIGHT)
+            continue
         }
         // Recessed tail, light blades and hot filaments.
         a.box(0.62 * side, 0.571, 2.14, 0.634, 0.177, 0.05, INK)
@@ -263,8 +274,10 @@ export class Garage {
     private readonly tail: Batch
     private readonly sport: Batch
     private readonly touring: Batch
+    private readonly midWing: Batch
     private readonly middle: Batch
     private readonly distant: Batch
+    private readonly distantWing: Batch
     private readonly shade: Batch
 
     constructor(scene: Scene) {
@@ -273,32 +286,51 @@ export class Garage {
         this.tail = new Batch(scene, 'jets', plume(), 1)
         this.sport = new Batch(scene, 'wing', coupe(false, true), 80)
         this.touring = new Batch(scene, 'coupe', coupe(false, false), 80)
+        this.midWing = new Batch(scene, 'mid-wing', coupe(false, true, false), 80)
         this.middle = new Batch(scene, 'midfield', coupe(false, false, false), 80)
-        this.distant = new Batch(scene, 'pack', far(), 999)
+        this.distant = new Batch(scene, 'pack', far(false), 999)
+        this.distantWing = new Batch(scene, 'pack-wing', far(true), 333)
         const a = new Paint()
         a.quad(0x120b25, [-0.95, 0.012, -1], [1, 0.012, -1], [-0.99, 0.012, 6.15], [-3.13, 0.012, 5.78])
         a.quad(0x0c061c, [-1, 0.026, -1.87], [1, 0.026, -1.87], [1, 0.026, 2.31], [-1, 0.026, 2.31])
         this.shade = new Batch(scene, 'long-shadows', a, 400, 0.57)
     }
 
-    private place(car: Car, ds: number, race: Race): void {
-        const { s, x, id } = car
+    private model(id: number, ds: number): Batch {
+        if (id === 0) {
+            return this.hero
+        }
+        if (ds > 56) {
+            return id % 3 ? this.distant : this.distantWing
+        }
+        if (ds > 16) {
+            return id % 3 ? this.middle : this.midWing
+        }
+        return id % 3 ? this.touring : this.sport
+    }
+
+    private place(car: Car, ds: number, race: Race, lead: number): void {
+        const { id } = car
+        const p = race.player
+        const free = freeTravelS(p, car, lead)
+        const s = car.s + car.speed * free + p.speed * (lead - free)
+        const x = car.x + car.side * free + p.side * (lead - free)
         const a = heading(s)
-        const slope = grade(s)
+        const hill = grade(s)
+        const slope = hill * Math.cos(car.yaw)
         const yaw = a + car.yaw
         const px = east(s) + x * Math.cos(a)
         const pz = north(s) + x * Math.sin(a)
         const py = height(s) + 0.028
         const color = id === 0 ? 0xff6225 : (colors[(id * 7) % colors.length] ?? CREAM)
-        const art =
-            id === 0 ? this.hero : ds > 52 ? this.distant : ds > 20 ? this.middle : id % 3 ? this.touring : this.sport
-        const roll = id === 0 ? -car.yaw * 0.1 : 0
+        const art = this.model(id, ds)
+        const roll = (id === 0 ? -car.yaw * 0.1 : 0) - hill * Math.sin(car.yaw)
         art.put(px, py, pz, yaw, slope, color, 1, car.braking ? 1 : 0, roll)
         if (ds < 330) {
             this.effects.car(car, ds, race, px, py, pz, yaw, slope)
         }
         if (ds < 220) {
-            this.shade.put(px, py, pz, a + car.yaw * 0.11, slope)
+            this.shade.put(px, py, pz, yaw, slope, 0xffffff, 1, 0, -hill * Math.sin(car.yaw))
         }
         if (id === 0 && race.boost > 0) {
             const power = Math.min(1, race.boost * 4) * (0.89 + 0.1 * Math.sin(race.timeS * 127))
@@ -306,23 +338,25 @@ export class Garage {
         }
     }
 
-    draw(race: Race): void {
-        this.place(race.player, 0, race)
+    draw(race: Race, lead: number): void {
+        this.place(race.player, 0, race, lead)
         for (const rival of race.cars) {
             const ds = rival.s - race.player.s
             if (ds > 740) {
                 break
             }
-            if (ds < -4 || (ds < -2.9 && Math.abs(rival.x - race.player.x) < 2)) {
+            if (ds < -9 || (ds < -3.9 && Math.abs(rival.x - race.player.x) < 1.8)) {
                 continue
             }
-            this.place(rival, ds, race)
+            this.place(rival, ds, race, lead)
         }
         this.hero.draw()
         this.sport.draw()
         this.touring.draw()
+        this.midWing.draw()
         this.middle.draw()
         this.distant.draw()
+        this.distantWing.draw()
         this.shade.draw()
         this.tail.draw()
         this.effects.draw()

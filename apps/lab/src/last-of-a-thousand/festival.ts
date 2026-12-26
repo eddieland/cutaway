@@ -351,17 +351,17 @@ export function festival(scene: Scene, mask: CanvasRenderingContext2D): (distanc
                 break
             }
             const ds = p.s - distanceM
-            if (p.batch === field && ds > 91) {
+            if (p.batch === field && ds > 64) {
                 continue
             }
-            if ((p.batch === crowd || p.batch === barrier || p.batch === flag) && ds > 390) {
+            if ((p.batch === crowd || p.batch === barrier || p.batch === flag) && ds > 310) {
                 continue
             }
             if (p.batch !== envelope && Math.abs(p.x - cx) > ds * 2 + 60) {
                 continue
             }
             let batch = p.batch
-            if (ds > 114) {
+            if (ds > 90) {
                 if (batch === cypress) {
                     batch = spire
                 }

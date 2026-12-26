@@ -52,7 +52,7 @@ export class Hud {
         clock.append(this.timer)
         this.wordmark.innerHTML = title
         const tools = el('div', 'tools')
-        tools.append(this.sound, this.pause, this.restart)
+        tools.append(this.pause, this.sound, this.restart)
         const speedometer = el('div', 'speed')
         speedometer.append(this.gear, this.speed, el('span', 'unit', 'KM/H'))
         const draft = el('div', 'draft')

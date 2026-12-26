@@ -1,6 +1,7 @@
 import { FixedClock } from '@cutaway/core'
 import { el } from '@cutaway/shell'
 
+import { Controls } from './controls.ts'
 import { Hud } from './hud.ts'
 import type { Mode } from './hud.ts'
 import { icon } from './lettering.ts'
@@ -15,16 +16,19 @@ const canvas = el('canvas')
 const hud = new Hud()
 const sound = new Sound()
 const clock = new FixedClock()
-clock.maxStepsPerFrame = 30
+clock.maxStepsPerFrame = 180 * 60
 document.querySelector('#race')?.append(canvas, hud.root)
 const picture = new Picture(canvas)
 let race = new Race(seed)
 let mode: Mode = 'grid'
 let previousMs = 0
 let muted = false
-const keys = new Set<string>()
-const fingers = new Map<number, string>()
+const controls = new Controls(hud)
+let elapsedS = 0
+let repaint = true
 function show(next: Mode): void {
+    controls.clear()
+    repaint = true
     mode = next
     previousMs = 0
     hud.mode(next, race)
@@ -35,9 +39,12 @@ function start(restart = false): void {
     if (restart || mode === 'finished') {
         race = new Race(seed)
         clock.reset()
+        elapsedS = 0
     }
     show('running')
-    sound.start()
+    if (!muted) {
+        sound.start()
+    }
 }
 
 function togglePause(): void {
@@ -58,6 +65,17 @@ function toggleSound(): void {
     sound.mute(muted || mode !== 'running')
 }
 
+// A mouse click leaves the button focused. The next Space would activate it again instead of braking.
+// Keyboard activation (detail zero) retains focus for tab navigation.
+hud.root.addEventListener(
+    'click',
+    (event) => {
+        if (event.detail && event.target instanceof Element) {
+            event.target.closest('button')?.blur()
+        }
+    },
+    true,
+)
 hud.sound.addEventListener('click', toggleSound)
 hud.play.addEventListener('click', () => start())
 hud.pause.addEventListener('click', togglePause)
@@ -72,30 +90,18 @@ hud.root.addEventListener('pointerdown', (event) => {
     }
 })
 
-function bind(control: HTMLButtonElement, key: string): void {
-    control.addEventListener('pointerdown', (event) => {
-        event.preventDefault()
-        control.setPointerCapture(event.pointerId)
-        control.classList.add('held')
-        fingers.set(event.pointerId, key)
-        keys.add(key)
-    })
-    control.addEventListener('lostpointercapture', (event) => {
-        fingers.delete(event.pointerId)
-        for (const held of fingers.values()) {
-            if (held === key) {
-                return
-            }
-        }
-        control.classList.remove('held')
-        keys.delete(key)
-    })
-}
-bind(hud.left, 'left')
-bind(hud.right, 'right')
-bind(hud.brake, 'brake')
-
-const driving = new Set(['a', 'd', 'w', 's', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'enter'])
+const driving = new Map([
+    ['a', 'left'],
+    ['arrowleft', 'left'],
+    ['d', 'right'],
+    ['arrowright', 'right'],
+    ['s', 'brake'],
+    ['arrowdown', 'brake'],
+    [' ', 'brake'],
+    ['w', ''],
+    ['arrowup', ''],
+    ['enter', ''],
+])
 addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) {
         return
@@ -124,30 +130,37 @@ addEventListener('keydown', (event) => {
         toggleSound()
     }
     if (driving.has(k)) {
-        keys.add(k)
         if (mode !== 'running') {
             start()
         }
+        controls.set(k, driving.get(k), event.timeStamp)
     }
 })
 addEventListener('keyup', (event) => {
-    keys.delete(event.key.toLowerCase())
+    controls.set(event.key.toLowerCase(), undefined, event.timeStamp)
 })
-addEventListener('blur', () => {
-    keys.clear()
-    fingers.clear()
+function leave(): void {
     if (mode === 'running') {
         show('paused')
     }
-})
+}
+addEventListener('blur', leave)
+addEventListener('pagehide', leave)
+document.addEventListener('freeze', leave)
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden && mode === 'running') {
-        show('paused')
+    if (document.hidden) {
+        leave()
     }
 })
+let portrait = innerHeight > innerWidth
 addEventListener('resize', () => {
+    const tall = innerHeight > innerWidth
+    if (tall !== portrait) {
+        portrait = tall
+        controls.clear()
+    }
     picture.resize()
-    previousMs = 0
+    repaint = true
 })
 
 let stick = 0
@@ -157,10 +170,8 @@ let lastPause = false
 let lastStart = false
 
 function input(): void {
-    const left = keys.has('a') || keys.has('arrowleft') || keys.has('left')
-    const right = keys.has('d') || keys.has('arrowright') || keys.has('right')
-    stick = Number(right) - Number(left)
-    pedal = keys.has('s') || keys.has('arrowdown') || keys.has(' ') || keys.has('brake') ? 1 : 0
+    stick = 0
+    pedal = 0
     if (typeof navigator.getGamepads !== 'function') {
         return
     }
@@ -199,22 +210,32 @@ function input(): void {
 
 function frame(nowMs: number): void {
     input()
-    const dt = previousMs ? (nowMs - previousMs) / 1000 : 0
+    const dt = previousMs ? Math.max(0, (nowMs - previousMs) / 1000) : 0
     previousMs = nowMs
     if (mode === 'running') {
         const steps = clock.beginFrame(dt)
-        for (let i = 0; i < steps; i++) {
+        elapsedS += dt
+        const pad = stick
+        const trigger = pedal
+        for (let i = 0; i < steps && race.timeS < 180; i++) {
+            const remainingMs = (elapsedS - clock.timeS - clock.stepS) * 1000
+            controls.sample(i === steps - 1 ? Infinity : nowMs - remainingMs)
+            stick = pad || controls.steer
+            pedal = Math.max(trigger, controls.brake)
             race.step(stick, pedal)
             clock.step()
         }
-        hud.update(race)
-        sound.update(race)
+        if (steps || repaint) {
+            hud.update(race)
+            sound.update(race)
+        }
         if (race.timeS >= 180) {
             show('finished')
         }
     }
-    if (mode === 'running' || mode === 'grid' || previousMs === 0 || dt === 0) {
-        picture.draw(race, mode === 'grid' ? nowMs / 1000 : race.timeS, dt)
+    if (mode === 'running' || repaint) {
+        repaint = false
+        picture.draw(race, race.timeS, dt, mode === 'running' ? elapsedS - clock.timeS : 0)
     }
     requestAnimationFrame(frame)
 }

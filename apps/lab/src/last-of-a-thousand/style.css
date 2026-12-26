@@ -126,7 +126,7 @@ strong {
 .tools,
 .thumbs {
     position: absolute;
-    bottom: var(--pad);
+    bottom: max(var(--pad), env(safe-area-inset-bottom));
     right: var(--side);
     display: flex;
     gap: 8px;
@@ -151,7 +151,7 @@ button:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 4px;
 }
-button:active,
+.tools button:active,
 button.held {
     color: var(--ink);
     background: var(--gold);
@@ -183,8 +183,8 @@ button.held {
     width: 0.86em;
 }
 .play:active {
-    bottom: calc(var(--pad) - 4px);
-    box-shadow: none;
+    background: var(--gold);
+    box-shadow: inset 0 4px 0 #de5b23;
 }
 @media (hover: hover) {
     button:hover {
@@ -249,9 +249,11 @@ button.held {
 }
 .thumbs,
 .hud:not([data-mode='grid']) .wordmark,
-[data-mode='running'] .play,
-.hud:not([data-mode='running']) .pause {
+[data-mode='running'] .play {
     display: none;
+}
+.hud:not([data-mode='running']) .pause {
+    visibility: hidden;
 }
 .summary {
     top: 26%;
@@ -290,13 +292,13 @@ button.held {
             0 1px 8px #32162999;
     }
     .play {
-        bottom: 10px;
-        height: 40px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        height: 44px;
         min-width: 122px;
         font-size: 17px;
     }
 }
-@media (pointer: coarse), (max-height: 500px) {
+@media (any-pointer: coarse), (max-height: 500px) {
     .tools {
         top: calc(var(--pad) + var(--big) + 5px);
         bottom: auto;

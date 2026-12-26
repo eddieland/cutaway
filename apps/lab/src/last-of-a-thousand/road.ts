@@ -72,9 +72,9 @@ function ground(s: number, lateral: number): number {
     )
 }
 
-const STEP_M = 3
+const STEP_M = 4
 const START_M = -120
-const sections = 6400
+const sections = 4800
 const cross = [-190, -112, -67, -42, -26, -18, -12, -10.5, -8, 8, 10.5, 12, 18, 26, 42, 67, 112, 190]
 const stride = (cross.length - 1) * 6
 
@@ -184,6 +184,6 @@ export function road(scene: Scene, mask: CanvasRenderingContext2D): (s: number) 
     )
     return (s: number) => {
         const first = Math.floor((s - START_M - 42) / STEP_M)
-        geo.setDrawRange(first * stride, 300 * stride)
+        geo.setDrawRange(first * stride, 210 * stride)
     }
 }

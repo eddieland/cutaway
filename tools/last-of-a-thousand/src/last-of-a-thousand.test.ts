@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { Race } from '../../../apps/lab/src/last-of-a-thousand/race.ts'
+import { Race, freeTravelS } from '../../../apps/lab/src/last-of-a-thousand/race.ts'
 import { cruise, drive, play } from './bot.ts'
 
 test('a seed and the same steering reproduce the entire field', () => {
@@ -78,4 +78,77 @@ test('every place is a car on the road, from last at the start to the flag at 10
     drive(race)
     assert.equal(race.player.s, finish)
     assert.ok(race.place + 150 < play(3, cruise))
+})
+
+test('the car responds on the first tick and releases the verge without steering back', () => {
+    const race = new Race(8)
+    const { player } = race
+    race.step(-1, 0)
+    assert.ok(player.x < -0.01 && player.yaw < 0)
+    for (let tick = 1; tick < 6; tick++) {
+        race.step(-1, 0)
+    }
+    const released = player.x
+    for (let tick = 0; tick < 17; tick++) {
+        race.step(0, 0)
+    }
+    assert.ok(released - player.x < 0.3)
+    for (let tick = 0; tick < 200; tick++) {
+        race.step(1, 0)
+    }
+    const limit = player.x
+    assert.ok(limit > 9)
+    race.step(0, 0)
+    assert.ok(player.x < limit)
+})
+
+test('a pack collision resolves without teleporting cars or snapping the wheel', () => {
+    const race = new Race(1)
+    const last = new Map(race.cars.map((c) => [c.id, { x: c.x, yaw: c.yaw }]))
+    // Includes the first spin, the queue behind it and the high-speed impact at the next crest.
+    for (let tick = 0; tick < 1500; tick++) {
+        const { x, speed } = race.player
+        drive(race)
+        assert.ok(Math.abs(race.player.x - x) < 0.3)
+        assert.ok(Math.abs(race.player.speed - speed) < 5)
+        for (const car of race.cars) {
+            const old = last.get(car.id)
+            assert.ok(old)
+            if (Math.abs(car.s - race.player.s) < 80) {
+                const turn = car.yaw - old.yaw
+                assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) < 0.13)
+                assert.ok(Math.abs(car.x - old.x) < 0.36)
+            }
+            old.x = car.x
+            old.yaw = car.yaw
+        }
+    }
+})
+
+test('the corners of angled cars clear the player through the opening pack', () => {
+    const race = new Race(8)
+    const p = race.player
+    // Independent of the solver, project the two bodies onto each of their local axes.
+    for (let tick = 0; tick < 300; tick++) {
+        drive(race)
+        for (const car of race.cars) {
+            const ds = car.s - p.s
+            const dx = car.x - p.x
+            if (Math.abs(ds) > 5 || Math.abs(dx) > 5) {
+                continue
+            }
+            const free = freeTravelS(p, car, 1 / 120)
+            const axes = [p.yaw, car.yaw, p.yaw + Math.PI / 2, car.yaw + Math.PI / 2]
+            for (const elapsed of [0, free]) {
+                const along = ds + (car.speed - p.speed) * elapsed
+                const across = dx + (car.side - p.side) * elapsed
+                const clear = axes.some((axis) => {
+                    const half = (yaw: number): number =>
+                        2.14 * Math.abs(Math.cos(yaw - axis)) + 0.99 * Math.abs(Math.sin(yaw - axis))
+                    return Math.abs(along * Math.cos(axis) + across * Math.sin(axis)) >= half(p.yaw) + half(car.yaw)
+                })
+                assert.ok(clear, `Car ${car.id} at tick ${tick}`)
+            }
+        }
+    }
 })

@@ -44,9 +44,23 @@ function channel(source: AudioNode, output: AudioNode, type: BiquadFilterType, q
     const volume = source.context.createGain()
     volume.gain.value = 0
     source.connect(filter).connect(volume).connect(output)
-    return (now: number, hz: number, level: number): void => {
-        filter.frequency.setTargetAtTime(hz, now, 0.02)
-        volume.gain.setTargetAtTime(level, now, 0.014)
+    let scheduled = false
+    let previous = 0
+    return (now: number, hz: number, level: number, hold = 0, sustain = 0, cutoff = hz): void => {
+        // A long frame mustn't leave an impact ringing or the motor stuck between gears.
+        if (scheduled) {
+            filter.frequency.cancelScheduledValues(now)
+            volume.gain.cancelScheduledValues(now)
+        }
+        const glide = Math.min(0.065, Math.max(0.02, (now - previous) * 0.32))
+        previous = now
+        filter.frequency.setTargetAtTime(hz, now, glide)
+        volume.gain.setTargetAtTime(level, now, glide * 0.7)
+        scheduled = hold > 0
+        if (scheduled) {
+            filter.frequency.setTargetAtTime(cutoff, now + hold, 0.03)
+            volume.gain.setTargetAtTime(sustain, now + hold, 0.035)
+        }
     }
 }
 
@@ -105,22 +119,26 @@ function mixer() {
 
     let shiftS = -1
     let gear = 0
+    let previousS = -1
     function drive(race: Race): void {
         const now = ctx.currentTime
         const { player, draft, boost, slip, hit, timeS } = race
         const { speed, braking } = player
         // Offset the downshift threshold so a small change in speed doesn't hunt between two gears.
-        if (timeS < shiftS || gear === 0) {
+        if (timeS < previousS || gear === 0) {
             gear = Math.max(1, Math.ceil(speed / 17))
             shiftS = -1
         } else if (speed > gear * 17 || speed < (gear - 1) * 17 - 4) {
             gear += speed > gear * 17 ? 1 : -1
             shiftS = timeS
         }
-        const shifting = timeS - shiftS < 0.095
+        previousS = timeS
+        const dip = Math.max(0, shiftS + 0.095 - timeS)
         const revs = Math.max(0.36, (1.23 * speed) / (gear * 17) + 0.08 * slip)
         crank.playbackRate.setTargetAtTime(revs, now, 0.055)
-        engine(now, braking || shifting ? 490 : revs * 2700, shifting ? 0.085 : 0.26 + boost * 0.06)
+        const cutoff = braking ? 490 : revs * 2700
+        const body = 0.26 + boost * 0.06
+        engine(now, dip > 0 ? 490 : cutoff, dip > 0 ? 0.085 : body, dip, body, cutoff)
 
         let leftCar: Car | null = null
         let rightCar: Car | null = null
@@ -154,7 +172,7 @@ function mixer() {
         turbo(now, 480 + 1260 * draft + 1740 * boost, 0.24 * draft + 0.45 * boost)
         const grass = Math.abs(player.x) > 8
         tire(now, grass ? 220 : 1020 + slip * 470 + 33 * Math.sin(47 * timeS), grass ? 2.1 : 1.1 * slip)
-        crunch(now, 115 + 800 * hit ** 4, hit * 1.2)
+        crunch(now, 115 + 800 * hit ** 4, hit * 1.2, hit * 0.07)
     }
     return { ctx, out, drive }
 }
