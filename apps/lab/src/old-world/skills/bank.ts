@@ -7,6 +7,7 @@ import { impact, Rig, period } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
 import type { Batch } from '../renderer.ts'
 import { Splats } from '../splats.ts'
+import { isolate, poseName } from '../studies/scene.ts'
 import { tree } from '../wild.ts'
 import { thing } from '../world.ts'
 import { beat, capacity, Flask, stemTime } from './cut.ts'
@@ -764,4 +765,12 @@ function frame(ms: number) {
     }
     requestAnimationFrame(frame)
 }
+if (poseName === 'skill' || poseName === 'sale') {
+    isolate(canvas)
+    flask.drawn = 10
+    flask.sap = poseName === 'skill' ? 10 : 0
+    focus = 0
+    enter(poseName === 'skill' ? 'sap' : 'pole')
+}
+
 requestAnimationFrame(frame)

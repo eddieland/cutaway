@@ -1,4 +1,5 @@
 import { beatSec } from '../life.ts'
+import { isolate, poseName } from '../studies/scene.ts'
 import { picture } from './pictures.ts'
 import { Run, held, stocked, long, name, purpose, stock } from './run.ts'
 import type { Item, Slot, Stage } from './run.ts'
@@ -489,4 +490,14 @@ function frame(ms: number) {
     requestAnimationFrame(frame)
 }
 paint()
+if (poseName === 'pack') {
+    isolate(canvas)
+    run.hand = 'axe'
+    run.shoulder = 'ladder'
+    run.shots = 12
+    run.bag = ['sap', 'wedge', 'roll', 'roll', 'bow', 'shafts', 'coins', 'wood', 'wood', 'scale', undefined, undefined]
+    run.travel('jig')
+    draw(run, 1.3, 0)
+}
+
 requestAnimationFrame(frame)

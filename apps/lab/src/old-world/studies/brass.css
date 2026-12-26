@@ -1,0 +1,471 @@
+.brass {
+    --fill: #112829;
+    --dim: #a1dbd2;
+    --dark: #0d2224;
+    --ink: #fffae5;
+    --gold: #ffdc80;
+    --edge: 2px;
+    --rule: #87c3b86b;
+    --shine: linear-gradient(125deg, #70512d, #f7d88a 13%, #885626 29%, #fcce73 58%, #fff1aa 62%, #b0722a 86%, #f6c56c);
+    --enamel: radial-gradient(ellipse at 50% 0%, #2b514a, #142f2f 58%, #0d2224);
+    --cut: polygon(
+        0 17px,
+        17px 0,
+        calc(100% - 17px) 0,
+        100% 17px,
+        100% calc(100% - 17px),
+        calc(100% - 17px) 100%,
+        17px 100%,
+        0 calc(100% - 17px)
+    );
+    --facet: polygon(0 25%, 24% 0, 76% 0, 100% 25%, 100% 75%, 76% 100%, 24% 100%, 0 75%);
+    --title: 'Bellwick Book';
+}
+.brass .plate {
+    background: var(--shine);
+    border: 0;
+    clip-path: var(--cut);
+    isolation: isolate;
+}
+.brass .plate:before,
+.brass .plate:after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    background: var(--enamel);
+    clip-path: var(--cut);
+}
+.brass .plate:after {
+    inset: 7px;
+    border: 1px solid #ccad6999;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 5px, #ffc16670 5px 6px) center top/30% 5px no-repeat,
+        repeating-linear-gradient(90deg, transparent 0 5px, #ffc16670 5px 6px) center bottom/30% 5px no-repeat;
+}
+.brass .place {
+    padding: 16px 25px;
+}
+.brass button {
+    background: linear-gradient(#43665b, #254842);
+    border-color: #659083;
+    border-bottom: 3px solid #0a191a;
+}
+.brass .accent {
+    background: var(--shine);
+    box-shadow:
+        inset 0 0 0 2px #422c16,
+        inset 0 0 0 4px #ffde85;
+    background: linear-gradient(#ffea99, #eeb863);
+    border-color: #97642b;
+}
+.brass .load {
+    width: 100%;
+    padding: 25px 38px;
+    display: grid;
+    grid-template-areas:
+        'title grid selection' 'gear grid selection'
+        'gear info selection';
+    grid-template-columns: 225px 1fr 226px;
+    gap: 10px 30px;
+}
+.brass .cells {
+    grid-area: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-content: center;
+}
+.brass .load header {
+    grid-area: title;
+    gap: 11px;
+}
+.brass .load header strong {
+    font-size: 1.7rem;
+}
+.brass .load header small {
+    letter-spacing: 0.06em;
+}
+.brass .totals {
+    grid-area: info;
+    padding-block: 6px 0;
+    border: 0;
+}
+.brass .gear {
+    grid-area: gear;
+    flex-direction: column;
+    align-items: start;
+}
+.brass .item {
+    grid-area: selection;
+    flex-direction: column;
+    justify-content: center;
+    border: 0;
+    text-align: center;
+    padding: 0;
+}
+.brass .item svg {
+    width: 72px;
+}
+.brass .item button {
+    margin: 0;
+    width: 100%;
+}
+.brass .load .exit {
+    position: absolute;
+    right: 0;
+    top: 6px;
+}
+.brass .cell {
+    clip-path: var(--facet);
+    padding: 4px;
+    background: var(--shine);
+    border: 0;
+    isolation: isolate;
+    max-height: 105px;
+    width: 100%;
+    aspect-ratio: 1.24;
+}
+.brass .cell:before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    clip-path: var(--facet);
+    z-index: -1;
+    background: linear-gradient(145deg, #0b2023 36%, #305045 86%);
+}
+.brass .cell svg {
+    height: 92%;
+    width: auto;
+}
+.brass .cell b {
+    bottom: 5px;
+    right: 12%;
+    padding: 0 3px;
+}
+.brass .cell[aria-pressed='true'] {
+    background: #fff4b3;
+}
+.brass .cell[aria-pressed='true']:before {
+    inset: 5px;
+    background: linear-gradient(#8b4920, #d89f38);
+}
+.brass .empty {
+    background: #52736c;
+}
+.brass .empty:before {
+    background: #102725;
+}
+.brass .key {
+    clip-path: var(--facet);
+    border: 0;
+    background: var(--shine);
+    min-height: 100px;
+    isolation: isolate;
+    font-size: 1.15rem;
+}
+.brass .key:before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: linear-gradient(#315448, #173233);
+    clip-path: var(--facet);
+    z-index: -1;
+}
+.brass .key b {
+    right: 17%;
+    top: 11px;
+}
+.brass .bell:before {
+    background: linear-gradient(#fff296, #dda94e);
+}
+.brass nav {
+    gap: 12px;
+    padding: 15px 23px !important;
+}
+.brass nav .key {
+    min-height: 84px;
+}
+.brass .beat {
+    display: grid;
+    align-content: center;
+    clip-path: var(--facet);
+    background: var(--shine);
+    color: #102222;
+    width: 84px;
+    height: 84px;
+}
+.brass .beat small {
+    color: inherit;
+}
+.brass .track {
+    height: 7px;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 11px, #0e1e1d 11px 14px),
+        linear-gradient(90deg, #ffc458 63%, #557269 63%);
+}
+@media (min-width: 761px) {
+    .brass.pack {
+        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-columns: 100%;
+    }
+    .brass .deck {
+        bottom: 20px;
+        padding: 21px 36px;
+    }
+    .brass .slip {
+        width: 670px;
+        padding: 24px 36px;
+    }
+    .brass .slip header {
+        justify-content: center;
+    }
+    .brass .slip .exit {
+        position: absolute;
+        right: 0;
+    }
+    .brass .slip p {
+        text-align: center;
+    }
+    .brass .story {
+        justify-content: center;
+    }
+    .brass .slip .offer {
+        justify-content: center;
+    }
+    .brass .offer span,
+    .brass .offer button {
+        flex: 0 1 190px;
+    }
+    .brass .place {
+        left: 50%;
+        translate: -50%;
+    }
+    .brass nav {
+        bottom: 36px;
+    }
+}
+@media (max-width: 760px) {
+    .brass .load {
+        grid-template-areas: 'title' 'info' 'grid' 'gear' 'selection';
+        grid-template-columns: 1fr;
+        padding: 19px;
+        gap: 10px;
+    }
+    .brass .load .exit {
+        top: 2px;
+    }
+    .brass .gear,
+    .brass .item {
+        flex-direction: row;
+        text-align: left;
+        align-items: center;
+    }
+    .brass .item {
+        border-top: 1px solid var(--rule);
+        padding-top: 10px;
+    }
+    .brass .item button {
+        margin-left: auto;
+        width: auto;
+    }
+    .brass .item svg {
+        width: 40px;
+    }
+    .brass .cells {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+    }
+    .brass .cell {
+        aspect-ratio: 1.29;
+    }
+    .brass .cell b {
+        font-size: 1rem;
+        right: 7%;
+        bottom: 4px;
+    }
+    .brass .load .totals {
+        padding-top: 4px;
+    }
+    .brass .place {
+        padding: 13px 20px;
+    }
+    .brass .key {
+        font-size: 1rem;
+    }
+    .brass .beat {
+        width: 50px;
+        height: 58px;
+    }
+    .brass .scores {
+        padding: 16px 17px;
+    }
+    .brass .deck {
+        padding: 14px 15px;
+    }
+    .brass .slip {
+        padding: 21px;
+    }
+    .brass nav {
+        gap: 4px;
+        padding: 14px !important;
+    }
+    .brass nav .key {
+        min-height: 72px;
+    }
+}
+.brass .deck {
+    width: min(970px, 98%);
+}
+.brass .actions {
+    align-items: center;
+}
+.brass .actions .back {
+    order: -1;
+}
+.brass .actions .bell {
+    order: 0;
+    min-height: 122px;
+}
+.brass .actions .roll {
+    order: -1;
+}
+.brass .actions .key:is(.back, .close) {
+    min-height: 82px;
+    flex: 0.8;
+    --facet: polygon(0 50%, 21% 0, 100% 0, 100% 100%, 21% 100%);
+}
+.brass .actions .key.close {
+    --facet: polygon(100% 50%, 79% 0, 0 0, 0 100%, 79% 100%);
+}
+.brass .actions .key.back {
+    padding-left: 20px;
+}
+.brass .actions .key.close {
+    padding-right: 20px;
+}
+.brass .scores {
+    background: none;
+    clip-path: none;
+    box-shadow: none;
+    gap: 10px;
+    padding: 0;
+    width: min(880px, 96%);
+}
+.brass .scores:before,
+.brass .scores:after {
+    display: none;
+}
+.brass .score {
+    padding: 18px 26px;
+    background: var(--enamel);
+    clip-path: var(--cut);
+    border-block: 3px solid #d79d43;
+}
+.brass .score:last-child {
+    background: linear-gradient(130deg, #402921, #5e2a21);
+}
+.brass .beat {
+    background: linear-gradient(#ffe49e, #dc9c49);
+}
+.brass .slip {
+    padding-top: 42px;
+}
+.brass .slip header {
+    justify-content: center;
+}
+.brass .slip .exit {
+    position: absolute;
+    right: 0;
+}
+.brass .slip .pin {
+    position: absolute;
+    top: -36px;
+    height: 60px;
+    left: calc(50% - 30px);
+}
+.brass .slip .words {
+    padding-top: 30px;
+    text-align: center;
+}
+.brass .story,
+.brass .receipt {
+    justify-content: center;
+}
+.brass .slip .receipt span {
+    margin-left: 20px;
+}
+.brass .slip p {
+    text-align: center;
+}
+.brass .slip .story svg {
+    width: 48px;
+}
+.brass.sale .slip .offer {
+    gap: 10px;
+}
+.brass.sale .slip .offer button {
+    min-height: 46px;
+}
+.brass nav {
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+}
+.brass nav:before,
+.brass nav:after {
+    display: none;
+}
+.brass nav .key {
+    min-height: 96px;
+}
+.brass nav .key.bag {
+    translate: 0 -12px;
+}
+@media (max-width: 760px) {
+    .brass .score {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        padding: 9px;
+        text-align: center;
+    }
+    .brass .score b,
+    .brass .score:last-child small {
+        text-align: center;
+    }
+    .brass .actions .key {
+        padding: 5px 1px;
+        min-height: 95px;
+    }
+    .brass .actions .bell {
+        min-height: 111px;
+        flex: 1.2;
+    }
+    .brass .actions .key:is(.back, .close) {
+        flex: 1;
+        min-height: 69px;
+    }
+    .brass .actions .key.back {
+        padding-left: 9px;
+    }
+    .brass .actions .key.close {
+        padding-right: 9px;
+    }
+    .brass .slip {
+        gap: 9px;
+    }
+    .brass .slip .receipt {
+        padding-block: 5px;
+        gap: 5px;
+    }
+    .brass .slip .receipt span {
+        margin-left: 4px;
+    }
+    .brass nav {
+        padding: 0 !important;
+    }
+    .brass nav .key {
+        min-height: 79px;
+    }
+    .brass .call {
+        grid-template-columns: 1fr 1fr;
+    }
+}

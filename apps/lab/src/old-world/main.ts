@@ -10,6 +10,7 @@ import { music } from './music.ts'
 import { Quality, levels } from './quality.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
+import { isolate, poseName } from './studies/scene.ts'
 import { tuft, pebble, verge } from './verge.ts'
 import { colossus, fire, stump, tree } from './wild.ts'
 import type { Thing } from './world.ts'
@@ -407,4 +408,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         gpu.flames(flames)
     }
 }
+if (poseName === 'quiet') {
+    isolate(canvas)
+    state.flight = false
+}
+
 requestAnimationFrame(frame)

@@ -1,4 +1,5 @@
 import { beatSec } from '../life.ts'
+import { isolate, poseName } from '../studies/scene.ts'
 import { badge } from './badges.ts'
 import { arms, bout, skill, distance, edge, rivals, styles, timer, until } from './bout.ts'
 import type { Blow, Build, Fighter, Order, Rival, Style } from './bout.ts'
@@ -414,12 +415,24 @@ function frame(ms: number) {
             game,
             target(),
             phase === 'ready',
-            phase === 'running' ? intent : undefined,
-            beatSec * (1 - fraction),
+            phase === 'running' || poseName === 'fight' ? intent : undefined,
+            poseName === 'fight' ? 0.22 : beatSec * (1 - fraction),
             dt,
         )
     }
     requestAnimationFrame(frame)
 }
 reset()
+if (poseName === 'fight') {
+    isolate(land)
+    name = 'Kiln ram'
+    game = bout('Blade', 'Pure', name, 1)
+    queued = 'answer'
+    for (let i = 0; i < 10; i++) {
+        game.step(i === 5 ? 'eat' : 'wait', 'wait')
+    }
+    scene.reset(game)
+    show()
+}
+
 requestAnimationFrame(frame)

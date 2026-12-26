@@ -1,0 +1,410 @@
+.press {
+    --ink: #24282b;
+    --dark: #fff8dd;
+    --gold: #872917;
+    --dim: #554530;
+    --rule: #87694990;
+    --edge: 0;
+    --fill: #fff1cb;
+    --tint: #ad71330d;
+    --side: min(40vw, 560px);
+    --large: 3.3rem;
+    --paper:
+        repeating-linear-gradient(176deg, transparent 0 6px, #ba6b2410 7px, transparent 8px),
+        linear-gradient(94deg, #e9ce9d, #ffecca 7%, #fff2cf 75%, #f8dfb6);
+}
+.press .plate {
+    background: var(--paper);
+    border: 0;
+    outline: 1px solid #58361d;
+    outline-offset: -7px;
+    box-shadow:
+        0 4px 0 #7c5330,
+        0 13px 26px #190b058f;
+}
+.press .place {
+    padding: 15px 24px;
+    transform: rotate(-1deg);
+}
+.press .plate:before {
+    content: '';
+    position: absolute;
+    left: 10%;
+    width: 80%;
+    top: -4px;
+    background: radial-gradient(circle at 4px 4px, transparent 3px, #f2d9a9 3.5px) 0 0/9px 8px;
+    height: 4px;
+}
+.press header {
+    border-bottom: 4px double var(--ink);
+    padding-bottom: 14px;
+}
+.press .gate {
+    width: 97px;
+    height: auto;
+    color: var(--gold);
+    filter: none;
+}
+.press header small {
+    letter-spacing: 0.22em;
+}
+.press .exit {
+    border: 0;
+    color: var(--gold);
+}
+.press .load {
+    gap: 13px;
+    padding: 28px 34px;
+}
+.press .load header {
+    order: -3;
+}
+.press .load .totals {
+    border: 0;
+    padding-block: 0 6px;
+}
+.press .load .gear {
+    order: 1;
+    padding-block: 12px;
+    border-block: 3px double var(--ink);
+}
+.press .item {
+    order: 2;
+    border: 0;
+    padding: 0;
+}
+.press .cells {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+    counter-reset: place;
+}
+.press .cell {
+    counter-increment: place;
+    aspect-ratio: auto;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 4px;
+    gap: 10px;
+    min-height: 59px;
+    background: none;
+}
+.press .cell:before {
+    content: counter(place, decimal-leading-zero);
+    color: var(--dim);
+    font-size: var(--fine);
+}
+.press .cell.empty:after {
+    display: none;
+}
+.press .cell.empty {
+    color: var(--dim);
+}
+.press .cell span {
+    display: block;
+}
+.press .cell b {
+    position: static;
+    background: none;
+    color: var(--gold);
+    margin-left: auto;
+    font-size: 1.15rem;
+}
+.press .cell svg {
+    width: 52px;
+}
+.press .cell[aria-pressed='true'] {
+    color: var(--dark);
+    background: #802c1b;
+}
+.press .cell[aria-pressed='true']:before {
+    color: var(--dark);
+}
+.press button {
+    border-color: var(--ink);
+}
+.press .accent {
+    color: #fff9e8;
+    background: #852d1e;
+    outline: 1px solid #ffdf9e;
+    outline-offset: -5px;
+}
+.press .deck {
+    width: min(1080px, 98%);
+    padding: 18px 25px;
+    bottom: 20px;
+}
+.press .key {
+    border: 0;
+    border-left: 1px solid var(--rule);
+    background: none;
+}
+.press .key:first-child {
+    border: 0;
+}
+.press .call strong {
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    font-size: 1.8rem;
+}
+.press .track {
+    background: linear-gradient(90deg, var(--gold) 63%, #a27f5080 63%);
+}
+.press .beat {
+    color: var(--gold);
+}
+.press .score meter::-webkit-meter-bar {
+    background: #bb9e6d;
+}
+.press .score meter::-webkit-meter-optimum-value {
+    background: #135b54;
+}
+.press .score:last-child meter::-webkit-meter-optimum-value {
+    background: #9b3418;
+}
+.press .actions .bell {
+    background: var(--gold);
+    color: #fff4d5;
+}
+.press nav {
+    padding: 14px 17px !important;
+}
+.press .slip p {
+    font-family: var(--title);
+    font-size: 1.66rem;
+}
+.press .slip {
+    padding: 32px;
+}
+@media (min-width: 761px) {
+    .press .actions .key {
+        flex-direction: row;
+        min-height: 73px;
+        font-size: 1.35rem;
+    }
+    .press .key b {
+        position: static;
+        font-size: 1.3rem;
+    }
+    .press .actions .key svg {
+        width: 46px;
+    }
+    .press nav {
+        left: auto;
+        right: 28px;
+        bottom: 32px;
+        translate: none;
+        transform: rotate(-1deg);
+    }
+    .press nav .key {
+        flex-direction: row;
+        font-size: 1.2rem;
+        min-height: 50px;
+        padding: 4px 16px;
+    }
+    .press .slip {
+        left: auto;
+        right: 46px;
+        translate: none;
+        transform: rotate(-1deg);
+        bottom: 52px;
+        width: 535px;
+    }
+}
+@media (max-width: 760px) {
+    .press {
+        --large: 2.1rem;
+    }
+    .press .place {
+        padding: 11px 18px;
+    }
+    .press .gate {
+        width: 72px;
+    }
+    .press .load {
+        padding: 17px 18px;
+        gap: 7px;
+    }
+    .press header {
+        padding-bottom: 8px;
+    }
+    .press .cells {
+        column-gap: 10px;
+    }
+    .press .cell {
+        min-height: 46px;
+        padding: 2px;
+        gap: 5px;
+    }
+    .press .cell svg {
+        width: 36px;
+    }
+    .press .cell b {
+        font-size: 1rem;
+        padding: 0;
+    }
+    .press .load .gear {
+        padding-block: 7px;
+    }
+    .press .deck {
+        padding: 12px 12px 13px;
+        bottom: 8px;
+    }
+    .press .call strong {
+        font-size: 1.18rem;
+    }
+    .press .slip {
+        padding: 22px;
+    }
+    .press .slip p {
+        font-size: 1.3rem;
+    }
+}
+.press.fight .scores {
+    border-bottom: 6px double var(--ink);
+    padding: 18px 24px;
+    top: 0;
+    outline: 0;
+    width: min(100%, 900px);
+}
+.press .beat {
+    border-inline: 2px dotted var(--rule);
+    padding-inline: 18px;
+}
+.press .actions {
+    display: grid;
+    grid-template-columns: 1.26fr 1fr 1fr;
+    gap: 0;
+    border-block: 2px solid var(--ink);
+}
+.press .actions .key {
+    display: flex;
+    flex-direction: row;
+    min-height: 52px;
+    gap: 10px;
+    padding: 2px 16px;
+}
+.press .actions .key svg {
+    width: 37px;
+}
+.press .actions .key b {
+    position: static;
+    margin-left: auto;
+}
+.press .actions .bell {
+    grid-row: span 2;
+    font-size: 1.7rem;
+    flex-direction: column;
+    gap: 0;
+}
+.press .actions .bell b {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 1.5rem;
+}
+.press .actions .bell svg {
+    width: 58px;
+}
+.press .actions .back,
+.press .actions .close {
+    border-top: 1px dashed var(--rule);
+    justify-content: start;
+}
+.press .deck {
+    width: min(920px, 98%);
+}
+.press .score meter {
+    height: 6px;
+}
+.press .slip {
+    gap: 12px;
+}
+.press .slip header {
+    justify-content: center;
+}
+.press .slip .exit {
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+.press .slip header .words {
+    text-align: center;
+}
+.press .slip header .gate {
+    position: absolute;
+    left: 0;
+    width: 64px;
+}
+.press .slip p {
+    text-align: center;
+}
+.press .slip .receipt {
+    border-block: 2px dashed var(--rule);
+    padding-block: 5px;
+}
+.press .slip .offer {
+    gap: 0;
+}
+.press .slip .offer button {
+    min-height: 46px;
+}
+.press .slip .story {
+    justify-content: center;
+}
+@media (max-width: 760px) {
+    .press.fight .scores {
+        padding: 12px;
+        gap: 6px;
+    }
+    .press .beat {
+        padding-inline: 8px;
+    }
+    .press .actions {
+        grid-template-columns: 1fr 1.3fr 1.3fr;
+    }
+    .press .actions .key {
+        font-size: 1rem;
+        gap: 3px;
+        padding: 2px 4px;
+        min-height: 46px;
+    }
+    .press .actions .key svg {
+        width: 32px;
+    }
+    .press .actions .key span {
+        order: 0;
+    }
+    .press .actions .bell svg {
+        width: 42px;
+    }
+    .press .actions .bell b {
+        font-size: 1.05rem;
+        right: 7px;
+        top: 6px;
+    }
+    .press .slip header .gate {
+        width: 52px;
+    }
+    .press .slip header small {
+        letter-spacing: 0.05em;
+    }
+    .press .slip {
+        gap: 10px;
+        padding: 18px;
+    }
+    .press .slip .receipt svg {
+        width: 32px;
+    }
+    .press .slip .story svg {
+        width: 44px;
+    }
+    .press .slip p {
+        font-size: 1.22rem;
+    }
+    .press nav .key:first-child {
+        border: 0;
+    }
+}

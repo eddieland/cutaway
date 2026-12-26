@@ -5,6 +5,7 @@ import type { Mesh } from './mesh.ts'
 import { bones, maxRigs } from './motion.ts'
 import type { Rig } from './motion.ts'
 import { vertexSource, fragmentSource } from './shaders.ts'
+import { afterDark } from './studies/scene.ts'
 import { Sun, shadowBuffer } from './sun.ts'
 
 export class View {
@@ -160,7 +161,9 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     let active = color
     const counts = { triangles: 0, calls: 0, shadowTriangles: 0, shadowCalls: 0, passes: 2, bytes: 0 }
 
-    function begin(time: number, light: number, phase: number, distance: number, depth: boolean, level: number) {
+    function begin(time: number, daylight: number, angle: number, distance: number, depth: boolean, level: number) {
+        const light = afterDark ? 0 : daylight
+        const phase = afterDark ? Math.PI : angle
         const size = level === 2 ? 2048 : level === 1 ? 1280 : 768
         active = depth ? caster : color
         gl.useProgram(active.program)
