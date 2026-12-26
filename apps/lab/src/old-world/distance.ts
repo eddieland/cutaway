@@ -1,5 +1,6 @@
 import { fabric } from './materials.ts'
 import { Mesh, gold, timber, shade } from './mesh.ts'
+import type { Point } from './mesh.ts'
 import { cut, white } from './tailoring.ts'
 
 // Closed triangular sections share their three corners with the caps. At 30
@@ -29,7 +30,7 @@ function silhouette(style: number) {
     wedge(m, 0, robe ? 0.915 : 0.78, robe ? 0.625 : 0.76, 0.17, 0.246, mail ? 0x9caeb4 : white)
     if (robe) {
         m.part = 21
-        wedge(m, 0, 0.146, 0.822, 0.384, 0.187, white)
+        wedge(m, 0, 0.04, 0.928, 0.384, 0.187, white)
         m.part = 0
     }
     m.dye = 0
@@ -48,15 +49,28 @@ function silhouette(style: number) {
     const z = robe ? 0.201 : 0.15
     m.quad([-0.184, 0.932, z], [0.184, 0.932, z], [0.184, 1.023, z], [-0.184, 1.023, z], timber)
     m.dye = 3
-    wedge(m, 0, 1.501, 0.357, 0.091, 0.147, white)
+    // A shared rim between the head and cap saves two buried faces. The
+    // wizard's brim still needs its own underside and a wider silhouette.
+    const left: Point = [-0.16, 1.81, 0.126]
+    const right: Point = [0.16, 1.81, 0.126]
+    const back: Point = [0, 1.81, -0.19]
+    const chin: Point = [0, 1.495, 0.098],
+        nape: Point = [0, 1.496, -0.101]
+    m.tri(left, right, chin, white)
+    for (const p of [left, right]) {
+        m.quad(p, chin, nape, back, 0xdcdcdc, 0x999999, 0x999999, 0xc7c7c7)
+    }
     m.dye = style === 1 ? 1 : mail || crew || style === 4 ? 0 : 4
-    cut(
-        m,
-        mail ? 0xadb7ba : crew ? 0x365574 : style === 4 ? 0xf1dfbb : white,
-        5,
-        [1.802, style === 1 ? 0.324 : 0.192, style === 1 ? 0.302 : 0.192, 0, 0],
-        [style === 1 ? 2.289 : 1.994, 0, 0, style === 1 ? -0.129 : 0, -0.06],
-    )
+    if (style === 1) {
+        cut(m, white, 5, [1.803, 0.324, 0.302, 0, 0], [2.289, 0, 0, -0.129, -0.06])
+    } else {
+        const cap = mail ? 0xadb7ba : crew ? 0x365574 : style === 4 ? 0xf1dfbb : white
+        const top: Point = [0.016, 2.016, -0.039]
+        m.tri(left, right, top, cap)
+        for (const p of [left, right]) {
+            m.tri(p, back, top, shade(cap, 0.83))
+        }
+    }
     for (const side of [-1, 1]) {
         m.part = side === 1 ? 1 : 2
         m.bone = m.part
@@ -84,6 +98,11 @@ function silhouette(style: number) {
     return m
 }
 
+const panelPoint = (j: number, y: number, w: number, d: number): Point => {
+    const a = ((j % 8) * Math.PI) / 4
+    return [w * Math.sin(a), y, d * Math.cos(a)]
+}
+
 // At street distance keep the same waist, cuffs, boots, hat and working colors.
 // Inside the outer band only the silhouette and these large color changes remain.
 export function outline(style: number, far: boolean) {
@@ -101,7 +120,7 @@ export function outline(style: number, far: boolean) {
     cut(
         m,
         coat,
-        6,
+        5,
         [robe ? 0.935 : 0.772, 0.203, 0.167, 0, 0],
         [1.015, 0.168, 0.142, 0, 0],
         [1.438, 0.251, 0.193, 0, 0],
@@ -124,17 +143,23 @@ export function outline(style: number, far: boolean) {
         m.part = 21
         m.dye = 1
 
-        cut(m, white, 7, [0.201, 0.424, 0.33, 0, 0], [0.557, 0.327, 0.284, 0, 0], [0.965, 0.178, 0.159, 0, 0])
-        if (style === 4) {
-            m.dye = 0
-            m.quad(
-                [-0.131, 0.938, 0.174],
-                [0.131, 0.938, 0.174],
-                [0.328, 0.207, 0.337],
-                [-0.328, 0.207, 0.337],
-                0xf6e5ba,
-            )
+        // Dye the front panel itself so a swinging hem cannot cut through an apron.
+        for (let i = 0; i < 8; i++) {
+            const panel = style === 4 && (i === 0 || i === 7)
+            m.dye = panel ? 0 : 1
+            const tone = panel ? 0xffedc9 : white
+            const waist = panelPoint(i, 0.963, 0.179, 0.156)
+            const hip = panelPoint(i, 0.557, 0.327, 0.284)
+            const hem = panelPoint(i, 0.201, 0.424, 0.33)
+            const j = i + 1
+            const w = panelPoint(j, 0.963, 0.179, 0.156)
+            const h = panelPoint(j, 0.557, 0.327, 0.284)
+            const e = panelPoint(j, 0.201, 0.424, 0.33)
+            m.quad(waist, w, h, hip, shade(tone, 0.59), shade(tone, 0.59), tone, tone)
+            m.quad(hip, h, e, hem, tone, tone, shade(tone, 0.74), shade(tone, 0.74))
+            m.tri(hem, e, [0, 0.201, 0], shade(tone, 0.39))
         }
+        m.dye = 0
         m.part = 0
     } else if (mail) {
         m.part = 5
@@ -171,13 +196,22 @@ export function outline(style: number, far: boolean) {
 
     m.dye = 4
     m.part = 6
-    m.tube([0, 1.666, 0.091], [0, 1.452, 0.155], 0.117, 0, white, 5)
-    m.part = 0
+    for (const s of [-1, 1]) {
+        m.tri([s * 0.119, 1.673, 0.117], [0, 1.661, 0.172], [0, 1.425, 0.141], white, 0xb6b6b6, 0x787878)
+        m.tri([s * 0.119, 1.673, 0.117], [0, 1.425, 0.141], [s * 0.063, 1.607, 0.043], 0xbfbfbf)
+    }
     m.dye = 0
     for (const s of [-1, 1]) {
-        m.tri([s * 0.016, 1.728, 0.154], [s * 0.101, 1.759, 0.113], [s * 0.023, 1.766, 0.16], 0x371814)
+        m.part = 23
+        m.tri([s * 0.013, 1.768, 0.156], [s * 0.107, 1.78, 0.138], [s * 0.021, 1.742, 0.156], 0x311912)
+        m.part = 24
+        m.tri([s * 0.019, 1.742, 0.156], [s * 0.098, 1.75, 0.144], [s * 0.067, 1.713, 0.149], 0xffebc7)
+        m.part = 25
+        m.tri([s * 0.032, 1.748, 0.161], [s * 0.079, 1.75, 0.158], [s * 0.061, 1.711, 0.159], 0x2b1711)
+        m.part = 26
+        m.tri([0, 1.626, 0.153], [s * 0.062, 1.632, 0.14], [0, 1.644, 0.152], 0x762e19)
     }
-
+    m.part = 0
     for (const s of [-1, 1]) {
         const part = s > 0 ? 1 : 2
         const x = 0.102 * s

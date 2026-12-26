@@ -49,6 +49,7 @@ export function collar(m: Mesh, style: number) {
     const trim = coat ? 0xffb433 : armor ? 0x9f291a : 0xf1dfb1
     cut(m, trim, 8, [1.435, 0.208, 0.196, 0, 0.014], [1.512, 0.163, 0.155, 0, 0], [1.574, 0.13, 0.131, 0, 0])
     for (const s of [-1, 1]) {
+        m.dye = coat ? 7 : 0
         m.quad(
             [0, 1.468, 0.196],
             [s * 0.154, 1.523, 0.103],
@@ -133,8 +134,6 @@ export function workwear(m: Mesh, style: number) {
         for (const s of [-1, 1]) {
             m.tri([s * 0.16, 1.849, 0.061], [s * 0.136, 1.852, -0.156], [s * 0.177, 1.578, -0.079], 0xffe8c1)
         }
-    }
-    if (style === 4) {
         m.surface = fabric.metal
         // A lidded milk can on a leather loop at the belt.
         cut(
