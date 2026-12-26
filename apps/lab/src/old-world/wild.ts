@@ -52,20 +52,23 @@ export function tree(kind: number, close: boolean) {
             }
         }
     } else {
-        const green = kind === 3 ? 0x476738 : kind === 2 ? 0x96752a : 0x657826
-        const count = close ? 10 : 4
+        const green = kind === 3 ? 0x476738 : kind === 2 ? 0x96752a : 0x697133
+        const count = close ? 28 : 6
         for (let i = 0; i < count; i++) {
             const a = i * 2.4
             const tier = i / count
-            const r = (close ? 0.78 : 1.14) + random() * 0.47
-            const reach = (1 - tier * 0.85) * (close ? 1.94 : 1.54)
+            const r = (close ? 0.34 : 0.76) + random() * (close ? 0.4 : 0.48)
+            const reach = (1 - tier * 0.79) * (close ? 1.68 + random() * 0.84 : 1.84)
             const x = Math.cos(a) * reach,
                 z = Math.sin(a) * reach
             const y = 3.08 + tier * (kind === 2 ? 0.82 : 1.76) + random() * 0.29
+            if (close && i % 3 === 0) {
+                m.tube([x * 0.45, 2.65 + tier, z * 0.45], [x, y, z], 0.078, 0.03, timber, 3)
+            }
             const top: Point = [x + 0.17, y + r * 0.64, z - 0.1]
             const bottom: Point = [x, y - r * 0.56, z + 0.15]
-            const c = shade(green, 0.74 + tier * 0.46 + random() * 0.18)
-            const n = close ? 7 : 5
+            const c = shade(green, 0.54 + tier * 0.38 + random() * 0.29)
+            const n = close ? 6 : 5
             const rim = (j: number): Point => {
                 const b = (j * TAU) / n + a
                 const radius = r * (1 + 0.21 * Math.sin(b * 4 + a))
@@ -75,7 +78,18 @@ export function tree(kind: number, close: boolean) {
                 const left = rim(j),
                     right = rim(j + 1)
                 const leaf = shade(c, 0.83 + random() * 0.28)
-                m.tri(left, right, top, leaf, leaf, shade(leaf, 1.19))
+                if (close) {
+                    const upper: Point = [
+                        0.46 * left[0] + 0.54 * top[0],
+                        top[1] - 0.049,
+                        0.46 * left[2] + 0.54 * top[2],
+                    ]
+                    const b: Point = [0.46 * right[0] + 0.54 * top[0], top[1] - 0.049, 0.46 * right[2] + 0.54 * top[2]]
+                    m.quad(left, right, b, upper, leaf, leaf, shade(leaf, 1.08), leaf)
+                    m.tri(upper, b, top, shade(leaf, 1.07))
+                } else {
+                    m.tri(left, right, top, leaf, leaf, shade(leaf, 1.19))
+                }
                 m.tri(right, left, bottom, shade(leaf, 0.74), shade(leaf, 0.82), shade(c, 0.38))
                 if (close && j % 2 === 0) {
                     const tip: Point = [left[0] * 1.12, left[1] - 0.27, left[2] * 1.16]
@@ -99,23 +113,23 @@ export function obelisk(m: Mesh) {
 
 export function peak(m: Mesh, snow: boolean) {
     m.surface = fabric.stone
-    const base = snow ? 0x687589 : 0x403539
+    const base = snow ? 0x625749 : 0x403539
     const random = dice(853 + m.x * 17 + m.z * 23)
     m.part = 13
     const ridge = (j: number, t: number): Point => {
-        const a = (j * TAU) / 14
-        const r = (1 - t) * (j % 2 ? 9.7 : 15.2) * (1 + Math.sin(a * 3 + m.z) * 0.19) + (snow ? 0.24 : 1.64)
+        const a = (j * TAU) / 22 + 0.23 * Math.sin(t * 6 + m.z)
+        const r = (1 - t) * (j % 2 ? 8.4 : 14.3) * (1 + Math.sin(a * 3 + m.z + t * 8) * 0.25) + (snow ? 0 : 1.64)
         return [
             Math.cos(a) * r + t * 1.2,
             -4 + t * 20 + Math.sin(t * Math.PI) * Math.cos(a * 4) * 2.2,
             Math.sin(a) * r + t,
         ]
     }
-    for (let j = 0; j < 14; j++) {
-        for (let i = 0; i < 4; i++) {
-            const t = i * 0.25
+    for (let j = 0; j < 22; j++) {
+        for (let i = 0; i < 8; i++) {
+            const t = i * 0.125
             const c = shade(base, 0.63 + random() * 0.57)
-            m.quad(ridge(j, t), ridge(j + 1, t), ridge(j + 1, t + 0.25), ridge(j, t + 0.25), c, c, shade(c, 1.12), c)
+            m.quad(ridge(j, t), ridge(j + 1, t), ridge(j + 1, t + 0.125), ridge(j, t + 0.125), c, c, c, c)
         }
     }
     m.part = 0
@@ -178,11 +192,22 @@ export function colossus() {
             m.part = s === k ? 8 : 9
             m.box(3.83 * s, -1, 4.42 * k, 3.16, 8.69, 3.47, shale, 0.83, -0.81 * s)
             m.box(3.82 * s, 1.6, 4.42 * k, 3.24, 0.48, 3.48, 0x9a7130)
+            for (let j = 0; j < 3; j++) {
+                const y = 2.47 + j * 1.32
+                m.box(3.53 * s, y, 4.42 * k, 3.14 - j * 0.064, 0.188, 3.59, 0x706b57, 0.94)
+            }
             m.box(3.81 * s, -1, 4.42 * k, 3.47, 2.37, 3.97, 0x303433)
             m.part = 0
         }
         m.box(4.68 * s, 7.2, 0, 0.41, 3.81, 4.56, blue)
         m.box(4.69 * s, 7.48, 0, 0.43, 0.32, 4.61, gold)
+        m.tube([s * 0.26, 14.26, 11.72], [s * 2.64, 14.87, 11.36], 0.52, 0.36, 0x817764, 5)
+        m.tube([s * 2.38, 13.42, 11.51], [s * 1.97, 12.48, 12.91], 0.54, 0.31, 0x5f5c4f, 5)
+        m.tube([s * 0.28, 12.79, 13.27], [s * 1.64, 12.44, 13.26], 0.2, 0.33, 0x605c4e, 4)
+        m.box(s * 0.99, 12.02, 13.45, 0.55, 0.44, 0.25, 0x292727, 0.72)
+        for (let j = 0; j < 3; j++) {
+            m.box(s * 1.32, 9.73 - j * 0.71, 9.42 - j * 0.23, 2.64, 0.48, 0.42, 0x776956, 0.89)
+        }
         m.box(1.81 * s, 13.32, 11.48, 1.45, 1.32, 0.55, iron)
         m.part = 1
         m.box(1.84 * s, 13.56, 11.78, 0.91, 0.68, 0.21, 0xffc82b)
@@ -198,6 +223,9 @@ export function colossus() {
         }
         m.box(s * 2.43, 13.56, 1.17, 0.47, 1.54, 0.1, iron)
     }
+    m.surface = fabric.metal
+    m.tube([0, 15.4, 10.73], [0, 14.04, 11.98], 0.48, 0.063, 0xc6832f, 4)
+    m.tube([0, 14.02, 11.91], [0, 13.34, 12.16], 0.35, 0.01, gold, 4)
     m.box(2.43, 20, 0, 0.19, 4, 0.19, timber)
     m.tri([2.43, 24, 0], [6, 23, 0], [2.43, 22, 0], red)
     banner(m, 2.45, 16.1, 1.3, 2.47)

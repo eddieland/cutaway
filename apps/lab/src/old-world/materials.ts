@@ -116,6 +116,21 @@ export function patterns() {
             dot(fabric.stone, x, y, 97)
         }
     }
+    for (let i = 0; i < 126; i++) {
+        const x = Math.floor(random() * 128),
+            y = Math.floor(random() * 128)
+        const length = 3 + random() * 13
+        for (let k = 0; k < length; k++) {
+            dot(fabric.cloth, x + k, y, random() < 0.5 ? 101 : 153, random() * 224)
+            dot(fabric.stone, x + k, y + Math.floor(Math.sin(k * 0.36)), 102 + random() * 24, random() * 150)
+            dot(fabric.tile, x, y + k, 99 + random() * 31)
+            if (i < 12) {
+                const crack = x + Math.round(1.22 * Math.cos(k * 0.52))
+                dot(fabric.plaster, crack, y + k, 71)
+                dot(fabric.plaster, crack + 1, y + k, 146)
+            }
+        }
+    }
     // Stack rounded lobes in pixel rows, then cut a level base and a bright sunward rim.
     for (let i = 0; i < 28; i++) {
         const cx = Math.floor(random() * 128),

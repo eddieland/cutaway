@@ -38,7 +38,13 @@ function stall(m: Mesh, c: number) {
         m.box(x, 0.8, 0.45, 0.49, 0.1, 1, shade(oak, 1 + j * 0.04))
         m.surface = fabric.cloth
         const cloth = j % 2 === 0 ? c : linen
-        m.quad([x - 0.25, 2.23, 1.15], [x + 0.25, 2.23, 1.15], [x + 0.25, 2.84, 0], [x - 0.25, 2.84, 0], cloth)
+        for (let i = 0; i < 4; i++) {
+            const a = x - 0.25 + i * 0.125,
+                b = a + 0.125
+            const y = i % 2 ? 2.184 : 2.23
+            const v = i % 2 ? 2.23 : 2.184
+            m.quad([a, y, 1.15], [b, v, 1.15], [b, 2.84, 0], [a, 2.84, 0], shade(cloth, i % 2 ? 0.86 : 1))
+        }
         m.quad(
             [x - 0.25, 2.84, 0],
             [x + 0.25, 2.84, 0],
@@ -109,6 +115,18 @@ export function house(m: Mesh, roof: Mesh, tile: number, style: number) {
     m.box(-0.85, 0.86, -0.8, 1.84, 0.1, 0.92, oak)
     m.box(1.34, 0.07, -1, 1.12, 0.56, 2, red)
     for (const s of [-1, 1]) {
+        m.surface = fabric.plaster
+        const cx = 2.491 * s
+        // Broken plaster exposes a few strips of the lath underneath.
+        const z = 0.36 * style - 0.55
+        m.tri([cx, 0.27, z - 0.67], [cx, 0.41, z + 0.64], [cx, 1.48, z + 0.14], 0x755034)
+        m.tri([cx, 1.48, z + 0.14], [cx, 0.56, z + 0.43], [cx, 1.19, z + 0.68], 0x775638)
+        m.surface = fabric.plank
+        for (let k = 0; k < 6; k++) {
+            m.box(cx, 0.43 + k * 0.145, z + 0.054 * k, 0.075, 0.083, 1.06 - 0.12 * k, shade(oak, 0.71 + 0.07 * k))
+        }
+        m.tube([cx, 0.95, z - 0.18], [cx, 1.74, z - 0.42], 0.034, 0.016, timber, 3)
+        m.tube([cx, 1.74, z - 0.42], [cx, 1.94, z - 0.32], 0.017, 0.002, timber, 3)
         m.surface = fabric.plaster
         m.box(1.55 * s, 0.36, 2.23, 1.9, 3.36, 0.5, plaster)
         m.surface = fabric.plank
