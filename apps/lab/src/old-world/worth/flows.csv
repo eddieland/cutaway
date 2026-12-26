@@ -1,0 +1,226 @@
+trial,item,open,made,input,road,meals,fitted,close
+Old,sheaf,0,232219,232210,0,0,0,9
+Old,wood,0,209451,209439,0,0,0,12
+Old,fiber,0,1001,1001,0,0,0,0
+Old,sap,0,2600,2600,0,0,0,0
+Old,stone,0,250191,250178,0,0,0,13
+Old,scale,0,824,824,0,0,0,0
+Old,rime,0,520,260,0,0,260,0
+Old,roll,200,1161050,0,1155155,5932,0,163
+Old,shaft,216,1246842,0,1246924,0,0,134
+Old,chip,216,1189530,0,1189606,0,0,140
+Old,mend,12,50021,0,50025,0,0,8
+Old,pole,0,260,0,0,0,260,0
+Old,bow,0,72,0,0,0,72,0
+Old,coat,0,35,0,0,0,35,0
+Old,ladder,0,260,0,0,0,260,0
+Old,shield,0,564,0,0,0,564,0
+Old,bench,0,260,0,0,0,260,0
+Old,knife,0,117,0,0,0,117,0
+Old,rod,0,71,0,0,0,71,0
+Old,shell,0,167,0,0,0,167,0
+Old,jar,0,260,0,0,0,260,0
+Old,casting,0,932,780,0,0,152,0
+Old,flue,0,260,0,0,0,260,0
+Old,stove,0,260,0,0,0,260,0
+Old,pin,0,260,260,0,0,0,0
+Punt,sheaf,0,240833,240825,0,0,0,8
+Punt,wood,0,213668,213660,0,0,0,8
+Punt,fiber,0,1001,1001,0,0,0,0
+Punt,sap,0,2600,2600,0,0,0,0
+Punt,stone,0,258057,258041,0,0,0,16
+Punt,scale,0,824,824,0,0,0,0
+Punt,rime,0,520,260,0,0,260,0
+Punt,roll,200,1204125,0,1198250,5927,0,148
+Punt,shaft,216,1272168,0,1272251,0,0,133
+Punt,chip,216,1225644,0,1225722,0,0,138
+Punt,mend,12,51865,0,51868,0,0,9
+Punt,pole,0,260,0,0,0,260,0
+Punt,bow,0,72,0,0,0,72,0
+Punt,coat,0,35,0,0,0,35,0
+Punt,ladder,0,260,0,0,0,260,0
+Punt,shield,0,564,0,0,0,564,0
+Punt,bench,0,260,0,0,0,260,0
+Punt,knife,0,117,0,0,0,117,0
+Punt,rod,0,71,0,0,0,71,0
+Punt,shell,0,167,0,0,0,167,0
+Punt,jar,0,260,0,0,0,260,0
+Punt,casting,0,932,780,0,0,152,0
+Punt,flue,0,260,0,0,0,260,0
+Punt,stove,0,260,0,0,0,260,0
+Punt,pin,0,260,260,0,0,0,0
+Lights,sheaf,0,232219,232210,0,0,0,9
+Lights,wood,0,209451,209439,0,0,0,12
+Lights,fiber,0,1001,1001,0,0,0,0
+Lights,sap,0,2600,2600,0,0,0,0
+Lights,stone,0,250191,250178,0,0,0,13
+Lights,scale,0,824,824,0,0,0,0
+Lights,rime,0,520,260,0,0,260,0
+Lights,roll,200,1161050,0,1155155,5932,0,163
+Lights,shaft,216,1246842,0,1246924,0,0,134
+Lights,chip,216,1189530,0,1189606,0,0,140
+Lights,mend,12,50021,0,50025,0,0,8
+Lights,pole,0,260,0,0,0,260,0
+Lights,bow,0,72,0,0,0,72,0
+Lights,coat,0,35,0,0,0,35,0
+Lights,ladder,0,260,0,0,0,260,0
+Lights,shield,0,564,0,0,0,564,0
+Lights,bench,0,260,0,0,0,260,0
+Lights,knife,0,117,0,0,0,117,0
+Lights,rod,0,71,0,0,0,71,0
+Lights,shell,0,167,0,0,0,167,0
+Lights,jar,0,260,0,0,0,260,0
+Lights,casting,0,932,780,0,0,152,0
+Lights,flue,0,260,0,0,0,260,0
+Lights,stove,0,260,0,0,0,260,0
+Lights,pin,0,260,260,0,0,0,0
+Bell,sheaf,0,232219,232210,0,0,0,9
+Bell,wood,0,209451,209439,0,0,0,12
+Bell,fiber,0,1001,1001,0,0,0,0
+Bell,sap,0,2600,2600,0,0,0,0
+Bell,stone,0,252793,252780,0,0,0,13
+Bell,scale,0,824,824,0,0,0,0
+Bell,rime,0,520,260,0,0,260,0
+Bell,roll,200,1161050,0,1155155,5932,0,163
+Bell,shaft,216,1246842,0,1246924,0,0,134
+Bell,chip,216,1189530,0,1189606,0,0,140
+Bell,mend,12,50021,0,50025,0,0,8
+Bell,pole,0,260,0,0,0,260,0
+Bell,bow,0,72,0,0,0,72,0
+Bell,coat,0,35,0,0,0,35,0
+Bell,ladder,0,260,0,0,0,260,0
+Bell,shield,0,564,0,0,0,564,0
+Bell,bench,0,260,0,0,0,260,0
+Bell,knife,0,117,0,0,0,117,0
+Bell,rod,0,71,0,0,0,71,0
+Bell,shell,0,1468,0,0,0,1468,0
+Bell,jar,0,260,0,0,0,260,0
+Bell,casting,0,932,780,0,0,152,0
+Bell,flue,0,260,0,0,0,260,0
+Bell,stove,0,260,0,0,0,260,0
+Bell,pin,0,260,260,0,0,0,0
+All three,sheaf,0,240833,240825,0,0,0,8
+All three,wood,0,213668,213660,0,0,0,8
+All three,fiber,0,1001,1001,0,0,0,0
+All three,sap,0,2600,2600,0,0,0,0
+All three,stone,0,260649,260633,0,0,0,16
+All three,scale,0,824,824,0,0,0,0
+All three,rime,0,520,260,0,0,260,0
+All three,roll,200,1204125,0,1198250,5927,0,148
+All three,shaft,216,1272168,0,1272251,0,0,133
+All three,chip,216,1225644,0,1225722,0,0,138
+All three,mend,12,51865,0,51868,0,0,9
+All three,pole,0,260,0,0,0,260,0
+All three,bow,0,72,0,0,0,72,0
+All three,coat,0,35,0,0,0,35,0
+All three,ladder,0,260,0,0,0,260,0
+All three,shield,0,564,0,0,0,564,0
+All three,bench,0,260,0,0,0,260,0
+All three,knife,0,117,0,0,0,117,0
+All three,rod,0,71,0,0,0,71,0
+All three,shell,0,1463,0,0,0,1463,0
+All three,jar,0,260,0,0,0,260,0
+All three,casting,0,932,780,0,0,152,0
+All three,flue,0,260,0,0,0,260,0
+All three,stove,0,260,0,0,0,260,0
+All three,pin,0,260,260,0,0,0,0
+Paired,sheaf,0,170202,170189,0,0,0,13
+Paired,wood,0,168135,168125,0,0,0,10
+Paired,fiber,0,1001,1001,0,0,0,0
+Paired,sap,0,2600,2600,0,0,0,0
+Paired,stone,0,199662,199639,0,0,0,23
+Paired,scale,0,824,824,0,0,0,0
+Paired,rime,0,520,260,0,0,260,0
+Paired,roll,200,850945,0,748621,5940,0,96584
+Paired,shaft,216,998958,0,999045,0,0,129
+Paired,chip,216,965202,0,965222,0,0,196
+Paired,mend,12,34442,0,34445,0,0,9
+Paired,pole,0,260,0,0,0,260,0
+Paired,bow,0,72,0,0,0,72,0
+Paired,coat,0,35,0,0,0,35,0
+Paired,ladder,0,260,0,0,0,260,0
+Paired,shield,0,564,0,0,0,564,0
+Paired,bench,0,260,0,0,0,260,0
+Paired,knife,0,117,0,0,0,117,0
+Paired,rod,0,71,0,0,0,71,0
+Paired,shell,0,1381,0,0,0,1381,0
+Paired,jar,0,260,0,0,0,260,0
+Paired,casting,0,932,780,0,0,152,0
+Paired,flue,0,260,0,0,0,260,0
+Paired,stove,0,260,0,0,0,260,0
+Paired,pin,0,260,260,0,0,0,0
+Orders,sheaf,0,181110,181101,0,0,0,9
+Orders,wood,0,201220,201208,0,0,0,12
+Orders,fiber,0,1001,1001,0,0,0,0
+Orders,sap,0,2600,2600,0,0,0,0
+Orders,stone,0,239476,239456,0,0,0,20
+Orders,scale,0,824,824,0,0,0,0
+Orders,rime,0,520,260,0,0,260,0
+Orders,roll,200,905505,0,894683,5940,0,5082
+Orders,shaft,216,1197456,0,1197476,0,0,196
+Orders,chip,216,1161720,0,1161771,0,0,165
+Orders,mend,12,41368,0,41371,0,0,9
+Orders,pole,0,260,0,0,0,260,0
+Orders,bow,0,72,0,0,0,72,0
+Orders,coat,0,35,0,0,0,35,0
+Orders,ladder,0,260,0,0,0,260,0
+Orders,shield,0,564,0,0,0,564,0
+Orders,bench,0,260,0,0,0,260,0
+Orders,knife,0,117,0,0,0,117,0
+Orders,rod,0,71,0,0,0,71,0
+Orders,shell,0,1450,0,0,0,1450,0
+Orders,jar,0,260,0,0,0,260,0
+Orders,casting,0,932,780,0,0,152,0
+Orders,flue,0,260,0,0,0,260,0
+Orders,stove,0,260,0,0,0,260,0
+Orders,pin,0,260,260,0,0,0,0
+All at ⅓ odds,sheaf,0,234980,234972,0,0,0,8
+All at ⅓ odds,wood,0,210806,210796,0,0,0,10
+All at ⅓ odds,fiber,0,1001,1001,0,0,0,0
+All at ⅓ odds,sap,0,2600,2600,0,0,0,0
+All at ⅓ odds,stone,0,254833,254821,0,0,0,12
+All at ⅓ odds,scale,0,824,824,0,0,0,0
+All at ⅓ odds,rime,0,520,260,0,0,260,0
+All at ⅓ odds,roll,200,1174860,0,1168975,5930,0,155
+All at ⅓ odds,shaft,216,1254984,0,1255070,0,0,130
+All at ⅓ odds,chip,216,1200444,0,1200526,0,0,134
+All at ⅓ odds,mend,12,50617,0,50620,0,0,9
+All at ⅓ odds,pole,0,260,0,0,0,260,0
+All at ⅓ odds,bow,0,72,0,0,0,72,0
+All at ⅓ odds,coat,0,35,0,0,0,35,0
+All at ⅓ odds,ladder,0,260,0,0,0,260,0
+All at ⅓ odds,shield,0,564,0,0,0,564,0
+All at ⅓ odds,bench,0,260,0,0,0,260,0
+All at ⅓ odds,knife,0,117,0,0,0,117,0
+All at ⅓ odds,rod,0,71,0,0,0,71,0
+All at ⅓ odds,shell,0,1281,0,0,0,1281,0
+All at ⅓ odds,jar,0,260,0,0,0,260,0
+All at ⅓ odds,casting,0,932,780,0,0,152,0
+All at ⅓ odds,flue,0,260,0,0,0,260,0
+All at ⅓ odds,stove,0,260,0,0,0,260,0
+All at ⅓ odds,pin,0,260,260,0,0,0,0
+Orders alone,sheaf,0,181102,181093,0,0,0,9
+Orders alone,wood,0,201296,201286,0,0,0,10
+Orders alone,fiber,0,1001,1001,0,0,0,0
+Orders alone,sap,0,2600,2600,0,0,0,0
+Orders alone,stone,0,236777,236763,0,0,0,14
+Orders alone,scale,0,824,824,0,0,0,0
+Orders alone,rime,0,520,260,0,0,260,0
+Orders alone,roll,200,905465,0,894240,5940,0,5485
+Orders alone,shaft,216,1197924,0,1197987,0,0,153
+Orders alone,chip,216,1161060,0,1161125,0,0,151
+Orders alone,mend,12,41351,0,41354,0,0,9
+Orders alone,pole,0,260,0,0,0,260,0
+Orders alone,bow,0,72,0,0,0,72,0
+Orders alone,coat,0,35,0,0,0,35,0
+Orders alone,ladder,0,260,0,0,0,260,0
+Orders alone,shield,0,564,0,0,0,564,0
+Orders alone,bench,0,260,0,0,0,260,0
+Orders alone,knife,0,117,0,0,0,117,0
+Orders alone,rod,0,71,0,0,0,71,0
+Orders alone,shell,0,167,0,0,0,167,0
+Orders alone,jar,0,260,0,0,0,260,0
+Orders alone,casting,0,932,780,0,0,152,0
+Orders alone,flue,0,260,0,0,0,260,0
+Orders alone,stove,0,260,0,0,0,260,0
+Orders alone,pin,0,260,260,0,0,0,0

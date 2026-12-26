@@ -1,0 +1,271 @@
+trial,entry,coins_or_count
+Old,freight,10568676
+Old,fares,16320136
+Old,relief,0
+Old,dues,742516
+Old,loan,13527
+Old,escort,1414920
+Old,imports,15379779
+Old,sold,5905748
+Old,bought,10543688
+Old,gear,176040
+Old,punt,0
+Old,lights,0
+Old,bell,0
+Old,dispatch,0
+Old,players,9371193
+Old,till,8877
+Old,west,0
+Old,east,0
+Old,posted,0
+Old,claimed,0
+Old,empty,0
+Old,repeatFares,14224069
+Old,participants,0
+Old,fighterIdle,0
+Old,blocked,16974
+Old,residentBlocked,27
+Old,missedMeals,8
+Old,trips,185629
+Old,activeSeconds,407412
+Old,quietSeconds,28174830
+Punt,freight,10568472
+Punt,fares,17360145
+Punt,relief,0
+Punt,dues,790504
+Punt,loan,15405
+Punt,escort,1548840
+Punt,imports,15553289
+Punt,sold,6418393
+Punt,bought,11230106
+Punt,gear,176040
+Punt,punt,463120
+Punt,lights,0
+Punt,bell,0
+Punt,dispatch,0
+Punt,players,9590523
+Punt,till,8936
+Punt,west,0
+Punt,east,0
+Punt,posted,0
+Punt,claimed,0
+Punt,empty,0
+Punt,repeatFares,15260352
+Punt,participants,234
+Punt,fighterIdle,0
+Punt,blocked,19444
+Punt,residentBlocked,50
+Punt,missedMeals,13
+Punt,trips,197626
+Punt,activeSeconds,419436
+Punt,quietSeconds,29022636
+Lights,freight,10568676
+Lights,fares,16320136
+Lights,relief,0
+Lights,dues,742516
+Lights,loan,15459
+Lights,escort,1414920
+Lights,imports,15379779
+Lights,sold,5905748
+Lights,bought,10543688
+Lights,gear,176040
+Lights,punt,0
+Lights,lights,1476360
+Lights,bell,0
+Lights,dispatch,0
+Lights,players,7892901
+Lights,till,8877
+Lights,west,4101
+Lights,east,4101
+Lights,posted,0
+Lights,claimed,0
+Lights,empty,0
+Lights,repeatFares,14224069
+Lights,participants,228
+Lights,fighterIdle,0
+Lights,blocked,16974
+Lights,residentBlocked,27
+Lights,missedMeals,8
+Lights,trips,185629
+Lights,activeSeconds,407412
+Lights,quietSeconds,28174830
+Bell,freight,10568676
+Bell,fares,16320136
+Bell,relief,0
+Bell,dues,742516
+Bell,loan,13527
+Bell,escort,1414920
+Bell,imports,15379779
+Bell,sold,5905748
+Bell,bought,10543688
+Bell,gear,176040
+Bell,punt,0
+Bell,lights,0
+Bell,bell,1170900
+Bell,dispatch,0
+Bell,players,8200293
+Bell,till,8877
+Bell,west,0
+Bell,east,0
+Bell,posted,0
+Bell,claimed,0
+Bell,empty,0
+Bell,repeatFares,14224069
+Bell,participants,235
+Bell,fighterIdle,0
+Bell,blocked,16974
+Bell,residentBlocked,27
+Bell,missedMeals,8
+Bell,trips,185629
+Bell,activeSeconds,407412
+Bell,quietSeconds,28174830
+All three,freight,10568472
+All three,fares,17360145
+All three,relief,0
+All three,dues,790504
+All three,loan,18396
+All three,escort,1548840
+All three,imports,15553289
+All three,sold,6418393
+All three,bought,11230106
+All three,gear,176040
+All three,punt,463092
+All three,lights,1558080
+All three,bell,1166400
+All three,dispatch,0
+All three,players,6863080
+All three,till,8936
+All three,west,4328
+All three,east,4328
+All three,posted,0
+All three,claimed,0
+All three,empty,0
+All three,repeatFares,15260352
+All three,participants,235
+All three,fighterIdle,0
+All three,blocked,19443
+All three,residentBlocked,50
+All three,missedMeals,13
+All three,trips,197626
+All three,activeSeconds,419436
+All three,quietSeconds,29022636
+Paired,freight,10560744
+Paired,fares,2022964
+Paired,relief,0
+Paired,dues,390760
+Paired,loan,15525
+Paired,escort,715480
+Paired,imports,4866898
+Paired,sold,4350293
+Paired,bought,3790610
+Paired,gear,176040
+Paired,punt,0
+Paired,lights,704160
+Paired,bell,1092600
+Paired,dispatch,5309046
+Paired,players,4833128
+Paired,till,7157
+Paired,west,1956
+Paired,east,1956
+Paired,posted,65596
+Paired,claimed,58991
+Paired,empty,111256
+Paired,repeatFares,0
+Paired,participants,235
+Paired,fighterIdle,31401
+Paired,blocked,362
+Paired,residentBlocked,0
+Paired,missedMeals,0
+Paired,trips,97692
+Paired,activeSeconds,331332
+Paired,quietSeconds,21747498
+Orders,freight,10560744
+Orders,fares,2047125
+Orders,relief,0
+Orders,dues,656136
+Orders,loan,15498
+Orders,escort,1166000
+Orders,imports,2338634
+Orders,sold,4692980
+Orders,bought,6563194
+Orders,gear,176040
+Orders,punt,0
+Orders,lights,1218240
+Orders,bell,1154700
+Orders,dispatch,10268550
+Orders,players,6094847
+Orders,till,5814
+Orders,west,3384
+Orders,east,3384
+Orders,posted,153476
+Orders,claimed,114095
+Orders,empty,33153
+Orders,repeatFares,0
+Orders,participants,235
+Orders,fighterIdle,9149
+Orders,blocked,918
+Orders,residentBlocked,0
+Orders,missedMeals,0
+Orders,trips,164034
+Orders,activeSeconds,398136
+Orders,quietSeconds,25141770
+All at ⅓ odds,freight,10568904
+All at ⅓ odds,fares,16649343
+All at ⅓ odds,relief,0
+All at ⅓ odds,dues,757700
+All at ⅓ odds,loan,14682
+All at ⅓ odds,escort,1458600
+All at ⅓ odds,imports,15431932
+All at ⅓ odds,sold,6067877
+All at ⅓ odds,bought,10757766
+All at ⅓ odds,gear,176040
+All at ⅓ odds,punt,143500
+All at ⅓ odds,lights,506520
+All at ⅓ odds,bell,1002600
+All at ⅓ odds,dispatch,0
+All at ⅓ odds,players,7935812
+All at ⅓ odds,till,8901
+All at ⅓ odds,west,1407
+All at ⅓ odds,east,1407
+All at ⅓ odds,posted,0
+All at ⅓ odds,claimed,0
+All at ⅓ odds,empty,0
+All at ⅓ odds,repeatFares,14552546
+All at ⅓ odds,participants,235
+All at ⅓ odds,fighterIdle,0
+All at ⅓ odds,blocked,17705
+All at ⅓ odds,residentBlocked,31
+All at ⅓ odds,missedMeals,10
+All at ⅓ odds,trips,189425
+All at ⅓ odds,activeSeconds,411360
+All at ⅓ odds,quietSeconds,28442130
+Orders alone,freight,10560744
+Orders alone,fares,2047003
+Orders alone,relief,0
+Orders alone,dues,655544
+Orders alone,loan,13569
+Orders alone,escort,1160760
+Orders alone,imports,2340368
+Orders alone,sold,4691912
+Orders alone,bought,6558935
+Orders alone,gear,176040
+Orders alone,punt,0
+Orders alone,lights,0
+Orders alone,bell,0
+Orders alone,dispatch,10263600
+Orders alone,players,8473667
+Orders alone,till,5839
+Orders alone,west,0
+Orders alone,east,0
+Orders alone,posted,153476
+Orders alone,claimed,114040
+Orders alone,empty,33380
+Orders alone,repeatFares,0
+Orders alone,participants,0
+Orders alone,fighterIdle,9274
+Orders alone,blocked,917
+Orders alone,residentBlocked,1
+Orders alone,missedMeals,0
+Orders alone,trips,163886
+Orders alone,activeSeconds,398712
+Orders alone,quietSeconds,25138044
