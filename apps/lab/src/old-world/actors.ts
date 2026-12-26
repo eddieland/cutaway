@@ -9,8 +9,17 @@ const white = 0xffffff
 type Ring = [height: number, width: number, depth: number, x: number, z: number]
 function cut(m: Mesh, c: number, sides: number, ...rings: Ring[]) {
     const point = (p: Ring, i: number): Point => {
-        const a = ((i + 0.5) * TAU) / sides
+        const a = (((i % sides) + 0.5) * TAU) / sides
         return [p[3] + p[1] * Math.sin(a), p[0], p[4] + p[2] * Math.cos(a)]
+    }
+    // The same corners close the two ends, including the underside seen on an upswing.
+    for (const end of [rings[0], rings.at(-1)]) {
+        if (end && end[1] > 0) {
+            const color = shade(c, end === rings[0] ? 0.53 : 0.94)
+            for (let i = 1; i < sides - 1; i++) {
+                m.tri(point(end, 0), point(end, i), point(end, i + 1), color)
+            }
+        }
     }
     for (let i = 0; i < sides; i++) {
         const l = 0.77 + 0.32 * Math.cos(((i + 0.5) * TAU) / sides + 0.72)
@@ -23,6 +32,10 @@ function cut(m: Mesh, c: number, sides: number, ...rings: Ring[]) {
             }
             const lo = 0.68 + (0.32 * (j - 1)) / (rings.length - 1)
             const hi = 0.68 + (0.32 * j) / (rings.length - 1)
+            if (b[1] === 0) {
+                m.tri(point(a, i), point(a, i + 1), point(b, i), shade(c, lo * l), shade(c, lo * r), c)
+                continue
+            }
             m.quad(
                 point(a, i),
                 point(a, i + 1),
@@ -113,18 +126,14 @@ function face(m: Mesh, style: number, close: boolean) {
             m,
             white,
             7,
-            [1.802, 0.288, 0.259, 0, 0],
+            [1.796, 0.291, 0.263, 0, 0],
+            [1.825, 0.291, 0.263, 0, 0],
             [1.864, 0.17, 0.176, 0, 0],
             [2.185, 0.093, 0.104, -0.043, -0.046],
             [2.289, 0, 0, -0.15, -0.167],
         )
         m.part = 0
         m.dye = 0
-        if (close) {
-            m.dye = 1
-            cut(m, white, 7, [1.796, 0.291, 0.263, 0, 0], [1.828, 0.292, 0.267, 0, 0])
-            m.dye = 0
-        }
         cut(m, 0xd8a659, 7, [1.863, 0.183, 0.194, 0, 0], [1.907, 0.164, 0.18, -0.01, -0.005])
     } else {
         m.surface = fabric.metal
@@ -356,6 +365,7 @@ export function figure(style: number, close = false) {
             m.bone = m.part + 6
             cut(m, 0x935826, 5, [0.326, 0.104, 0.12, x, -0.015], [0.365, 0.12, 0.121, x, -0.012])
         }
+        m.surface = fabric.cloth
         m.part += 2
         m.bone = m.part
         m.dye = 1
@@ -398,6 +408,7 @@ export function figure(style: number, close = false) {
             m.surface = fabric.plain
             cut(m, timber, 4, [0.822, 0.075, 0.077, u, -0.038], [0.978, 0.093, 0.096, u, -0.038])
             m.bone = m.part + 8
+            m.surface = fabric.plain
             m.dye = 3
             cut(
                 m,
