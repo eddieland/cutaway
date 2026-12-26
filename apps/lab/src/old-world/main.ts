@@ -113,7 +113,9 @@ function frame(ms: number) {
     }
     const t = (ms - start) * 0.001
     const dt = Math.min(0.25, t - previous)
-    quality.sample((t - previous) * 1000)
+    if (!document.hidden) {
+        quality.sample(Math.min(500, (t - previous) * 1000))
+    }
     previous = t
     play.update(t, dt)
     input.update(dt)
@@ -261,6 +263,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         3 + 4 * state.tool,
     )
     const near = depth ? 9 + level * 3 : 16 + level * 2.5
+    view.project(hero.x, hero.y + 1, hero.z)
+    const focusY = view.sy
+    const focusDepth = view.depth
     for (let i = 0; i < state.count; i++) {
         const a = state.people[i]
         if (!a) {
@@ -271,6 +276,10 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             !gpu.visible(o.x, o.y + 0.9, o.z, 1.26) ||
             (!view.project(o.x, o.y + 0.9, o.z) && !depth) ||
             view.depth > 82 ||
+            (!depth &&
+                view.depth < focusDepth &&
+                Math.abs(view.sx - view.width * 0.5) * view.depth < 0.52 * view.f &&
+                Math.abs(view.sy - focusY) * view.depth < 1.29 * view.f) ||
             (Math.abs(hero.x - o.x) < 0.59 && Math.abs(hero.z - o.z) < 0.83)
         ) {
             continue

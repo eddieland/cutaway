@@ -73,9 +73,9 @@ export function build() {
         m.at(s * 2.91, 1, -17.52)
         lamp(m)
         lamps.push({ x: s * 2.91, y: 3.34, z: -17.52 })
-        m.at(s * 4, 0, 9)
+        m.at(s * 7.6, 0, 9.62)
         lamp(m)
-        lamps.push({ x: s * 4, y: 2.34, z: 9 })
+        lamps.push({ x: s * 7.6, y: 2.34, z: 9.62 })
         land.fence(s * 4, -7, 0.3, 0.3)
         add(s * 3.8, -7, 0.45, 2.83, 'Brass lantern', 'Look at', 'A moth has put down a deposit.')
         for (const j of [0, 1, 2, 3]) {

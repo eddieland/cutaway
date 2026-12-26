@@ -116,7 +116,7 @@ export function crowd(world: World) {
 export function act(person: Resident, i: number, t: number, call: number, world: World) {
     const a = person.target
     const beat = t / beatSec
-    const s = Math.sin(beat * Math.PI)
+    const s = Math.sin(beat * Math.PI + i * 2.4)
     let walk = 0
     let tool = 0
     let dance = false

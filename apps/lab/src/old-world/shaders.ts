@@ -81,6 +81,11 @@ void main(){
         if(mode==2){
             float a=place.w;
             {
+                if(part==12.){
+                    float shape=sin(place.x*2.74+place.z*.71);
+                    p.xz*=1.+shape*.21;
+                    p.x+=shape*p.y*.063;
+                }
                 p*=clothes.x;
                 p.xy=mat2(cos(clothes.y),-sin(clothes.y),sin(clothes.y),cos(clothes.y))*p.xy;
                 p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
@@ -172,13 +177,21 @@ vec3 paintGround(out float seal) {
     vec3 stones=vec3(.628,.531,.422)*(.1+1.76*joints.r);
     vec3 base=surface==GRASS?grass:mix(pigment,vec3(.61,.65,.68),surface==SNOW?.34:0.);
     if(surface!=GRASS)base*=.44+texture(patterns,vec3(p*.23,surface)).r*1.16;
-    if(surface==SNOW){
-        soil=vec3(.51,.53,.53)*(.46+grit);
-        vec2 trail=vec2(p.x+.19*sin(p.y*1.3),p.y);
-        float stepZ=fract(trail.y*1.31);
-        float foot=abs(trail.x-.31*sign(fract(trail.y*.655)-.5));
-        if(foot<.112 && (abs(stepZ-.31)<.17 || abs(stepZ-.65)<.081))
-            soil*=.61+.39*smoothstep(18.,34.,length(world-eye));
+    // The drift spans both terrain meshes so the edge is independent of tile boundaries.
+    if(surface==SNOW || (p.y<-17. && a.x<23.)){
+        float drifts=texture(patterns,vec3(p*.097,GRASS)).g;
+        float snow=smoothstep(-.39,.31,-p.y-22.7+4.9*(drifts-.5)+3.8*(turf.y-.5)+2.*(grit-.5));
+        vec3 ice=vec3(.62,.69,.72)*(.52+grit);
+        if(p.y>-27.)base=mix(grass,ice,snow);
+        vec2 trail=vec2(p.x+.19*sin(p.y*1.3),p.y+.071*cos(1.9*p.y));
+        float side=sign(fract(trail.y*.655)-.5);
+        float f=fract(trail.y*1.31)-.39;
+        float dx=trail.x*side-.21+.073*f;
+        float sole=min(length(vec2(dx*8.,(f+.093)*5.6)),length(vec2(dx*10.,(f-.184)*10.)));
+        float printShade=smoothstep(.76,1.16,sole+.26*(grit-.5));
+        vec3 packed=vec3(.51,.53,.53)*(.46+grit);
+        packed*=1.-.42*(1.-printShade)*(1.-smoothstep(18.,34.,length(world-eye)));
+        soil=mix(soil,packed,snow);
     }
     if(surface==SAND)soil=mix(soil,base,.62);
     seal=onRoad*paved*joints.y;
@@ -260,17 +273,19 @@ vec3 pools(vec3 n,vec3 c,vec3 reflected,float gloss){
 
 vec3 lake(vec3 ray){
     vec2 p=world.xz;
+    float drift=texture(patterns,vec3(p*.085+vec2(0.,time*.013),GRASS)).g;
+    p+=vec2(drift,.65*drift);
     float ripple=sin(p.y*1.76+p.x*2.+time)*.89+sin(p.x*.79-time*.34);
     float wave=sin(p.x*3.+p.y*7.+time*1.7+ripple)+sin(p.y*11.-p.x*2.2-time*1.37-ripple);
     float chop=texture(patterns,vec3(p*.19+vec2(.018*time,0.),GRASS)).g-.5;
-    vec3 n=normalize(vec3(wave*.048,1.,.15*chop+.045*sin(p.y*7.+time)));
+    vec3 n=normalize(vec3(wave*.033,1.,.13*chop+.027*sin(p.y*7.+time)));
     vec3 reflected=reflect(ray,n);
     vec3 base=mix(vec3(.025,.123,.21),vec3(.075,.365,.437),day);
     float rim=pow(1.-abs(dot(ray,n)),3.);
     vec3 reflection=heavens(reflected);
-    vec3 water=mix(base,reflection,.24+.51*rim+wave*.034);
+    vec3 water=mix(base,reflection,.24+.51*rim+wave*.023);
     water+=vec3(1.,.79,.46)*smoothstep(.982,1.,dot(sun,reflected))*(.46+chop);
-    water+=vec3(.15,.21,.24)*smoothstep(1.77,2.35,wave+chop);
+    water+=vec3(.15,.21,.24)*smoothstep(1.77,2.35,wave+chop)*drift;
     return water+pools(n,base,reflected,.95);
 }
 
@@ -288,7 +303,7 @@ void main(){
     if(tag==13. && world.z<0.){
         float band=world.y*.67+world.x*.19+world.z*.08;
         float strata=fract(band+.12*sin(world.x*.72)+.06*sin(world.z*2.));
-        c*=.91+.17*step(.22,strata);
+        c*=.93+.14*step(.22,strata)*smoothstep(.34,.67,c.r);
         float snow=smoothstep(.49,.64,n.y)*smoothstep(12.,20.,world.y);
         c=mix(c,vec3(.79,.81,.83),snow);
     }
@@ -318,7 +333,7 @@ void main(){
     if(tag==4.)lit=lake(ray);
     if(tag==11. && world.y<-.31){
         float edge=1.-smoothstep(.012,.094,abs(world.y+.558+.057*sin(world.x*4.+world.z*7.+time)));
-        lit=mix(lit,lake(ray)+vec3(.18,.235,.24)*edge,1.-smoothstep(-.55,-.31,world.y));
+        lit=mix(lit,lake(ray)+vec3(.15,.18,.18)*edge*texture(patterns,vec3(world.xz*.34,GRASS)).g,1.-smoothstep(-.55,-.31,world.y));
     }
     lit=lit/(1.+max(lit-vec3(.76),0.)*.64);
     if(tag==1.){

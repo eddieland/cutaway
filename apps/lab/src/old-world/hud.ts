@@ -312,7 +312,10 @@ export function hud(
     const said = Array.from({ length: 7 }, () => '')
     function speech(t: number) {
         let n = 0
-        const max = w < 600 ? 2 : 4
+        const max = w < 600 ? 2 : 3
+        v.project(hero.x, hero.y + 1.54, hero.z)
+        const center = v.sy,
+            clearance = v.f / v.depth
         for (let i = 0; i < state.count; i++) {
             const p = state.people[i]
             if (!p) {
@@ -324,12 +327,19 @@ export function hud(
             if (!hover && (n >= max || (i + turn * 7) % 11 !== 1)) {
                 continue
             }
-            if (!v.project(a.x, a.y + 2.07, a.z) || v.depth > 26 || v.depth < 2) {
+            if (!v.project(a.x, a.y + (p.hat === 1 ? 2.59 : 2.29), a.z) || v.depth > 26 || v.depth < 2) {
                 continue
             }
             const x = v.sx,
                 y = v.sy
             if (x < p.line.length * 5 || x > w - p.line.length * 5 || y < top + 46 || y > bottom - 23) {
+                continue
+            }
+            if (
+                !hover &&
+                Math.abs(x - w * 0.5) < clearance * 0.52 + p.line.length * 4 &&
+                Math.abs(y - center) < clearance * 1.12
+            ) {
                 continue
             }
             let fit = true
