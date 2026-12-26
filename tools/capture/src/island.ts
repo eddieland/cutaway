@@ -19,6 +19,12 @@ const browser = await chromium.launch({
 
 // Asterisk takes a frame. An at-sign walks by map. Question mark checks a visible consequence.
 const routes = {
+    ranger: `
+0:*beach 4:*depart 7:*gap 8:*routes 0.4:pin-wheel 5.8:*wheel 1:to-prize 5.6:*terms 0.5:wager
+2.73:answer 8:?Won 1:*prize 0.7:victory 5.1:fit 1.7:*return 0.2:to-boat 4:*pier 1:sail 9.4:?Ranger 0:*home`,
+    miller: `
+0.1:pin-stem 3.3:work-stem 56:to-bench 5:to-cart 5:load 1:to-bench 4:*terms 1:share
+2.2:*pole 1:to-wheel 5:fit 1.7:to-boat 4:*pier 1:sail 9.4:?Miller 0:*home`,
     veteran: `
 0:*arrival 1.4:pin-wheel 4.8:to-prize 4.1:*prize 1:engage
 1.8:*rail 0.7:*lift 0.23:answer 0.34:*answer
@@ -49,7 +55,7 @@ const routes = {
 }
 
 async function play(name: keyof typeof routes) {
-    const touch = name === 'silent' || name === 'impatient'
+    const touch = name === 'silent' || name === 'impatient' || name === 'ranger' || name === 'miller'
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }
     const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch })
     const errors: string[] = []
@@ -159,7 +165,14 @@ async function play(name: keyof typeof routes) {
     const read = () => page.locator('body').innerText()
     async function command(input: string) {
         const [dt, key = ''] = input.split(':')
-        await advance(Number(dt))
+        // Let a newly docked panel resize the camera before recording the last second of the shot.
+        if (key.startsWith('*') && Number(dt) > 1) {
+            await advance(Number(dt) - 1)
+            await page.evaluate(() => document.body.offsetHeight)
+            await advance(1)
+        } else {
+            await advance(Number(dt))
+        }
         const before = await read()
         peak = Math.max(peak, before.trim().split(/\s+/u).length)
         if (key === 'sail') {
@@ -186,6 +199,7 @@ async function play(name: keyof typeof routes) {
         }
     }
     try {
+        await page.evaluate(() => document.fonts.ready)
         await advance(0)
         const words = (await read()).trim().split(/\s+/u).length
         for (const id of ['pin-stem', 'pin-rook']) {
@@ -196,6 +210,7 @@ async function play(name: keyof typeof routes) {
             // oxlint-disable-next-line no-await-in-loop -- every tap depends on the previous one
             await command(input)
         }
+        assert.ok((await read()).includes('Mail delivered'))
         await tap('enter')
         await page.waitForURL(/\/old-world\.html\?skip$/u)
         await page.evaluate(() => document.fonts.ready)
@@ -215,7 +230,7 @@ async function play(name: keyof typeof routes) {
     }
 }
 try {
-    for (const name of ['veteran', 'impatient', 'silent', 'new'] as const) {
+    for (const name of ['ranger', 'miller', 'veteran', 'impatient', 'silent', 'new'] as const) {
         if (process.argv.length === 2 || process.argv.includes(name)) {
             // oxlint-disable-next-line no-await-in-loop -- share one software GPU
             await play(name)

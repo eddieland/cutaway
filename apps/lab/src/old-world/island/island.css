@@ -37,6 +37,13 @@ header {
     align-items: center;
     padding: 6px 14px 6px 9px;
 }
+#title small {
+    display: block;
+    color: var(--thread);
+    font:
+        normal var(--size)/1.08 'Bellwick Book',
+        sans-serif;
+}
 header .keys {
     pointer-events: auto;
 }
@@ -54,10 +61,14 @@ header .keys {
     touch-action: manipulation;
     transition: none;
 }
+#markers #pin-wheel.bw-primary {
+    color: var(--deep);
+    background: var(--metal);
+}
 #markers button:hover {
     background: #25415e;
 }
-#markers:not(.map) button::after {
+#markers:not(.map, .crossing) button::after {
     content: '';
     position: absolute;
     left: calc(50% - 7px);
@@ -75,6 +86,8 @@ header .keys {
     max-width: 94%;
     pointer-events: none;
     text-align: center;
+    text-wrap: balance;
+    white-space: pre-line;
 }
 #say:empty {
     display: none;
@@ -204,7 +217,7 @@ section progress,
     text-align: center;
 }
 #vitals:empty,
-.battle #title {
+.battle:has(#fight) #title {
     display: none;
 }
 #vitals .now,
@@ -225,7 +238,7 @@ section progress,
 #vitals div:last-child progress {
     accent-color: #ffab6a;
 }
-.battle header {
+.battle:has(#fight) header {
     justify-content: flex-end;
 }
 .battle main {
@@ -427,6 +440,16 @@ section progress,
     .bw-large #buy-shafts {
         flex-grow: 1.2;
     }
+    .bw-large #title .gate,
+    #coast:has(.map) #title small {
+        display: none;
+    }
+    .bw-large section:has(#wager, #share) {
+        font-size: 25px;
+        gap: 5px;
+    }
+    .bw-large #title small,
+    .bw-large .shop button,
     .bw-large #markers button {
         font-size: 24px;
     }

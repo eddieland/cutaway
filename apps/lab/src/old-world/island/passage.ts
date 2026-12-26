@@ -30,6 +30,11 @@ export class Passage {
         scale: 0,
     }
     sold = { wood: false, roll: false, shafts: false, scale: false }
+    // A promised seat replaces the corresponding sale at Nell's. Each coat boards only once.
+    shared = false
+    wager = false
+    miller = false
+    ranger = false
     // A packet can hold both provisions and freight. Spend personal goods first in a fight.
     loose = { roll: 0, shafts: 0 }
     marks = { Cutting: 0, Baking: 0, Binding: 0 }
@@ -67,10 +72,19 @@ export class Passage {
         }
         return n
     }
+    booked(k: Bid) {
+        return this.sold[k] || (k === 'roll' && this.miller) || (k === 'shafts' && this.ranger)
+    }
     get passengers() {
-        return Number(this.sold.roll) + Number(this.sold.shafts) + Number(this.sold.scale)
+        return Number(this.booked('roll')) + Number(this.booked('shafts')) + Number(this.sold.scale)
+    }
+    get target() {
+        return this.wager ? 34 : 28
     }
     get total() {
+        if (this.job === 'wax' && this.shared) {
+            return duration.wax / 2
+        }
         return this.job === 'cap' ? this.flask.end : this.job ? duration[this.job] : 0
     }
     load() {
@@ -85,7 +99,7 @@ export class Passage {
     }
     sell(k: Bid) {
         const b = bids[k]
-        if (this.sold[k] || this.stock[k] < b.units) {
+        if (this.booked(k) || this.stock[k] < b.units) {
             return 'Order closed or short.'
         }
         if (!this.stock.coins && !this.free && k === 'shafts') {
@@ -100,7 +114,11 @@ export class Passage {
         this.stock[k] -= b.units
         this.stock.coins += b.pay
         this.sold[k] = true
-        return k === 'wood' ? '+8 coins. Four lengths delivered.' : `+${b.pay} coins. Another passenger boards.`
+        if (k === 'wood') {
+            return this.stock.wood ? '+8 coins. Wood left for the flagpole.' : '+8 coins for the ferry trip.'
+        }
+        const rider = k === 'roll' ? 'Miller' : k === 'shafts' ? 'Ranger' : 'Diver'
+        return `${rider} booked · +${b.pay} coins`
     }
     buy(k: 'roll' | 'chips' | 'shafts') {
         const cost = k === 'roll' ? 7 : 3
@@ -127,12 +145,15 @@ export class Passage {
         this.stock[k] -= count
         this.loose[k] = Math.min(this.loose[k], this.stock[k])
     }
-    check(job: Job) {
+    check(job: Job, share = false) {
         if (this.pole) {
             return 'Set the pole down for two-handed work.'
         }
         const { wood, sheaf } = this.stock
         if (job === 'wax') {
+            if (share && (!this.stock.roll || this.booked('roll'))) {
+                return 'The miller needs a roll and an open seat.'
+            }
             if (!wood) {
                 return 'Take straight wood from the cart.'
             }
@@ -158,11 +179,12 @@ export class Passage {
         }
         return ''
     }
-    start(job: Job, high = false) {
-        const block = this.check(job)
+    start(job: Job, high = false, share = false) {
+        const block = this.check(job, share)
         if (block) {
             return block
         }
+        this.shared = job === 'wax' && share
         this.job = job
         this.lots = job === 'cut' ? 5 : job === 'reap' ? 5 : job === 'bind' ? 2 : job === 'stem' ? 10 : 1
         this.remaining = this.total
@@ -179,7 +201,7 @@ export class Passage {
         if (!j) {
             return ''
         }
-        const block = this.check(j)
+        const block = this.check(j, this.shared)
         if (block) {
             this.job = undefined
             return block
@@ -197,11 +219,15 @@ export class Passage {
                 f.eyes = 0
             }
             note = f.full
-                ? 'Ten drops. Wax wood at the bench.'
+                ? 'Flask full · Make the ferry flagpole.'
                 : f.taken > stolen
                   ? 'The rook stole the extra drop.'
                   : `Sap ${f.sap} / 10`
         } else if (j === 'wax') {
+            if (this.shared) {
+                this.spend('roll', 1)
+                this.miller = true
+            }
             this.stock.wood--
             f.sap = 0
             this.pole = true
@@ -209,19 +235,19 @@ export class Passage {
             if (this.poles % 10 === 0) {
                 this.marks.Binding++
             }
-            note = 'On your shoulder. Match the wheel.'
+            note = this.shared ? 'Miller booked · Take the pole to the wheel.' : 'Pole ready · Fix the ferry wheel.'
         } else if (j === 'bake') {
             this.stock.sheaf--
             this.stock.roll += 5
             this.loose.roll += 5
             this.marks.Baking++
-            note = 'Five Hearth rolls. Nell buys five.'
+            note = this.booked('roll') ? 'Five rolls for the journey.' : 'Five rolls · Book the miller at Nell’s.'
         } else if (j === 'bind') {
             this.stock.wood--
             this.stock.shafts += 6
             this.loose.shafts += 6
             this.marks.Binding++
-            note = 'Six rook shafts.'
+            note = this.booked('shafts') ? 'Six more bow shots.' : 'Six shafts · Book the ranger at Nell’s.'
         } else {
             this.stock[j === 'cut' ? 'wood' : 'sheaf']++
             this.marks.Cutting++
@@ -249,15 +275,16 @@ export class Passage {
             this.brass = false
         }
         this.installed = true
-        return 'Bellwick answers. The ferry can sail.'
+        return 'Wheel fixed · The ferry is coming back!'
     }
     get ammunition() {
         return this.style === 'Bow' ? this.stock.shafts : this.style === 'Spark' ? this.stock.chips : Infinity
     }
-    engage(foe: Beast, seed = seeds[foe]) {
+    engage(foe: Beast, seed = seeds[foe], wager = false) {
         if (!this.ammunition) {
             return 'Empty packet. Borrow a Reed knife.'
         }
+        this.wager = foe === 'Prize bout' && wager && !this.booked('shafts') && !this.installed && !this.brass
         const g = bout(this.style, this.build, foe, seed)
         g.left.hp = this.health
         g.left.food = Math.min(this.stock.roll, 2)
@@ -315,14 +342,19 @@ export class Passage {
             this.hurt = 0
             this.message = 'Loose cargo lost. Kit and seal safe.'
         } else if (!g.right.hp) {
-            if (g.guest && g.points >= 28) {
-                this.verdict = 'mudPie takes the brass'
-                this.message = 'Change one beat. Same dice.'
+            if (g.guest && 55 - g.points < this.target) {
+                this.verdict = this.wager ? 'Missed the wager' : 'mudPie takes the brass'
+                this.message = 'No pole won. Change one beat or craft it.'
             } else {
                 this.verdict = 'Won'
                 if (g.guest) {
                     this.brass = true
-                    this.message = 'Brass buys a pole at the wheel.'
+                    if (this.wager) {
+                        this.ranger = true
+                    }
+                    this.message = this.wager
+                        ? 'Ranger booked · Brass pays for the pole.'
+                        : 'Brass pays for a flagpole.'
                 } else if (this.foe === 'Fen latch' && !this.sold.scale && !this.stock.scale) {
                     if (this.free) {
                         this.stock.scale++

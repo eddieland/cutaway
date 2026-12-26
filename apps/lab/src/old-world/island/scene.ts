@@ -3,7 +3,7 @@ import { feathers, fenLatch, kilnRam, maltRook, pincer } from '../combat/quarry.
 import { Contacts } from '../contact.ts'
 import { Lights } from '../lights.ts'
 import { fabric } from '../materials.ts'
-import { label } from '../menus/roll.ts'
+import { label, still } from '../menus/roll.ts'
 import { clamp, gold, Mesh, oak, timber } from '../mesh.ts'
 import { bones, impact, period, Rig } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
@@ -55,7 +55,16 @@ function model(b: Batch, x: number, y: number, z: number, yaw: number, size: num
 
 function sleeve(count: number) {
     const m = figure(count === 0 ? 2 : 0, true)
+    // The seal on the post bag belongs to the courier, even under borrowed sleeves.
     m.dye = 0
+    m.bone = m.part = 0
+    m.surface = fabric.plank
+    m.tube([-0.17, 1.47, -0.13], [0.15, 1.02, -0.16], 0.041, 0.042, 0x8a4c28)
+    m.box(0.055, 0.98, -0.19, 0.48, 0.35, 0.22, 0x6c341a, 0.95)
+    m.box(0.055, 1.03, -0.3, 0.49, 0.21, 0.045, 0xd59143)
+    m.box(0.055, 1.13, -0.24, 0.37, 0.14, 0.075, 0xfff0bf)
+    m.tri([-0.165, 1.13, -0.327], [0.055, 0.98, -0.33], [0.275, 1.13, -0.327], 0xffedba)
+    m.tube([0.055, 1, -0.33], [0.055, 1, -0.37], 0.066, 0.066, 0xd12516, 8)
     m.bone = 10
     for (let i = 0; i < count; i++) {
         const y = 0.87 + i * 0.139
@@ -129,6 +138,8 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         pitch: 0.38,
         zoom: 1,
         sailing: 0,
+        opening: true,
+        away: 0,
         fraction: 0,
         start: true,
     }
@@ -184,6 +195,16 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
             r = small ? 9 : 10,
             yaw = state.yaw,
             zoom = state.zoom * (small ? 1 : 0.85)
+        // A glance past the broken wheel to the ferry. The first input takes the camera back.
+        if (state.opening && !still.matches && time < 10) {
+            const t = clamp(Math.min((time - 2.45) / 1.85, (10 - time) / 2.9))
+            const glance = t * t * (3 - 2 * t)
+            x += 1.65 * glance
+            z -= 21 * glance
+            y += 1.78 * glance
+            pitch += (0.29 - pitch) * glance
+            yaw = -0.045 * glance
+        }
         if (overview) {
             x = 0
             z = 0
@@ -220,7 +241,9 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
             yaw = wide ? 0.21 : s === 'cap' ? -0.94 : -0.58
             r = wide ? 10 : s === 'cap' || s === 'prize' || s === 'ram' ? 6.4 : 5.3
             if (s === 'wheel') {
-                r = Math.max(r, 13.8 * Math.min(1, (view.width * 1.22) / view.height))
+                // Leave room above the spoke for the missing flag, below for the courier.
+                y = 3.76
+                r = Math.max(r, 16 * Math.min(1, (view.width * 1.22) / view.height))
             }
             zoom = 1
             if (s === 'prize' || s === 'ram' || s === 'rook' || s === 'latch') {
@@ -268,7 +291,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
             }
         }
         model(hull, sx, sy, sz, boatYaw, 1)
-        if (p.installed) {
+        if (p.installed || state.away < 1) {
             model(sheet, sx, sy, sz, boatYaw, 1)
         }
         if (p.pole) {
@@ -373,19 +396,43 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         pose(crowd, 0, 0, 0, -0.36, 0x258771, 0x49332e, 0xbc7e45, 0x67371a, 0, 0.08, Math.sin(time * 2) * 0.34, 1, 3)
         pose(crowd, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 0, 23)
         pose(bow, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 24, 23)
-        // Each sale empties one place on shore and fills a particular seat.
+        // Keep the helmsman at the tiller on the empty run as well as the return.
+        pose(
+            crowd,
+            sx - 2.27 * Math.cos(boatYaw),
+            sy,
+            sz + 2.27 * Math.sin(boatYaw),
+            boatYaw + 1.57,
+            0x267860,
+            0x49332e,
+            0xbc7e45,
+            0x67371a,
+            0,
+            0.12,
+            0.13,
+            1,
+            6,
+        )
+        // Each booking empties one place on shore and fills a particular seat.
         for (let i = 0; i < 3; i++) {
-            const aboard = i === 0 ? p.sold.roll : i === 1 ? p.sold.shafts : p.sold.scale
+            const aboard =
+                p.installed && !state.away && (i === 0 ? p.booked('roll') : i === 1 ? p.booked('shafts') : p.sold.scale)
             const u = i === 1 ? -1.96 : 1.05 + (i === 2 ? 0.97 : 0)
             const v = i === 1 ? 0.62 : -0.61
             const x = aboard
                 ? sx + u * Math.cos(boatYaw) + v * Math.sin(boatYaw)
                 : i === 0
-                  ? -7.5
+                  ? -4.44
                   : i === 1
-                    ? -4.44
+                    ? 6.2
                     : 5.5
-            const z = aboard ? sz - u * Math.sin(boatYaw) + v * Math.cos(boatYaw) : i === 0 ? -5 : i === 1 ? -1 : -7.05
+            const z = aboard
+                ? sz - u * Math.sin(boatYaw) + v * Math.cos(boatYaw)
+                : i === 0
+                  ? -1
+                  : i === 1
+                    ? -6.8
+                    : -7.05
             pose(
                 crowd,
                 x,
@@ -403,10 +450,15 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                 i + 4,
             )
         }
+        if (p.installed && !state.sailing) {
+            // The answering flag above Bellwick's pier.
+            model(staff, 1.85, 1.02, -39, 0, 1.38)
+            gpu.draw(staff, 2)
+        }
         if (state.sailing) {
-            // A coat on the pier for each arrival. The ferryman waits even for a solo crossing.
+            // A coat on the pier for each arrival. The postmaster waits even for a solo crossing.
             for (let i = 0; i < 4; i++) {
-                if ((i === 0 && !p.sold.roll) || (i === 1 && !p.sold.shafts) || (i === 2 && !p.sold.scale)) {
+                if ((i === 0 && !p.booked('roll')) || (i === 1 && !p.booked('shafts')) || (i === 2 && !p.sold.scale)) {
                     continue
                 }
                 pose(
@@ -443,11 +495,12 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         time += dt
         const f = p.game
         progress = clamp(state.sailing / 9)
-        const sailTime = progress * progress * (3 - 2 * progress)
+        const trip = state.sailing ? progress : state.away
+        const sailTime = trip * trip * (3 - 2 * trip)
         sx = 1.59 - 1.59 * sailTime
         sz = -12.36 - 22 * sailTime
         sy = 0.047 * Math.sin(time * 2)
-        boatYaw = 1.55 * clamp(state.sailing / 2.4)
+        boatYaw = state.sailing ? 1.55 * clamp(state.sailing / 2.4) : (p.installed ? -1 : 1) * 1.55 * clamp(trip * 4)
         if (p.installed) {
             angle += dt * 0.59
         }
@@ -523,6 +576,9 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         pass(true)
         pass(false)
         ink.clearRect(0, 0, view.width, view.height)
+        if (state.opening && time >= 3.7 && time < 7.4 && !still.matches && view.project(0, 8.5, -46)) {
+            label(ink, 'Bellwick', view.sx, Math.max(92, view.sy), '#ffdf87')
+        }
         if (f) {
             if (p.last?.a.ringing && elapsed < 0.59) {
                 view.project(hx, 1.04, hz)

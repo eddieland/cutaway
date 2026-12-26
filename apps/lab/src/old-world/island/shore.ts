@@ -5,7 +5,7 @@ function spot(x: number, z: number, h: number, title: string, beast?: Beast) {
     return { x, z, h, title, beast }
 }
 export const sites = {
-    wheel: spot(-2, -6, 7.7, 'Signal wheel'),
+    wheel: spot(-2, -6, 7.7, 'Ferry wheel'),
     boat: spot(2, -11, 3, 'Bellwick'),
     stem: spot(-3, 4, 1.38, 'Draw sap'),
     rook: spot(3, 4, 2, 'Malt rook', 'Malt rook'),

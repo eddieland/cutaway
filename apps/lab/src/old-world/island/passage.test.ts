@@ -135,3 +135,59 @@ test('Shoot personal shafts first and spill only the loose shares on a fall', ()
     assert.equal(p.stock.roll, 2)
     assert.equal(p.marks.Binding + p.marks.Baking, 2)
 })
+
+test('The miller trades help for one roll only on completion and cannot board twice', () => {
+    const p = new Passage()
+    p.load()
+    p.flask.sap = 10
+    assert.equal(p.start('wax', false, true), '')
+    assert.equal(p.total, 1.8)
+    p.job = undefined
+    assert.equal(p.stock.roll, 2)
+    assert.equal(p.passengers, 0)
+    p.start('wax', false, true)
+    p.finishLot()
+    assert.equal(p.pole, true)
+    assert.equal(p.stock.roll, 1)
+    assert.equal(p.stock.wood, 4)
+    assert.equal(p.passengers, 1)
+    assert.equal(p.sold.roll, false)
+    assert.equal(p.booked('roll'), true)
+    p.stock.roll = 5
+    p.sell('roll')
+    assert.equal(p.stock.roll, 5)
+    assert.equal(p.passengers, 1)
+    p.fit()
+    assert.equal(p.installed, true)
+})
+
+test('The same 32 damage wins a pole or misses the higher bid. Winning 34 pays both fares', () => {
+    for (const wager of [false, true]) {
+        const p = new Passage()
+        p.style = 'Bow'
+        p.build = 'Half'
+        p.engage('Prize bout', 106, wager)
+        for (let i = 0; i < 40 && !p.verdict; i++) {
+            p.step()
+        }
+        assert.equal(p.game?.points, 23)
+        assert.equal(p.brass, !wager)
+        assert.equal(p.passengers, 0)
+    }
+    const p = new Passage()
+    p.engage('Prize bout', 106, true)
+    for (let i = 1; i <= 40 && !p.verdict; i++) {
+        if (i === 5) {
+            p.order = 'answer'
+        }
+        p.step()
+    }
+    assert.equal(p.target, 34)
+    assert.equal(p.brass, true)
+    assert.equal(p.ranger, true)
+    assert.equal(p.passengers, 1)
+    p.sell('shafts')
+    assert.equal(p.stock.shafts, 12)
+    p.fit()
+    assert.equal(p.installed, true)
+})

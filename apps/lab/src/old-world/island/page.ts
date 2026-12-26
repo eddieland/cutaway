@@ -7,7 +7,7 @@ import { workshop } from '../knock.ts'
 import { gate } from '../menus/gate.ts'
 import { button as menuButton, cues, icon as picture, slot } from '../menus/index.ts'
 import type { Icon } from '../menus/index.ts'
-import { identify, price, sizeKey, volume } from '../menus/roll.ts'
+import { identify, price, sizeKey, still, volume } from '../menus/roll.ts'
 import { clamp } from '../mesh.ts'
 import { beat } from '../skills/cut.ts'
 import { bids, goods, orders, Passage, seeds } from './passage.ts'
@@ -66,14 +66,15 @@ const activity: Record<Job, string> = {
     bind: 'Binding shafts',
 }
 const challenges = {
-    'Malt rook': 'Two pecks. Answer when the wings lift.',
-    'Kiln ram': 'Step back as the forefeet rise.',
-    'Prize bout': 'Deal 28 before mudPie. Win the brass.',
-    'Fen latch': 'Answer the nip. Back from the crush.',
+    'Malt rook': 'Practice for the pole prize. Answer when the wings lift.',
+    'Kiln ram': 'Practice for the prize. Step back as the forefeet rise.',
+    'Prize bout': 'Win brass for the pole. Outscore mudPie against the ram.',
+    'Fen latch': 'Win a scale for the diver’s fare. Answer the nip. Back from the crush.',
 }
 let hud: 'bag' | 'kit' | undefined
 let now = 0
 let expires = 0
+let sceneLine = 0
 let seed = 0
 let shotClock = 0
 let struck = 0
@@ -89,7 +90,94 @@ let selected: { good: Good; index: number } | undefined
 function quantity(n: number, unit: string) {
     return `${n} ${unit}${n === 1 ? '' : 's'}`
 }
+// Only the current purpose. Recompute it after a loss, trade or dropped tool as well as a success.
+const opening = [
+    'I’ve got mail for Bellwick.\nThere goes my ferry!',
+    'I missed it! The wheel can call the ferry back.',
+    'The wheel’s broken. It needs a flagpole to call the ferry.',
+    'Choose at the wheel.\nCraft a pole or beat the archer\nto call the ferry.',
+]
+function aim() {
+    if (state.opening) {
+        return opening[sceneLine] ?? ''
+    }
+    if (state.sailing) {
+        return ended ? 'Mail delivered to Bellwick.' : 'Mail aboard · Bound for Bellwick'
+    }
+    if (state.overview && !hud && !p.job) {
+        if (p.installed) {
+            return `Ferry · ${p.passengers} booked`
+        }
+        if (p.pole || p.brass) {
+            return p.pole ? 'Fit pole at wheel' : 'Buy pole at wheel'
+        }
+        return p.flask.sap || p.stock.wood
+            ? `Pole · Wood ${p.stock.wood} · Sap ${p.flask.sap}/10`
+            : 'Fix wheel for ferry'
+    }
+    if (p.game && !p.verdict) {
+        return ''
+    }
+    if (p.installed) {
+        return state.away
+            ? 'Wheel fixed · The ferry is coming back!'
+            : `Ferry here · ${p.passengers} booked\nBoard for Bellwick`
+    }
+    if (p.pole || p.brass) {
+        return p.pole
+            ? 'Flagpole ready · Fix the wheel to call the ferry.'
+            : 'Brass won · Buy the ferry pole at the wheel.'
+    }
+    if (grounded && nearby()) {
+        return 'Pole on ground · Lift it for the wheel.'
+    }
+    if (state.site === 'nell' || state.site === 'boat') {
+        return `${p.passengers} booked · Fix the wheel for the ferry.`
+    }
+    if (state.site === 'prize') {
+        return p.game ? 'No ferry pole yet · Retry or craft one.' : 'Buy a pole to call the ferry.'
+    }
+    if (p.game && (p.foe === 'Malt rook' || p.foe === 'Kiln ram')) {
+        return 'Practice over · Win a pole in the prize bout.'
+    }
+    if (state.site === 'wheel') {
+        return 'The flag belongs in that gap.'
+    }
+    if (p.job === 'wax') {
+        return p.shared ? 'The miller is helping with the flagpole.' : 'Making the missing pole for the wheel.'
+    }
+    if (p.job === 'bind') {
+        return p.booked('shafts') ? 'Binding bow shots.' : 'Six shafts buy the ranger a seat at Nell’s.'
+    }
+    if (state.site === 'field' || state.site === 'oven') {
+        return p.booked('roll')
+            ? 'Miller booked · Bake bread for the road.'
+            : p.stock.roll >= 5
+              ? 'Rolls ready · Book the miller at Nell’s.'
+              : `Miller’s fare · ${p.stock.sheaf} sheaves · ${p.stock.roll}/5 rolls`
+    }
+    if (p.stock.scale && !p.sold.scale) {
+        return 'Scale won · Book the diver at Nell’s.'
+    }
+    if (p.flask.full) {
+        return p.stock.wood ? 'Wood and sap ready. Make the missing pole.' : 'Sap ready · Get wood for the flagpole.'
+    }
+    if (p.stock.wood || p.flask.sap || state.site === 'stem' || state.site === 'cap' || state.site === 'bench') {
+        return `Ferry flagpole · ${p.stock.wood ? 'Wood ready' : 'Need wood'} · Sap ${p.flask.sap}/10`
+    }
+    if (p.passengers) {
+        return `${p.passengers} booked · Craft or win a ferry pole.`
+    }
+    return opening[3] ?? ''
+}
+function remind() {
+    expires = 0
+    say.textContent = aim()
+}
 function note(line: string, seconds = 4) {
+    if (!line) {
+        return
+    }
     say.textContent = line
     expires = now + seconds
 }
@@ -156,7 +244,13 @@ function go(k: Site) {
     state.yaw = 0
     w.visit(k)
     paint()
-    note(sites[k].title)
+    if (!p.brass && !p.pole && !p.installed && (k === 'prize' || k === 'bench')) {
+        note(k === 'prize' ? 'To the yard · Win brass for the ferry pole.' : 'To the bench · Wax the ferry pole.')
+    } else if (k === 'nell') {
+        note('To Nell · Book a neighbor’s seat.')
+    } else if (k !== 'wheel' && k !== 'boat') {
+        note(`${sites[k].title} · ${aim()}`)
+    }
 }
 function link(parent: HTMLElement, k: Site, label = sites[k].title, hot = false) {
     return button(parent, label, () => go(k), `to-${k}`, hot)
@@ -187,7 +281,7 @@ function job(parent: HTMLElement, key: Job, title: string, high = false) {
             act(p.start(key, high))
         },
         high ? 'high' : key === 'cap' ? 'low' : `work-${key}`,
-        !p.check(key) && key !== 'cap',
+        !p.check(key) && key !== 'cap' && (key !== 'bind' || !p.flask.full),
     )
     if (key === 'cap' && high === p.flask.soft) {
         b.insertAdjacentHTML('afterbegin', picture('bell'))
@@ -280,7 +374,7 @@ function satchel() {
             )
         }
         if (k === 'wood' || k === 'flask') {
-            link(actions, 'bench', 'Wax pole')
+            link(actions, 'bench', 'Ferry pole')
         }
         if (k === 'axe') {
             link(actions, 'stem')
@@ -288,12 +382,20 @@ function satchel() {
         if (k === 'sheaf') {
             link(actions, 'oven')
         }
-        link(actions, 'nell', 'Trade')
+        link(actions, 'nell', 'Trade for seats')
     } else {
         add('p', `Cutting ${p.marks.Cutting} · Baking ${p.marks.Baking} · Binding ${p.marks.Binding} · Wear ${p.wear}`)
     }
     if (!p.free && p.stock.wood >= 4 && !p.sold.wood && !k) {
-        link(row(), 'nell', 'Nell buys four lengths')
+        link(row(), 'nell', 'Earn 8 · Sell Nell four lengths')
+    } else if (!k && !grounded && !p.job && !p.installed) {
+        if (p.pole || p.brass) {
+            link(row(), 'wheel', 'Call ferry · Fix wheel')
+        } else {
+            const routes = row()
+            link(routes, 'bench', 'Craft pole')
+            link(routes, 'prize', 'Win pole')
+        }
     }
     if (p.pole || grounded || pile.length > 0) {
         const actions = row()
@@ -381,13 +483,13 @@ function sleeves() {
         true,
     )
 }
-function start(seedValue: number) {
+function start(seedValue: number, wager = false) {
     const foe = state.site && sites[state.site].beast
     if (!foe) {
         return
     }
     seed = seedValue
-    const error = p.engage(foe, seed)
+    const error = p.engage(foe, seed, wager)
     shotClock = 0
     state.fraction = 0
     act(error)
@@ -410,16 +512,20 @@ function fight() {
     const g = p.game
     const a = g.left,
         b = g.right
-    const race = g.guest ? `You ${55 - b.hp - g.points}  ·  mudPie ${g.points}  ·  Target 28` : ''
+    const race = g.guest ? `You ${55 - b.hp - g.points}  ·  mudPie ${g.points}  ·  Target ${p.target}` : ''
     if (p.verdict) {
-        add('h2', p.verdict)
+        add('h2', race && p.verdict === 'Won' ? 'Won against the archer' : p.verdict)
         add('p', p.message)
         if (race) {
             add('p', race)
         }
         add('p', `Retry with ${p.health}/${a.max} health · ${quantity(p.stock.roll, 'roll')}`)
         const actions = row()
-        button(actions, 'Retry · same dice', () => start(seed), 'retry')
+        const retryWager = p.wager && !p.brass
+        button(actions, retryWager ? 'Retry · 34' : 'Retry · same dice', () => start(seed, retryWager), 'retry')
+        if (retryWager) {
+            button(actions, 'Pole only · 28', () => start(seed), 'lower')
+        }
         button(
             actions,
             'Leave',
@@ -433,7 +539,7 @@ function fight() {
         if (p.foe === 'Fen latch' && p.stock.scale && !p.sold.scale) {
             button(
                 actions,
-                'Sell scale',
+                'Book diver · Sell scale',
                 () => {
                     p.game = undefined
                     go('nell')
@@ -441,10 +547,10 @@ function fight() {
                 'cash',
                 true,
             )
-        } else if (p.brass || p.pole) {
+        } else if (!p.installed && (p.brass || p.pole)) {
             button(
                 actions,
-                'Wheel',
+                p.pole ? 'Fix ferry wheel · Fit pole' : 'Call ferry · Take brass to wheel',
                 () => {
                     p.game = undefined
                     go('wheel')
@@ -477,7 +583,7 @@ function fight() {
     }
     const { left, right } = preview()
     if (race) {
-        add('p', race)
+        add('p', `${p.wager ? 'Pole + ranger' : 'Ferry pole'} · ${race}`)
     }
     if (heavy) {
         const retreat =
@@ -554,17 +660,18 @@ function work(j: Job) {
     )
 }
 function trade() {
-    heading(`Nell · ${quantity(p.stock.coins, 'coin')}`, 'Bread, shafts and a scale bring passengers.')
+    heading(`Nell · ${quantity(p.stock.coins, 'coin')}`, 'Earn coins or give a neighbor passage.')
     const source = { roll: 'field', shafts: 'bench', scale: 'latch', wood: 'cart' } as const
-    const goodsLabel = { wood: 'lengths', roll: 'rolls', shafts: 'shafts', scale: 'scale' }
+    const goodsLabel = { wood: 'wood', roll: 'rolls', shafts: 'shafts', scale: 'scale' }
+    const benefit = { wood: 'Purse', roll: 'Miller', shafts: 'Ranger', scale: 'Diver' }
     for (const k of orders) {
-        if (!p.sold[k]) {
+        if (!p.booked(k)) {
             const b = bids[k]
             const ready = p.stock[k] >= b.units
-            const title = ready ? 'Sell' : 'Find'
+            const title = ready ? 'sell' : 'find'
             const offer = button(
                 row(),
-                `${title} ${b.units} ${goodsLabel[k]}`,
+                `${benefit[k]} · ${title} ${b.units} ${goodsLabel[k]}`,
                 () => {
                     if (ready) {
                         act(p.sell(k))
@@ -604,9 +711,13 @@ function station(site: Site) {
         heading(spot.title, challenges[foe], 'bell')
         const fuel = p.style === 'Blade' ? '' : ` · ${p.ammunition} shots`
         add('p', `${p.build} · ${p.style} · ${p.health} health${fuel}`)
-        add('small', 'Borrowed · Loose cargo at risk')
+        add('small', 'Loose cargo at risk')
+        const canBet = foe === 'Prize bout' && !p.booked('shafts') && !p.brass && !p.installed && !p.pole
         if (foe === 'Prize bout') {
-            add('p', 'The blue archer shoots every fourth beat.')
+            add('p', 'The blue archer shoots every 4 beats.')
+            if (canBet) {
+                add('p', 'Fall short and win nothing.')
+            }
         }
         if (foe === 'Malt rook') {
             add('p', 'Answer swings first. Survivors hit back.')
@@ -621,19 +732,31 @@ function station(site: Site) {
             },
             'borrow',
         )
-        button(actions, p.pole ? 'Brace & fight' : 'Fight', () => start(seeds[foe]), 'engage', true)
+        button(
+            actions,
+            foe === 'Prize bout' ? 'Pole money · Deal 28' : p.pole ? 'Brace & fight' : 'Fight',
+            () => start(seeds[foe]),
+            'engage',
+            true,
+        )
+        if (canBet) {
+            button(row(), 'Pole + ranger’s seat · Risk 34', () => start(seeds[foe], true), 'wager')
+        }
     } else if (site === 'wheel') {
-        heading('Signal wheel', p.installed ? 'The ferry sails for Bellwick.' : 'One waxed pole turns the wheel.')
+        heading(
+            'Ferry wheel',
+            p.installed ? 'The ferry sails for Bellwick.' : 'Call the ferry from Bellwick. Replace the missing pole.',
+        )
         if (p.installed) {
             const actions = row()
+            link(actions, 'boat', 'Board for Bellwick', true)
             if (p.passengers < 3) {
-                link(actions, 'nell', 'Bring passengers', true)
+                link(actions, 'nell', 'Bring neighbors')
             }
-            link(actions, 'boat', 'Board ferry', p.passengers === 3)
         } else if (p.pole || p.brass) {
             button(
                 row(),
-                p.pole ? 'Fit pole' : 'Spend brass · fit pole',
+                p.pole ? 'Call ferry · Fit flagpole' : 'Call ferry · Buy pole with brass',
                 () => {
                     const line = p.fit()
                     fx.knock(true, 3, true)
@@ -644,40 +767,40 @@ function station(site: Site) {
                 true,
             )
         } else {
-            const path = row()
-            link(path, 'bench', 'Make pole')
-            link(path, 'prize', 'Win brass')
-            link(row(), 'nell', 'Three need passage · Nell pays')
+            link(row(), 'bench', 'Craft a flagpole · Wood + sap')
+            link(row(), 'prize', 'Win a flagpole · Beat the archer')
+            link(row(), 'nell', 'Optional seats · Sell to Nell')
         }
     } else if (site === 'boat') {
         heading(
             'Bellwick',
             p.installed
                 ? `${p.passengers} of 3 passengers supplied. Sail any time.`
-                : 'No signal. The wheel needs a flag.',
+                : 'Call the ferry from town. The wheel needs a flagpole.',
         )
         const actions = row()
         if (p.installed) {
-            button(
+            const sail = button(
                 actions,
-                p.passengers ? 'Cross to Bellwick' : 'Sail alone',
+                state.away ? 'Ferry approaching' : p.passengers ? 'Cross to Bellwick' : 'Sail alone to Bellwick',
                 () => {
                     state.sailing = 0.001
                     state.site = undefined
                     paint()
                 },
                 'sail',
-                p.passengers === 3,
+                true,
             )
+            sail.disabled = state.away > 0
         } else {
-            link(actions, 'wheel', undefined, true)
+            link(actions, 'wheel', 'Call ferry · Fix wheel', true)
         }
         if (p.passengers < 3) {
-            link(actions, 'nell', 'Outfit crew', true)
+            link(actions, 'nell', 'Book a neighbor · Nell')
             const wanted = add('div')
             wanted.id = 'recipe'
             for (const k of ['roll', 'shafts', 'scale'] as const) {
-                if (!p.sold[k]) {
+                if (!p.booked(k)) {
                     wanted.insertAdjacentHTML('beforeend', picture(k) + bids[k].units)
                 }
             }
@@ -685,7 +808,7 @@ function station(site: Site) {
     } else if (site === 'nell') {
         trade()
     } else if (site === 'cart') {
-        heading('Straight wood', `${p.cart} in cart · ${quantity(p.free, 'free place')}`)
+        heading('Wood for the flagpole', `Keep one length · ${p.cart} in cart · ${p.free} free`)
         const actions = row()
         if (p.cart && p.free) {
             button(actions, 'Load cart wood', () => act(p.load()), 'load', true)
@@ -696,17 +819,17 @@ function station(site: Site) {
             add('p', 'Bag full. Drop something or sell to Nell.')
         }
         if (p.stock.wood) {
-            if (!p.sold.wood) {
-                link(actions, 'nell', 'Sell four')
+            if (!p.sold.wood && p.stock.wood >= 4) {
+                link(actions, 'nell', 'Earn 8 · Sell four')
             }
-            link(actions, 'bench')
+            link(actions, 'bench', 'Craft flagpole')
         }
     } else if (site === 'stem' || site === 'cap') {
         const active = site === 'cap'
-        heading(active ? 'Sleeping cap' : 'Lined stem', `${p.flask.sap} / 10 sap · Axe and flask`)
+        heading(active ? 'Sleeping cap' : 'Lined stem', 'Seal the flagpole with ten drops of sap.')
         const actions = row()
         if (p.flask.full) {
-            link(actions, 'bench', 'Wax pole', true)
+            link(actions, 'bench', 'Wax the ferry pole', true)
         } else if (active && p.build !== 'Pure' && p.visits < 2) {
             add('p', `Scout twice or borrow Pure. Visits ${p.visits}/2.`)
             button(actions, 'Borrow sleeves', () => {
@@ -723,32 +846,48 @@ function station(site: Site) {
             fx.sound(hz, 0.11, 0.14, false, 0.22)
         } else {
             job(actions, 'stem', 'Draw sap')
-            link(actions, 'cap', 'Try the cap')
+            link(actions, 'cap', 'Faster sap · Try the cap')
         }
     } else if (site === 'bench') {
-        heading('Hot knife & jig')
-        const recipe = add('div')
-        recipe.id = 'recipe'
-        recipe.innerHTML = `${picture('wood')}${p.stock.wood} + ${picture('sap')}${p.flask.sap}/10 = ${picture('pole')}`
-        const actions = row()
+        heading(
+            'Ferry flagpole',
+            p.pole ? 'On your shoulder. Fit it to call the boat.' : 'Ferry repair · 1 wood + 10 sap',
+        )
         if (p.pole) {
-            link(actions, 'wheel', 'Fit pole', true)
+            link(row(), 'wheel', 'Call ferry · Fit pole to wheel', true)
         } else {
+            const recipe = add('div')
+            recipe.id = 'recipe'
+            const sap = `${picture('sap')}${p.flask.sap}/10`
+            recipe.innerHTML = `${picture('wood')}${p.stock.wood} + ${sap} = ${picture('pole')}`
+            const actions = row()
             if (!p.stock.wood) {
-                link(actions, 'cart')
+                link(actions, 'cart', 'Get wood · Cart')
             }
             if (!p.flask.full) {
-                link(actions, 'stem')
+                link(actions, 'stem', 'Get sap · Stem')
             }
             if (p.stock.wood && p.flask.full) {
-                job(actions, 'wax', 'Wax pole')
+                job(actions, 'wax', 'Wax pole · Keep bread')
+                if (!p.booked('roll') && p.stock.roll) {
+                    add('p', '“Share a roll and take me too?”')
+                    button(
+                        row(),
+                        'Pole + miller · 1 roll · 1.8s',
+                        () => {
+                            struck = -1
+                            act(p.start('wax', false, true))
+                        },
+                        'share',
+                    )
+                }
             }
             if (p.stock.wood) {
-                job(actions, 'bind', 'Bind shafts')
+                job(row(), 'bind', 'Bow ammo · Spend wood')
             }
         }
     } else if (site === 'field') {
-        heading('Low field', 'Borrow a hook. One sheaf bakes five.')
+        heading('Low field', 'Feed the miller. One sheaf bakes five rolls.')
         const actions = row()
         if (p.free) {
             job(actions, 'reap', 'Cut sheaves')
@@ -776,7 +915,9 @@ function station(site: Site) {
         } else {
             link(actions, 'field')
         }
-        link(actions, 'nell', 'Sell five')
+        if (!p.booked('roll')) {
+            link(actions, 'nell', 'Book miller · Sell five')
+        }
     }
 }
 function paint() {
@@ -786,11 +927,15 @@ function paint() {
     vitals.replaceChildren()
     tick = undefined
     progress = undefined
-    say.textContent = ''
+    remind()
     panel.hidden = false
     bar.hidden = Boolean(p.game ?? state.sailing)
     markers.hidden = Boolean(p.game ?? hud ?? p.job ?? state.sailing)
     markers.classList.toggle('map', state.overview)
+    const wheel = find('#pin-wheel')
+    wheel.textContent = p.installed || state.overview ? sites.wheel.title : 'Fix wheel'
+    wheel.classList.toggle('bw-primary', !p.installed && !state.overview)
+    find('#pin-rook').textContent = state.overview ? sites.rook.title : 'Spar rook'
     find('#map span').textContent = state.overview ? 'Return' : 'Map'
     find('#bag span').textContent = `Bag ${12 - p.free}/12`
     kit.innerHTML = `${picture('bell')}Sleeves`
@@ -809,11 +954,14 @@ function paint() {
         sleeves()
     } else if (state.sailing) {
         if (ended) {
-            add('h2', 'Bellwick')
+            add('h2', 'Bellwick post')
             const aboard = quantity(p.passengers, 'passenger')
             const purse = quantity(p.stock.coins, 'coin')
             add('p', `${aboard} · ${purse} · ${quantity(p.stock.roll, 'Hearth roll')}`)
             add('p', `Cutting ${p.marks.Cutting} · Binding ${p.marks.Binding} · Baking ${p.marks.Baking}`)
+            if (p.miller || p.ranger) {
+                add('p', p.miller && p.ranger ? 'Miller and ranger home.' : p.miller ? 'Miller home.' : 'Ranger home.')
+            }
             add('p', 'Sleeves returned. The town opens fresh.')
             const actions = row()
             button(actions, 'First island', () => {
@@ -852,7 +1000,7 @@ function paint() {
 
 // Preserve the coast on a narrow map. Fan short leaders out to clear the island.
 const callout: Record<Site, [number, number]> = {
-    boat: [0.6, -236],
+    boat: [0.51, -236],
     wheel: [0.4, -178],
     latch: [0.74, -120],
     prize: [0.87, -60],
@@ -862,7 +1010,7 @@ const callout: Record<Site, [number, number]> = {
     cap: [0.16, 122],
     bench: [0.31, -4],
     nell: [0.57, 26],
-    stem: [0.4, 195],
+    stem: [0.4, 188],
     rook: [0.66, 138],
     ram: [0.86, 76],
 }
@@ -875,19 +1023,26 @@ function position() {
     if (markers.hidden === true) {
         return
     }
+    const overWater = state.opening && !still.matches && now > 2.55 && now < 9.6
+    markers.classList.toggle('crossing', overWater)
     for (const pin of pins) {
         const { key, node } = pin
         const a = sites[key]
         const mapMode = state.overview
         const range = Math.hypot(a.x - w.x, a.z - w.z)
         const visible = mapMode || (!state.site && (range < 6.9 || key === 'wheel' || (key === 'boat' && p.installed)))
-        const h = mapMode ? 0 : key === 'wheel' ? 5.5 : a.h
+        const h = mapMode ? 0 : key === 'wheel' ? 3 : a.h
         const projected = view.project(a.x, h, a.z)
         const x = Math.round(view.sx)
         const y = Math.round(view.sy)
         pin.show = visible && projected && x >= 31 && x <= view.width - 31 && y > 97 && y < view.height - 110
         pin.x = x
         pin.y = y
+        if (overWater) {
+            pin.show = key === 'wheel'
+            pin.x = view.width / 2
+            pin.y = Math.min(view.height - 152, view.height * 0.72)
+        }
         if (mapMode) {
             pin.show = true
             if (view.width < 930) {
@@ -1005,6 +1160,16 @@ function audio() {
         fx.unlock()
     }
 }
+function takeControl() {
+    if (state.opening) {
+        state.opening = false
+        remind()
+    }
+}
+bar.addEventListener('click', takeControl, true)
+markers.addEventListener('click', takeControl, true)
+canvas.addEventListener('pointerdown', takeControl)
+canvas.addEventListener('wheel', takeControl)
 document.addEventListener('pointerdown', audio)
 document.addEventListener('keydown', audio)
 sound.addEventListener('click', () => {
@@ -1046,8 +1211,26 @@ document.addEventListener('keydown', (e) => {
 })
 function update(dt: number) {
     now += dt
-    if (expires <= now && say.textContent) {
-        say.textContent = ''
+    if (state.opening) {
+        const line = now < 3.5 ? 0 : now < 8 ? 1 : now < 13 ? 2 : 3
+        if (line !== sceneLine) {
+            sceneLine = line
+            remind()
+        }
+    }
+    if (!p.installed) {
+        state.away = Math.min(1, state.away + dt / 8)
+    } else if (state.away > 0) {
+        state.away = Math.max(0, state.away - dt / 3)
+        if (!state.away) {
+            if (state.site === 'boat' && !hud) {
+                paint()
+            }
+            remind()
+        }
+    }
+    if (expires && expires <= now) {
+        remind()
     }
     const arrived = w.move(dt)
     if ((grounded || pile.length > 0) && !nearby()) {
@@ -1185,10 +1368,9 @@ function stage() {
             state.site = key
         }
     }
+    state.opening = !stageName
+    state.away = stageName && !p.installed ? 1 : 0
     paint()
-    if (!stageName) {
-        note('Bellwick needs a flag.', 9)
-    }
 }
 stage()
 let last = 0
