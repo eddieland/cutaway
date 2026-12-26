@@ -37,7 +37,7 @@ function cut(m: Mesh, c: number, sides: number, ...rings: Ring[]) {
     }
 }
 
-function face(m: Mesh, style: number) {
+function face(m: Mesh, style: number, close: boolean) {
     m.surface = fabric.plain
     m.dye = 3
     cut(m, white, 6, [1.46, 0.086, 0.078, 0, 0], [1.65, 0.072, 0.083, 0, 0.024])
@@ -52,7 +52,12 @@ function face(m: Mesh, style: number) {
     )
     m.dye = 0
     for (const s of [-1, 1]) {
-        m.tri([0, 1.776, 0.151], [0.032 * s, 1.695, 0.156], [0, 1.7, 0.21], 0xf4bc87, 0x874621, 0xca8355)
+        m.dye = 3
+        if (close) {
+            m.tube([s * 0.098, 1.715, 0.007], [s * 0.148, 1.751, -0.018], 0.034, 0.031, white, 4)
+        }
+        m.tri([0, 1.776, 0.151], [0.032 * s, 1.695, 0.156], [0, 1.7, 0.21], white, 0x999999, 0xe0e0e0)
+        m.dye = 0
         m.quad(
             [s * 0.021, 1.751, 0.157],
             [s * 0.083, 1.76, 0.137],
@@ -73,6 +78,18 @@ function face(m: Mesh, style: number) {
         [1.936, 0.078, 0.086, 0, -0.011],
         [1.94, 0, 0, 0, 0],
     )
+    if (close) {
+        m.part = 6
+        cut(
+            m,
+            white,
+            5,
+            [1.454, 0.022, 0.04, 0, 0.112],
+            [1.635, 0.107, 0.112, 0, 0.081],
+            [1.702, 0.112, 0.076, 0, 0.088],
+        )
+        m.part = 0
+    }
     if (style === 0) {
         for (const s of [-1, 1]) {
             m.tri([0, 1.952, 0], [s * 0.127, 1.808, 0.063], [s * 0.014, 1.815, 0.17], white, 0x666666, 0xababab)
@@ -86,10 +103,15 @@ function face(m: Mesh, style: number) {
             7,
             [1.802, 0.288, 0.259, 0, 0],
             [1.864, 0.17, 0.176, 0, 0],
-            [2.132, 0.093, 0.104, -0.043, -0.046],
-            [2.198, 0, 0, -0.15, -0.167],
+            [2.185, 0.093, 0.104, -0.043, -0.046],
+            [2.289, 0, 0, -0.15, -0.167],
         )
         m.dye = 0
+        if (close) {
+            m.dye = 1
+            cut(m, white, 7, [1.796, 0.291, 0.263, 0, 0], [1.828, 0.292, 0.267, 0, 0])
+            m.dye = 0
+        }
         cut(m, 0xd8a659, 7, [1.863, 0.183, 0.194, 0, 0], [1.907, 0.164, 0.18, -0.01, -0.005])
     } else {
         m.surface = fabric.metal
@@ -142,7 +164,7 @@ function cloak(m: Mesh, hero: boolean) {
     }
 }
 /** Same four joints for a distant outline, an uncovered head, a robe, mail and the red guard. */
-export function figure(style: number) {
+export function figure(style: number, close = false) {
     const m = new Mesh()
     m.surface = fabric.cloth
     const far = style === -1
@@ -150,7 +172,9 @@ export function figure(style: number) {
     if (far) {
         cut(m, white, 4, [0.78, 0.191, 0.182, 0, 0], [1.51, 0.319, 0.213, 0, 0])
         m.dye = 3
-        cut(m, white, 4, [1.53, 0.132, 0.126, 0, 0], [1.84, 0.197, 0.192, 0, 0], [1.942, 0, 0, 0, 0])
+        cut(m, white, 4, [1.55, 0.132, 0.138, 0, 0], [1.823, 0.178, 0.171, 0, 0])
+        m.dye = 5
+        cut(m, white, 4, [1.798, 0.21, 0.21, 0, 0], [2.025, 0, 0, 0, 0])
     } else {
         cut(
             m,
@@ -174,7 +198,18 @@ export function figure(style: number) {
             cloak(m, style === 3)
         }
         m.part = 0
-        face(m, style)
+        face(m, style, close)
+        if (close) {
+            m.dye = 0
+            m.surface = fabric.plank
+            m.box(-0.184, 0.815, 0.102, 0.124, 0.18, 0.133, 0x714527, 0.85)
+            m.box(-0.184, 0.936, 0.117, 0.144, 0.068, 0.136, 0x94562b)
+            m.surface = fabric.metal
+            m.box(-0.18, 0.916, 0.188, 0.036, 0.042, 0.024, gold)
+            for (const sign of [-1, 1]) {
+                m.tube([sign * 0.072, 0.967, 0.142], [sign * 0.143, 0.967, 0.101], 0.014, 0.015, gold, 4)
+            }
+        }
     }
     for (const s of [-1, 1]) {
         m.surface = fabric.cloth
@@ -209,6 +244,11 @@ export function figure(style: number) {
                 [0.112, 0.102, 0.173, x, 0.056],
                 [0.197, 0.066, 0.105, x, -0.012],
             )
+        }
+        if (close) {
+            m.surface = fabric.plain
+            cut(m, 0x301e16, 5, [0.006, 0.112, 0.187, x, 0.073], [0.047, 0.113, 0.19, x, 0.075])
+            cut(m, 0x935826, 5, [0.326, 0.104, 0.12, x, -0.015], [0.365, 0.12, 0.121, x, -0.012])
         }
         m.part += 2
         m.dye = 1
@@ -251,6 +291,18 @@ export function figure(style: number) {
                 [0.867, 0.066, 0.079, u, 0.061],
             )
         }
+        if (close) {
+            m.dye = 3
+            m.tube([u, 0.82, 0.123], [u - 0.081 * s, 0.781, 0.171], 0.039, 0.032, white, 4)
+            m.dye = 1
+            m.surface = fabric.cloth
+            cut(m, white, 5, [1.03, 0.085, 0.105, u, -0.032], [1.108, 0.097, 0.105, u, -0.033])
+            if (style >= 2) {
+                m.dye = 0
+                m.surface = fabric.metal
+                cut(m, 0xb2b8bb, 5, [1.255, 0.143, 0.142, u, 0], [1.313, 0.149, 0.15, u, 0])
+            }
+        }
     }
     return m
 }
@@ -290,6 +342,7 @@ export function pose(
     left: number,
     right: number,
     hat: number,
+    variant = 0,
 ) {
     const i = b.size++ * 12
     const d = b.data
@@ -304,5 +357,5 @@ export function pose(
     d[i + 8] = step
     d[i + 9] = left
     d[i + 10] = right
-    d[i + 11] = hat
+    d[i + 11] = hat + variant * 32
 }

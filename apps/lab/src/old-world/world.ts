@@ -90,6 +90,9 @@ export function build() {
             house(walls, roof, (s === 1) === (j % 2 === 0) ? 0xa6391c : 0x4e5359, (j + (s > 0 ? 1 : 0)) % 4)
             door(panel)
             const target = add(x, z + 2.38, 0.79, 2.4, 'Oak door', 'Enter', 'No lock. No valuables either.')
+            for (const side of [-1, 1]) {
+                lamps.push({ x: x + side * 1.5, y: 1.72, z: z + 2.96 })
+            }
             houses.push({ wall: walls, roof, door: panel, target })
             add(x, z, 2.49, 5.7, 'Weaver’s house', 'Look at', 'The rent includes the draft.')
             for (let k = -2; k <= 2; k++) {

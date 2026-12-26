@@ -2,7 +2,7 @@ import type { View } from './renderer.ts'
 import type { World } from './world.ts'
 
 // Keep only the nearest visible pools. Each entry is a position and a flickering intensity.
-const limit = 10
+const limit = 18
 export class Lights {
     data = new Float32Array(limit * 4)
     distances = new Float32Array(limit)

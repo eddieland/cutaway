@@ -38,7 +38,8 @@ const houses = world.houses.map((h) => ({
     door: gpu.upload(h.door),
     o: h.target,
 }))
-const costumes = [0, 1, 2, 3].map((s) => gpu.upload(figure(s), s === 3 ? 1 : limit))
+const costumes = [0, 1, 2, 3].map((s) => gpu.upload(figure(s, s === 3), s === 3 ? 1 : limit))
+const close = [0, 1, 2].map((s) => gpu.upload(figure(s, true), limit))
 const hands = gpu.upload(tools(), limit + 1)
 const guard = costumes[3]
 if (!guard) {
@@ -278,17 +279,36 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         if (depth && range > (22 + level * 7) ** 2 && !state.flight) {
             continue
         }
-        const b = range > near * near ? distant : (costumes[a.hat] ?? distant)
+        const detailed = !depth && level > 0 && range < (level === 2 ? 16 : 10) ** 2
+        const b = range > near * near ? distant : ((detailed ? close : costumes)[a.hat] ?? distant)
         if (a.tool && b !== distant && !depth) {
-            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, a.step, a.left, a.right, a.hat + a.tool * 4)
+            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, a.step, a.left, a.right, a.hat + a.tool * 4, i + 1)
         }
-        pose(b, o.x, o.y, o.z, a.angle, a.coat, a.pants, a.skin, a.hair, a.step, a.left, a.right, a.hat + a.tool * 4)
+        pose(
+            b,
+            o.x,
+            o.y,
+            o.z,
+            a.angle,
+            a.coat,
+            a.pants,
+            a.skin,
+            a.hair,
+            a.step,
+            a.left,
+            a.right,
+            a.hat + a.tool * 4,
+            i + 1,
+        )
     }
     gpu.draw(distant, 1)
     if (state.tool) {
         hands.data.set(people.data, hands.size++ * 12)
     }
     for (const b of costumes) {
+        gpu.draw(b, 1)
+    }
+    for (const b of close) {
         gpu.draw(b, 1)
     }
     gpu.draw(hands, 1)

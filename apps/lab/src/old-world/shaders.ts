@@ -12,7 +12,7 @@ uniform vec2 focal;
 uniform float time;
 uniform mat4 lightSpace;
 out vec3 world;
-flat out float tag, surface;
+flat out float tag, surface,wear;
 out vec3 local;
 uniform int mode;
 out vec3 pigment;
@@ -23,7 +23,9 @@ vec3 unpackDye(float value){
 }
 void main(){
     float hat=mod(pose.w,4.);
-    float tool=floor(pose.w/4.);
+    float tool=mod(floor(pose.w/4.),8.);
+    float seed=floor(pose.w/32.);
+    wear=fract(seed*.75487766);
     vec3 p=pos, c=color/255.;
     local=pos;
     surface=code.z;
@@ -40,6 +42,17 @@ void main(){
         if(dye==2.) c*=unpackDye(clothes.y);
         if(dye==3.) c*=unpackDye(clothes.z);
         if(dye==4.) c*=unpackDye(clothes.w);
+        if(dye==5.){
+            c*=hat==1.?unpackDye(clothes.x):hat==2.?vec3(.72,.74,.76):unpackDye(clothes.w);
+            if(hat==1.){
+                p.y+=max(0.,p.y-1.79)*1.04;
+                p.xz*=1.66;
+            }
+        }
+        if(part==6.){
+            if(wear<.53)p=vec3(0.,1.71,0.);
+            else p.y=1.7+(p.y-1.7)*(.51+wear*.6);
+        }
         if(dye>=9. && tool!=dye-8.) p=vec3(.28,.78,.091);
         if(part>0. && part<=4.){
             bool leg=part<3.;
@@ -52,6 +65,11 @@ void main(){
         }
         if(part==5.){
             p.x+=.22*sin(time*2.+place.x)*(1.54-p.y);
+        }
+        if(seed>0.){
+            float scale=.892+.212*fract(seed*.381966);
+            float width=.81+.43*fract(seed*.236068);
+            p*=vec3(width,scale,.79+width*.21);
         }
         {
             float a=place.w;
@@ -105,7 +123,7 @@ export const fragmentSource = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 world, pigment;
-flat in float tag,surface;
+flat in float tag,surface,wear;
 in vec3 local;
 uniform highp sampler2DArray patterns;
 uniform sampler2D contact;
@@ -118,7 +136,7 @@ uniform float day,time;
 uniform vec3 rightDir,upDir,forwardDir;
 uniform vec2 focal;
 uniform float rain;
-uniform vec4 lamps[10];
+uniform vec4 lamps[18];
 uniform int lampCount;
 uniform int tier;
 uniform vec2 texel;
@@ -149,7 +167,7 @@ vec3 paintGround(out float seal) {
     float paved=1.-smoothstep(14.6,16.1,r+turf.y);
     vec2 joints=texture(patterns,vec3(p*.242,COBBLE)).rg;
     float grit=texture(patterns,vec3(p*.42,PATH)).r;
-    vec3 grass=vec3(.371,.439,.173)*(1.25*turf.r+.38);
+    vec3 grass=vec3(.334,.353,.149)*(1.06*turf.r+.44);
     vec3 soil=vec3(.58,.451,.278)*(1.36*grit+.32);
     vec3 stones=vec3(.628,.531,.422)*(.1+1.76*joints.r);
     vec3 base=surface==GRASS?grass:mix(pigment,vec3(.61,.65,.68),surface==SNOW?.34:0.);
@@ -178,11 +196,25 @@ vec3 finish(vec3 c){
     float freq=surface==CLOTH||surface==METAL||surface==MAIL?.92:surface==TILE?.356:.43;
     vec2 tex=texture(patterns,vec3(uv*freq,surface)).rg;
     c*=tex.r*1.98;
+    if(surface==MAIL||surface==METAL||surface==CLOTH){
+        c=mix(c,vec3(.34,.235,.149),wear*wear*(.18+.41*smoothstep(.48,.81,tex.y)));
+    }
     if(surface==STONE){
-        float moss=1.-smoothstep(.17,.95,world.y+(.5-tex.y)*.8);
-        c=mix(c,c*vec3(.53,.69,.33),moss);
+        float moss=1.-smoothstep(.31,1.38,world.y+(.5-tex.y)*1.45);
+        c*=.87+.23*tex.y;
+        c=mix(c,c*vec3(.53,.66,.28),moss);
+    }
+    if(surface==CLOTH){
+        float hem=1.-smoothstep(.0,.059,abs(local.y-.396));
+        hem=max(hem,1.-smoothstep(.0,.076,abs(local.y-.21)));
+        c=mix(c,c*vec3(1.35,1.25,1.12)+vec3(.079,.055,.01),hem*tex.y);
+
+        c*=.91+.088*sin(uv.x*39.+uv.y*2.);
+        c=mix(c,vec3(.86,.69,.47),.24*smoothstep(.61,.89,tex.y));
     }
     if(surface==PLASTER){
+        float stain=1.-smoothstep(.06,.88,local.y+tex.r*.37);
+        c*=mix(vec3(1.),vec3(.49,.46,.38),stain);
         float stud=abs(fract((world.x+1.)/.76)-.5);
         float edge=min(abs(world.y-3.35),abs(world.y-4.));
         c*=.75+.25*smoothstep(0.,.41,edge)-.12*smoothstep(.31,.49,stud);
@@ -209,6 +241,14 @@ vec3 pools(vec3 n,vec3 c,vec3 reflected,float gloss){
     for(int i=0;i<lampCount;i++){
         vec3 v=lamps[i].xyz-world;
         float d=dot(v,v);
+        if(tier==2 && gloss>.0 && n.y>.85 && reflected.y>.02 && v.y>0.){
+            // Intersect the reflected ray with the source height. Stretch the highlight
+            // along the line of sight and let dry mortar interrupt it.
+            vec2 delta=reflected.xz*(v.y/reflected.y)-v.xz;
+            float across=dot(delta,normalize(vec2(-reflected.z,reflected.x)));
+            float stripe=1./(1.+across*across*28.+dot(delta,delta)*.43);
+            glow+=vec3(.96,.51,.17)*lamps[i].w*gloss*stripe/(1.+d*.022);
+        }
         if(d>54.)continue;
         vec3 l=v*inversesqrt(max(.002,d));
         float power=lamps[i].w*max(0.,1.-d/54.)/(1.+.41*d);
@@ -246,8 +286,11 @@ void main(){
     float seal=0.;
     vec3 c=tier==0?pigment:tag==11.?paintGround(seal):finish(pigment);
     if(tag==13. && world.z<0.){
-        float snow=smoothstep(.44,.53,n.y+.017*(world.y-16.))*smoothstep(8.,13.,world.y);
-        c=mix(c,vec3(.92,.95,.99),max(snow,smoothstep(19.,25.,world.y)*.92));
+        float band=world.y*.67+world.x*.19+world.z*.08;
+        float strata=fract(band+.12*sin(world.x*.72)+.06*sin(world.z*2.));
+        c*=.91+.17*step(.22,strata);
+        float snow=smoothstep(.49,.64,n.y)*smoothstep(12.,20.,world.y);
+        c=mix(c,vec3(.79,.81,.83),snow);
     }
     float dusk=1.-abs(2.*day-1.);
     vec3 ray=normalize(world-eye);
@@ -264,6 +307,7 @@ void main(){
     if(wet>0.){
         float fresnel=pow(1.-abs(dot(ray,n)),2.);
         float streak=texture(patterns,vec3(world.xz*vec2(.33,1.12),GRASS)).y;
+        reflected.xz+=.076*(streak-.5);
         lit=mix(lit,haze,wet*(.11+.63*fresnel));
         lit+=vec3(.13,.18,.23)*wet*streak*streak;
         lit+=wet*vec3(.09,.14,.2)*(.33+fresnel);
@@ -277,7 +321,10 @@ void main(){
         lit=mix(lit,lake(ray)+vec3(.18,.235,.24)*edge,1.-smoothstep(-.55,-.31,world.y));
     }
     lit=lit/(1.+max(lit-vec3(.76),0.)*.64);
-    if(tag==1.)lit=mix(vec3(1.,.77,.32)+.24*pigment,pigment,day);
+    if(tag==1.){
+        float wick=.94+.05*sin(time*5.+world.x);
+        lit=mix(vec3(1.,.72,.21)*wick+.21*pigment,pigment,day);
+    }
     if(tag==14.)lit=pigment*vec3(1.56,1.2,.58)+vec3(.31,.1,.03);
     if(tag==15.)lit=pigment*.66+haze*.34;
     if(tag==16.)lit=vec3(1.,.71,.23);
@@ -285,7 +332,7 @@ void main(){
     float distanceM=length(world-eye);
     float fog=smoothstep(14.,114.,distanceM)*.71;
     fog+=.18*exp(-max(0.,world.y)*.13)*smoothstep(20.,88.,distanceM);
-    if(tag==13.)fog=max(fog,.23+smoothstep(23.,95.,distanceM)*.39);
+    if(tag==13.)fog=.1+smoothstep(18.,113.,distanceM)*.51;
     fog+=rain*.31*smoothstep(7.,61.,distanceM);
     pixel=vec4(mix(lit,haze,min(1.,fog)),tag==15.?.32:1.);
 }`

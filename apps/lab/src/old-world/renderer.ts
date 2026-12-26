@@ -128,7 +128,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const lampCount = gl.getUniformLocation(color.program, 'lampCount')
     const rainfall = gl.getUniformLocation(color.program, 'rain')
     function illuminate(lights: Lights, rain: number, level: number) {
-        gl.uniform1i(lampCount, Math.min(lights.count, level === 0 ? 4 : level === 1 ? 7 : 10))
+        gl.uniform1i(lampCount, Math.min(lights.count, level === 0 ? 4 : level === 1 ? 9 : 18))
         gl.uniform4fv(lamps, lights.data)
         gl.uniform1f(rainfall, rain)
     }
