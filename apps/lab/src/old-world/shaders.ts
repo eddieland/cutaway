@@ -222,7 +222,11 @@ uniform vec2 focal;
 uniform float rain;
 uniform vec4 lamps[18];
 uniform int lampCount;
+#ifdef LOW
+const int tier=0;
+#else
 uniform int tier;
+#endif
 uniform vec2 texel;
 out vec4 pixel;
 ${dissolve}
@@ -371,15 +375,20 @@ vec3 lake(vec3 ray){
 
 void main(){
     coverage();
+#ifndef FIGURES
     if(tag==10.){
         vec2 offset=world.xy/focal;
         pixel=vec4(heavens(normalize(forwardDir+rightDir*offset.x+upDir*offset.y)),1.);
         return;
     }
+#endif
     vec3 n=normalize(cross(dFdx(world),dFdy(world)));
     float light=visibility(n)*max(0.,dot(sun,n));
     vec3 sky=mix(vec3(.44,.36,.29),vec3(.48,.56,.69),n.y*.5+.5);
     float seal=0.;
+#ifdef FIGURES
+    vec3 c=tier==0?pigment:finish(pigment);
+#else
     vec3 c=tier==0?pigment:tag==11.?paintGround(seal):finish(pigment);
     if(tag==13. && world.z<0.){
         float band=world.y*.67+world.x*.19+world.z*.08;
@@ -388,6 +397,7 @@ void main(){
         float snow=smoothstep(.49,.64,n.y)*smoothstep(12.,20.,world.y);
         c=mix(c,vec3(.79,.81,.83),snow);
     }
+#endif
     float dusk=1.-abs(2.*day-1.);
     vec3 ray=normalize(world-eye);
     vec3 reflected=reflect(ray,n);
@@ -409,7 +419,7 @@ void main(){
         lit=lit*(.71+.26*n.y)+(.34+.37*day)*skyBand;
         lit+=vec3(.05,.102,.086)*wear*max(0.,-n.y);
     }
-#endif
+#else
     if(wet>0.){
         float fresnel=pow(1.-abs(dot(ray,n)),2.);
         float streak=texture(patterns,vec3(world.xz*vec2(.33,1.12),GRASS)).y;
@@ -418,16 +428,20 @@ void main(){
         lit+=vec3(.13,.18,.23)*wet*streak*streak;
         lit+=wet*vec3(.09,.14,.2)*(.33+fresnel);
     }
+#endif
     lit+=pools(n,c,reflected,gloss);
     lit+=vec3(.037,.049,.084)*(1.-day);
     lit+=vec3(.08,.067,.061)*dusk;
+#ifndef FIGURES
     if(tag==4.)lit=lake(ray);
     if(tag==11. && world.y<-.31){
         float edge=1.-smoothstep(.012,.094,abs(world.y+.558+.057*sin(world.x*4.+world.z*7.+time)));
         float foam=edge*texture(patterns,vec3(world.xz*.34,GRASS)).g;
         lit=mix(lit,lake(ray)+vec3(.15,.18,.18)*foam,1.-smoothstep(-.55,-.31,world.y));
     }
+#endif
     lit=lit/(1.+max(lit-vec3(.76),0.)*.64);
+#ifndef FIGURES
     if(tag==1.){
         float wick=.94+.05*sin(time*5.+world.x);
         lit=mix(vec3(1.,.72,.21)*wick+.21*pigment,pigment,day);
@@ -437,6 +451,7 @@ void main(){
     if(tag==19.)lit=vec3(1.,.87,.41);
     if(tag==16.)lit=vec3(1.,.71,.23);
     if(tag==3.)lit=mix(haze,vec3(.97,.94,.85),day);
+#endif
     float distanceM=length(world-eye);
     float fog=smoothstep(14.,114.,distanceM)*.71;
     fog+=.18*exp(-max(0.,world.y)*.13)*smoothstep(20.,88.,distanceM);

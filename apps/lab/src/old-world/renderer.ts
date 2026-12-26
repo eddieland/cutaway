@@ -79,7 +79,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         throw new Error('Brasswake needs WebGL 2.')
     }
     const gl = context
-    function link(depth: boolean, figures = false) {
+    function link(depth: boolean, figures = false, low = false) {
         const program = gl.createProgram()
         function compile(type: number, source: string) {
             const shader = gl.createShader(type)
@@ -95,7 +95,8 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         }
         // Keeping discard out of the landscape programs lets the driver reject
         // covered pixels before running the lighting and material shader.
-        const flags = (depth ? '\n#define DEPTH' : '') + (figures ? '\n#define FIGURES' : '')
+        const flags =
+            (depth ? '\n#define DEPTH' : '') + (figures ? '\n#define FIGURES' : '') + (low ? '\n#define LOW' : '')
         compile(gl.VERTEX_SHADER, vertexSource.replace('300 es', `300 es${flags}`))
         compile(gl.FRAGMENT_SHADER, (depth ? shadowSource : fragmentSource).replace('300 es', `300 es${flags}`))
         gl.linkProgram(program)
@@ -110,6 +111,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.uniform1i(u('contact'), 2)
         return {
             program,
+            origin: u('origin'),
             lamps: u('lamps[0]'),
             lampCount: u('lampCount'),
             rain: u('rain'),
@@ -134,11 +136,14 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const castFigures = link(true, true)
     const litFigures = link(false, true)
     const color = link(false)
+    // The Low camera never samples ground or clothing swatches. Compile those
+    // paths out of the landscape program, including the four-tap shadow filter.
+    const lowCamera = [litFigures, link(false, false, true)] as const
     const cameras = [litFigures, color] as const
     const shadows = [castFigures, caster] as const
     swatches(gl)
     function illuminate(lights: Lights, rain: number, level: number) {
-        for (const pass of cameras) {
+        for (const pass of passes) {
             gl.useProgram(pass.program)
             gl.uniform1i(pass.lampCount, Math.min(lights.count, level === 0 ? 4 : level === 1 ? 9 : 18))
             gl.uniform4fv(pass.lamps, lights.data)
@@ -155,7 +160,6 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, bones * 3, rig.count, gl.RGBA, gl.FLOAT, rig.data)
         gl.activeTexture(gl.TEXTURE0)
     }
-    const origin = gl.getUniformLocation(color.program, 'origin')
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, 256, 256)
@@ -164,7 +168,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     function occlusion(field: Contacts) {
         gl.activeTexture(gl.TEXTURE2)
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RED, gl.UNSIGNED_BYTE, field.pixels)
-        gl.uniform2f(origin, field.x, field.z)
+        gl.uniform2f(active.origin, field.x, field.z)
         gl.activeTexture(gl.TEXTURE0)
     }
     let passes = cameras
@@ -199,7 +203,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
         }
-        passes = depth ? shadows : cameras
+        passes = depth ? shadows : level === 0 ? lowCamera : cameras
         for (const pass of passes) {
             active = pass
             gl.useProgram(active.program)
@@ -312,7 +316,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
                     continue
                 }
                 const r = Math.abs(b.z) > 45 ? 31 : 15
-                if (i === 81 ? active === color : visible(b.x, 5, b.z, r)) {
+                if (i === 81 ? passes !== shadows : visible(b.x, 5, b.z, r)) {
                     if (count === 0) {
                         start = b.start
                     }
