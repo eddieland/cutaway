@@ -311,6 +311,10 @@ export function build() {
         m.tube([0, 0, 0], [0, 0.91, 0], r, r * 0.63, 0xfaf7eb, 7)
         m.tube([r * 0.64, 0.12, 0], [r * 0.69, 1.43, 0], r * 0.57, r * 0.32, 0xfaf7eb, 5)
     }
+    // Keep resident routes out of the duel. Restore the tiles for the fencers and the player.
+    const lane = index(-5, 7)
+    const saved = land.blocked.slice(lane, lane + 3)
+    land.blocked.fill(1, lane, lane + 3)
     land.flood(index(0, 0))
     const routes: number[][] = []
     const jobs: Thing[] = []
@@ -323,6 +327,7 @@ export function build() {
             jobs.push(station)
         }
     }
+    land.blocked.set(saved, lane)
     return {
         land,
         lamps,

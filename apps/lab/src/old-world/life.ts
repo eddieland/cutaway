@@ -191,9 +191,12 @@ export function act(person: Resident, i: number, t: number, call: number, world:
         const j = Math.floor(d)
         const p = path[j] ?? 0
         const q = path[j + 1] ?? p
-        const scatter = clamp((17 - d) * 0.61, 1.38, 6.3)
-        x = east(p) + (east(q) - east(p)) * (d - j) + person.u * scatter
-        z = south(p) + (south(q) - south(p)) * (d - j) + person.v * scatter
+        x = east(p) + (east(q) - east(p)) * (d - j)
+        z = south(p) + (south(q) - south(p)) * (d - j)
+        const gap = Math.max(Math.abs(x + 4) - 1, Math.abs(z - 7))
+        const scatter = Math.min(clamp((17 - d) * 0.61, 1.38, 6.3), 2 * Math.max(0, gap - 0.86))
+        x += person.u * scatter
+        z += person.v * scatter
         if (d < end && !dance) {
             walk = 1
             person.angle = Math.atan2(east(q) - east(p), south(q) - south(p)) + (clock < range ? Math.PI : 0)

@@ -71,3 +71,17 @@ test('Chopping, waiting for regrowth and trading a log change the same world and
     assert.equal(state.bag[8], 1)
     assert.ok(tree.until < state.time)
 })
+
+test('Walkers leave space for both fencers and their blades', () => {
+    const play = game(build(), new URLSearchParams('skip&people=1200'))
+    for (let frame = 0; frame < 120; frame++) {
+        play.update(frame * 0.15, 0.15)
+        for (let i = 0; i < play.state.count; i++) {
+            const a = play.state.people[i]
+            if (a?.moving) {
+                const { x, z } = a.target
+                assert.ok(Math.abs(x + 4) > 1.84 || Math.abs(z - 7) > 0.84)
+            }
+        }
+    }
+})
