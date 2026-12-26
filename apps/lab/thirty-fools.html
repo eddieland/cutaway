@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#178eac" />
+        <link rel="icon" href="data:," />
+        <title>Thirty Fools</title>
+    </head>
+    <body>
+        <header>
+            <h1><span>Thirty</span> <b>Fools</b></h1>
+            <div class="controls">
+                <button id="replay" aria-label="Watch original lap again" title="Replay (R)">
+                    <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7" /></svg>
+                </button>
+                <button id="pause" aria-label="Pause" title="Pause (P)">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+                </button>
+            </div>
+        </header>
+        <canvas id="island"></canvas>
+        <canvas id="race" aria-label="Select the start of a second on the road"></canvas>
+        <div id="clock"><span id="status"></span> <b id="time"></b></div>
+        <section id="result" hidden aria-live="polite">
+            <b id="score"></b>
+            <div id="comparison"></div>
+            <div id="gallery" hidden></div>
+        </section>
+        <footer>
+            <div id="driver">
+                <canvas id="face" width="200" height="200"></canvas>
+                <div>
+                    <small id="number"></small>
+                    <h2 id="name"></h2>
+                    <em id="quote"></em>
+                </div>
+            </div>
+            <div id="editor">
+                <div class="line"><strong id="hint"></strong><b id="speed"></b></div>
+                <div id="scrub">
+                    <canvas id="trace"></canvas>
+                    <div id="window"></div>
+                    <div id="needle"></div>
+                    <div id="ahead" hidden></div>
+                    <input id="tick" type="range" min="0" aria-label="Start of perfect driving" />
+                </div>
+            </div>
+            <div id="actions">
+                <button id="retry" aria-label="Try a different second" title="Try again (T)">
+                    <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7" /></svg>
+                </button>
+                <button id="go"></button>
+            </div>
+        </footer>
+        <script type="module" src="/src/thirty-fools/main.ts"></script>
+    </body>
+</html>
