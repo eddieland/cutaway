@@ -20,7 +20,7 @@ export const people = {
 export const roles = ['weekly', 'regular', 'maker', 'fighter', 'dealer', 'helper', 'keeper', 'raider'] as const
 type Role = keyof typeof people
 const sum = (a: number[]) => a.reduce((s, n) => s + n, 0)
-export const options = ['old', 'punt', 'lights', 'bell', 'together'] as const
+export const options = ['old', 'punt', 'lights', 'bell', 'together', 'orders'] as const
 type Plan = (typeof options)[number]
 const stages = [1, 3, 5, 7, 8, 9, 10, 11, 12, 13]
 const costs = [
@@ -82,7 +82,8 @@ function visitor(role: Role, id: number, seed: number) {
 type Visitor = ReturnType<typeof visitor>
 
 export function town(plan: Plan, seed = 17, willingness = 1) {
-    const enabled = (which: Plan) => plan === which || plan === 'together'
+    const enabled = (which: Plan) =>
+        plan === which || plan === 'together' || (plan === 'orders' && (which === 'lights' || which === 'bell'))
     const cast: Visitor[] = []
     const schedule = dice(seed)
     const weather = dice(seed + 1151)
@@ -110,8 +111,13 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
         punt: 0,
         lights: 0,
         bell: 0,
+        dispatch: 0,
     }
     const road = { west: 0, east: 0 }
+    // Two successful resident loads need one return carrier this shift.
+    // One public order, paid once on success. Unclaimed coin stays in the co-op.
+    const manifest = sites.map(() => 0)
+    const jobs = { posted: 0, claimed: 0, empty: 0, repeatFares: 0 }
     let till = 6000
     let wear = 0
     let missed = 0
@@ -176,6 +182,9 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             wear = used % 60
             const freight = 24 + 36 * a.win
             ledger.freight += freight
+            if (a.win) {
+                manifest[region] = (manifest[region] ?? 0) + 1
+            }
             till += freight
             return
         }
@@ -185,7 +194,24 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
         const escort = who.role === 'maker' ? 40 : 0
         const loan = who.weapon ? 0 : 3
         const sponsored = who.coins < price + 4 + loan + escort
-        if (sponsored) {
+        if (plan === 'orders' && who.circuit) {
+            if (!sponsored) {
+                ledger.bought += price
+                ledger.dues += 4
+                ledger.escort += escort
+                ledger.loan += loan
+                who.coins -= price + 4 + loan + escort
+                till += price
+            }
+            if (a.win) {
+                manifest[region] = (manifest[region] ?? 0) - 2
+                jobs.claimed++
+                const reward = sponsored ? 18 : 90
+                ledger.dispatch += reward
+                till -= reward
+                who.coins += reward
+            }
+        } else if (sponsored) {
             relief++
             ledger.relief += price
             const wage = 6 + 12 * a.win
@@ -193,6 +219,9 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             who.coins += wage
         } else {
             const fare = 23 + Math.floor(price * 0.6) + 36 * a.win
+            if (who.circuit) {
+                jobs.repeatFares += fare
+            }
             ledger.fares += fare
             ledger.dues += 4
             ledger.escort += escort
@@ -200,7 +229,9 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             ledger.bought += price
             who.coins += fare - price - 4 - escort - loan
         }
-        till += price
+        if (plan !== 'orders' || !who.circuit) {
+            till += price
+        }
         who.wait = sheltered
         who.back = !a.win
         if (!a.win) {
@@ -324,11 +355,13 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
                 stock[g] += lot[g]
             }
         }
+        manifest.fill(0)
         for (let i = 0; i < 27; i++) {
             if (weather() >= 0.1) {
                 run(i, (tick + i) % 5)
             }
         }
+        jobs.posted += sum(manifest.map((n) => Math.floor(n / 2)))
         const winter = Math.floor(Math.max(0, till - 6000) / 3)
         till -= winter
         ledger.imports += winter
@@ -396,7 +429,17 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
             p.home[g] += batches * lot[g]
             sell(p, g)
         }
-        run(0, Math.min(4, Math.floor(p.stage / 2)), p)
+        if (plan === 'orders' && p.circuit) {
+            // Each reservation settles synchronously before another claimant can see it.
+            const largest = Math.max(...manifest)
+            if (largest < 2 || till < 90) {
+                jobs.empty++
+                return
+            }
+            run(0, manifest.indexOf(largest), p)
+        } else {
+            run(0, Math.min(4, Math.floor(p.stage / 2)), p)
+        }
     }
 
     for (let day = 1; day <= 60; day++) {
@@ -446,5 +489,5 @@ export function town(plan: Plan, seed = 17, willingness = 1) {
         book[g].close = stock[g] + cast.reduce((total, p) => total + p.home[g], 0)
         book[source[g]].close += cart[g]
     }
-    return { cast, daily, ledger, book, stock, till, road, missed, hungry, relief, active, quiet }
+    return { jobs, cast, daily, ledger, book, stock, till, road, missed, hungry, relief, active, quiet }
 }

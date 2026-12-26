@@ -16,16 +16,24 @@ test('Unmodified one-person control and marginal prices on every shelf', () => {
     }
 })
 
-test('All five towns balance to the coin, the drop and the last repair', () => {
+test('All six towns balance to the coin, the drop and the last repair', () => {
     for (const option of options) {
-        const { ledger, book, stock, cast, till, road, daily } = town(option)
+        const { jobs, ledger, book, stock, cast, till, road, daily } = town(option)
         const { freight, fares, dues, relief, imports, sold, bought, gear, punt, lights, bell, escort, loan } = ledger
         const end = daily.at(-1)
         assert.ok(end)
+        if (option === 'orders') {
+            assert.equal(jobs.repeatFares, 0)
+            assert.ok(jobs.claimed > 0 && jobs.claimed <= jobs.posted && jobs.empty > 0)
+            assert.ok(ledger.dispatch <= jobs.claimed * 90)
+        }
         assert.equal(daily.length, 60)
         assert.equal(cast.length, 300)
-        assert.equal(till, 6000 + freight + relief + bought + gear - sold - imports)
-        assert.equal(end.coins, 300 * 120 + fares + sold - bought - gear - dues - escort - loan - punt - lights - bell)
+        assert.equal(till, 6000 + freight + relief + bought + gear - sold - imports - ledger.dispatch)
+        assert.equal(
+            end.coins,
+            300 * 120 + ledger.dispatch + fares + sold - bought - gear - dues - escort - loan - punt - lights - bell,
+        )
         assert.equal(
             end.top,
             cast
@@ -47,7 +55,10 @@ test('All five towns balance to the coin, the drop and the last repair', () => {
         assert.ok(cast.every((p) => !p.trips || p.circuit > 0))
         assert.ok(Math.abs(road.west - road.east) <= 1)
         for (const name of ['punt', 'lights', 'bell'] as const) {
-            assert.equal(ledger[name] > 0, option === name || option === 'together')
+            assert.equal(
+                ledger[name] > 0,
+                option === name || option === 'together' || (option === 'orders' && name !== 'punt'),
+            )
         }
     }
 })
