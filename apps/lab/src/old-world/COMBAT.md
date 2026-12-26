@@ -5,7 +5,8 @@
 - Before the bell, I see bare sleeves, two brass rings and a bow. I know who can murder me. So does the crowd.
 - I point once. My boots answer now. The first six tenths are enough to see the order and change my mind.
 - On one we close. On two I can already see her shoulder go back. I can count the gap in paving stones.
-- On three the string snaps, my coat kicks, the red burst and the number arrive together. My bread is still in my hand.
+- On three the string snaps, my coat kicks, the violet burst and the number arrive together. My bread is still in my
+  hand.
 - On four I bite. Her next shot is far enough off that I get away with it. My swing has to wait.
 - On five I turn the blade. The whistle skates off my sleeve. Even a miss spends something and buys time.
 - From six to nine our unequal rhythms slide past each other. I can watch the boots. My hand is free.
@@ -83,3 +84,122 @@ train every counter and eat behind a full coat without ever facing that deadline
 sole discipline's color. “keep the crumbs for me” when it goes up, “three TWO ONE” when it goes down. Surrendering the
 plate for this fight is safe. Only unsealing and training elsewhere can take it off the rail for good. I worry about any
 system in which a missed last roll can erase three clever decisions in a row.
+
+## Nine fights on paper
+
+Count from the first step. I took a Blade pure, wrote down what I'd do at each fork and checked these lines against the
+beat ledger (seed 121, timed policies). Numbers in parentheses are my health and theirs, after the beat.
+
+| Rule  | Opponent              | The turn I'd want back                                                                                                                                                                                                    |
+| ----- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bell  | MrsKnife, all-rounder | 2, I ring into her switch to Spark (21/34). My banked cut lands on 3. I ring again on 8 and lose 12. Two wasted attacks later I have to live through her Flare on 19 (11/17). Win on 23. I'd keep a bell for that finish. |
+| Bell  | teaTax, Bow pure      | Both ring on 2 (21/24). Our ordinary blows on 3 free the next bells. He answers 7, I answer his Flare on 8 (4/5). We both eat. My Flare wins on 11. A second bite earlier would have postponed that cut.                  |
+| Bell  | Kiln ram              | Ring on 5 and trade six for twenty. Bread on 6 and 8. The charged Answer on 11 earns its keep (13/20). Back on 17 spoils the stomp. I win on 21. Next time step out of the first one.                                     |
+| Chalk | MrsKnife              | Back on 2. Her spell goes through dust. Close on 6, back on 7. By 29 she has two left but another slip keeps me out of reach. Finally 30/0 on 43. Should have traded.                                                     |
+| Chalk | teaTax                | We both step out on 2. He steps in on 6 and eats the cut (30/21). I spoil his Flare on 16 and win on 21 untouched. Where was his reason to shoot?                                                                         |
+| Chalk | Kiln ram              | I mark and retreat on 5, 11 and 17. I run out of room and take 14 on 23. Bread, Flare, kill on 27. Even a mistake left me 24.                                                                                             |
+| Plate | MrsKnife              | On 3 I fold for bread because she still has 34. At 24 it's 4/4. My special lands on 25. One lucky win hides how little choice the plate offered.                                                                          |
+| Plate | teaTax                | At 9/18 I refuse bread on 7. At 10 I survive by one. My Flare cracks his plate on 11. His charged shot misses on 14, the last beat of his debt. I win with my plate intact.                                               |
+| Plate | Kiln ram              | Surrender on 6, eat twice. Back on 17 saves me once. I arm Flare on 23 with six to go and die holding it. Had I kept the plate, would I even have reached 23?                                                             |
+
+## Try to break it
+
+Run `node --test apps/lab/src/old-world/combat/study.test.ts`. Each row uses 6,000 seeds, three runs each. Equal numbers
+of Blade, Bow and Spark pures against the switching timer, both other disciplines equally often, or the ram. Click locks
+on and does nothing else. Time eats at eight missing in a gap or at 13 health or less, rings into a due attack, arms
+Flare when full, counters when trained, pursues after a short cut and backs off a stomp when free. Same opponent policy
+throughout. It sees the current weapons and clocks, never the next order.
+
+The chalk model carries marks as charges, slips one tile on an incoming swing and plants in a gap above 13 health for a
+beat of delay. No route finding. The plate timer keeps the wager against 24 health or less. Debt holds at one until the
+end of its last beat. A clicker gets the plate passively. Chalk timeouts at 120 count as draws and 120 beats. These are
+probes of these policies, including their bad habits. They don't estimate human mastery.
+
+All columns except mean beats are percentages. A choice flip means changing only my policy changes win, draw or loss. A
+luck flip means keeping the timed policy and changing only the seed does so. Each beat always draws the same four slots,
+even at rest. Both tests start at the same timed result. Their intersection is shown because a fight can hinge on
+**both**, or neither. A stable loss could simply be a bad matchup. A flip doesn't establish sole causation.
+
+| Rule  | Rival | Click win | Time win | Time draw | Click beats | Time beats | Choice | Luck | Both |
+| ----- | ----- | --------: | -------: | --------: | ----------: | ---------: | -----: | ---: | ---: |
+| Bell  | Round |       1.1 |     34.4 |       6.3 |        17.3 |       22.6 |   39.9 | 53.0 | 27.9 |
+| Bell  | Pure  |       5.5 |     49.9 |       2.1 |         9.4 |       11.7 |   48.4 | 42.5 | 22.5 |
+| Bell  | Ram   |       6.5 |     83.0 |       6.8 |        15.5 |       19.7 |   83.8 | 30.0 | 19.8 |
+| Chalk | Round |       1.1 |     69.3 |       1.1 |        17.3 |       46.4 |   69.4 |  8.1 |  4.9 |
+| Chalk | Pure  |       5.7 |     25.1 |      49.6 |        22.1 |       78.1 |   70.6 | 18.2 | 11.8 |
+| Chalk | Ram   |       6.5 |     76.2 |       0.8 |        15.5 |       29.1 |   71.7 | 34.7 | 16.2 |
+| Plate | Round |       3.9 |     15.0 |       2.4 |        20.2 |       24.8 |   16.2 | 30.0 | 13.2 |
+| Plate | Pure  |      40.6 |     48.8 |       3.0 |        15.8 |       15.9 |   11.0 | 45.1 |  5.6 |
+| Plate | Ram   |      13.0 |     75.7 |       0.1 |        18.2 |       25.4 |   63.1 | 38.3 | 15.8 |
+
+Two independent readers got the sketches and first resolver without my conclusions. One played the Blade mirror. Backing
+on 2 and 5 took 85.67% of 10,000 fights against SirSock. Back forever could run for 3,000 beats. Close now follows onto
+a vacated stone, a retreat yields the contested stone next beat and a timer chases after swinging short. Same feint now
+wins 58.52% against 37.61% for ordinary timed play, longest feint bout 29 beats. I'll accept a useful feint. Watch for
+scripted openings.
+
+The other saw four bells vanish in 1.8 seconds in seed 1 and an empty ring hidden under an ordinary hit. Require an
+intervening ordinary swing before ringing again. Show a wasted bell independently of the hit. When both ring into due
+blows they trade guaranteed hits together. No one owns priority in a tie.
+
+**Take the answering bell.** It lets a fragile character gamble on a beat the other player thought they owned. It also
+works on a beast. The switching timer still punishes specialization, maybe too hard given the 53% luck flips. Chalk's
+apparent skill payoff hides 49.6% stalled mirrors between different pures. Borrow the visible paving and the heel
+slipping out of reach. Borrow the plate's public countdown for a lethal windup. Leave death final. The plate's pure duel
+is a warning that a dramatic ending can have very little player influence.
+
+## For skills and economy
+
+Treat these names as the handoff. The yard supplies temporary kits and keeps practice only for this bout. No jobs,
+recipes, progression curve, market, reward schedule or persistence are implied.
+
+- **Blade, Bow, Spark, Defense** are the only four seal inputs. Pure means one trained discipline and zero elsewhere,
+  including Defense. Half allows up to 10 Defense with that one discipline. Round opens everything. A second trained
+  discipline or more Defense gives up the last bell. Check earned practice, including the first point before a displayed
+  level changes. Breaking the seal requires a deliberate confirmation outside combat before that practice.
+- Practice stance awards one mark per landed blow in the weapon's discipline. Guard redirects that mark to Defense on
+  Round. No split. A sealed off-hand weapon can be used at skill zero but earns nothing. Presets freeze levels. No free
+  Defense for getting hit. Gathering, crafting, hauling, speech, food, wearing gear, errands, rewards, and hitting a
+  resource with a tool never touch the seal. A lesson or dummy awarding combat practice follows the same lock as a live
+  fight. No automatic quest XP into a locked skill.
+- Test profiles use main / other two each / Defense of 30/0/0, 25/0/10 and 18/18/20. Health is 30 plus half Defense
+  rounded down. Thus the smallest total investment can still deliver the heaviest individual blow. Don't price an
+  encounter by that sum alone. The ram has 55 health, 6 Defense, 30 attack skill and no food or bells.
+- Contact probability is 0.69 + 0.004 × (weapon skill − target Defense) + matchup + charged bonus, clamped to 0.25–0.96.
+  Blade over Bow over Spark over Blade adds 0.115, reverse subtracts it. Same style and Hoof are neutral. On contact
+  choose a uniform integer in the weapon's range, add floor(skill / 10) and the charged bonus.
+- **Reed knife** (Blade) takes 3 beats, reaches 1 tile and rolls 3–7. **Rook bow** takes 4, reaches 5 and rolls 4–9.
+  **Kiln rod** (Spark) takes 5, reaches 3 and rolls 5–12. Stone hoof takes 6, reaches 1 and rolls 9–17 before skill.
+  First ordinary strikes are due on 2, hoof on 5. Start three tiles apart on eight stones. A beat is 0.6 seconds.
+- One order per beat. Switch before movement and contact, retaining the old deadline. The striking weapon sets recovery.
+  Auto-close one tile if short. Back or Close overrides it. A target leaving reach costs the attacker the swing.
+  Ordinary kills trade. Two, one or zero **Answer** bells per fight. Spend one on the home weapon. Going first requires
+  an actual incoming attack and mutual reach. A surviving attacker hits for sure. The next ordinary strike retains its
+  date or slips to next beat if due. A bait spends the bell. Refill after the bout, never by swapping.
+- **Flare** charges in three attempts including misses and Answers. Arm for the next swing, +0.12 to contact and +5 to
+  weight. **Hearth roll** heals 8 up to max before blows, delays your ordinary attack one beat, two carried. Each shot
+  burns one **rook shaft**, each cast one **kiln chip**, even on a miss. No recovery or extra Flare fuel. Count one
+  point of weapon wear per attempt including cuts, one food per bite. No armor wear. No death tax or item loss in the
+  yard. Spent supplies stay spent in the ledger even on a double fall. Reset for the next trial.
+- Someone has to make weapons, coats, bells, rolls, shafts, chips and eventually repairs. Keep every raw gather and
+  ordinary craft available to a pure. Reserve the final fitting of a replacement bell for a Guard-trained hand (requires
+  Defense practice, grants none). A pure must earn or buy that service. No forced cross-training and no new bell
+  required after each fight. Whether bells wear out at all, repair intervals, prices, drops, carrying limits outside the
+  yard, downtime, recovery on death and translating marks to levels are open for the next session.
+
+Player side only, 6,000 timed fights per row, equal shares of all six opponents (five people and one ram). Means include
+deaths and draws. Add cuts, shafts and chips for weapon wear. Fall includes double falls. The last column assumes six
+seconds to reset, so 3,600 / (0.6 × mean beats + 6). These are continuous yard rates. Travel and finding another
+opponent could dominate them.
+
+| Profile | Start | Win % | Fall % | Beats | Rolls | Cuts | Shafts | Chips | Fights/h |
+| ------- | ----- | ----: | -----: | ----: | ----: | ---: | -----: | ----: | -------: |
+| Pure    | Blade |  54.4 |   45.6 | 15.27 |  1.89 | 6.20 |      0 |     0 |      237 |
+| Pure    | Bow   |  52.8 |   47.2 | 15.70 |  1.90 |    0 |   5.57 |     0 |      233 |
+| Pure    | Spark |  61.8 |   38.2 | 15.42 |  1.82 |    0 |      0 |  4.96 |      236 |
+| Half    | Blade |  50.1 |   49.9 | 19.61 |  1.89 | 6.80 |      0 |     0 |      203 |
+| Half    | Bow   |  48.9 |   51.1 | 20.88 |  1.97 |    0 |   5.89 |     0 |      194 |
+| Half    | Spark |  52.3 |   47.7 | 20.97 |  1.94 |    0 |      0 |  5.06 |      194 |
+| Round   | Blade |  69.2 |   30.8 | 26.06 |  1.89 | 4.57 |   1.37 |  1.25 |      166 |
+| Round   | Bow   |  69.3 |   30.7 | 26.82 |  1.91 | 2.94 |   2.83 |  1.16 |      163 |
+| Round   | Spark |  69.2 |   30.8 | 27.08 |  1.91 | 2.95 |   1.43 |  2.37 |      162 |
