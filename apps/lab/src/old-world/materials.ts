@@ -118,7 +118,6 @@ export function patterns() {
                 dot(layer, x + 1, y, 100)
                 dot(layer, x, y + 1, 153)
             }
-            dot(fabric.cloth, x, y, 100, 249)
             dot(fabric.metal, x, y, 93, 251)
             dot(fabric.metal, x + 1, y + 1, 157, 228)
             dot(fabric.plaster, x, y, 98)
@@ -130,7 +129,9 @@ export function patterns() {
             y = Math.floor(random() * 128)
         const length = 3 + random() * 13
         for (let k = 0; k < length; k++) {
-            dot(fabric.cloth, x + k, y, random() < 0.5 ? 101 : 153, random() * 224)
+            // Skip the old contrast stitches. Preserve the following stone and tile patterns.
+            random()
+            random()
             dot(fabric.stone, x + k, y + Math.floor(Math.sin(k * 0.36)), 102 + random() * 24, random() * 150)
             dot(fabric.tile, x, y + k, 99 + random() * 31)
             if (i < 12) {
