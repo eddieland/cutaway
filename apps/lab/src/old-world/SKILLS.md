@@ -21,6 +21,84 @@ difference for me is whether I can describe the last ten minutes without saying 
 Across the lane a woman in a bright sleeve is still holding up an empty hand. I was saving six chips for my own fights.
 She'll give me enough to buy bread. I want to see the hand light up.
 
+## The road out is the point
+
+All six roads are already there. Keep them walkable from the start. These are proposals for things to **do** when you
+get there. A door means being able to get something useful back alive or leave a working installation behind. Let me see
+a roost cap from the western road and risk the walk with empty pockets. Don't let a number turn me around.
+
+### A · Open shutters, a road built from both ends
+
+**Ten minutes.** Nell sends a spark through the smoke above the west gate. Out past the last wall I dare step under a
+roost cap while the thing above it is still asleep. Cut the lip and catch the sap, or shoot the hanging pod and wake it.
+A hot knife dipped in sap draws a waterproof thread. Bind it around two straight poles, or bring it to a binder. I can
+take the new pole back to Lantern Fen. I've seen one leaning against the toll bridge since I arrived.
+
+**Two hours.** I know why the lodge has a door one story above the water. My ladder is still hanging there. I can now go
+across the reeds at dusk, see the vault shut in broad daylight, cast a shadow of my own and risk the ash road with a jar
+of cold light. The first time I follow the wrong reflection I come out on the bank with an empty jar. I can tell someone
+what I saw, and try the other bank. Losing an expedition spends provisions and the chance at this trip's load. It leaves
+the bridge, my gear and every previous discovery standing.
+
+**Ten hours.** I can ride the house on Cairnback's shoulders home from the ridge. Yesterday it was scenery. Through the
+chimney I can see the dark backs of the sun needles. Now I understand where the moving patch of shade on the dunes comes
+from. I can set off from the roof with a folding bench, repair a camp for strangers or take on a whole circuit without
+visiting the square. No fast travel menu. I have to know where the house puts its foot.
+
+| What I can see first                                | Danger and the thing I bring home                                                                             | What stays open and why I return                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Bellwick, Nell's empty rack and a smoking west gate | The kiln gutter spits hot grit. Work the cold lip for pitchstone or follow a bright seam before the next spit | The first casting lights the way to the roost. Come home to set a bench, sell, mend or hire              |
+| Brambleholt, torn threads on the bridge pole        | A cap folds at the sound of boots. Get sap from its underside before the roost wakes                          | Wax the pole. Revisit for flexible wood to lash ladder, bow and roof together                            |
+| Lantern Fen, lodge stairs hanging in air            | False lights walk over deep water. Probe with the pole. Bottle the reflection that stays put                  | Leave a ladder and a dry landing. Relight glass jars there for the trip east                             |
+| Ochre Reach, the Solar vault's thin line of shade   | Heat doubles the needles. Turn the jar until only the true shadow remains. Carry mirror scales home           | Open the vault from the dark side. Come back for heat shields, or angle a scale to signal another party  |
+| Cinder Scar, a smoking hinge in the vault           | Between plumes, take the shield past a Kiln ram and tap a vent for a hollow casting                           | Set a flue in town. Return for castings that keep a ridge stove drawing and for hot repairs              |
+| Crownfrost, a chimney taller than the gate          | Snow covers old prints. Follow the warm track, set stoves and catch a falling roof pin as the giant steps     | Pin a moving stair, then rig the roof. Bring down rime to cool the kiln and open the high return circuit |
+
+The two bells on a Pure's sleeve pick up two different echoes under a cap. Listen without spending an Answer. Take the
+underside alone while the rest build a hide. Later those same overtones reveal which of two giant footprints is fresh. A
+Pure can see the next step in a whiteout. She **can't** hold the hot hinge on the direct ascent. Take the longer lee
+path, bring two extra shields and have a Guard-trained climber hold the catch at the top. Pay from the expedition purse
+or trade a casting. A Half uses a rope team on the face. A Round can brace on the face but has to mark prints with soot.
+These are paths around the same obstacle. None of them awards practice.
+
+**When we both want the pin.** One falling pin, one socket. Hold the rope and split the salvage with the climber, race
+for the loose end or cut it. A cut wakes the roost below. The creature stays in play. Either of us can break off, or we
+settle the claim in a fight while a third party can take the noisy route. Show hostility before commitment. Lose the
+loose load on defeat, spend the supplies actually used. Keep installed work. Take a slower sheltered approach with a
+resident belayer from the outset. A rival can deny the windfall, never camp the next door shut.
+
+### B · The boat at home, a road that moves
+
+**Ten minutes.** I see a line of empty hooks on the toll bridge. One takes a mooring rope from the wood, the next a lamp
+from the fen. I can work a short bank run in either direction, buy into the returning boat or risk a boarding to get my
+own hook on the rail. A crew keeps its berth only while aboard. My chart keeps every sounding I bring home.
+
+**Two hours.** The captain can take my chart through the false channel to the lodge. I can sail into the vault's shadow
+on a flood tide, or send my shares west for the vent run. A win buys a sail for everyone aboard. A lost cargo pays only
+passenger fares. I know which captain to trust because I was there when she put the boat between us and the ram.
+
+**Ten hours.** I've pieced together the ice pilot's chart. I can land on either bank, send a sled up the ridge to meet
+Cairnback and use its chimney as a beacon for the first through passage. I can open a market afloat where two routes
+meet instead of building a permanent road. A boat carries its equipment away. I keep my chart and berth rights.
+
+| Sight from the last landing                          | Risk and cargo                                                 | New passage and reason to repeat                                   |
+| ---------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Bellwick's toll bridge, painted hooks                | Fight off a boarder or provision a crew for a cut of the fare  | Choose a bank. Refit there between trips                           |
+| West towpath pointing at Brambleholt                 | Sleeping roost above the towline, springy poles                | Rig a shallow punt. Poles snap on groundings                       |
+| Lantern Fen's drowned steps                          | A false wake pulls a boat under, harvest wick rush             | Stop at the lodge, send lights ahead of night boats                |
+| Sun needles reflected in the river below Ochre Reach | Glare hides a sandbar, recover foil from the Solar vault       | Light sail for an upriver leg, replace foil after ash storms       |
+| Smoke over the west bank at Cinder Scar              | A ram guards the landing, bring back hot ballast               | Thaw a sled runner. Run more ballast up to the snow line           |
+| Crownfrost visible due north across town             | A moving ice shelf, bring back a rubbing of the chimney bricks | Beacon chart joins both banks. Return to pilot other crews through |
+
+Two sleeve echoes sound the shallow channel early. A Pure can hear a second bottom a deckhand with one bell misses. At
+the vent she goes ashore upstream instead of bracing at the prow. A Guard-trained pilot must bring the boat under her
+for the last jump. Hire one with a share. A Round can pilot but needs soundings from both banks.
+
+**Two crews, one landing.** Lend a pole for a share or board. The ram still owns the beach. A fight over boarding order
+can leave both crews on the wrong bank. Lock a contribution to one manifest slot at loading. Sell the claim, never the
+loaded goods. Pay no shares for returned stores. A losing crew keeps its chart and can take the long ferry to sound the
+bank next time. If it always needs another human to do that, the design has failed.
+
 ## Four trades
 
 | Trade    | What changes hands                                                                              | A new way to spend time                                                      |
@@ -43,7 +121,7 @@ checks earned Defense practice and grants none. A shell on a shelf confers no ri
 one for someone else. Keep all four trades open to all three builds. Only Blade, Bow, Spark and Defense practice enter
 the seal, down to the first mark. No tool blow, sale, lesson in a trade or reward writes any of them.
 
-## A · Open shutters
+## A · The shutters at home
 
 The woman is Nell. There's a price and a number of empty holes in the rack by her door. She'll pay for that many. Tap a
 hole to see who emptied it. Leave the rest of a load on your own shelf or take it over the bridge. A full rack turns its
@@ -59,8 +137,8 @@ walk that still pays. See quantities and the whole cash offer before parting wit
 
 **Two hours.** The range is swimming in shafts thanks to me. I've learned the sound of the cart that brings back empty
 racks. I can leave my bench set up, buy a knife from the founder whose mark I like and fight until her first repair
-comes due. Bouts bring visiting spectators' money in. Fighters buy supper, fuel and bench time even after a fall.
-Households eat when the yard's empty. A hungry resident goes to the common oven instead of working that shift.
+comes due. Road crews pay for supplies. Fighters buy supper, fuel and bench time even after a fall. Households eat when
+the yard's empty. A hungry resident goes to the common oven instead of working that shift.
 
 **My place.** The Bow pure cuts for three binders, commissions a bell fitting from the guard and buys bread from the one
 who waits by the rail. A single-trade baker is a name on the wrappers of half the town's lunches. Let regulars bring
@@ -68,7 +146,7 @@ sheaves to the busiest oven. Count repeat customers, keep the name if she learns
 curiosity into a mistake. Cutting is the likely orphan. Anyone can buy a sheaf. Keep it as the way back from zero coins
 and the one job where learning a walk through town gives you three different customers.
 
-## B · A share in the crossing
+## B · The boat at home
 
 There is no public stock of finished goods. The river boats carry benches, crews and purses. Outfit a crossing together.
 The boat sells its cargo upriver if the fighter clears the landing. Its owners split the receipts in proportion to the
@@ -76,7 +154,7 @@ work and stores each put aboard. A loss brings back unused provisions and only t
 shares with coin instead of working. Post both returns before boarding. Leave a bag on a boat and watch from shore.
 
 **One minute.** I cut wood. Give it to the crew for one share now or bind the shafts for two. The boat with the bare
-sleeves needs a bundle before it can leave. I buy one from the next boat by buying out its binder's claim.
+sleeves needs a bundle before it can leave. I buy a spare from a binder on the quay before it goes aboard.
 
 **Ten minutes.** I take the last seat. I could save bread for the return, but a loss means telling six people at the
 dock why we only got the fare. I eat. One fight alters what every worker gets paid. Buy to complete a nearly full crew,
@@ -89,6 +167,134 @@ the only binder a boat will wait for, with a permanent berth earned by supplying
 learning other trades or leaving town. Founding is the hard sell on a Blade boat. Repairs are rare. Keep it because a
 founder can underwrite several boats with a single afternoon at the bench. A spare crew needs a reason to visit her.
 
+## Take the road with the shutters
+
+I want to come back and see my ladder in the rain. It's also easier to pay someone for a ladder than to give six
+passengers a good reason to protect it. Keep the boat's moving market as a destination at the end of the circuit.
+
+Two independent readers got both drafts without a recommendation. Both preferred A and both caught the same bad
+incentive in it. If safe passage only appears after losing, throw a fight. **Offer shelter on first sight** for two
+extra chips and five minutes of return travel. In a contest both commit a rig before cutting the rope. A second climber
+uses the installed stair too. Only loose salvage can be monopolized. In the numbers below I made this harder by
+requiring another successful trip for any disputed work.
+
+One reader also asked what a chart was worth when the last boat left. Guarantee a callable ferry for each recorded
+sounding. The other attacked defending a shared cargo. Load only posted slots. A share transfer leaves the bundle
+aboard. That fixes the double sale but leaves the incentive. On 6,000 Spark Pure crossings, a ram allowed **5,461**
+through. Add a fighting boarder and **2,824** get through both. If nobody defends, lose the 40 coin cargo bonus. My
+eighth share earns 2.35 in expectation for defending at a cost of **26.28** in extra supplies before wear. The crew
+would need to pay its defender first. A hostile crew can then drain the common purse by repeated boardings. That's the
+part of B I tested. I spent the town's thirty days on A.
+
+### When does a new piece of the world work?
+
+Run `node --test apps/lab/src/old-world/skills/month.test.ts`. Hours played, lower medians of 50 thirty-day towns per
+column, seeds 17–66. Thirty minutes a day for Short, two hours for the others. Each column is an alternative visit by
+one player. The maker stays at the bench and sends a Round Blade escort. The doors are usable by the maker. Nobody has
+to train a combat level to use what comes back.
+
+| First use                                     | Pure Spark | Half Bow | Round Blade | Maker | Fight only, Pure Bow | Short, Pure Blade |
+| --------------------------------------------- | ---------: | -------: | ----------: | ----: | -------------------: | ----------------: |
+| Waxed pole                                    |       0.08 |     0.25 |        0.25 |  0.25 |                 0.08 |              0.08 |
+| Lodge ladder                                  |       0.33 |     0.58 |        0.58 |  0.58 |                 0.50 |              0.50 |
+| Light jar                                     |       0.92 |     1.17 |        1.08 |  1.08 |                 1.17 |              1.17 |
+| Solar vault                                   |       1.67 |     2.08 |        1.83 |  1.83 |                 2.00 |              2.08 |
+| Heat shield                                   |       2.58 |     3.08 |        2.75 |  2.75 |                 3.17 |              3.17 |
+| Flue                                          |       3.67 |     4.17 |        3.67 |  3.67 |                 4.33 |              4.50 |
+| Ridge stove                                   |       4.75 |     5.33 |        4.75 |  4.75 |                 5.58 |              5.75 |
+| Moving stair                                  |       6.17 |     6.67 |        5.92 |  5.92 |                 7.42 |              7.42 |
+| Roof bench                                    |       7.42 |     8.08 |        7.17 |  7.17 |                 8.83 |              8.92 |
+| High circuit                                  |       8.75 |     9.67 |        8.58 |  8.58 |                10.58 |             10.92 |
+| Own good weapon                               |       1.92 |     2.25 |        0.92 |  0.67 |                 5.00 |              1.25 |
+| Optional new casting fitted                   |       0.25 |     0.33 |           — |     — |                 0.83 |              0.25 |
+| Trade level 2, rack                           |       1.08 |     1.08 |        1.08 |  0.33 |                    — |              1.08 |
+| Longest stretch between doors, median minutes |         95 |       95 |          85 |    85 |                  115 |               115 |
+| Same, 95th percentile                         |        115 |      125 |         110 |   110 |                  140 |               150 |
+
+First answering bell at **0 hours** for Pure and Half. Round has none. The maker has no combat start. Sealed entitlement
+is never sold. Buy the replacement at 120 coins and the personal weapon at 600, keeping 120 in hand. Own the same weapon
+you've been borrowing, save three coins per run, keep the maker's stamp. The maker outfits the escort. At 200 runs to
+break even, the weapon is a keepsake before it is a bargain.
+
+**No unfinished circuit in 300 towns**, including all three Pure routes. That doesn't make the pacing good. Five
+half-hour sittings without a door in the tail is too long. In play I'd give the first two stove sites their own use as
+warm return points, and let a half-built stair catch a low step. The table still measures the unbroken stretch. It also
+stops promising discoveries at the circuit. The next fifty hours need other reasons to stay.
+
+### What I counted
+
+- A five-minute trip includes loading, travel, finding a path, field contact and bringing home one usable piece on
+  success. The ten projects above take 1, 3, 5, 7, 8, 9, 10, 11, 12 and 13 good loads in order. Read that as a budget
+  for distinct places to work, like three ladder lashings at different landings. Thirteen repeats at the same vent would
+  be grind. The test compresses exploration to these counts. It cannot establish how fun a route is.
+- The Pure can bring home the pole immediately. The hide costs others two scouting trips. The Pure's stair takes two
+  extra trips for the shielded approach including payment in kind to a resident belayer. Assume that hand is available.
+  If a single guard can be monopolized the route breaks. Offer an alternative resident through the stove crew.
+- Each pair of projects draws from one region in order from wood through frost. Site costs in rolls, shafts and chips
+  are 1/3/0, 1/2/1, 2/0/2, 0/1/3 and 2/1/1. Those feed workers, pin lashings and light the works. They stay ashore.
+  Separately charge each fight's exact bites, shots, casts and wear, including losses. Pool 60 wear per repair across
+  the bench. One in five exposed player runs also faces one of the four timed residents, with a fresh kit. The model
+  requires both wins, charges both bills even on failure and takes shelter on the next run after a contested loss.
+- [One encounter table](skills/loads.ts) samples the pinned resolver at 6,000 seeds per profile, per column. Field uses
+  the Kiln ram everywhere until more creatures arrive. Yard reproduces the six-way handoff as a control. Rival excludes
+  the ram and clicker. Keep presets frozen. This estimates supply for those policies, including their misses. Separate
+  bouts stand in for a melee. A real ambush with no chance to eat or restock could be much worse.
+- 99 residents share stock and one purse. Each ten minutes, 27 carriers in equal profile and weapon groups each have a
+  90% chance to try a field trip. Each resident eats one roll a day. A missed meal costs a cutter slot. Thirteen cutters
+  each have a 96% chance to bring five loads of a needed input. Twenty bakers, 18 binders, 16 chip founders and five
+  repair hands each have a 94% chance to work. Above 60% stock they can help a shorter bench.
+- Lots yield five rolls, six shafts, six chips or one repair. The player gathers and makes one lot per trip of their
+  ammunition or bread for Blade. A maker bakes three. The fighter buys everything. Unsold lots stay home. Match needs to
+  stock before booking the run. That uses hindsight about consumption and understates the reserve for long fights. No
+  private wallets, individual queues, rare drops, offline spoilage or recurring demand for coats.
+- A real party would reserve two rolls per fighter and a full packet of ammunition before setting out. One reader
+  noticed Nell's twelve chips cover only about 37 seconds at continuous yard pace. A maker doing two plain lots per
+  minute supplies 720/h against about 1,171/h burned there. Don't turn the yard into a required customer.
+
+### What broke
+
+Same town, seed 17 unless stated. Keep the failures in the test.
+
+| Push                                                                                                      | Result                                                                                                                             | Decision                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Four loads per cart, fixed jobs, flat fare without relief wages                                           | Fight-only missed 511 starts. 828 shaft shortages across town, 211 missed meals. Circuit at 36.92 h, no weapon in 60 h             | Use five loads, move idle hands and cover part of actual supplies. The combined fix leaves 11 blocked starts across all 50 fighter towns             |
+| Contest every exposed run, Pure Spark                                                                     | 389 losses in 720 trips, circuit at 15.50 h. Taking shelter every trip gives 35 in 360 and 14.58 h                                 | Keep the long way visible even if the first rival looks easy                                                                                         |
+| Give a fighter 5,000 extra on day 8, buy all chips before carriers on days 8–10, sell back through day 30 | Spend 6,408 for 1,629. Recover 1,509 with 145 left. 195 resident starts fail during the raid                                       | Reserve the lower half of the shelf for use. Repeat costs 1,248, returns 453, one resident start lost. Check shafts too, 14 player starts still fail |
+| Deliver 1,000 free rolls in one sale on day 8                                                             | 69 accepted for 364. Take 931 home                                                                                                 | Show the last paid hole. Never pay for the whole stack at the first bid                                                                              |
+| No carriers, full shelves, penniless chip maker                                                           | No chip sale all month. One raw sheaf to the ferry at 10 per shift pays for supper in five minutes. The 6,000 purse has 2,400 left | Show the funded raw order, including the balance. It eventually shuts too                                                                            |
+| Leave days 8–14                                                                                           | 4,532 coins and all ten doors unchanged. Town rolls go from 116 to 131. End day 15 with 5,264 coins                                | No catch-up bill or daily attendance reward                                                                                                          |
+
+### Prices and money come last
+
+Shelf capacities are 200/216/216/12. The ask starts at 6/2/2/36, rising 1/1/1/6 per empty quarter. Each added unit earns
+its new ask less one step. The public rack pays only for empty space and only from its purse.
+
+| Pure Spark, seed 17, close | Roll | Shaft | Chip | Repair |
+| -------------------------- | ---: | ----: | ---: | -----: |
+| Day 1                      |    7 |     4 |    3 |     42 |
+| Day 7                      |    7 |     3 |    3 |     42 |
+| Day 8                      |    7 |     4 |    3 |     42 |
+| Day 10                     |    7 |     3 |    3 |     36 |
+| Days 14, 21 and 30         |    7 |     3 |    3 |     42 |
+
+No chronic shortage in that run. The town used 32,391 rolls, 35,223 shafts, 36,627 chips and 1,194 repairs. Capacity may
+now be too generous. Prices hardly move and the specialist baker ends with 52,316 coins. A second casting or coat has
+little resale value by design. There's no evidence yet for a lasting market for either.
+
+Road freight brings 24 per resident departure plus 36 on success. Outside carriers pay the player 23 plus 60% of the
+actual supply bill rounded down and 36 on success. Pay four in dues, three for loan gear and 40 for an escort if used.
+If broke, take a sponsored load in kind and earn six plus twelve on success. No sale of relief stores. Send a third of
+the town surplus above 6,000 upriver for winter stores each shift. That's an explicit stabilizer.
+
+For this Pure the two purses start at 6,000 + 120. Add 466,992 freight and 58,447 fares. Subtract 497,273 imports and
+2,681 dues. Finish at 8,929 + 22,676. Player sales of 7,900, purchases of 40,390 and gear of 720 move money between
+those purses. The test reconciles coins and each finished good in every run.
+
 ## For combat
 
-No rule changes requested. Keep the handoff above as the boundary for the trial.
+- The seal is safe here. Please keep the first bells free. A paid first fitting makes the Pure's first discovery depend
+  on finding another fighter before leaving town. A cosmetic replacement already gives the guard work.
+- A Blade attempt needs only wear. The other two also need fuel. With straight cash fares, repeated losses plus a thin
+  shaft market kept my Bow fighter renting for the entire month. I covered part of consumed supplies on the road. Keep
+  counting misses and double falls. Please send player-side ledgers by creature, especially for a second encounter
+  **without** a restock. That is where the economic risk is greatest.
