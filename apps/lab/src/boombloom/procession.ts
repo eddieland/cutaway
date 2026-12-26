@@ -67,7 +67,8 @@ function marcher(t: number, id: number, action: Action, frenzy: boolean) {
     )
     c.restore()
     path('M-19 -6L-3 -18L2 -14L-16 1Z', bone)
-    const arm = trip ? 0.6 : banner ? 0 : -0.23 * beat
+    const drum = captain || id % 5 === 0
+    const arm = trip ? 0.6 : banner ? 0 : -0.23 * beat - (drum && !guard ? 0.29 : 0)
     push(6, -7, 1, arm)
     path('M-4 0L13 11L32 3L31 -4L12 3L0 -6Z', black)
     push(30, 0)
@@ -78,7 +79,7 @@ function marcher(t: number, id: number, action: Action, frenzy: boolean) {
     } else if (guard && captain) {
         c.rotate(0.16 - sway)
         path('M-5 -29L18 -40L28 -17L26 15L5 31L-2 22L6 -7Z', black)
-    } else if (captain || id % 5 === 0) {
+    } else if (drum) {
         path('M-6 4L25 -1L21 20L-2 25Z', black)
         push(-6, 0, 1, 0.21 + (1 - spring) * 1.31)
         path('M-2 2L-3 -29L-7 -32L-5 -41L4 -43L8 -34L3 -30L2 3Z', black)
@@ -86,7 +87,12 @@ function marcher(t: number, id: number, action: Action, frenzy: boolean) {
     } else if (guard || id % 5 === 3 || id === 1) {
         path('M-4 -16L6 -20L11 -7L7 13L0 18L-5 10L-1 -5Z', black)
     } else {
-        c.rotate((strike ? 1.24 - 0.38 * spring : 0.072 + 0.027 * beat) - sway)
+        // Punch upward in the gap between crests. A level thrust would disappear
+        // into the next marcher at the tight spacing on the first few beats.
+        c.rotate((strike ? 0.15 - 0.08 * spring : 0.072 + 0.027 * beat) - sway)
+        if (strike) {
+            c.translate(0, -28 + 25 * spring)
+        }
         path('M-2 32V-71L-7 -70L0 -95L8 -71L2 -72L2 34Z', black)
         if (id % 5 === 4) {
             path('M0 -85L13 -86L16 -72L5 -74Z', black)

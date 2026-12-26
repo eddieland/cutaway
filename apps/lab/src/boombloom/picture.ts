@@ -62,8 +62,10 @@ export function scene(round: Round, beat: number): number {
     const size = tall ? Math.min(1.6, y / 635) : Math.min(1.12, y / 438)
     const impact = step >= 6 ? Math.exp(-5 * (step - 6)) : 0
     const recoil = (after.hurt ? -40 : after.damage ? 22 : 0) * impact
-    const leader = (tall ? 707 - 14 * spacing : 764 - 31 * spacing) + recoil
-    const lunge = action === 'Strike' ? Math.sin(move * Math.PI) * 68 : 0
+    const leader = (tall ? 691 - 10 * spacing : 749 - 27 * spacing) + recoil
+    // Keep a strip of sky between the captain and a descending weapon.
+    const lean = before.danger ? -76 : action === 'Strike' ? 48 : 0
+    const lunge = Math.sin(move * Math.PI) * lean
     const rush = before.danger && answer ? Math.max(0, 1 - Math.abs(step - 6) * 2) : 0
     const boss = before.boss
     const foeSize = Math.min(tall ? 1.31 : 1.05, y / (tall ? 773 : 658)) * (boss ? 1 : 1.07)
@@ -106,12 +108,17 @@ export function scene(round: Round, beat: number): number {
     }
     if (answer && after.damage && step >= 5 && step < 6) {
         const f = step - 5
-        push(leader + 56 + (foeX - leader - 80) * f, y - (86 + 85 * Math.sin(f * Math.PI)) * size, size, f - 0.5)
+        push(
+            leader + lunge + 56 + (foeX - leader - lunge - 80) * f,
+            y - (86 + 85 * Math.sin(f * Math.PI)) * size,
+            size,
+            f - 0.5,
+        )
         path('M-72 -4L-19 -4V-10L21 0L-21 10V4H-72Z', black)
         c.restore()
     }
     if (step >= 6 && step < 7 && (after.damage || after.hurt)) {
-        const x = after.damage ? foeX - (boss ? 196 : 128) * foeSize : leader
+        const x = after.damage ? foeX - (boss ? 196 : 128) * foeSize : leader + lunge
         splinters(x, y - 92 * size, step - 6, size * 0.56, after.damage ? bone : black)
     }
     if (step >= 6 && step < 7 && after.heal) {
