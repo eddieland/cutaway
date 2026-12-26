@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#87a6cd" />
+        <link rel="icon" href="data:," />
+        <title>Dry Flag</title>
+    </head>
+    <body>
+        <canvas id="game" aria-label="Drag on the beach to protect the flag from the tide"></canvas>
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <svg id="birds" aria-hidden="true" viewBox="0 0 180 70">
+            <path id="gull" d="M0 2Q10 -2 20 9Q29 -2 40 1Q29 3 22 12L18 11Q12 4 0 2" />
+            <use href="#gull" transform="translate(83 22) rotate(-12) scale(.7)" />
+            <use href="#gull" transform="translate(137 6) rotate(12) scale(.46)" />
+            <use href="#gull" transform="translate(48 46) rotate(8) scale(.4)" />
+        </svg>
+        <header>
+            <h1>
+                <svg viewBox="-6 -10 199 71" aria-label="Dry Flag" role="img">
+                    <g
+                        transform="rotate(-4 90 16) skewX(-9)"
+                        fill="none"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <g id="ink">
+                            <path d="M9 7L10 42C46 36 39 -5 4 8M42 19L42 41Q44 20 55 19" />
+                            <path d="M64 19Q61 52 81 22L80 40C79 60 53 54 74 39L81 35" />
+                            <path d="M103 7L102 42M100 8L124 6M103 24L119 22M134 5L132 39" />
+                            <path d="M158 21C143 10 134 48 150 38L158 24L158 40" />
+                            <path d="M185 21C172 9 161 44 174 39L185 22L184 40C181 63 155 53 178 40L185 36" />
+                        </g>
+                        <use href="#ink" transform="translate(0 2)" stroke="#924630" stroke-width="12" />
+                        <use href="#ink" stroke="#fff6d6" stroke-width="11" />
+                        <use href="#ink" stroke="#e95432" stroke-width="6.6" />
+                    </g>
+                </svg>
+            </h1>
+            <div id="score" aria-label="Waves survived">
+                <svg id="breaker" viewBox="0 0 48 48" aria-hidden="true">
+                    <path
+                        fill="#218baa"
+                        d="M3 37C10 30 8 10 25 8Q39 6 44 22C30 15 30 34 46 34Q44 43 32 40T15 39Q11 41 3 37"
+                    />
+                    <path fill="#6cd4ce" d="M9 34Q20 9 32 15Q20 18 26 34Q21 29 21 25Q15 34 9 34" />
+                    <path fill="#fff" d="M12 17Q19 1 36 8Q47 14 44 23Q41 29 37 23Q34 19 31 24Q31 14 37 16Q28 8 12 17" />
+                </svg>
+                <div>
+                    <output id="count">0</output> <span id="unit">dry waves</span>
+                    <small>Best <b id="best">0</b></small>
+                </div>
+            </div>
+            <button id="audio" aria-label="Sound" aria-pressed="false">
+                <svg
+                    viewBox="0 0 40 40"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                >
+                    <path d="M6 15H11L21 8V32L11 25H6Z" stroke-linejoin="round" fill="currentColor" />
+                    <path class="on" d="M27 15Q31 20 27 25M32 10Q41 20 32 30" />
+                    <path class="off" d="M27 16L35 24M27 24L35 16" />
+                </svg>
+            </button>
+            <button id="reset" aria-label="Restart">
+                <svg
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                >
+                    <path d="M9 16A12 12 0 1 1 10 27M7 7V17H17" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </header>
+        <div id="call" aria-live="polite">
+            <div id="goal">Keep the flag dry as waves rise</div>
+            <div id="incoming" hidden>
+                <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#breaker" /></svg>
+                <span id="wave"></span>
+                <span id="timer"></span>
+            </div>
+        </div>
+        <div hidden id="focus">
+            <svg aria-hidden="true" viewBox="-60 -60 120 120">
+                <path d="M-38 1l-13 -3M-31 -18l-10 -10M-12 -31l-5 -13M15 -29l6 -12M36 -14l12 -5M39 8l12 6" />
+            </svg>
+        </div>
+        <div id="bonus" hidden>+1 dry wave</div>
+        <div id="alarm" aria-hidden="true" hidden>!</div>
+        <div id="route" hidden aria-hidden="true">
+            <svg>
+                <path />
+                <path />
+                <circle r="16" />
+            </svg>
+        </div>
+        <div id="lesson" hidden aria-hidden="true">
+            <svg viewBox="0 0 100 82">
+                <path id="bank" d="M4 63 Q50 54 96 63" />
+                <g id="drop">
+                    <use href="#spade" x="25" width="50" height="50" />
+                    <use href="#pail" x="25" width="50" height="50" />
+                    <use href="#palm" x="25" width="50" height="50" />
+                </g>
+                <path id="shield" d="M50 29L66 34V46Q66 57 50 67Q34 57 34 46V34Z" />
+                <path id="check" d="M42 46L48 52L58 40" />
+            </svg>
+        </div>
+        <div id="forecast-note" hidden>
+            <span aria-hidden="true"></span>The <b>blue line</b> marks the next wave’s reach.
+        </div>
+        <div id="hint" aria-hidden="true">
+            <svg viewBox="0 0 60 60">
+                <path
+                    d="M17 31V9Q22 1 27 9V23Q32 17 36 24Q41 20 45 27Q54 24 53 35L50 49Q46 57 30 55Q18 54 8 34Z"
+                    fill="#fff5d6"
+                    stroke="#975239"
+                    stroke-width="3"
+                />
+            </svg>
+        </div>
+        <div id="dock">
+            <div id="stock">
+                <span>Sand</span>
+                <div id="supply" role="meter" aria-label="Sand left" aria-valuemin="0" aria-valuemax="18">
+                    <i></i>
+                </div>
+                <span id="amount">18/18</span>
+                <span id="refill" hidden aria-label="Time to refill">↻ 10s</span>
+            </div>
+            <nav aria-label="Tools">
+                <button data-tool="dig" aria-pressed="true" aria-label="Dig" title="Dig (1)">
+                    <svg
+                        id="spade"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                    >
+                        <g transform="rotate(37 32 32)" stroke="#49384a" stroke-width="3">
+                            <path d="M29 19H35V39H29Z" fill="#ffd780" />
+                            <path d="M23 5H41V11C41 24 23 24 23 11Z" fill="#36b8d0" />
+                            <path d="M28 10H36Q32 19 28 10Z" fill="#fff2bd" stroke-width="1.5" />
+                            <path d="M19 35Q32 30 45 35Q48 53 32 60Q16 53 19 35Z" fill="#1995b5" />
+                            <path d="M20 36Q34 32 42 36Q39 50 32 54Q22 49 20 36" fill="#6ee5e6" stroke="none" />
+                            <path d="M25 39Q25 44 29 47" fill="none" stroke="#fffad6" />
+                        </g>
+                    </svg>
+                    <span>Dig moat</span>
+                </button>
+                <button data-tool="heap" aria-pressed="false" title="Heap (2)" aria-label="Heap">
+                    <svg
+                        id="pail"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="#683d37"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M13 25L18 54Q30 60 45 54L51 25Z" fill="#ed573b" />
+                        <path d="M18 28L22 52Q31 55 39 53L42 29" fill="#ff9361" stroke="none" />
+                        <path d="M22 31L24 47" stroke="#ffe1a0" stroke-width="4" stroke-linecap="round" />
+                        <path d="M14 24Q18 16 23 17Q32 3 40 17Q48 15 51 25Z" fill="#ecb261" />
+                        <path d="M10 22Q32 26 54 22V29Q32 33 10 29Z" fill="#ff7251" />
+                        <path d="M51 30C58 -1 21 -7 16 33" fill="none" />
+                        <circle cx="16" cy="33" r="3" fill="#fff4ab" />
+                    </svg>
+                    <span>Build wall</span>
+                </button>
+                <button disabled data-tool="pat" aria-pressed="false" title="Pat firm (3)" aria-label="Pat firm">
+                    <svg
+                        id="palm"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                        stroke="#734137"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                    >
+                        <path
+                            fill="#ffb67b"
+                            d="M15 36L11 21Q11 13 19 16L25 30L20 11Q21 3 29 8L35 27L31 9Q33 2 40 7L45 26
+L43 15Q47 8 52 15L56 35Q58 53 42 55Q29 59 10 43Q3 37 9 33Z"
+                        />
+                        <path d="M12 37Q28 55 42 49M28 38Q30 32 38 33" fill="none" stroke="#ffe5a7" />
+                        <path d="M14 56L20 52M7 47L13 46M55 56L51 51" fill="none" />
+                    </svg>
+                    <span>Pack firm</span>
+                </button>
+                <button data-tool="gift" aria-label="Place a beach find" aria-pressed="false" hidden>
+                    <svg
+                        viewBox="0 0 60 60"
+                        aria-hidden="true"
+                        stroke="#603b3a"
+                        stroke-width="3"
+                        stroke-linejoin="round"
+                    >
+                        <path id="stick" d="M6 45L24 28L22 15L27 14L30 23L48 8L54 16L12 53Z" fill="#bf7745" />
+                        <path
+                            id="shell"
+                            d="M28 53Q-3 34 9 25Q7 17 17 16Q23 5 31 12Q39 5 45 18Q56 19 52 29Q57 36 35 53Z
+M31 50L18 17M32 50L31 12M33 50L44 17"
+                            fill="#ff9d9a"
+                        />
+                        <path id="stone" d="M6 40Q4 29 21 17Q41 8 52 29Q58 42 40 45Q16 51 6 40Z" fill="#899aaa" />
+                    </svg>
+                    <span>Anchor</span>
+                </button>
+            </nav>
+        </div>
+        <div id="ending" hidden>
+            <strong></strong>
+            <div id="record"></div>
+            <div id="why"></div>
+            <button id="again">One more</button>
+        </div>
+        <script type="module" src="/src/dry-flag/main.ts"></script>
+    </body>
+</html>
