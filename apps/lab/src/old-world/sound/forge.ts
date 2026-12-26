@@ -20,7 +20,7 @@ const modes = [
 ] as const
 
 export class Casting {
-    data: Float32Array
+    data: Float32Array<ArrayBuffer>
     random = dice(7351)
     constructor(seconds: number) {
         this.data = new Float32Array(Math.ceil(seconds * rate))

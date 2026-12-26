@@ -235,7 +235,7 @@ export function instrument(id: Cue) {
     }
     return v
 }
-const cache: Partial<Record<Cue, Float32Array>> = {}
+const cache: Partial<Record<Cue, Float32Array<ArrayBuffer>>> = {}
 export function signal(id: Cue) {
     cache[id] ??= instrument(id).render()
     return cache[id]
