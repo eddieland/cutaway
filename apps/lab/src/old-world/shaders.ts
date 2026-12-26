@@ -1,4 +1,5 @@
 import { materialIds } from './materials.ts'
+import { traitsRow } from './motion.ts'
 
 export const vertexSource = `#version 300 es
 layout(location=0) in vec3 pos;
@@ -52,7 +53,7 @@ void main(){
         if(dye==4.) c*=unpackDye(clothes.w);
         bool rigged=pose.x < -1.;
         if(part>=23. || part==6.){
-            vec4 traits=rigged?texelFetch(joints,ivec2(111,int(-pose.x-2.)),0):vec4(.4,.3,0.,0.);
+            vec4 traits=rigged?texelFetch(joints,ivec2(${traitsRow * 3},int(-pose.x-2.)),0):vec4(.4,.3,0.,0.);
             if(part>=31.){
                 // Fold the two phalanges at the knuckles, leaving the index free to point.
                 float s=sign(p.x);
@@ -80,55 +81,55 @@ void main(){
                     p.xy=vec2(s*(.304+xy.x),.766+xy.y);
                 }
             }else{
-            float age=traits.x;
-            bool elder=age>.73;
-            bool beard=age>.24 && (elder || (wear>.55 && seed!=3.));
-            float shape=mod(seed,4.);
-            float side=abs(p.x);
-            if(part==6.){
-                if(!beard)p=vec3(0.,1.69,0.);
-                else p.y=1.69+(p.y-1.69)*(elder?1.06:.51);
-            }
-            if(part==28.){
-                if(shape==3. || (shape==2. && wear>.43))p.y-=max(0.,1.76-p.y)*.53;
-                else if(shape==1.)p.x+=.027*max(0.,p.y-1.81)*6.;
-            }
-            if( (part==6.||part==28.) && elder)
-                c=mix(c,vec3(.87,.84,.77),.56+.30*step(.075,side));
-            if(part==23. && elder)c=mix(c,vec3(.63,.54,.43),.68);
-            float smile=mood==1.?1.:mood==2.?-.83:-.42;
-            if(part==23.){
-                p.y+=(side-.05)*(mood==2.?.33:mood==1.?-.12:-.36);
-                p.y+=mood==2.?-.011:.009;
-            }
-            if(part==24.||part==25.){
-                float clock=fract(time*(.25+.078*wear)+seed*.688);
-                float lid=smoothstep(.007,.028,abs(clock-.5));
-                p.y=1.74+(p.y-1.74)*(.1+.9*lid)*(mood==2.?.7:mood==1.?.81:1.)*(1.08-age*.26);
-                if(part==24. && lid<.38)c=vec3(.23,.111,.07);
-                if(part==25.){
-                    float gaze=sign(p.x)*.006+(mood==1.?.004:mood==2.?-.002:.001);
-                    p.x+=gaze;
-                    p.z-=gaze*sign(p.x)*.36;
+                float age=traits.x;
+                bool elder=age>.73;
+                bool beard=age>.24 && (elder || (wear>.55 && seed!=3.));
+                float shape=mod(seed,4.);
+                float side=abs(p.x);
+                if(part==6.){
+                    if(!beard)p=vec3(0.,1.69,0.);
+                    else p.y=1.69+(p.y-1.69)*(elder?1.06:.51);
                 }
-            }
-            if(part==26.){
-                p.y+=smile*(side*.44-.004);
-                if(mood==0.)p.y-=.013*step(p.y,1.651);
-                p.z+=.004;
-            }
-            if(part==27. && !elder)p=vec3(0.,1.7,0.);
-            if(part==29. || part==6.){
-                p.x*=1.+(traits.y-.34)*clamp((1.76-p.y)*2.9,0.,.44);
-                if(part==29.){
-                    if(p.z>.19){
-                        p.z+=.055*traits.z+age*.039-.018;
-                        p.y+=traits.z*.031-age*.009;
+                if(part==28.){
+                    if(shape==3. || (shape==2. && wear>.43))p.y-=max(0.,1.76-p.y)*.53;
+                    else if(shape==1.)p.x+=.027*max(0.,p.y-1.81)*6.;
+                }
+                if( (part==6.||part==28.) && elder)
+                    c=mix(c,vec3(.87,.84,.77),.56+.30*step(.075,side));
+                if(part==23. && elder)c=mix(c,vec3(.63,.54,.43),.68);
+                float smile=mood==1.?1.:mood==2.?-.83:-.42;
+                if(part==23.){
+                    p.y+=(side-.05)*(mood==2.?.33:mood==1.?-.12:-.36);
+                    p.y+=mood==2.?-.011:.009;
+                }
+                if(part==24.||part==25.){
+                    float clock=fract(time*(.25+.078*wear)+seed*.688);
+                    float lid=smoothstep(.007,.028,abs(clock-.5));
+                    p.y=1.74+(p.y-1.74)*(.1+.9*lid)*(mood==2.?.7:mood==1.?.81:1.)*(1.08-age*.26);
+                    if(part==24. && lid<.38)c=vec3(.23,.111,.07);
+                    if(part==25.){
+                        float gaze=sign(p.x)*.006+(mood==1.?.004:mood==2.?-.002:.001);
+                        p.x+=gaze;
+                        p.z-=gaze*sign(p.x)*.36;
                     }
-                    c*=vec3(1.,1.-age*.078,1.-age*.1);
                 }
-            }
-            p.x*=.979+.014*shape;
+                if(part==26.){
+                    p.y+=smile*(side*.44-.004);
+                    if(mood==0.)p.y-=.013*step(p.y,1.651);
+                    p.z+=.004;
+                }
+                if(part==27. && !elder)p=vec3(0.,1.7,0.);
+                if(part==29. || part==6.){
+                    p.x*=1.+(traits.y-.34)*clamp((1.76-p.y)*2.9,0.,.44);
+                    if(part==29.){
+                        if(p.z>.19){
+                            p.z+=.055*traits.z+age*.039-.018;
+                            p.y+=traits.z*.031-age*.009;
+                        }
+                        c*=vec3(1.,1.-age*.078,1.-age*.1);
+                    }
+                }
+                p.x*=.979+.014*shape;
             }
         }
         if(dye>=9. && tool!=dye-8.) p=vec3(.28,.78,.091);
@@ -139,6 +140,8 @@ void main(){
             p=vec3(dot(texelFetch(joints,q,0),v),
                    dot(texelFetch(joints,q+ivec2(1,0),0),v),
                    dot(texelFetch(joints,q+ivec2(2,0),0),v));
+            // Let loose cloth settle on the floor independently of the falling shoulders.
+            if((part==5. || part==21.) && p.y<0.)p.y=max(p.y,texelFetch(joints,ivec2(${traitsRow * 3 + 1},q.y),0).x);
         }
         if(!rigged || pose.y>=8.){
             vec3 gait=pose.xyz;

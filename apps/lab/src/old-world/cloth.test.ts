@@ -6,7 +6,7 @@ import { standard } from './bodies.ts'
 import { crowd } from './life.ts'
 import { fabric } from './materials.ts'
 import type { Mesh } from './mesh.ts'
-import { Rig } from './motion.ts'
+import { Rig, traitsRow } from './motion.ts'
 import { build } from './world.ts'
 
 // Read the actual packed mesh and the palette sent to the GPU. Test in the actor's frame,
@@ -197,5 +197,39 @@ test('The shortest and tallest townsfolk clear both skirt and cloak, including u
     const rows = [bodies.at(0), bodies.at(-1)].flatMap((body) => [1, 3].map((style) => measure(style, body, 16)))
     for (const row of rows) {
         assert.equal(row.breaches, 0, JSON.stringify(rows))
+    }
+})
+
+test('Both extremes land on the heel, with the cape and robe at the floor', () => {
+    const rig = new Rig()
+    const people = crowd(build())
+        .slice(0, 1200)
+        .map((p) => p.body)
+        .toSorted((a, b) => a.height - b.height)
+    for (const body of [people.at(0), people.at(-1)]) {
+        for (const style of [1, 3]) {
+            const mesh = figure(style, true)
+            for (const drop of [0, 0.5, 0.85, 1]) {
+                rig.count = 0
+                rig.pose(0, 0, 0, 0, 0, 0, 0, 0, 0, body)
+                rig.fall(drop)
+                const root = 0.2 * drop
+                const floor = rig.data[traitsRow * 12 + 4] ?? 0
+                let fabricY = Infinity,
+                    heel = Infinity
+                for (const v of points(mesh, rig, 0)) {
+                    if (v.part === 1 || v.part === 2) {
+                        heel = Math.min(heel, v.y + root)
+                    }
+                    if (v.part === 5 || v.part === 21) {
+                        fabricY = Math.min(fabricY, Math.max(v.y, floor) + root)
+                    }
+                }
+                assert.ok(heel >= 0 && fabricY >= 0)
+                if (drop === 1) {
+                    assert.ok(heel < 0.025 && fabricY < 0.01)
+                }
+            }
+        }
     }
 })

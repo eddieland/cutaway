@@ -73,6 +73,7 @@ export function swingTime(t: number, id: number) {
 export function parries(t: number, id: number) {
     return (id === 22 && Math.floor(t / period) % 2 === 0) || (id === 16 && Math.floor(t / period) % 2 === 1)
 }
+export const traitsRow = 37
 export const bones = 39
 export const maxRigs = 256
 const stride = bones * 12
@@ -195,7 +196,8 @@ export class Rig {
         }
     }
     fall(amount: number) {
-        const tilt = amount * amount * 1.51
+        // Pivot around the heel, leaving room for the shoulder blades at rest.
+        const tilt = amount * amount * 1.466
         const c = Math.cos(tilt),
             s = Math.sin(tilt)
         for (let j = this.offset; j < this.offset + stride; j += 12) {
@@ -205,7 +207,10 @@ export class Rig {
                 this.data[i] = y * c + z * s
                 this.data[i + 4] = z * c - y * s
             }
+            this.data[j + 7] = (this.data[j + 7] ?? 0) - 0.092 * s
         }
+        // The lifted root in the yard and on the island leaves this much room for loose cloth.
+        this.data[this.offset + traitsRow * 12 + 4] = -0.197 * amount
     }
     pose(
         step: number,
@@ -318,14 +323,15 @@ export class Rig {
         if (pack || sack) {
             this.trunk(36, pack ? 0.74 + 0.31 * span : 1, 1, 1, 1.427, shoulderX, shoulder, shoulderZ, cy, sy, cp, sp)
         }
-        // The final texel carries per-resident traits for just the close mesh.
+        // One row carries age, facial mass, nose profile, gesture and the floor during a fall.
         const can = dairy && !sit && !pack && !strike
         if (dairy && !can) {
             // Put the pail down when both hands are needed for work.
             const i = this.offset + 38 * 12
             this.data.fill(0, i, i + 12)
         }
-        const meta = this.offset + 37 * 12
+        const meta = this.offset + traitsRow * 12
+        this.data[meta + 4] = 0
         this.data[meta] = body.age
         this.data[meta + 1] = body.weight
         this.data[meta + 2] = body.nose
