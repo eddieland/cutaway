@@ -43,6 +43,9 @@ void main(){
 #ifdef FIGURES
     {
         if(dye==7. && seed!=17. && seed!=0.)c=vec3(.28,.20,.153);
+        if(dye==8. && wear>.4){
+            c*=local.y<.3?vec3(.39,.51,.55):vec3(.76,.88,.96);
+        }
         if(dye==1.) c*=unpackDye(clothes.x);
         if(dye==2.) c*=unpackDye(clothes.y);
         if(dye==3.) c*=unpackDye(clothes.z);
@@ -53,19 +56,27 @@ void main(){
             if(part>=31.){
                 // Fold the two phalanges at the knuckles, leaving the index free to point.
                 float s=sign(p.x);
-                bool point=traits.w==1. && s>0.;
-                bool hold=point || traits.w==2. || (traits.w==3. && s>0.);
+                bool point=(traits.w==1. || traits.w==5.) && s>0.;
+                bool hold=point || traits.w==2. || (traits.w==3. && s>0.) || (traits.w>=4. && s<0.);
                 if(part==35.){
-                    if(!hold)p.y-=max(0.,.278-abs(p.x))*.86;
+                    if(!hold){
+                        float t=max(0.,.278-abs(p.x));
+                        p.x+=s*t*.41;
+                        p.y-=t*1.17;
+                    }
                 }else{
                     bool grip=hold && !(point && part>=33.);
                     vec2 xy=vec2(abs(p.x)-.304,p.y-.766);
                     if(mod(part,2.)==0.){
                         xy.y+=.065;
-                        xy=grip?mat2(.12,-.993,.993,.12)*xy:mat2(.98,-.2,.2,.98)*xy;
+                        xy=grip?mat2(.12,-.993,.993,.12)*xy:mat2(.997,-.074,.074,.997)*xy;
                         xy.y-=.065;
                     }
-                    xy=grip?mat2(.30,-.954,.954,.30)*xy:mat2(.99,-.14,.14,.99)*xy;
+                    xy=grip?mat2(.30,-.954,.954,.30)*xy:mat2(.999,-.045,.045,.999)*xy;
+                    if(!hold){
+                        xy.y*=.71;
+                        xy.x+=.22*xy.y;
+                    }
                     p.xy=vec2(s*(.304+xy.x),.766+xy.y);
                 }
             }else{
@@ -79,7 +90,7 @@ void main(){
                 else p.y=1.69+(p.y-1.69)*(elder?1.06:.51);
             }
             if(part==28.){
-                if(shape==3.)p.y-=max(0.,1.76-p.y)*.53;
+                if(shape==3. || (shape==2. && wear>.43))p.y-=max(0.,1.76-p.y)*.53;
                 else if(shape==1.)p.x+=.027*max(0.,p.y-1.81)*6.;
             }
             if( (part==6.||part==28.) && elder)
@@ -440,17 +451,22 @@ void main(){
 #ifdef FIGURES
     if(surface==CLOTH || surface==LINEN){
         // Broad, dark folds at compression points in garment space. No additive flecks.
+#ifndef LOW
         float t=local.y;
         float seam=1.-smoothstep(.0,.19,abs(t-1.03));
         float sleeve=smoothstep(.155,.245,abs(local.x))*smoothstep(.96,1.07,t);
         float pull=sin(49.*t+local.x*13.+abs(local.z)*23.);
         float fold=pow(max(0.,pull),3.)*max(seam,sleeve);
         lit*=1.-.19*fold;
+#endif
         if(surface==LINEN)lit+=c*.07;
     }
     if(surface==LEATHER){
         lit*=vec3(1.04,.89,.76);
-        lit+=vec3(.29,.17,.086)*pow(max(0.,dot(reflected,sun)),7.)*light;
+        float glint=max(0.,dot(reflected,sun));
+        glint*=glint;
+        glint*=glint;
+        lit+=vec3(.29,.17,.086)*glint*glint*light;
         lit+=vec3(.085,.046,.022)*pow(1.-abs(dot(ray,n)),3.);
     }
     if(surface==BRASS){

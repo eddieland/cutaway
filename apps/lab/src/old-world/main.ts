@@ -160,6 +160,7 @@ function animate(t: number, swing: number, dt: number) {
     )
     strike(hero, state.target, state.angle, state.tool, phase, t)
     const radius = rigRadius(quality.level)
+    const tracking = 1 - Math.exp(-dt * 6)
     for (let i = 0; i < state.count; i++) {
         const a = state.people[i]
         if (!a) {
@@ -179,8 +180,8 @@ function animate(t: number, swing: number, dt: number) {
             dz = hero.z - o.z
         const near = clamp((16 - dx * dx - dz * dz) * 0.1)
         const bearing = near && !tool ? Math.atan2(dx, dz) - a.angle : 0
-        const glance = Math.sin(bearing) * clamp(0.64 + Math.cos(bearing)) * near
-        a.look += (glance - a.look) * (1 - Math.exp(-dt * 6))
+        const glance = near ? Math.sin(bearing) * clamp(0.64 + Math.cos(bearing)) * near : 0
+        a.look += (glance - a.look) * tracking
         const point = !a.moving && a.speech > t - 1.6 ? 1 : 0
         rows[i] = rig.pose(
             a.step,
@@ -195,6 +196,7 @@ function animate(t: number, swing: number, dt: number) {
             a.body,
             a.look,
             point,
+            a.style === 4,
         )
         const target = a.role < 0 ? a.job : (world.trees[(o.x > 0 ? 2 : 0) + (o.z < 0 ? 1 : 0)] ?? a.job)
         strike(o, target, a.angle, tool, clock, t)
@@ -415,7 +417,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             angles,
             tool,
             i + 1,
-            tool ? 2 : i % 3,
+            tool ? 2 : a.mood,
             load,
             propFade,
         )

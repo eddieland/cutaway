@@ -31,7 +31,7 @@ export function skirt(m: Mesh, apron = false) {
         for (let j = 0; j < rows.length - 1; j++) {
             const panel = apron && Math.min(i, n - 1 - i) < n / 6
             m.surface = panel ? fabric.linen : fabric.cloth
-            m.dye = panel ? 0 : 1
+            m.dye = panel ? 8 : 1
             const tone = panel ? 0xffefc7 : j === 3 ? 0xc7c9c8 : white
             const fold = (i % 2 ? 0.74 : 1) * (0.8 + 0.17 * Math.cos((TAU * i) / n + 0.7))
             const top = shade(tone, fold * (j === 0 ? 0.65 : 1))
@@ -109,12 +109,12 @@ export function hand(m: Mesh, s: number) {
         [0.852, 0.033, 0.05, x + 0.007 * s, 0.089],
     )
     for (let j = 0; j < 2; j++) {
-        const z = 0.068 + j * 0.055
-        const width = j ? 0.022 : 0.034
+        const z = 0.072 + j * 0.047
+        const width = j ? 0.024 : 0.037
         m.part = 31 + j * 2
         m.tube([x + 0.026 * s, 0.766, z], [x + 0.026 * s, 0.698, z], width, width * 0.89, 0xffebd9, 5)
         m.part++
-        m.tube([x + 0.026 * s, 0.704, z], [x + 0.025 * s, 0.647, z], width * 0.9, width * 0.68, 0xf3d9c5, 5)
+        m.tube([x + 0.026 * s, 0.704, z], [x + 0.025 * s, 0.653, z], width * 0.9, width * 0.68, 0xf3d9c5, 5)
     }
     m.part = 35
     m.tube([x, 0.824, 0.13], [x - 0.046 * s, 0.828, 0.149], 0.032, 0.024, white, 5)
@@ -137,26 +137,34 @@ export function workwear(m: Mesh, style: number) {
             [1.988, 0.083, 0.092, 0, -0.04],
         )
         for (const s of [-1, 1]) {
-            m.tri([s * 0.16, 1.849, 0.061], [s * 0.136, 1.852, -0.156], [s * 0.177, 1.578, -0.079], 0xffe8c1)
+            // Fold the linen over the hair, with the selvedge tucked behind the ear.
+            const a: Point = [s * 0.177, 1.847, 0.037]
+            const b: Point = [s * 0.153, 1.852, -0.159]
+            const c: Point = [s * 0.202, 1.676, -0.147]
+            const d: Point = [s * 0.198, 1.692, 0.009]
+            m.quad(a, b, c, d, 0xffecc9, 0xe6c695, 0xb4946e, 0xe9d8bb)
+            m.quad(d, c, [s * 0.177, 1.629, -0.132], [s * 0.184, 1.655, -0.009], 0xd7be9a, 0xb39169, 0xdcc19a, 0xffe7be)
         }
         m.surface = fabric.metal
-        // A lidded milk can on a leather loop at the belt.
+        // A lidded milk can suspended from a wire bail. Origin at the grip.
+        m.bone = 38
         cut(
             m,
             0xafc4c4,
             8,
-            [0.56, 0.112, 0.117, -0.347, -0.174],
-            [0.817, 0.119, 0.124, -0.347, -0.174],
-            [0.888, 0.071, 0.075, -0.347, -0.174],
-            [0.929, 0.071, 0.075, -0.347, -0.174],
+            [-0.513, 0.103, 0.103, 0, 0],
+            [-0.252, 0.109, 0.109, 0, 0],
+            [-0.181, 0.067, 0.067, 0, 0],
+            [-0.14, 0.067, 0.067, 0, 0],
         )
-        cut(m, 0x647378, 8, [0.562, 0.118, 0.125, -0.347, -0.174], [0.594, 0.119, 0.126, -0.347, -0.174])
-        cut(m, 0xffdda3, 8, [0.921, 0.09, 0.094, -0.347, -0.174], [0.947, 0.084, 0.087, -0.347, -0.174])
-        m.tube([-0.164, 0.966, -0.074], [-0.343, 0.941, -0.174], 0.026, 0.022, 0x54341a, 4)
+        cut(m, 0x647378, 8, [-0.514, 0.108, 0.108, 0, 0], [-0.487, 0.111, 0.111, 0, 0])
+        cut(m, 0xffdda3, 8, [-0.153, 0.081, 0.081, 0, 0], [-0.126, 0.078, 0.078, 0, 0])
+        m.tube([0, 0, -0.084], [0, 0, 0.084], 0.024, 0.024, 0x63381e, 5)
         for (const s of [-1, 1]) {
-            m.tube([-0.347, 0.805, -0.174 + s * 0.094], [-0.347, 0.892, -0.174 + s * 0.169], 0.018, 0.018, 0x829091, 4)
-            m.tube([-0.347, 0.892, -0.174 + s * 0.169], [-0.347, 0.894, -0.174 + s * 0.054], 0.018, 0.018, 0x829091, 4)
+            m.tube([0, 0, s * 0.079], [0, -0.076, s * 0.139], 0.014, 0.014, 0x829091, 4)
+            m.tube([0, -0.076, s * 0.139], [0, -0.26, s * 0.102], 0.014, 0.014, 0x829091, 4)
         }
+        m.bone = 0
     }
     if (style === 5) {
         m.surface = fabric.leather

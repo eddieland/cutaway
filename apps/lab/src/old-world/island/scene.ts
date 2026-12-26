@@ -86,7 +86,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     const rod = gpu.upload(grip(false), 1)
     const crowd = wardrobe(gpu, 10)
     const cargo = [gpu.upload(freight(1), 1), gpu.upload(freight(2), 1)]
-    const riders = [measure(8, 4), blueBody, measure(11, 6)]
+    const riders = [measure(4, 1), blueBody, measure(6, 1)]
     const passengers = new Float32Array(3)
     let nell = 0
     let load = 0

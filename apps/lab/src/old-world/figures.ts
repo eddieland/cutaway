@@ -161,6 +161,7 @@ function frame(ms: number) {
         body,
         0,
         fingers.selectedIndex,
+        style === 4,
     )
     if (fall) {
         rig.fall(fall)

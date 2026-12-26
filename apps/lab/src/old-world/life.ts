@@ -100,6 +100,7 @@ function resident(i: number, random: () => number, world: World) {
         target: alt,
         style,
         body: measure(i + 1, style),
+        mood: style === 4 ? Math.floor(((i * 0.618034) % 1) * 3) : i % 3,
         look: 0,
         load: 0,
         coat: style >= 4 ? shade(dye, 0.87 + 0.17 * Math.abs(Math.sin(i * 2.37))) : color,

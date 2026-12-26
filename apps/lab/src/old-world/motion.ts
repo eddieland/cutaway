@@ -73,7 +73,7 @@ export function swingTime(t: number, id: number) {
 export function parries(t: number, id: number) {
     return (id === 22 && Math.floor(t / period) % 2 === 0) || (id === 16 && Math.floor(t / period) % 2 === 1)
 }
-export const bones = 38
+export const bones = 39
 export const maxRigs = 256
 const stride = bones * 12
 
@@ -220,6 +220,7 @@ export class Rig {
         body = standard,
         look = 0,
         gesture = 0,
+        dairy = false,
     ) {
         const row = this.count++
         this.offset = row * stride
@@ -252,7 +253,7 @@ export class Rig {
             cy = Math.cos(yaw),
             sp = Math.sin(pitch),
             sy = Math.sin(yaw)
-        const torso = (body.height - body.head - 0.089 - body.legs) / 0.687
+        const torso = (body.height - body.head - 0.068 - body.legs) / 0.687
         const drop = strike ? 0.058 + 0.28 * Math.abs(weight) : (0.17 + 0.09 * body.weight) * step * step * body.legs
         const pelvis = sit ? 0.474 : body.legs - drop
         const lift = pelvis - 0.85
@@ -279,7 +280,7 @@ export class Rig {
             shift,
         )
         // Keep the chin above the collar. The eyes level out against a tilted spine.
-        const neck = 0.11 * torso + 0.089
+        const neck = 0.11 * torso + 0.068
         const chin = shoulder + cp * neck
         const chinX = shoulderX + sy * sp * neck
         const chinZ = shoulderZ + cy * sp * neck + 0.032 + body.pitch * 0.32
@@ -318,11 +319,20 @@ export class Rig {
             this.trunk(36, pack ? 0.74 + 0.31 * span : 1, 1, 1, 1.427, shoulderX, shoulder, shoulderZ, cy, sy, cp, sp)
         }
         // The final texel carries per-resident traits for just the close mesh.
+        const can = dairy && !sit && !pack && !strike
+        if (dairy && !can) {
+            // Put the pail down when both hands are needed for work.
+            const i = this.offset + 38 * 12
+            this.data.fill(0, i, i + 12)
+        }
         const meta = this.offset + 37 * 12
         this.data[meta] = body.age
         this.data[meta + 1] = body.weight
         this.data[meta + 2] = body.nose
         this.data[meta + 3] = pack || tool === 1 || tool === 2 || tool === 5 ? 2 : tool || basket || sack ? 3 : gesture
+        if (can) {
+            this.data[meta + 3] = free && gesture !== 2 ? 4 + gesture : 2
+        }
         const sweep = step * body.legs * (0.73 - 0.102 * body.weight)
         const y = this.key[0] ?? 0,
             z = this.key[1] ?? 0
@@ -338,9 +348,9 @@ export class Rig {
             const hip = side * 0.102
             const relaxed = side * support < 0 ? rest : 0
             const ankleY = 0.112 + (0.145 - 0.048 * body.weight) * Math.max(0, -step * side)
-            const ankleZ = sit ? 0.487 : strike ? 0.235 * side : -sweep * side + relaxed * 0.075
+            const ankleZ = sit ? 0.487 : strike ? 0.235 * side : -sweep * side + relaxed * 0.044
             const kneeY = sit ? 0.48 : (ankleY + pelvis) * 0.5 - 0.018 * relaxed
-            const kneeZ = sit ? 0.41 : (ankleZ + weight) * 0.5 + 0.048 + 0.088 * Math.abs(step) + 0.031 * relaxed
+            const kneeZ = sit ? 0.41 : (ankleZ + weight) * 0.5 + 0.048 + 0.088 * Math.abs(step) + 0.017 * relaxed
             const leg = 0.64 + 0.36 * body.hip
             const thigh = hipX + hip * body.hip
             const foot = hip * leg + side * (relaxed * 0.041 + 0.015 * body.weight)
@@ -351,6 +361,7 @@ export class Rig {
             const u = side * 0.278
             const sx = shoulderX + u * cy * span
             const sz = shoulderZ - u * sy * span
+            const carry = can && side === -1
             const point = free && gesture === 1 && side === 1
             const arm = 0.68 * body.arm
             const ease = Math.max(0.278 * span + 0.042, 0.219 * body.hip + 0.114, 0.19 * body.waist + 0.106)
@@ -358,51 +369,46 @@ export class Rig {
             const a = (side === 1 ? left : right) + side * support * 0.103
             const slide = sword ? 0 : side * 0.091
             const hold = side === 1
-            const wx = point
-                ? sx
-                : basket && hold
-                  ? 0.58 + 0.24 * Math.max(0, body.hip - 1)
-                  : sack && hold
-                    ? pole
-                        ? 0.315
-                        : shoulderX + 0.362 * cy + 0.275 * sy
-                    : pack
-                      ? shoulderX + 0.248 * side
-                      : sit
-                        ? 0.215 * side
-                        : grip
-                          ? hx + side * 0.032
-                          : hipX + side * (sack ? ease + 0.09 : ease)
-            const wy = point
-                ? shoulder + 0.025
-                : basket && hold
-                  ? shoulder - arm + 0.08
-                  : sack && hold
-                    ? shoulder + (pole ? 0.105 : 0.05) - 0.27 * sp
-                    : pack
-                      ? shoulder - 0.154
-                      : sit
-                        ? 0.62
-                        : tool === 3 && grip
-                          ? 1.15
-                          : grip
-                            ? y + slide * vy
-                            : shoulder - arm * Math.cos(a)
-            const wz = point
-                ? sz + arm
-                : basket && hold
-                  ? 0.108
-                  : sack && hold
-                    ? shoulderZ + 0.313 * cy - 0.335 * sy
-                    : pack
-                      ? shoulderZ + 0.26
-                      : sit
-                        ? 0.337
-                        : tool === 3 && grip
-                          ? 0.59
-                          : grip
-                            ? z + slide * vz
-                            : sz - arm * Math.sin(a) + 0.082
+            // Choose one wrist target in world space, then solve the two arm segments together.
+            let wx: number
+            let wy: number
+            let wz: number
+            if (carry) {
+                wx = hipX - Math.max(ease + 0.112, 0.298 * body.hip + 0.147)
+                wy = shoulder - arm + 0.052
+                wz = 0.101 + 0.14 * step
+            } else if (point) {
+                wx = sx
+                wy = shoulder + 0.025
+                wz = sz + arm
+            } else if (basket && hold) {
+                wx = 0.58 + 0.24 * Math.max(0, body.hip - 1)
+                wy = shoulder - arm + 0.08
+                wz = 0.108
+            } else if (sack && hold) {
+                wx = pole ? 0.315 : shoulderX + 0.362 * cy + 0.275 * sy
+                wy = shoulder + (pole ? 0.105 : 0.05) - 0.27 * sp
+                wz = shoulderZ + 0.313 * cy - 0.335 * sy
+            } else if (pack) {
+                // The grip follows the shoulder strap through the forward lean.
+                const across = 0.224 * side * (0.74 + 0.31 * span)
+                const forward = 0.201 * cp - 0.239 * sp
+                wx = shoulderX + across * cy + forward * sy + side * 0.032
+                wy = shoulder - 0.239 * cp - 0.201 * sp
+                wz = shoulderZ + forward * cy - across * sy
+            } else if (sit) {
+                wx = 0.215 * side
+                wy = 0.62
+                wz = 0.337
+            } else if (grip) {
+                wx = hx + side * 0.032
+                wy = tool === 3 ? 1.15 : y + slide * vy
+                wz = tool === 3 ? 0.59 : z + slide * vz
+            } else {
+                wx = hipX + side * (sack ? ease + 0.09 : ease)
+                wy = shoulder - arm * Math.cos(a)
+                wz = sz - arm * Math.sin(a) + 0.082
+            }
             const dy = wy - shoulder,
                 dz = wz - sz
             const reach = Math.hypot(dy, dz) || 1
@@ -413,21 +419,26 @@ export class Rig {
             const ez = (sz + wz) * 0.5 + dy * bendArm
             this.segment(3 + index, u, 1.427, 0, 0.343, sx, shoulder, sz, ex, ey, ez, body.thickness)
             this.segment(9 + index, u, 1.084, -0.038, 0.286, ex, ey, ez, wx, wy, wz, 0.32 + 0.68 * body.thickness)
-            const hand = point
-                ? -1.59
-                : (basket || pole) && hold
-                  ? pole
-                      ? 0.18
-                      : 0
-                  : grip
-                    ? (tool === 3 ? Math.atan2(0.82, 0.58) : angle) + Math.PI * 0.5
-                    : Math.atan2(ez - wz, ey - wy)
+            const hand = carry
+                ? 0
+                : point
+                  ? -1.59
+                  : (basket || pole) && hold
+                    ? pole
+                        ? 0.18
+                        : 0
+                    : grip
+                      ? (tool === 3 ? Math.atan2(0.82, 0.58) : angle) + Math.PI * 0.5
+                      : Math.atan2(ez - wz, ey - wy) + support * side * 0.18
             this.segment(11 + index, u, 0.798, 0.095, 1, wx, wy, wz, wx, wy - Math.cos(hand), wz - Math.sin(hand))
             this.blend(23 + index, 0, 1 + index, 0.54)
             this.blend(25 + index, 1 + index, 7 + index, 0.5)
             this.blend(27 + index, 0, 3 + index, 0.62)
             this.blend(29 + index, 3 + index, 9 + index, 0.5)
             // The basket handle stays upright, even when the free arm swings.
+            if (carry) {
+                this.ring(38, wx + 0.031, wy, wz)
+            }
             if (basket && hold) {
                 this.ring(31, wx - 0.032, wy, wz)
             }
@@ -439,7 +450,7 @@ export class Rig {
         }
         const wind = 0.038 * Math.sin(time * 2.41) + 0.016 * Math.cos(time * 5.13)
         const drift = wind + 0.115 * turn
-        const strideZ = strike ? 0.235 : Math.abs(sweep) + 0.049 * rest
+        const strideZ = strike ? 0.235 : Math.abs(sweep) + 0.025 * rest
         const knee = (weight + strideZ) * 0.5 + 0.06 + 0.088 * Math.abs(step)
         const flare = Math.max(0.04 * trail + 0.52 * strideZ, 0.09 * trail)
         this.ring(
@@ -451,23 +462,37 @@ export class Rig {
             -sy * 0.71,
             span,
         )
-        this.ring(17, hipX + drift * 0.11 - sy * 0.064, lift, weight * 0.61 - 0.063 * trail - 0.053, 1, -sy * 0.43)
+        this.ring(
+            17,
+            hipX + drift * 0.11 - sy * 0.064,
+            lift,
+            weight * 0.61 - 0.063 * trail - 0.053 + 0.047 * rest,
+            1,
+            -sy * 0.43,
+        )
         this.ring(
             18,
             drift * 0.48,
             lift * 0.69,
-            Math.min(0.39 * weight, -flare * 0.53) - 0.037 * trail - 0.049,
+            Math.min(0.39 * weight, -flare * 0.53) - 0.037 * trail - 0.049 + 0.097 * rest,
             1,
             -sy * 0.14,
         )
-        this.ring(19, drift, lift * 0.29 + flare * 0.42, -flare - 0.088 * trail + wind * 0.52, 1, 0.15 * turn)
+        this.ring(
+            19,
+            drift,
+            lift * 0.29 + flare * 0.42,
+            0.138 * rest - flare - 0.088 * trail + wind * 0.52,
+            1,
+            0.15 * turn,
+        )
         const drape = 0.43 + 0.57 * body.hip
         this.ring(20, hipX, lift, weight, 0.61 + 0.4 * body.hip + 0.29 * strideZ, 0, body.hip)
         this.ring(
             21,
             hipX * 0.55 + drift * 0.16,
             lift * 0.59,
-            knee - strideZ * 0.5 - 0.012 * rest,
+            knee - strideZ * 0.5 - 0.046 * rest,
             0.99 + 2.27 * strideZ,
             0,
             drape,
