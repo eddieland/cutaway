@@ -41,7 +41,6 @@ const houses = world.houses.map((h) => ({
     door: gpu.upload(h.door),
     o: h.target,
 }))
-const town = wardrobe(gpu, limit)
 const people = gpu.upload(figure(3, true), 1)
 const hands = gpu.upload(tools(), limit + 1)
 const chips = gpu.upload(fragments(1), maxRigs)
@@ -59,6 +58,7 @@ const quality = new Quality()
 quality.select(levels.findIndex((name) => name.toLowerCase() === query.get('quality')))
 const play = game(world, query)
 const { state } = play
+const town = wardrobe(gpu, state.people)
 const { hero } = state
 const song = music()
 state.sound = song.sound
