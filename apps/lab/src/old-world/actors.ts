@@ -69,15 +69,26 @@ function face(m: Mesh, style: number, close: boolean) {
     }
     m.tri([-0.04, 1.659, 0.146], [0.042, 1.655, 0.146], [0, 1.647, 0.149], 0x562720)
     m.dye = 4
-    cut(
-        m,
-        white,
-        6,
-        [1.607, 0.107, 0.08, 0, -0.068],
-        [1.838, 0.152, 0.161, 0, -0.026],
-        [1.936, 0.078, 0.086, 0, -0.011],
-        [1.94, 0, 0, 0, 0],
-    )
+    if (style > 0) {
+        cut(
+            m,
+            white,
+            6,
+            [1.607, 0.105, 0.078, 0, -0.066],
+            [1.784, 0.124, 0.103, 0, -0.051],
+            [1.853, 0.103, 0.106, 0, -0.026],
+        )
+    } else {
+        cut(
+            m,
+            white,
+            6,
+            [1.607, 0.107, 0.08, 0, -0.068],
+            [1.838, 0.152, 0.161, 0, -0.026],
+            [1.936, 0.078, 0.086, 0, -0.011],
+            [1.94, 0, 0, 0, 0],
+        )
+    }
     if (close) {
         m.part = 6
         cut(
@@ -97,6 +108,7 @@ function face(m: Mesh, style: number, close: boolean) {
     } else if (style === 1) {
         m.surface = fabric.cloth
         m.dye = 1
+        m.part = 22
         cut(
             m,
             white,
@@ -106,6 +118,7 @@ function face(m: Mesh, style: number, close: boolean) {
             [2.185, 0.093, 0.104, -0.043, -0.046],
             [2.289, 0, 0, -0.15, -0.167],
         )
+        m.part = 0
         m.dye = 0
         if (close) {
             m.dye = 1
@@ -116,15 +129,17 @@ function face(m: Mesh, style: number, close: boolean) {
     } else {
         m.surface = fabric.metal
         m.dye = 0
+        m.part = 22
         cut(
             m,
             0xabb6bc,
             7,
             [1.771, 0.155, 0.176, 0, 0],
-            [1.909, 0.151, 0.158, 0, 0],
+            [1.909, 0.16, 0.17, 0, 0],
             [1.994, 0.052, 0.065, 0, 0],
             [2.005, 0, 0, 0, 0],
         )
+        m.part = 0
         cut(m, gold, 7, [1.788, 0.173, 0.186, 0, 0], [1.825, 0.171, 0.183, 0, 0])
         for (const s of [-1, 1]) {
             m.tri(
@@ -140,6 +155,70 @@ function face(m: Mesh, style: number, close: boolean) {
             m.tube([0, 1.94, 0], [0, 2.18, -0.065], 0.045, 0.068, 0xe4250e, 5)
             m.tube([0, 2.18, -0.065], [0, 2.028, -0.287], 0.073, 0.012, 0xbf1808, 5)
         }
+    }
+}
+// Creases run down the full panel. The hem and device share its joints.
+function mantle(m: Mesh, hero: boolean) {
+    m.part = 5
+    m.dye = 0
+    m.surface = fabric.cloth
+    const heights = [1.52, 1.31, 1.15, 0.99, 0.706, 0.408, 0.372]
+    const widths = [0.149, 0.186, 0.193, 0.198, 0.237, 0.292, 0.295]
+    const back = [-0.142, -0.251, -0.261, -0.269, -0.295, -0.367, -0.372]
+    const point = (i: number, j: number): Point => [
+        ((widths[j] ?? 0) * i) / 3,
+        heights[j] ?? 0,
+        (back[j] ?? 0) + Math.abs(i) * 0.005 + (i % 2 === 0 ? 0 : -0.018),
+    ]
+    for (let i = -3; i < 3; i++) {
+        for (let j = 0; j < 6; j++) {
+            const c = hero ? 0xe52c10 : 0x9c1a11
+            const tone = j === 5 ? gold : shade(c, (0.96 - j * 0.076) * (i % 2 === 0 ? 0.95 : 0.77))
+            const a = point(i, j),
+                b = point(i + 1, j),
+                d = point(i, j + 1),
+                e = point(i + 1, j + 1)
+            if (hero && Math.abs(i + 0.5) < 1 && (j === 1 || j === 2)) {
+                if ((i === -1) === (j === 1)) {
+                    m.tri(a, b, d, j === 1 ? tone : gold)
+                    m.tri(b, e, d, j === 1 ? gold : tone)
+                } else {
+                    m.tri(a, b, e, j === 1 ? tone : gold)
+                    m.tri(a, e, d, j === 1 ? gold : tone)
+                }
+            } else {
+                m.quad(a, b, e, d, tone)
+            }
+        }
+    }
+}
+function garmentJoints(m: Mesh) {
+    const v = m.vertices
+    for (let i = 0; i < v.length; i += 9) {
+        const y = v[i + 1] ?? 0
+        const part = v[i + 6]
+        if (part !== 5 && part !== 21) {
+            continue
+        }
+        const joint =
+            part === 5
+                ? y >= 1.3
+                    ? 0
+                    : y > 1.1
+                      ? 16
+                      : y > 0.92
+                        ? 17
+                        : y > 0.63
+                          ? 18
+                          : 19
+                : y > 0.92
+                  ? 0
+                  : y > 0.68
+                    ? 20
+                    : y > 0.4
+                      ? 21
+                      : 22
+        v[i + 8] = (v[i + 8] ?? 0) + joint * 32
     }
 }
 function cloak(m: Mesh, hero: boolean) {
@@ -180,7 +259,7 @@ export function figure(style: number, close = false) {
             m,
             white,
             6,
-            [0.759, 0.205, 0.169, 0, 0],
+            [style === 1 && close ? 0.938 : 0.759, style === 1 ? 0.16 : 0.205, style === 1 ? 0.13 : 0.169, 0, 0],
             [1.051, 0.151, 0.127, 0, 0],
             [1.402, 0.244, 0.179, 0, 0.018],
             [1.474, 0.248, 0.167, 0, 0],
@@ -188,7 +267,20 @@ export function figure(style: number, close = false) {
         )
         if (style === 1) {
             m.part = 21
-            cut(m, white, 6, [0.196, 0.341, 0.314, 0, 0], [0.54, 0.247, 0.206, 0, 0], [0.976, 0.173, 0.153, 0, 0])
+            if (close) {
+                cut(
+                    m,
+                    white,
+                    12,
+                    [0.196, 0.421, 0.314, 0, 0],
+                    [0.246, 0.412, 0.308, 0, 0],
+                    [0.545, 0.344, 0.275, 0, 0],
+                    [0.752, 0.268, 0.222, 0, 0],
+                    [0.974, 0.174, 0.15, 0, 0],
+                )
+            } else {
+                cut(m, white, 6, [0.196, 0.341, 0.314, 0, 0], [0.54, 0.247, 0.206, 0, 0], [0.976, 0.173, 0.153, 0, 0])
+            }
             m.part = 0
         }
         m.dye = 0
@@ -197,17 +289,23 @@ export function figure(style: number, close = false) {
         if (style >= 2) {
             m.surface = fabric.mail
             cut(m, 0xa2aeb6, 6, [1.053, 0.177, 0.153, 0, 0], [1.362, 0.263, 0.204, 0, 0], [1.49, 0.212, 0.158, 0, 0])
-            cloak(m, style === 3)
+            if (close) {
+                mantle(m, style === 3)
+            } else {
+                cloak(m, style === 3)
+            }
         }
         m.part = 0
         face(m, style, close)
         if (close) {
             m.dye = 0
             m.surface = fabric.plank
-            m.box(-0.184, 0.815, 0.102, 0.124, 0.18, 0.133, 0x714527, 0.85)
-            m.box(-0.184, 0.936, 0.117, 0.144, 0.068, 0.136, 0x94562b)
-            m.surface = fabric.metal
-            m.box(-0.18, 0.916, 0.188, 0.036, 0.042, 0.024, gold)
+            if (style !== 1) {
+                m.box(-0.184, 0.815, 0.102, 0.124, 0.18, 0.133, 0x714527, 0.85)
+                m.box(-0.184, 0.936, 0.117, 0.144, 0.068, 0.136, 0x94562b)
+                m.surface = fabric.metal
+                m.box(-0.18, 0.916, 0.188, 0.036, 0.042, 0.024, gold)
+            }
             for (const sign of [-1, 1]) {
                 m.tube([sign * 0.072, 0.967, 0.142], [sign * 0.143, 0.967, 0.101], 0.014, 0.015, gold, 4)
             }
@@ -222,14 +320,16 @@ export function figure(style: number, close = false) {
         if (far) {
             cut(m, white, 4, [0.018, 0.074, 0.084, x, 0], [0.91, 0.13, 0.143, x, 0])
         } else {
-            cut(
-                m,
-                white,
-                5,
-                [0.324, 0.078, 0.093, x, -0.025],
-                [0.513, 0.082, 0.098, x, 0.022],
-                [0.883, 0.116, 0.134, x, 0],
-            )
+            if (style !== 1 || !close) {
+                cut(
+                    m,
+                    white,
+                    5,
+                    [0.324, 0.078, 0.093, x, -0.025],
+                    [0.513, 0.082, 0.098, x, 0.022],
+                    [0.883, 0.116, 0.134, x, 0],
+                )
+            }
             m.dye = 0
             m.bone += 6
             cut(
@@ -268,8 +368,8 @@ export function figure(style: number, close = false) {
                 white,
                 5,
                 [1.068, 0.071, 0.085, u, -0.038],
-                [1.384, 0.094, 0.109, u, 0],
-                [1.489, 0.047, 0.062, u * 0.82, 0],
+                [1.384, style >= 2 ? 0.071 : 0.094, style >= 2 ? 0.082 : 0.109, u, 0],
+                [style >= 2 ? 1.42 : 1.489, 0.047, 0.062, u * 0.91, 0],
             )
             if (style >= 2) {
                 m.surface = fabric.metal
@@ -283,11 +383,19 @@ export function figure(style: number, close = false) {
                     [1.522, 0.033, 0.066, u * 0.79, 0],
                 )
             }
-            m.surface = fabric.plain
+            m.surface = style === 1 ? fabric.cloth : fabric.plain
             m.bone = m.part + 6
             m.dye = style === 1 ? 1 : 3
-            cut(m, white, 4, [0.788, 0.059, 0.064, u, -0.038], [1.102, 0.086, 0.1, u, -0.038])
+            cut(
+                m,
+                white,
+                4,
+                [0.788, 0.056, 0.058, u, -0.038],
+                [0.901, 0.062, 0.063, u, -0.038],
+                [1.102, 0.081, 0.095, u, -0.038],
+            )
             m.dye = 0
+            m.surface = fabric.plain
             cut(m, timber, 4, [0.822, 0.075, 0.077, u, -0.038], [0.978, 0.093, 0.096, u, -0.038])
             m.bone = m.part + 8
             m.dye = 3
@@ -314,6 +422,9 @@ export function figure(style: number, close = false) {
                 cut(m, 0xb2b8bb, 5, [1.255, 0.143, 0.142, u, 0], [1.313, 0.149, 0.15, u, 0])
             }
         }
+    }
+    if (close) {
+        garmentJoints(m)
     }
     return m
 }

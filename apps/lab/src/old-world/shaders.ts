@@ -71,7 +71,7 @@ void main(){
             if(leg)p.y/=max(.8,cos(a));
             p.y+=y;
         }
-        if(part==5.){
+        if(part==5. && pose.x>=-1.){
             p.x+=.22*sin(time*2.+place.x)*(1.54-p.y);
         }
         if(seed>0. && seed!=17. && seed!=23.){
@@ -347,7 +347,8 @@ void main(){
     if(tag==4.)lit=lake(ray);
     if(tag==11. && world.y<-.31){
         float edge=1.-smoothstep(.012,.094,abs(world.y+.558+.057*sin(world.x*4.+world.z*7.+time)));
-        lit=mix(lit,lake(ray)+vec3(.15,.18,.18)*edge*texture(patterns,vec3(world.xz*.34,GRASS)).g,1.-smoothstep(-.55,-.31,world.y));
+        float foam=edge*texture(patterns,vec3(world.xz*.34,GRASS)).g;
+        lit=mix(lit,lake(ray)+vec3(.15,.18,.18)*foam,1.-smoothstep(-.55,-.31,world.y));
     }
     lit=lit/(1.+max(lit-vec3(.76),0.)*.64);
     if(tag==1.){

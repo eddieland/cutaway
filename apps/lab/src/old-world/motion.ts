@@ -72,7 +72,7 @@ export function swingTime(t: number, id: number) {
 export function parries(t: number, id: number) {
     return (id === 22 && Math.floor(t / period) % 2 === 0) || (id === 16 && Math.floor(t / period) % 2 === 1)
 }
-export const bones = 16
+export const bones = 23
 export const maxRigs = 256
 const stride = bones * 12
 
@@ -132,7 +132,25 @@ export class Rig {
         d[i + 7] = ay + (x * u * v) / (l * r) - y * v + (z * w) / r
         d[i + 11] = az + (x * u * w) / (l * r) - y * w - (z * v) / r
     }
-    pose(step: number, left: number, right: number, tool: number, phase: number) {
+    // Horizontal rings below the belt. The upper cape follows chest twist. The lower
+    // panels trail independently and stop at the swept volume of the knees and heels.
+    ring(index: number, x: number, y: number, z: number, scale = 1, twist = 0) {
+        const i = this.offset + index * 12
+        const d = this.data
+        d[i] = 1
+        d[i + 1] = 0
+        d[i + 2] = 0
+        d[i + 3] = x
+        d[i + 4] = 0
+        d[i + 5] = 1
+        d[i + 6] = 0
+        d[i + 7] = y
+        d[i + 8] = twist
+        d[i + 9] = 0
+        d[i + 10] = scale
+        d[i + 11] = z
+    }
+    pose(step: number, left: number, right: number, tool: number, phase: number, time = 0, turn = 0, trail = 0) {
         const row = this.count++
         this.offset = row * stride
         this.sample(tool, phase)
@@ -205,6 +223,18 @@ export class Rig {
         } else {
             this.segment(13, 0.28, 0.79, 0.092, 1, hx, y, z, hx + bend, y + vy, z + vz)
         }
+        const wind = 0.038 * Math.sin(time * 2.41) + 0.016 * Math.cos(time * 5.13)
+        const drift = wind + 0.115 * turn
+        const strideZ = strike ? 0.235 : Math.abs(0.68 * step)
+        const knee = (weight + strideZ) * 0.5 + 0.06 + 0.088 * Math.abs(step)
+        const flare = Math.max(0.04 * trail + 0.52 * strideZ, 0.09 * trail)
+        this.ring(16, -sy * 0.137, lift, weight + 0.31 * sp - 0.055 * trail, 1, -sy * 0.71)
+        this.ring(17, drift * 0.11 - sy * 0.064, lift, weight * 0.61 - 0.063 * trail, 1, -sy * 0.43)
+        this.ring(18, drift * 0.48, lift * 0.69, Math.min(0.39 * weight, -flare * 0.53) - 0.037 * trail, 1, -sy * 0.14)
+        this.ring(19, drift, lift * 0.29 + flare * 0.42, -flare - 0.088 * trail + wind * 0.52, 1, 0.15 * turn)
+        this.ring(20, 0, lift, weight, 0.98 + 0.29 * strideZ)
+        this.ring(21, drift * 0.16, lift * 0.53, knee - strideZ * 0.5, 1.02 + 2.02 * strideZ)
+        this.ring(22, drift * 0.24, 0.3 * strideZ, 0.079 - 0.03 * trail, 1 + 2.26 * strideZ, 0.09 * turn - 0.32 * step)
         return -row - 2
     }
 }

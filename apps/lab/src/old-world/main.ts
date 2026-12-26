@@ -128,11 +128,32 @@ function strike(o: Thing, target: Thing, angle: number, tool: number, phase: num
     instance(b, o.x + Math.sin(angle) * reach, o.y + h, o.z + Math.cos(angle) * reach, angle, 1 - age * 2, 0, 1)
     b.data[b.size * 12 - 5] = age
 }
-function animate(t: number, swing: number) {
+const lastAngle = new Float32Array(limit + 1).fill(Number.NaN)
+const inertia = new Float32Array(limit + 1)
+const trails = new Float32Array(limit + 1)
+function garmentMotion(id: number, yaw: number, moving: boolean, dt: number) {
+    const last = lastAngle[id] ?? yaw
+    const delta = Number.isNaN(last) ? 0 : yaw - last
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta))
+    inertia[id] = clamp((inertia[id] ?? 0) * Math.exp(-dt * 5) + turn, -1, 1)
+    trails[id] = moving ? 1 : (trails[id] ?? 0) * Math.exp(-dt * 4.7)
+    lastAngle[id] = yaw
+}
+function animate(t: number, swing: number, dt: number) {
     rig.count = 0
     const dance = state.dance > t
     const phase = ((t - state.started) / period) % 1
-    rig.pose(state.step, dance ? -2.2 + swing : -state.step, dance ? -2.2 - swing : state.step, state.tool, phase)
+    garmentMotion(0, state.angle, state.walking, dt)
+    rig.pose(
+        state.step,
+        dance ? -2.2 + swing : -state.step,
+        dance ? -2.2 - swing : state.step,
+        state.tool,
+        phase,
+        t,
+        inertia[0],
+        trails[0],
+    )
     strike(hero, state.target, state.angle, state.tool, phase, t)
     const radius = quality.level === 2 ? 16 : quality.level === 1 ? 10 : 7
     for (let i = 0; i < state.count; i++) {
@@ -148,7 +169,8 @@ function animate(t: number, swing: number) {
         }
         const clock = swingTime(t, i) % 1
         const tool = a.tool === 4 && parries(t, i) ? 6 : a.tool
-        rows[i] = rig.pose(a.step, a.left, a.right, tool, clock)
+        garmentMotion(i + 1, a.angle, a.moving, dt)
+        rows[i] = rig.pose(a.step, a.left, a.right, tool, clock, t + i * 1.71, inertia[i + 1], trails[i + 1])
         const target = a.role < 0 ? a.job : (world.trees[(o.x > 0 ? 2 : 0) + (o.z < 0 ? 1 : 0)] ?? a.job)
         strike(o, target, a.angle, tool, clock, t)
     }
@@ -198,7 +220,7 @@ function frame(ms: number) {
     if (Math.floor((t + 52) / 74) !== Math.floor((t - dt + 52) / 74)) {
         state.weather = 0
     }
-    animate(t, Math.sin((t * Math.PI) / 0.6))
+    animate(t, Math.sin((t * Math.PI) / 0.6), dt)
     scene(t, day, phase, distance, true)
     scene(t, day, phase, distance, false)
     paint(t, dt, day)
@@ -338,7 +360,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         if (depth && range > (22 + level * 7) ** 2 && !state.flight) {
             continue
         }
-        const detailed = !depth && level > 0 && range < (level === 2 ? 16 : 10) ** 2
+        const detailed = (rows[i] ?? 0) < -1 && (!depth || range < 100)
         const b =
             range > near * near && !(a.tool && range < 324)
                 ? distant
