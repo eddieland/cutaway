@@ -164,7 +164,7 @@ export interface Batch {
 }
 
 export function renderer(canvas: HTMLCanvasElement, view: View) {
-    const context = canvas.getContext('webgl2', { antialias: false, alpha: false })
+    const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
     if (!context) {
         throw new Error('Brasswake needs WebGL 2.')
     }
