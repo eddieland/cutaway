@@ -1,4 +1,5 @@
 import { figure, fragments, pose, tools } from './actors.ts'
+import { playerBody } from './bodies.ts'
 import { Contacts } from './contact.ts'
 import { hud } from './hud.ts'
 import { controls } from './input.ts'
@@ -154,6 +155,8 @@ function animate(t: number, swing: number, dt: number) {
         t,
         inertia[0],
         trails[0],
+        0,
+        playerBody,
     )
     strike(hero, state.target, state.angle, state.tool, phase, t)
     const radius = rigRadius(quality.level)
@@ -171,7 +174,28 @@ function animate(t: number, swing: number, dt: number) {
         const clock = swingTime(t, i) % 1
         const tool = a.tool === 4 && parries(t, i) ? 6 : a.tool
         garmentMotion(i + 1, a.angle, a.moving, dt)
-        rows[i] = rig.pose(a.step, a.left, a.right, tool, clock, t + i * 1.71, inertia[i + 1], trails[i + 1], a.load)
+        // Track a passer-by in front, relaxing to neutral at the edge of sight.
+        const dx = hero.x - o.x,
+            dz = hero.z - o.z
+        const near = clamp((16 - dx * dx - dz * dz) * 0.1)
+        const bearing = near && !tool ? Math.atan2(dx, dz) - a.angle : 0
+        const glance = Math.sin(bearing) * clamp(0.64 + Math.cos(bearing)) * near
+        a.look += (glance - a.look) * (1 - Math.exp(-dt * 6))
+        const point = !a.moving && a.speech > t - 1.6 ? 1 : 0
+        rows[i] = rig.pose(
+            a.step,
+            a.left,
+            a.right,
+            tool,
+            clock,
+            t + i * 1.71,
+            inertia[i + 1],
+            trails[i + 1],
+            a.load,
+            a.body,
+            a.look,
+            point,
+        )
         const target = a.role < 0 ? a.job : (world.trees[(o.x > 0 ? 2 : 0) + (o.z < 0 ? 1 : 0)] ?? a.job)
         strike(o, target, a.angle, tool, clock, t)
     }
@@ -368,7 +392,8 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         const detail = depth ? clamp((px - 125) / 18) : detailAt(px)
         const blend = posed ? clamp(1 - ((a.tool ? 18 : rigRadius(level)) - meters) * 0.5) : 0
         const propFade = Math.floor(blend * 7)
-        const angles = blend > 0 ? angleByte(a.step) * 65536 + angleByte(a.left) * 256 + angleByte(a.right) : a.right
+        const distant = !posed || blend > 0
+        const angles = distant ? angleByte(a.step) * 65536 + angleByte(a.left) * 256 + angleByte(a.right) : a.right
         const tool = a.tool && posed ? a.tool : 0
         const load = posed ? a.load : 0
         if (tool) {
@@ -386,7 +411,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             a.skin,
             a.hair,
             row,
-            blend > 0 ? 8 + blend : a.left,
+            distant ? 8 + 2 * a.body.distant + blend : a.left,
             angles,
             tool,
             i + 1,

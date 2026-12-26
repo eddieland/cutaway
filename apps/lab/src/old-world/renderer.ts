@@ -138,7 +138,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const color = link(false)
     // The Low camera never samples ground or clothing swatches. Compile those
     // paths out of the landscape program, including the four-tap shadow filter.
-    const lowCamera = [litFigures, link(false, false, true)] as const
+    const lowCamera = [link(false, true, true), link(false, false, true)] as const
     const cameras = [litFigures, color] as const
     const shadows = [castFigures, caster] as const
     swatches(gl)

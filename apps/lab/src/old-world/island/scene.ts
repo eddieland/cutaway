@@ -1,5 +1,6 @@
 import { sleeve, fragments, pose, tools } from '../actors.ts'
 import { text } from '../art.ts'
+import { blueBody, measure, playerBody, nellBody, visitorBody } from '../bodies.ts'
 import { feathers, fenLatch, kilnRam, maltRook, pincer } from '../combat/quarry.ts'
 import { Contacts } from '../contact.ts'
 import { freight, onShoulder } from '../freight.ts'
@@ -85,6 +86,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     const rod = gpu.upload(grip(false), 1)
     const crowd = wardrobe(gpu, 10)
     const cargo = [gpu.upload(freight(1), 1), gpu.upload(freight(2), 1)]
+    const riders = [measure(8, 4), blueBody, measure(11, 6)]
     const passengers = new Float32Array(3)
     let nell = 0
     let load = 0
@@ -519,16 +521,38 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         if (f || tool || state.sailing) {
             load = 0
         }
-        poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving), load)
+        poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving), load, playerBody)
         if (fallen) {
             hero.y += 0.2 * fallen
             rig.fall(fallen)
         }
-        visitor = rig.pose(0, 0, 0, 6, f?.guest?.due === (f?.beat ?? 0) + 1 ? state.fraction * impact : 0)
-        nell = rig.pose(0, 0.08, Math.sin(time * 2) * 0.34, 0, 0, time)
+        visitor = rig.pose(
+            0,
+            0,
+            0,
+            6,
+            f?.guest?.due === (f?.beat ?? 0) + 1 ? state.fraction * impact : 0,
+            time,
+            0,
+            0,
+            0,
+            visitorBody,
+        )
+        nell = rig.pose(0, 0.08, Math.sin(time * 2) * 0.34, 0, 0, time, 0, 0, 0, nellBody)
         for (let i = 0; i < 3; i++) {
             const aboard = i === 0 ? p.sold.roll : i === 1 ? p.sold.shafts : p.sold.scale
-            passengers[i] = rig.pose(0, 0.1, 0.25 * Math.cos(time * 2 + i), 0, 0, time + i, 0, 0, aboard ? 4 : 0)
+            passengers[i] = rig.pose(
+                0,
+                0.1,
+                0.25 * Math.cos(time * 2 + i),
+                0,
+                0,
+                time + i,
+                0,
+                0,
+                aboard ? 4 : 0,
+                riders[i],
+            )
         }
         gpu.uploadRig(rig)
         field.x = -16

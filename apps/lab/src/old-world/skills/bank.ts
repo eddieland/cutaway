@@ -1,5 +1,6 @@
 import { figure, fragments, pose, tools } from '../actors.ts'
 import { icon, text } from '../art.ts'
+import { playerBody, nellBody } from '../bodies.ts'
 import { feathers } from '../combat/quarry.ts'
 import { Lights } from '../lights.ts'
 import { clamp } from '../mesh.ts'
@@ -467,12 +468,12 @@ function update(dt: number) {
     const step = stride + (sold ? 0 : steps)
     // The existing fishing grip leaves one hand at the pole while the boards lift.
     const grip = walk > 0.72 && !passed
-    playerRow = rig.pose(step, -step, step, grip && !sold ? 3 : tool, phase, time, 0, Math.abs(step))
+    playerRow = rig.pose(step, -step, step, grip && !sold ? 3 : tool, phase, time, 0, Math.abs(step), 0, playerBody)
     if (tool === 1 && stage === 'cut') {
         aim((flask.high ? 0.57 : -0.13) * ease((phase - 0.2) / 0.23) * ease((0.81 - phase) / 0.26))
     }
     const gait = steps + stride * walk
-    nellRow = rig.pose(gait, -gait, gait, grip && sold ? 3 : 0, 0, time + 1, 0, Math.abs(gait))
+    nellRow = rig.pose(gait, -gait, gait, grip && sold ? 3 : 0, 0, time + 1, 0, Math.abs(gait), 0, nellBody)
     gpu.uploadRig(rig)
     tilt = Math.sin((time - lastHit) * 30) * clamp(1 - (time - lastHit) * 3.9) * 0.042
     // Look along the hinge while the far end clears the water. Both figures

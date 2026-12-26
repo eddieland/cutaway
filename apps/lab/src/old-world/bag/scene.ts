@@ -1,4 +1,5 @@
 import { figure, pose, tools } from '../actors.ts'
+import { playerBody } from '../bodies.ts'
 import { maltRook, feathers } from '../combat/quarry.ts'
 import { Lights } from '../lights.ts'
 import { gate, tower } from '../masonry.ts'
@@ -317,7 +318,7 @@ export function scene(canvas: HTMLCanvasElement) {
         hand = run.hand === 'bow' ? 6 : run.hand === 'axe' ? 1 : 0
         const swing = fighting && run.game?.left.due === 1 + (run.game?.beat ?? 0) ? beat * 0.45 : 0
         rig.count = 0
-        row = rig.pose(gait, -gait, gait, hand, swing, time, 0, Math.abs(gait))
+        row = rig.pose(gait, -gait, gait, hand, swing, time, 0, Math.abs(gait), 0, playerBody)
         gpu.uploadRig(rig)
         view.orbit(0, 1.34, z, 0, 0.135, 4.36)
         draw(run, true)

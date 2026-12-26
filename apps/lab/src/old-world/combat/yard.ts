@@ -1,5 +1,6 @@
 import { figure, fragments, pose, tools } from '../actors.ts'
 import { text } from '../art.ts'
+import { playerBody, visitorBody } from '../bodies.ts'
 import { Contacts } from '../contact.ts'
 import { beatSec } from '../life.ts'
 import { Lights } from '../lights.ts'
@@ -242,7 +243,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
               : 0
         const step = 0.68 * p.travel * (p.from > p.x ? 1 : -1)
         p.tool = f.weapon === 'Blade' ? 4 : f.weapon === 'Bow' ? 6 : 5
-        p.row = rig.pose(step, 0, 0, parry ? 6 : p.tool, phase, now, 0, p.travel)
+        p.row = rig.pose(step, 0, 0, parry ? 6 : p.tool, phase, now, 0, p.travel, 0, p === a ? playerBody : visitorBody)
         // Rotate the full joint palette around the planted heel, including the weapon and cloth.
         if (p.drop && !f.beast) {
             rig.fall(p.drop)
@@ -475,6 +476,11 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
                 0,
                 6,
                 readyToFire ? impact * (1 - remaining / beatSec) : clamp(impact + (now - shotAt) / period),
+                now,
+                0,
+                0,
+                0,
+                visitorBody,
             )
         }
         gpu.uploadRig(rig)
