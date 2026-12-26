@@ -101,6 +101,7 @@ uniform sampler2DShadow depthMap;
 uniform mat4 lightSpace;
 uniform vec3 sun,eye,haze;
 uniform float day;
+uniform int tier;
 uniform vec2 texel;
 out vec4 pixel;
 
@@ -108,6 +109,7 @@ float visibility(vec3 normal){
     vec3 q=(lightSpace*vec4(world+normal*(texel.y*.65),1.)).xyz*.5+.5;
     float edge=max(abs(q.x-.5),abs(q.y-.5));
     if(edge>=.5) return 1.;
+    if(tier<2)return mix(texture(depthMap,q),1.,smoothstep(.42,.5,edge));
     vec2 o=vec2(.75,.25)*texel.x;
     float s=texture(depthMap,q+vec3(o,0.))+texture(depthMap,q-vec3(o,0.));
     o=vec2(-o.y,o.x);
@@ -178,7 +180,7 @@ void main(){
     float light=visibility(n)*max(0.,dot(sun,n));
     vec3 sky=mix(vec3(.44,.36,.29),vec3(.48,.56,.69),n.y*.5+.5);
     float seal=0.;
-    vec3 c=tag==11.?paintGround(seal):finish(pigment);
+    vec3 c=tier==0?pigment:tag==11.?paintGround(seal):finish(pigment);
     vec3 lit=c*(sky+light*vec3(.83,.707,.52));
     lit=lit/(1.+max(lit-vec3(.76),0.)*.61);
     lit*=mix(vec3(.42,.55,.84),vec3(1.),day);

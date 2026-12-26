@@ -5,6 +5,7 @@ import { controls } from './input.ts'
 import { game, limit } from './life.ts'
 import { clamp } from './mesh.ts'
 import { music } from './music.ts'
+import { Quality, levels } from './quality.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
 import { tuft, pebble, verge } from './verge.ts'
@@ -48,13 +49,15 @@ const stumps = gpu.upload(stump(), world.trees.length)
 const giant = gpu.upload(colossus(), 1)
 const flames = gpu.upload(fire(), world.fires.length)
 const query = new URLSearchParams(location.search)
+const quality = new Quality()
+quality.select(levels.findIndex((name) => name.toLowerCase() === query.get('quality')))
 const play = game(world, query)
 const { state } = play
 const { hero } = state
 const song = music()
 state.sound = song.sound
 const input = controls(canvas, view, world, play, song.unlock)
-const paint = hud(ink, view, world, play, input.ui, song, gpu.counts)
+const paint = hud(ink, view, world, play, input.ui, song, gpu.counts, quality)
 let start = -1
 let previous = 0
 function resize() {
@@ -106,6 +109,7 @@ function frame(ms: number) {
     }
     const t = (ms - start) * 0.001
     const dt = Math.min(0.25, t - previous)
+    quality.sample((t - previous) * 1000)
     previous = t
     play.update(t, dt)
     input.update(dt)
@@ -148,13 +152,16 @@ function frame(ms: number) {
 }
 
 function scene(t: number, day: number, phase: number, distance: number, depth: boolean) {
-    gpu.begin(t, day, phase, distance, depth)
-    if (!depth) {
+    const level = quality.level
+    gpu.begin(t, day, phase, distance, depth, level)
+    if (!depth && level > 0) {
         field.update(world, state)
         gpu.occlusion(field)
     }
-    ground()
-    if (!depth) {
+    if (!depth || level > 0) {
+        ground()
+    }
+    if (!depth && level === 2) {
         verge(world.land, view, leaves, rocks)
         gpu.draw(leaves, 2)
         gpu.draw(rocks, 2)
@@ -245,6 +252,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         dance ? -2.2 - swing : state.step,
         3 + 4 * state.tool,
     )
+    const near = depth ? 9 + level * 3 : 13 + level * 4
     for (let i = 0; i < state.count; i++) {
         const a = state.people[i]
         if (!a) {
@@ -259,8 +267,12 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         ) {
             continue
         }
-        const b = view.depth > 21 ? distant : (costumes[a.hat] ?? distant)
-        if (a.tool && b !== distant) {
+        const range = (o.x - view.x) ** 2 + (o.z - view.z) ** 2 + (o.y - view.y) ** 2
+        if (depth && range > (22 + level * 7) ** 2 && !state.flight) {
+            continue
+        }
+        const b = range > near * near ? distant : (costumes[a.hat] ?? distant)
+        if (a.tool && b !== distant && !depth) {
             pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, a.step, a.left, a.right, a.hat + a.tool * 4)
         }
         pose(b, o.x, o.y, o.z, a.angle, a.coat, a.pants, a.skin, a.hair, a.step, a.left, a.right, a.hat + a.tool * 4)

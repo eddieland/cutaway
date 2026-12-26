@@ -5,6 +5,8 @@ import type { Game } from './life.ts'
 import { itemNames } from './life.ts'
 import { TAU, clamp } from './mesh.ts'
 import type { music } from './music.ts'
+import { levels } from './quality.ts'
+import type { Quality } from './quality.ts'
 import type { View } from './renderer.ts'
 import type { World } from './world.ts'
 
@@ -64,7 +66,8 @@ export function hud(
     play: Game,
     ui: Input,
     song: ReturnType<typeof music>,
-    counts: { triangles: number; calls: number },
+    counts: { triangles: number; calls: number; passes: number; bytes: number },
+    quality: Quality,
 ) {
     const c = pen(ink)
     const map = atlas(world)
@@ -225,7 +228,7 @@ export function hud(
         }
     }
     function drawer() {
-        boxH = ui.open === 1 ? Math.min(316, bottom - top - 10) : ui.open === 0 ? 230 : 207
+        boxH = ui.open === 1 ? Math.min(316, bottom - top - 10) : ui.open === 0 ? 230 : 273
         boxY = bottom - boxH - 11
         if (slider) {
             slider.hidden = ui.open !== 4
@@ -278,6 +281,27 @@ export function hud(
             )
             text(c, `${avg.toFixed(1)} ms   ·   ${Math.round(1000 / avg)} fps`, middle, boxY + 85, 'white')
             text(c, `${state.count} residents`, middle, boxY + 113)
+            text(
+                c,
+                `${levels[quality.level]} · ${counts.passes} passes · ${(counts.bytes / 1048576).toFixed(1)} MiB`,
+                middle,
+                boxY + 214,
+                brass,
+                14,
+            )
+            for (let i = 0; i < 4; i++) {
+                const leftEdge = boxX + 10 + 67 * i
+                c.fillStyle = quality.manual === i - 1 ? '#845321' : '#403528'
+                c.fillRect(leftEdge, boxY + 227, 64, 34)
+                text(
+                    c,
+                    i === 0 ? 'Auto' : (levels[i - 1] ?? ''),
+                    leftEdge + 32,
+                    boxY + 249,
+                    quality.manual === i - 1 ? '#ffdc88' : '#eee1c8',
+                    14,
+                )
+            }
             text(c, 'Change sky', middle - 64, boxY + 182)
             text(c, 'Day / night', middle + 63, boxY + 182)
         }
@@ -401,7 +425,12 @@ export function hud(
                 if (ui.open === 1) {
                     const side = boxH - 56
                     play.walk(((x - middle) * 145) / side, ((b - 42) / side - 0.5) * 145)
-                } else if (b > 155) {
+                } else if (b >= 222) {
+                    if (a >= 10 && a < 278) {
+                        quality.select(Math.floor((a - 10) / 67) - 1)
+                    }
+                    return true
+                } else if (b > 155 && b < 200) {
                     if (x < middle) {
                         state.weather = state.weather ? 0 : 1
                     } else {

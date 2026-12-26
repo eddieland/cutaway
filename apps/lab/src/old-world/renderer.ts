@@ -108,6 +108,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             focal: u('focal'),
             clock: u('time'),
             mode: u('mode'),
+            tier: u('tier'),
             day: u('day'),
             sun: u('sun'),
             haze: u('haze'),
@@ -136,11 +137,13 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     }
     let active = color
     const counts = { triangles: 0, calls: 0, shadowTriangles: 0, shadowCalls: 0, passes: 2, bytes: 0 }
-    const size = 2048
-    function begin(time: number, light: number, phase: number, distance: number, depth: boolean) {
+
+    function begin(time: number, light: number, phase: number, distance: number, depth: boolean, level: number) {
+        const size = level === 2 ? 2048 : level === 1 ? 1280 : 768
         active = depth ? caster : color
         gl.useProgram(active.program)
         shadow(depth ? size : 0)
+        gl.uniform1i(active.tier, level)
         if (depth) {
             counts.triangles = 0
             counts.calls = 0
@@ -253,7 +256,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
                 if (!b) {
                     continue
                 }
-                const r = Math.abs(b.z) > 45 ? 31 : 18
+                const r = Math.abs(b.z) > 45 ? 31 : 15
                 if (i === 81 ? active === color : visible(b.x, 5, b.z, r)) {
                     if (count === 0) {
                         start = b.start
