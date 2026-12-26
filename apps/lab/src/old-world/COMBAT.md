@@ -203,3 +203,36 @@ opponent could dominate them.
 | Round   | Blade |  69.2 |   30.8 | 26.06 |  1.89 | 4.57 |   1.37 |  1.25 |      166 |
 | Round   | Bow   |  69.3 |   30.7 | 26.82 |  1.91 | 2.94 |   2.83 |  1.16 |      163 |
 | Round   | Spark |  69.2 |   30.8 | 27.08 |  1.91 | 2.95 |   1.43 |  2.37 |      162 |
+
+### 2026-12-26 · Creature ladder and prize bout
+
+Use this mix for field estimates. The table above preserves the original duel study. The three human pures stay in the
+study. Only mudPie and MrsKnife remain selectable people. No change to player rules, supply names or the seal.
+
+- **Malt rook** has 23 health, skill 10 and no Defense. The wings lift for a pair of pecks on 3 and 4, repeating every
+  five beats. Each reaches one tile and hits for 2–4. Answer the first to put a cut between your ordinary swings, or
+  finish the bird before the second. A pair is a safe place to learn that you can't ring twice in a row.
+- **Kiln ram** keeps its original numbers. Two beats of rising forefeet give time to eat, then step out on the stomp.
+  Ring when a kill is in reach. Doing it early trades a certain 12–20 for the chance at one swing.
+- **Fen latch** has 44 health, skill 30 and 6 Defense. Its shut shell stops ordinary blows. The little claw opens it on
+  4 for a 6–9 nip. Two beats later the big claw crushes for 17–23 and the shell shuts. Repeat every six beats. Both
+  reach one. Answer the nip to wedge it open through the three recovery beats, even if your blow misses. Flare can
+  pierce it shut. Try eating in recovery and giving ground on the crush. Count the tiles left.
+- **Prize bout** adds mudPie shooting the same Kiln ram from the rail on 2 and every four beats. The ram pursues you.
+  Survive and account for at least 28 of its 55 health to take the brass. Player damage counts first on the same beat.
+  Cap credited damage at remaining health. This tests competition for one prize without granting loot.
+- Same rolls repeats the starting kit and dice by beat. Try changing just one order after a loss. Next beast suggests
+  the next fight after a win. All opponents remain open from the start.
+
+Run `node --test apps/lab/src/old-world/combat/hunt.test.ts`. For each encounter, replay 9,000 seeds each as click-only
+and timed, equally split among nine build and starting weapon pairs. The timer keeps its first weapon, backs off a crush
+or a stomp above 14 remaining enemy health when space allows, otherwise rings on a tell, then prioritizes Flare and eats
+at eight missing. The columns after win rates use timed fights only, per player. A lost race can leave you alive. Wear
+is cuts + shafts + chips. The hour estimate keeps the same six-second turnaround.
+
+| Encounter  | Click win % | Timed win % | Fall % | Beats | Rolls | Cuts | Shafts | Chips | Bells rung | Flares | Fights/h |
+| ---------- | ----------: | ----------: | -----: | ----: | ----: | ---: | -----: | ----: | ---------: | -----: | -------: |
+| Malt rook  |       99.84 |      100.00 |   0.00 | 10.43 |  0.45 | 1.42 |   1.27 |  1.10 |       0.82 |   0.60 |      294 |
+| Kiln ram   |        7.84 |       84.16 |  15.84 | 30.52 |  1.75 | 4.06 |   2.56 |  2.16 |       0.89 |   1.85 |      148 |
+| Fen latch  |        0.03 |       32.33 |  67.67 | 24.83 |  1.88 | 3.17 |   2.27 |  1.90 |       1.00 |   1.43 |      172 |
+| Prize bout |       36.13 |       64.83 |   0.06 | 18.42 |  0.62 | 2.44 |   1.57 |  1.34 |       0.56 |   1.01 |      211 |
