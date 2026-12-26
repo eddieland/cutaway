@@ -1,0 +1,101 @@
+import { Mesh, blue, gold, iron, linen, oak, red, timber } from './mesh.ts'
+import { banner } from './town.ts'
+
+export function tree(kind: number) {
+    const m = new Mesh()
+    m.part = 6
+    m.patch(0, 0.02, 0, 1.23, 1.07, 0x38431c)
+    m.part = 0
+    const pine = kind === 1
+    m.tube([0, -0.36, 0], [0.29, 1.66, -0.064], 0.39, 0.239, timber, 5)
+    m.tube([0.29, 1.64, -0.064], [-0.11, 3.65, 0.07], 0.253, 0.123, oak, 5)
+    if (pine) {
+        for (let i = 0; i < 3; i++) {
+            m.tube([0, 1 + i * 1.21, 0], [0, 4 + i * 0.94, 0], 1.71 - i * 0.36, 0, 0x2e5243)
+            m.tube([0, 1.68 + i * 1.19, 0], [0, 4.08 + i * 0.94, 0], 1.39 - i * 0.34, 0, 0xe1e8df)
+        }
+    } else {
+        const green = kind === 3 ? 0x36806b : kind === 2 ? 0x9f9228 : 0x55751f
+        for (const s of [-1, 1]) {
+            m.tube([0.18, 1.37, 0], [1.04 * s, 2.84, s * 0.36], 0.19, 0.106, timber, 4)
+            m.tube([1.13 * s, 2.46, s * 0.43], [1.26 * s, 3.61 + 0.22 * s, s * 0.5], 1.14, 0.84, green, 5)
+        }
+        m.tube([-0.21, 3, 0], [-0.29, 4.87, 0.12], 1.76, 1.12, kind === 0 ? 0x71912b : green)
+        m.tube([-0.29, 4.83, 0.12], [-0.49, 5.22, 0.33], 1.14, 0.61, kind === 0 ? 0x839d2c : green)
+    }
+    return m
+}
+
+export function obelisk(m: Mesh) {
+    m.box(0, -1, 0, 3, 2.14, 3, 0xa8522e, 0.91)
+    m.box(0, 1.12, 0, 1.86, 6.3, 1.86, 0xe0954c, 0.65)
+    m.box(0, 7.42, 0, 1.27, 1.42, 1.27, gold, 0)
+    for (let j = 0; j < 3; j++) {
+        m.box(0, 1.28 + j * 0.63, 0, 1.93, 0.18, 1.93, j === 2 ? gold : blue)
+    }
+}
+
+export function peak(m: Mesh, snow: boolean) {
+    const base = snow ? 0x687589 : 0x403539
+    m.tube([0, -3, 0], [1.2, 13, 1], 8.5, 1.7, base, 7)
+    m.tube([0.91, 9.28, 0.72], [1.2, 16, 1], 3.56, snow ? 0 : 1.6, snow ? 0xe3edf2 : 0x712a1c, 7)
+    if (!snow) {
+        m.part = 1
+        m.tube([1.2, 15.8, 1], [1.2, 16.1, 1], 1.72, 1.53, 0xff5611, 7)
+        m.tri([-0.62, 15, 1], [0.91, 15, 3], [0.4, -0.4, 9.5], 0xfc4814, 0xffc520, 0xff3b00)
+        m.part = 0
+    }
+}
+
+export function fire() {
+    const m = new Mesh()
+    for (const s of [-1, 1]) {
+        m.tube([-0.49, 0.12, 0.39 * s], [0.49, 0.12, -0.39 * s], 0.13, 0.13, timber, 4)
+    }
+    m.part = 1
+    m.tube([0, 0.11, 0], [0.08, 1.04, 0], 0.39, 0, 0xf43d09, 5)
+    m.tube([0.1, 0.1, 0.11], [-0.14, 0.75, 0.14], 0.36, 0, gold, 5)
+    return m
+}
+
+/** The four walking pillars carry a whole broken watch post. */
+export function colossus() {
+    const m = new Mesh()
+    const moss = 0x637629
+    const shale = 0x48555b
+    m.box(0, 5.6, 0, 8.4, 5.92, 12.8, shale, 1.14)
+    m.box(0, 10.8, 0, 10.1, 1.53, 15, moss, 0.86)
+    m.box(0, 8.5, 6, 5.25, 5.8, 4.9, shale, 0.8, 0, 1.6)
+    m.box(0, 11.5, 9.1, 5.53, 3.82, 5.17, 0x51594d, 0.86)
+    m.box(0, 10.6, 11, 3.92, 2.87, 4.24, 0x76745e, 0.86, 0, 0.34)
+    m.box(0, 11.25, 13.32, 3.12, 0.23, 0.25, iron)
+    for (const s of [-1, 1]) {
+        for (const k of [-1, 1]) {
+            m.part = s === k ? 8 : 9
+            m.box(3.83 * s, -1, 4.42 * k, 3.16, 8.69, 3.47, shale, 0.83, -0.81 * s)
+            m.box(3.82 * s, 1.6, 4.42 * k, 3.24, 0.48, 3.48, 0x9a7130)
+            m.box(3.81 * s, -1, 4.42 * k, 3.47, 2.37, 3.97, 0x303433)
+            m.part = 0
+        }
+        m.box(4.68 * s, 7.2, 0, 0.41, 3.81, 4.56, blue)
+        m.box(4.69 * s, 7.48, 0, 0.43, 0.32, 4.61, gold)
+        m.box(1.81 * s, 13.32, 11.48, 1.45, 1.32, 0.55, iron)
+        m.part = 1
+        m.box(1.84 * s, 13.56, 11.78, 0.91, 0.68, 0.21, 0xffc82b)
+        m.part = 0
+        m.tube([1.77 * s, 14.3, 9.7], [6.37 * s, 17, 9.28], 0.94, 0.71, 0x957039, 5)
+        m.tube([6.37 * s, 17, 9.28], [7.91 * s, 21.41, 8.47], 0.73, 0, linen, 5)
+        m.tube([4.1 * s, 15.72, 9.56], [4.37 * s, 19.57, 10.71], 0.6, 0, linen, 5)
+        m.tube([6.37 * s, 17, 9.28], [9.85 * s, 18.59, 10.77], 0.61, 0, gold, 5)
+        m.tube([1.51 * s, 10.9, 12], [2.68 * s, 8.69, 13.83], 0.51, 0.05, linen)
+        m.box(s * 2.43, 12, 0, 2.43, 6 + s * 2, 2.35, 0x8d8676)
+        for (let i = 0; i < 3; i++) {
+            m.box(s * 2.43 + i * 0.83 - 0.84, 18 + s * 2, 1, 0.46, 0.75, 0.63, 0x938d7b)
+        }
+        m.box(s * 2.43, 13.56, 1.17, 0.47, 1.54, 0.1, iron)
+    }
+    m.box(2.43, 20, 0, 0.19, 4, 0.19, timber)
+    m.tri([2.43, 24, 0], [6, 23, 0], [2.43, 22, 0], red)
+    banner(m, 2.45, 16.1, 1.3, 2.47)
+    return m
+}

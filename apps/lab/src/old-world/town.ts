@@ -1,5 +1,5 @@
 import type { Mesh } from './mesh.ts'
-import { blue, dice, gold, iron, linen, oak, red, shade, timber } from './mesh.ts'
+import { blue, gold, iron, linen, oak, red, shade, timber } from './mesh.ts'
 
 const stone = 0x90897b
 export function banner(m: Mesh, x: number, y: number, z: number, h = 1.7) {
@@ -82,8 +82,14 @@ function horn(m: Mesh) {
     m.tri([-0.77, 1.24, 0.065], [-0.22, 1.24, 0.065], [-0.5, 0.93, 0.065], gold)
 }
 export function house(m: Mesh, roof: Mesh, tile: number) {
-    m.box(0, 0, 0, 4.96, 0.41, 4.96, stone)
-    m.box(0, 0.41, -0.25, 4.96, 3.31, 4.46, 0xdfc389)
+    m.box(0, 0, 0, 4.96, 0.066, 4.96, oak)
+    m.box(0, 0, -2.31, 4.96, 3.72, 0.34, 0xdfc389)
+    for (const s of [-1, 1]) {
+        m.box(2.31 * s, 0, 0, 0.34, 3.72, 4.93, 0xdfc389)
+    }
+    m.box(-0.85, 0.07, -0.8, 1.66, 0.79, 0.81, timber)
+    m.box(-0.85, 0.86, -0.8, 1.84, 0.1, 0.92, oak)
+    m.box(1.34, 0.07, -1, 1.12, 0.56, 2, red)
     for (const s of [-1, 1]) {
         m.box(1.55 * s, 0.36, 2.23, 1.9, 3.36, 0.5, 0xdfc389)
         for (const x of [0.65, 2.4]) {
@@ -114,7 +120,7 @@ export function house(m: Mesh, roof: Mesh, tile: number) {
     }
     m.box(0, 2.49, 2.23, 1.27, 1.17, 0.5, 0xdfc389)
     m.box(0, 2.4, 2.5, 1.66, 0.19, 0.35, timber)
-    m.box(0, 3.43, 0, 5.26, 0.28, 5.26, timber)
+    roof.box(0, 3.43, 0, 5.26, 0.28, 5.26, timber)
     roof.box(0, 6.2, 0, 0.28, 0.21, 5.93, timber)
     roof.box(1.42, 3.79, -1.38, 0.77, 2.56, 0.72, stone)
     roof.box(1.42, 6.33, -1.38, 0.92, 0.29, 0.91, 0x67574a)
@@ -137,21 +143,69 @@ export function square(m: Mesh) {
     m.at()
 }
 
-export function paving(m: Mesh) {
-    const roll = dice(8642)
-    for (let z = -22; z < 22; z++) {
-        for (let x = -22; x < 22; x++) {
-            const c = shade(
-                Math.abs(x) + Math.abs(z) < 15 || Math.abs(x) < 3 ? 0xb69c72 : 0x68732b,
-                0.92 + roll() * 0.14,
-            )
-            m.quad([x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1], c, shade(c, 1.05), shade(c, 1.04), c)
-            if (Math.abs(x) + Math.abs(z) < 13 && roll() < 0.45) {
-                const f = roll() * 0.6
-                m.at(x + f, 0, z + roll(), roll() * 6, 0.4 + roll() * 0.73)
-                m.quad([0, 0.008, 0.21], [0.33, 0.008, 0.15], [0.38, 0.008, 0.42], [0.07, 0.008, 0.43], shade(c, 0.84))
-                m.at()
+export function tower(m: Mesh, h: number) {
+    m.box(0, -0.12, 0, 4.18, h, 4.18, stone, 0.94)
+    m.box(0, 0, 0, 4.48, 0.65, 4.48, 0x6c685e)
+    m.box(0, h - 0.58, 0, 4.5, 0.6, 4.5, 0xaaa291)
+    for (const side of [-1, 1]) {
+        for (let i = -2; i <= 2; i++) {
+            m.box(i, h, side * 2, 0.54, 0.78, 0.52, stone)
+            if (Math.abs(i) < 2) {
+                m.box(side * 2, h, i, 0.52, 0.78, 0.54, stone)
+            }
+        }
+        m.box(0.86, h - 2.66, side * 2.036, 0.29, 1.25, 0.11, iron)
+        m.box(side * 2.036, h - 2.66, 0.86, 0.11, 1.25, 0.29, iron)
+        for (let j = 1; j < h - 1; j++) {
+            m.box(side * (1.17 + (j % 2) * 0.53), j, 2.024, 0.72, 0.33, 0.074, j % 3 === 0 ? 0x747267 : 0xa59c88)
+        }
+    }
+    m.box(0, h, 0, 0.12, 3.47, 0.12, timber)
+    m.part = 2
+    m.dye = 1
+    m.tri([0, h + 3.51, 0], [2, h + 3.19, 0], [0, h + 2.46, 0], red)
+    m.part = 0
+    m.dye = 0
+    banner(m, -0.73, h - 3.29, 2.14, 2.26)
+}
+
+export function wall(m: Mesh) {
+    m.box(0, 0, 0, 14, 3.32, 0.91, stone)
+    m.box(0, 3.22, 0, 14, 0.35, 1.13, 0x756f67)
+    for (let j = -6; j <= 6; j++) {
+        m.box(j, 3.57, 0, 0.58, 0.79, 0.91, stone)
+        m.box(j, 1 + (j % 3) * 0.29, 0.442, 0.72, 0.33, 0.089, j % 3 === 0 ? 0x77776e : 0xa09787)
+    }
+}
+
+export function bridge(m: Mesh) {
+    for (let j = -5; j <= 5; j++) {
+        m.box(0, 0.01, j, 4.6, 0.08, 0.95, j % 2 === 0 ? oak : 0x9a6132)
+        for (const side of [-1, 1]) {
+            if (j % 2 === 0) {
+                m.box(side * 2.18, -0.87, j, 0.21, 1.94, 0.21, timber)
             }
         }
     }
+    for (const side of [-1, 1]) {
+        m.box(2.18 * side, 0.73, 0, 0.16, 0.13, 9, timber)
+    }
+}
+
+export function well(m: Mesh) {
+    m.tube([0, 0, 0], [0, 0.86, 0], 1, 1, stone, 8)
+    m.tube([0, 0.86, 0], [0, 0.88, 0], 0.76, 0.76, 0x163245, 8)
+    for (const s of [-1, 1]) {
+        m.box(s * 0.873, 0.73, 0, 0.14, 1.88, 0.14, timber)
+        m.quad([-1.18, 2.88, 0], [1.18, 2.88, 0], [1.18, 2.27, s], [-1.18, 2.27, s], s > 0 ? red : 0x6c2111)
+    }
+    m.tube([-1.03, 1.8, 0], [1.19, 1.8, 0], 0.12, 0.12, oak)
+    m.box(0, 0.88, 0, 0.036, 0.9, 0.036, linen)
+}
+export function door(m: Mesh) {
+    m.box(0, 0, 0, 1.27, 2.4, 0.2, oak)
+    for (let i = 0; i < 5; i++) {
+        m.box(i * 0.25 - 0.5, 0, 0.1, 0.026, 2.4, 0.025, timber)
+    }
+    m.box(0.41, 1.18, 0.13, 0.145, 0.14, 0.14, gold)
 }

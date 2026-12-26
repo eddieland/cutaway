@@ -1,66 +1,167 @@
 import { figure, pose } from './actors.ts'
-import { Mesh, dice } from './mesh.ts'
+import { game, limit } from './life.ts'
+import { clamp } from './mesh.ts'
 import { View, renderer } from './renderer.ts'
-import { square, paving, house } from './town.ts'
+import type { Batch } from './renderer.ts'
+import { colossus, fire, tree } from './wild.ts'
+import { build } from './world.ts'
 
-const canvas = document.querySelector<HTMLCanvasElement>('#land')
-if (!canvas) {
-    throw new Error('Missing canvas')
+function surface(id: string) {
+    const c = document.querySelector<HTMLCanvasElement>(id)
+    if (!c) {
+        throw new Error('Missing canvas')
+    }
+    return c
 }
+const canvas = surface('#land')
+const ink = surface('#ink')
 const view = new View()
 const gpu = renderer(canvas, view)
-const m = new Mesh()
-paving(m)
-square(m)
-for (const x of [-6, 0, 6]) {
-    m.at(x, 0, -13)
-    house(m, m, x === 0 ? 0x584d47 : 0x9c351c)
-}
-const world = gpu.upload(m)
-const people = gpu.upload(figure(), 21)
-const colors = [0xf2be27, 0x539327, 0x1542d9, 0x963193, 0xd44912, 0x115d55, 0xafa693]
-const roll = dice(123)
-const actors = Array.from({ length: 20 }, (_, i) => ({
-    x: roll() * 10 - 5,
-    z: roll() * 11 - 7,
-    a: roll() * 6,
-    c: colors[i % 7] ?? 0,
+const world = build()
+const ground = gpu.upload(world.land.paving)
+const scenery = gpu.upload(world.scenery)
+const houses = world.houses.map((h) => ({
+    walls: gpu.upload(h.wall),
+    roof: gpu.upload(h.roof),
+    door: gpu.upload(h.door),
+    o: h.target,
 }))
+const people = gpu.upload(figure(), limit + 1)
+const distant = gpu.upload(figure(true), limit)
+const trees = [0, 1, 2, 3].map((k) => gpu.upload(tree(k), world.trees.length))
+const giant = gpu.upload(colossus(), 1)
+const flames = gpu.upload(fire(), world.fires.length)
+const query = new URLSearchParams(location.search)
+const play = game(world, query)
+const { state } = play
+const { hero } = state
+let start = -1
+let previous = 0
 function resize() {
-    if (!canvas) {
-        return
-    }
-    canvas.width = view.width = innerWidth
-    canvas.height = view.height = innerHeight
-    view.f = Math.min(innerWidth * 1.49, innerHeight * 1.17)
+    canvas.width = ink.width = view.width = innerWidth
+    canvas.height = ink.height = view.height = innerHeight
+    view.f = Math.min(innerWidth * 1.52, innerHeight * 0.89)
 }
 resize()
+globalThis.addEventListener('resize', resize)
+function instance(b: Batch, x: number, y: number, z: number, a: number, scale: number, fall: number, value: number) {
+    const i = b.size++ * 12
+    const d = b.data
+    d[i] = x
+    d[i + 1] = y
+    d[i + 2] = z
+    d[i + 3] = a
+    d[i + 4] = scale
+    d[i + 5] = fall
+    d[i + 6] = value
+}
 function frame(ms: number) {
-    const t = ms * 0.001
-    view.orbit(0, 1.98, 4, 0.07, 0.44, 10)
-    gpu.begin(t, 1, 0.45)
-    pose(people, 0, 0, 4, Math.PI, 0x435d72, 0x364057, 0xe1ac7f, 0x473326, 0, 0, 0, 3)
-    for (const [i, a] of actors.entries()) {
-        const beat = t / 0.6
-        const s = Math.sin(beat * Math.PI)
-        const run = i % 3 === 1
-        pose(
-            people,
-            a.x + (run ? Math.abs((beat % 6) - 3) - 1.5 : 0),
-            0,
-            a.z,
-            run ? Math.sign((beat % 6) - 3) * 1.57 : a.a,
-            a.c,
-            colors[(i + 1) % 6] ?? 0,
-            0xe7a96d,
-            0x512612,
-            run ? s * 0.65 : 0,
-            run ? -s * 0.68 : 0.08,
-            run ? s * 0.68 : i % 2 === 0 ? 1.9 + s * 0.8 : 0.08,
-            i % 3,
+    if (start < 0) {
+        start = ms
+    }
+    const t = (ms - start) * 0.001
+    const dt = Math.min(0.25, t - previous)
+    previous = t
+    play.update(t, dt)
+    const arrival = state.flight ? clamp(t / 20) : 1
+    if (arrival >= 1) {
+        state.flight = false
+    }
+    const fly = (1 - arrival) ** 2 * (1 + arrival)
+    view.orbit(
+        hero.x,
+        hero.y + 2.76,
+        hero.z,
+        state.yaw + fly * 0.533,
+        state.pitch + 0.487 * fly,
+        state.distance + fly * 45,
+    )
+    const phase = (t * Math.PI) / 90
+    const day = clamp(0.48 + Math.cos(phase) * 0.78)
+    gpu.begin(t, day, 0.4 + Math.sin(phase) * 1.4)
+    gpu.draw(ground)
+    gpu.draw(scenery)
+    for (const h of houses) {
+        const inside = Math.abs(hero.x - h.o.x) < 2.58 && Math.abs(hero.z - h.o.z + 2.38) < 2.58
+        gpu.draw(h.walls)
+        if (!inside) {
+            gpu.draw(h.roof)
+        }
+        if (!inside && h.o.until < t) {
+            gpu.draw(h.door)
+        }
+    }
+    for (const o of world.trees) {
+        const b = trees[o.kind]
+        if (!b || !view.project(o.x, o.y + 2.3, o.z)) {
+            continue
+        }
+        const remain = o.until - t
+        if (remain > 0 && remain < 11) {
+            continue
+        }
+        instance(
+            b,
+            o.x,
+            o.y,
+            o.z,
+            o.x * 4.23,
+            (o.h / 5.2) * clamp(-remain / 3 + 0.02, 0.02, 1) + (remain > 0 ? 0.87 : 0),
+            remain > 0 ? clamp((17 - remain) * 0.78) * 1.51 : 0,
+            0.84 + Math.abs(o.x % 7) * 0.046,
         )
     }
-    gpu.draw(world)
+    for (const b of trees) {
+        gpu.draw(b, 2)
+    }
+    const g = world.giant
+    instance(
+        giant,
+        g.x,
+        g.y + 0.2 * Math.sin(t * 2.8),
+        g.z,
+        0.21,
+        0.8,
+        g.until > t ? 0.105 * Math.sin((g.until - t) * 0.52) : 0,
+        1,
+    )
+    gpu.draw(giant, 2)
+    for (const o of world.fires) {
+        if (t < o.until) {
+            instance(flames, o.x, o.y, o.z, t * 2, 1 + Math.sin(t * 14 + o.x) * 0.17, 0, 1)
+        }
+    }
+    gpu.draw(flames, 2)
+    const swing = Math.sin((t * Math.PI) / 0.6)
+    const dance = state.dance > t
+    pose(
+        people,
+        hero.x,
+        hero.y,
+        hero.z,
+        state.angle + (dance ? swing : 0),
+        0x435d72,
+        0x364057,
+        0xe1ac7f,
+        0x473326,
+        state.step,
+        dance ? -2.2 + swing : state.tool ? -1.51 + swing : -state.step,
+        dance ? -2.2 - swing : state.step,
+        3 + 4 * state.tool,
+    )
+    for (let i = 0; i < state.count; i++) {
+        const a = state.people[i]
+        if (!a) {
+            continue
+        }
+        const o = a.target
+        if (!view.project(o.x, o.y + 0.9, o.z) || view.depth > 78) {
+            continue
+        }
+        const b = view.depth > 23 ? distant : people
+        pose(b, o.x, o.y, o.z, a.angle, a.coat, a.pants, a.skin, a.hair, a.step, a.left, a.right, a.hat + a.tool * 4)
+    }
+    gpu.draw(distant, 1)
     gpu.draw(people, 1)
     requestAnimationFrame(frame)
 }

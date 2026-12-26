@@ -18,6 +18,8 @@ vec3 unpackDye(float value){
     return vec3(c>>16,(c>>8)&255u,c&255u)/255.;
 }
 void main(){
+    float hat=mod(pose.w,4.);
+    float tool=floor(pose.w/4.);
     vec3 p=pos, c=color/255.;
     float shine=0.;
     float part=code.x;
@@ -27,11 +29,12 @@ void main(){
         if(dye==2.) c*=unpackDye(clothes.y);
         if(dye==3.) c*=unpackDye(clothes.z);
         if(dye==4.) c*=unpackDye(clothes.w);
-        if(part==5. && dye==5. && pose.w<3.) c*=unpackDye(clothes.y)*1.3+vec3(.17);
-        if(dye==5. && pose.w<1.5) p=vec3(0.);
-        if(dye==6. && pose.w<1.5) p=vec3(0.);
-        if(dye==7. && pose.w<2.5) p=vec3(0.);
-        if(dye==8. && pose.w!=1.) p=vec3(0.);
+        if(part==5. && dye==5. && hat<3.) c*=unpackDye(clothes.y)*1.3+vec3(.17);
+        if(dye==5. && hat<1.5) p=vec3(0.);
+        if(dye==6. && hat<1.5) p=vec3(0.);
+        if(dye==7. && hat<2.5) p=vec3(0.);
+        if(dye==8. && hat!=1.) p=vec3(0.);
+        if(dye>=9. && tool!=dye-8.) p=vec3(.32,.7,0.);
         if(part>0. && part<=4.){
             bool leg=part<3.;
             float a=part==1.?pose.x:part==2.?-pose.x:part==3.?pose.y:pose.z;
@@ -67,16 +70,17 @@ void main(){
         }
         if(part==1.) shine=1.;
         if(part==2.) p.x+=.14*sin(3.*time+p.x*2.+p.y)*dye;
-        if(part==3.) p.x+=time*.38;
+        if(part==3.) p.x+=mod(time*.38,230.);
         if(part==4.) c+=.047*sin(p.z*4.+p.x*3.+time*2.);
+        if(part==8. || part==9.) p.z+=(part==8.?1.:-1.)*.86*sin(time*1.4);
         if(part==7.) p.x+=sun*dye;
     }
     vec3 v=p-eye;
     float z=dot(v,forwardDir);
     gl_Position=vec4(dot(v,rightDir)*focal.x,dot(v,upDir)*focal.y,z*1.0005-.16,z);
     vec3 lit=c*mix(vec3(.28,.35,.56),vec3(1.),day);
-    if(shine>0.) lit=mix(vec3(1.,.72,.2),c,day);
-    float fog=smoothstep(10.,111.,z)*.95;
+    if(shine>0.&&day<.95) lit=mix(vec3(1.,.72,.2),c,day);
+    float fog=smoothstep(23.,138.,z)*.95;
     pigment=mix(lit,haze,fog);
 }`
 const fragmentSource = `#version 300 es

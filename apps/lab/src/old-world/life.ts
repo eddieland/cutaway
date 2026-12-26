@@ -1,0 +1,436 @@
+import { east, index, places, region, south } from './land.ts'
+import { clamp, dice, shade } from './mesh.ts'
+import { thing } from './world.ts'
+import type { Thing, World } from './world.ts'
+
+const coats = [0xebb02a, 0x5c9326, 0x2244cb, 0x873790, 0xd33416, 0x116957, 0xd0ba95, 0x974023, 0x465981, 0x81203e]
+const skins = [0xeeaf74, 0xc68452, 0x925637, 0xf2c193, 0xa7764c]
+const hair = [0x492312, 0x171218, 0xb55d18, 0xe8bd57, 0x666159]
+const first = [
+    'egg',
+    'will',
+    'big',
+    'xX',
+    'mud',
+    'bess',
+    'Sir',
+    'No',
+    'tea',
+    'its',
+    'Lil',
+    'dr',
+    'Mrs',
+    'old',
+    'me',
+    'the',
+    'i',
+    'plz',
+]
+const last = [
+    'Badger',
+    'Boi',
+    'Tax',
+    'Pie',
+    'Lad',
+    'Moss',
+    'Gloves',
+    'Soup',
+    'Dirt',
+    'Bucket',
+    'Meat',
+    'Sock',
+    'Rat',
+    'Knife',
+    'Fish',
+]
+export const chatter = [
+    'buying left boots',
+    'is this the queue',
+    'free ashes',
+    'nice cape',
+    'dance tax pls',
+    'who moved my tree',
+    'meet u north gate',
+    'selling 1 egg',
+    'wave if u lag',
+    'brb tea',
+    'i was here first',
+    'horn again??',
+    'lost my mate',
+    'he ate BOTH pies',
+    'can i pet it',
+    'trimming hedges',
+    'any1 seen a roof',
+    'its behind u',
+    'what year is it',
+    'selling trout hats',
+    'that hill just moved',
+    'trade me',
+    'where bank',
+    'fish 4 logs',
+    'thx mate',
+    'one more swing',
+]
+export const limit = 5000
+const pick = (a: number[], r: number) => a[Math.floor(a.length * r)] ?? 0
+function resident(i: number, random: () => number, world: World) {
+    const n = Math.floor(random() * world.jobs.length)
+    const name =
+        (first[i % first.length] ?? '') +
+        (last[Math.floor(i / first.length) % last.length] ?? '') +
+        Math.floor(i / 270 + 2)
+    const alt = thing(0, 0, 0, 0.4, 1.71, name, 'Talk to', 'Has somewhere equally urgent to be.')
+    const role = i < 36 ? i % 6 : -1
+    const job = world.jobs[n] ?? world.horn
+    const path = world.routes[n] ?? [index(0, 0)]
+    return {
+        target: alt,
+        coat: shade(pick(coats, random()), 0.69 + random() * 0.51),
+        pants: shade(pick(coats, random()), 0.42 + random() * 0.43),
+        skin: pick(skins, random()),
+        hair: pick(hair, random()),
+        hat: Math.floor(random() * 3),
+        angle: 0,
+        step: 0,
+        left: 0,
+        right: 0,
+        role,
+        job,
+        path,
+        phase: Math.floor(random() * 180),
+        tool: 0,
+        u: random() - 0.5,
+        v: random() - 0.5,
+        line: chatter[i % chatter.length] ?? '',
+        speech: -20,
+        activity: '',
+        offset: 0,
+    }
+}
+export type Resident = ReturnType<typeof resident>
+export const beatSec = 0.6
+export function crowd(world: World) {
+    const random = dice(812)
+    return Array.from({ length: limit }, (_, i) => resident(i, random, world))
+}
+export function act(person: Resident, i: number, t: number, call: number, world: World) {
+    const a = person.target
+    const beat = t / beatSec
+    const s = Math.sin(beat * Math.PI)
+    let walk = 0
+    let tool = 0
+    let dance = false
+    let x: number
+    let z: number
+    const n = person.role
+    const station = person.job
+    if (n >= 0) {
+        const row = Math.floor(i / 6)
+        if (n === 0 || n === 1) {
+            x = (n === 0 ? -1 : 1) * (1.8 + (row % 2)) + person.u * 0.85
+            z = -6 + row * 1.5 + person.v
+            person.angle = (n === 0 ? 1 : -1) * 1.54
+            dance = row < 4
+            person.activity = dance ? 'Dancing' : 'Trading'
+        } else if (n === 2) {
+            walk = 1
+            z = Math.abs(((beat + row * 5) % 30) - 15) - 10
+            x = 1 + person.u
+            person.angle = (beat + row * 5) % 30 >= 15 ? 0 : Math.PI
+            person.activity = 'Running errands'
+        } else if (n === 3) {
+            x = row < 3 ? -5 : 5
+            z = -5 + (row % 3) * 3
+            person.angle = x > 0 ? 1.46 : -1.46
+            person.activity = 'Trading'
+        } else if (n === 4) {
+            x = -4 + (row % 2 === 0 ? -1 : 1)
+            z = row === 0 || row === 1 ? 4 : row < 4 ? 7 : -11
+            tool = row < 2 ? 2 : row < 4 ? 4 : 1
+            person.angle = row % 2 === 0 ? 1.57 : -1.57
+            person.activity = tool === 4 ? 'Sparring' : tool === 2 ? 'Smithing' : 'Chopping'
+        } else {
+            x = row % 2 === 0 ? 5 : -5
+            z = row < 2 ? 5 : row < 4 ? -9 : -15
+            tool = row < 4 ? 1 : 0
+            person.angle = row < 2 ? 0 : Math.PI
+            person.activity = tool ? 'Chopping' : 'Guarding'
+            if (tool === 1 && Math.floor(beat + row * 7) % 54 === 21) {
+                const tree = world.trees[(row % 2 === 0 ? 2 : 0) + (row < 2 ? 0 : 1)]
+                if (tree && tree.until < t) {
+                    tree.until = t + 13
+                }
+            }
+        }
+    } else {
+        const path = person.path
+        const end = path.length - 1
+        const range = i % 19 === 0 ? end : Math.min(end, 5 + (i % 23))
+        const period = 2 * range + 12
+        const clock = (beat + person.phase) % period
+        let d = end - Math.max(0, range - Math.abs(clock - range))
+        const elapsed = t - call
+        const joins = i % 6 === 0 || end < 38
+        if (joins && elapsed >= 0 && elapsed < 37) {
+            const before = (call / beatSec + person.phase) % period
+            const at = end - Math.max(0, range - Math.abs(before - range))
+            const meet = 2 + (i % 9)
+            const approach = Math.max(meet, at - elapsed * 5)
+            const release = clamp((elapsed - 18) / 19)
+            d = approach + (d - approach) * release
+            dance = d === meet
+        }
+        const j = Math.floor(d)
+        const p = path[j] ?? 0
+        const q = path[j + 1] ?? p
+        const scatter = clamp((14 - d) * 0.36, 0.6, 4.2)
+        x = east(p) + (east(q) - east(p)) * (d - j) + person.u * scatter
+        z = south(p) + (south(q) - south(p)) * (d - j) + person.v * scatter
+        if (d < end && !dance) {
+            walk = 1
+            person.angle = Math.atan2(east(q) - east(p), south(q) - south(p)) + (clock < range ? Math.PI : 0)
+            person.activity = 'On the road'
+        } else {
+            person.angle = Math.atan2(station.x - x, station.z - z)
+            person.activity = dance ? 'Dancing' : station.verb
+            if (!dance) {
+                tool = station.verb === 'Chop' ? 1 : station.verb === 'Mine' ? 2 : station.verb === 'Fish' ? 3 : 0
+                if (tool === 1 && clock > range * 2 + 7 && station.until < t) {
+                    station.until = t + 15
+                }
+                if (station.verb === 'Light' && station.until < t) {
+                    station.until = t + 18
+                }
+            }
+        }
+    }
+    a.x = x
+    a.z = z
+    a.y = world.land.height(x, z)
+    person.tool = tool
+    person.step = walk * s * 0.69
+    person.left = tool ? -1.42 + 0.91 * s : dance ? -2.21 + s * 0.68 : walk ? -person.step : -0.61 - s * 0.49
+    person.right = dance ? -2.3 - s * 0.61 : tool ? -0.65 : person.step
+    if (dance) {
+        person.angle += 0.72 * s
+    }
+}
+export const itemNames = ['Hatchet', 'Rod', 'Pick', 'Horn', 'Logs', 'Bream', 'Ore', 'Brooch', 'Apples']
+export function game(world: World, query: URLSearchParams) {
+    const spawn = places.find((p) => p.id === query.get('region')) ?? places[0]
+    if (!spawn) {
+        throw new Error('No spawn')
+    }
+    const hero = thing(spawn.x, 0, spawn.z, 0.42, 1.97, 'You', 'Dance', 'Reliable boots. Good enough.')
+    const { land } = world
+    let route: number[] = []
+    let progress = 0
+    let next: Thing | undefined
+    let until = -1
+    let action: Thing | undefined
+    const state = {
+        hero,
+        time: 0,
+        angle: Math.PI - spawn.yaw,
+        yaw: spawn.yaw,
+        pitch: 0.175,
+        distance: 11.8,
+        altitude: 0,
+        flight: !(query.has('skip') || query.has('region')),
+        count: clamp(Number(query.get('people') || 1200) || 1, 1, limit),
+        area: region(hero.x, hero.z),
+        line: '',
+        end: 0,
+        pop: '',
+        rise: -1,
+        call: -100,
+        bag: [1, 1, 1, 1, 0, 0, 0, 0, 0],
+        dance: -1,
+        walking: false,
+        tool: 0,
+        step: 0,
+        people: crowd(world),
+        destination: -1,
+        sound: (_name: string) => {},
+        lastStep: 0,
+        weather: 0,
+    }
+    function tell(line: string) {
+        state.line = line
+        state.end = state.time + 3.4
+    }
+    function learn(line: string, item: number, xp: number) {
+        tell(line)
+        state.pop = `+${xp}`
+        state.rise = state.time
+        if (item >= 0) {
+            state.bag[item] = (state.bag[item] ?? 0) + 1
+        }
+    }
+    function finish(o: Thing) {
+        const t = state.time
+        switch (o.verb) {
+            case 'Blow': {
+                state.call = t
+                state.sound('horn')
+                tell('The market answers your call.')
+                break
+            }
+            case 'Chop': {
+                o.until = t + 17
+                learn('The oak gives up a log.', 4, 12)
+                break
+            }
+            case 'Fish': {
+                learn('You land a silver bream.', 5, 18)
+                state.sound('water')
+                break
+            }
+            case 'Mine': {
+                learn('You pry out a lump of star ore.', 6, 14)
+                break
+            }
+            case 'Smith': {
+                if ((state.bag[6] ?? 0) > 0) {
+                    state.bag[6] = (state.bag[6] ?? 0) - 1
+                    learn('You hammer out a brooch.', 7, 24)
+                } else {
+                    tell('Needs ore. Try the red hills.')
+                }
+                break
+            }
+            case 'Trade': {
+                if ((state.bag[4] ?? 0) > 0) {
+                    state.bag[4] = (state.bag[4] ?? 0) - 1
+                    learn('A log for an apple. Fair enough.', 8, 4)
+                } else {
+                    tell('Bring a log for an apple.')
+                }
+                break
+            }
+            case 'Light': {
+                o.until = t + 24
+                learn('A very small inferno.', -1, 8)
+                break
+            }
+            case 'Enter': {
+                o.until = t + 8
+                tell('Mind the low beams.')
+                break
+            }
+            case 'Climb': {
+                state.altitude = 8
+                state.distance = 23
+                state.pitch = 0.61
+                state.yaw = Math.PI
+                tell('Tap the ground to climb down.')
+                break
+            }
+            case 'Greet': {
+                state.sound('horn')
+                tell('Cairnback bows. Very slowly.')
+                o.until = t + 6
+                break
+            }
+            case 'Dance': {
+                state.dance = t + 5
+                break
+            }
+            default: {
+                tell(o.note)
+                break
+            }
+        }
+    }
+    function walk(x: number, z: number, target?: Thing) {
+        if (state.altitude > 0) {
+            state.altitude = 0
+            state.distance = 10
+            state.pitch = 0.39
+        }
+        action = undefined
+        state.dance = -1
+        state.tool = 0
+        next = target
+        const start = index(hero.x, hero.z)
+        land.flood(start)
+        route = land.route(Math.round(x), Math.round(z), start)
+        if (target?.verb === 'Enter') {
+            target.until = state.time + 90
+            route = land.route(Math.round(x), Math.round(z) - 2, start)
+        }
+        progress = 0
+        state.destination = route.at(-1) ?? -1
+    }
+    function use(o: Thing) {
+        if (o.verb === 'Look at') {
+            tell(o.note)
+        } else if (o.verb === 'Talk to') {
+            const p = state.people.find((a) => a.target === o)
+            if (p) {
+                p.speech = state.time + 3.2
+                tell(`${o.name} · ${p.activity}`)
+            }
+        } else if (o === hero) {
+            state.dance = state.time + 5
+        } else if (o.verb === 'Chop' && o.until > state.time) {
+            tell('Give it a minute. Or less.')
+        } else {
+            walk(o.x, o.z, o)
+        }
+    }
+    function update(t: number, dt: number) {
+        state.time = t
+        const beat = t / beatSec
+        if (route.length > 0) {
+            progress = Math.min(route.length - 1, progress + (dt * 2) / beatSec)
+            const j = Math.floor(progress)
+            const p = route[j] ?? 0
+            const q = route[j + 1] ?? p
+            const dx = east(q) - east(p)
+            const dz = south(q) - south(p)
+            hero.x = east(p) + dx * (progress - j)
+            hero.z = south(p) + dz * (progress - j)
+            if (p !== q) {
+                state.angle = Math.atan2(dx, dz)
+            }
+            if (progress === route.length - 1) {
+                route.length = 0
+                state.destination = -1
+                if (next) {
+                    state.angle = Math.atan2(next.x - hero.x, next.z - hero.z)
+                    action = next
+                    const v = action.verb
+                    state.tool = v === 'Chop' ? 1 : v === 'Mine' || v === 'Smith' ? 2 : v === 'Fish' ? 3 : 0
+                    until = t + (state.tool ? 1.8 : 0)
+                    next = undefined
+                }
+            }
+        }
+        if (action && until <= t) {
+            finish(action)
+            action = undefined
+            state.tool = 0
+        }
+        state.walking = route.length > 0
+        if (Math.floor(beat * 2) > state.lastStep) {
+            state.lastStep = Math.floor(beat * 2)
+            if (state.tool) {
+                state.sound(state.tool === 3 ? 'water' : 'axe')
+            } else if (state.walking) {
+                state.sound('step')
+            }
+        }
+        state.step = state.walking ? 0.73 * Math.sin(beat * Math.PI * 2) : 0
+        state.area = region(hero.x, hero.z)
+        hero.y = land.height(hero.x, hero.z) + state.altitude
+        for (let i = 0; i < state.count; i++) {
+            const person = state.people[i]
+            if (person) {
+                act(person, i, t, state.call, world)
+            }
+        }
+    }
+    return { state, update, tell, use, walk, finish }
+}
+export type Game = ReturnType<typeof game>
