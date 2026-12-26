@@ -85,7 +85,7 @@ button:hover:enabled {
     height: 30px;
     margin: auto;
 }
-#spot {
+.world {
     position: absolute;
     padding: 0;
     border: none;
@@ -93,7 +93,7 @@ button:hover:enabled {
     box-shadow: none;
     background: none;
 }
-#spot:focus-visible {
+.world:focus-visible {
     outline: 2px solid #ffe87b;
 }
 section {
@@ -102,7 +102,7 @@ section {
     left: 50%;
     transform: translateX(-50%);
     bottom: max(15px, env(safe-area-inset-bottom));
-    padding: 16px;
+    padding: 12px 16px;
     text-align: center;
 }
 section::before,
@@ -170,4 +170,47 @@ footer button {
         margin: 2px 0 4px;
         font-size: 14px;
     }
+}
+#total {
+    color: #ecd7b4;
+    font-size: 14px;
+    font-weight: normal;
+}
+section:has(footer[hidden]):has(h1:empty),
+footer[hidden],
+p:empty,
+h1:empty {
+    display: none;
+}
+section:has(footer[hidden]) p {
+    margin-bottom: 0;
+}
+section:has(h1:not(:empty)) footer {
+    margin-top: 9px;
+}
+@media (max-width: 480px) {
+    header {
+        gap: 8px;
+        padding: 0 8px;
+    }
+    #total {
+        font-size: 13px;
+    }
+}
+@media (max-width: 365px) {
+    strong {
+        display: none;
+    }
+}
+
+#bottle {
+    position: static;
+    width: 26px;
+    height: 38px;
+    image-rendering: pixelated;
+    margin-right: -6px;
+}
+#bottle:not([hidden]) + #bag {
+    border: none;
+    padding: 0;
 }

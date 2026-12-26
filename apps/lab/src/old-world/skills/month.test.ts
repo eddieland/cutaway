@@ -17,8 +17,8 @@ test('One supply table, first field then the mixed handoff and hostile residents
     }
 })
 
-function run(life: Life, trial: Trial, seed: number) {
-    const result = month(life, trial, seed)
+function run(life: Life, trial: Trial, seed: number, share = 0.2) {
+    const result = month(life, trial, seed, share)
     const { stock, home, made, consumed, coins, till, ledger } = result
     const { freight, dues, fares, imports, relief } = ledger
     const start = trial === 'silent' ? 0 : 120
@@ -60,6 +60,9 @@ test('Thirty days, independent weather and encounter streams, paid and physical 
             first.ledger.relief,
         )
         assert.ok(first.route['circuit'] !== undefined)
+        const { quiet, active, townQuiet, townActive } = first.cutting
+        assert.ok(quiet >= active && townQuiet > townActive)
+        console.log(life, first.cutting)
         if (life === 'pure') {
             assert.equal(stuck, 0)
             assert.equal(first.loaded, 1)
@@ -139,4 +142,29 @@ test('Who pays to defend a boat? Pair the same 6,000 landings with and without a
         bill / rams.length,
     )
     assert.ok(5 * defended < bill)
+})
+
+test('Same road without an active cut, and with every available shortcut', () => {
+    for (const life of lives) {
+        for (const share of [0, 1]) {
+            const visits = Array.from({ length: 50 }, (_, i) => run(life, 'road', 17 + i, share))
+            const complete = visits.filter((m) => m.route['circuit'] !== undefined)
+            const median = (field: string) =>
+                visits.map((m) => m.route[field] ?? Infinity).toSorted((a, b) => a - b)[24]
+            console.log(
+                life,
+                share,
+                complete.length,
+                median('circuit'),
+                median('weapon'),
+                visits[0]?.cutting,
+                visits[0]?.coins,
+            )
+            if (share === 0) {
+                assert.equal(complete.length, 50)
+                assert.equal(visits[0]?.cutting.active, 0)
+                assert.equal(visits[0].cutting.townActive, 0)
+            }
+        }
+    }
 })

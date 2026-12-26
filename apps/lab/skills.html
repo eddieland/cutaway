@@ -15,10 +15,16 @@
         <canvas id="ink"></canvas>
         <header>
             <strong>Bellwick</strong>
+            <canvas id="bottle" width="13" height="19" aria-hidden="true"></canvas>
             <span id="bag"></span>
+            <small id="total"></small>
             <button id="sound" aria-label="Mute sound"></button>
         </header>
-        <button id="spot"></button>
+        <button class="world" id="spot" hidden></button>
+        <button class="world" id="high" hidden></button>
+        <button class="world" id="low" hidden></button>
+        <button class="world" id="crown" hidden></button>
+        <button class="world" id="near" aria-label="Cut near stem" hidden></button>
         <section aria-label="Work">
             <div aria-live="polite">
                 <h1></h1>

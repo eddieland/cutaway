@@ -1,3 +1,4 @@
+import { maltRook } from '../combat/quarry.ts'
 import { tower, wall } from '../masonry.ts'
 import { fabric } from '../materials.ts'
 import { dice, gold, iron, Mesh, oak, shade, timber } from '../mesh.ts'
@@ -7,10 +8,6 @@ import { mushroom, stilt } from '../wild.ts'
 export function bank() {
     const m = new Mesh()
     const roll = dice(305)
-    m.part = 10
-    m.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], 0)
-    m.part = 4
-    m.quad([-60, -0.52, 50], [60, -0.52, 50], [60, -0.52, -60], [-60, -0.52, -60], 0x247dad)
     m.part = 0
     m.surface = fabric.grass
     for (const side of [-1, 1]) {
@@ -66,7 +63,7 @@ export function bank() {
         m.box(0.7 + s * 0.48, 1.44, -5.21, 0.1, 0.91, 0.11, timber)
         m.box(0.7 + s * 1.22, -1, -4.94, 0.17, 1.35, 0.18, timber)
     }
-    m.box(0.7, -0.15, -5.1, 2.68, 0.16, 0.8, oak)
+    m.box(0.7, -0.15, -5.1, 2.68, 0.16, 0.94, oak)
     for (let i = 0; i < 16; i++) {
         m.box(-0.1, -0.14, -0.4 + i * 0.3, 6.3 + roll() * 0.16, 0.14, 0.29, shade(oak, 0.92 + roll() * 0.32))
     }
@@ -85,6 +82,11 @@ export function bank() {
     }
     m.at(2.93, 0, 2.91, 0, 0.85)
     lamp(m)
+    m.at()
+    m.part = 10
+    m.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], 0)
+    m.part = 4
+    m.quad([-60, -0.52, 50], [60, -0.52, 50], [60, -0.52, -60], [-60, -0.52, -60], 0x247dad)
     return m
 }
 export function cap() {
@@ -133,6 +135,48 @@ export function pole(waxed: boolean) {
         m.part = 2
         m.dye = 0.16
         m.tri([0, 2.49, 0], [0.68, 2.31, 0], [0, 2.14, 0], 0xc82813, 0xf36821, 0xb81609)
+    }
+    return m
+}
+
+// The young stem has already been topped. The brass spile runs into a little cup.
+export function stem() {
+    const m = new Mesh()
+    m.tube([0, 0, 0], [0, 0.74, 0], 0.43, 0.31, 0xc68a51, 8)
+    m.tube([0, 0.66, 0], [0, 1.04, 0], 0.34, 0.4, 0xffd898, 8)
+    m.tube([0, 1.04, 0], [0, 1.08, 0], 0.4, 0.32, 0x923e18, 8)
+    m.tube([0, 1.08, 0], [0, 1.11, 0], 0.26, 0.21, 0xffb239, 8)
+    for (let i = 0; i < 7; i++) {
+        const a = i * 0.8976
+        m.tube(
+            [0.31 * Math.sin(a), 0.68, 0.31 * Math.cos(a)],
+            [0.51 * Math.sin(a), 0, 0.51 * Math.cos(a)],
+            0.04,
+            0.1,
+            0xa45a20,
+            4,
+        )
+    }
+    m.tube([0, 0.91, 0.23], [0.16, 0.76, 0.55], 0.11, 0.06, gold)
+    m.tube([0.16, 0, 0.56], [0.16, 0.24, 0.56], 0.13, 0.2, iron)
+    m.tube([0.16, 0.24, 0.56], [0.16, 0.29, 0.56], 0.2, 0.21, gold)
+    return m
+}
+
+// Fold the whites and pupils of the yard bird down to two thin lids.
+export function sleeper(eyes: number) {
+    const m = maltRook()
+    const v = m.vertices
+    for (let i = 0; i < v.length; i += 9) {
+        if (v[i] === -0.39 || v[i] === -0.432) {
+            const side = (v[i + 2] ?? 0) < 0 ? 0 : 1
+            if (side >= eyes && v[i + 1] === 1.31) {
+                // Each rim face ends in the center vertex of its end cap.
+                for (let j = i - 54; j <= i; j += 9) {
+                    v[j + 1] = 1.29 + ((v[j + 1] ?? 0) - 1.31) * 0.13
+                }
+            }
+        }
     }
     return m
 }

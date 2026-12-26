@@ -1,6 +1,7 @@
 import { styles } from '../combat/bout.ts'
 import type { Build, Style } from '../combat/bout.ts'
 import { dice } from '../mesh.ts'
+import { capacity, stemTime } from './cut.ts'
 import { loads, profiles, sites } from './loads.ts'
 import type { Hunt, Load } from './loads.ts'
 
@@ -74,10 +75,14 @@ function pack(site: number, wear: number, a: Load, b?: Load) {
 
 // A town cooperative owns the stalls. Residents share its purse. Only trade with
 // outsiders or the player changes that balance. Each emptied hole has its own bid.
-export function month(life: Life, trial: Trial, seed: number) {
+export function month(life: Life, trial: Trial, seed: number, activeShare = 0.2) {
     const [build, style, session] = people[life]
     const weather = dice(seed)
     const luck = dice(seed + 18427)
+    // Don't shift the next hunt or the weather when changing the way people work.
+    const hands = dice(seed + 845)
+    const crew = dice(seed + 417)
+    const cutting = { quiet: 0, active: 0, townQuiet: 0, townActive: 0, spare: 0, extra: 0 }
     const stock = { ...shelf }
     const cut = empty()
     const consumed = empty()
@@ -104,6 +109,7 @@ export function month(life: Life, trial: Trial, seed: number) {
     let missed = 0
     let blocked = 0
     let labor = 0
+    let lump = false
     let time = 0
     let wear = 0
     let civicWear = 0
@@ -159,19 +165,30 @@ export function month(life: Life, trial: Trial, seed: number) {
         hungry += skip
         remove('roll', meals - skip)
         for (let i = 0; i < 13; i++) {
-            if (weather() < 0.96 && i >= skip) {
-                // A cutter can bring back a cart of bench loads of the most depleted input.
-                let chosen: Good = 'roll'
-                for (const g of goods) {
-                    if (
-                        (stock[g] + cut[g] * lot[g]) / shelf[g] <
-                        (stock[chosen] + cut[chosen] * lot[chosen]) / shelf[chosen]
-                    ) {
-                        chosen = g
-                    }
+            if (weather() >= 0.96 || i < skip) {
+                continue
+            }
+            // A cutter can bring back a cart of bench loads of the most depleted input.
+            let chosen: Good = 'roll'
+            for (const g of goods) {
+                if (
+                    (stock[g] + cut[g] * lot[g]) / shelf[g] <
+                    (stock[chosen] + cut[chosen] * lot[chosen]) / shelf[chosen]
+                ) {
+                    chosen = g
                 }
-                if (cut[chosen] < 24) {
-                    cut[chosen] += thin ? 4 : 5
+            }
+            if (cut[chosen] < 24) {
+                const loadsPerCart = thin ? 4 : 5
+                cut[chosen] += loadsPerCart
+                if (chosen === 'chip' && crew() < activeShare) {
+                    cutting.townActive += 12 * loadsPerCart
+                    // A bright seam can split twice. One spit in five spoils the second lump.
+                    for (let j = 0; j < loadsPerCart; j++) {
+                        cut[chosen] += Number(crew() < 0.8)
+                    }
+                } else {
+                    cutting.townQuiet += 12 * loadsPerCart
                 }
             }
         }
@@ -257,9 +274,39 @@ export function month(life: Life, trial: Trial, seed: number) {
             return
         }
         const make = life === 'maker'
+        let spileSaved = false
         if (life !== 'fighter') {
             const product = make || style === 'Blade' ? 'roll' : style === 'Bow' ? 'shaft' : 'chip'
-            const lots = make ? 3 : 1
+            let lots = make ? 3 : 1
+            // A five-minute slot allows 12 seconds at the face, 30 at the bench per supply lot.
+            // Save spare stone and time for later batches, never count a fractional sale.
+            if (lump) {
+                lump = false
+                cutting.spare += 12
+            } else if (product === 'chip' && labor >= 12 && hands() < activeShare) {
+                cutting.active += 12
+                lump = hands() < 0.8
+            } else {
+                cutting.quiet += 12 * lots
+            }
+            const wood = stage < 2 && trial !== 'silent'
+            if (wood) {
+                const full = capacity * stemTime
+                if ((build === 'Pure' || trips >= 2) && hands() < activeShare) {
+                    spileSaved = true
+                    cutting.active += 30
+                    cutting.spare += full - 30
+                } else {
+                    cutting.quiet += full
+                }
+            }
+            if (cutting.spare >= 42) {
+                cutting.spare -= 42
+                cutting.extra++
+                cutting.quiet += 12
+                lots++
+            }
+            cutting.quiet += 30 * lots
             labor += lots
             if (labor >= 12) {
                 route['rack'] ??= time
@@ -285,6 +332,10 @@ export function month(life: Life, trial: Trial, seed: number) {
         const danger = trial === 'siege'
         const b = danger ? draw('rival', build, style, luck()) : undefined
         const bundle = pack(site, wear, a, b)
+        if (spileSaved) {
+            // One of the wood site's three shafts usually lines the unattended tap.
+            bundle.cargo.shaft--
+        }
         if (shelter) {
             bundle.cargo.chip += 2
         }
@@ -407,6 +458,7 @@ export function month(life: Life, trial: Trial, seed: number) {
     }
     return {
         route,
+        cutting,
         daily,
         ledger,
         attack,
