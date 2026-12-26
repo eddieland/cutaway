@@ -25,12 +25,13 @@ vec3 unpackDye(float value){
 void main(){
     float hat=mod(pose.w,4.);
     float tool=mod(floor(pose.w/4.),8.);
-    float seed=floor(pose.w/32.);
+    float seed=mod(floor(pose.w/32.),8192.);
+    float mood=mod(floor(pose.w/262144.),4.);
     wear=fract(seed*.75487766);
     vec3 p=pos, c=color/255.;
     local=pos;
     surface=mod(code.z,32.);
-    tag=mode==1?0.:code.x;
+    tag=mode==1?(code.x>=23.?20.:0.):code.x;
     float part=code.x;
     float dye=code.y;
     if(part==10. && mode==0){
@@ -50,9 +51,41 @@ void main(){
                 p.xz*=1.66;
             }
         }
-        if(part==6.){
-            if(wear<.53)p=vec3(0.,1.71,0.);
-            else p.y=1.7+(p.y-1.7)*(.51+wear*.6);
+        if(part>=23. || part==6.){
+            bool elder=seed==5. || mod(seed,7.)==0.;
+            bool beard=seed==5. || (wear>.54 && seed!=3.);
+            float shape=mod(seed,4.);
+            float side=abs(p.x);
+            if(part==6.){
+                if(!beard)p=vec3(0.,1.69,0.);
+                else p.y=1.69+(p.y-1.69)*(elder?1.06:.51);
+            }
+            if(part==28.){
+                if(shape==3.)p.y-=max(0.,1.76-p.y)*.53;
+                else if(shape==1.)p.x+=.027*max(0.,p.y-1.81)*6.;
+            }
+            if( (part==6.||part==28.) && elder)
+                c=mix(c,vec3(.79,.73,.64),.24+.45*step(.08,side));
+            float smile=mood==1.?1.:mood==2.?-.83:-.42;
+            if(part==23.){
+                p.y+=(side-.05)*(mood==2.?.33:mood==1.?-.12:-.36);
+                p.y+=mood==2.?-.011:.009;
+            }
+            if(part==24.||part==25.){
+                p.y=1.74+(p.y-1.74)*(mood==2.?.7:mood==1.?.81:1.);
+                if(part==25.)p.x+=mood==1.?.005:mood==2.?-.003:.001;
+            }
+            if(part==26.){
+                p.y+=smile*(side*.44-.004);
+                if(mood==0.)p.y-=.013*step(p.y,1.651);
+                p.z+=.004;
+            }
+            if(part==27. && !elder)p=vec3(0.,1.7,0.);
+            if(part==29. || part==6.){
+                p.x*=1.+(1.6-shape)*clamp((1.74-p.y)*1.1,0.,.12);
+                if(p.z>.19)p.z+=elder?.02:-.009;
+            }
+            p.x*=.95+.04*shape;
         }
         if(dye>=9. && tool!=dye-8.) p=vec3(.28,.78,.091);
         if(pose.x < -1.){
@@ -331,6 +364,8 @@ void main(){
     direct+=dusk*vec3(.53,.09,-.12);
     vec3 fill=mix(vec3(.51,.68,1.07),vec3(1.),day);
     vec3 lit=c*(sky*fill+light*direct*(1.-rain*.57));
+    // A little ground bounce reaches the sockets even below a broad brim.
+    if(tag==20.)lit+=c*vec3(.31,.246,.18)*(.67+.33*day);
     lit+=metal*vec3(.93,.87,.74)*light*pow(max(0.,dot(reflected,sun)),16.);
     lit+=metal*vec3(.12,.15,.2)*max(0.,reflected.y);
     if(wet>0.){
