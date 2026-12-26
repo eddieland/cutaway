@@ -1,0 +1,315 @@
+:root {
+    --ink: black;
+    --paper: #fff2bc;
+    --sun: #ffce38;
+    --slice: polygon(0 9%, 96% 0, 100% 76%, 94% 94%, 4% 100%);
+    font-family: Arial, sans-serif;
+    color: var(--ink);
+    background: var(--ink);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    overflow: hidden;
+}
+canvas,
+main {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+h1 {
+    position: absolute;
+    clip-path: inset(50%);
+}
+button {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: none;
+    background: var(--paper);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-weight: 1000;
+    text-transform: uppercase;
+}
+button:hover {
+    filter: brightness(1.08);
+}
+button:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+[hidden] {
+    display: none !important;
+}
+nav {
+    position: absolute;
+    top: max(3vh, env(safe-area-inset-top));
+    right: max(2vw, env(safe-area-inset-right));
+    display: flex;
+    gap: clamp(8px, 1vw, 20px);
+}
+nav button {
+    clip-path: var(--slice);
+    background: black;
+    color: var(--paper);
+    width: clamp(40px, 4.2vw, 80px);
+    aspect-ratio: 1;
+    font-size: clamp(24px, 2.7vw, 52px);
+}
+nav svg {
+    width: 68%;
+    fill: black;
+    stroke: var(--paper);
+    stroke-width: 3;
+    stroke-linecap: square;
+}
+#pause svg {
+    fill: var(--paper);
+}
+#quiet,
+.muted #waves {
+    display: none;
+}
+.muted #quiet {
+    display: block;
+}
+#play {
+    position: absolute;
+    left: 50%;
+    top: 90%;
+    translate: -50% -50%;
+    padding: 0.4em 1.3em 0.4em 1em;
+    font-size: min(4vw, 5dvh);
+    letter-spacing: 0.045em;
+    background: var(--sun);
+    clip-path: polygon(0 6%, 100% 0, 95% 54%, 97% 94%, 3% 100%, 5% 66%);
+    gap: 0.32em;
+    min-height: 55px;
+}
+#play svg {
+    width: 0.85em;
+    fill: black;
+}
+#pads {
+    position: absolute;
+    bottom: max(4.5vh, env(safe-area-inset-bottom));
+    inset-inline: max(3.1vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    display: flex;
+    gap: 1.3vw;
+}
+#pads button {
+    width: min(11vw, 20.5vh);
+    aspect-ratio: 1;
+    flex: none;
+    position: relative;
+    background: transparent;
+    font-size: min(4.8vw, 9vh);
+}
+#pads button:nth-child(3) {
+    margin-left: auto;
+}
+#pads button.beckon {
+    translate: 0 -1.2vh;
+}
+#pads button.held,
+#pads button.struck {
+    scale: 0.94;
+    filter: brightness(1.3);
+    translate: 0 0.7vh;
+}
+#shade {
+    position: absolute;
+    inset: 0;
+    background: #000b;
+    display: grid;
+    place-items: center;
+}
+section {
+    background: var(--paper);
+    width: min(94vw, 34em);
+    text-align: center;
+    font-size: clamp(15px, 2.4vh, 25px);
+    padding: 1.25em 1.8em;
+    overflow: auto;
+    max-height: 94vh;
+    touch-action: pan-y;
+    font-weight: bold;
+}
+h2 {
+    font-size: 1.84em;
+    margin: 0;
+    text-transform: uppercase;
+    font-weight: 1000;
+}
+section b {
+    color: #a1234f;
+    font-weight: 1000;
+    white-space: nowrap;
+}
+section p {
+    margin: 0.7em 0;
+    line-height: 1.33;
+}
+section button {
+    font-size: 0.96em;
+    padding: 0.6em 1.2em;
+    clip-path: var(--slice);
+    margin: auto;
+    background: #ffcf30;
+    white-space: nowrap;
+}
+footer {
+    display: flex;
+    justify-content: center;
+    gap: 0.6em;
+    margin-top: 1.1em;
+}
+footer button {
+    margin: 0;
+}
+footer button:first-child,
+#end:not([hidden]) ~ footer #restart {
+    color: var(--paper);
+    background: black;
+}
+label {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    margin: 1.12em 0;
+}
+input {
+    accent-color: #d93850;
+    min-width: 4em;
+    flex: 1;
+    touch-action: none;
+}
+#ms {
+    min-width: 4em;
+}
+@media (max-height: 450px) {
+    section {
+        padding: 0.7em 1.1em;
+    }
+    section p {
+        margin: 0.5em 0;
+    }
+    footer {
+        margin-top: 0.6em;
+    }
+}
+
+/* Keep the drum faces in easy reach, with a lane between the thumbs for the orders. */
+@media (orientation: landscape) and (max-height: 500px) {
+    #pads {
+        --margin: max(2.4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+        inset-inline: var(--margin);
+        bottom: max(4.5%, env(safe-area-inset-bottom));
+    }
+    #pads button {
+        width: min(24dvh, 13vw - var(--margin) / 2);
+        font-size: min(5vw, 10dvh);
+    }
+}
+
+@media (orientation: portrait) {
+    nav {
+        top: max(2%, env(safe-area-inset-top));
+        right: 3%;
+    }
+    section {
+        font-size: clamp(14px, 4vw, 21px);
+        padding-inline: 1em;
+    }
+    #play {
+        top: 87%;
+        font-size: min(9vw, 5dvh);
+    }
+    #pads {
+        top: 66%;
+        bottom: max(3%, env(safe-area-inset-bottom));
+        inset-inline: 3.5%;
+        display: grid;
+        grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+        gap: min(3.5vw, 1.65dvh);
+    }
+    #pads button {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        font-size: min(14vw, 7dvh);
+    }
+    #pads button.beckon {
+        translate: 0 -0.55dvh;
+    }
+}
+
+#play:focus-visible,
+#play:hover {
+    background: var(--paper);
+}
+/* Only the paper face changes shape. The whole rectangle still responds to a thumb. */
+.stamp,
+.face {
+    pointer-events: none;
+    position: absolute;
+    display: block;
+}
+.face {
+    inset: 2%;
+    width: 96%;
+    height: 96%;
+    fill: var(--tone);
+}
+#pads button.beckon .face,
+#pads button:focus-visible .face {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+#pads button.beckon::after,
+#pads button:focus-visible::after {
+    content: '';
+    position: absolute;
+    top: -13%;
+    left: 37%;
+    width: 26%;
+    height: 19%;
+    background: var(--paper);
+    clip-path: polygon(0 0, 50% 28%, 100% 0, 50% 100%);
+}
+#pads button.held .face,
+#pads button.struck .face {
+    fill: var(--paper);
+}
+#pads button,
+#play {
+    color: transparent;
+}
+.stamp {
+    height: 0.97em;
+    width: 0.76em;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) skew(-4deg);
+    fill: black;
+}
+#pads button:first-child .stamp {
+    top: 55%;
+}
+#play .stamp {
+    width: 3em;
+    left: 58%;
+}

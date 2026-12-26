@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#000000" />
+        <link rel="icon" href="data:," />
+        <title>Boombloom</title>
+    </head>
+    <body>
+        <canvas id="world" aria-label="A singing procession on a journey through three lands"></canvas>
+        <main id="intro">
+            <h1>Boombloom</h1>
+            <button id="play">
+                <svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z" /></svg>Play
+            </button>
+        </main>
+        <nav>
+            <button id="help" aria-label="How to play" title="How to play">?</button>
+            <button id="sound" aria-label="Sound" title="Toggle sound (M)">
+                <svg viewBox="0 0 32 32">
+                    <path fill="currentColor" stroke="none" d="M3 11H9L17 4V28L9 21H3Z" />
+                    <path id="waves" d="M21 11Q25 16 21 21M25 6Q33 16 25 26" />
+                    <path id="quiet" d="M21 12L29 20M21 20L29 12" />
+                </svg>
+            </button>
+            <button id="settings" aria-label="Sound settings" title="Volume and timing">
+                <svg viewBox="0 0 32 32">
+                    <path d="M4 9H28M4 23H28" />
+                    <circle cx="12" cy="9" r="4" />
+                    <circle cx="21" cy="23" r="4" />
+                </svg>
+            </button>
+            <button id="pause" aria-label="Pause" title="Pause (Esc)" hidden>
+                <svg viewBox="0 0 32 32"><path d="M11 7V25M21 7V25" stroke-width="6" /></svg>
+            </button>
+        </nav>
+        <div id="pads" hidden>
+            <button aria-label="Peak drum A">A</button>
+            <button aria-label="Pennant drum S">S</button>
+            <button aria-label="Diamond drum J">J</button>
+            <button aria-label="Cross drum K">K</button>
+        </div>
+        <div id="shade" hidden>
+            <section>
+                <div id="guide" hidden>
+                    <h2>How to play</h2>
+                    <p>Copy the four drum beats, then listen for four as the marchers sing back. Keep taking turns.</p>
+                    <p>
+                        <b>March · A A S S</b> closes the gap. <b>Strike · J J K J</b> hits up close. A tailwind boosts
+                        both.
+                    </p>
+                    <p>
+                        <b>Guard · K K A A</b> counters a blow. Listen for three rising horns.
+                        <b>Bloom · S J S J</b> heals best in a headwind.
+                    </p>
+                    <p>
+                        Three tight calls bring frenzy. Win a crown in each land by beating its giant within 22 calls.
+                    </p>
+                </div>
+                <div id="mix" hidden>
+                    <h2>Sound check</h2>
+                    <label>Volume <input id="volume" type="range" min="0" max="100" value="85" /></label>
+                    <label
+                        >Tap offset <input id="offset" type="range" min="-180" max="200" /> <output id="ms"></output
+                    ></label>
+                    <p>Tap along with eight clicks to set the offset. Positive values allow for late sound.</p>
+                    <button id="tap">Start clicks</button>
+                </div>
+                <div id="break" hidden>
+                    <h2>Paused</h2>
+                    <p id="progress"></p>
+                    <button id="guideButton">How to play</button>
+                </div>
+                <div id="end" hidden>
+                    <h2 id="result"></h2>
+                    <p id="total"></p>
+                </div>
+                <footer>
+                    <button id="back">Done</button>
+                    <button id="restart" hidden>Restart</button>
+                    <button id="home" hidden>Menu</button>
+                </footer>
+            </section>
+        </div>
+        <script type="module" src="/src/boombloom/main.ts"></script>
+    </body>
+</html>
