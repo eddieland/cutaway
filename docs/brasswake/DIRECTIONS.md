@@ -1,11 +1,11 @@
 # Bellwick, three ways to read a beat
 
-I would take **[A · Dyer’s roll](cloth.pdf)**. The pictures have room, the pale Answer key is easy to find in the same
+I would take **[A · Dyer’s roll](cloth.webp)**. The pictures have room, the pale Answer key is easy to find in the same
 place each beat, and the hem comes from the pennants and awnings outside the gate. Trim the stitching on small labels.
 The roll is deep on a phone. Keep the ladder and both feet in view as the letters grow.
 
-**[B · Wharf press](press.pdf)** lets a newcomer read every name and the sale like a receipt. Small silhouettes and the
-light sheet at night are the cost. **[C · Bellfounder’s rail](brass.pdf)** gives the most road back on a phone and puts
+**[B · Wharf press](press.webp)** lets a newcomer read every name and the sale like a receipt. Small silhouettes and the
+light sheet at night are the cost. **[C · Bellfounder’s rail](brass.webp)** gives the most road back on a phone and puts
 the bell between your feet. On wide screens the hand and the selected thing are a long way apart. Bright edges compete.
 
 ## Read the sheets

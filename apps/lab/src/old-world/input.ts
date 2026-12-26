@@ -20,8 +20,6 @@ export function controls(canvas: HTMLCanvasElement, v: View, w: World, play: Gam
         cy: 0,
         hot: '',
         menu: false,
-        menuX: 0,
-        menuY: 0,
         open: -1,
         tap: (_x: number, _y: number, _hold: boolean) => false,
         hint: (_x: number, _y: number) => '',
@@ -103,8 +101,6 @@ export function controls(canvas: HTMLCanvasElement, v: View, w: World, play: Gam
         }
         pick(x, y)
         if (hold) {
-            ui.menuX = clamp(x - 85, 7, v.width - 235)
-            ui.menuY = clamp(y - 18, 12, v.height - 221)
             ui.menu = true
             return
         }
@@ -135,7 +131,7 @@ export function controls(canvas: HTMLCanvasElement, v: View, w: World, play: Gam
         { passive: false },
     )
     canvas.addEventListener('pointerdown', (e) => {
-        if (state.flight || ui.hint(e.clientX, e.clientY) !== 'Sound') {
+        if (e.isPrimary) {
             unlock()
         }
         canvas.setPointerCapture(e.pointerId)
@@ -213,6 +209,9 @@ export function controls(canvas: HTMLCanvasElement, v: View, w: World, play: Gam
         ui.hot = ''
     })
     globalThis.addEventListener('keydown', (e) => {
+        if (e.target instanceof HTMLInputElement || (e.target instanceof HTMLButtonElement && e.key !== 'Escape')) {
+            return
+        }
         if (e.key === 'Escape') {
             ui.open = -1
             ui.menu = false

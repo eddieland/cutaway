@@ -5,22 +5,20 @@
         <meta name="darkreader-lock" />
         <meta name="color-scheme" content="dark" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#211915" />
+        <meta name="theme-color" content="#152840" />
         <meta name="robots" content="noindex" />
         <title>Brasswake · Bellwick Yard</title>
         <link rel="icon" href="data:," />
         <link rel="stylesheet" href="/src/old-world/combat/yard.css" />
     </head>
-    <body>
-        <main id="stage">
-            <canvas id="land" aria-label="Dueling lane. Tap your rival to fight."></canvas>
-            <canvas id="ink"></canvas>
+    <body class="roll">
+        <div id="mast" class="weave">
             <header>
                 <div id="crest">
-                    <i data-icon="sun"></i>
+                    <i></i>
                     <div><small>Brasswake</small>Bellwick Yard</div>
                 </div>
-                <div id="options">
+                <div id="options" class="keys">
                     <button id="sound" aria-label="Mute" data-icon="sound"></button>
                     <button id="help" aria-label="How to fight">?</button>
                 </div>
@@ -38,14 +36,24 @@
                     <div><span></span><em></em></div>
                 </div>
             </section>
-            <div id="message">
-                <strong id="event" role="status"></strong>
-                <span id="note"></span>
-                <span id="lesson"></span>
-            </div>
+        </div>
+        <main id="stage">
+            <canvas id="land" aria-label="Dueling lane. Tap your rival to fight."></canvas>
+            <canvas id="ink"></canvas>
         </main>
         <footer>
-            <section id="deck" aria-label="Combat controls">
+            <section id="deck" class="weave binding" aria-label="Combat controls">
+                <div id="message">
+                    <strong id="event" role="status"></strong>
+
+                    <span id="lesson"></span>
+                </div>
+                <div id="line">
+                    <span id="note"></span>
+                    <button id="stance" title="Change training stance"></button>
+                    <button id="retry" hidden>Same rolls</button><button id="next" hidden>Next</button
+                    ><span id="order"></span>
+                </div>
                 <div id="pace"><div></div></div>
                 <div class="setup">
                     <div class="build">
@@ -67,32 +75,27 @@
                 </div>
                 <div id="kit">
                     <div id="weapons">
-                        <button id="Blade" data-icon="blade">
+                        <button id="Blade" data-icon="knife">
                             <span>Blade<small>3 beats · 1 tile</small></span>
                         </button>
                         <button id="Bow" data-icon="bow">
                             <span>Bow<small>4 beats · 5 tiles</small></span>
                         </button>
-                        <button id="Spark" data-icon="spark">
+                        <button id="Spark" data-icon="rod">
                             <span>Spark<small>5 beats · 3 tiles</small></span>
                         </button>
                     </div>
                     <div id="actions">
                         <button id="answer" data-icon="bell">Answer<b></b></button>
-                        <button id="eat" data-icon="roll">Eat<b></b></button>
+                        <button id="eat" data-icon="roll">Bread<b></b></button>
                         <button id="flare" data-icon="flare">Flare<b></b></button>
                         <button id="back" data-icon="back">Back</button>
                         <button id="close" data-icon="close">Close</button>
                     </div>
                 </div>
-                <div id="line">
-                    <button id="stance" title="Change training stance"></button>
-                    <button id="retry" hidden>Same rolls</button><button id="next" hidden>Next</button
-                    ><span id="order"></span>
-                </div>
             </section>
         </footer>
-        <dialog id="guide">
+        <dialog id="guide" class="weave binding">
             <form method="dialog"><button aria-label="Close guide">×</button></form>
             <h1>Bellwick Yard</h1>
             <p>
@@ -115,7 +118,7 @@
                 they hit for sure. A feint burns your bell. A normal swing frees the next bell.
             </p>
             <p>
-                <b>Eat</b> for 8 health before blows. Your strike slips one beat. Arm <b>Flare</b> after three swings
+                <b>Bread</b> for 8 health before blows. Your strike slips one beat. Arm <b>Flare</b> after three swings
                 for a more accurate blow with 5 extra damage. A miss still spends it.
             </p>
             <p>
@@ -128,8 +131,8 @@
                 Guard.
             </p>
             <p>
-                Each landed blow earns one practice mark. Guard sends it to Defense. Change stance in the bottom left.
-                All practice and gear reset between bouts.
+                Each landed blow earns one practice mark. Guard sends it to Defense. Change stance beside the order. All
+                practice and gear reset between bouts.
             </p>
             <form method="dialog"><button class="gold">Back to the yard</button></form>
         </dialog>

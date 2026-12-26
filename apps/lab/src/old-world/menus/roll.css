@@ -1,0 +1,200 @@
+body.roll {
+    --thread: #ffd283;
+    --muted: #c4d9ec;
+    --milk: #fff8e5;
+    --seam: #526887;
+    --deep: #101e35;
+    --size: max(20px, var(--bw-size, 1.25rem));
+    --indigo: linear-gradient(118deg, #273e5d, #1c3050 47%, #172942);
+    --metal: linear-gradient(175deg, #fff1b0, #ffda85 52%, #f8cf76);
+    margin: 0;
+    background: var(--deep);
+    color: var(--milk);
+    font:
+        normal var(--size)/1.18 'Bellwick Book',
+        sans-serif;
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 760px), (pointer: coarse) {
+    body.roll {
+        --size: max(22px, var(--bw-size, 1.375rem));
+    }
+}
+.roll *,
+.roll *::before,
+.roll *::after {
+    box-sizing: border-box;
+}
+.roll [hidden] {
+    display: none !important;
+}
+.roll :is(h1, h2, h3, b, em, strong, small, p, select, button) {
+    font: inherit;
+    margin: 0;
+}
+.roll :is(h1, h2, h3, .bw-title) {
+    font:
+        normal 1.34em/1.1 'Bellwick Cut',
+        serif;
+    color: var(--milk);
+}
+.roll .weave,
+.roll .bw-panel,
+.roll dialog {
+    background: var(--indigo);
+    color: var(--milk);
+    box-shadow:
+        inset 0 0 0 1px #6c839f,
+        0 4px #0c182b,
+        0 9px 18px #040c1f73;
+    border-radius: 12px;
+    font-size: var(--size);
+}
+.roll .binding {
+    border-top: 12px solid transparent;
+    background:
+        linear-gradient(45deg, transparent 39%, #ffdb89 40% 52%, transparent 53%) top left / 16px 12px repeat-x
+            border-box,
+        linear-gradient(-45deg, transparent 39%, #efa255 40% 52%, transparent 53%) top left / 16px 12px repeat-x
+            border-box,
+        linear-gradient(#983b32 0 12px, transparent 12px) border-box,
+        var(--indigo) border-box;
+}
+.roll .gate {
+    flex: none;
+    width: 58px;
+    padding: 12px 5px 17px;
+    color: #ffe29e;
+    background: #91362c;
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
+}
+.roll :is(button:not(.world), select) {
+    background: linear-gradient(135deg, #385777, #284263);
+    border: 1px solid #7891aa;
+    color: var(--milk);
+    border-radius: 9px;
+    box-shadow: 0 3px #0a162a;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.roll button:not(.world) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    justify-content: center;
+}
+.roll button > svg {
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    flex: none;
+}
+.roll button:where(:not(.world)):enabled:hover {
+    background: #426188;
+}
+.roll button:is(.bw-primary, .live, [aria-pressed='true'], [aria-selected='true']):enabled {
+    background: var(--metal);
+    box-shadow:
+        inset 0 2px #fff1b0,
+        0 3px #82502b;
+    border-color: #edbd65;
+    color: #112036;
+}
+.roll button:not(.world):disabled {
+    color: #becde0;
+    border-color: #52627b;
+    background: #18283e;
+    cursor: default;
+    box-shadow: none;
+}
+.roll :focus-visible {
+    outline: 3px solid #fffce4;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px #101c30;
+    position: relative;
+    z-index: 2;
+}
+.roll button.bw-slot {
+    background: linear-gradient(#0e192b, #1e314e);
+    border-color: #476387;
+    padding: 4px;
+    min-height: 52px;
+    flex-direction: column;
+    gap: 1px;
+    position: relative;
+    box-shadow: inset 0 2px 6px #020a1c70;
+}
+.roll .bw-slot > svg {
+    width: min(64px, 100%);
+    height: auto;
+    filter: drop-shadow(0 2px 1px #0006);
+}
+.roll .bw-slot .bw-number {
+    background: var(--deep);
+    padding: 1px 4px;
+    border-radius: 5px;
+}
+.roll .bw-slot .tag {
+    font-size: var(--size);
+    line-height: 1.03;
+    overflow-wrap: normal;
+}
+.roll .bw-slot:has(.tag) .bw-number {
+    top: 2px;
+    bottom: auto;
+}
+.roll .bw-slot:disabled {
+    border-style: dashed;
+}
+.roll .bw-tip,
+.roll .bw-toast:not(:empty) {
+    background: #11223c;
+    color: var(--milk);
+    box-shadow: 0 3px 12px #04081585;
+}
+.roll .bw-tip {
+    text-align: left;
+    padding: 10px 14px;
+}
+.roll .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+.roll dialog {
+    padding: 20px;
+    border: 1px solid #687d96;
+    max-height: 85dvh;
+}
+.roll dialog::backdrop {
+    background: #08162b88;
+}
+.roll .keys {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.roll .keys button {
+    padding: 5px;
+    white-space: nowrap;
+}
+.roll canvas {
+    touch-action: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .roll button {
+        transition: translate 140ms ease-out;
+    }
+    .roll button:not(.world):enabled:active {
+        translate: 0 2px;
+    }
+    .roll dialog[open] {
+        animation: bw-settle 180ms ease-out;
+    }
+}

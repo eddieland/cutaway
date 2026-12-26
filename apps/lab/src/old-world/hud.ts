@@ -1,8 +1,12 @@
-import { brass, dark, disk, icon, panel, stamp, text } from './art.ts'
+import { brass, dark, disk } from './art.ts'
 import type { Input } from './input.ts'
 import { east, places, south } from './land.ts'
 import type { Game } from './life.ts'
 import { itemNames } from './life.ts'
+import { gate } from './menus/gate.ts'
+import { button, cues, panel, slot, tooltip, icon } from './menus/index.ts'
+import type { Icon } from './menus/index.ts'
+import { identify, label, sizeKey, still } from './menus/roll.ts'
 import { TAU, clamp } from './mesh.ts'
 import type { music } from './music.ts'
 import { levels } from './quality.ts'
@@ -45,8 +49,7 @@ function atlas(world: World) {
     }
     return page
 }
-const tabs = ['Satchel', 'World map', 'Muster horn', 'Sound', 'Frame meter']
-const items = [5, 6, 7, 2, 8, 9, 10, 11, 12]
+const items: Icon[] = ['axe', 'fishing', 'pick', 'horn', 'wood', 'fish', 'ore', 'brooch', 'apple']
 const descriptions = [
     'A sharp edge and a wobbly handle.',
     'Bream bite near the south bridge.',
@@ -58,7 +61,7 @@ const descriptions = [
     'Very nearly symmetrical.',
     'The good side faces up.',
 ]
-const names = places.map((p) => p.name.toUpperCase())
+
 export function hud(
     ink: HTMLCanvasElement,
     v: View,
@@ -80,39 +83,31 @@ export function hud(
             state.count = Number(slider.value)
         })
     }
-    let bar = 0
+
     let bottom = 0
-    let h = 0,
-        left = 0
-    let middle = 0,
-        mx = 0
+    let h = 0
+    let mx = 0
     let my = 0,
         r = 0
     let top = 0,
         w = 0
-    let boxH = 0,
-        boxX = 0,
-        boxY = 0
-    const boxW = 288
     function size() {
         const style = getComputedStyle(document.body)
         w = v.width
         h = v.height
-        left = Number.parseFloat(style.paddingLeft) + 12
+
         top = Number.parseFloat(style.paddingTop) + 12
-        middle = Math.round(w / 2)
-        bar = middle - 135
-        bottom = h - 71 - Number.parseFloat(style.paddingBottom)
+
+        bottom = h - 110 - Number.parseFloat(style.paddingBottom)
         r = w < 600 || h < 500 ? 47 : 71
         mx = w - r - 23 - Number.parseFloat(style.paddingRight)
         my = top + r + 12
-        boxX = middle - boxW / 2
     }
     function mapView() {
-        disk(c, mx, my, r + 12, dark)
+        disk(c, mx, my, r + 12, '#101d33')
         disk(c, mx, my, r + 10, '#b38949')
-        disk(c, mx, my, r + 8, '#544537')
-        disk(c, mx, my, r + 5, '#88715c')
+        disk(c, mx, my, r + 8, '#213a56')
+        disk(c, mx, my, r + 5, '#365574')
         disk(c, mx, my, r + 3, dark)
         c.save()
         c.beginPath()
@@ -153,157 +148,255 @@ export function hud(
             ny = my - Math.cos(state.yaw) * (r + 5)
         disk(c, nx, ny, 11, dark)
         disk(c, nx, ny, 9, '#962917')
-        text(c, 'N', nx, ny + 5, '#fff9ce', 13)
+        label(c, 'N', nx, ny)
     }
-    function heading(day: number) {
-        const x = left + 23,
-            y = top + 24
-        const title = names[state.area] ?? 'BELLWICK'
-        const s = w < 500 ? 1 : 2
-        const width = title.length * (s === 2 ? 12 : 8) + 66
-        const g = c.createLinearGradient(x, y, x + width, y)
-        g.addColorStop(0, '#100d0aee')
-        g.addColorStop(0.8, '#100d0aaa')
-        g.addColorStop(1, '#100d0a00')
-        c.fillStyle = g
-        c.fillRect(x, y - 21, width, 42)
-        disk(c, x, y, 24, dark)
-        disk(c, x, y, 22, '#dda946')
-        disk(c, x, y, 20, '#53402a')
-        disk(c, x, y, 18, '#24222a')
-        if (day > 0.32) {
-            for (let i = 0; i < 8; i++) {
-                c.fillStyle = brass
-                c.fillRect(
-                    Math.round(x + Math.sin((i * TAU) / 8) * 12) - 1,
-                    Math.round(y + Math.cos((i * TAU) / 8) * 12) - 1,
-                    3,
-                    3,
-                )
-            }
-            disk(c, x, y, 8, '#df8520')
-            disk(c, x - 1, y - 1, 6, '#ffdc44')
-        } else {
-            disk(c, x, y, 10, '#f6edaf')
-            disk(c, x + 4, y - 4, 9, '#24222a')
-        }
-        if (s === 2) {
-            stamp(c, title, x + 32, y - 15, s, false)
-        } else {
-            text(c, places[state.area]?.name ?? '', x + 30, y - 2, brass, 16, 'left')
-        }
-        const hour = (12 + Math.floor((state.time + state.shift) / 7.5)) % 24
-        const minute = Math.floor(state.time * 8) % 60
-        const sky = state.weather ? (state.area === 1 ? 'Snow' : 'Rain') : day < 0.25 ? 'Night' : 'Clear'
-        text(
-            c,
-            `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}  ·  ${sky}`,
-            x + 31,
-            y + 15,
-            '#ede3c4',
-            12,
-            'left',
-        )
-    }
-    function dock() {
-        panel(c, bar - 4, bottom - 4, 278, 61)
-        for (let i = 0; i < 5; i++) {
-            const x = bar + 54 * i
-            const selected = i === ui.open || tabs[i] === ui.hot
-            c.fillStyle = selected ? '#ffbc3e' : '#97846b'
-            c.fillRect(x + 2, bottom + 2, 50, 49)
-            c.fillStyle = dark
-            c.fillRect(x + 2, bottom + 3, 50, 48)
-            c.fillStyle = selected ? '#814519' : '#39322a'
-            c.fillRect(x + 4, bottom + 5, 46, 42)
-            c.fillStyle = selected ? '#995428' : '#51473b'
-            c.fillRect(x + 6, bottom + 7, 42, 38)
-            icon(c, i, x + 26, bottom + 26)
-            if (i === 3 && !song.enabled()) {
-                c.fillStyle = '#e2432b'
-                for (let j = 0; j < 14; j++) {
-                    c.fillRect(x + 12 + j * 2, bottom + 39 - j * 2, 4, 3)
+    const root = document.createElement('div')
+    root.id = 'town'
+    document.body.append(root)
+    const sign = document.createElement('header')
+    sign.className = 'weave'
+    const place = document.createElement('div')
+    const when = document.createElement('small')
+    sign.append(place, when)
+    const intro = document.createElement('div')
+    intro.className = 'weave binding'
+    intro.id = 'intro'
+    intro.innerHTML = `${gate}Brasswake`
+    const skip = button('Skip flight')
+    skip.id = 'skip'
+    skip.addEventListener('click', () => {
+        state.flight = false
+        song.unlock()
+    })
+    const sounds = cues()
+    const dock = document.createElement('nav')
+    dock.className = 'weave'
+    const tools = [
+        button('Bag', 'bag'),
+        button('Map', 'map'),
+        button('Horn', 'horn'),
+        button('Sound', 'sound'),
+        button('Meter', 'meter'),
+    ]
+    const names = ['Satchel', 'World map', 'Muster horn', 'Sound', 'Frame meter']
+    for (const [i, key] of tools.entries()) {
+        key.id = `tool-${i}`
+        key.setAttribute('aria-label', names[i] ?? '')
+        dock.append(key)
+        tooltip(key, names[i] ?? '')
+        key.addEventListener('click', () => {
+            if (i === 3) {
+                song.toggle()
+                play.tell(song.enabled() ? 'Sound on' : 'Sound off')
+            } else {
+                song.unlock()
+                if (i === 2) {
+                    play.use(world.horn)
+                    ui.open = -1
+                } else {
+                    if (song.enabled()) {
+                        sounds.cloth()
+                    }
+                    ui.open = ui.open === i ? -1 : i
                 }
             }
-        }
+            ui.menu = false
+            refresh()
+        })
     }
-    function drawer() {
-        boxH = ui.open === 1 ? Math.min(316, bottom - top - 10) : ui.open === 0 ? 230 : 273
-        boxY = bottom - boxH - 11
-        if (slider) {
-            slider.hidden = ui.open !== 4
-            if (!slider.hidden) {
-                slider.style.left = `${boxX + 22}px`
-                slider.style.top = `${boxY + 119}px`
-                slider.style.width = `${boxW - 44}px`
-            }
+    const toast = document.createElement('div')
+    toast.className = 'bw-toast'
+    toast.setAttribute('role', 'status')
+    const grid = document.createElement('div')
+    grid.className = 'grid'
+    const bag = panel('Satchel', grid)
+    bag.id = 'satchel'
+    const sheet = document.createElement('button')
+    sheet.id = 'atlas'
+    sheet.setAttribute('aria-label', 'Walk on map')
+    sheet.append(map)
+    const dot = document.createElement('span')
+    sheet.append(dot)
+    sheet.addEventListener('click', (e) => {
+        const rect = sheet.getBoundingClientRect()
+        if (e.detail) {
+            play.walk(
+                ((e.clientX - rect.left) / rect.width - 0.5) * 145,
+                ((e.clientY - rect.top) / rect.height - 0.5) * 145,
+            )
+        } else {
+            play.walk(0, 4)
         }
-        if (ui.open === -1) {
+        close()
+    })
+    const legend = document.createElement('div')
+    legend.className = 'bw-row'
+    for (const p of places) {
+        const destination = button(p.name)
+        destination.addEventListener('click', () => {
+            play.walk(p.x, p.z)
+            close()
+        })
+        legend.append(destination)
+    }
+    const atlasPanel = panel('World map', sheet, legend)
+    const stats = document.createElement('div')
+    const weather = button('Change sky')
+    const cycle = button('Day / night')
+    weather.addEventListener('click', () => {
+        state.weather = state.weather ? 0 : 1
+    })
+    cycle.addEventListener('click', () => {
+        state.shift = (state.shift + 90) % 180
+    })
+    const options = document.createElement('div')
+    options.className = 'bw-row'
+    const levelKeys = ['Auto', ...levels].map((l, i) => {
+        const k = button(l)
+        k.addEventListener('click', () => quality.select(i - 1))
+        return k
+    })
+    options.append(weather, cycle, sizeKey(), ...levelKeys)
+    const meter = panel('Frame meter', stats, options)
+    if (slider) {
+        slider.hidden = false
+        stats.after(slider)
+    }
+    const choose = panel('Choose an action')
+    const panels = [bag, atlasPanel, undefined, undefined, meter, choose]
+    function close() {
+        const active = ui.open
+        ui.open = -1
+        ui.menu = false
+        refresh()
+        tools[active]?.focus({ preventScroll: true })
+    }
+    root.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && (ui.menu || ui.open !== -1)) {
+            event.preventDefault()
+            close()
+        }
+    })
+    for (const pane of panels) {
+        if (!pane) {
+            continue
+        }
+        pane.classList.add('binding')
+        const x = button('×')
+        x.className += ' exit'
+        x.setAttribute('aria-label', 'Close')
+        x.addEventListener('click', close)
+        pane.append(x)
+        pane.hidden = true
+        root.append(pane)
+    }
+    root.append(sign, intro, skip, dock, toast)
+    let open = -1
+    let cache = ''
+    function refresh() {
+        const current = ui.menu ? 5 : ui.open
+        if (open === current) {
             return
         }
-        panel(c, boxX, boxY, boxW, boxH)
-        stamp(c, tabs[ui.open]?.toUpperCase() ?? '', middle, boxY + 16, 2)
-        text(c, '×', boxX + boxW - 24, boxY + 30, '#f3bc68', 23)
-        if (ui.open === 0) {
+        open = current
+        for (const [i, pane] of panels.entries()) {
+            if (!pane) {
+                continue
+            }
+            pane.hidden = i !== open
+            tools[i]?.setAttribute('aria-expanded', String(i === open))
+        }
+        if (open === 5) {
+            choose.querySelector('.bw-row')?.remove()
+            const actions = document.createElement('div')
+            actions.className = 'bw-row'
+            const o = ui.hover
+            const noun = o?.name ?? (ui.ground === 'Water' ? 'Water' : 'Ground')
+            const walk = button('Walk here')
+            const examine = button(`Examine ${noun}`)
+            const cancel = button('Cancel')
+            if (o) {
+                const use = button(`${o.verb} ${noun}`)
+                use.classList.add('bw-primary')
+                use.addEventListener('click', () => {
+                    play.use(o)
+                    close()
+                })
+                actions.append(use)
+            }
+            walk.addEventListener('click', () => {
+                play.walk(ui.gx, ui.gz)
+                close()
+            })
+            examine.addEventListener('click', () => {
+                play.tell(o?.note ?? 'It was here first.')
+                close()
+            })
+            cancel.addEventListener('click', close)
+            actions.append(walk, examine, cancel)
+            choose.append(actions)
+        }
+        if (open !== -1) {
+            panels[open]?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+        }
+    }
+    function drawer(t: number, day: number) {
+        refresh()
+        const hour = (12 + Math.floor((t + state.shift) / 7.5)) % 24
+        const minute = Math.floor(t * 8) % 60
+        const sky = state.weather ? (state.area === 1 ? 'Snow' : 'Rain') : day < 0.25 ? 'Night' : 'Clear'
+        const zone = places[state.area]?.name ?? ''
+        const stamp = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} · ${sky}`
+        if (when.textContent !== stamp || place.textContent !== zone) {
+            place.textContent = zone
+            sign.querySelector('svg')?.remove()
+            sign.insertAdjacentHTML('afterbegin', icon(day < 0.25 ? 'moon' : 'sun'))
+            when.textContent = stamp
+        }
+        const audio = tools[3]
+        const on = song.enabled()
+        if (audio && audio.dataset['on'] !== String(on)) {
+            audio.dataset['on'] = String(on)
+            audio.querySelector('svg')?.remove()
+            audio.insertAdjacentHTML('afterbegin', icon(on ? 'sound' : 'mute'))
+            audio.setAttribute('aria-pressed', String(on))
+        }
+        if (open === 0 && cache !== state.bag.join(',')) {
+            cache = state.bag.join(',')
+            grid.replaceChildren()
             for (let i = 0; i < 12; i++) {
-                const x = boxX + 25 + (i % 4) * 61,
-                    y = boxY + 44 + Math.floor(i / 4) * 55
-                c.fillStyle = '#aa9168'
-                c.fillRect(x, y, 55, 51)
-                c.fillStyle = '#19130f'
-                c.fillRect(x, y, 55, 49)
-                c.fillStyle = '#392f24'
-                c.fillRect(x + 2, y + 3, 51, 46)
-                const count = state.bag[i] ?? 0
-                if (count > 0) {
-                    icon(c, items[i] ?? 0, x + 27, y + 25)
-                    if (count > 1) {
-                        text(c, String(count), x + 5, y + 15, brass, 13, 'left')
-                    }
+                const n = state.bag[i] ?? 0
+                const title = itemNames[i] ?? 'Empty place'
+                const key = slot(n ? title : 'Empty place', n ? items[i] : undefined, n > 1 ? n : undefined)
+                key.disabled = !n
+                if (n) {
+                    const note = descriptions[i] ?? ''
+                    identify(key, title, note, true)
+                    key.addEventListener('click', () => {
+                        if (song.enabled()) {
+                            sounds.brass()
+                        }
+                        play.tell(`${title} · ${note}`)
+                    })
                 }
+                grid.append(key)
             }
         }
-        if (ui.open === 1) {
-            const side = boxH - 56
-            c.drawImage(map, middle - side * 0.5, boxY + 42, side, side)
-            for (const p of places) {
-                text(c, p.name, middle + (p.x * side) / 161, boxY + 43 + (p.z / 145 + 0.5) * side, '#fff3bb', 12)
-            }
-            disk(c, middle + (hero.x * side) / 145, boxY + 42 + (0.5 + hero.z / 145) * side, 4, dark)
-            disk(c, middle + (hero.x * side) / 145, boxY + 42 + (0.5 + hero.z / 145) * side, 3, 'white')
+        if (open === 1) {
+            dot.style.left = `${50 + (hero.x * 100) / 145}%`
+            dot.style.top = `${50 + (hero.z * 100) / 145}%`
         }
-        if (ui.open === 4) {
-            text(
-                c,
-                `${counts.triangles.toLocaleString('en-US')} triangles   ·   ${counts.calls} calls`,
-                middle,
-                boxY + 61,
-            )
-            text(c, `${avg.toFixed(1)} ms   ·   ${Math.round(1000 / avg)} fps`, middle, boxY + 85, 'white')
-            text(c, `${state.count} residents`, middle, boxY + 113)
-            text(
-                c,
-                `${levels[quality.level]} · ${counts.passes} passes · ${(counts.bytes / 1048576).toFixed(1)} MiB`,
-                middle,
-                boxY + 214,
-                brass,
-                14,
-            )
-            for (let i = 0; i < 4; i++) {
-                const leftEdge = boxX + 10 + 67 * i
-                c.fillStyle = quality.manual === i - 1 ? '#845321' : '#403528'
-                c.fillRect(leftEdge, boxY + 227, 64, 34)
-                text(
-                    c,
-                    i === 0 ? 'Auto' : (levels[i - 1] ?? ''),
-                    leftEdge + 32,
-                    boxY + 249,
-                    quality.manual === i - 1 ? '#ffdc88' : '#eee1c8',
-                    14,
-                )
+        if (open === 4) {
+            stats.textContent = `${counts.triangles.toLocaleString('en-US')} triangles · ${counts.calls} calls
+${avg.toFixed(1)} ms · ${Math.round(1000 / avg)} fps · ${state.count} residents
+${levels[quality.level]} · ${counts.passes} passes · ${(counts.bytes / 1048576).toFixed(1)} MiB`
+            for (const [i, k] of levelKeys.entries()) {
+                k.setAttribute('aria-pressed', String(quality.manual === i - 1))
             }
-            text(c, 'Change sky', middle - 64, boxY + 182)
-            text(c, 'Day / night', middle + 63, boxY + 182)
+        }
+        const line = t < state.end ? state.line : ''
+        if (toast.textContent !== line) {
+            toast.textContent = line
         }
     }
     let avg = 16.67
@@ -332,7 +425,7 @@ export function hud(
             }
             const x = v.sx,
                 y = v.sy
-            if (x < p.line.length * 5 || x > w - p.line.length * 5 || y < top + 46 || y > bottom - 23) {
+            if (x < p.line.length * 6 || x > w - p.line.length * 6 || y < top + 102 || y > bottom - 23) {
                 continue
             }
             if (
@@ -344,7 +437,7 @@ export function hud(
             }
             let fit = true
             for (let j = 0; j < n; j++) {
-                if (said[j] === p.line || (Math.abs(x - (xs[j] ?? 0)) < 185 && Math.abs(y - (ys[j] ?? 0)) < 30)) {
+                if (said[j] === p.line || (Math.abs(x - (xs[j] ?? 0)) < 240 && Math.abs(y - (ys[j] ?? 0)) < 46)) {
                     fit = false
                 }
             }
@@ -352,94 +445,18 @@ export function hud(
                 said[n] = p.line
                 xs[n] = x
                 ys[n++] = y
-                text(c, p.line, x, y, '#fff51a', w < 600 ? 13 : 16)
+                label(c, p.line, x, y)
             }
         }
         state.hits.draw(c, v, t)
         if (t - state.rise < 1.7 && v.project(hero.x, hero.y + 2, hero.z)) {
-            text(c, state.pop, v.sx + 15, v.sy - 31 * (t - state.rise), '#8cffb4', 18)
+            label(c, state.pop, v.sx + 15, v.sy - (still.matches ? 0 : 31 * (t - state.rise)), '#9dffcb')
         }
     }
-    function menu() {
-        const x = ui.menuX,
-            y = ui.menuY
-        panel(c, x, y, 228, 211)
-        text(c, 'Choose an action', x + 15, y + 26, brass, 16, 'left')
-        const o = ui.hover
-        const noun = o?.name ?? (ui.ground === 'Water' ? 'Water' : 'Ground')
-        const verb = o?.verb ?? 'Walk to'
-        text(c, `${verb} ${noun}`, x + 14, y + 62, '#96ddec', 15, 'left')
-        text(c, 'Walk here', x + 14, y + 104, 'white', 15, 'left')
-        text(c, `Examine ${noun}`, x + 14, y + 146, '#edeac2', 15, 'left')
-        text(c, 'Cancel', x + 14, y + 188, 'white', 15, 'left')
-    }
-    ui.hint = (x, y) => {
-        if (y >= bottom - 4 && y <= bottom + 55) {
-            return tabs[Math.floor((x - bar) / 54)] ?? ''
-        }
-        if (Math.hypot(x - mx, y - my) < r + 12) {
-            return 'Walk on map'
-        }
-        return ''
-    }
+    ui.hint = (x, y) => (Math.hypot(x - mx, y - my) < r + 12 ? 'Walk on map' : '')
     ui.tap = (x, y) => {
-        if (ui.menu) {
-            ui.menu = false
-            if (x >= ui.menuX && x <= ui.menuX + 228) {
-                const choice = Math.floor((y - ui.menuY - 35) / 42)
-                if (choice === 0 && ui.hover) {
-                    play.use(ui.hover)
-                } else if (choice === 0 || choice === 1) {
-                    play.walk(ui.gx, ui.gz)
-                } else if (choice === 2) {
-                    play.tell(ui.hover?.note ?? 'It was here first.')
-                }
-            }
-            ui.hover = undefined
-            return true
-        }
-        const tab = tabs.indexOf(ui.hint(x, y))
-        if (tab !== -1) {
-            if (tab === 3) {
-                song.toggle()
-                play.tell(song.enabled() ? 'Sound on' : 'Sound off')
-            } else if (tab === 2) {
-                play.use(world.horn)
-                ui.open = -1
-            } else {
-                ui.open = ui.open === tab ? -1 : tab
-            }
-            return true
-        }
-        if (ui.open !== -1) {
-            const a = x - boxX,
-                b = y - boxY
-            if (a > 0 && b > 37 && a < boxW && b < boxH) {
-                if (ui.open === 0) {
-                    const i = Math.floor((a - 25) / 61) + Math.floor((b - 44) / 55) * 4
-                    if ((state.bag[i] ?? 0) > 0) {
-                        play.tell(`${itemNames[i] ?? ''} · ${descriptions[i] ?? ''}`)
-                    }
-                    return true
-                }
-                if (ui.open === 1) {
-                    const side = boxH - 56
-                    play.walk(((x - middle) * 145) / side, ((b - 42) / side - 0.5) * 145)
-                } else if (b >= 222) {
-                    if (a >= 10 && a < 278) {
-                        quality.select(Math.floor((a - 10) / 67) - 1)
-                    }
-                    return true
-                } else if (b > 155 && b < 200) {
-                    if (x < middle) {
-                        state.weather = state.weather ? 0 : 1
-                    } else {
-                        state.shift = (state.shift + 90) % 180
-                    }
-                    return true
-                }
-            }
-            ui.open = -1
+        if (ui.menu || ui.open !== -1) {
+            close()
             return true
         }
         if (Math.hypot(x - mx, y - my) < r + 12) {
@@ -470,30 +487,14 @@ export function hud(
                 }
             }
         }
+        sign.hidden = dock.hidden = state.flight
+        intro.hidden = !state.flight || t > 6.5
+        skip.hidden = !state.flight
         if (state.flight) {
-            if (t < 6.5) {
-                c.globalAlpha = clamp(6.5 - t)
-                const scale = Math.min(7, Math.floor((w - 55) / 54))
-                const y = top + Math.round(h * 0.082)
-                stamp(c, 'BRASSWAKE', middle, y, scale)
-                const span = scale * 24
-                c.fillStyle = dark
-                c.fillRect(middle - span, y + scale * 7 + 12, span * 2, 4)
-                c.fillStyle = brass
-                c.fillRect(middle - span, y + scale * 7 + 13, span * 2, 1)
-                disk(c, middle, y + scale * 7 + 14, 6, dark)
-                disk(c, middle, y + scale * 7 + 14, 4, brass)
-                c.globalAlpha = 1
-            }
-            panel(c, w - left - 124, bottom + 7, 124, 48)
-            text(c, 'Skip flight  »', w - left - 62, bottom + 36)
-            if (t > 14) {
-                speech(t)
-            }
             return
         }
         speech(t)
-        heading(day)
+        drawer(t, day)
         mapView()
         const elapsed = t - ui.cross
         if (elapsed < 0.7) {
@@ -504,16 +505,9 @@ export function hud(
                 c.fillRect(ui.cx + i * 3 * n - 2, ui.cy - i * 3 * n - 2, 4, 4)
             }
         }
-        dock()
-        drawer()
-        if (ui.menu) {
-            menu()
-        } else if (ui.mx >= 0 && ui.open === -1) {
-            const label = ui.hot || (ui.hover ? `${ui.hover.verb} ${ui.hover.name}` : ui.ground)
-            text(c, label, clamp(ui.mx, 96, w - 96), Math.max(25, ui.my - 16), '#ffebaa', 14)
-        }
-        if (t < state.end) {
-            text(c, state.line, middle, bottom - 20, '#fff1bc', w < 500 ? 13 : 16)
+        if (!ui.menu && ui.mx >= 0 && ui.open === -1) {
+            const hint = ui.hot || (ui.hover ? `${ui.hover.verb} ${ui.hover.name}` : ui.ground)
+            label(c, hint, ui.mx, ui.my - 30, '#ffe39f')
         }
     }
     return draw

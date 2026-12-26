@@ -1,8 +1,10 @@
 import { figure, fragments, pose, tools } from '../actors.ts'
-import { icon, text } from '../art.ts'
 import { feathers } from '../combat/quarry.ts'
 import { workshop } from '../knock.ts'
 import { Lights } from '../lights.ts'
+import { gate } from '../menus/gate.ts'
+import { cues, icon } from '../menus/index.ts'
+import { label as text, sizeKey, volume, still } from '../menus/roll.ts'
 import { clamp } from '../mesh.ts'
 import { impact, Rig, period } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
@@ -34,8 +36,11 @@ const c = brush(ink)
 const heading = find('h1', HTMLElement)
 const detail = find('p', HTMLElement)
 const bag = find('#bag', HTMLElement)
-const bottle = find('#bottle', HTMLCanvasElement)
-const glass = brush(bottle)
+const bottle = find('#bottle', HTMLElement)
+const quote = find('#quote', HTMLElement)
+find('.keys', HTMLElement).prepend(sizeKey())
+heading.insertAdjacentHTML('beforebegin', gate)
+quote.innerHTML = `${icon('pole')} Waxed pole <span>${icon('coins')}18 coins</span>`
 const total = find('#total', HTMLElement)
 const footer = find('footer', HTMLElement)
 const high = find('#high', HTMLButtonElement)
@@ -46,24 +51,10 @@ const act = find('#act', HTMLButtonElement)
 const other = find('#other', HTMLButtonElement)
 const spot = find('#spot', HTMLButtonElement)
 const sound = find('#sound', HTMLButtonElement)
-const speaker = document.createElement('canvas')
-speaker.width = speaker.height = 30
-sound.append(speaker)
 const audio = workshop()
-function volume(muted: boolean) {
-    const pen = brush(speaker)
-    pen.clearRect(0, 0, 30, 30)
-    icon(pen, 3, 14, 14)
-    if (muted) {
-        for (let i = 0; i < 24; i++) {
-            pen.fillStyle = '#f4421e'
-            pen.fillRect(24 - i, i + 2, 4, 4)
-        }
-    }
-    sound.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound')
-}
-volume(false)
-sound.addEventListener('click', () => volume(audio.toggle()))
+const touch = cues(audio)
+volume(sound, false)
+sound.addEventListener('click', () => volume(sound, audio.toggle()))
 
 const view = new View()
 const gpu = renderer(canvas, view)
@@ -153,32 +144,14 @@ function prompt(title = '', action = '', alt = '', note = '') {
     other.hidden = !alt
     other.textContent = alt
 }
-// Ten rows inside the shoulders, one pixel of honey for each drop.
-function fill() {
-    glass.clearRect(0, 0, 13, 19)
-    glass.fillStyle = '#c68b43'
-    glass.fillRect(4, 0, 5, 3)
-    glass.fillStyle = '#ceefea'
-    glass.fillRect(3, 2, 7, 2)
-    glass.fillRect(4, 4, 5, 2)
-    glass.fillRect(2, 6, 9, 12)
-    glass.fillRect(1, 8, 11, 8)
-    glass.fillStyle = '#244454'
-    glass.fillRect(3, 7, 7, 10)
-    glass.fillRect(2, 9, 9, 6)
-    glass.fillStyle = '#fbaa18'
-    glass.fillRect(3, 17 - flask.sap, 7, flask.sap)
-    if (flask.sap) {
-        glass.fillStyle = '#ffe769'
-        glass.fillRect(3, 17 - flask.sap, 7, 1)
-    }
-    glass.fillStyle = '#fffde5'
-    glass.fillRect(3, 8, 1, 3)
-    glass.fillRect(4, 7, 2, 1)
-    bottle.hidden = stage === 'pole' || stage === 'raise' || stage === 'bank' || stage === 'lodge'
-}
 function show() {
-    fill()
+    const finished = stage === 'pole' || stage === 'raise' || stage === 'bank' || stage === 'lodge'
+    const key = finished ? (sold ? 'coins' : 'pole') : flask.sap ? 'sap' : 'flask'
+    bottle.innerHTML = icon(key)
+    document.body.dataset['stage'] = stage
+    quote.hidden = stage !== 'pole'
+    act.classList.toggle('bw-primary', stage !== 'pole')
+    other.classList.toggle('bw-primary', stage === 'pole')
     total.textContent = `Drawn ${flask.drawn}`
     bag.textContent = `Sap ${flask.sap}/${capacity}`
     switch (stage) {
@@ -190,12 +163,16 @@ function show() {
             break
         }
         case 'sap': {
-            prompt('A full flask', 'Wax the pole')
+            if (time - reveal < 3) {
+                prompt('Second echo', 'Wax the pole', '', 'Catch two drops a beat earlier.')
+            } else {
+                prompt('A full flask', 'Wax the pole')
+            }
             break
         }
         case 'pole': {
             bag.textContent = 'Waxed pole'
-            prompt('The sunken walk', 'Use pole', 'Sell · 18 coins')
+            prompt('Nell', 'Use pole', 'Sell for 18', '“I can raise the walk today. Will you sell me your pole?”')
             break
         }
         case 'raise':
@@ -222,6 +199,9 @@ function enter(next: Stage) {
     show()
 }
 function choose(second: boolean) {
+    if (stage !== 'cut') {
+        touch.cloth()
+    }
     audio.unlock()
     switch (stage) {
         case 'cut': {
@@ -638,11 +618,11 @@ function target(x: number, y: number, z: number, label: string, above: boolean) 
         spot.setAttribute('aria-label', label)
         lastLabel = label
     }
-    const bob = Math.round(Math.sin(time * 4) * 3)
+    const bob = still.matches ? 0 : Math.round(Math.sin(time * 4) * 3)
     const py = sy + (above ? -48 : 54) + bob
-    text(c, label, left + w / 2, py, '#ffe277', 18)
+    text(c, label, left + w / 2, py, '#ffe277')
     const sign = above ? 1 : -1
-    const v = above ? py + 13 : py - 25
+    const v = above ? py + 24 : py - 24
     for (let j = 0; j < 7; j++) {
         c.fillStyle = '#28180f'
         c.fillRect(sx - 9 + j, v + sign * j * 2 - 1, 19 - 2 * j, 4)
@@ -704,7 +684,7 @@ function paint() {
     crown.hidden = near.hidden || departed || flask.cuts > 0
     if (work || stage === 'sap') {
         view.project(nellX, 2.15, nellZ)
-        text(c, 'Nell', Math.min(view.width - 30, view.sx), view.sy, '#fff3bb', 17)
+        text(c, 'Nell', Math.min(view.width - 30, view.sx), view.sy, '#fff3bb')
     }
     if (choosing && !departed) {
         point(true)
@@ -712,34 +692,36 @@ function paint() {
         if (!flask.cuts && stage === 'ready') {
             view.project(-2.04, 2.87, 1.92)
             button(crown, Math.max(72, view.sx), view.sy, 140, 66, 'Cut under sleeping cap')
-            text(c, 'Sleeping cap', Math.max(72, view.sx), view.sy + 17, '#ffe277', 16)
+            text(c, 'Sleeping cap', Math.max(72, view.sx), view.sy, '#ffe277')
         }
     }
     if (stage === 'ready') {
         view.project(-0.86, 0, 3.05)
         button(near, view.sx, view.sy - 43, 116, 144, 'Cut near stem')
-        text(c, 'Near stem', view.sx, view.sy + 23, '#ffe277', 17)
+        text(c, 'Near stem', view.sx, view.sy + 23, '#ffe277')
     }
     if (work && time - flying < 1.8) {
         view.project(-1.38, 4.31, 1)
-        text(c, 'Thief!', view.sx, view.sy, '#ffe277', 20)
+        text(c, 'Thief!', view.sx, view.sy, '#ffe277')
     } else if (work && flask.eyes === 2) {
         view.project(-1.21, 4.61, 1)
-        text(c, '!', view.sx, view.sy, '#ffb431', 25)
+        text(c, '!', view.sx, view.sy, '#ffb431')
     }
     if (beadReady) {
         view.project(-1.94, height(), 1.02)
         const x = Math.round(view.sx)
         const y = Math.round(view.sy)
-        button(spot, x, y, 90, 84, ripe ? 'Catch two' : 'Catch one')
+        button(spot, x, y - 12, 90, 116, ripe ? 'Catch two' : 'Catch one')
         lastLabel = ''
         ring(x, y, 16 + growth * 8, ripe ? '#ffdd5c' : '#ffeac1')
-        text(c, ripe ? '2' : '1', x, y + 5, '#fff3ba', 19)
+        text(c, ripe ? '2' : '1', x, y - 52, '#fff3ba')
     }
-    if (time - reveal < 2.8 && stage !== 'bind') {
+    if (time - reveal < 2.8 && stage !== 'bind' && stage !== 'sap') {
         view.project(heroX, 2.67, heroZ)
-        text(c, 'Second echo', view.sx, view.sy, '#bdefff', 16)
-        ring(view.sx, view.sy + 24, 15 + ((time - reveal) % beat) * 25, '#adeef7')
+        if (!still.matches) {
+            ring(view.sx, view.sy + 48, 13 + ((time - reveal) % beat) * 23, '#adeef7')
+        }
+        text(c, 'Second echo', view.sx, view.sy, '#bdefff')
     }
     if (stage === 'sap') {
         target(1, 0.95, 2.1, 'Wax pole', true)
@@ -749,7 +731,7 @@ function paint() {
     }
     if (stage === 'lodge') {
         view.project(0.7, 2.65, -5.1)
-        text(c, 'Broken ladder', view.sx, view.sy, '#ffe277', 18)
+        text(c, 'Broken ladder', view.sx, view.sy, '#ffe277')
     }
     marks.draw(c, view, time)
 }

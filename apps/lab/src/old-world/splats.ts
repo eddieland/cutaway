@@ -1,4 +1,3 @@
-import { digits } from './art.ts'
 import type { View } from './renderer.ts'
 import type { Thing } from './world.ts'
 
@@ -59,32 +58,13 @@ function stamp(
         }
     }
     c.restore()
-    const s = value < 10 && heavy ? 3 : 2
-    const left = x - Math.floor(((value < 10 ? 5 : 11) * s) / 2)
-    for (let edge = 1; edge >= 0; edge--) {
-        c.fillStyle = value ? (edge ? '#160a1e' : '#fffef5') : edge ? '#fffdf1' : '#292132'
-        for (let k = 0; k < (value < 10 ? 1 : 2); k++) {
-            const rows = digits[k === 0 && value >= 10 ? Math.floor(value / 10) : value % 10]
-            numeral(c, rows, left + k * 6 * s, y - Math.floor(3.5 * s), s, edge)
-        }
-    }
-}
-function numeral(
-    c: CanvasRenderingContext2D,
-    rows: number[] | undefined,
-    x: number,
-    y: number,
-    s: number,
-    edge: number,
-) {
-    for (let j = 0; j < 7; j++) {
-        const bits = rows?.[j] ?? 0
-        for (let i = 0; i < 5; i++) {
-            if (bits & (16 >> i)) {
-                c.fillRect(x + i * s - edge, y + j * s - edge, s + edge * 2, s + edge * 2)
-            }
-        }
-    }
+    c.save()
+    c.font = `${heavy ? 27 : 23}px "Bellwick Book", sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillStyle = value ? '#fffef5' : '#292132'
+    c.fillText(String(value), x, y + 1)
+    c.restore()
 }
 export class Splats {
     marks = Array.from({ length: 8 }, () => ({

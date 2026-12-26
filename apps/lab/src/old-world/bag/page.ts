@@ -1,5 +1,7 @@
 import { beatSec } from '../life.ts'
-import { icon as picture } from '../menus/icons.ts'
+import { gate } from '../menus/gate.ts'
+import { button, cues, dialog, icon as picture, list, slot } from '../menus/index.ts'
+import { identify, sizeKey, volume } from '../menus/roll.ts'
 import { isolate, poseName } from '../studies/scene.ts'
 import { Run, held, stocked, long, name, purpose, stock } from './run.ts'
 import type { Item, Slot, Stage } from './run.ts'
@@ -23,7 +25,14 @@ const gear = find('#gear')
 const actions = find('#actions')
 const note = find('p')
 const tip = find('#tip')
-const label = find('#label')
+const sound = cues()
+const audio = button('')
+volume(audio, false)
+audio.addEventListener('click', () => volume(audio, sound.toggle()))
+find('.keys').prepend(sizeKey(), audio)
+find('#reset').innerHTML = picture('replay')
+const known = new Set<Item>()
+const bread = find('#bread')
 const goals = find('#goals')
 const heading = find('h1')
 const title = find('#title')
@@ -52,23 +61,24 @@ function reset() {
     paint()
 }
 find('#reset').addEventListener('click', reset)
-function inspect(el: HTMLElement, k: Item) {
-    const box = el.getBoundingClientRect()
-    label.innerHTML = `<b>${name[k]}</b>${purpose[k]}`
-    label.hidden = false
-    label.style.left = `${Math.max(6, Math.min(innerWidth - 248, box.left + box.width / 2 - 121))}px`
-    label.style.top = `${Math.max(4, box.top - label.offsetHeight - 6)}px`
-}
-function hide() {
-    label.hidden = true
-}
 function action(text: string, fn: () => void, enabled = true) {
-    const el = document.createElement('button')
-    el.textContent = text
+    const el = button(text)
+    if (text === 'Answer' || text === 'Eat' || text === 'Flare') {
+        el.insertAdjacentHTML('afterbegin', picture(text === 'Answer' ? 'bell' : text === 'Eat' ? 'roll' : 'flare'))
+    }
+    if (!actions.childElementCount && (run.stage !== 'fight' || run.game?.right.due === (run.game?.beat ?? -1) + 1)) {
+        el.classList.add('bw-primary')
+    }
     el.disabled = !enabled
     el.addEventListener('click', () => {
+        const focus = el.matches(':focus-visible')
+        sound.brass()
         fn()
         paint()
+        if (focus) {
+            actions.querySelector('button:enabled')?.scrollIntoView({ block: 'nearest' })
+            actions.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+        }
     })
     actions.append(el)
 }
@@ -128,29 +138,50 @@ function move(from: From, index: number, k: Item, target?: HTMLElement) {
             giveBack(index)
         }
     }
+    sound.cloth()
     paint()
 }
 // Keep the browser's click path for keyboards and taps. Capture only once a pointer moves.
-let gesture = false
 function wire(el: HTMLButtonElement, k: Item, from: From, index: number) {
-    el.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse' && !gesture) {
-            inspect(el, k)
-        }
-    })
-    el.addEventListener('pointerleave', hide)
-    el.addEventListener('focus', () => {
-        if (el.matches(':focus-visible')) {
-            inspect(el, k)
-        }
-    })
-    el.addEventListener('blur', hide)
+    identify(el, name[k], purpose[k], !['chest', 'find'].includes(from) || known.has(k))
     let consumed = false
     el.addEventListener('click', () => {
-        if (!consumed) {
-            move(from, index, k)
+        if (consumed) {
+            return
         }
-        consumed = false
+        if (
+            !run.atGate &&
+            !run.trading &&
+            !walking &&
+            run.stage !== 'home' &&
+            (from === 'bag' || from === 'hand' || from === 'shoulder')
+        ) {
+            const drop = button('Drop here', 'drop')
+            drop.classList.add('bw-primary')
+            const ask = dialog(name[k], list(purpose[k], 'The next traveler can take it.'), drop)
+            document.body.append(ask)
+            ask.addEventListener('close', () => ask.remove(), { once: true })
+            drop.addEventListener('click', () => {
+                ask.close()
+                move(from, index, k)
+                actions.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+            })
+            ask.showModal()
+            sound.cloth()
+            return
+        }
+        const restore = el.matches(':focus-visible')
+        const group = el.parentElement
+        const position = group ? [...group.children].indexOf(el) : -1
+        move(from, index, k)
+        if (restore && group) {
+            const next = group.children[position]
+            if (next instanceof HTMLButtonElement && !next.disabled) {
+                next.focus()
+            } else {
+                actions.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+            }
+        }
     })
     el.addEventListener('pointerdown', (e) => {
         if (!e.isPrimary || e.button !== 0) {
@@ -158,10 +189,6 @@ function wire(el: HTMLButtonElement, k: Item, from: From, index: number) {
         }
         consumed = false
         let ghost: HTMLElement | undefined
-        const timer = setTimeout(() => {
-            consumed = true
-            inspect(el, k)
-        }, 420)
         const controller = new AbortController()
         const options = { signal: controller.signal }
         el.setPointerCapture(e.pointerId)
@@ -172,12 +199,11 @@ function wire(el: HTMLButtonElement, k: Item, from: From, index: number) {
                     return
                 }
                 if (!ghost && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 8) {
-                    clearTimeout(timer)
-                    consumed = gesture = true
-                    hide()
+                    consumed = true
+                    el.querySelector<HTMLElement>(':popover-open')?.hidePopover()
                     ghost = document.createElement('div')
                     ghost.className = 'tile'
-                    ghost.innerHTML = el.innerHTML
+                    ghost.innerHTML = picture(k)
                     ghost.id = 'ghost'
                     document.body.append(ghost)
                 }
@@ -189,10 +215,7 @@ function wire(el: HTMLButtonElement, k: Item, from: From, index: number) {
             options,
         )
         const end = (ev: PointerEvent) => {
-            clearTimeout(timer)
             controller.abort()
-            hide()
-            gesture = false
             ghost?.remove()
             const target = document.elementFromPoint(ev.clientX, ev.clientY)
             if (ghost && ev.type === 'pointerup' && target instanceof Element) {
@@ -207,19 +230,15 @@ function wire(el: HTMLButtonElement, k: Item, from: From, index: number) {
     })
 }
 function tile(parent: HTMLElement, k: Slot, from: From, index = 0, count = 1) {
-    const el = document.createElement('button')
-    el.className = 'tile'
+    const amount =
+        k === 'coins' ? 40 : k === 'sap' ? 10 : k === 'shafts' ? (from === 'chest' ? count * 6 : run.shots) : count
+    const el = slot(k ? name[k] : 'Empty place', k, amount > 1 ? amount : undefined)
     el.dataset['index'] = String(index)
     parent.append(el)
     if (!k) {
-        el.classList.add('blank')
         el.disabled = true
-        el.setAttribute('aria-label', 'Empty place')
         return
     }
-    const amount =
-        k === 'coins' ? 40 : k === 'sap' ? 10 : k === 'shafts' ? (from === 'chest' ? count * 6 : run.shots) : count
-    el.innerHTML = picture(k) + (amount > 1 ? `<b>${amount}</b>` : '')
     const verb =
         from === 'chest' ? 'Pack' : from === 'find' || from === 'ground' ? 'Take' : run.atGate ? 'Return' : 'Drop'
     el.setAttribute('aria-label', `${verb} ${name[k]} ${amount}`)
@@ -232,6 +251,12 @@ function tile(parent: HTMLElement, k: Slot, from: From, index = 0, count = 1) {
     }
 }
 function showBag() {
+    for (const k of [...run.bag, run.shoulder, run.hand]) {
+        if (k) {
+            known.add(k)
+        }
+    }
+    bread.textContent = `Bread ${run.count('roll')}`
     pack.replaceChildren()
     gear.replaceChildren()
     for (const [i, k] of run.bag.entries()) {
@@ -289,9 +314,9 @@ function fight() {
     note.textContent = run.report || 'Shoot automatically. Answer just before a peck.'
 }
 function paint() {
-    hide()
     const s = run.stage
-    heading.textContent = walking ? 'West road' : places[s]
+    document.body.dataset['stage'] = walking ? 'walking' : s
+    heading.innerHTML = gate + (walking ? 'West road' : places[s])
     showBag()
     shelf.replaceChildren()
     shelf.classList.remove('compact')
@@ -308,7 +333,7 @@ function paint() {
     switch (s) {
         case 'gate': {
             title.textContent = 'Gate chest'
-            tip.textContent = 'Hold for names'
+            tip.textContent = 'Hold to inspect'
             for (const key of Object.keys(stock)) {
                 if (!stocked(key)) {
                     continue
@@ -316,7 +341,7 @@ function paint() {
                 const k = key
                 tile(shelf, run.chest[k] ? k : undefined, 'chest', 0, run.chest[k])
             }
-            hint = 'Tap to pack or return an item. Bring an axe, a flask and a way past the rook.'
+            hint = 'Bring an axe, a flask and a way past the rook.'
             action('Set out', () => go('stem'))
             break
         }
@@ -464,6 +489,9 @@ function paint() {
             tile(shelf, k, 'ground', i)
         }
         shelf.classList.toggle('compact', shelf.childElementCount > 8)
+    }
+    if (!tip.textContent && !run.atGate && s !== 'home') {
+        tip.textContent = run.trading ? 'Tap to swap' : 'Tap to drop'
     }
     note.textContent = run.report || hint
 }

@@ -299,7 +299,7 @@ export function game(world: World, query: URLSearchParams) {
         hits: new Splats(),
         target: hero,
         weather: 0,
-        shift: 0,
+        shift: query.has('night') ? 90 : 0,
     }
     function tell(line: string) {
         state.line = line

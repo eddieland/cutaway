@@ -1,216 +1,138 @@
-body {
-    --trim: #bd8c45;
-    --light: #ffe4a6;
-    font:
-        bold 16px Georgia,
-        serif;
-    color: var(--light);
-    text-shadow: 1px 2px #150d09;
-    -webkit-tap-highlight-color: transparent;
-}
 #land {
     cursor: default;
 }
-header,
-section,
-#sound {
+.roll header {
     position: absolute;
-    background: linear-gradient(105deg, #382b20, #241c18 64%, #34291e);
-    border: 2px solid #170e09;
-    box-shadow:
-        inset 0 0 0 2px var(--trim),
-        inset 0 0 0 4px #53361b,
-        0 3px #190f09a8;
-    border-radius: 5px;
-}
-header {
-    left: max(12px, env(safe-area-inset-left));
-    top: max(12px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    top: max(14px, env(safe-area-inset-top));
     display: flex;
-    height: 50px;
     align-items: center;
-    gap: 16px;
-    padding: 0 16px;
+    padding: 9px 12px;
+    gap: 10px;
 }
-strong {
-    font-size: 20px;
-    color: #ffce6d;
+header strong {
+    font:
+        normal 1.24em 'Bellwick Cut',
+        serif;
+}
+#total {
+    color: var(--muted);
+    padding: 0 10px;
+    border-left: 1px solid var(--seam);
 }
 #bag {
-    border-left: 1px solid #97734a;
-    padding-left: 15px;
-    font: bold 15px monospace;
+    color: var(--thread);
 }
-button {
-    cursor: pointer;
-    color: #261403;
-    font:
-        bold 18px Georgia,
-        serif;
-    min-height: 48px;
-    background: linear-gradient(#ffdd85, #e4a344);
-    border: 2px solid #150f0a;
-    border-radius: 4px;
-    box-shadow:
-        inset 0 2px #fff0af,
-        inset 0 -3px #9a5a24,
-        0 1px #725434;
-    touch-action: manipulation;
-}
-button:active:enabled {
-    transform: translateY(2px);
-}
-button:disabled,
-#other {
-    background: #483729;
-    color: var(--light);
-    box-shadow:
-        inset 0 2px #94714b,
-        inset 0 -3px #301d13;
-}
-button:disabled {
-    cursor: default;
-}
-button:hover:enabled {
-    filter: brightness(1.12);
-}
-#sound {
-    left: calc(100% + 9px);
-    top: -2px;
-    width: 50px;
-    height: 50px;
-}
-#sound canvas {
-    width: 30px;
-    height: 30px;
-    margin: auto;
+#bottle svg {
+    width: 42px;
+    display: block;
 }
 .world {
     position: absolute;
+    background: none;
     padding: 0;
     border: none;
-    border-radius: 0;
-    box-shadow: none;
-    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
 }
 .world:focus-visible {
-    outline: 2px solid #ffe87b;
-}
-section {
-    box-sizing: border-box;
-    width: min(calc(100% - 24px), 465px);
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: max(15px, env(safe-area-inset-bottom));
-    padding: 12px 16px;
-    text-align: center;
-}
-section::before,
-section::after {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border: 2px solid #190f08;
-    background: #dba549;
-    box-shadow: inset 2px 2px #ffec91;
     position: absolute;
-    top: 9px;
-    transform: rotate(45deg);
+    border-radius: 12px;
 }
-section::before {
-    left: 9px;
-}
-section::after {
-    right: 9px;
-}
-h1 {
-    margin: 0;
-    font-size: 23px;
-    color: #ffcf6d;
-}
-p {
-    margin: 6px 0 14px;
-    color: #fff1ce;
-    font:
-        16px/1.25 Georgia,
-        serif;
-}
-footer {
-    display: flex;
-    gap: 8px;
-}
-footer button {
-    flex: 1;
-}
-@media (max-width: 500px) {
-    header {
-        gap: 10px;
-        padding: 0 11px;
-    }
-    #bag {
-        font-size: 13px;
-        padding-left: 10px;
-    }
-    strong {
-        font-size: 18px;
-    }
-    footer button {
-        font-size: 16px;
-    }
-}
-@media (max-height: 560px) {
-    section {
-        padding: 10px;
-        bottom: 6px;
-    }
-    h1 {
-        font-size: 18px;
-    }
-    p {
-        margin: 2px 0 4px;
-        font-size: 14px;
-    }
-}
-#total {
-    color: #ecd7b4;
-    font-size: 14px;
-    font-weight: normal;
+.roll section {
+    position: absolute;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: max(18px, env(safe-area-inset-left));
+    width: min(450px, 100% - 36px);
+    padding: 16px 18px;
+    animation: bw-settle 180ms ease-out;
+    max-height: 48dvh;
+    overflow: auto;
+    touch-action: pan-y;
 }
 section:has(footer[hidden]):has(h1:empty),
-footer[hidden],
 p:empty,
 h1:empty {
     display: none;
 }
-section:has(footer[hidden]) p {
-    margin-bottom: 0;
+.roll section h1 {
+    line-height: 1.35;
 }
-section:has(h1:not(:empty)) footer {
-    margin-top: 9px;
+section .gate {
+    float: left;
+    margin: 0 12px 0 0;
 }
-@media (max-width: 480px) {
-    header {
-        gap: 8px;
-        padding: 0 8px;
+.roll section p {
+    margin: 10px 0;
+    clear: both;
+    line-height: 1.23;
+}
+footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    clear: both;
+}
+footer button {
+    flex: 1;
+}
+#quote,
+#quote span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+#quote {
+    padding: 9px 0;
+    border-block: 1px solid var(--seam);
+    flex-wrap: wrap;
+}
+#quote span {
+    margin-left: auto;
+    color: var(--thread);
+}
+#quote svg {
+    width: 38px;
+}
+@media (max-width: 650px) {
+    .roll header {
+        left: 8px;
+        top: max(8px, env(safe-area-inset-top));
+        right: 8px;
+        gap: 6px;
+        padding: 7px;
+        flex-wrap: wrap;
     }
-    #total {
-        font-size: 13px;
-    }
-}
-@media (max-width: 365px) {
-    strong {
+    header strong {
         display: none;
     }
-}
-
-#bottle {
-    position: static;
-    width: 26px;
-    height: 38px;
-    image-rendering: pixelated;
-    margin-right: -6px;
-}
-#bottle:not([hidden]) + #bag {
-    border: none;
-    padding: 0;
+    #bottle svg {
+        width: 32px;
+    }
+    #total {
+        padding: 0 0 0 7px;
+    }
+    body[data-stage='pole'] #bottle {
+        display: none;
+    }
+    header .keys {
+        margin-left: auto;
+    }
+    .roll section {
+        left: 9px;
+        width: calc(100% - 18px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+        padding: 11px 14px;
+    }
+    .roll section .gate {
+        width: 50px;
+        padding: 8px 4px 14px;
+    }
+    #quote svg {
+        width: 32px;
+    }
+    #quote,
+    #quote span {
+        gap: 5px;
+    }
 }

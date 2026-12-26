@@ -1,10 +1,10 @@
 import { figure, fragments, pose, tools } from '../actors.ts'
-import { text } from '../art.ts'
 import { Contacts } from '../contact.ts'
 import { beatSec } from '../life.ts'
 import { Lights } from '../lights.ts'
 import { wall } from '../masonry.ts'
 import { fabric } from '../materials.ts'
+import { label as text, still } from '../menus/roll.ts'
 import { clamp, dice, gold, Mesh, oak, timber } from '../mesh.ts'
 import { bones, impact, period, Rig } from '../motion.ts'
 import { renderer, View } from '../renderer.ts'
@@ -181,7 +181,11 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         canvas.height = ink.height = view.height = canvas.clientHeight
     }
     resize()
-    new ResizeObserver(resize).observe(canvas)
+    // Changing the backing size clears WebGL. Do it just before the next draw.
+    let resized = false
+    new ResizeObserver(() => {
+        resized = true
+    }).observe(canvas)
     function say(line: string) {
         shout = line
         called = now
@@ -409,25 +413,12 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         const middle = view.width / 2
         const u =
             p === a
-                ? Math.max(50, Math.min(middle - 45, view.sx))
-                : Math.min(view.width - 54, Math.max(middle + 45, view.sx))
-        const v = Math.max(view.height < 360 ? 84 : view.width < 831 ? 174 : 141, view.sy)
-        text(c, name, u, v, color, 15)
-        for (let i = 0; i < f.bells; i++) {
-            const px = Math.round(u + (i - (f.bells - 1) * 0.5) * 12)
-            const py = Math.round(v + 5)
-            c.fillStyle = '#2e1404'
-            c.fillRect(px - 4, py, 9, 8)
-            c.fillRect(px - 5, py + 5, 11, 4)
-            c.fillStyle = f.muted ? '#ad9781' : '#ffc14e'
-            c.fillRect(px - 2, py + 1, 5, 5)
-            c.fillRect(px - 4, py + 6, 9, 2)
-            c.fillStyle = '#fff0ac'
-            c.fillRect(px - 2, py + 2, 2, 3)
-            c.fillRect(px, py + 9, 2, 2)
-        }
+                ? Math.max(50, Math.min(middle - 61, view.sx))
+                : Math.min(view.width - 54, Math.max(middle + 61, view.sx))
+        const v = Math.max(64, view.sy - 22)
+        text(c, name, u, v, color)
         if ((p === b && ready) || p.telegraph) {
-            const h = v - 23 + Math.sin(now * 8) * 3
+            const h = v - 27 + (still.matches ? 0 : Math.sin(now * 8) * 3)
             c.beginPath()
             c.moveTo(u - 9, h - 10)
             c.lineTo(u, h)
@@ -440,7 +431,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
             c.stroke()
         }
         if (p.age < 0.58 && p.taken?.contact && !p.taken.damage && p.taken.contact !== 'Hush') {
-            text(c, p.taken.contact, u, v - 22 - p.age * 25, '#fff6e4', 16)
+            text(c, p.taken.contact, u, v - 43, '#fff6e4')
         }
     }
     function trail(p: Actor, q: Actor, f: Fighter) {
@@ -466,6 +457,10 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         remaining: number,
         dt: number,
     ) {
+        if (resized) {
+            resize()
+            resized = false
+        }
         now += dt
         a.telegraph = intent ? intent.a.attempt || intent.a.first : false
         b.telegraph = intent ? intent.b.attempt || intent.b.first : false
@@ -511,7 +506,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         trail(b, a, game.right)
         if (game.guest) {
             view.project(visitorX, 2.11, -1.33)
-            text(c, 'mudPie', view.sx, view.sy, '#ade8fe', 14)
+            text(c, 'mudPie', view.sx, view.sy, '#ade8fe')
             if (now - shotAt < 0.15) {
                 view.project(visitorX, 1.32, -1.33)
                 c.beginPath()
@@ -526,14 +521,7 @@ export function yard(canvas: HTMLCanvasElement, ink: HTMLCanvasElement) {
         splats.draw(c, view, now)
         if (shout && now - called < 2.3) {
             view.project(0.23, 2.22, -2.78)
-            text(
-                c,
-                shout,
-                clamp(view.sx, 87, view.width - 87),
-                Math.max(view.width < 831 ? 151 : 125, view.sy),
-                '#fff183',
-                14,
-            )
+            text(c, shout, view.width / 2, view.height - 25, '#fff183')
         }
         a.age += dt
         b.age += dt

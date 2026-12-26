@@ -219,7 +219,11 @@ export function scene(canvas: HTMLCanvasElement) {
         view.height = canvas.height = Math.round(canvas.clientHeight * scale)
         view.f = Math.min(view.width * 1.13, view.height * 1.01)
     }
-    new ResizeObserver(resize).observe(canvas)
+    // Changing the backing size clears WebGL. Do it just before the next draw.
+    let resized = false
+    new ResizeObserver(() => {
+        resized = true
+    }).observe(canvas)
     resize()
     let time = 0,
         z = 0
@@ -333,6 +337,10 @@ export function scene(canvas: HTMLCanvasElement) {
         gpu.draw(hero, 1)
     }
     return (run: Run, dt: number, beat: number) => {
+        if (resized) {
+            resize()
+            resized = false
+        }
         time += dt
         if (target !== stop[run.stage]) {
             start = z

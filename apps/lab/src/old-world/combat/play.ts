@@ -1,6 +1,8 @@
 import { beatSec } from '../life.ts'
+import { gate } from '../menus/gate.ts'
+import { cues, icons } from '../menus/index.ts'
+import { picture, sizeKey, volume } from '../menus/roll.ts'
 import { isolate, poseName } from '../studies/scene.ts'
-import { badge } from './badges.ts'
 import { arms, bout, skill, distance, edge, rivals, styles, timer, until } from './bout.ts'
 import type { Blow, Build, Fighter, Order, Rival, Style } from './bout.ts'
 import { noise } from './noise.ts'
@@ -14,9 +16,17 @@ function node<T extends HTMLElement>(selector: string, kind: new () => T): T {
     return el
 }
 const key = (id: string) => node(`#${id}`, HTMLButtonElement)
-for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {
-    badge(el, el.dataset['icon'] ?? '')
+for (const el of document.querySelectorAll<HTMLButtonElement>('button')) {
+    el.classList.add('bw-button')
+    const art = icons.find((k) => k === el.dataset['icon'])
+    if (art) {
+        picture(el, art)
+    }
 }
+node('#crest i', HTMLElement).innerHTML = gate
+node('#options', HTMLElement).prepend(sizeKey())
+const touch = cues()
+
 const land = node('#land', HTMLCanvasElement)
 const scene = yard(land, node('#ink', HTMLCanvasElement))
 const sound = noise()
@@ -132,7 +142,9 @@ function score(id: string, f: Fighter, label: string, due: number) {
                   ? rivals[name].role
                   : `${f.bells} bell${f.bells === 1 ? '' : 's'}`
               : due === 1
-                ? 'Next!'
+                ? id === 'hero' && intent.a.first && !intent.b.first
+                    ? 'First!'
+                    : 'Next!'
                 : `In ${due}`
 }
 function outcome(blow: Blow, who: string) {
@@ -148,6 +160,7 @@ function outcome(blow: Blow, who: string) {
 function show() {
     const { left: a, right: b, beat } = game
     const active = phase === 'running'
+    document.body.dataset['phase'] = phase
     intent = game.preview(queued, plan)
     const youNext = intent.a.first || intent.a.attempt
     const rivalNext = intent.b.first || intent.b.attempt
@@ -188,7 +201,15 @@ function show() {
             el.setAttribute('aria-pressed', String(id === a.weapon))
         }
     }
-    key('answer').classList.toggle('live', rivalNext && !key('answer').disabled)
+    const stepBack = (b.weapon === 'Hoof' || b.weapon === 'Crush') && rivalNext && !key('back').disabled
+    const reply = rivalNext && !key('answer').disabled && !stepBack
+    key('answer').classList.toggle('live', reply)
+    key('back').classList.toggle('live', stepBack)
+    key('flare').classList.toggle('live', !rivalNext && !key('flare').disabled)
+    key('eat').classList.toggle('live', !rivalNext && a.hp <= 8 && !key('eat').disabled)
+    if (active && a.hp <= 8) {
+        key('flare').classList.remove('live')
+    }
     node('#answer b', HTMLElement).textContent = String(a.bells)
     node('#eat b', HTMLElement).textContent = String(a.food)
     node('#flare b', HTMLElement).textContent = a.armed ? 'On' : `${a.charge}/3`
@@ -214,7 +235,7 @@ function show() {
     } else if (active) {
         message.textContent =
             forecast() || (youNext ? 'Your swing next' : `${gap} tile${gap === 1 ? '' : 's'} apart · ${matchup}`)
-        note.textContent = hits || 'Locked on · Your fighter attacks automatically'
+        note.textContent = hits || 'Auto attack'
         order.textContent =
             queued === 'wait'
                 ? a.armed
@@ -295,7 +316,7 @@ function tick() {
         log.push(outcome(result.b, target()))
     }
     if (log.length > 0) {
-        hits = log.join('  ·  ')
+        hits = `${game.beat} · ${log.join(' · ')}`
         quiet = 0
     } else if (++quiet > 1) {
         hits = ''
@@ -392,10 +413,14 @@ land.addEventListener('pointerdown', (e) => {
 })
 key('sound').addEventListener('click', () => {
     const muted = sound.toggle()
-    badge(key('sound'), muted ? 'quiet' : 'sound')
+    touch.toggle()
+    volume(key('sound'), muted)
     key('sound').setAttribute('aria-label', muted ? 'Enable sound' : 'Mute')
 })
-key('help').addEventListener('click', () => guide.showModal())
+key('help').addEventListener('click', () => {
+    touch.cloth()
+    guide.showModal()
+})
 document.addEventListener('visibilitychange', () => {
     lastFrame = -1
 })
