@@ -1,5 +1,6 @@
 import { Land, east, index, places, region, river, south } from './land.ts'
 import { gate, tower, wall } from './masonry.ts'
+import { fabric } from './materials.ts'
 import { Mesh, TAU, dice, iron, oak, timber } from './mesh.ts'
 import { bridge, door, house, lamp, square, well } from './town.ts'
 import { kindling, obelisk, peak, shrine, mushroom, stilt } from './wild.ts'
@@ -131,6 +132,7 @@ export function build() {
     for (let i = 0; i < 21; i++) {
         m.box(0, i * 0.39 + 0.2, 0, 1, 0.086, 0.11, timber)
     }
+    m.surface = fabric.plank
     const ladder = add(5, -16.53, 0.73, 8.2, 'Tower ladder', 'Climb', 'Twenty-one chances to reconsider.')
     m.at(4, 0, -3)
     well(m)
@@ -212,6 +214,7 @@ export function build() {
         land.fence(x, z, 1, 1)
         add(x, z, scale, scale * 3.5, 'Roost cap', 'Look at', 'Enough mushroom for a very large pie.')
     }
+    m.surface = fabric.plain
     for (let i = 0; i < 147; i++) {
         const x = Math.floor(roll() * 60) + 7
         const z = Math.floor(roll() * 32) + 34
@@ -259,6 +262,7 @@ export function build() {
         kindling(m)
         fires.push(add(x, z, 0.63, 1.16, 'Kindling', 'Light', 'Someone sorted the sticks by length.'))
     }
+    m.surface = fabric.metal
     m.at(-4, 0, 4)
     m.box(0, 0, 0, 0.74, 0.59, 0.7, timber)
     m.box(0, 0.59, 0, 1.08, 0.17, 0.72, iron)

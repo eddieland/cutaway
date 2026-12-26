@@ -1,3 +1,5 @@
+import type { Contacts } from './contact.ts'
+import { swatches, swatchBytes } from './materials.ts'
 import type { Mesh } from './mesh.ts'
 import { vertexSource, fragmentSource } from './shaders.ts'
 import { Sun, shadowBuffer } from './sun.ts'
@@ -117,6 +119,21 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
     const shadow = shadowBuffer(gl)
     const caster = link(true)
     const color = link(false)
+    swatches(gl)
+    gl.uniform1i(gl.getUniformLocation(color.program, 'patterns'), 1)
+    gl.uniform1i(gl.getUniformLocation(color.program, 'contact'), 2)
+    const origin = gl.getUniformLocation(color.program, 'origin')
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, 256, 256)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.activeTexture(gl.TEXTURE0)
+    function occlusion(field: Contacts) {
+        gl.activeTexture(gl.TEXTURE2)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RED, gl.UNSIGNED_BYTE, field.pixels)
+        gl.uniform2f(origin, field.x, field.z)
+        gl.activeTexture(gl.TEXTURE0)
+    }
     let active = color
     const counts = { triangles: 0, calls: 0, shadowTriangles: 0, shadowCalls: 0, passes: 2, bytes: 0 }
     const size = 2048
@@ -127,7 +144,7 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         if (depth) {
             counts.triangles = 0
             counts.calls = 0
-            counts.bytes = size * size * 2
+            counts.bytes = size * size * 2 + swatchBytes + 256 * 256
             sun.fit(view, distance, phase, size)
             gl.viewport(0, 0, size, size)
             gl.clear(gl.DEPTH_BUFFER_BIT)
@@ -164,9 +181,9 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         gl.bindVertexArray(vao)
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.vertices), gl.STATIC_DRAW)
-        attr(0, 3, 8, 0)
-        attr(1, 3, 8, 3)
-        attr(2, 2, 8, 6)
+        attr(0, 3, 9, 0)
+        attr(1, 3, 9, 3)
+        attr(2, 3, 9, 6)
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mesh.indices), gl.STATIC_DRAW)
         const buffer = gl.createBuffer()
@@ -204,9 +221,9 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
         const { indices, vertices } = mesh
         for (let i = 0; i < indices.length; i += 3) {
             const a = indices[i] ?? 0
-            const x = Math.floor(((vertices[a * 8] ?? 0) + 72) / 16)
-            const z = Math.floor(((vertices[a * 8 + 2] ?? 0) + 72) / 16)
-            const sky = vertices[a * 8 + 6] === 3 || vertices[a * 8 + 6] === 10
+            const x = Math.floor(((vertices[a * 9] ?? 0) + 72) / 16)
+            const z = Math.floor(((vertices[a * 9 + 2] ?? 0) + 72) / 16)
+            const sky = vertices[a * 9 + 6] === 3 || vertices[a * 9 + 6] === 10
             const bin = bins[x < 0 || x >= 9 || z < 0 || z >= 9 || sky ? 81 : z * 9 + x]
             if (bin) {
                 bin.x = x * 16 - 64
@@ -258,5 +275,5 @@ export function renderer(canvas: HTMLCanvasElement, view: View) {
             }
         }
     }
-    return { begin, visible, upload, draw, counts, landscape }
+    return { occlusion, begin, visible, upload, draw, counts, landscape }
 }

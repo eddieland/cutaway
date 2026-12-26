@@ -1,4 +1,5 @@
 import { figure, pose, tools } from './actors.ts'
+import { Contacts } from './contact.ts'
 import { hud } from './hud.ts'
 import { controls } from './input.ts'
 import { game, limit } from './life.ts'
@@ -6,6 +7,7 @@ import { clamp } from './mesh.ts'
 import { music } from './music.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
+import { tuft, pebble, verge } from './verge.ts'
 import { colossus, fire, stump, tree } from './wild.ts'
 import { build } from './world.ts'
 
@@ -21,6 +23,9 @@ const ink = surface('#ink')
 const view = new View()
 const gpu = renderer(canvas, view)
 const world = build()
+const field = new Contacts()
+const leaves = gpu.upload(tuft(), 729)
+const rocks = gpu.upload(pebble(), 729)
 const ground = gpu.landscape(world.land.paving)
 const scenery = gpu.landscape(world.scenery)
 const arch = gpu.upload(world.arch)
@@ -144,7 +149,16 @@ function frame(ms: number) {
 
 function scene(t: number, day: number, phase: number, distance: number, depth: boolean) {
     gpu.begin(t, day, phase, distance, depth)
+    if (!depth) {
+        field.update(world, state)
+        gpu.occlusion(field)
+    }
     ground()
+    if (!depth) {
+        verge(world.land, view, leaves, rocks)
+        gpu.draw(leaves, 2)
+        gpu.draw(rocks, 2)
+    }
     scenery()
     if (gpu.visible(0, 4, -19, 5.6) && (depth || state.flight || !view.obstructs(0, -19, 3.2, distance))) {
         gpu.draw(arch)

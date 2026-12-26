@@ -1,3 +1,4 @@
+import { fabric } from './materials.ts'
 import { Mesh, clamp, dice, shade } from './mesh.ts'
 import type { Point } from './mesh.ts'
 
@@ -83,6 +84,7 @@ export class Land {
                 const cb = this.color[i + 1] ?? 0
                 const cc = this.color[i + stride + 1] ?? 0
                 const cd = this.color[i + stride] ?? 0
+                const v = region(x + 0.5, z + 0.5)
                 if (
                     this.wet[i] === 1 &&
                     this.wet[i + 1] === 1 &&
@@ -90,49 +92,17 @@ export class Land {
                     this.wet[i + stride] === 1
                 ) {
                     m.part = 4
+                    m.surface = fabric.plain
                     m.quad(a, b, c, d, water)
-                    m.part = 0
-                    if (roll() < 0.19) {
-                        m.tri([x, -0.585, z], [x + 0.76, -0.585, z], [x + 0.31, -0.585, z + 0.106], 0x83ced2)
-                    }
                 } else {
-                    // Change the value at each tile edge as well as its shared corner colors.
-                    // The cut across a corner of the road follows the diagonal of the triangle.
-                    const f = 0.943 + roll() * 0.112
-                    const clay = shade(0xaf956c, f)
-                    const edge = road(x, z) !== road(x + 1, z + 1) || road(x + 1, z) !== road(x, z + 1)
-                    if (edge && Math.abs(z) < 21 && Math.abs(x) < 21) {
-                        const grass = shade(0x788837, f)
-                        const paved = road(x + 0.5, z + 0.5)
-                        const a0 = paved ? clay : grass
-                        const a1 = paved ? grass : clay
-                        const b0 = road(x + 1, z) === paved ? a0 : a1
-                        const d0 = road(x, z + 1) === paved ? a0 : a1
-                        m.tri(a, b, c, a0, b0, shade(a0, 0.92))
-                        m.tri(a, c, d, shade(a0, 0.97), a0, d0)
-                    } else {
-                        m.quad(a, b, c, d, shade(ca, f), shade(cb, f), shade(cc, f), shade(cd, f))
-                    }
-                }
-                if (Math.abs(x) + Math.abs(z) < 16 && roll() < 0.58) {
-                    m.at(x + roll(), a[1] + 0.021, z + roll(), roll() * 6, 0.42 + roll() * 0.86)
-                    m.quad([0, 0, 0.21], [0.33, 0, 0.15], [0.38, 0, 0.42], [0.07, 0, 0.43], shade(ca, 0.84))
-                    m.at()
-                }
-                if (!road(x, z) && a[1] >= 0 && roll() < 0.18) {
-                    const leaf = shade(ca, roll() < 0.5 ? 0.72 : 1.28)
-                    for (let k = 0; k < 3; k++) {
-                        const l = x + roll() * 0.41
-                        m.tri(
-                            [l, a[1] - 0.07, z],
-                            [l + 0.11, a[1] + 0.33 * roll(), z + 0.09],
-                            [l + 0.16, a[1] - 0.06, z + 0.056],
-                            leaf,
-                        )
-                    }
+                    m.part = 11
+                    m.surface = v === 1 ? fabric.snow : v === 2 ? fabric.sand : v === 4 ? fabric.ash : fabric.grass
+                    m.quad(a, b, c, d, ca, cb, cc, cd)
                 }
             }
         }
+        m.surface = fabric.plain
+        m.part = 4
         m.quad([-230, -0.63, -230], [230, -0.63, -230], [230, -0.63, 230], [-230, -0.63, 230], water)
     }
     height(x: number, z: number) {

@@ -1,3 +1,4 @@
+import { fabric } from './materials.ts'
 import { dice, shade, timber, oak } from './mesh.ts'
 import type { Mesh, Point } from './mesh.ts'
 import { banner } from './town.ts'
@@ -42,6 +43,7 @@ function bracket(m: Mesh, x: number, y: number, z: number) {
 }
 
 export function tower(m: Mesh, h: number, roof: boolean) {
+    m.surface = fabric.stone
     const random = dice(793 + m.x * 9 + m.z)
     const { x, z } = m
     m.box(0, -0.25, 0, 4, h, 4, mortar)
@@ -50,6 +52,7 @@ export function tower(m: Mesh, h: number, roof: boolean) {
     m.box(0, h - 0.43, 0, 4.67, 0.32, 4.67, stone)
     m.box(0, h - 0.15, 0, 4.84, 0.19, 4.84, coping, 0.98)
     for (let face = 0; face < 4; face++) {
+        m.surface = fabric.stone
         m.at(x, 0, z, (face * Math.PI) / 2)
         for (let j = 0; j < h - 1; j++) {
             const y = 1 + j
@@ -83,12 +86,14 @@ export function tower(m: Mesh, h: number, roof: boolean) {
             }
         }
         if (roof) {
+            m.surface = fabric.plank
             m.box(0, h - 0.06, 2.18, 4.92, 0.72, 0.32, oak)
             for (const u of [-2.22, -0.74, 0.74, 2.22]) {
                 m.box(u, h - 0.26, 2.23, 0.19, 2.13, 0.22, timber)
                 m.tube([u, h + 0.92, 2.21], [u, h + 1.68, 2.72], 0.115, 0.115, oak, 4)
             }
             m.box(0, h + 1.48, 2.27, 5.13, 0.37, 0.33, timber)
+            m.surface = fabric.tile
             m.quad(
                 [-2.85, h + 1.74, 2.85],
                 [2.85, h + 1.74, 2.85],
@@ -115,6 +120,7 @@ export function tower(m: Mesh, h: number, roof: boolean) {
 
 export function wall(m: Mesh) {
     const { x, z, cos, sin } = m
+    m.surface = fabric.stone
     const random = dice(492 + x * 17 + z)
     const broken = x === -19 && z === 12
     for (let i = -3; i <= 3; i++) {
@@ -156,6 +162,7 @@ const point = (i: number, r: number, d: number): Point => {
 
 // The voussoirs span the unblocked tiles. The keystone projects from both faces.
 export function gate(m: Mesh, z: number) {
+    m.surface = fabric.stone
     m.at(0, 0, z)
     for (const s of [-1, 1]) {
         for (let i = 0; i < 7; i++) {

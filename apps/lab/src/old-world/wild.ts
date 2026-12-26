@@ -1,9 +1,11 @@
+import { fabric } from './materials.ts'
 import type { Point } from './mesh.ts'
 import { Mesh, TAU, shade, blue, gold, iron, linen, oak, red, timber } from './mesh.ts'
 import { banner } from './town.ts'
 
 export function tree(kind: number) {
     const m = new Mesh()
+    m.surface = fabric.bark
     const pine = kind === 1
     m.tube([0, -0.36, 0], [0.39, 1.47, -0.11], 0.43, 0.237, timber, 5)
     m.tube([0.39, 1.44, -0.11], [-0.22, 2.94, 0.13], 0.28, 0.187, oak, 5)
@@ -16,6 +18,7 @@ export function tree(kind: number) {
     if (kind === 4) {
         return m
     }
+    m.surface = fabric.plain
     if (pine) {
         for (let i = 0; i < 3; i++) {
             m.tube([0, 1 + i * 1.21, 0], [0, 4 + i * 0.94, 0], 1.71 - i * 0.36, 0, 0x2e5243)
@@ -46,6 +49,7 @@ export function tree(kind: number) {
 }
 
 export function obelisk(m: Mesh) {
+    m.surface = fabric.stone
     m.box(0, -1, 0, 3, 2.14, 3, 0xa8522e, 0.91)
     m.box(0, 1.12, 0, 1.86, 6.3, 1.86, 0xe0954c, 0.65)
     m.box(0, 7.42, 0, 1.27, 1.42, 1.27, gold, 0)
@@ -89,6 +93,7 @@ export function fire() {
 /** The four walking pillars carry a whole broken watch post. */
 export function colossus() {
     const m = new Mesh()
+    m.surface = fabric.stone
     const moss = 0x637629
     const shale = 0x48555b
     m.box(0, 5.6, 0, 8.4, 5.92, 12.8, shale, 1.14)
@@ -129,6 +134,7 @@ export function colossus() {
 }
 
 export function shrine(m: Mesh) {
+    m.surface = fabric.stone
     for (let j = 0; j < 6; j++) {
         m.box(0, j * 0.91 - 1, 0, 16 - j * 2, 1.2, 16 - j * 2, j % 2 ? 0xe0a253 : 0xca7333)
     }
@@ -152,6 +158,7 @@ export function mushroom(m: Mesh) {
     }
 }
 export function stilt(m: Mesh) {
+    m.surface = fabric.plank
     for (const s of [-1, 1]) {
         for (const k of [-1, 1]) {
             m.box(s * 1.6, -1, k * 1.6, 0.29, 4, 0.29, timber)
@@ -166,6 +173,7 @@ export function stilt(m: Mesh) {
         m.box(0, 3, 0.81 * s, 3.56, 1, 0.75, 0xffaa21)
     }
     m.part = 0
+    m.surface = fabric.straw
     m.box(0, 4.67, 0, 5.1, 2.98, 5.1, 0x2e5d50, 0.26)
     m.box(0, 7.58, 0, 1.41, 0.88, 1.41, timber, 0.21)
 }

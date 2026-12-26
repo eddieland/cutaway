@@ -1,3 +1,4 @@
+import { fabric } from './materials.ts'
 import { Mesh, TAU, gold, iron, shade, timber } from './mesh.ts'
 import type { Point } from './mesh.ts'
 import type { Batch } from './renderer.ts'
@@ -37,6 +38,7 @@ function cut(m: Mesh, c: number, sides: number, ...rings: Ring[]) {
 }
 
 function face(m: Mesh, style: number) {
+    m.surface = fabric.plain
     m.dye = 3
     cut(m, white, 6, [1.46, 0.086, 0.078, 0, 0], [1.65, 0.072, 0.083, 0, 0.024])
     cut(
@@ -76,6 +78,7 @@ function face(m: Mesh, style: number) {
             m.tri([0, 1.952, 0], [s * 0.127, 1.808, 0.063], [s * 0.014, 1.815, 0.17], white, 0x666666, 0xababab)
         }
     } else if (style === 1) {
+        m.surface = fabric.cloth
         m.dye = 1
         cut(
             m,
@@ -89,6 +92,7 @@ function face(m: Mesh, style: number) {
         m.dye = 0
         cut(m, 0xd8a659, 7, [1.863, 0.183, 0.194, 0, 0], [1.907, 0.164, 0.18, -0.01, -0.005])
     } else {
+        m.surface = fabric.metal
         m.dye = 0
         cut(
             m,
@@ -117,6 +121,7 @@ function face(m: Mesh, style: number) {
     }
 }
 function cloak(m: Mesh, hero: boolean) {
+    m.surface = fabric.cloth
     m.part = 5
     m.dye = 0
     for (const s of [-1, 1]) {
@@ -139,6 +144,7 @@ function cloak(m: Mesh, hero: boolean) {
 /** Same four joints for a distant outline, an uncovered head, a robe, mail and the red guard. */
 export function figure(style: number) {
     const m = new Mesh()
+    m.surface = fabric.cloth
     const far = style === -1
     m.dye = 1
     if (far) {
@@ -163,6 +169,7 @@ export function figure(style: number) {
         cut(m, 0x452c1b, 6, [0.931, 0.197, 0.174, 0, 0], [1.014, 0.183, 0.152, 0, 0])
         m.box(0, 0.932, 0.146, 0.083, 0.075, 0.019, gold)
         if (style >= 2) {
+            m.surface = fabric.mail
             cut(m, 0xa2aeb6, 6, [1.053, 0.177, 0.153, 0, 0], [1.362, 0.263, 0.204, 0, 0], [1.49, 0.212, 0.158, 0, 0])
             cloak(m, style === 3)
         }
@@ -170,6 +177,7 @@ export function figure(style: number) {
         face(m, style)
     }
     for (const s of [-1, 1]) {
+        m.surface = fabric.cloth
         const x = s * 0.102
         m.part = s === 1 ? 1 : 2
         m.dye = 2
@@ -217,6 +225,7 @@ export function figure(style: number) {
                 [1.489, 0.047, 0.062, u * 0.82, 0],
             )
             if (style >= 2) {
+                m.surface = fabric.metal
                 m.dye = 0
                 cut(
                     m,
@@ -227,6 +236,7 @@ export function figure(style: number) {
                     [1.522, 0.033, 0.066, u * 0.79, 0],
                 )
             }
+            m.surface = fabric.plain
             m.dye = style === 1 ? 1 : 3
             cut(m, white, 4, [0.848, 0.059, 0.064, u, 0.073], [1.102, 0.086, 0.1, u, -0.038])
             m.dye = 0

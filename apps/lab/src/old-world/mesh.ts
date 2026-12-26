@@ -29,6 +29,7 @@ export const linen = 0xffe8ad
 export class Mesh {
     vertices: number[] = []
     indices: number[] = []
+    surface = 0
     part = 0
     dye = 0
     x = 0
@@ -55,17 +56,18 @@ export class Mesh {
             c & 255,
             this.part,
             this.dye,
+            this.surface,
         )
     }
     tri(a: Point, b: Point, c: Point, ca: number, cb = ca, cc = ca) {
-        const i = this.vertices.length / 8
+        const i = this.vertices.length / 9
         this.vertex(a, ca)
         this.vertex(b, cb)
         this.vertex(c, cc)
         this.indices.push(i, i + 1, i + 2)
     }
     quad(a: Point, b: Point, c: Point, d: Point, ca: number, cb = ca, cc = ca, cd = ca) {
-        const i = this.vertices.length / 8
+        const i = this.vertices.length / 9
         this.vertex(a, ca)
         this.vertex(b, cb)
         this.vertex(c, cc)
