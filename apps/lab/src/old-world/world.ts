@@ -161,8 +161,6 @@ export function build() {
         const ridge = -64 + Math.floor(Math.sin(i * 2.7) * 4)
         const scale = 0.54 + roll() * 1.12
         m.at(i, land.height(i, ridge) - 3, ridge, roll() * 4, scale)
-        m.tube([0, -3, 0], [-6, 10, -4], 12, 1.68, 0x536574, 5)
-        m.tube([-6, 10, -4], [-9, 12, -6], 1.74, 0, 0xe9e6df, 5)
         peak(m, true)
         land.fence(i, ridge, 6, 6)
         add(i, ridge, 6, 16, 'Frost peak', 'Look at', 'Quite a long way down.')
@@ -275,17 +273,6 @@ export function build() {
     m.quad([-1, -1, 0], [1, -1, 0], [1, 0, 0], [-1, 0, 0], 0)
     m.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], 0)
     m.part = 3
-    for (let i = 0; i < 58; i++) {
-        const x = roll() * 290 - 212
-        const y = 29 + roll() * 21
-        const z = roll() * 190 - 90
-        if (z < 0 || x > 12 || x < -55) {
-            m.at(x, y, z)
-            const r = 4 + roll() * 5
-            m.tube([0, 0, 0], [0.26, 1.31, 0], r, r * 0.59, 0xe1e6e4, 6)
-            m.tube([r * 0.85, 0.2, 0], [r * 0.95, 1.02, 0], r * 0.63, r * 0.31, 0xe1e6e4, 5)
-        }
-    }
     // Leave a slot just wide enough for the lens on its descent.
     for (const [x, y, z, r] of [
         [-27, 30, 34, 5.3],

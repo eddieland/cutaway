@@ -44,7 +44,8 @@ if (!guard) {
 }
 const people = guard
 const distant = gpu.upload(figure(-1), limit)
-const trees = [0, 1, 2, 3, 4].map((k) => gpu.upload(tree(k), world.trees.length))
+const trees = [0, 1, 2, 3, 4].map((k) => gpu.upload(tree(k, false), world.trees.length))
+const canopies = [0, 1, 2, 3].map((k) => gpu.upload(tree(k, true), world.trees.length))
 const stumps = gpu.upload(stump(), world.trees.length)
 const giant = gpu.upload(colossus(), 1)
 const flames = gpu.upload(fire(), world.fires.length)
@@ -187,7 +188,8 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         }
     }
     for (const o of world.trees) {
-        const b = trees[o.kind]
+        const near = level > 0 && (o.x - view.x) ** 2 + (o.z - view.z) ** 2 < (level === 2 ? 31 : 21) ** 2
+        const b = near ? (canopies[o.kind] ?? trees[o.kind]) : trees[o.kind]
         if (!b || !gpu.visible(o.x, o.y + 2.3, o.z, 3.4) || (!depth && view.obstructs(o.x, o.z, 2.45, distance))) {
             continue
         }
@@ -210,6 +212,9 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         )
     }
     for (const b of trees) {
+        gpu.draw(b, 2)
+    }
+    for (const b of canopies) {
         gpu.draw(b, 2)
     }
     gpu.draw(stumps, 2)
@@ -252,7 +257,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         dance ? -2.2 - swing : state.step,
         3 + 4 * state.tool,
     )
-    const near = depth ? 9 + level * 3 : 13 + level * 4
+    const near = depth ? 9 + level * 3 : 16 + level * 2.5
     for (let i = 0; i < state.count; i++) {
         const a = state.people[i]
         if (!a) {

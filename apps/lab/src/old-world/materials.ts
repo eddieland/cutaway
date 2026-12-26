@@ -19,6 +19,7 @@ export const fabric = {
     ash: 13,
     path: 14,
     metal: 15,
+    cloud: 16,
 } as const
 const side = 128
 const layers = Object.keys(fabric).length
@@ -113,6 +114,22 @@ export function patterns() {
             dot(fabric.metal, x + 1, y + 1, 157, 228)
             dot(fabric.plaster, x, y, 98)
             dot(fabric.stone, x, y, 97)
+        }
+    }
+    // Stack rounded lobes in pixel rows, then cut a level base and a bright sunward rim.
+    for (let i = 0; i < 28; i++) {
+        const cx = Math.floor(random() * 128),
+            cy = Math.floor(random() * 128)
+        for (let k = 0; k < 6; k++) {
+            const dx = Math.floor(random() * 25 - 12)
+            const r = 4 + random() * 6 - Math.abs(dx) * 0.23
+            for (let x = -10; x <= 10; x++) {
+                const height = Math.sqrt(Math.max(0, r * r - x * x)) * 0.74
+                for (let y = 0; y < height; y++) {
+                    const v = height - y < 1.1 ? 246 : 124 + y * 13
+                    dot(fabric.cloud, cx + x + dx, cy + y, v, 234)
+                }
+            }
         }
     }
     return pixels

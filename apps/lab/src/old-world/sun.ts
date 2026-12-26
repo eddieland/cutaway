@@ -10,7 +10,7 @@ export class Sun {
     fit(view: View, distance: number, phase: number, size: number) {
         const sine = Math.sin(phase)
         const azimuth = -1.04 + 2.04 * sine
-        const elevation = 0.24 + 0.63 * Math.abs(Math.cos(phase))
+        const elevation = 0.1 + 0.77 * Math.abs(Math.cos(phase))
         const x = Math.sin(azimuth)
         const z = Math.cos(azimuth)
         const h = Math.cos(elevation)

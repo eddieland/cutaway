@@ -1,9 +1,9 @@
 import { fabric } from './materials.ts'
 import type { Point } from './mesh.ts'
-import { Mesh, TAU, shade, blue, gold, iron, linen, oak, red, timber } from './mesh.ts'
+import { Mesh, dice, TAU, shade, blue, gold, iron, linen, oak, red, timber } from './mesh.ts'
 import { banner } from './town.ts'
 
-export function tree(kind: number) {
+export function tree(kind: number, close: boolean) {
     const m = new Mesh()
     m.surface = fabric.bark
     const pine = kind === 1
@@ -19,31 +19,70 @@ export function tree(kind: number) {
         return m
     }
     m.surface = fabric.plain
+    m.part = 12
+    const random = dice(624 + kind)
     if (pine) {
-        for (let i = 0; i < 3; i++) {
-            m.tube([0, 1 + i * 1.21, 0], [0, 4 + i * 0.94, 0], 1.71 - i * 0.36, 0, 0x2e5243)
-            m.tube([0, 1.68 + i * 1.19, 0], [0, 4.08 + i * 0.94, 0], 1.39 - i * 0.34, 0, 0xe1e8df)
+        for (let tier = 0; tier < 4; tier++) {
+            const y = 1 + tier
+            const r = 1.71 - tier * 0.31
+            const count = close ? 11 : 6
+            for (let j = 0; j < count; j++) {
+                const a = ((j + tier * 0.34) * TAU) / count
+                const b = a + TAU / count
+                const x = Math.cos(a)
+
+                const z = Math.sin(a)
+
+                const u = Math.cos(b)
+
+                const v = Math.sin(b)
+                const t = r * (0.9 + random() * 0.13)
+                const top: Point = [0.1, y + 1.6 + r * 0.61, 0]
+                const c = shade(0x285341, 0.78 + random() * 0.5)
+                m.tri([x * r, y, z * r], [u * r, y, v * r], top, c)
+                m.tri(
+                    [x * t, y + 0.36, z * t],
+                    [u * t, y + 0.18 + random() * 0.42, v * t],
+                    [0.1, top[1] + 0.09, 0],
+                    0xcedbdf,
+                )
+                if (close) {
+                    m.tri([x * r, y, z * r], [u * r, y, v * r], [(x + u) * r * 0.55, y - 0.42, (v + z) * r * 0.55], c)
+                }
+            }
         }
     } else {
-        const green = kind === 3 ? 0x476738 : kind === 2 ? 0x907326 : 0x677824
-        // Lobed silhouettes share light along the ragged outer rim, with a dark underside.
-        const crown = (x: number, y: number, z: number, r: number, pigment: number) => {
-            const top: Point = [x + r * 0.19, y + r * 0.5, z - 0.19]
-            const base: Point = [x, y - r * 0.35, z]
+        const green = kind === 3 ? 0x476738 : kind === 2 ? 0x96752a : 0x657826
+        const count = close ? 10 : 4
+        for (let i = 0; i < count; i++) {
+            const a = i * 2.4
+            const tier = i / count
+            const r = (close ? 0.78 : 1.14) + random() * 0.47
+            const reach = (1 - tier * 0.85) * (close ? 1.94 : 1.54)
+            const x = Math.cos(a) * reach,
+                z = Math.sin(a) * reach
+            const y = 3.08 + tier * (kind === 2 ? 0.82 : 1.76) + random() * 0.29
+            const top: Point = [x + 0.17, y + r * 0.64, z - 0.1]
+            const bottom: Point = [x, y - r * 0.56, z + 0.15]
+            const c = shade(green, 0.74 + tier * 0.46 + random() * 0.18)
+            const n = close ? 7 : 5
             const rim = (j: number): Point => {
-                const a = (TAU * j) / 9 + x
-                const span = r * (0.94 + 0.17 * Math.sin(a * 4))
-                return [x + span * Math.cos(a), y + r * 0.105 * Math.cos(a * 3), z + span * 0.796 * Math.sin(a)]
+                const b = (j * TAU) / n + a
+                const radius = r * (1 + 0.21 * Math.sin(b * 4 + a))
+                return [x + Math.cos(b) * radius, y + r * 0.19 * Math.cos(b * 3), z + Math.sin(b) * radius * 0.88]
             }
-            const light = (j: number) => shade(pigment, 0.78 + 0.27 * Math.cos((TAU * j) / 9 + x + 1))
-            for (let j = 0; j < 9; j++) {
-                m.tri(rim(j), rim(j + 1), top, light(j), light(j + 1), shade(pigment, 1.47))
-                m.tri(rim(j), rim(j + 1), base, light(j), light(j + 1), shade(pigment, 0.31))
+            for (let j = 0; j < n; j++) {
+                const left = rim(j),
+                    right = rim(j + 1)
+                const leaf = shade(c, 0.83 + random() * 0.28)
+                m.tri(left, right, top, leaf, leaf, shade(leaf, 1.19))
+                m.tri(right, left, bottom, shade(leaf, 0.74), shade(leaf, 0.82), shade(c, 0.38))
+                if (close && j % 2 === 0) {
+                    const tip: Point = [left[0] * 1.12, left[1] - 0.27, left[2] * 1.16]
+                    m.tri(left, right, tip, leaf, shade(leaf, 0.85), shade(c, 0.66))
+                }
             }
         }
-        crown(-1.39, 3.23, -0.46, 1.32, green)
-        crown(1.38, 3.61, 0.61, 1.17, green)
-        crown(0.16, 4.18, 0.14, 1.86, kind === 2 ? 0xb88d2b : 0x798735)
     }
     return m
 }
@@ -59,9 +98,28 @@ export function obelisk(m: Mesh) {
 }
 
 export function peak(m: Mesh, snow: boolean) {
+    m.surface = fabric.stone
     const base = snow ? 0x687589 : 0x403539
-    m.tube([0, -3, 0], [1.2, 13, 1], 8.5, 1.7, base, 7)
-    m.tube([0.91, 9.28, 0.72], [1.2, 16, 1], 3.56, snow ? 0 : 1.6, snow ? 0xe3edf2 : 0x712a1c, 7)
+    const random = dice(853 + m.x * 17 + m.z * 23)
+    m.part = 13
+    const ridge = (j: number, t: number): Point => {
+        const a = (j * TAU) / 14
+        const r = (1 - t) * (j % 2 ? 9.7 : 15.2) * (1 + Math.sin(a * 3 + m.z) * 0.19) + (snow ? 0.24 : 1.64)
+        return [
+            Math.cos(a) * r + t * 1.2,
+            -4 + t * 20 + Math.sin(t * Math.PI) * Math.cos(a * 4) * 2.2,
+            Math.sin(a) * r + t,
+        ]
+    }
+    for (let j = 0; j < 14; j++) {
+        for (let i = 0; i < 4; i++) {
+            const t = i * 0.25
+            const c = shade(base, 0.63 + random() * 0.57)
+            m.quad(ridge(j, t), ridge(j + 1, t), ridge(j + 1, t + 0.25), ridge(j, t + 0.25), c, c, shade(c, 1.12), c)
+        }
+    }
+    m.part = 0
+
     if (!snow) {
         m.part = 1
         m.tube([1.2, 15.8, 1], [1.2, 16.1, 1], 1.72, 1.53, 0xff5611, 7)
