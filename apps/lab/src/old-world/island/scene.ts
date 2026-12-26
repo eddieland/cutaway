@@ -1,7 +1,8 @@
-import { figure, fragments, pose, tools } from '../actors.ts'
+import { sleeve, fragments, pose, tools } from '../actors.ts'
 import { text } from '../art.ts'
 import { feathers, fenLatch, kilnRam, maltRook, pincer } from '../combat/quarry.ts'
 import { Contacts } from '../contact.ts'
+import { freight } from '../freight.ts'
 import { Lights } from '../lights.ts'
 import { fabric } from '../materials.ts'
 import { clamp, gold, Mesh, oak, timber } from '../mesh.ts'
@@ -11,6 +12,7 @@ import type { Batch } from '../renderer.ts'
 import { beat } from '../skills/cut.ts'
 import { bead, cap, pole, sleeper, stem } from '../skills/wharf.ts'
 import { Splats } from '../splats.ts'
+import { wardrobe, detailAt } from '../wardrobe.ts'
 import { tree, fire } from '../wild.ts'
 import { thing } from '../world.ts'
 import { bellwick, ferry, sail, shore, wheel } from './harbor.ts'
@@ -53,18 +55,6 @@ function model(b: Batch, x: number, y: number, z: number, yaw: number, size: num
     b.data[i + 7] = age
 }
 
-function sleeve(count: number) {
-    const m = figure(count === 0 ? 2 : 0, true)
-    m.dye = 0
-    m.bone = 10
-    for (let i = 0; i < count; i++) {
-        const y = 0.87 + i * 0.139
-        m.tube([-0.28, y, 0], [-0.28, y + 0.091, 0], 0.118, 0.12, gold)
-        m.tube([-0.398, y, 0], [-0.398, y + 0.09, 0], 0.077, 0.031, 0xffd344)
-    }
-    return m
-}
-
 export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, p: Passage, w: Walker) {
     const view = new View()
     const gpu = renderer(canvas, view)
@@ -92,7 +82,16 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
     const kit = gpu.upload(tools(), 1)
     const bow = gpu.upload(grip(true), 2)
     const rod = gpu.upload(grip(false), 1)
-    const crowd = gpu.upload(figure(1, true), 10)
+    const crowd = wardrobe(gpu, 10)
+    const cargo = [gpu.upload(freight(1), 1), gpu.upload(freight(2), 1)]
+    const passengers = new Float32Array(3)
+    let nell = 0
+    let load = 0
+    function detail(x: number, z: number, depth: boolean) {
+        const d = Math.hypot(x - view.x, z - view.z, 1 - view.y)
+        const px = (2.46 * view.f) / d
+        return depth ? clamp((px - 68) / 20) : detailAt(px)
+    }
     const bird = gpu.upload(maltRook(), 1)
     const wing = gpu.upload(feathers(), 2)
     const ram = gpu.upload(kilnRam(), 2)
@@ -117,7 +116,7 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         shell,
         claw,
     ]
-    const bodies = [...heroes, kit, bow, rod, crowd]
+    const bodies = [...heroes, kit, bow, rod, ...cargo]
     const splats = new Splats()
     const hero = thing(0, 0, 0, 1, 2, 'You', '', '')
     const target = thing(0, 0, 0, 1, 2, '', '', '')
@@ -344,8 +343,9 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                 poseId,
                 0,
                 0,
-                p.build === 'Round' ? 2 : 0,
+                (p.build === 'Round' ? 2 : 0) + tool * 4,
                 17,
+                f ? 2 : 1,
             )
             if (tool) {
                 pose(
@@ -366,8 +366,29 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                 )
             }
         }
-        pose(crowd, 0, 0, 0, -0.36, 0x258771, 0x49332e, 0xbc7e45, 0x67371a, 0, 0.08, Math.sin(time * 2) * 0.34, 1, 3)
-        pose(crowd, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 0, 23)
+        const pack = cargo[load - 1]
+        if (pack) {
+            pose(pack, hx, hero.y, hz, yaw, color, 0, 0, 0, poseId, 0, 0, 0, 17)
+        }
+        crowd.wear(1, detail(0, 0, depth), 0, 0, 0, -0.36, 0x258771, 0x49332e, 0xbc7e45, 0x67371a, nell, 0, 0, 0, 3, 1)
+        crowd.wear(
+            1,
+            detail(7.37, -5.61, depth),
+            7.37,
+            0,
+            -5.61,
+            1.26,
+            0x2f60b6,
+            0x584f33,
+            0xd29051,
+            0x683a1f,
+            visitor,
+            0,
+            0,
+            6,
+            23,
+            2,
+        )
         pose(bow, 7.37, 0, -5.61, 1.26, 0x2f60b6, 0x584f33, 0xd29051, 0x683a1f, visitor, 0, 0, 24, 23)
         // Each sale empties one place on shore and fills a particular seat.
         for (let i = 0; i < 3; i++) {
@@ -382,8 +403,9 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                     ? -4.44
                     : 5.5
             const z = aboard ? sz - u * Math.sin(boatYaw) + v * Math.cos(boatYaw) : i === 0 ? -5 : i === 1 ? -1 : -7.05
-            pose(
-                crowd,
+            crowd.wear(
+                1,
+                detail(x, z, depth),
                 x,
                 aboard ? sy : 0,
                 z,
@@ -392,11 +414,12 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                 0x483c4e,
                 0xdb9057,
                 0x33251b,
+                passengers[i] ?? 0,
                 0,
-                0.1,
-                0.25 * Math.cos(time * 2 + i),
-                i,
+                0,
+                0,
                 i + 4,
+                aboard ? 1 : i === 1 ? 2 : 0,
             )
         }
         if (state.sailing) {
@@ -405,24 +428,29 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
                 if ((i === 0 && !p.sold.roll) || (i === 1 && !p.sold.shafts) || (i === 2 && !p.sold.scale)) {
                     continue
                 }
-                pose(
-                    crowd,
-                    i % 2 === 0 ? -1.41 : 1.42,
+                const x = i % 2 === 0 ? -1.41 : 1.42
+                const z = -38.6 - (i < 3 ? i : 0) * 1.46
+                crowd.wear(
+                    i === 3 ? 6 : 1,
+                    detail(x, z, depth),
+                    x,
                     0,
-                    -38.6 - (i < 3 ? i : 0) * 1.46,
+                    z,
                     0.2 * i,
-                    coats[i] ?? 0,
+                    i === 3 ? 0xf1e2bd : (coats[i] ?? 0),
                     0x303c49,
                     0xd8a57c,
                     0x59321b,
                     0,
                     0.22,
                     0.76 * Math.sin(time * 4 + i) - 0.88,
-                    1,
+                    0,
                     9 + i,
+                    1,
                 )
             }
         }
+        crowd.draw()
         for (const b of bodies) {
             gpu.draw(b, 1)
         }
@@ -489,12 +517,19 @@ export function scene(canvas: HTMLCanvasElement, ink: CanvasRenderingContext2D, 
         hero.z = hz
         camera(dt)
         rig.count = 0
-        poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving))
+        const pieces = p.stock.wood + p.stock.sheaf
+        load = f || tool || state.sailing ? 0 : pieces >= 4 ? 2 : pieces > 0 ? 1 : 0
+        poseId = rig.pose(moving, -moving, moving, tool, swing, time, 0, Math.abs(moving), load)
         if (fallen) {
             hero.y += 0.2 * fallen
             rig.fall(fallen)
         }
         visitor = rig.pose(0, 0, 0, 6, f?.guest?.due === (f?.beat ?? 0) + 1 ? state.fraction * impact : 0)
+        nell = rig.pose(0, 0.08, Math.sin(time * 2) * 0.34, 0, 0, time)
+        for (let i = 0; i < 3; i++) {
+            const aboard = i === 0 ? p.sold.roll : i === 1 ? p.sold.shafts : p.sold.scale
+            passengers[i] = rig.pose(0, 0.1, 0.25 * Math.cos(time * 2 + i), 0, 0, time + i, 0, 0, aboard ? 4 : 0)
+        }
         gpu.uploadRig(rig)
         field.x = -16
         field.z = -16

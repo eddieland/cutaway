@@ -11,6 +11,7 @@ import { Quality, levels } from './quality.ts'
 import { View, renderer } from './renderer.ts'
 import type { Batch } from './renderer.ts'
 import { tuft, pebble, verge } from './verge.ts'
+import { detailAt, wardrobe } from './wardrobe.ts'
 import { colossus, fire, stump, tree } from './wild.ts'
 import type { Thing } from './world.ts'
 import { build } from './world.ts'
@@ -40,20 +41,14 @@ const houses = world.houses.map((h) => ({
     door: gpu.upload(h.door),
     o: h.target,
 }))
-const costumes = [0, 1, 2, 3].map((s) => gpu.upload(figure(s, s === 3), s === 3 ? 1 : limit))
-const close = [0, 1, 2].map((s) => gpu.upload(figure(s, true), limit))
+const town = wardrobe(gpu, limit)
+const people = gpu.upload(figure(3, true), 1)
 const hands = gpu.upload(tools(), limit + 1)
 const chips = gpu.upload(fragments(1), maxRigs)
 const dust = gpu.upload(fragments(2), maxRigs)
 const sparks = gpu.upload(fragments(4), maxRigs)
 const rig = new Rig()
 const rows = new Float32Array(limit)
-const guard = costumes[3]
-if (!guard) {
-    throw new Error('No guard')
-}
-const people = guard
-const distant = gpu.upload(figure(-1), limit)
 const trees = [0, 1, 2, 3, 4].map((k) => gpu.upload(tree(k, false), world.trees.length))
 const canopies = [0, 1, 2, 3].map((k) => gpu.upload(tree(k, true), world.trees.length))
 const stumps = gpu.upload(stump(), world.trees.length)
@@ -139,6 +134,12 @@ function garmentMotion(id: number, yaw: number, moving: boolean, dt: number) {
     trails[id] = moving ? 1 : (trails[id] ?? 0) * Math.exp(-dt * 4.7)
     lastAngle[id] = yaw
 }
+function rigRadius(level: number) {
+    return 14 + level * 3
+}
+function angleByte(angle: number) {
+    return Math.round(((angle + 4) * 255) / 8)
+}
 function animate(t: number, swing: number, dt: number) {
     rig.count = 0
     const dance = state.dance > t
@@ -155,7 +156,7 @@ function animate(t: number, swing: number, dt: number) {
         trails[0],
     )
     strike(hero, state.target, state.angle, state.tool, phase, t)
-    const radius = quality.level === 2 ? 16 : quality.level === 1 ? 10 : 7
+    const radius = rigRadius(quality.level)
     for (let i = 0; i < state.count; i++) {
         const a = state.people[i]
         if (!a) {
@@ -170,7 +171,7 @@ function animate(t: number, swing: number, dt: number) {
         const clock = swingTime(t, i) % 1
         const tool = a.tool === 4 && parries(t, i) ? 6 : a.tool
         garmentMotion(i + 1, a.angle, a.moving, dt)
-        rows[i] = rig.pose(a.step, a.left, a.right, tool, clock, t + i * 1.71, inertia[i + 1], trails[i + 1])
+        rows[i] = rig.pose(a.step, a.left, a.right, tool, clock, t + i * 1.71, inertia[i + 1], trails[i + 1], a.load)
         const target = a.role < 0 ? a.job : (world.trees[(o.x > 0 ? 2 : 0) + (o.z < 0 ? 1 : 0)] ?? a.job)
         strike(o, target, a.angle, tool, clock, t)
     }
@@ -334,7 +335,7 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         0,
         3 + 4 * state.tool,
     )
-    const near = depth ? 9 + level * 3 : 16 + level * 2.5
+    const pixels = view.f * (level === 0 ? 1.54 : level === 1 ? 1.87 : 2.23)
     view.project(hero.x, hero.y + 1, hero.z)
     const focusY = view.sy
     const focusDepth = view.depth
@@ -360,17 +361,22 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
         if (depth && range > (22 + level * 7) ** 2 && !state.flight) {
             continue
         }
-        const detailed = (rows[i] ?? 0) < -1 && (!depth || range < 100)
-        const b =
-            range > near * near && !(a.tool && range < 324)
-                ? distant
-                : ((detailed ? close : costumes)[a.hat] ?? distant)
-        const step = b === distant ? a.step : (rows[i] ?? a.step)
-        if (a.tool && b !== distant) {
-            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, step, a.left, a.right, a.hat + a.tool * 4, i + 1)
+        const row = rows[i] ?? a.step
+        const posed = row < -1
+        const meters = Math.sqrt(range)
+        const px = pixels / meters
+        const detail = depth ? clamp((px - 125) / 18) : detailAt(px)
+        const blend = posed ? clamp(1 - ((a.tool ? 18 : rigRadius(level)) - meters) * 0.5) : 0
+        const propFade = Math.floor(blend * 7)
+        const angles = blend > 0 ? angleByte(a.step) * 65536 + angleByte(a.left) * 256 + angleByte(a.right) : a.right
+        const tool = a.tool && posed ? a.tool : 0
+        const load = posed ? a.load : 0
+        if (tool) {
+            pose(hands, o.x, o.y, o.z, a.angle, 0, 0, 0, 0, row, a.left, a.right, a.hat + tool * 4, i + 1, 0, propFade)
         }
-        pose(
-            b,
+        town.wear(
+            a.style,
+            detail,
             o.x,
             o.y,
             o.z,
@@ -379,23 +385,21 @@ function scene(t: number, day: number, phase: number, distance: number, depth: b
             a.pants,
             a.skin,
             a.hair,
-            step,
-            a.left,
-            a.right,
-            a.hat + a.tool * 4,
+            row,
+            blend > 0 ? 8 + blend : a.left,
+            angles,
+            tool,
             i + 1,
+            tool ? 2 : i % 3,
+            load,
+            propFade,
         )
     }
-    gpu.draw(distant, 1)
+    town.draw()
     if (state.tool) {
         hands.data.set(people.data, hands.size++ * 12)
     }
-    for (const b of costumes) {
-        gpu.draw(b, 1)
-    }
-    for (const b of close) {
-        gpu.draw(b, 1)
-    }
+    gpu.draw(people, 1)
     gpu.draw(hands, 1)
     if (!depth || level > 0) {
         ground()

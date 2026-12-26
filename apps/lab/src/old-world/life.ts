@@ -85,13 +85,25 @@ function resident(i: number, random: () => number, world: World) {
     const role = i < 36 ? i % 6 : -1
     const job = world.jobs[n] ?? world.horn
     const path = world.routes[n] ?? [index(0, 0)]
+    const color = shade(pick(coats, random()), 0.69 + random() * 0.51)
+    const pants = shade(pick(coats, random()), 0.42 + random() * 0.43)
+    const skin = pick(skins, random())
+    const locks = pick(hair, random())
+    const hat = Math.floor(random() * 3)
+    const forge = i === 4 || i === 10 || (role < 0 && job.verb === 'Smith')
+    const crew = role < 0 && job.verb === 'Fish'
+    const dairy = role === 3 || (role < 0 && i % 13 === 0 && !forge && !crew)
+    const style = forge ? 5 : crew ? 6 : dairy ? 4 : hat
+    const dye = forge ? 0xb8442d : crew ? 0xf1e2bd : 0x61a38d
     return {
         target: alt,
-        coat: shade(pick(coats, random()), 0.69 + random() * 0.51),
-        pants: shade(pick(coats, random()), 0.42 + random() * 0.43),
-        skin: pick(skins, random()),
-        hair: pick(hair, random()),
-        hat: Math.floor(random() * 3),
+        style,
+        load: 0,
+        coat: style >= 4 ? shade(dye, 0.87 + 0.17 * Math.abs(Math.sin(i * 2.37))) : color,
+        pants,
+        skin,
+        hair: locks,
+        hat,
         angle: 0,
         step: 0,
         left: 0,
@@ -239,6 +251,8 @@ export function act(person: Resident, i: number, t: number, call: number, world:
     a.z = z
     a.y = world.land.height(x, z)
     person.moving = walk > 0
+    person.load =
+        !tool && !dance && walk && (n === 2 || i % 9 === 0) ? (person.style === 4 ? 3 : 1 + (Math.floor(i / 6) % 3)) : 0
     person.tool = tool
     person.step = walk * s * 0.69
     person.left =
