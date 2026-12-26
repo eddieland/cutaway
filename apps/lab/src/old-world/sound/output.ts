@@ -47,6 +47,9 @@ export class Output {
     private priority = 0
     private last = -1
 
+    get silentClock() {
+        return !this.audio
+    }
     get now() {
         return this.audio?.currentTime ?? 0
     }
