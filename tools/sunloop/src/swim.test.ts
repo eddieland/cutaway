@@ -49,22 +49,23 @@ test('a stroke has momentum, a dive costs air, resurfacing restores it', () => {
     assert.equal(s.air, 1)
 })
 
+function play() {
+    const s = new Swim()
+    s.guide = true
+    until(s, 47)
+    s.diving = true
+    until(s, 57)
+    s.release()
+    visit(s, 'pier')
+    until(s, 177)
+    visit(s, 'bell')
+    until(s, 253)
+    visit(s, 'kite')
+    until(s, 420)
+    return s
+}
+
 test('the same inputs produce the same swim, including the delayed tide', () => {
-    function play() {
-        const s = new Swim()
-        s.guide = true
-        until(s, 47)
-        s.diving = true
-        until(s, 57)
-        s.release()
-        visit(s, 'pier')
-        until(s, 177)
-        visit(s, 'bell')
-        until(s, 253)
-        visit(s, 'kite')
-        until(s, 420)
-        return s
-    }
     const a = play()
     assert.equal(a.delayed, pace.hz * (reprieve.pier + reprieve.bell + reprieve.kite))
     assert.deepEqual(a, play())
