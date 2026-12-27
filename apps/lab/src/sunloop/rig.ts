@@ -1,6 +1,6 @@
 import { gunwale } from './holiday.ts'
 import { model } from './model.ts'
-import { Paint, cream, gold, ink, red } from './paint.ts'
+import { Paint, cream, gold, ink, red, hash } from './paint.ts'
 
 export const [launch, sails] = await Promise.all([
     model(new URL('./art/launch.bin', import.meta.url)),
@@ -38,9 +38,54 @@ export function hemp(p: Paint, x: number, y: number, z: number, X: number, Y: nu
     }
 }
 const edge = (a: number) => 0.624 + Math.max(0, Math.abs(a - 0.5) - 0.24) ** 2 * (1.84 + a)
+function locker(p: Paint) {
+    // Raised teak lip, caulked planks, two folded hinges and a line flaked
+    // onto the bench beside a canvas cushion.
+    for (const s of [-1, 1]) {
+        p.rod(teak, 0.021, 0.98, s * 0.621, 1.534, 0.98, s * 0.621, 0.026)
+        p.box(brass, 0.46, 0.938, s * 0.663, 0.19, 0.076, 0.021)
+        p.rod(0xffd38a, 0.36, 0.981, s * 0.663, 0.56, 0.981, s * 0.663, 0.019)
+        for (let i = 0; i < 6; i++) {
+            const x = 0.185 + i * 0.231
+            p.rod(0xc47f44, x - 0.112, 0.994, s * 0.01, x - 0.112, 0.994, s * 0.596, 0.007)
+            p.drum(0x754320, x, 1.001, s * 0.526, 0.012, 0.012, 0.004)
+        }
+        for (let i = 0; i < 9; i++) {
+            const x = -1.61 + s * 0.641
+            p.drum(brass, x, 0.834, -0.399 + i * 0.1, 0.011, 0.012, 0.008)
+        }
+    }
+    p.ball(0xd36134, -1.752, 0.862, 0.16, 0.531, 0.111, 0.321)
+    for (let i = 0; i < 8; i++) {
+        const y = 0.64 + i * 0.015
+        for (let j = 0; j < 36; j++) {
+            const a = j * 0.17453 + i * 0.015
+            const b = a + 0.17453
+            p.rod(
+                i % 2 ? 0xbd8242 : 0xf3bc6e,
+                -0.49 + Math.cos(a) * 0.228,
+                y,
+                0.575 + Math.sin(a) * 0.206,
+                -0.49 + Math.cos(b) * 0.228,
+                y,
+                0.575 + Math.sin(b) * 0.206,
+                0.015,
+            )
+        }
+    }
+    hemp(p, -0.49, 0.752, 0.786, -1.812, 0.775, 0.913, 0.018, 0.095)
+    for (let j = 0; j < 162; j++) {
+        const a = hash(j * 13.666)
+        const x = a * 3.74 - 1.87
+        const z = hash(j + 314) > 0.5 ? 1.095 : -1.095
+        const y = 0.447 + 0.164 * hash(j)
+        p.rock(j % 2 ? 0xbb9772 : 0xe5cda4, x, y, z, 0.003 + 0.024 * hash(j + 7), 0.004, 0.0014)
+    }
+}
 export function boat() {
     const p = new Paint()
     gunwale(p)
+    locker(p)
     p.rod(teak, 0, 0.6, 0, 0, 6.71, 0, 0.052)
     p.rod(wood, 0, 0.78, 0.02, 0, 6.64, 0.02, 0.046)
     p.rod(teak, 0, 1, 0, -3.32, 1.105, 0.13, 0.049)

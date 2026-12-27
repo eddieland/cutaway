@@ -75,7 +75,7 @@ def sails():
                 x = (u*span + 0.166) * (1 if jib else -1)
                 y = 1.045+(4.98 if jib else 5.25)*t + u*(0.058 if jib else 0.105)
                 camber=math.sin(u*math.pi)*0.155 + 0.035*math.sin(v*math.pi)
-                z=span*camber + 0.113*u + 0.025*math.cos(5*u+t)
+                z=-span*camber + 0.113*u + 0.025*math.cos(5*u+t)
                 return x,y,z
             panels.append(strip('Sailcloth',cloth,24,8,0.009))
 

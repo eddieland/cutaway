@@ -1,6 +1,6 @@
 import { BoxGeometry } from 'three'
 
-import { cream, ink, Paint } from './paint.ts'
+import { cream, ink, Paint, hash } from './paint.ts'
 
 const lemon = 0xf6b33d
 export const marine = 0x348eb8
@@ -108,21 +108,62 @@ export function gunwale(p: Paint) {
 
 // One impression in metres. The heel slips diagonally before the fingertips lose contact.
 function print(p: Paint, cx: number, dry: number, faint: number) {
-    const start = p.positions.length
-    p.rock(dry, 0.95, 0.505, 1.098, 0.066, 0.065, 0.006)
-    p.rock(faint, 0.89, 0.46, 1.097, 0.089, 0.044, 0.005)
-    p.rod(dry, 0.904, 0.506, 1.099, 0.845, 0.549, 1.1, 0.016)
-    for (let i = 0; i < 4; i++) {
-        const x = 0.907 + i * 0.03
-        const y = 0.61 - 0.009 * (i - 1) ** 2
-        p.rod(dry, x, 0.532, 1.101, x + (i - 1) * 0.013, y, 1.101, 0.011)
-        p.rock(dry, x + (i - 1) * 0.013, y, 1.101, 0.014, 0.018, 0.005)
-        p.tri(faint, x, 0.483, 1.1, x - 0.081, 0.412, 1.1, x - 0.043, 0.456, 1.1)
-        p.tri(i % 2 === 0 ? faint : dry, x, 0.641, 1.095, x + 0.024, 0.641, 1.095, x + 0.19, 0.641, 1.058 - i * 0.021)
+    // Very thin dabs lie in the plane of the painted rail. The lighter
+    // heel and broken edges catch where an open hand slips sideways.
+    const dab = (u: number, y: number, w: number, h: number, r: number, c: number, offset: number) => {
+        const z = 1.0966 + offset
+        for (let j = 0; j < 17; j++) {
+            const a = (j * 2 * Math.PI) / 17
+            const b = ((j + 1) * 2 * Math.PI) / 17
+            const x = cx + u
+            const ax = w * Math.cos(a)
+            const ay = h * Math.sin(a)
+            const bx = w * Math.cos(b)
+            const by = h * Math.sin(b)
+            const sn = Math.sin(r)
+            const cs = Math.cos(r)
+            p.tri(
+                c,
+                x,
+                y,
+                z,
+                x + ax * cs - ay * sn,
+                y + ax * sn + ay * cs,
+                z,
+                x + bx * cs - by * sn,
+                y + bx * sn + by * cs,
+                z,
+            )
+        }
     }
-    p.rock(faint, 1.17, 0.642, 1.054, 0.13, 0.003, 0.03)
-    for (let j = start; j < p.positions.length; j += 3) {
-        p.positions[j] = (p.positions[j] ?? 0) + cx - 0.95
+    dab(-0.046, 0.471, 0.071, 0.032, 0.41, faint, 0)
+    dab(-0.014, 0.486, 0.048, 0.031, 0.18, dry, 0.0003)
+    dab(0.002, 0.518, 0.055, 0.031, 0.087, dry, 0.0005)
+    dab(-0.063, 0.521, 0.038, 0.012, -0.59, dry, 0.0004)
+    dab(-0.094, 0.542, 0.016, 0.011, -0.64, dry, 0.0002)
+    for (let i = 0; i < 4; i++) {
+        const x = (i - 1.5) * 0.029
+        const y = 0.609 - 0.011 * (i - 1) ** 2
+        const a = 0.17 - 0.159 * i
+        dab(x, 0.547 + (y - 0.55) * 0.28, 0.01, (y - 0.523) * 0.363, a, dry, 0.0008)
+        dab(x - 0.054 * a, y, 0.011, 0.014, a, dry, 0.0009)
+        for (let j = 0; j < 12; j++) {
+            const u = x - 0.008 * j
+            const v = 0.483 - 0.0054 * j + hash(i * 13 + j) * 0.014
+            dab(u, v, 0.011, 0.0031, 0.62, j % 3 ? faint : dry, 0.0002 + j * 0.000085)
+        }
+        p.tri(
+            i % 2 ? faint : dry,
+            cx + x,
+            0.639 + i * 0.0003,
+            1.095,
+            cx + x + 0.017,
+            0.639 + i * 0.0003,
+            1.095,
+            cx + 0.27,
+            0.639 + i * 0.0003,
+            1.058 - i * 0.021,
+        )
     }
 }
 export function impression() {

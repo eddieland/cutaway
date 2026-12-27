@@ -139,7 +139,7 @@ export class View {
     readonly line = add(this.scene, 'silk', rope(), this.light.paint)
     readonly spots = add(this.scene, 'lanterns', lights(), this.light.paint)
     readonly pier = add(this.scene, 'pier', pier(), this.light.hull)
-    readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
+    readonly ship = add(this.scene, 'day-boat', boat(), this.light.hull)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
     readonly ring = add(this.scene, 'gold', hoop(), this.light.vinyl)
     readonly bracelet = add(this.left, 'saved-ring', wristRing(), this.light.paint)
@@ -245,7 +245,11 @@ export class View {
             amplitude * (1 - s.hand.grip) * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
         const rung =
             s.attached === 'pier' ? ease(clock - s.arrived, 0.66, 2.3) * (1 - ease(t, tide.gather, tide.below)) : 0
-        cam.position.set(s.x, title ? 1.14 : s.y + bob + 0.436 * rung, s.z)
+        // Keep the eye over the coaming as the deck rolls under the swimmer.
+        const rail = s.aboard
+            ? (1 - s.boarding) * ease(clock - s.arrived, 0, 0.85) * (1 - ease(t, tide.gather, tide.below))
+            : 0
+        cam.position.set(s.x, title ? 1.14 : s.y + bob + 0.436 * rung, s.z + 0.237 * rail)
         cam.rotation.set(
             title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch + amplitude * 0.046 * s.hand.recoil,
             -s.yaw,

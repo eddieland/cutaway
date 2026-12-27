@@ -134,7 +134,7 @@ export class Lens {
         // Independent beads stick, run and stretch. Their different masses set
         // the moment they break free of the film and the speed of the slide.
         const mass = pow(p.z, 3.2)
-        const radius = mass.mul(0.021).add(0.0023)
+        const radius = mass.mul(0.013).add(0.0018)
         const age = this.beads.oneMinus()
         const slide = age.sub(p.z.oneMinus().mul(0.65)).max(0)
         const drop = slide.mul(slide).mul(mass).mul(0.81)
@@ -152,10 +152,10 @@ export class Lens {
         const curve = corner.x.add(sin(corner.y.mul(2.4).add(p.z.mul(17))).mul(0.092))
         const rad = length(vec2(curve, corner.y))
         const skin = smoothstep(0.78, 0.96, rad).oneMinus()
-        const pearl = smoothstep(0.076, 0.327, length(corner.sub(vec2(-0.31, 0.418)))).oneMinus()
-        const crescent = smoothstep(0.45, 0.77, rad).mul(smoothstep(-0.19, 0.69, corner.y.negate()))
-        const shine = pearl.add(crescent).clamp()
-        const shadow = smoothstep(0.31, 0.81, rad).mul(0.32)
+        const pearl = smoothstep(0.042, 0.256, length(corner.sub(vec2(-0.31, 0.418)))).oneMinus()
+        const crescent = smoothstep(0.61, 0.9, rad).mul(smoothstep(0.09, 0.86, corner.y.negate().add(curve.mul(0.64))))
+        const shine = pearl.add(crescent.mul(0.68)).clamp()
+        const shadow = smoothstep(0.31, 0.81, rad).mul(0.23)
         const alpha = skin.mul(shadow.add(shine.mul(0.91)).add(0.096)).mul(this.beads)
         const outer = smoothstep(0.17, 0.42, length(streamlet.sub(0.5))).toVarying()
         this.spray.fragmentNode = vec4(mix(vec3(0.01, 0.123, 0.21), vec3(1.3, 1.23, 0.99), shine), alpha.mul(outer))
