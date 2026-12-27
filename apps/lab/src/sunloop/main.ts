@@ -1,6 +1,7 @@
 import { createGfx } from '@cutaway/gfx'
 
-import { tide } from './pace.ts'
+import { badge, entries, feedback, visit, distanceTo, nearby, stops } from './attempts.ts'
+import { actions, tide } from './pace.ts'
 import { instruction } from './relay.ts'
 import { Swim, delta } from './swim.ts'
 import { View } from './view.ts'
@@ -16,6 +17,9 @@ function element<T extends HTMLElement = HTMLElement>(id: string) {
 }
 const canvas = element<HTMLCanvasElement>('bay')
 const start = element<HTMLButtonElement>('start')
+const chart = element<HTMLDialogElement>('chart')
+const explore = element('map')
+const use = element('use')
 const menu = element<HTMLDialogElement>('menu')
 const gentle = element<HTMLInputElement>('gentle')
 const low = element<HTMLInputElement>('low')
@@ -57,7 +61,29 @@ function submerge() {
         s.diving = !s.diving
     }
 }
+function openChart() {
+    s.release()
+    const places = element('places')
+    places.replaceChildren()
+    for (const [stop, label] of entries) {
+        const button = document.createElement('button')
+        const distance = Math.round(distanceTo(s, stop))
+        button.textContent = distance > 0 ? `${label} · ${distance} m` : label
+        button.onclick = () => {
+            visit(s, stop)
+            chart.close()
+        }
+        places.append(button)
+    }
+    chart.showModal()
+}
 function input() {
+    explore.onclick = openChart
+    element('cancel').onclick = () => chart.close()
+    chart.onclose = () => {
+        then = 0
+    }
+    use.onclick = () => visit(s, s.trip || s.attached ? null : nearby(s))
     start.onclick = begin
     element('again').onclick = begin
     element('about').onclick = openMenu
@@ -105,7 +131,7 @@ function input() {
     }
     const keys = new Set<string>()
     function key(e: KeyboardEvent) {
-        if (title || menu.open) {
+        if (title || menu.open || chart.open || s.finished) {
             return
         }
         const k = e.key.toLowerCase()
@@ -114,6 +140,10 @@ function input() {
         }
         if (e.type === 'keydown') {
             if (e.repeat) {
+                return
+            }
+            if (k === 'e' && s.time < actions.lastCall) {
+                openChart()
                 return
             }
             if (k === 'escape' || k === 'p') {
@@ -149,14 +179,19 @@ function hud() {
     const t = s.time
     score.textContent = `${s.rings} ${s.rings === 1 ? 'ring' : 'rings'}`
     help.textContent = t < 16 ? directions : ''
-    task.textContent = instruction(s)
+    const near = nearby(s)
+    task.textContent = feedback(s) || instruction(s)
+    explore.hidden = t >= actions.lastCall
+    use.hidden = explore.hidden || !(s.trip || s.attached || near)
+    use.textContent = s.trip ? 'Stop' : s.attached ? 'Let go' : near ? (stops[near] ?? '') : ''
+    dive.hidden = s.aboard
     progress.hidden = s.progress === 0 || s.done
     progress.value = s.progress
     play.hidden = t > tide.below
     finish.hidden = !s.finished
     if (s.finished) {
         const sec = Math.floor(s.clock.timeS)
-        result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  Free swim`
+        result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  ${badge(s)}`
     }
     air.hidden = s.air > 0.99
     air.value = s.air
@@ -187,7 +222,7 @@ async function main() {
     }
     function animate(ms: number) {
         requestAnimationFrame(animate)
-        if (document.hidden || menu.open || s.clock.paused || s.finished) {
+        if (document.hidden || menu.open || chart.open || s.clock.paused || s.finished) {
             then = 0
             return
         }

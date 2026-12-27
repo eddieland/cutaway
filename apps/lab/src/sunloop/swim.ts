@@ -1,5 +1,7 @@
 import { FixedClock } from '@cutaway/core'
 
+import type { Attempt } from './attempts.ts'
+import { berth, underway } from './attempts.ts'
 import { course, pace, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
@@ -48,6 +50,20 @@ const lap = [
 export class Swim {
     readonly clock = new FixedClock(1 / pace.hz)
     time = 0
+    trip: Attempt | null = null
+    attached: Attempt | null = null
+    choice: Attempt = 'float'
+    arrived = -100
+    failedAt = -100
+    visited = new Set<Attempt>()
+    wait = 0
+    delayed = 0
+    get aboard() {
+        return this.attached === 'boat' || (this.choice === 'boat' && this.time >= tide.measure)
+    }
+    get riding() {
+        return this.trip !== null || this.guide
+    }
     x = 0
     z = 16
     y = 0.34
@@ -94,7 +110,7 @@ export class Swim {
         return ease(this.time, tide.gather, tide.dark)
     }
     get showRing() {
-        return !this.done && this.leg < 15
+        return !this.trip && !this.attached && !this.done && this.leg < 15
     }
     get focus() {
         return this.angle
@@ -110,6 +126,8 @@ export class Swim {
         this.offset = course.sweepM * ease(t, tide.lip, tide.open + 14)
         this.shipX = -9 - 7 * ease(t, tide.stern, tide.undertow) + 12 * ease(t, tide.lip, tide.open)
         this.shipZ = -6 - 8 * ease(t, tide.stern, tide.undertow) - this.offset
+        const slide = ease(this.clock.timeS - this.arrived, 14, 23) * (this.choice === 'boat' ? 1 : 0)
+        this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
         this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
         this.bellY = -3.7 * ease(t, tide.vanishing, tide.vanishing + 6) * (1 - ease(t, tide.back - 4, tide.back))
@@ -154,21 +172,26 @@ export class Swim {
         }
         this.clock.step()
         const dt = this.clock.stepS
-        this.time = this.clock.timeS
+        if (this.wait > 0 && this.clock.tick % 2 === 0) {
+            this.wait--
+            this.delayed++
+        }
+        this.time = (this.clock.tick - this.delayed) * dt
         const t = this.time
         const previous = this.offset
         this.sea()
         this.goal()
+        berth(this)
         this.look(this.turn * dt * 1.95, this.tilt * dt * 1.25)
         const aim = delta(this.focus - this.yaw)
-        if (this.guide) {
+        if (this.riding && !this.attached) {
             this.look(
                 clamp(aim, -0.55, 0.55) * dt * 4,
                 (Math.atan2(this.targetY - this.y, Math.max(2, this.range)) - this.pitch) * dt * 3,
             )
         }
         const brake = this.leg >= 3 && this.leg < 15 && this.leg !== 5 ? clamp((this.range - 0.55) * 1.1) : 1
-        const push = this.guide ? clamp(1.3 - Math.abs(aim)) * brake : this.forward
+        const push = this.attached ? 0 : this.riding ? clamp(1.3 - Math.abs(aim)) * brake : this.forward
         const effort = Math.min(1, Math.hypot(push, this.side))
         this.effort += (effort - this.effort) * dt * 5
         this.idle = effort > 0.05 ? 0 : this.idle + dt
@@ -196,10 +219,17 @@ export class Swim {
         const down = this.diving && !this.catching && this.depth < 18
         const arrest = this.guide && this.targetY < -1 && this.y < this.targetY + 0.08
         const taken = 42 * this.sink ** 2
-        const lift = clamp((this.surface + 0.33 - this.y - taken) * 5, -3.5, 2.3)
+        const lift = clamp(
+            (this.surface + (this.aboard && t < tide.gather ? 1.84 : 0.33) - this.y - taken) * 5,
+            -3.5,
+            2.3,
+        )
         this.vy += ((down && this.sink === 0 ? (arrest ? 0 : -pace.diveMps) : lift) - this.vy) * dt * 5
         this.y = Math.max(sand(this.x, this.z) + 0.52, this.y + dt * this.vy)
-        collect(this)
+        underway(this)
+        if (!this.trip && !this.attached) {
+            collect(this)
+        }
         if (this.idle > pace.idleS && t >= tide.measure && this.turn === 0 && this.tilt === 0) {
             const tilt = t < tide.gather ? -0.48 : -0.48 + 1.92 * ease(t, tide.gather, tide.below)
             this.look(delta(this.angle - this.yaw) * dt * 0.35, (tilt - this.pitch) * dt * 0.4)

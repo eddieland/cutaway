@@ -34,6 +34,16 @@ function birds() {
     }
     return p.geometry()
 }
+function wake() {
+    const p = new Paint()
+    for (let i = 0; i < 72; i++) {
+        const u = hash(i)
+        const x = 3 + u * 7
+        const z = (i % 2 === 0 ? 1 : -1) * (0.33 + u * 2 + hash(i + 92) * 0.46)
+        p.tri(cream, x, 0, z, x + 0.6, 0, z + 0.1, x + 0.86, 0, z + 0.19)
+    }
+    return p.geometry()
+}
 function rope() {
     const p = new Paint()
     p.rod(0x674436, 0, 0, 0, 0, -1, 0, 0.035)
@@ -55,6 +65,7 @@ export class View {
     readonly light = new Light()
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
     readonly water = add(this.scene, 'water', this.grid(), this.light.sea)
+    readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
     readonly ring = add(this.scene, 'gold', hoop(), this.light.paint)
@@ -112,7 +123,10 @@ export class View {
         this.light.width.value = course.shadeWidthM / 2
         this.light.close.value = ease(t, tide.below + 5, tide.dark)
         this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
-        this.ship.rotation.set(0.03 * Math.sin(clock), -0.16, 0.04 * Math.cos(clock))
+        const heel = s.choice === 'boat' ? ease(t, tide.gather, tide.below) : 0
+        this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
+        this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
+        this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
         this.cable.position.copy(this.bell.position)
         this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)

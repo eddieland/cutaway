@@ -1,10 +1,13 @@
+import type { Attempt } from './attempts.ts'
+import { visit } from './attempts.ts'
 import { pace } from './pace.ts'
 import { Swim } from './swim.ts'
 import type { View } from './view.ts'
 
 interface Choice {
     at: number
-    keys: Partial<Pick<Swim, 'yaw' | 'pitch' | 'forward' | 'side' | 'diving' | 'guide' | 'turn' | 'tilt'>>
+    visit?: Attempt | null
+    keys?: Partial<Pick<Swim, 'yaw' | 'pitch' | 'forward' | 'side' | 'diving' | 'guide' | 'turn' | 'tilt'>>
 }
 
 // All times use elapsed seconds except start(), which takes minutes.
@@ -15,6 +18,9 @@ export function controls(view: View, swim: Swim, begin: () => void, draw: () => 
         for (let i = 0; i < count; i++) {
             const event = script[index]
             if (event && event.at <= swim.clock.timeS) {
+                if (event.visit !== undefined) {
+                    visit(swim, event.visit)
+                }
                 Object.assign(swim, event.keys)
                 index++
             }

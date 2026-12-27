@@ -1,0 +1,94 @@
+import { actions, reprieve, tide } from './pace.ts'
+import { target } from './relay.ts'
+import type { Swim } from './swim.ts'
+
+export type Attempt = keyof typeof reprieve
+export const stops: Partial<Record<Attempt, string>> = { boat: 'Catch a ride' }
+const badges: Partial<Record<Attempt, string>> = { boat: 'Day sailor' }
+export function badge(s: Swim) {
+    return badges[s.choice] ?? 'Free swim'
+}
+
+export function locate(s: Swim, stop: Attempt) {
+    if (stop === 'boat') {
+        target(s, s.shipX + 1.95, s.shipY, s.shipZ + 0.45)
+    }
+}
+export function distanceTo(s: Swim, stop: Attempt) {
+    if (stop === 'boat') {
+        return Math.hypot(s.x - s.shipX - 1.95, s.z - s.shipZ - 0.45)
+    }
+    return 0
+}
+export function nearby(s: Swim) {
+    for (const [name] of entries) {
+        if (distanceTo(s, name) < actions.reachM && s.depth < 1) {
+            return name
+        }
+    }
+    return null
+}
+function isStop(k: string): k is Attempt {
+    return Object.hasOwn(stops, k)
+}
+export const entries = Object.keys(stops)
+    .filter(isStop)
+    .map((k) => [k, stops[k] ?? ''] as const)
+export function visit(s: Swim, stop: Attempt | null) {
+    if (s.time >= actions.lastCall) {
+        return
+    }
+    s.attached = null
+    s.diving = false
+    s.trip = stop
+    s.failedAt = -100
+}
+export function berth(s: Swim) {
+    const stop = s.trip
+    if (stop) {
+        locate(s, stop)
+        if (s.range < actions.reachM && s.depth < 0.8) {
+            s.trip = null
+            s.attached = stop
+            s.choice = stop
+            s.arrived = s.clock.timeS
+            if (!s.visited.has(stop)) {
+                s.visited.add(stop)
+                s.wait += Math.round(reprieve[stop] / s.clock.stepS)
+            }
+        }
+    }
+    if (s.time >= actions.lastCall) {
+        s.trip = null
+    }
+}
+export function underway(s: Swim) {
+    const age = s.clock.timeS - s.arrived
+    const stop = s.attached
+    if (stop && age > reprieve[stop] + actions.breakS && s.time < tide.measure) {
+        s.failedAt = s.clock.timeS
+        s.attached = null
+    }
+    const last = s.time >= tide.measure && s.choice === 'boat'
+    if (s.attached === 'boat' || last) {
+        const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
+        s.x += (s.shipX + 1.92 - s.x) * strength
+        s.z += (s.shipZ + 0.45 - s.z) * strength
+        const height = s.time >= tide.gather ? s.shipY + 1.84 : s.shipY + 1.84 * Math.min(1, age)
+        if (s.time < tide.gather + 8) {
+            s.y += (height - s.y) * strength * 2
+        }
+    }
+}
+export function feedback(s: Swim) {
+    if (s.trip) {
+        return stops[s.trip] ?? ''
+    }
+    if (s.time >= tide.gather) {
+        return ''
+    }
+    if (s.attached === 'boat' || (s.choice === 'boat' && s.time >= tide.measure)) {
+        return s.clock.timeS - s.arrived > reprieve.boat ? 'Full sail · Watch the wake' : 'A fine view from the deck!'
+    }
+    return ''
+}

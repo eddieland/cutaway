@@ -296,3 +296,33 @@ input {
     height: 8px;
     accent-color: var(--sun);
 }
+#map {
+    position: absolute;
+    right: 72px;
+    top: var(--top);
+    font-size: 14px;
+    padding: 0 15px;
+}
+#places {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0;
+}
+#places button {
+    background: #087f88;
+    color: white;
+}
+#chart h2 {
+    font-size: 32px;
+    margin-top: 6px;
+}
+#cancel {
+    background: var(--sun);
+}
+#use {
+    position: absolute;
+    bottom: calc(var(--foot) + 112px);
+    transform: translateX(-50%);
+    left: 50%;
+    white-space: nowrap;
+}
