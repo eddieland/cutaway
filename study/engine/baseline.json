@@ -1,0 +1,330 @@
+{
+  "environment": {
+    "date": "2026-12-27T17:33:25.329Z",
+    "chrome": "156.0.8078.79",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "rate": 4,
+    "count": 4
+  },
+  "samples": [
+    {
+      "round": 1,
+      "id": "a",
+      "bytes": 237575,
+      "firstMs": 12439,
+      "approach": {
+        "x": 1072.4423823203856,
+        "y": 24.422231205300644,
+        "z": 106.94386801275154,
+        "time": 2.833333333333326,
+        "score": 0,
+        "hit": -1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "first": {
+        "x": 1138.819801734495,
+        "y": 33.715656525766754,
+        "z": 121.79854582451533,
+        "time": 3.9999999999999885,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "near": {
+        "x": 1199.0026915334615,
+        "y": 18.112762824512576,
+        "z": 120.99678024742909,
+        "time": 5.000000000000038,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "second": {
+        "x": 1238.7841146247993,
+        "y": 5.471365481556936,
+        "z": 123.98254936467019,
+        "time": 5.633333333333403,
+        "score": 2,
+        "hit": 1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "end": {
+        "x": 1680.2648990164787,
+        "y": 36.451953314630614,
+        "z": 136.3880757113773,
+        "time": 11.408333333333326,
+        "score": 4,
+        "hit": 3,
+        "color": 16746535,
+        "lean": 0,
+        "paused": true
+      },
+      "range": 226.75,
+      "sounds": "triangle triangle triangle triangle",
+      "submit": [92.7, 148.8, 142.3, 40.3],
+      "complete": [8088.8, 4336.8, 3121, 1564.4],
+      "memory": {
+        "before": {
+          "usedSize": 7367900,
+          "backingStorageSize": 6573623,
+          "nodes": 64,
+          "jsEventListeners": 40
+        },
+        "after": {
+          "usedSize": 7402984,
+          "backingStorageSize": 6573623,
+          "nodes": 63,
+          "jsEventListeners": 40
+        }
+      }
+    },
+    {
+      "round": 1,
+      "id": "b",
+      "bytes": 237989,
+      "firstMs": 10771,
+      "approach": {
+        "x": 1072.4423823203856,
+        "y": 24.422231205300644,
+        "z": 106.94386801275154,
+        "time": 2.833333333333326,
+        "score": 0,
+        "hit": -1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "first": {
+        "x": 1138.819801734495,
+        "y": 33.715656525766754,
+        "z": 121.79854582451533,
+        "time": 3.9999999999999885,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "near": {
+        "x": 1199.0026915334615,
+        "y": 18.112762824512576,
+        "z": 120.99678024742909,
+        "time": 5.000000000000038,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "second": {
+        "x": 1238.7841146247993,
+        "y": 5.471365481556936,
+        "z": 123.98254936467019,
+        "time": 5.633333333333403,
+        "score": 2,
+        "hit": 1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "end": {
+        "x": 1680.2648990164787,
+        "y": 36.451953314630614,
+        "z": 136.3880757113773,
+        "time": 11.408333333333326,
+        "score": 4,
+        "hit": 3,
+        "color": 16746535,
+        "lean": 0,
+        "paused": true
+      },
+      "range": 226.75,
+      "sounds": "triangle triangle triangle triangle",
+      "submit": [32.1, 46.7, 82.1, 145.9],
+      "complete": [4954.6, 1628.6, 1252.8, 1384.4],
+      "memory": {
+        "before": {
+          "usedSize": 7399688,
+          "backingStorageSize": 6574589,
+          "nodes": 64,
+          "jsEventListeners": 41
+        },
+        "after": {
+          "usedSize": 7428364,
+          "backingStorageSize": 6574589,
+          "nodes": 63,
+          "jsEventListeners": 41
+        }
+      }
+    },
+    {
+      "round": 1,
+      "id": "c",
+      "bytes": 389290,
+      "firstMs": 8587,
+      "approach": {
+        "x": 1072.4423823203856,
+        "y": 24.422231205300644,
+        "z": 106.94386801275154,
+        "time": 2.833333333333326,
+        "score": 0,
+        "hit": -1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "first": {
+        "x": 1138.819801734495,
+        "y": 33.715656525766754,
+        "z": 121.79854582451533,
+        "time": 3.9999999999999885,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "near": {
+        "x": 1199.0026915334615,
+        "y": 18.112762824512576,
+        "z": 120.99678024742909,
+        "time": 5.000000000000038,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "second": {
+        "x": 1238.7841146247993,
+        "y": 5.471365481556936,
+        "z": 123.98254936467019,
+        "time": 5.633333333333403,
+        "score": 2,
+        "hit": 1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "end": {
+        "x": 1680.2648990164787,
+        "y": 36.451953314630614,
+        "z": 136.3880757113773,
+        "time": 11.408333333333326,
+        "score": 4,
+        "hit": 3,
+        "color": 16746535,
+        "lean": 0,
+        "paused": true
+      },
+      "range": 215.5,
+      "sounds": "triangle triangle triangle triangle",
+      "submit": [75.7, 10.9, 42.5, 7.6],
+      "complete": [2121.9, 538.2, 566.9, 706.7],
+      "memory": {
+        "before": {
+          "usedSize": 8477376,
+          "backingStorageSize": 6165977,
+          "nodes": 61,
+          "jsEventListeners": 60
+        },
+        "after": {
+          "usedSize": 8648196,
+          "backingStorageSize": 6165977,
+          "nodes": 63,
+          "jsEventListeners": 60
+        }
+      }
+    },
+    {
+      "round": 1,
+      "id": "d",
+      "bytes": 238155,
+      "firstMs": 8692,
+      "approach": {
+        "x": 1072.4423823203856,
+        "y": 24.422231205300644,
+        "z": 106.94386801275154,
+        "time": 2.833333333333326,
+        "score": 0,
+        "hit": -1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "first": {
+        "x": 1138.819801734495,
+        "y": 33.715656525766754,
+        "z": 121.79854582451533,
+        "time": 3.9999999999999885,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "near": {
+        "x": 1199.0026915334615,
+        "y": 18.112762824512576,
+        "z": 120.99678024742909,
+        "time": 5.000000000000038,
+        "score": 1,
+        "hit": 0,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "second": {
+        "x": 1238.7841146247993,
+        "y": 5.471365481556936,
+        "z": 123.98254936467019,
+        "time": 5.633333333333403,
+        "score": 2,
+        "hit": 1,
+        "color": 16746535,
+        "lean": 0.25,
+        "paused": false
+      },
+      "end": {
+        "x": 1680.2648990164787,
+        "y": 36.451953314630614,
+        "z": 136.3880757113773,
+        "time": 11.408333333333326,
+        "score": 4,
+        "hit": 3,
+        "color": 16746535,
+        "lean": 0,
+        "paused": true
+      },
+      "range": 226.75,
+      "sounds": "triangle triangle triangle triangle",
+      "submit": [161.2, 56.1, 59.9, 218.8],
+      "complete": [3962.7, 2170.2, 1633.1, 3565.8],
+      "memory": {
+        "before": {
+          "usedSize": 7394564,
+          "backingStorageSize": 6575013,
+          "nodes": 61,
+          "jsEventListeners": 41
+        },
+        "after": {
+          "usedSize": 7446984,
+          "backingStorageSize": 6575013,
+          "nodes": 63,
+          "jsEventListeners": 41
+        }
+      }
+    }
+  ]
+}

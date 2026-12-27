@@ -1,0 +1,22 @@
+{
+  "name": "engine-study",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --test *.test.ts",
+    "sizes": "node sizes.ts",
+    "bench": "node bench.ts"
+  },
+  "devDependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@galacean/engine": "1.6.14",
+    "@react-three/fiber": "9.8.2",
+    "koota": "0.6.6",
+    "playcanvas": "2.25.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "three-latest": "npm:three@0.188.0"
+  }
+}
