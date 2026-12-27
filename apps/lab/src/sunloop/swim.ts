@@ -56,6 +56,9 @@ export class Swim {
     get flying() {
         return this.attached === 'kite' || this.isLast('kite')
     }
+    get probing() {
+        return this.attached === 'dive' || this.isLast('dive')
+    }
     penX = 11
     penZ = 5
     penY = 0
@@ -260,15 +263,18 @@ export class Swim {
         if (this.air >= 0.96) {
             this.catching = false
         }
-        const down = this.diving && !this.catching && this.depth < 18
+        const down = this.diving && !this.catching
+        const shelf = this.probing ? 9 : 18
         const arrest = this.guide && this.targetY < -1 && this.y < this.targetY + 0.08
-        const taken = 42 * this.sink ** 2
+        const taken =
+            42 * this.sink ** 2 + (this.isLast('dive') ? 9 * ease(t, tide.measure, tide.gather) * (1 - this.sink) : 0)
         const lift = clamp(
             (this.surface + (this.aboard && t < tide.gather ? 1.84 : 0.33) - this.y - taken) * 5,
             -3.5,
             2.3,
         )
-        this.vy += ((down && this.sink === 0 ? (arrest ? 0 : -pace.diveMps) : lift) - this.vy) * dt * 5
+        this.vy +=
+            ((down && this.sink === 0 ? (arrest || this.depth > shelf ? 0 : -pace.diveMps) : lift) - this.vy) * dt * 5
         this.y = Math.max(sand(this.x, this.z) + 0.52, this.y + dt * this.vy)
         underway(this)
         if (!this.trip && !this.attached) {

@@ -3,7 +3,7 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
-import { pleats, particles } from './deep.ts'
+import { pleats, particles, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { Light } from './light.tsl.ts'
 import { actions, course, tide, reprieve } from './pace.ts'
@@ -71,6 +71,7 @@ export class View {
     readonly kite = add(this.scene, 'kite', kite(), this.light.paint)
     readonly reel = add(this.scene, 'reel', reel(), this.light.paint)
     readonly line = add(this.scene, 'silk', rope(), this.light.paint)
+    readonly spots = add(this.scene, 'lanterns', lights(), this.light.paint)
     readonly pier = add(this.scene, 'pier', pier(), this.light.paint)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
@@ -151,6 +152,10 @@ export class View {
         this.line.scale.set(0.39, lengthM, 0.39)
         this.line.lookAt(this.reel.position)
         this.line.rotateX(-Math.PI / 2)
+        this.spots.visible = s.probing
+        const sweep = ease(clock - s.arrived, reprieve.dive - 3, reprieve.dive + 5)
+        this.spots.position.set(s.x - 10 + 10 * sweep, s.y - 3 + 4 * sweep, s.z + (clock % 1.08))
+        this.spots.rotation.z = sweep * 0.48 + 1.9 * s.sink
         this.pier.position.set(s.pierX, s.pierY, s.pierZ)
         this.pier.rotation.x = s.isLast('pier') ? -ease(t, tide.gather, tide.below) * 0.94 : 0
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)

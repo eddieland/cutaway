@@ -6,6 +6,7 @@ export type Attempt = keyof typeof reprieve
 export const stops: Partial<Record<Attempt, string>> = {
     bell: 'Ring the bell',
     kite: 'Fly the kite',
+    dive: 'Dive under',
     boat: 'Catch a ride',
     pier: 'Hold the pier',
     pen: 'Slip into the pen',
@@ -16,6 +17,7 @@ const badges: Partial<Record<Attempt, string>> = {
     pen: 'Pool champion',
     bell: 'Bell ringer',
     kite: 'Kite flyer',
+    dive: 'Deep diver',
 }
 export function badge(s: Swim) {
     return badges[s.choice] ?? 'Free swim'
@@ -27,6 +29,9 @@ export function locate(s: Swim, stop: Attempt) {
     }
     if (stop === 'kite') {
         target(s, s.kiteX, 0, s.kiteZ)
+    }
+    if (stop === 'dive') {
+        target(s, 2, -1.8, -24 - s.offset)
     }
     if (stop === 'pen') {
         target(s, s.penX, s.penY, s.penZ)
@@ -53,6 +58,9 @@ export function distanceTo(s: Swim, stop: Attempt) {
     }
     if (stop === 'kite') {
         return Math.hypot(s.x - s.kiteX, s.z - s.kiteZ)
+    }
+    if (stop === 'dive') {
+        return Math.hypot(s.x - 2, s.z + 24 + s.offset)
     }
     return 0
 }
@@ -86,6 +94,9 @@ export function berth(s: Swim) {
         if (s.range < actions.reachM && s.depth < 0.8) {
             s.trip = null
             s.attached = stop
+            if (stop === 'dive') {
+                s.diving = true
+            }
             s.choice = stop
             s.arrived = s.clock.timeS
             if (!s.visited.has(stop)) {
@@ -103,6 +114,9 @@ export function underway(s: Swim) {
     const age = s.clock.timeS - s.arrived
     const stop = s.attached
     if (stop && age > reprieve[stop] + actions.breakS && s.time < tide.measure) {
+        if (stop === 'dive') {
+            s.diving = false
+        }
         s.failedAt = s.clock.timeS
         s.attached = null
     }
@@ -140,6 +154,12 @@ export function underway(s: Swim) {
             s.y += (s.kiteY + 0.27 - s.y) * hold
         }
     }
+    if (s.probing) {
+        s.z += (-26 - s.offset - s.z) * s.clock.stepS * 0.57
+        if (age > reprieve.dive && s.time < tide.measure) {
+            s.z -= s.clock.stepS * 1.73
+        }
+    }
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
@@ -171,6 +191,9 @@ export function feedback(s: Swim) {
     }
     if (s.flying) {
         return s.clock.timeS - s.arrived < reprieve.kite ? 'A breeze to take you home' : 'Keep hold of the reel'
+    }
+    if (s.probing) {
+        return s.clock.timeS - s.arrived < reprieve.dive ? 'A clear run along the shelf' : 'Stay between the lights'
     }
     if (s.attached === 'boat' || (s.choice === 'boat' && s.time >= tide.measure)) {
         return s.clock.timeS - s.arrived > reprieve.boat ? 'Full sail · Watch the wake' : 'A fine view from the deck!'
