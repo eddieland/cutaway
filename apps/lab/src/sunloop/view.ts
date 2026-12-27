@@ -85,10 +85,10 @@ export class View {
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly light = new Light()
     readonly cove = hatch(this.scene, this.light.paint)
-    readonly left = add(this.camera, 'port', arm(-1), this.light.paint)
+    readonly left = add(this.camera, 'port', arm(-1), this.light.hands)
     readonly untouched = arm(1)
     readonly marked = arm(1, true)
-    readonly right = add(this.camera, 'starboard', this.untouched, this.light.paint)
+    readonly right = add(this.camera, 'starboard', this.untouched, this.light.hands)
     readonly lens = new Lens(this.light)
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
@@ -144,6 +144,8 @@ export class View {
         this.scene.add(this.camera)
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
+        this.left.renderOrder = 2
+        this.right.renderOrder = 2
         this.dust.renderOrder = 2
         this.drops.renderOrder = 3
         add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
@@ -160,6 +162,7 @@ export class View {
         return g
     }
     resize(w: number, h: number, ratio: number) {
+        this.light.optics.resize(this.low)
         this.gfx.resize(w, h, ratio)
         this.camera.aspect = w / h
         this.camera.fov = Math.min(100, Math.max(65, 87 - 30 * (w / h - 0.7)))
@@ -357,6 +360,17 @@ export class View {
             mark.stain.visible = s.hand.prints.has(mark.name) && mark.parent.position.distanceTo(cam.position) < 9
         }
         this.gfx.renderer.info.reset()
+        if (this.light.below.value < 1) {
+            this.light.bearing.value = s.yaw
+            this.water.visible = false
+            this.drops.visible = false
+            this.camera.visible = false
+            this.light.optics.render(this.gfx.renderer, this.scene, cam.position, s.yaw, this.light.mapping)
+            this.camera.visible = true
+            this.water.visible = true
+            this.drops.visible =
+                !this.reduced && (this.lens.beads.value > 0 || Math.abs(cam.position.y - s.surface) < 0.25)
+        }
         this.gfx.renderer.render(this.scene, cam)
     }
 }

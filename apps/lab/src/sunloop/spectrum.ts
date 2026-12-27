@@ -2,7 +2,7 @@
 // Keep the energy of the shortest waves small, since their slopes add up.
 function cascade(count: number, wavelength: number, amplitude: number, seed: number) {
     return Array.from({ length: count }, (_, i) => {
-        const k = (2 * Math.PI) / (wavelength * Math.pow(0.31, (i + 0.26) / count))
+        const k = (2 * Math.PI) / (wavelength * 0.31 ** ((i + 0.26) / count))
         const a = 0.47 + Math.sin((i + seed) * 2.39996) * 0.9 + (i % 3 === 0 ? Math.PI * 0.7 : 0)
         return {
             x: k * Math.cos(a),

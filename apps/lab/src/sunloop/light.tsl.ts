@@ -4,7 +4,6 @@ import {
     attribute,
     cameraPosition,
     modelWorldMatrix,
-    clamp,
     cos,
     dot,
     exp,
@@ -16,6 +15,8 @@ import {
     positionWorld,
     pow,
     reflect,
+    refract,
+    sqrt,
     sin,
     smoothstep,
     texture,
@@ -29,6 +30,7 @@ import type { Node } from 'three/webgpu'
 
 import { panorama } from './art.ts'
 import { chop } from './chop.ts'
+import { Optics } from './optics.ts'
 import { hash } from './paint.ts'
 import { waves } from './spectrum.tsl.ts'
 
@@ -91,10 +93,10 @@ function sky(dir: Ray) {
     const high = mix(clouds, vec3(0.093, 0.372, 0.779), smoothstep(0.73, 1, y))
     const disc = dot(dir, sun).max(0)
     const base = mix(vec3(1, 0.869, 0.69), high, smoothstep(-0.1, 0.14, y))
-    const aureole = vec3(0.42, 0.175, 0.07)
+    const aureole = vec3(0.32, 0.11, 0.024)
         .mul(pow(disc, 14))
-        .add(vec3(0.46, 0.35, 0.15).mul(pow(disc, 181)))
-    const envelope = pow(disc, 513).mul(vec3(0.28, 0.3, 0.17))
+        .add(vec3(0.26, 0.15, 0.036).mul(pow(disc, 181)))
+    const envelope = pow(disc, 513).mul(vec3(0.26, 0.15, 0.07))
     return mix(base.add(aureole).add(envelope), vec3(1.85, 1.67, 1.19), smoothstep(0.9982, 0.99845, disc))
 }
 function waterColor(dir: Ray) {
@@ -103,6 +105,9 @@ function waterColor(dir: Ray) {
     return mix(vec3(0.012, 0.038, 0.088), mix(vec3(0.024, 0.215, 0.382), vec3(0.1, 0.734, 0.794), top), deep)
 }
 export class Light {
+    readonly optics = new Optics()
+    readonly mapping = uniform(0)
+    readonly bearing = uniform(0)
     readonly time = uniform(0)
     readonly swell = uniform(1)
     readonly windowRadius = uniform(0.56)
@@ -119,6 +124,7 @@ export class Light {
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
     readonly sea = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly paint = this.land(false)
+    readonly hands = this.land(false)
     readonly lift = uniform(0)
     readonly grass = this.land(true)
     readonly sand = this.land(false, true)
@@ -140,6 +146,8 @@ export class Light {
             .mul(exp(depth.mul(-0.1)))
     }
     constructor() {
+        this.hands.transparent = true
+        this.hands.forceSinglePass = true
         const skyMix = this.below.max(smoothstep(0, 0.02, ray.y.negate()))
         this.sky.fragmentNode = finish(
             mix(sky(ray), waterColor(ray).add(this.shafts()), skyMix).mul(this.close.oneMinus()),
@@ -183,24 +191,39 @@ export class Light {
         const body = mix(sea, vec3(0.012, 0.15, 0.31), offshore.mul(0.88))
             .mul(v.y.mul(0.86).add(0.87))
             .add(vec3(0.069, 0.34, 0.246).mul(crest))
-        const blue = sky(reflected).mul(0.945)
-        const fresnel = grazing.mul(0.77).add(0.071)
-        const reflection = mix(body, blue, fresnel)
-        const trail = breaking.add(wide.x.mul(0.22)).add(cap.b.mul(0.26)).mul(this.swell)
-        const cuts = smoothstep(0.656, 0.78, trail)
-        // Intersect the reflected ray with a broadside through the mast. Broken
-        // triangles of sail color track the real waves without another scene pass.
-        const path = this.boat.z.sub(positionWorld.z).div(reflected.z.abs().max(0.11))
-        const hit = positionWorld.sub(this.boat).add(reflected.mul(path.abs()))
-        const across = hit.x.abs().add(hit.y.max(0).mul(0.51))
-        const reach = smoothstep(0.03, 0.27, reflected.y)
-            .mul(smoothstep(0.05, 0.86, reflected.z.negate()))
-            .mul(smoothstep(-0.6, 0.3, path).oneMinus())
-            .mul(smoothstep(3.24, 3.56, across).oneMinus())
-            .mul(smoothstep(-0.4, 0.1, hit.y))
-        const sail = mix(vec3(1, 0.39, 0.21), honey, smoothstep(0.3, 1, hit.y))
-        const wake = mix(reflection, sail, reach.mul(0.57))
-        const air = mix(wake, vec3(0.84, 1, 0.96), cuts).add(vec3(1, 0.816, 0.51).mul(glint))
+        const forward = vec2(sin(this.bearing), cos(this.bearing).negate())
+        const right = vec2(forward.y.negate(), forward.x)
+        const aimed = positionWorld
+            .sub(cameraPosition)
+            .mul(vec3(1, 0, 1))
+            .add(reflected.mul(11))
+        const onMirror = vec2(dot(aimed.xz, right).div(1.8), aimed.y.negate()).div(dot(aimed.xz, forward).max(0.001))
+        const image = texture(this.optics.reflection.texture, onMirror.mul(0.5).add(0.5).clamp())
+        const edge = smoothstep(0.76, 0.99, onMirror.x.abs().max(onMirror.y.abs()))
+        const lowAngle = smoothstep(-0.01, 0.08, reflected.y)
+        const blue = mix(sky(reflected), sqrt(image.rgb), edge.oneMinus().mul(lowAngle)).mul(vec3(1, 0.966, 0.931))
+
+        // Refract into salt water, then use the first depth estimate to correct
+        // parallax. Alpha in this view is metres beneath still water, in sixteenths.
+        const path = refract(ray, normal, 0.751)
+        const dir = path.xz.div(path.y.negate().max(0.28))
+        const origin = uv.sub(cameraPosition.xz)
+        const atlas = this.optics.bed.texture
+        const step = origin.add(dir.mul(2.8))
+        const bottom = texture(atlas, step.mul(0.05).add(0.5).clamp())
+        const hit = origin.add(dir.mul(bottom.a.mul(16).add(positionWorld.y)))
+        const bed = texture(atlas, hit.mul(0.05).add(0.5).clamp())
+        const trans = smoothstep(0.45, 4.3, range)
+            .oneMinus()
+            .mul(smoothstep(7.4, 9.8, length(hit)).oneMinus())
+        const distance = bed.a.mul(16).div(path.y.negate().max(0.21))
+        const absorption = exp(distance.mul(vec3(-0.209, -0.112, -0.08)))
+        const clear = mix(body, sqrt(bed.rgb), absorption.mul(trans))
+        const fresnel = grazing.mul(0.86).add(0.042)
+        const wake = mix(clear, blue, fresnel)
+        const trail = breaking.add(wide.x.mul(0.22)).add(cap.b.mul(0.24)).mul(this.swell)
+        const cuts = smoothstep(0.662, 0.77, trail).mul(smoothstep(0.31, 0.66, cap.a))
+        const air = mix(wake, vec3(0.865, 1, 0.996), cuts).add(vec3(1, 0.67, 0.34).mul(glint))
         // A wide-angle mask compresses Snell's cone when looking straight up. A small
         // slope changes the rim a great deal more than the center of the window.
         const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
@@ -222,15 +245,7 @@ export class Light {
             .mul(0.54)
             .add(0.46)
         const rgb = mix(air.mul(light), ceiling, this.below).mul(this.close.oneMinus())
-        const opacity = clamp(
-            grazing
-                .mul(0.95)
-                .add(0.39)
-                .add(glint)
-                .add(cuts)
-                .add(smoothstep(1.1, 7, range).mul(0.45)),
-        )
-        this.sea.fragmentNode = vec4(rgb.mul(rgb), mix(opacity, window.mul(-0.1).add(1), this.below))
+        this.sea.fragmentNode = vec4(rgb.mul(rgb), 1)
         this.sea.forceSinglePass = true
     }
     land(grass: boolean, shelf = false) {
@@ -281,11 +296,12 @@ export class Light {
         const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49)).mul(cast)
         const bottom = smoothstep(0.7, 3, underwater).mul(this.hollow)
         const water = mix(waterColor(ray), sand, exp(range.mul(-0.073))).mul(bottom.mul(-0.91).add(1))
-        m.fragmentNode = finish(
+        const rgb = finish(
             mix(air, water.mul(sunlit).add(this.shafts().mul(smoothstep(0, 11, range))), wet).mul(
                 this.close.oneMinus(),
             ),
         )
+        m.fragmentNode = vec4(rgb.rgb, mix(1, p.y.negate().div(16).clamp(), this.mapping))
         return m
     }
 }

@@ -6,10 +6,10 @@ import { spectrum } from './spectrum.ts'
 // Analytic derivatives of the same waves carrying the camera. Compression peaks
 // just before spray, then the travelling crest leaves a short patch of white.
 export function waves(at: Node<'vec2'>, time: Node<'float'>) {
-    let height = float(0)
-    let drift = vec2(0, 0)
-    let slope = vec2(0, 0)
-    let wake = float(0)
+    let height: Node<'float'> = float(0)
+    let drift: Node<'vec2'> = vec2(0, 0)
+    let slope: Node<'vec2'> = vec2(0, 0)
+    let wake: Node<'float'> = float(0)
     for (const w of spectrum) {
         const k = Math.hypot(w.x, w.z)
         const direction = vec2(w.x, w.z)
