@@ -1,7 +1,7 @@
 import { createGfx } from '@cutaway/gfx'
 
 import { badge, entries, feedback, visit, distanceTo, nearby, stops } from './attempts.ts'
-import { actions, tide, finalRun, pace } from './pace.ts'
+import { actions, course, tide, finalRun, pace } from './pace.ts'
 import { instruction } from './relay.ts'
 import { Sound } from './sound.ts'
 import { Swim, delta } from './swim.ts'
@@ -29,6 +29,8 @@ const task = element('task')
 const dive = element('dive')
 const air = element('air', HTMLMeterElement)
 const score = element('score')
+const sounding = element('sounding')
+let floorM = -1
 const help = element('help')
 const progress = element('progress', HTMLProgressElement)
 const finish = element('finish')
@@ -242,6 +244,11 @@ function input() {
 }
 function hud() {
     const t = s.time
+    sounding.hidden = (s.depth < 0.13 && t < tide.anchor) || t >= course.readingOff
+    if (!sounding.hidden && floorM !== s.sounding) {
+        floorM = s.sounding
+        sounding.textContent = `${floorM} m to sand`
+    }
     score.textContent = `${s.rings} ${s.rings === 1 ? 'ring' : 'rings'}`
     help.textContent = t < 9 ? directions : t < 17 ? 'Drag the water to look around' : ''
     const near = s.leg === 0 || (s.done && t - s.lastRing > 3) || s.leg > 14 ? nearby(s) : null

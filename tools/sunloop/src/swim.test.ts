@@ -114,7 +114,12 @@ test('a guided relay can score in every stretch of the middle', () => {
         s.guide = !s.done && !(l === 2 && s.range < 2.45) && !(l === 9 && s.carry) && !(l === 10 && s.range < 1)
         s.diving =
             !s.done &&
-            (l === 1 || l === 4 || (l === 6 && !s.carry) || l === 7 || l === 14 || (l === 9 && !s.carry)) &&
+            ((l === 1 && s.picked !== 2) ||
+                l === 4 ||
+                (l === 6 && !s.carry) ||
+                l === 7 ||
+                l === 14 ||
+                (l === 9 && !s.carry)) &&
             !s.catching
         const rings = s.rings
         s.tick()

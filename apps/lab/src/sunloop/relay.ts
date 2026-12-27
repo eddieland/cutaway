@@ -80,6 +80,15 @@ export function instruction(s: Swim) {
         }
         return arrivals[s.leg] ?? ''
     }
+    if (s.leg === 1 && s.picked === 1) {
+        return 'Two in one breath!'
+    }
+    if (s.leg === 1 && s.picked === 2) {
+        return 'Rise through the next ring'
+    }
+    if (s.leg === 6 && s.pair) {
+        return 'Dive through both rings'
+    }
     if (s.leg === 2 && s.range < 3.1) {
         return 'Stop kicking · Glide!'
     }
@@ -121,6 +130,7 @@ export function relay(s: Swim) {
         const returning = i === 8 && s.done
         s.leg = i
         s.done = false
+        s.picked = 0
         s.progress = 0
         s.carry = returning
         s.startX = s.x
@@ -134,8 +144,16 @@ export function relay(s: Swim) {
     }
     switch (i) {
         case 1: {
-            s.targetX += Math.sin(t * 0.62) * 2.3
-            s.targetY = -1.98
+            if (s.picked === 0 || s.picked === 1) {
+                const sign = s.startZ < 0 ? 1 : -1
+                s.pairX = s.startX * 0.65
+                s.pairZ = s.startZ + sign * (course.duetM + 4)
+                const first = s.picked === 0
+                target(s, s.pairX, first ? -1.48 : -2.14, s.pairZ - (first ? sign * course.duetM : 0))
+            } else if (s.picked > 2) {
+                s.targetX += Math.sin(t * 0.62) * 2.3
+                s.targetY = -1.76
+            }
             break
         }
         case 2: {
@@ -157,7 +175,13 @@ export function relay(s: Swim) {
             break
         }
         case 6: {
-            target(s, -5, s.carry ? 0 : s.floor(-5, -8) + 0.64, -8)
+            s.pairX = -5
+            s.pairZ = -8
+            if (s.pair) {
+                target(s, -1.4, -1.71, -5.25)
+            } else {
+                target(s, s.pairX, s.carry ? 0 : s.floor(-5, -8) + 0.44, s.pairZ)
+            }
             break
         }
         case 7: {
@@ -218,6 +242,10 @@ export function collect(s: Swim) {
     let ok = inside
     let hold = 0
     switch (s.leg) {
+        case 1: {
+            ok = inside && (s.picked === 2 ? s.depth < 0.08 : s.depth > 0.72)
+            break
+        }
         case 2: {
             ok = distance < 2.1 && s.idle > 0.17 && s.idle < course.coastS
             break
@@ -228,7 +256,12 @@ export function collect(s: Swim) {
             break
         }
         case 6: {
-            if (inside && s.depth > 2.5) {
+            if (s.pair && inside && s.depth > 0.88) {
+                s.picked++
+                s.chime = s.clock.timeS
+                return
+            }
+            if (!s.pair && inside && s.depth > 2.5) {
                 s.carry = true
             }
             ok = s.carry && s.depth === 0
@@ -281,7 +314,8 @@ export function collect(s: Swim) {
         ok = s.progress >= 1
     }
     if (ok && s.time - s.lastRing > 0.65) {
-        s.rings++
+        s.rings += s.leg === 6 ? 2 : 1
+        s.picked++
         s.chime = s.clock.timeS
         s.lastRing = s.time
         s.carry = s.leg === 7

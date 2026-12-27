@@ -100,7 +100,7 @@ export class Lens {
 
         // The falling grains leave the shelf in thin, accelerating streams.
         const fall = fract(p.y.add(light.time.mul(p.z.mul(0.065).add(0.094))))
-        const grit = cameraWorldMatrix.mul(vec4(corner.mul(p.z.mul(0.032).add(0.013)), 0, 0)).xyz
+        const grit = cameraWorldMatrix.mul(vec4(corner.mul(p.z.mul(0.018).add(0.007)), 0, 0)).xyz
         const stream = p.x
             .sub(0.5)
             .mul(17)
@@ -109,7 +109,9 @@ export class Lens {
         this.sand.positionNode = ledge.add(grit)
         const depthFade = smoothstep(3, 22, positionWorld.y.negate()).oneMinus()
         const warm = mix(vec3(0.09, 0.41, 0.56), vec3(0.92, 0.87, 0.58), depthFade)
-        this.sand.fragmentNode = vec4(warm.mul(warm), depthFade.mul(0.6))
+        const soft = smoothstep(0.09, 1, length(corner)).oneMinus()
+        const near = smoothstep(0.18, 1.24, length(cameraPosition.sub(positionWorld)))
+        this.sand.fragmentNode = vec4(warm.mul(warm), depthFade.mul(0.73).mul(soft).mul(near))
         this.sand.forceSinglePass = true
 
         // The meniscus traverses the lens, leaving a few beads in the periphery.

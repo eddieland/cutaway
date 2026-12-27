@@ -37,14 +37,14 @@ export function wave(x: number, z: number, t: number) {
 }
 const lap = [
     [0, 10],
-    [4, 4],
-    [10, 0],
+    [3.2, 5],
+    [6, 0],
     [13, -8],
     [6, -14],
     [-3, -15],
-    [-9, -10],
+    [-10, -9],
     [-13, -2],
-    [-10, 7],
+    [-13, 9],
     [-6, 14],
 ]
 export class Swim {
@@ -143,6 +143,15 @@ export class Swim {
     progress = 0
     done = false
     carry = false
+    picked = 0
+    pairX = 0
+    pairZ = 0
+    get pair() {
+        return (this.leg === 1 || this.leg === 6) && this.picked === 0
+    }
+    get sounding() {
+        return Math.round(Math.max(0, this.y - this.floor(this.x, this.z)))
+    }
     startX = 0
     startZ = 0
     offset = 0

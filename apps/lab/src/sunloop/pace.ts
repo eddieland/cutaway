@@ -38,6 +38,8 @@ export const pace = {
 
 export const course = {
     pairS: 4.3,
+    duetM: 4.25,
+    readingOff: 325,
     counterS: 3,
     tensionS: 6,
     cheerS: 3.2,

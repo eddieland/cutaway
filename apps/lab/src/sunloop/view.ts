@@ -226,8 +226,8 @@ export class View {
         this.echo.rotation.x = Math.PI / 2
         this.bell.rotation.z = s.attached === 'bell' ? Math.sin(toll * 7) * 0.23 * Math.exp(-toll * 0.2) : 0
         this.ring.visible = s.showRing
-        this.ring.rotation.x = s.leg === 10 || s.leg === 6 ? Math.PI / 2 : 0
-        this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 ? 0.49 : s.leg === 10 ? 1.7 : 1)
+        this.ring.rotation.x = s.leg === 10 || (s.leg === 6 && !s.pair) ? Math.PI / 2 : 0
+        this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 && !s.pair ? 0.49 : s.leg === 10 ? 1.7 : 1)
         this.floor.visible = s.offset < 76
         this.grass.visible = s.offset < 48
         this.grass.geometry.setDrawRange(0, this.low ? 7800 : Infinity)
@@ -245,6 +245,14 @@ export class View {
         this.loose.visible = s.leg === 13
         this.loose.position.set(s.bellX - 3 - 2 * Math.sin(t), 0, s.bellZ - (((t - tide.undertow) * 1.45) % 17))
         this.loose.rotation.set(1.2 + 0.3 * Math.cos(clock), 0.25, clock * 0.33)
+        this.loose.scale.setScalar(0.78)
+        if (s.pair && s.showRing) {
+            const bottom = s.leg === 6
+            this.loose.visible = true
+            this.loose.position.set(s.pairX, bottom ? s.floor(s.pairX, s.pairZ) + 0.44 : -2.14, s.pairZ)
+            this.loose.rotation.set(bottom ? Math.PI / 2 : 0, bottom ? 0 : -s.angle, 0)
+            this.loose.scale.setScalar(bottom ? 0.46 : 0.89)
+        }
         if (s.leg === 12 && s.done && !s.trip && !s.attached) {
             this.ring.visible = true
         }

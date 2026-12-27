@@ -250,8 +250,6 @@ input {
     #help {
         bottom: 5px;
     }
-    #air {
-    }
 }
 #pause i {
     display: inline-block;
@@ -368,5 +366,47 @@ input {
     }
     #progress {
         top: 52px;
+    }
+}
+#sounding {
+    position: absolute;
+    top: calc(var(--top) + 14px);
+    left: calc(50% - 2px);
+    transform: translateX(-50%);
+    color: white;
+    font:
+        800 13px/1.35 system-ui,
+        sans-serif;
+    text-shadow:
+        0 1px 5px #03283e,
+        0 1px 4px #03283e;
+    white-space: nowrap;
+}
+@media (max-width: 410px) {
+    .score {
+        left: 9px;
+        padding-right: 10px;
+        font-size: 14px;
+    }
+    #map {
+        padding: 0 9px;
+        right: 60px;
+    }
+    #pause {
+        right: 8px;
+    }
+    #sounding {
+        font-size: 12px;
+        left: 48%;
+    }
+}
+@media (max-width: 359px) {
+    #sounding {
+        top: calc(var(--top) + 46px);
+    }
+}
+@media (max-height: 540px) {
+    #sounding {
+        top: 96px;
     }
 }
