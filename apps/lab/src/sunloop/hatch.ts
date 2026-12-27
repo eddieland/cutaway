@@ -13,7 +13,7 @@ const oxide = 0x784832
 const pitch = 0x152224
 const bronze = 0xb08046
 const iron = 0x34514f
-const steel = 0xcde2cd
+const steel = 0xbac8b2
 
 // Local +Z faces the pier. Leave the far end of the frayed painter loose.
 export function cove() {
@@ -47,7 +47,23 @@ export function cove() {
         const x = -6.051 + hash(i + 0.52) * 0.31
         crag(p, x, y, z, 0.41, r, r * 1.36, i % 2 ? 0x83815d : 0x61744b)
     }
-    p.rock(0x456456, -6.98, -3.6, -4, 0.79, 1.9, 2.65)
+    // The old round casting is mortared directly into the ledge. Small
+    // slips of stone overlap its rim without hiding the oar below.
+    for (let i = 0; i < 66; i++) {
+        const a = i * 2.4
+        const r = 1.16 + 0.17 * hash(i + 20)
+        const b = 0.131 + 0.11 * hash(3 * i)
+        const y = -3.08 + r * Math.sin(a)
+        const z = -4 + r * Math.cos(a)
+        const x = -6.12 + hash(i) * 0.14
+        crag(p, x, y, z, b * 1.1, b, b * 1.27, i % 3 ? 0x907656 : 0x677044)
+        for (let j = 0; j < 4; j++) {
+            const size = 0.018 + hash(i * 16 + j) * 0.046
+            const v = z + 0.19 * (hash(i * 2.34 + j) - 0.5)
+            p.rock(j % 2 ? 0x708036 : 0x294938, x + b, y + 0.069 * Math.sin(i + j), v, size, size * 1.72, size)
+        }
+    }
+    p.rock(0x456456, -7.11, -3.6, -4, 0.71, 1.9, 2.65)
     return p.geometry()
 }
 function disc(p: Paint, c: number, r: number, z: number, thickness: number) {
@@ -56,7 +72,21 @@ function disc(p: Paint, c: number, r: number, z: number, thickness: number) {
 function scuff(p: Paint, x: number, y: number, z: number, len: number, a: number, c: number, w = 0.006) {
     const dx = Math.cos(a)
     const dy = Math.sin(a)
-    p.tri(c, x - dy * w, y + dx * w, z, x + dy * w, y - dx * w, z, x + dx * len, y + dy * len, z)
+    const start = p.positions.length / 3
+    for (let j = 0; j <= 7; j++) {
+        const k = start + j * 3
+        const fraction = j / 7
+        const width = w * (0.19 + 0.67 * Math.sin(Math.PI * fraction) ** 0.4)
+        const shift = w * (hash(x * 131 + y * 23 + j) - 0.5) * 0.62
+        const u = x + dx * len * fraction - dy * shift
+        const v = y + dy * len * fraction + dx * shift
+        p.vertex(u - dy * width, v + dx * width, z, c, 0.92)
+        p.vertex(u, v, z + 0.0013, c, 0.82)
+        p.vertex(u + dy * width, v - dx * width, z, pitch)
+        if (j > 0) {
+            p.indices.push(k - 3, k - 2, k, k, k - 2, k + 1, k - 2, k - 1, k + 1, k + 1, k - 1, k + 2)
+        }
+    }
 }
 function casting(p: Paint) {
     for (const [r, z, thickness, c] of [
@@ -113,13 +143,15 @@ function casting(p: Paint) {
     }
     // This face is visible only as the entire casting turns over.
     for (let i = -2; i <= 2; i++) {
-        p.box(iron, i * 0.405, 0, -0.524, 0.102, 2.31, 0.078)
-        p.box(iron, 0, i * 0.406, -0.503, 2.23, 0.078, 0.066)
+        const rib = 2 * Math.sqrt(1.074 - (i * 0.405) ** 2)
+        p.box(iron, i * 0.405, 0, -0.524, 0.102, rib, 0.078)
+        p.box(iron, 0, i * 0.406, -0.503, rib, 0.078, 0.066)
     }
 }
 function plate() {
     const p = new Paint()
-    p.box(iron, 0, 0, -0.32, 2.27, 2.36, 0.36)
+    disc(p, iron, 1.059, -0.139, 0.36)
+    disc(p, oxide, 1.079, -0.409, 0.033)
     disc(p, oxide, 1.02, -0.07, 0.15)
     disc(p, pitch, 0.876, -0.06, 0.034)
     disc(p, iron, 0.832, 0, 0.098)
@@ -145,8 +177,8 @@ function plate() {
                 side * 0.346 * Math.cos(a),
                 side * 0.346 * Math.sin(a),
                 0.002,
-                0.028,
-                0.026,
+                0.019,
+                0.025,
                 0.004,
                 a,
             )
