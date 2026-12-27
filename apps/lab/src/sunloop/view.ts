@@ -14,7 +14,8 @@ import { Light } from './light.tsl.ts'
 import { actions, strain, course, tide, reprieve, finalRun } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
-import { arm, reach } from './stroke.ts'
+import { skin } from './skin.tsl.ts'
+import { arm, nails, band, nick, reach } from './stroke.ts'
 import type { Swim } from './swim.ts'
 
 function school() {
@@ -85,10 +86,9 @@ export class View {
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly light = new Light()
     readonly cove = hatch(this.scene, this.light.paint)
-    readonly left = add(this.camera, 'port', arm(-1), this.light.hands)
-    readonly untouched = arm(1)
-    readonly marked = arm(1, true)
-    readonly right = add(this.camera, 'starboard', this.untouched, this.light.hands)
+    readonly left = add(this.camera, 'port', arm, skin(this.light, -1))
+    readonly right = add(this.camera, 'starboard', arm, skin(this.light, 1))
+    readonly tear = add(this.right, 'crease', nick(), this.light.hands)
     readonly lens = new Lens(this.light)
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
@@ -144,6 +144,11 @@ export class View {
         this.scene.add(this.camera)
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
+        this.right.scale.x = -1
+        add(this.left, 'nails-left', nails, this.left.material).renderOrder = 2
+        add(this.right, 'nails-right', nails, this.right.material).renderOrder = 2
+        add(this.left, 'band', band(), this.light.hands).renderOrder = 2
+        this.tear.renderOrder = 2
         this.left.renderOrder = 2
         this.right.renderOrder = 2
         this.dust.renderOrder = 2
@@ -194,7 +199,9 @@ export class View {
         )
         const climbing = s.aboard && s.hand.hurt && clock - s.arrived < strain.boardS
         this.left.visible = !title && (!s.aboard || climbing) && !s.finished
-        this.right.geometry = s.hand.hurt ? this.marked : this.untouched
+        this.tear.visible = s.hand.hurt
+        this.light.squeeze.value = s.hand.grip
+        this.light.cycle.value = s.stroke
         this.right.visible = this.left.visible
         reach(this.left, cam, s, -1, amplitude)
         reach(this.right, cam, s, 1, amplitude)

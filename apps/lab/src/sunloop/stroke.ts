@@ -1,66 +1,47 @@
 import type { PerspectiveCamera, Mesh } from 'three'
 
 import { ease, tau } from './bay.ts'
+import { model } from './model.ts'
 import { tide, strain } from './pace.ts'
 import { cream, gold, Paint, red } from './paint.ts'
 import type { Swim } from './swim.ts'
 
-// Sections from the elbow to the fingertips of a 1.75 m swimmer. The thumb
-// is on the inside, and the fingers curl progressively towards the palm.
-const skin = 0xf39963
-export function arm(side: number, marked = false) {
+export const [arm, nails] = await Promise.all([
+    model(new URL('./art/arm.bin', import.meta.url)),
+    model(new URL('./art/nails.bin', import.meta.url)),
+])
+
+export function band() {
     const p = new Paint()
-    function section(z: number, y: number, w: number, h: number, color: number, join = true) {
-        const start = p.positions.length / 3
-        for (let k = 0; k < 12; k++) {
-            const a = (k * tau) / 12
-            p.vertex(Math.cos(a) * w, y + Math.sin(a) * h, z, color)
-            if (join) {
-                const i = start + k
-                const j = start + ((k + 1) % 12)
-                p.indices.push(i - 12, i, j, j, j - 12, i - 12)
+    for (let i = 0; i <= 14; i++) {
+        const t = i / 14
+        const pad = 0.001 * Math.sin(t * Math.PI)
+        const c = i === 1 || i === 2 || i === 11 || i === 12 ? cream : red
+        const r = 0.035 + pad + t * 0.003
+        for (let j = 0; j < 52; j++) {
+            const a = (j * tau) / 52
+            const n = i * 52 + j
+            const m = i * 52 + ((j + 1) % 52)
+            p.vertex(Math.cos(a) * r, Math.sin(a) * (0.028 + t * 0.004 + pad) - 0.001, 0.027 + t * 0.04, c)
+            if (i > 0) {
+                p.indices.push(n - 52, m - 52, n, m - 52, m, n)
             }
         }
     }
-    section(0.29, 0, 0.051, 0.05, skin, false)
-    section(0.17, 0, 0.046, 0.04, skin)
-    section(0.022, 0, 0.032, 0.025, skin)
-    section(-0.018, -0.002, 0.036, 0.023, skin)
-    section(-0.071, -0.006, 0.044, 0.021, skin)
-    section(-0.095, -0.011, 0.041, 0.015, skin)
-    section(-0.105, -0.014, 0.025, 0.009, skin)
-    if (side < 0) {
-        section(0.069, 0, 0.041, 0.034, red, false)
-        section(0.04, 0, 0.039, 0.031, red)
-        section(0.038, 0, 0.039, 0.031, cream)
-        section(0.032, 0, 0.038, 0.03, cream)
-        section(0.031, 0, 0.038, 0.03, red)
-        section(0.023, 0, 0.033, 0.026, red)
-        p.drum(gold, 0, 0.032, 0.053, 0.014, 0.015, 0.006)
-    }
-    for (let j = 0; j < 4; j++) {
-        const x = (j - 1.5) * 0.02 * side
-        const tip = x * 1.29
-        const end = -0.181 + 0.007 * (j - 1) ** 2
-        const mid = (end - 0.09) * 0.5
-        const r = 0.0105 - j * 0.00065
-        p.rod(skin, x, -0.011, -0.085, tip, -0.016, mid, r * 1.08)
-        p.ball(skin, tip, -0.016, mid, r * 1.03)
-        p.rod(skin, tip, -0.016, mid, tip * 1.02, -0.028, end, r)
-        p.ball(skin, tip * 1.02, -0.028, end, r)
-    }
-    p.rod(skin, -side * 0.023, -0.004, -0.034, -side * 0.056, -0.017, -0.077, 0.017)
-    p.ball(skin, -side * 0.056, -0.017, -0.077, 0.016)
-    p.rod(skin, -side * 0.056, -0.017, -0.077, -side * 0.069, -0.03, -0.104, 0.013)
-    p.ball(skin, -side * 0.069, -0.03, -0.104, 0.013)
-    if (marked) {
-        // From the palm across the crease at the base of the thumb.
-        const cut = 0x982415
-        p.rod(cut, 0.011, -0.026, -0.061, -0.039, -0.02, -0.048, 0.0038)
-        p.rod(cut, -0.039, -0.02, -0.048, -0.052, -0.004, -0.066, 0.004)
-        p.rod(cut, -0.052, -0.004, -0.066, -0.032, 0.01, -0.055, 0.0038)
-        p.tri(cut, -0.034, 0.011, -0.051, -0.04, 0.006, -0.065, -0.015, 0.018, -0.042)
-    }
+    p.ball(0x9d4a21, 0, 0.03, 0.047, 0.011, 0.002, 0.011)
+    p.ball(gold, 0, 0.032, 0.047, 0.01, 0.0032, 0.01)
+    p.ball(cream, -0.003, 0.035, 0.044, 0.003, 0.0007, 0.0016)
+    return p.geometry()
+}
+
+export function nick() {
+    const p = new Paint()
+    const cut = 0x9a341f
+    p.rod(cut, -0.006, -0.027, -0.052, 0.032, -0.032, -0.045, 0.0031)
+    p.rod(cut, 0.032, -0.032, -0.045, 0.054, -0.016, -0.064, 0.003)
+    p.rod(cut, 0.054, -0.016, -0.064, 0.049, -0.001, -0.061, 0.0032)
+    p.rod(cut, 0.049, -0.001, -0.061, 0.039, 0.006, -0.047, 0.0029)
+    p.tri(cut, 0.034, 0.011, -0.047, 0.044, 0.006, -0.058, 0.017, 0.017, -0.04)
     return p.geometry()
 }
 
@@ -75,8 +56,8 @@ export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number,
     const height = Math.tan((cam.fov * Math.PI) / 360)
     const portrait = Math.min(1, cam.aspect)
     const distance = (weak ? 0.358 : 0.34) + 0.14 * power * ext + 0.08 * pulling
-    const outside = 0.246 - (0.073 * power + 0.054 * pulling) * ext + 0.03 * recovery * power
-    const sink = 0.33 + rest + power * recovery * 0.117 - 0.09 * pulling + drop
+    const outside = 0.246 - (0.091 * power + 0.054 * pulling) * ext + 0.03 * recovery * power
+    const sink = 0.289 + rest + power * recovery * 0.143 - 0.09 * pulling + drop
     const grip = s.hand.grip
     const shift = s.hand.tries > 1 ? 0.1 : -0.09
     const angle = s.hand.angle + shift

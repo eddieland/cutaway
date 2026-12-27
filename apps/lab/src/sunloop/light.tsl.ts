@@ -108,6 +108,8 @@ export class Light {
     readonly optics = new Optics()
     readonly mapping = uniform(0)
     readonly bearing = uniform(0)
+    readonly cycle = uniform(0)
+    readonly squeeze = uniform(0)
     readonly time = uniform(0)
     readonly swell = uniform(1)
     readonly windowRadius = uniform(0.56)

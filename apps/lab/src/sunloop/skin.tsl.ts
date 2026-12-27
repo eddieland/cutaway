@@ -1,0 +1,77 @@
+import {
+    attribute,
+    cameraPosition,
+    cos,
+    dot,
+    exp,
+    length,
+    mix,
+    normalize,
+    normalWorld,
+    positionGeometry,
+    positionWorld,
+    pow,
+    sin,
+    smoothstep,
+    texture,
+    vec2,
+    vec3,
+    vec4,
+} from 'three/tsl'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
+
+import type { Light } from './light.tsl.ts'
+
+export function skin(light: Light, side: number) {
+    const m = new MeshBasicNodeMaterial({ transparent: true })
+    const g = positionGeometry
+    const reach = g.z.negate()
+    const digit = g.x.mul(94)
+    const kick = light.cycle.mul(0.5).add(digit.mul(0.37)).mul(side)
+    const free = light.squeeze.oneMinus()
+    const flex = smoothstep(0.088, 0.19, reach)
+    const palm = smoothstep(0.052, 0.103, g.x)
+    const bend = sin(kick).mul(free).mul(0.015).sub(light.squeeze.mul(0.056))
+    const curl = smoothstep(0.124, 0.174, reach).mul(light.squeeze)
+    m.positionNode = vec3(
+        g.x.add(cos(kick).mul(flex).mul(0.0035)).sub(palm.mul(light.squeeze).mul(0.016)),
+        g.y.add(flex.mul(bend)),
+        g.z.add(curl.mul(0.045)),
+    )
+    const p = positionWorld
+    const view = normalize(cameraPosition.sub(p))
+    const distance = length(p.sub(cameraPosition))
+    const base = attribute('pigment', 'vec3')
+    const uv = vec2(g.x.add(g.y.mul(0.68)), g.z)
+    const run = texture(light.map, uv.mul(vec2(7.84, 4.33)).sub(vec2(0, light.time.mul(0.054))))
+    const fine = texture(light.map, uv.mul(24.83))
+    const ripples = run.gb.sub(0.5).mul(0.17).add(fine.gb.sub(0.5).mul(0.056))
+    const n = normalize(normalWorld.add(vec3(ripples.x, 0, ripples.y)))
+    const sky = n.y.mul(0.5).add(0.5)
+    const sun = normalize(vec3(-0.52, 0.61, -0.81))
+    const rim = dot(n, view).abs().oneMinus().clamp()
+    const lightWrap = dot(n, sun).mul(0.58).add(0.44).clamp()
+    const key = vec3(0.67, 0.54, 0.38).mul(lightWrap)
+    const bounce = mix(vec3(0.39, 0.64, 0.71), vec3(0.57, 0.55, 0.66), sky)
+    const warm = pow(rim, 2.8).mul(vec3(0.32, 0.153, 0.054))
+    const shade = base.mul(key.add(bounce)).add(warm)
+    const half = normalize(view.add(sun))
+    const pool = dot(half, n).max(0)
+    const spec = pow(pool, 126).mul(0.76).add(pow(pool, 18).mul(0.21))
+    const glitter = pow(rim, 5)
+        .mul(smoothstep(0.22, 0.75, run.g))
+        .mul(0.59)
+    const sheen = shade.add(vec3(1, 0.88, 0.66).mul(spec.add(glitter)))
+    const wet = smoothstep(-0.031, 0.065, p.y.negate()).max(light.below)
+    const net = texture(light.map, p.xz.add(p.y.mul(-0.21)).mul(0.32).add(light.time.mul(0.056)))
+    const fade = exp(vec3(-0.177, -0.051, -0.026).mul(p.y.negate().max(0).add(distance)))
+    const deep = exp(cameraPosition.y.min(0).mul(0.043))
+    const below = shade
+        .mul(fade)
+        .mul(net.r.mul(0.59).add(0.94))
+        .add(vec3(0, 0.082, 0.119))
+        .mul(deep)
+    const color = mix(sheen, below, wet).mul(light.close.oneMinus())
+    m.fragmentNode = vec4(color.mul(color), 1)
+    return m
+}
