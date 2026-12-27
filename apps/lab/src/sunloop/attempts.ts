@@ -3,27 +3,32 @@ import { target } from './relay.ts'
 import type { Swim } from './swim.ts'
 
 export type Attempt = keyof typeof reprieve
-export const stops: Partial<Record<Attempt, string>> = {
+export const stops: Record<Attempt, string> = {
     bell: 'Ring the bell',
     kite: 'Fly the kite',
     dive: 'Dive under',
     boat: 'Catch a ride',
     pier: 'Hold the pier',
     pen: 'Slip into the pen',
+    float: 'Float quietly',
 }
-const badges: Partial<Record<Attempt, string>> = {
+const badges: Record<Attempt, string> = {
     boat: 'Day sailor',
     pier: 'Pier regular',
     pen: 'Pool champion',
     bell: 'Bell ringer',
     kite: 'Kite flyer',
     dive: 'Deep diver',
+    float: 'Back floater',
 }
 export function badge(s: Swim) {
-    return badges[s.choice] ?? 'Free swim'
+    return badges[s.choice]
 }
 
 export function locate(s: Swim, stop: Attempt) {
+    if (stop === 'float') {
+        target(s, s.x, 0, s.z)
+    }
     if (stop === 'bell') {
         target(s, s.bellX, 0, s.bellZ)
     }
@@ -66,7 +71,7 @@ export function distanceTo(s: Swim, stop: Attempt) {
 }
 export function nearby(s: Swim) {
     for (const [name] of entries) {
-        if (distanceTo(s, name) < actions.reachM && s.depth < 1) {
+        if (name !== 'float' && distanceTo(s, name) < actions.reachM && s.depth < 1) {
             return name
         }
     }
@@ -77,7 +82,7 @@ function isStop(k: string): k is Attempt {
 }
 export const entries = Object.keys(stops)
     .filter(isStop)
-    .map((k) => [k, stops[k] ?? ''] as const)
+    .map((k) => [k, stops[k]] as const)
 export function visit(s: Swim, stop: Attempt | null) {
     if (s.time >= actions.lastCall) {
         return
@@ -160,6 +165,14 @@ export function underway(s: Swim) {
             s.z -= s.clock.stepS * 1.73
         }
     }
+    if (s.attached === 'float' && s.time < tide.measure) {
+        const sweep = Math.max(0, Math.min(1, (age - reprieve.float) / 3))
+        s.z -= s.clock.stepS * sweep * 1.5
+        s.air = Math.min(1, s.air + 0.36 * s.clock.stepS)
+        if (s.tilt === 0 && s.clock.timeS - s.looked > 3) {
+            s.look(0, (1.31 - s.pitch) * s.clock.stepS * 0.9)
+        }
+    }
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
@@ -173,7 +186,7 @@ export function underway(s: Swim) {
 }
 export function feedback(s: Swim) {
     if (s.trip) {
-        return stops[s.trip] ?? ''
+        return stops[s.trip]
     }
     if (s.time >= tide.gather) {
         return ''
@@ -194,6 +207,9 @@ export function feedback(s: Swim) {
     }
     if (s.probing) {
         return s.clock.timeS - s.arrived < reprieve.dive ? 'A clear run along the shelf' : 'Stay between the lights'
+    }
+    if (s.attached === 'float') {
+        return 'Rest your arms · Watch the sky'
     }
     if (s.attached === 'boat' || (s.choice === 'boat' && s.time >= tide.measure)) {
         return s.clock.timeS - s.arrived > reprieve.boat ? 'Full sail · Watch the wake' : 'A fine view from the deck!'

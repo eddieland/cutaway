@@ -122,6 +122,7 @@ function input() {
             return
         }
         const sensitivity = touch ? 0.007 : 0.004
+        s.looked = s.clock.timeS
         s.look((e.clientX - x) * sensitivity, (y - e.clientY) * sensitivity)
         x = e.clientX
         y = e.clientY
@@ -183,7 +184,7 @@ function hud() {
     task.textContent = feedback(s) || instruction(s)
     explore.hidden = t >= actions.lastCall
     use.hidden = explore.hidden || !(s.trip || s.attached || near)
-    use.textContent = s.trip ? 'Stop' : s.attached ? 'Let go' : near ? (stops[near] ?? '') : ''
+    use.textContent = s.trip ? 'Stop' : s.attached ? 'Let go' : near ? stops[near] : ''
     dive.hidden = s.aboard
     progress.hidden = s.progress === 0 || s.done
     progress.value = s.progress

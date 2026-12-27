@@ -127,6 +127,7 @@ export class View {
         this.light.below.value = ease(s.surface - cam.position.y, -0.065, 0.065)
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
         this.light.hem.value = 23 - (t - tide.hem) * 2.4
+        this.light.iris.value = s.isLast('float') ? ease(t, tide.gather, tide.dark) : 0
         this.light.hollow.value = s.inPen ? ease(clock - s.arrived, 11, 18) : 0
         this.light.swell.value = s.swell
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ

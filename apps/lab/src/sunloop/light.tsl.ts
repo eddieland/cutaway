@@ -95,6 +95,7 @@ function waterColor(dir: Ray) {
 export class Light {
     readonly time = uniform(0)
     readonly swell = uniform(1)
+    readonly iris = uniform(0)
     readonly below = uniform(0)
     readonly flow = uniform(0)
     readonly hem = uniform(100)
@@ -135,7 +136,8 @@ export class Light {
         const reflection = mix(body, sky(reflected), grazing.mul(0.71).add(0.05))
         const cuts = smoothstep(0.14, 0.22, v.y).mul(smoothstep(0.36, 0.8, fine.x))
         const air = mix(reflection, honey, glint.add(cuts).clamp())
-        const window = smoothstep(0.627, 0.68, dot(ray, normal))
+        const rim = this.iris.mul(0.36)
+        const window = smoothstep(rim.add(0.627), rim.add(0.68), dot(ray, normal))
         const silver = mix(waterColor(ray), vec3(0.56, 0.94, 0.9), clamp(v.y.mul(2).add(0.13)))
         const under = mix(silver, mix(honey, vec3(0.43, 0.925, 1), ray.y), window)
         const ceiling = mix(waterColor(ray), under, exp(depth.mul(-0.045)))

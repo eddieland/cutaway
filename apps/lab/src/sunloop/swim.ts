@@ -99,6 +99,7 @@ export class Swim {
     y = 0.34
     yaw = 0
     pitch = -0.09
+    looked = -10
     vx = 0
     vz = 0
     vy = 0
@@ -280,8 +281,17 @@ export class Swim {
         if (!this.trip && !this.attached) {
             collect(this)
         }
-        if (this.idle > pace.idleS && t >= tide.measure && this.turn === 0 && this.tilt === 0) {
-            const tilt = t < tide.gather ? -0.48 : -0.48 + 1.92 * ease(t, tide.gather, tide.below)
+        if (
+            this.clock.timeS - this.looked > 4 &&
+            this.idle > pace.idleS &&
+            t >= tide.measure &&
+            this.turn === 0 &&
+            this.tilt === 0
+        ) {
+            let tilt = -0.48 + 1.92 * ease(t, tide.gather, tide.below)
+            if (this.isLast('float')) {
+                tilt = -0.44 + 1.98 * ease(t, tide.gather - 3, tide.below - 5)
+            }
             this.look(delta(this.angle - this.yaw) * dt * 0.35, (tilt - this.pitch) * dt * 0.4)
         }
     }
