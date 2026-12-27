@@ -96,7 +96,7 @@ export function berth(s: Swim) {
     const stop = s.trip
     if (stop) {
         locate(s, stop)
-        if (s.range < actions.reachM && s.depth < 0.8) {
+        if (s.range < actions.reachM && (s.depth < 0.8 || s.time >= tide.measure)) {
             s.trip = null
             s.attached = stop
             if (stop === 'dive') {
@@ -111,7 +111,7 @@ export function berth(s: Swim) {
             }
         }
     }
-    if (s.time >= actions.lastCall) {
+    if (s.time >= tide.gather) {
         s.trip = null
     }
 }
@@ -172,9 +172,6 @@ export function underway(s: Swim) {
         const sweep = Math.max(0, Math.min(1, (age - reprieve.float) / 3))
         s.z -= s.clock.stepS * sweep * 1.5
         s.air = Math.min(1, s.air + 0.36 * s.clock.stepS)
-        if (s.tilt === 0 && s.clock.timeS - s.looked > 3) {
-            s.look(0, (1.31 - s.pitch) * s.clock.stepS * 0.9)
-        }
     }
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
@@ -218,4 +215,56 @@ export function feedback(s: Swim) {
         return s.clock.timeS - s.arrived > reprieve.boat ? 'Full sail · Watch the wake' : 'A fine view from the deck!'
     }
     return ''
+}
+
+// A hold gives the swimmer time to see what is happening to the thing
+// they chose. Looking around by hand always takes priority.
+export function watch(s: Swim) {
+    const stop = s.attached
+    if (!stop || s.clock.timeS - s.looked < actions.graceS || s.turn !== 0 || s.tilt !== 0 || s.time >= tide.gather) {
+        return
+    }
+    const age = s.clock.timeS - s.arrived
+    const pull = Math.max(0, Math.min(1, (age - reprieve[stop] + 1) / actions.returnS))
+    let yaw = s.yaw
+    let tilt = -0.12
+    switch (stop) {
+        case 'boat': {
+            yaw = -1.94 + pull * 2.84
+            tilt = 0.19 - pull * 0.56
+            break
+        }
+        case 'kite': {
+            yaw = Math.PI
+            tilt = 0.65 - pull * 0.84
+            break
+        }
+        case 'pier': {
+            yaw = Math.PI
+            tilt = -0.31 + pull * 0.28
+            break
+        }
+        case 'pen': {
+            yaw = 0.34
+            tilt = -0.24 - 1.21 * pull
+            break
+        }
+        case 'dive': {
+            yaw = 0.56 * (1 - pull)
+            tilt = -0.61 + pull * 0.64
+            break
+        }
+        case 'bell': {
+            yaw = 0.27
+            tilt = 0.07 - 0.59 * pull
+            break
+        }
+        case 'float': {
+            tilt = 1.34
+            break
+        }
+    }
+    const delta = yaw - s.yaw
+    const amount = s.clock.stepS * 1.3
+    s.look(Math.atan2(Math.sin(delta), Math.cos(delta)) * amount, (tilt - s.pitch) * amount)
 }

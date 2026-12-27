@@ -1,7 +1,7 @@
 import { FixedClock } from '@cutaway/core'
 
 import type { Attempt } from './attempts.ts'
-import { berth, locate, underway } from './attempts.ts'
+import { berth, locate, underway, watch } from './attempts.ts'
 import { actions, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
@@ -353,15 +353,19 @@ export class Swim {
             this.z += (this.shipZ + 1 - this.z) * dt * 2
         }
         underway(this)
+        watch(this)
         const draw = dt * ease(t, tide.measure + 6, tide.below) * (1.18 + 4 * ease(t, tide.below - 3, tide.below + 5))
-        this.x -= this.x * draw
-        this.z += (-course.sweepM - 24 - this.z) * draw
+        const gather = this.trip || (this.attached && t < tide.gather) ? 0 : draw
+        this.x -= this.x * gather
+        this.z += (-course.sweepM - 24 - this.z) * gather
         if (!this.trip && !this.attached) {
             collect(this)
         }
         if (
-            this.clock.timeS - this.looked > 4 &&
-            this.idle > pace.idleS &&
+            this.clock.timeS - this.looked > actions.graceS &&
+            (!this.attached || t >= tide.gather) &&
+            !this.trip &&
+            (this.idle > pace.idleS || t >= tide.below) &&
             t >= tide.measure &&
             this.turn === 0 &&
             this.tilt === 0
