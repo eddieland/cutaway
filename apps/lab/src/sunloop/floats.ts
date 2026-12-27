@@ -46,3 +46,25 @@ export function pen() {
     }
     return p.geometry()
 }
+
+export function kite() {
+    const p = new Paint()
+    p.tri(gold, -1, 0, 0, 0, 1, 0, 0, -1.5, 0.18)
+    p.tri(red, 1, 0, 0, 0, 1, 0, 0, -1.5, 0.18)
+    for (let i = 0; i < 8; i++) {
+        const x = Math.sin(i * 0.8) * 0.5
+        const y = -1.5 - i * 0.35
+        p.rod(ink, x, y, 0.18, Math.sin((i + 1) * 0.8) * 0.5, y - 0.35, 0.18, 0.014)
+        const c = i % 2 === 0 ? red : gold
+        p.tri(c, x - 0.21, y + 0.1, 0.18, x - 0.21, y - 0.12, 0.18, x, y, 0.18)
+        p.tri(c, x + 0.21, y + 0.1, 0.18, x + 0.21, y - 0.12, 0.18, x, y, 0.18)
+    }
+    return p.geometry()
+}
+export function reel() {
+    const p = new Paint()
+    p.ball(gold, 0, 0, 0, 0.44)
+    p.drum(cream, 0, 0.54, 0, 0.08, 0.08, 0.35)
+    p.drum(red, 0, 0.69, 0, 0.21, 0.21, 0.16)
+    return p.geometry()
+}

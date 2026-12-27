@@ -50,6 +50,12 @@ const lap = [
 export class Swim {
     readonly clock = new FixedClock(1 / pace.hz)
     time = 0
+    kiteX = -2
+    kiteZ = -14
+    kiteY = 0
+    get flying() {
+        return this.attached === 'kite' || this.isLast('kite')
+    }
     penX = 11
     penZ = 5
     penY = 0
@@ -155,6 +161,9 @@ export class Swim {
         this.pierY = raft * 0.28 - (this.isLast('pier') ? ease(t, tide.gather, tide.below) * 18 : 0)
         this.penZ = 5 - this.offset - 24 * ease(t, tide.lip, tide.open)
         this.penY = this.isLast('pen') ? -6 * ease(t, tide.gather, tide.below) : 0
+        const drag = ease(this.clock.timeS - this.began.kite, reprieve.kite, reprieve.kite + actions.breakS)
+        this.kiteZ = -14 + 3 * ease(this.clock.timeS - this.began.kite, 0, reprieve.kite) - 11 * drag - this.offset
+        this.kiteY = this.isLast('kite') ? -23 * ease(t, tide.gather, tide.below + 2) : 0
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
         this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
         this.bellY = -3.7 * ease(t, tide.vanishing, tide.vanishing + 6) * (1 - ease(t, tide.back - 4, tide.back))

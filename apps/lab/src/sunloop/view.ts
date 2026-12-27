@@ -4,9 +4,9 @@ import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { pleats, particles } from './deep.ts'
-import { posts, pier, pen } from './floats.ts'
+import { posts, pier, pen, kite, reel } from './floats.ts'
 import { Light } from './light.tsl.ts'
-import { actions, course, tide } from './pace.ts'
+import { actions, course, tide, reprieve } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { ease, wave } from './swim.ts'
 import type { Swim } from './swim.ts'
@@ -68,6 +68,9 @@ export class View {
     readonly water = add(this.scene, 'water', this.grid(), this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
     readonly pen = add(this.scene, 'swim-pen', pen(), this.light.paint)
+    readonly kite = add(this.scene, 'kite', kite(), this.light.paint)
+    readonly reel = add(this.scene, 'reel', reel(), this.light.paint)
+    readonly line = add(this.scene, 'silk', rope(), this.light.paint)
     readonly pier = add(this.scene, 'pier', pier(), this.light.paint)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
@@ -135,6 +138,19 @@ export class View {
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
         this.pen.position.set(s.penX, s.penY + s.swell * wave(s.penX, s.penZ, clock), s.penZ)
         this.pen.rotation.y = 0.2 * Math.sin(clock * 0.21) + s.sink * 0.9
+        this.reel.position.set(s.kiteX, s.kiteY + s.swell * wave(s.kiteX, s.kiteZ, clock), s.kiteZ)
+        const paid = ease(clock - s.began.kite, 0, reprieve.kite)
+        this.kite.position.set(
+            s.kiteX + Math.sin(clock) * 1.4,
+            6 + paid * 5 + Math.cos(clock * 0.7),
+            s.kiteZ + 4 + 8 * paid,
+        )
+        this.kite.rotation.z = Math.sin(clock * 0.63) * 0.33
+        this.line.position.copy(this.kite.position)
+        const lengthM = this.line.position.distanceTo(this.reel.position)
+        this.line.scale.set(0.39, lengthM, 0.39)
+        this.line.lookAt(this.reel.position)
+        this.line.rotateX(-Math.PI / 2)
         this.pier.position.set(s.pierX, s.pierY, s.pierZ)
         this.pier.rotation.x = s.isLast('pier') ? -ease(t, tide.gather, tide.below) * 0.94 : 0
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)

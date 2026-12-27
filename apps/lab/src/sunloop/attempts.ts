@@ -5,6 +5,7 @@ import type { Swim } from './swim.ts'
 export type Attempt = keyof typeof reprieve
 export const stops: Partial<Record<Attempt, string>> = {
     bell: 'Ring the bell',
+    kite: 'Fly the kite',
     boat: 'Catch a ride',
     pier: 'Hold the pier',
     pen: 'Slip into the pen',
@@ -14,6 +15,7 @@ const badges: Partial<Record<Attempt, string>> = {
     pier: 'Pier regular',
     pen: 'Pool champion',
     bell: 'Bell ringer',
+    kite: 'Kite flyer',
 }
 export function badge(s: Swim) {
     return badges[s.choice] ?? 'Free swim'
@@ -22,6 +24,9 @@ export function badge(s: Swim) {
 export function locate(s: Swim, stop: Attempt) {
     if (stop === 'bell') {
         target(s, s.bellX, 0, s.bellZ)
+    }
+    if (stop === 'kite') {
+        target(s, s.kiteX, 0, s.kiteZ)
     }
     if (stop === 'pen') {
         target(s, s.penX, s.penY, s.penZ)
@@ -45,6 +50,9 @@ export function distanceTo(s: Swim, stop: Attempt) {
     }
     if (stop === 'bell') {
         return Math.hypot(s.x - s.bellX, s.z - s.bellZ)
+    }
+    if (stop === 'kite') {
+        return Math.hypot(s.x - s.kiteX, s.z - s.kiteZ)
     }
     return 0
 }
@@ -124,6 +132,14 @@ export function underway(s: Swim) {
             s.y += (s.bellY + 0.3 - s.y) * hold
         }
     }
+    if (s.flying) {
+        const hold = s.clock.stepS * 1.9
+        s.x += (s.kiteX - s.x) * hold
+        s.z += (s.kiteZ - 1.6 - s.z) * hold
+        if (s.time < tide.below) {
+            s.y += (s.kiteY + 0.27 - s.y) * hold
+        }
+    }
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
@@ -152,6 +168,9 @@ export function feedback(s: Swim) {
     }
     if (s.attached === 'bell' || s.isLast('bell')) {
         return s.clock.timeS - s.arrived < actions.replyS ? 'One clear note' : 'An answer up the line'
+    }
+    if (s.flying) {
+        return s.clock.timeS - s.arrived < reprieve.kite ? 'A breeze to take you home' : 'Keep hold of the reel'
     }
     if (s.attached === 'boat' || (s.choice === 'boat' && s.time >= tide.measure)) {
         return s.clock.timeS - s.arrived > reprieve.boat ? 'Full sail · Watch the wake' : 'A fine view from the deck!'
