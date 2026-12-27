@@ -28,7 +28,10 @@ test('pulse blocks draw a ring instead of a stream of fragments', () => {
     const ride = new Ride()
     ride.flashS = ride.rider.timeS
     const point = { x: 0, y: 0, z: 0 }
-    assert.deepEqual([0, 1, 2, 3].map(paint), [AMBER, PULSE, AMBER, PULSE])
+    assert.deepEqual(
+        [0, 1, 2, 3].map((i) => paint(i)),
+        [AMBER, PULSE, AMBER, PULSE],
+    )
     ride.color = paint(1)
     for (let i = 0; i < SHARDS; i++) {
         assert.ok(burst(ride, i, point))
@@ -51,15 +54,30 @@ test('drifting misses all four and holding low wipes out', () => {
 })
 
 test('score rejects invalid offers and retains a session record without storage', () => {
-    const key = 'study-test'
-    const best = record(key, 4)
-    best.offer(2)
-    for (const n of [1, 0, -1, 2.5, 5, Number.NaN, Infinity]) {
-        best.offer(n)
-        assert.equal(best.best, 2)
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        get() {
+            throw new Error('Storage denied')
+        },
+    })
+    try {
+        const key = 'study-test'
+        const best = record(key, 4)
+        best.offer(2)
+        for (const n of [1, 0, -1, 2.5, 5, Number.NaN, Infinity]) {
+            best.offer(n)
+            assert.equal(best.best, 2)
+        }
+        best.offer(4)
+        assert.equal(best.best, 4)
+    } finally {
+        if (original) {
+            Object.defineProperty(globalThis, 'localStorage', original)
+        } else {
+            Reflect.deleteProperty(globalThis, 'localStorage')
+        }
     }
-    best.offer(4)
-    assert.equal(best.best, 4)
 })
 
 test('a persistent 30 Hz cap gives pixels back after two ineffective cuts', () => {

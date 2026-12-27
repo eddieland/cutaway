@@ -3,9 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc -p tsconfig.json && node --test *.test.ts",
+    "check": "tsc -p tsconfig.installed.json && node --test *.test.ts",
     "sizes": "node sizes.ts",
-    "bench": "node bench.ts"
+    "bench": "node bench.ts",
+    "build": "node build.ts",
+    "live": "node live.ts",
+    "report": "node report.ts",
+    "pictures": "node pictures.ts",
+    "portable": "node portable.ts && tsc -p dist/portable"
   },
   "devDependencies": {
     "@babylonjs/core": "9.40.0",

@@ -3668,3 +3668,13 @@ Supersedes the previews in D11. The rest of D11 stands.
 hardly any of the previews were opened. The label gives one when somebody is meant to look, a minute later.
 
 **Reopen when.** Most pull requests ask for a preview anyway.
+
+---
+
+## D94. Keep the engine study separate
+
+[The experiment](ENGINE.md) needs real package builds to measure what a phone downloads. The private lockfile in
+`study/engine` pins the two full engines, Three versions, entity, physics, React and mobile alternatives used by the
+launch tests. It sits outside the workspaces. No runtime, gallery build, deployment or game changes. D1 still applies.
+
+Reopen the choice for an actual game when the costs or the evidence on devices change as described in the study.

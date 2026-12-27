@@ -2,6 +2,12 @@ import assert from 'node:assert/strict'
 
 import { browser, bundle, serve } from './bundle.ts'
 import { contrast } from './contrast.ts'
+import { addTeardown } from './lifecycle.ts'
+
+declare global {
+    // oxlint-disable-next-line eslint/no-var, vars-on-top -- optional shutdown test in the browser.
+    var retire: (() => void) | undefined
+}
 
 const box = `
 const scene = new T.Scene()
@@ -80,11 +86,12 @@ cube.setMaterial(new UnlitMaterial(engine))
 engine.run()`,
 }
 
+const lifecycle = process.argv.includes('--lifecycle')
 const client = await browser()
 async function sample(id: string, test: string) {
     const { bytes, files } = await bundle(
         id,
-        `${test}\ndocument.title="ready"`,
+        `${lifecycle ? addTeardown(id, test) : test}\ndocument.title="ready"`,
         '<canvas width="256" height="256"></canvas>',
     )
     const page = await client.newPage({ viewport: { width: 256, height: 256 } })
@@ -106,7 +113,17 @@ async function sample(id: string, test: string) {
         await page.waitForTimeout(700)
         const png = await page.screenshot({ path })
         const range = await contrast(page, png)
-        process.stdout.write(`${id} ${bytes} gzip bytes, contrast ${range}\n`)
+        if (lifecycle) {
+            await page.evaluate(() => {
+                if (!globalThis.retire) {
+                    throw new Error('No shutdown')
+                }
+                globalThis.retire()
+            })
+            process.stdout.write(`${id} shutdown returned\n`)
+        } else {
+            process.stdout.write(`${id} ${bytes} gzip bytes, contrast ${range}\n`)
+        }
         assert.deepEqual(errors, [])
         assert.ok(range > 18, id)
     } finally {

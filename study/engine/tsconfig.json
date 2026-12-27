@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.json",
   "include": ["./**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "offline"],
+  "compilerOptions": {
+    "types": ["node", "vite/client", "@babylonjs/core"],
+    "typeRoots": ["../../node_modules/@types", "../../node_modules", "./node_modules", "./offline"]
+  }
 }

@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 
-import type { Browser, CDPSession, Page } from 'playwright'
+import type { CDPSession, Page } from 'playwright'
 
 import { AMBER, PULSE, SAVE, START, END } from './breaker/room.ts'
 import { browser, bundle, serve } from './bundle.ts'
 import { contrast } from './contrast.ts'
+import { controlEntry } from './controls.ts'
 
 const viewport = { width: 390, height: 844 }
 const rate = 4
 const quick = process.argv.includes('--quick')
 const count = quick ? 4 : 24
-const rounds = quick ? ['abcd'] : ['abcd', 'dcba', 'bdac']
+const controls = process.argv.includes('--control')
+const report = controls ? 'controls' : quick ? 'quick' : 'results'
+const rounds = controls ? ['ef'] : quick ? ['abcd'] : ['abcd', 'dcba', 'bdac']
 const samples: Awaited<ReturnType<typeof sample>>[] = []
 
 // Advance every 120 Hz simulation tick, including between photographs. Render only the last chunk.
@@ -23,6 +26,12 @@ function advance(page: Page, ticks: number) {
             globalThis.study.frame(take / 120, n <= 12)
             n -= take
         } while (n > 0)
+        // Flush each untimed draw, including the ten restarts, before issuing another command.
+        const gl = document.querySelector('canvas')?.getContext('webgl2')
+        if (!gl) {
+            throw new Error('No WebGL 2')
+        }
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
         return globalThis.study.state()
     }, ticks)
 }
@@ -58,6 +67,8 @@ function measure(page: Page) {
 }
 
 async function picture(page: Page, id: string) {
+    // Submit the same pose again so even a compositor one frame behind can only show that pose.
+    await advance(page, 0)
     await page.evaluate(
         () =>
             new Promise<void>((ok) => {
@@ -66,7 +77,13 @@ async function picture(page: Page, id: string) {
                 })
             }),
     )
-    const png = await page.screenshot({ path: `dist/${id}.png` })
+    // A completed GL command can still be waiting for the compositor behind the already updated DOM.
+    const first = await page.screenshot()
+    const png = await page.screenshot()
+    if (!first.equals(png)) {
+        assert.ok(png.equals(await page.screenshot()), 'Unstable composite')
+    }
+    await writeFile(`dist/${id}.png`, png)
     const range = await contrast(page, png)
     assert.ok(range > 60)
     return range
@@ -138,9 +155,12 @@ async function replay(page: Page, cdp: CDPSession, id: string) {
     return { approach, first, near, second, end, range, sounds, ...frames }
 }
 
-async function sample(client: Browser, id: string, round: number) {
-    const { files, bytes } = await bundle(id, `import '../../${id}/main.ts'`, '')
+async function sample(id: string, round: number) {
+    const entry = controls ? await controlEntry(id) : `import '../../${id}/main.ts'`
+    const { files, bytes } = await bundle(id, entry, '')
     const site = await serve(files)
+    const client = await browser()
+    environment.chrome = client.version()
     const page = await client.newPage({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })
     page.setDefaultTimeout(120000)
     const issues: string[] = []
@@ -190,7 +210,7 @@ async function sample(client: Browser, id: string, round: number) {
         assert.deepEqual(issues, [])
         return { round, id, bytes, firstMs, ...run, memory }
     } finally {
-        await page.close()
+        await client.close()
         site.close()
     }
 }
@@ -203,21 +223,16 @@ function compare(result: Awaited<ReturnType<typeof sample>>) {
     }
 }
 
-const client = await browser()
-try {
-    const environment = { date: new Date().toISOString(), chrome: client.version(), viewport, rate, count }
-    for (const [index, order] of rounds.entries()) {
-        for (const id of order) {
-            // oxlint-disable-next-line no-await-in-loop -- one SwiftShader device. Alternate the order across trials.
-            const result = await sample(client, id, index + 1)
-            compare(result)
-            samples.push(result)
-            const json = JSON.stringify({ environment, samples }, null, 2)
-            // oxlint-disable-next-line no-await-in-loop -- checkpoint each complete run.
-            await writeFile('dist/results.json', `${json}\n`)
-            process.stdout.write(`${id} complete, ${result.memory.after.usedSize} heap bytes\n`)
-        }
+const environment = { date: new Date().toISOString(), chrome: '', viewport, rate, count }
+for (const [index, order] of rounds.entries()) {
+    for (const id of order) {
+        // oxlint-disable-next-line no-await-in-loop -- one SwiftShader device. Alternate the order across trials.
+        const result = await sample(id, index + 1)
+        compare(result)
+        samples.push(result)
+        const json = JSON.stringify({ environment, samples }, null, 2)
+        // oxlint-disable-next-line no-await-in-loop -- checkpoint each complete run.
+        await writeFile(`dist/${report}.json`, `${json}\n`)
+        process.stdout.write(`${id} complete, ${result.memory.after.usedSize} heap bytes\n`)
     }
-} finally {
-    await client.close()
 }

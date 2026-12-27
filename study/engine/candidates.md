@@ -4,7 +4,7 @@
 pages (README, license, versions and dates from the registry) and the corresponding shipped source. I could not check
 live product sites or upstream issue queues. Follow the package links below or inspect the pinned files after `npm ci`
 here. Release count means non-prerelease versions in the npm `time` map since Sep 28, including patches to older lines.
-It measures shipping, not support or project health.
+It measures shipping activity. Support quality requires different evidence.
 
 [The probes](./sizes.ts) boot a box, camera and renderer from code with default materials or unlit equivalents. Vite
 production builds, HTML plus JS, gzip level 9, decimal kB, separate loads. Each got a nonblank Chromium screenshot. No
@@ -22,15 +22,22 @@ paths matter as much as version numbers.
 | [Babylon.js core](https://www.npmjs.com/package/@babylonjs/core/v/9.40.0)             | 9.40.0 Dec 14, 22                             |                                                                      355.3 | Yes with async WebGPUEngine / yes with Engine                             | Apache-2.0                                     | Camera, scene, input observables, meshes, animation and audio without an editor. Import only used modules. Check registrations, shader compilers and plugin URLs before going offline. |
 | [React Three Fiber](https://www.npmjs.com/package/@react-three/fiber/v/9.8.2)         | 9.8.2 Oct 14, 1                               |                                                                      306.6 | Async renderer factory for GPU / GL 2 default                             | MIT                                            | JSX scene, pointer events, lifecycle and frame hooks. React and DOM 19.3.1, three r187. Still need simulation, sound and saves. Worth a look for an existing React site.               |
 | [Galacean](https://www.npmjs.com/package/@galacean/engine/v/1.6.14)                   | 1.6.14 Nov 20, 1                              |                                                                      292.4 | No WebGPU backend found in this distribution / GL 2 with GL 1 fallback    | MIT                                            | Mobile-oriented alternative. Code-first entities, scripts, renderers and loaders. Smaller here than either other full engine.                                                          |
-| Keep today's choices                                                                  | Pinned prototypes in [audit](./audit.md)      | See A for real three costs. Brasswake pays zero third-party renderer bytes | Depends on game. Brasswake GL 2 only                                      | [Cutaway](../../LICENSE) plus three where used | Existing tools and art survive. Browser fixes keep arriving separately. No basis here for a family-wide transfer average.                                                              |
+| Keep today's choices                                                                  | Current games in [audit](./audit.md)          | See A for real three costs. Brasswake pays zero third-party renderer bytes | Depends on game. Brasswake GL 2 only                                      | [Cutaway](../../LICENSE) plus three where used | Existing tools and art survive. Browser fixes keep arriving separately. No basis here for a family-wide transfer average.                                                              |
 
 ## How often did the agent guess wrong?
 
-One author, one easy task. I wrote the small launch snippets before checking the candidates' examples, then built and
-ran them. Three had already been checked against the repository skills and installed declarations. No invented launch
-call surfaced for any of them. The first harness used file URLs which this browser disallows. Switching all to localhost
-fixed that. The Fiber stack logged a three Clock deprecation even with correct application code. The sample is too small
-to turn into confidence percentages. Here is where I would check calls before trusting the next edit.
+One author, two small tasks. I wrote the launch snippets before checking the candidates' examples, then built and ran
+them. Three had already been checked against the repository skills and installed declarations. No invented launch call
+surfaced for any of them. The first harness used file URLs which this browser disallows. Switching all to localhost
+fixed that. The Fiber stack logged a Three Clock deprecation even with correct application code.
+
+Then I predicted [shutdown calls](./lifecycle.ts) before looking up teardowns, after the earlier reading and C port. All
+nine builds returned without an exception. Three disposed both renderers. Koota destroyed the queried entity and world.
+Rapier removed a body and freed the world. PlayCanvas destroyed the entity and application. Babylon stopped the loop and
+disposed the mesh, scene and engine. Fiber unmounted its React root. Galacean paused, destroyed the entity and destroyed
+the engine. The launch payloads above exclude this second test. Passing means the calls exist and ran. It says little
+about resource leaks, correct use in a larger app or another agent. This small test gave no reason to prefer a library
+on recall alone. Here is where I would check calls before trusting the next edit.
 
 - Three r188 README 11–44 and src/renderers/webgpu/WebGPURenderer.js 22–24. Basic GL is familiar. For node materials,
   the local [errata](../../.claude/skills/README.md) already document a nonexistent barrier and stale timing calls.
@@ -40,7 +47,8 @@ to turn into confidence percentages. Here is where I would check calls before tr
   platform/graphics/graphics-device-create.js 6–23 under the same src for fallback. Prefer render over old model
   component examples. An editor script's lifecycle is a poor starting point for a standalone page.
 - Babylon readme 24–46, Engines/thinEngine.pure.js 252–254 and Engines/webgpuEngine.pure.js 255,586–614. The familiar
-  namespace example disguises module paths and side effects. Check the deep imports by drawing the actual material.
+  namespace example disguises module paths and side effects. C needed an explicit scene pipeline registration and the
+  vector-array setter for palette uniforms. Check deep imports by drawing the actual material.
 - Fiber readme 47–52, peerDependencies and dist/events-e51d7528.esm.js 1082–1098. Canvas is easy. Check the React major
   and renderer ownership before changing it. Galacean README 27–43 and engine-rhi-webgl/types/WebGLGraphicDevice.d.ts
   13–18. Check the async factory and component types. One successful box tells little about a custom shader.
