@@ -1,3 +1,4 @@
+import { ease } from './bay.ts'
 import { actions, reprieve, tide, finalRun } from './pace.ts'
 import { target } from './relay.ts'
 import type { Swim } from './swim.ts'
@@ -113,6 +114,9 @@ export function berth(s: Swim) {
             if (stop === 'bell') {
                 s.rang = s.clock.timeS
             }
+            if (s.hand.hurt && stop !== 'dive' && stop !== 'float') {
+                s.hand.prints.add(stop)
+            }
             s.choice = stop
             s.arrived = s.clock.timeS
             if (!s.visited.has(stop)) {
@@ -216,11 +220,12 @@ export function underway(s: Swim) {
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
-        s.x += (s.shipX + 1.57 - s.x) * strength
-        s.z += (s.shipZ + 0.86 - s.z) * strength
+        const rail = s.hand.hurt && s.aboard ? 1 - ease(age, 3.2, 4.9) : 0
+        s.x += (s.shipX + 1.57 - rail * 0.99 - s.x) * strength
+        s.z += (s.shipZ + 0.86 + rail * 1.31 - s.z) * strength
         const height = s.time >= finalRun.release ? s.shipY + 1.84 : s.shipY + 1.84 * Math.min(1, age)
         if (s.aboard && s.time < finalRun.release + 8) {
-            s.y += (height - s.y) * strength * 2
+            s.y += (height - rail * 1.46 - s.y) * strength * 2
         }
     }
 }
@@ -276,6 +281,11 @@ export function watch(s: Swim) {
     let tilt = -0.12
     switch (stop) {
         case 'boat': {
+            if (s.hand.hurt && age < 3.4) {
+                yaw = 0
+                tilt = 0.14
+                break
+            }
             yaw = -1.32 - Math.min(1, age / 11) * 1.73 + pull * 1.6
             tilt = -0.35 + Math.min(1, age / 10) * 0.34 - pull * 0.31
             break

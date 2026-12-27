@@ -39,7 +39,7 @@ test('a stroke has momentum, a dive costs air, resurfacing restores it', () => {
     until(s, 2)
     assert.ok(s.z < z - 0.45)
     s.diving = true
-    until(s, 8)
+    until(s, 7.5)
     assert.ok(s.depth > 2)
     assert.ok(s.air < 0.9)
     assert.ok(s.y > s.floor(s.x, s.z))
@@ -130,4 +130,89 @@ test('a guided relay can score in every stretch of the middle', () => {
     for (let i = 3; i <= 14; i++) {
         assert.ok(scored.has(i), `missed leg ${i}`)
     }
+})
+
+function diver() {
+    const s = new Swim()
+    s.forward = 1
+    s.yaw = -1.16
+    until(s, 7.5)
+    s.diving = true
+    until(s, 7.6)
+    s.release()
+    until(s, 10.6)
+    assert.ok(s.hand.facing(s))
+    return s
+}
+function haul(s: Swim) {
+    assert.ok(s.hand.take(s))
+    assert.ok(!s.hand.take(s))
+    const t = s.clock.timeS
+    const air = s.air
+    until(s, t + 2.5)
+    const travel = s.hand.angle
+    assert.ok(travel < 0)
+    until(s, t + 4)
+    assert.ok(s.air < air - 0.23)
+    assert.equal(Math.abs(s.hand.angle), 0)
+    assert.ok(s.hand.scar)
+    return travel
+}
+function surface(s: Swim) {
+    s.kickUp()
+    const t = s.clock.timeS
+    until(s, t + 6)
+    assert.equal(s.depth, 0)
+    assert.equal(s.air, 1)
+    s.diving = true
+    until(s, t + 9)
+}
+
+test('there is time to find the wheel in one breath. Its travel never accumulates', () => {
+    const s = diver()
+    const first = haul(s)
+    const second = haul(s)
+    assert.ok(second < first)
+    assert.equal(s.hand.hurt, false)
+    surface(s)
+    const third = haul(s)
+    const fourth = haul(s)
+    assert.ok(fourth < third)
+    assert.equal(s.hand.hurt, true)
+    const age = s.hand.cut
+    surface(s)
+    haul(s)
+    assert.ok(s.hand.cut > age + 12)
+    assert.equal(s.rings, 0)
+    assert.equal(s.visited.size, 0)
+    assert.equal(s.delayed, 0)
+    until(s, tide.lip)
+    assert.equal(s.hand.take(s), false)
+    until(s, 500)
+    assert.equal(s.clock.timeS, tide.end)
+    assert.equal(s.hand.hurt, true)
+    assert.equal(s.hand.scar, true)
+    assert.equal(badge(s), 'Back floater')
+})
+test('an unmarked swimmer leaves no prints. Only the next grips take the stain', () => {
+    const s = diver()
+    visit(s, 'pier')
+    until(s, 26)
+    assert.equal(s.hand.prints.size, 0)
+    assert.ok(s.visited.has('pier'))
+    const a = diver()
+    haul(a)
+    haul(a)
+    surface(a)
+    haul(a)
+    haul(a)
+    assert.equal(a.hand.prints.size, 0)
+    for (const [stop] of entries) {
+        visit(a, stop)
+        until(a, a.clock.timeS + 34)
+        assert.equal(a.hand.prints.has(stop), stop !== 'float' && stop !== 'dive', stop)
+    }
+    assert.equal(a.hand.prints.size, 5)
+    until(a, 501)
+    assert.equal(a.clock.timeS, 481)
 })

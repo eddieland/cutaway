@@ -69,6 +69,11 @@ export class Swim {
     get aboard() {
         return this.attached === 'boat'
     }
+    get boarding() {
+        return this.hand.hurt && this.aboard
+            ? 1 - ease(this.clock.timeS - this.arrived, strain.boardS, strain.boardS + 1.6)
+            : 0
+    }
     get following() {
         return this.guide || this.clock.timeS < this.glideUntil
     }
@@ -371,7 +376,10 @@ export class Swim {
             finalRun.sinkM * this.sink ** 1.62 +
             (this.isLast('dive') ? finalRun.depthM * (heave + this.sink * (1 - this.sink)) : 0)
         const lift = clamp(
-            (this.surface + (this.aboard && t < finalRun.release ? 1.84 : 0.33) - this.y - taken * (1 - this.respite)) *
+            (this.surface +
+                (this.aboard && t < finalRun.release ? 1.84 - 1.51 * this.boarding : 0.33) -
+                this.y -
+                taken * (1 - this.respite)) *
                 5,
             -3.5,
             2.3,

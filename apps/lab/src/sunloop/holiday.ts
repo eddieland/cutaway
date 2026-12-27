@@ -1,7 +1,6 @@
 import { BoxGeometry } from 'three'
 
-import { cream, ink } from './paint.ts'
-import type { Paint } from './paint.ts'
+import { cream, ink, Paint } from './paint.ts'
 
 const lemon = 0xf6b33d
 export const marine = 0x348eb8
@@ -71,8 +70,6 @@ export function blade(p: Paint, x: number, y: number, z: number) {
     p.box(cream, x - 0.209, y, z, 0.028, 0.057, 0.228)
 }
 export function gunwale(p: Paint) {
-    const dry = 0x835840
-    const faint = 0xb49069
     p.box(cream, 0, 0.522, 1.018, 3.86, 0.232, 0.153)
     p.box(cream, 0, 0.522, -1.018, 3.86, 0.232, 0.153)
     for (const sign of [-1, 1]) {
@@ -106,6 +103,12 @@ export function gunwale(p: Paint) {
     p.tri(lemon, 0.1, 0.69, 0.99, 0.21, 0.69, 1.05, 0.045, 0.702, 1.16)
     p.tri(lemon, 0.04, 0.704, 1.16, 0.18, 0.685, 1.08, 0.084, 0.5, 1.123)
     // Old print outside the coaming, with the palm skidding over the edge.
+    print(p, 0.95, 0x835840, 0xb49069)
+}
+
+// One impression in metres. The heel slips diagonally before the fingertips lose contact.
+function print(p: Paint, cx: number, dry: number, faint: number) {
+    const start = p.positions.length
     p.rock(dry, 0.95, 0.505, 1.098, 0.066, 0.065, 0.006)
     p.rock(faint, 0.89, 0.46, 1.097, 0.089, 0.044, 0.005)
     p.rod(dry, 0.904, 0.506, 1.099, 0.845, 0.549, 1.1, 0.016)
@@ -118,4 +121,16 @@ export function gunwale(p: Paint) {
         p.tri(i % 2 === 0 ? faint : dry, x, 0.641, 1.095, x + 0.024, 0.641, 1.095, x + 0.19, 0.641, 1.058 - i * 0.021)
     }
     p.rock(faint, 1.17, 0.642, 1.054, 0.13, 0.003, 0.03)
+    for (let j = start; j < p.positions.length; j += 3) {
+        p.positions[j] = (p.positions[j] ?? 0) + cx - 0.95
+    }
+}
+export function impression() {
+    const p = new Paint()
+    print(p, 0, 0x9b3a24, 0xb1603e)
+    for (let i = 0; i < p.positions.length; i += 3) {
+        p.positions[i + 1] = (p.positions[i + 1] ?? 0) - 0.505
+        p.positions[i + 2] = (p.positions[i + 2] ?? 0) - 1.095
+    }
+    return p.geometry()
 }

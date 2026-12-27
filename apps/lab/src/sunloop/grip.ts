@@ -1,3 +1,4 @@
+import type { Attempt } from './attempts.ts'
 import { clamp, delta, ease } from './bay.ts'
 import { strain, tide } from './pace.ts'
 import type { Swim } from './swim.ts'
@@ -6,6 +7,7 @@ import type { Swim } from './swim.ts'
 export const face = { x: -20, y: -3.08, z: 8, hub: 0.22 }
 const loose = [0.044, 0.08, 0.115, 0.23, 0.072, 0.139, 0.096]
 export class Grip {
+    readonly prints = new Set<Attempt>()
     tries = 0
     scar = false
     cut = -Infinity

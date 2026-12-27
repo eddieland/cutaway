@@ -8,7 +8,7 @@ import type { Swim } from './swim.ts'
 // Sections from the elbow to the fingertips of a 1.75 m swimmer. The thumb
 // is on the inside, and the fingers curl progressively towards the palm.
 const skin = 0xf39963
-export function arm(side: number) {
+export function arm(side: number, marked = false) {
     const p = new Paint()
     function section(z: number, y: number, w: number, h: number, color: number, join = true) {
         const start = p.positions.length / 3
@@ -53,6 +53,14 @@ export function arm(side: number) {
     p.ball(skin, -side * 0.056, -0.017, -0.077, 0.016)
     p.rod(skin, -side * 0.056, -0.017, -0.077, -side * 0.069, -0.03, -0.104, 0.013)
     p.ball(skin, -side * 0.069, -0.03, -0.104, 0.013)
+    if (marked) {
+        // From the palm across the crease at the base of the thumb.
+        const cut = 0x982415
+        p.rod(cut, 0.011, -0.026, -0.061, -0.039, -0.02, -0.048, 0.0038)
+        p.rod(cut, -0.039, -0.02, -0.048, -0.052, -0.004, -0.066, 0.004)
+        p.rod(cut, -0.052, -0.004, -0.066, -0.032, 0.01, -0.055, 0.0038)
+        p.tri(cut, -0.034, 0.011, -0.051, -0.04, 0.006, -0.065, -0.015, 0.018, -0.042)
+    }
     return p.geometry()
 }
 

@@ -121,6 +121,8 @@ export const strain = {
     tearOn: 4,
     extraAir: 0.136,
     weaker: 0.13,
+    printS: 1.8,
+    boardS: 3.6,
     driftS: 6.4,
     fallS: 8,
 }

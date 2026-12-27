@@ -30,7 +30,8 @@ export function pier() {
         p.rod(cream, j * 0.39, 1.15, -0.75, j * 0.39, 1.15, -0.16, 0.045)
         p.rod(cream, j * 0.39, 1.15, -0.16, j * 0.39, 0.62, -0.16, 0.045)
     }
-    for (let i = 0; i < 6; i++) {
+    p.box(cream, 0, 0.522, -0.75, 0.82, 0.232, 0.15)
+    for (let i = 0; i < 5; i++) {
         p.box(cream, 0, -1.25 + i * 0.32, -0.75, 0.82, 0.085, 0.15)
     }
     return p.geometry()

@@ -8,9 +8,10 @@ import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { face } from './grip.ts'
 import { hatch } from './hatch.ts'
+import { impression } from './holiday.ts'
 import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
-import { actions, course, tide, reprieve, finalRun } from './pace.ts'
+import { actions, strain, course, tide, reprieve, finalRun } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
 import { arm, reach } from './stroke.ts'
@@ -85,7 +86,9 @@ export class View {
     readonly light = new Light()
     readonly cove = hatch(this.scene, this.light.paint)
     readonly left = add(this.camera, 'port', arm(-1), this.light.paint)
-    readonly right = add(this.camera, 'starboard', arm(1), this.light.paint)
+    readonly untouched = arm(1)
+    readonly marked = arm(1, true)
+    readonly right = add(this.camera, 'starboard', this.untouched, this.light.paint)
     readonly lens = new Lens(this.light)
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
@@ -117,6 +120,20 @@ export class View {
     readonly cap = add(this.scene, 'swim-cap', cap(), this.light.paint)
     readonly echo = add(this.scene, 'reply', hoop(), this.light.paint)
     readonly cable = add(this.scene, 'line', rope(), this.light.paint)
+    readonly handprint = impression()
+    readonly prints = [
+        ['boat', this.ship, 1.34, 0.505, 1.095, 0],
+        ['pier', this.pier, -0.14, 0.505, -0.825, Math.PI],
+        ['pen', this.pen, 0.44, 0.17, -2, 0],
+        ['bell', this.bell, 0, 0.39, 0.53, 0],
+        ['kite', this.reel, 0, -0.016, -0.435, Math.PI],
+    ] as const
+    readonly stains = this.prints.map(([name, parent, x, y, z, turn]) => {
+        const stain = add(parent, `print-${name}`, this.handprint, this.light.paint)
+        stain.position.set(x, y, z)
+        stain.rotation.y = turn
+        return { name, parent, stain }
+    })
     readonly gfx: Gfx
     reduced = false
     low = false
@@ -172,7 +189,9 @@ export class View {
             amplitude * (0.033 * s.hand.recoil + 0.019 * Math.cos(s.stroke) * s.effort),
             'YXZ',
         )
-        this.left.visible = !title && !s.aboard && !s.finished
+        const climbing = s.aboard && s.hand.hurt && clock - s.arrived < strain.boardS
+        this.left.visible = !title && (!s.aboard || climbing) && !s.finished
+        this.right.geometry = s.hand.hurt ? this.marked : this.untouched
         this.right.visible = this.left.visible
         reach(this.left, cam, s, -1, amplitude)
         reach(this.right, cam, s, 1, amplitude)
@@ -333,6 +352,9 @@ export class View {
             this.loose.visible = false
             this.school.visible = false
             this.bracelet.visible = false
+        }
+        for (const mark of this.stains) {
+            mark.stain.visible = s.hand.prints.has(mark.name) && mark.parent.position.distanceTo(cam.position) < 9
         }
         this.gfx.renderer.info.reset()
         this.gfx.renderer.render(this.scene, cam)
