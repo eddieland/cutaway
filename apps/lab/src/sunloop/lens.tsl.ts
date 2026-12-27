@@ -90,18 +90,24 @@ export class Lens {
         // A train of air beads rides a cross current. Each bead has a bright
         // upper edge and grows as the pressure comes off it.
         const rise = fract(p.y.add(light.time.mul(p.z.mul(0.11).add(0.13))))
-        const bead = corner.mul(rise.add(0.6)).mul(p.z.mul(0.057).add(0.016))
+        const bead = corner.mul(rise.add(0.6)).mul(p.z.mul(p.z).mul(0.051).add(0.009))
         const center = vec3(
             p.x.sub(0.5).mul(2.4).add(rise.sub(0.5).mul(4.7)),
             rise.mul(5.8).sub(5.8),
             p.z.mul(3.6).sub(1.8),
         )
         this.trail.positionNode = center.add(cameraWorldMatrix.mul(vec4(bead, 0, 0)).xyz)
-        const circle = length(corner)
+        const strain = sin(p.y.mul(8).add(light.time.mul(5)))
+            .mul(0.083)
+            .add(1)
+        const circle = length(corner.mul(vec2(strain, strain.oneMinus().add(1))))
         const rim = smoothstep(0.57, 0.9, circle).mul(smoothstep(0.03, 0.27, corner.y).mul(0.47).add(0.37))
         const spot = smoothstep(0.14, 0.29, length(corner.sub(vec2(0.32, 0.42)))).oneMinus()
         const coat = smoothstep(0.88, 1, circle).oneMinus().mul(spot.add(rim).add(0.08).clamp())
-        this.trail.fragmentNode = vec4(vec3(0.68, 0.98, 1), coat.mul(smoothstep(0, 0.12, rise).toVarying()))
+        this.trail.fragmentNode = vec4(
+            vec3(0.52, 0.845, 1).mul(shade.add(0.12)),
+            coat.mul(smoothstep(0, 0.12, rise).toVarying()),
+        )
         this.trail.forceSinglePass = true
 
         // The falling grains leave the shelf in thin, accelerating streams.

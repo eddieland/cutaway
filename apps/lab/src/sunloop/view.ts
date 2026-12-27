@@ -152,6 +152,7 @@ export class View {
     readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)
     readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
+    readonly sinking = add(this.scene, 'escaped-air', snow(128), this.lens.trail)
     readonly bubbles = add(this.scene, 'bubbles', snow(144), this.lens.trail)
     readonly spill = add(this.scene, 'spill', snow(1560), this.lens.sand)
     readonly cap = add(this.scene, 'swim-cap', cap(), this.light.paint)
@@ -368,6 +369,10 @@ export class View {
             this.bubbles.position.set(s.penX, s.penY - 0.25, s.penZ - 1.4)
         }
         this.bubbles.renderOrder = 2
+        this.sinking.renderOrder = 2
+        this.sinking.visible = t > finalRun.release && s.shipY < -0.52 && s.depth > 0.42 && s.depth < 21
+        this.sinking.position.set(s.shipX - 1.11, s.shipY + 5.49, s.shipZ)
+        this.sinking.scale.set(0.74, 0.93, 0.84)
         this.bracelet.visible = s.holding && !s.trip && !s.attached
         this.bracelet.position.z = -0.041
         this.bracelet.rotation.y = Math.sin(clock * 3.5) * 0.09

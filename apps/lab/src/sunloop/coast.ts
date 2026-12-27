@@ -1,4 +1,4 @@
-import { sand } from './bay.ts'
+import { sand, tau } from './bay.ts'
 import { pine as tree, crag } from './hills.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
 import { promenade } from './strand.ts'
@@ -175,15 +175,69 @@ export function coast() {
 
 export function buoy() {
     const p = new Paint()
-    p.drum(gold, 0, 0.1, 0, 0.68, 0.72, 0.27)
-    for (let i = 0; i < 3; i++) {
-        p.drum(i === 1 ? cream : red, 0, 0.34 + i * 0.2, 0, 0.53 - i * 0.1, 0.63 - i * 0.1, 0.2)
+    // Stamped float, two bands of enamel and the bell in its iron cage.
+    const brass = 0xc08a39
+    const brassLight = 0xffc66b
+    const sections = [
+        [-0.49, 0.071, ink],
+        [-0.31, 0.42, ink],
+        [-0.15, 0.637, 0x395655],
+        [-0.058, 0.656, 0x7f5b2d],
+        [0.016, 0.691, red],
+        [0.086, 0.714, gold],
+        [0.209, 0.714, gold],
+        [0.24, 0.671, 0xe8870f],
+        [0.264, 0.588, red],
+        [0.29, 0.552, red],
+        [0.509, 0.51, red],
+        [0.525, 0.506, cream],
+        [0.674, 0.483, cream],
+        [0.702, 0.483, 0xd34228],
+        [0.811, 0.413, red],
+        [0.836, 0.331, red],
+        [0.86, 0.104, ink],
+    ] as const
+    for (const [y, r, c] of sections) {
+        for (let i = 0; i < 64; i++) {
+            const a = (tau * i) / 64
+            const k = p.positions.length / 3
+            const m = i === 63 ? k - 63 : k + 1
+            p.vertex(r * Math.sin(a), y, r * Math.cos(a), c, 0.973 + hash(i) * 0.047)
+            if (k >= 64) {
+                p.indices.push(k - 64, m - 64, k, k, m - 64, m)
+            }
+        }
     }
-    p.drum(ink, 0, 1, 0, 0.052, 0.052, 0.66)
-    p.box(ink, 0, 1.13, 0, 0.55, 0.056, 0.08)
-    p.ball(red, 0, 1.42, 0, 0.154)
+    for (let i = 0; i < 60; i++) {
+        const a = (tau * i) / 60
+        const x = Math.sin(a)
+        const z = Math.cos(a)
+        if (i % 5 === 0) {
+            p.rod(ink, x * 0.66, 0.21, z * 0.66, x * 0.799, 0.27, z * 0.799, 0.016)
+            p.ball(brass, x * 0.65, 0.245, z * 0.65, 0.023)
+        }
+        const b = (tau * (i + 1)) / 60
+        const h = 0.258 - 0.098 * Math.sin(a * 6) ** 2
+        const j = 0.258 - 0.098 * Math.sin(b * 6) ** 2
+        p.rod(0xe5c994, 0.79 * x, h, 0.79 * z, 0.79 * Math.sin(b), j, 0.79 * Math.cos(b), 0.021)
+        p.rock(i % 2 ? 0x928671 : 0x4f6642, 0.682 * x, hash(i) * 0.131 - 0.11, 0.682 * z, 0.039, 0.026, 0.034)
+    }
+    for (const side of [-1, 1]) {
+        const x = side * 0.263
+        p.drum(brass, x, 0.864, 0, 0.071, 0.091, 0.095)
+        p.rod(ink, x, 0.86, 0, x, 1.43, 0, 0.023)
+        p.rod(ink, x, 1.43, 0, 0, 1.56, 0, 0.026)
+    }
+    p.rod(ink, 0, 0.95, 0, 0, 1.6, 0, 0.027)
+    p.ball(brass, 0, 0.995, 0, 0.046)
+    p.drum(brass, 0, 1.304, 0, 0.085, 0.134, 0.21)
+    p.drum(brassLight, 0, 1.15, 0, 0.133, 0.223, 0.103)
+    p.drum(0x905128, 0, 1.088, 0, 0.223, 0.227, 0.029)
+    p.drum(brassLight, 0, 1.426, 0, 0.052, 0.09, 0.032)
+    p.ball(red, 0, 1.627, 0, 0.087)
     return p.geometry()
 }
+
 export function kelp() {
     const p = new Paint()
     for (let i = 0; i < 134; i++) {

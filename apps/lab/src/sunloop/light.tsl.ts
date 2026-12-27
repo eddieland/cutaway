@@ -313,7 +313,12 @@ export class Light {
             smoothstep(0.046, 0.094, hot).oneMinus().mul(1.35),
         )
         const under = mix(silver, disc.add(exp(hot.mul(-4)).mul(0.37)), window)
-        const ceiling = mix(waterColor(ray), under, exp(depth.mul(-0.028))).add(this.shafts())
+        const distanceFog = exp(depth.mul(-0.042))
+        const lastLight = window.add(rim.mul(0.58)).mul(exp(depth.mul(-0.022)))
+        const gleamBelow = exp(hot.mul(-1.176)).mul(distanceFog).mul(0.59)
+        const ceiling = mix(waterColor(ray), under, distanceFog.max(lastLight))
+            .add(this.shafts())
+            .add(vec3(0.09, 0.42, 0.51).mul(gleamBelow))
         const light = smoothstep(this.width, this.width.add(3), positionWorld.z.sub(this.shadow).abs())
             .mul(0.54)
             .add(0.46)
@@ -503,7 +508,9 @@ export class Light {
         const keels = length(uv.sub(this.boat.xz).mul(vec2(0.31, 0.78)))
         const cast = shelf ? smoothstep(0.6, 1.27, keels).mul(0.4).add(0.6) : 1
         const sand = lit.mul(attenuation).mul(net.add(0.817)).mul(shade.mul(0.51).add(0.49)).mul(cast)
-        const bottom = smoothstep(0.7, 3, underwater).mul(this.hollow)
+        const bottom = smoothstep(0.7, 3, underwater)
+            .mul(this.hollow)
+            .mul(shelf ? 1 : 0)
         const water = mix(waterColor(ray), sand, exp(range.mul(-0.073))).mul(bottom.mul(-0.91).add(1))
         const rgb = finish(
             mix(air, water.mul(sunlit).add(this.shafts().mul(smoothstep(0, 11, range))), wet).mul(

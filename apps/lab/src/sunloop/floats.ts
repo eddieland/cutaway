@@ -123,6 +123,24 @@ export function pen() {
     }
     for (const sign of [-1, 1]) {
         const edge = sign * 2.25
+        for (const side of [-1, 1]) {
+            const z = side * 2.25
+            p.box(cream, edge, 0.319, z, 0.51, 0.113, 0.51)
+            p.drum(0xde5027, edge, 0.397, z, 0.156, 0.171, 0.066)
+            p.drum(ink, edge, 0.454, z, 0.063, 0.061, 0.113)
+            p.drum(gold, edge, 0.529, z, 0.087, 0.087, 0.042)
+        }
+        hemp(p, -2.25, 0.467, edge, 2.25, 0.467, edge, 0.027, 0.091)
+        hemp(p, edge, 0.467, -2.25, edge, 0.467, 2.25, 0.027, 0.091)
+        for (let j = 0; j < 6; j++) {
+            const y = -0.41 - j * 0.613
+            p.rod(0x568477, edge, y, -2.25, edge, y, 2.25, 0.014)
+            p.rod(0x568477, -2.25, y, edge, 2.25, y, edge, 0.014)
+        }
+        for (const t of [-0.241, 0.241]) {
+            p.rod(0xe2a33a, -2.499, 0.322, edge + t, 2.499, 0.322, edge + t, 0.024)
+            p.rod(0xe2a33a, edge + t, 0.322, -2.499, edge + t, 0.322, 2.499, 0.024)
+        }
         p.box(red, 0, 0.13, edge, 5, 0.35, 0.5)
         p.box(red, edge, 0.13, 0, 0.5, 0.35, 4)
         for (let i = -4; i <= 4; i++) {
@@ -130,6 +148,10 @@ export function pen() {
             const c = i % 2 === 0 ? cream : gold
             p.box(c, x, 0.34, edge, 0.49, 0.08, 0.49)
             p.box(c, edge, 0.34, x, 0.49, 0.08, 0.49)
+            for (const y of [-3.721, -0.11, 0.39]) {
+                p.drum(0x95815a, x, y, edge, 0.041, 0.046, 0.058)
+                p.drum(0x95815a, edge, y, x, 0.041, 0.046, 0.058)
+            }
             p.rod(cream, x, 0.02, edge, x, -3.8, edge, 0.029)
             p.rod(cream, edge, 0.02, x, edge, -3.8, x, 0.029)
         }
@@ -182,6 +204,15 @@ export function reel() {
     const p = new Paint()
     p.ball(gold, 0, 0, 0, 0.44)
     p.drum(cream, 0, 0.54, 0, 0.08, 0.08, 0.35)
-    p.drum(red, 0, 0.69, 0, 0.21, 0.21, 0.16)
+    p.drum(ink, 0, 0.531, 0, 0.11, 0.14, 0.083)
+    for (let j = 0; j < 11; j++) {
+        p.drum(j % 3 ? cream : 0xe2bc76, 0, 0.59 + j * 0.013, 0, 0.157, 0.157, 0.014)
+    }
+    for (const y of [0.574, 0.745]) {
+        p.drum(red, 0, y, 0, 0.22, 0.22, 0.039)
+    }
+    p.rod(ink, 0, 0.74, 0, 0.128, 0.815, 0, 0.021)
+    p.drum(0x824522, 0.128, 0.857, 0, 0.033, 0.036, 0.111)
+    p.drum(cream, 0, 0.13, 0, 0.423, 0.431, 0.037)
     return p.geometry()
 }
