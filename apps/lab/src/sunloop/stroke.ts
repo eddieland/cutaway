@@ -81,11 +81,11 @@ export function reach(
             jerk * 0.075 +
             press * (palm.x + 0.01),
         normal * (s.holding && side < 0 ? 0.106 - sink : -sink) * height +
-            ladder * (palm.y - 0.06) +
+            ladder * (palm.y - 0.093) +
             grip * (side * 0.27 * Math.sin(angle) - 0.069 + wobble) -
             jerk * 0.085 -
             press * (0.064 - palm.y),
-        ladder * (palm.z + 0.099) -
+        ladder * (palm.z + 0.117) -
             distance * normal -
             grip * (0.561 + 0.038 * s.hand.tension) +
             jerk * 0.17 -
@@ -93,7 +93,7 @@ export function reach(
     )
     hand.rotation.set(
         normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) +
-            0.57 * ladder +
+            0.694 * ladder +
             0.45 * grip +
             0.24 * jerk +
             press * 1.25,

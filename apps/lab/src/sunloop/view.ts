@@ -249,6 +249,11 @@ export class View {
         const clock = s.clock.timeS
         const cam = this.camera
         const amplitude = this.reduced ? 0 : 1
+        const wreck =
+            s.choice === 'boat'
+                ? ease(t, finalRun.release, finalRun.framing) *
+                  (1 - ease(t, tide.gather + finalRun.lookUpS, tide.below + 2))
+                : 0
         this.cove.update(s)
         const bob =
             amplitude * (1 - s.hand.grip) * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
@@ -260,7 +265,11 @@ export class View {
             : 0
         cam.position.set(s.x, title ? 1.14 : s.y + bob + 0.436 * rung, s.z + 0.237 * rail - 0.124 * rung)
         cam.rotation.set(
-            title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch + amplitude * 0.046 * s.hand.recoil,
+            title
+                ? cam.aspect > 1
+                    ? 0.158
+                    : 0.064
+                : s.pitch + amplitude * 0.046 * s.hand.recoil + 0.146 * wreck * ease(cam.aspect, 0.78, 1.32),
             -s.yaw,
             amplitude * (0.033 * s.hand.recoil + 0.019 * Math.cos(s.stroke) * s.effort),
             'YXZ',
@@ -311,16 +320,17 @@ export class View {
             cam.worldToLocal(this.palm)
         }
         if (climbingPier) {
-            cam.worldToLocal(this.palm.set(s.pierX + 0.39, s.pierY + 0.91, s.pierZ - 0.75))
+            cam.worldToLocal(this.palm.set(s.pierX + 0.337, s.pierY + 0.91, s.pierZ - 0.75))
         }
         reach(this.left, cam, s, -1, amplitude, this.palm, climbingPier)
         if (climbingPier) {
-            cam.worldToLocal(this.palm.set(s.pierX - 0.39, s.pierY + 0.91, s.pierZ - 0.75))
+            cam.worldToLocal(this.palm.set(s.pierX - 0.337, s.pierY + 0.91, s.pierZ - 0.75))
         }
         reach(this.right, cam, s, 1, amplitude, this.palm, climbingPier)
         this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
-        this.pen.position.set(s.penX, s.penY + s.swell * wave(s.penX, s.penZ, clock), s.penZ)
+        const clear = s.choice === 'pen' ? 0 : ease(t, tide.gather + 8, tide.below)
+        this.pen.position.set(s.penX + 18 * clear, s.penY + s.swell * wave(s.penX, s.penZ, clock), s.penZ)
         this.pen.rotation.y = 0.2 * Math.sin(clock * 0.21) + s.sink * 0.9
         this.reel.position.set(s.kiteX, s.kiteY + s.swell * wave(s.kiteX, s.kiteZ, clock), s.kiteZ)
         const paid = ease(clock - s.began.kite, 0, reprieve.kite)
@@ -421,9 +431,9 @@ export class View {
         // color is gone. The folds travel much farther in the same beat.
         if (sample > 0) {
             const sink = sample * (1 - ease(t, tide.measure + course.foldS, finalRun.release))
-            this.cap.position.x += (s.x - 2.81 + plunge * 6.21 - this.cap.position.x) * sink
-            this.cap.position.z += (s.z + 3.78 - 4.29 * plunge - this.cap.position.z) * sink
-            this.cap.position.y -= sink * (0.25 + 14.6 * Math.sqrt(plunge))
+            this.cap.position.x += (s.x - 1.82 + plunge * 3.72 - this.cap.position.x) * sink
+            this.cap.position.z += (s.z + 2.05 - 3.61 * plunge - this.cap.position.z) * sink
+            this.cap.position.y -= sink * (0.25 + 9.32 * Math.sqrt(plunge) + 6.32 * plunge ** 2)
         }
         this.cap.rotation.x = plunge * 2.77
         this.cap.rotation.z = 0.21 * Math.cos(clock * 2.1) + 4 * lost

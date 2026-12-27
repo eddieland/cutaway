@@ -185,19 +185,16 @@ export class Light {
             .mul(strength)
             .mul(exp(depth.mul(-0.1)))
     }
+    background() {
+        return waterColor(ray)
+            .mul(smoothstep(0.17, 0.92, ray.y.negate()).mul(this.gulf).mul(-0.755).add(1))
+            .add(this.shafts())
+    }
     constructor() {
         this.hands.transparent = true
         this.hands.forceSinglePass = true
         const skyMix = this.below.max(smoothstep(0, 0.02, ray.y.negate()))
-        this.sky.fragmentNode = finish(
-            mix(
-                sky(ray),
-                waterColor(ray)
-                    .mul(smoothstep(0.17, 0.92, ray.y.negate()).mul(this.gulf).mul(-0.755).add(1))
-                    .add(this.shafts()),
-                skyMix,
-            ).mul(this.close.oneMinus()),
-        )
+        this.sky.fragmentNode = finish(mix(sky(ray), this.background(), skyMix).mul(this.close.oneMinus()))
         const p = positionGeometry
         const t = this.time
         const world = modelWorldMatrix.mul(vec4(p, 1))

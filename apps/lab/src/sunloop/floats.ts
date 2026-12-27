@@ -94,7 +94,7 @@ export function pier() {
     p.box(0x8c452f, 0, 0.319, 0.39, 2.85, 0.068, 1.709)
     decking(p, 0, 5)
     for (const sign of [-1, 1]) {
-        const x = sign * 0.39
+        const x = sign * 0.337
         handrail(p, x)
         for (let i = 0; i < 6; i++) {
             const a = (i * Math.PI) / 3
@@ -115,7 +115,7 @@ export function pier() {
         const h = i === 5 ? 0.232 : 0.076
         p.box(i === 5 ? 0xe9dec6 : 0xc2bdbc, 0, y, -0.75, 0.82, h, 0.15)
         for (const s of [-1, 1]) {
-            const x = s * 0.323
+            const x = s * 0.262
             p.rod(0x775542, x, y, -0.82, x, y, -0.831, 0.024)
             p.rod(0xc2ba93, x, y, -0.831, x, y, -0.836, 0.017)
             p.rod(0xfdf1d4, -0.414, y + s * (h / 2 - 0.006), -0.823, 0.414, y + s * (h / 2 - 0.006), -0.823, 0.008)

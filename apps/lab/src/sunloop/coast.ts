@@ -287,6 +287,9 @@ export function kelp() {
     for (let i = 0; i < 134; i++) {
         const x = hash(i) * 44 - 22
         const z = hash(i + 700) * 31 - 17
+        if (x < -18.5 && Math.abs(z - 8) < 1.63) {
+            continue
+        }
         const y = sand(x, z)
         const span = 0.39 + hash(i + 215) * 0.69
         const count = 1 + Math.floor(hash(18 * i + 331) * 4)
