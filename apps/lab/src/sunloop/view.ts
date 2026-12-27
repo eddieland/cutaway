@@ -106,7 +106,7 @@ export class View {
         this.drops.renderOrder = 3
         add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
         add(this.scene, 'shore', coast(), this.light.paint)
-        add(this.scene, 'sand', shelf(), this.light.paint)
+        add(this.scene, 'sand', shelf(), this.light.sand)
         add(this.scene, 'grass', kelp(), this.light.grass)
     }
     grid() {
@@ -148,7 +148,8 @@ export class View {
         this.lens.crossing.value = ease(cam.position.y - s.surface, -0.25, 0.23)
         this.drops.visible = !this.reduced && (this.lens.beads.value > 0 || Math.abs(cam.position.y - s.surface) < 0.25)
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
-        this.light.hem.value = 23 - (t - tide.hem) * 2.4
+        this.light.lift.value = s.lift
+        this.light.hem.value = 11 - (t - tide.hem) * 1.32
         const fit = 0.78 * Math.tan((cam.fov * Math.PI) / 360) * Math.min(cam.aspect, 1)
         this.light.windowRadius.value = 1.13 + (fit - 1.13) * ease(s.pitch, 0.52, 1.38)
         this.light.iris.value = s.isLast('float') ? ease(t, tide.gather, tide.dark) : 0
@@ -186,7 +187,7 @@ export class View {
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
         this.cable.position.copy(this.bell.position)
         this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)
-        this.cable.rotation.z = -ease(t, tide.anchor, tide.anchor + 6) * 0.98
+        this.cable.rotation.z = -s.lineAngle
         const toll = clock - s.arrived
         this.echo.visible = s.attached === 'bell' && toll < actions.replyS + 1
         const length = (1 - ease(toll, 1, actions.replyS)) * this.cable.scale.y
@@ -199,7 +200,8 @@ export class View {
         this.echo.rotation.x = Math.PI / 2
         this.bell.rotation.z = s.attached === 'bell' ? Math.sin(toll * 7) * 0.23 * Math.exp(-toll * 0.2) : 0
         this.ring.visible = s.showRing
-        this.ring.rotation.x = s.leg === 10 ? Math.PI / 2 : 0
+        this.ring.rotation.x = s.leg === 10 || s.leg === 6 ? Math.PI / 2 : 0
+        this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 ? 0.49 : s.leg === 10 ? 1.7 : 1)
         this.deep.visible = t >= tide.measure
         this.deep.position.set(0, -2, -course.sweepM - 24)
         this.animal.update(s)
@@ -209,7 +211,7 @@ export class View {
         this.spill.visible = t >= tide.lip && t < tide.open
         this.spill.position.set(s.x, -10 - (clock % 5), -26 - (clock % 3))
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)
-        this.ring.rotation.y = -s.angle
+        this.ring.rotation.y = this.ring.rotation.x === 0 ? -s.angle : 0
         this.school.position.set(2 * Math.cos(t * 0.55), -1.28 + Math.sin(t) * 0.12, 4 * Math.sin(t * 0.54))
         this.school.rotation.y = t < tide.minnows ? t * 0.54 : 0
         if (s.leg === 1) {

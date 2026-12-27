@@ -4,17 +4,17 @@ import type { Swim } from './swim.ts'
 export const legs = [
     'Swim through the gold rings',
     'Dive through the school',
-    'Glide through a ring without kicking',
+    'Let the current carry you through',
     'Surface by the striped sail',
     'Dive to the stripe on the sand',
-    'Swim against the line',
-    'Touch the bottom ring',
-    'Follow the marker down',
-    'Bring the ring back to the red buoy',
+    'Pull the gold loop on the anchor line',
+    'Dive for the ring on the sand',
+    'Dive with the red buoy',
+    'Carry the ring back to the buoy',
     'Drift up with the bubbles',
     'Float still inside the ring',
-    'Keep your ring in the sun',
-    'Catch the stern',
+    'Steer your ring into the sun',
+    'Catch the boat’s trailing rope',
     'Bring the loose rings home',
     'Dive past the edge of the sand',
     'Swim back to Pippin Bay',
@@ -33,11 +33,28 @@ const arrivals = [
     'Nice glide!',
     'Perfect balance!',
     'Sunny side up!',
-    'All aboard!',
+    'Hitch a tow!',
     '',
     'A clear view!',
     '',
     '',
+]
+const after = [
+    '',
+    '',
+    '',
+    'Explore · Catch a ride?',
+    'Head for the anchor line',
+    'Look down the line',
+    'Find the red buoy',
+    'Keep hold of the ring',
+    'Take a breath',
+    'Find a quiet patch',
+    'Explore · Rest on your back?',
+    'Look for the striped sail',
+    'Ride the wake',
+    '',
+    'Look back at the beach',
 ]
 const beats = Object.values(tide).slice(0, legs.length - 1)
 export function legAt(t: number) {
@@ -58,7 +75,22 @@ export function target(s: Swim, x: number, y: number, z: number) {
 }
 export function instruction(s: Swim) {
     if (s.done) {
+        if (s.time - s.lastRing > course.cheerS) {
+            return after[s.leg] ?? ''
+        }
         return arrivals[s.leg] ?? ''
+    }
+    if (s.leg === 2 && s.range < 3.1) {
+        return 'Stop kicking · Glide!'
+    }
+    if (s.leg === 6 && s.carry) {
+        return 'Bring it up for air'
+    }
+    if (s.leg === 9 && s.carry) {
+        return 'Rise and let go of Swim'
+    }
+    if (s.leg === 11 && !s.inLight) {
+        return 'Swim out of the shade'
     }
     if (s.leg === 13 && s.carry) {
         return 'Take it to the red buoy'
@@ -83,12 +115,19 @@ export function relay(s: Swim) {
     const t = s.time
     const i = legAt(t)
     if (i !== s.leg) {
+        const returning = i === 8 && s.done
         s.leg = i
         s.done = false
         s.progress = 0
-        s.carry = false
+        s.carry = returning
         s.startX = s.x
         s.startZ = s.z
+        if (i === 11) {
+            s.shadeOrigin = s.z
+        }
+        if (i === 13) {
+            s.launched = t
+        }
     }
     switch (i) {
         case 1: {
@@ -98,6 +137,7 @@ export function relay(s: Swim) {
         }
         case 2: {
             s.targetZ -= 4
+            s.targetY = -0.32
             break
         }
         case 3: {
@@ -109,15 +149,16 @@ export function relay(s: Swim) {
             break
         }
         case 5: {
-            target(s, 5 - 5 * Math.min(1, (t - tide.anchor) / 6), -1, -2)
+            const length = 1.68 + Math.min(1, (t - tide.anchor) / course.tensionS) * 1.23
+            target(s, s.bellX - length * Math.sin(s.lineAngle), -length * Math.cos(s.lineAngle), s.bellZ)
             break
         }
         case 6: {
-            target(s, 3, -3.95, -3)
+            target(s, -5, s.carry ? 0 : s.floor(-5, -8) + 0.64, -8)
             break
         }
         case 7: {
-            target(s, s.bellX, s.bellY, s.bellZ)
+            target(s, s.bellX + 0.6, s.bellY - 0.45, s.bellZ + 0.63)
             break
         }
         case 8: {
@@ -125,31 +166,31 @@ export function relay(s: Swim) {
             break
         }
         case 9: {
-            target(s, s.startX + Math.min(6, (t - tide.backwash) * 0.6), -1.7, s.startZ - 2)
+            target(s, s.startX + Math.min(7, (t - tide.backwash) * 0.58), -2.7, s.startZ - 5)
             break
         }
         case 10: {
-            target(s, s.startX, 0, s.startZ)
+            target(s, s.startX - 3.8, 0, s.startZ + 4.5)
             break
         }
         case 11: {
-            target(s, s.startX + Math.sin((t - tide.shade) * 0.34) * 6, 0, s.startZ - 4)
+            target(s, s.startX + Math.sin((t - tide.shade) * 0.34) * 5, 0, s.startZ + 6)
             break
         }
         case 12: {
-            target(s, s.shipX + 2.3, 0, s.shipZ + 1)
+            target(s, s.shipX + 5.6, 0, s.shipZ + 1)
             break
         }
         case 13: {
             if (s.carry) {
                 target(s, s.bellX, 0, s.bellZ)
             } else {
-                target(s, s.bellX + 4 * Math.sin(t * 0.4), -0.32, s.bellZ - 4 - (((t - tide.undertow) * 0.8) % 8))
+                target(s, s.bellX + 3.2 * Math.sin(t * 0.4), -0.32, s.bellZ - 4 - (t - s.launched) * 0.88)
             }
             break
         }
         case 14: {
-            target(s, s.startX, -5.7, -26)
+            target(s, s.startX, -6.6, -24 - s.offset)
             break
         }
         case 15: {
@@ -175,24 +216,27 @@ export function collect(s: Swim) {
     let hold = 0
     switch (s.leg) {
         case 2: {
-            ok = inside && s.idle > 0.23
+            ok = distance < 2.1 && s.idle > 0.17 && s.idle < course.coastS
             break
         }
         case 5: {
-            ok = distance < 3 && s.effort > 0.52
+            ok = s.range < 3 && s.effort > 0.45 && s.time > tide.anchor + course.tensionS
             hold = course.counterS
             break
         }
         case 6: {
-            ok = inside && s.depth > 3
+            if (inside && s.depth > 2.5) {
+                s.carry = true
+            }
+            ok = s.carry && s.depth === 0
             break
         }
         case 7: {
-            ok = inside && s.depth > 1.6
+            ok = inside && s.depth > 2.8 && s.bellY < -2.9
             break
         }
         case 9: {
-            if (s.depth > 1 && s.range < 4) {
+            if (s.depth > 2 && s.range < 2.8) {
                 s.carry = true
             }
             ok = s.carry && !s.diving && s.idle > 0.25
@@ -205,7 +249,7 @@ export function collect(s: Swim) {
             break
         }
         case 11: {
-            ok = s.range < 2.8 && s.depth < 0.3
+            ok = s.range < 3.1 && s.depth < 0.3 && s.inLight
             hold = course.lightS
             break
         }
@@ -237,7 +281,8 @@ export function collect(s: Swim) {
         s.rings++
         s.chime = s.clock.timeS
         s.lastRing = s.time
-        s.carry = false
+        s.carry = s.leg === 7
+        s.launched = s.time
         s.done = s.leg >= 3 && s.leg !== 13
     }
 }

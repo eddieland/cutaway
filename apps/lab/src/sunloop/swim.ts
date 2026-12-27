@@ -92,7 +92,7 @@ export class Swim {
         return this.attached === 'boat'
     }
     get riding() {
-        return this.trip !== null || this.guide
+        return this.trip !== null || (this.guide && !this.done && this.leg < 16)
     }
     x = 0
     z = 16
@@ -139,6 +139,19 @@ export class Swim {
     bellY = 0
     bellZ = -2
     shadeZ = 100
+    shadeOrigin = 0
+    launched = 0
+    lift = 0
+    lineAngle = 0
+    floor(x: number, z: number) {
+        return sand(x, z) + this.lift * Math.exp(-((x + 5) ** 2 + (z + 8) ** 2) * 0.019)
+    }
+    get inLight() {
+        return Math.abs(this.shadeZ - this.z) > course.shadeWidthM / 2
+    }
+    get holding() {
+        return (this.carry && this.leg !== 9) || (this.leg === 11 && !this.done)
+    }
     get finished() {
         return this.time >= tide.end
     }
@@ -146,7 +159,14 @@ export class Swim {
         return ease(this.time, tide.gather, tide.dark)
     }
     get showRing() {
-        return !this.trip && !this.attached && !this.done && this.leg < 15
+        return (
+            !this.trip &&
+            !this.attached &&
+            !this.done &&
+            this.leg < 14 &&
+            this.leg !== 9 &&
+            !(this.leg === 6 && this.carry)
+        )
     }
     get focus() {
         return this.angle
@@ -158,7 +178,12 @@ export class Swim {
             0.985 *
                 ease(t, tide.lull, tide.lull + course.lullInS) *
                 (1 - ease(t, tide.shade, tide.shade + course.lullOutS))
-        this.shadeZ = this.startZ + 7 - (t - tide.shade) * course.shadowSpeed
+        this.lineAngle = ease(t, tide.anchor, tide.anchor + course.tensionS) * 0.98
+        this.lift =
+            course.liftM *
+            ease(t, tide.sounding, tide.sounding + course.heaveS) *
+            (1 - ease(t, tide.vanishing, tide.back))
+        this.shadeZ = this.shadeOrigin + 3 - (t - tide.shade) * course.shadowSpeed
         this.offset = course.sweepM * ease(t, tide.lip, tide.open + 14)
         this.shipX = -9 - 7 * ease(t, tide.stern, tide.undertow) + 12 * ease(t, tide.lip, tide.open)
         this.shipZ = -6 - 8 * ease(t, tide.stern, tide.undertow) - this.offset
@@ -252,19 +277,22 @@ export class Swim {
         berth(this)
         this.look(this.turn * dt * 1.95, this.tilt * dt * 1.25)
         const aim = delta(this.focus - this.yaw)
-        if (this.riding && !this.attached) {
+        if (this.riding && !this.attached && this.range > 0.72) {
             this.look(
                 clamp(aim, -0.55, 0.55) * dt * 4,
                 (Math.atan2(this.targetY - this.y, Math.max(2, this.range)) - this.pitch) * dt * 3,
             )
         }
-        const brake = this.leg >= 3 && this.leg < 15 && this.leg !== 5 ? clamp((this.range - 0.55) * 1.1) : 1
-        const push = this.attached ? 0 : this.riding ? clamp(1.3 - Math.abs(aim)) * brake : this.forward
+        const tug = this.leg === 5 && !this.trip && !this.done && this.range < 2.75
+        const brake = this.leg >= 3 && this.leg < 15 ? clamp((this.range - 0.7) * 1.1) : 1
+        const push = this.attached ? 0 : this.riding ? (tug ? 1 : clamp(1.3 - Math.abs(aim)) * brake) : this.forward
         const effort = Math.min(1, Math.hypot(push, this.side))
         this.effort += (effort - this.effort) * dt * 5
         this.idle = effort > 0.05 ? 0 : this.idle + dt
         this.stroke += (dt * this.effort * tau) / pace.strokeS
-        const power = (pace.speedMps * (1 + 0.44 * Math.cos(this.stroke))) / Math.max(1, Math.hypot(push, this.side))
+        const force = tug ? clamp((this.range - 1.5) * 0.8) : 1
+        const power =
+            (force * pace.speedMps * (1 + 0.44 * Math.cos(this.stroke))) / Math.max(1, Math.hypot(push, this.side))
         const drag = dt / (effort > 0 ? 0.27 : pace.glideS)
         this.vx += ((Math.sin(this.yaw) * push + Math.cos(this.yaw) * this.side) * power - this.vx) * drag
         this.vz += ((-Math.cos(this.yaw) * push + Math.sin(this.yaw) * this.side) * power - this.vz) * drag
@@ -319,7 +347,11 @@ export class Swim {
         )
         this.vy +=
             ((down && this.sink === 0 ? (arrest || this.depth > shelf ? 0 : -pace.diveMps) : lift) - this.vy) * dt * 5
-        this.y = Math.max(sand(this.x, this.z) + 0.52, this.y + dt * this.vy)
+        this.y = Math.max(this.floor(this.x, this.z) + 0.52, this.y + dt * this.vy)
+        if (this.done && this.leg === 12 && !this.trip && !this.attached) {
+            this.x += (this.shipX + 5.6 - this.x) * dt * 2
+            this.z += (this.shipZ + 1 - this.z) * dt * 2
+        }
         underway(this)
         const draw = dt * ease(t, tide.measure + 6, tide.below) * (1.18 + 4 * ease(t, tide.below - 3, tide.below + 5))
         this.x -= this.x * draw

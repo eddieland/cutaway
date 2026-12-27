@@ -108,7 +108,9 @@ export class Light {
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
     readonly sea = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly paint = this.land(false)
+    readonly lift = uniform(0)
     readonly grass = this.land(true)
+    readonly sand = this.land(false, true)
 
     // Project the viewing ray onto the plane normal to the incoming sunlight. All the
     // shafts converge at the refracted sun, with parallax from the moving wave field.
@@ -197,14 +199,17 @@ export class Light {
         this.sea.fragmentNode = vec4(rgb.mul(rgb), mix(opacity, window.mul(-0.1).add(1), this.below))
         this.sea.forceSinglePass = true
     }
-    land(grass: boolean) {
+    land(grass: boolean, shelf = false) {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
         const t = this.time
-        if (grass) {
+        if (grass || shelf) {
             const g = positionGeometry
+            const d = g.xz.add(vec2(5, 8))
+            const arch = this.lift.mul(exp(dot(d, d).mul(-0.019)))
             const bend = sin(t.mul(1.6).add(g.x)).mul(0.17).sub(this.flow)
-            m.positionNode = vec3(g.x, g.y, g.z.add(bend.mul(smoothstep(-5, -0.3, g.y))))
+            const z = grass ? g.z.add(bend.mul(smoothstep(-5, -0.3, g.y))) : g.z
+            m.positionNode = vec3(g.x, g.y.add(arch), z)
         }
         const paint = attribute('pigment', 'vec3')
         const light = dot(normalWorld, normalize(vec3(-0.65, 0.87, 0.45)))

@@ -9,35 +9,35 @@ import { View } from './view.ts'
 
 import './style.css'
 
-function element<T extends HTMLElement = HTMLElement>(id: string): T {
+function element<T extends HTMLElement = HTMLElement>(id: string, type?: new () => T): T {
     const el = document.querySelector<T>(`#${id}`)
-    if (!el) {
+    if (!el || (type && !(el instanceof type))) {
         throw new Error(id)
     }
     return el
 }
-const canvas = element<HTMLCanvasElement>('bay')
-const start = element<HTMLButtonElement>('start')
-const chart = element<HTMLDialogElement>('chart')
+const canvas = element('bay', HTMLCanvasElement)
+const start = element('start', HTMLButtonElement)
+const chart = element('chart', HTMLDialogElement)
 const explore = element('map')
 const use = element('use')
-const menu = element<HTMLDialogElement>('menu')
-const gentle = element<HTMLInputElement>('gentle')
-const low = element<HTMLInputElement>('low')
+const menu = element('menu', HTMLDialogElement)
+const gentle = element('gentle', HTMLInputElement)
+const low = element('low', HTMLInputElement)
 const course = element('course')
 const task = element('task')
 const dive = element('dive')
-const air = element<HTMLMeterElement>('air')
+const air = element('air', HTMLMeterElement)
 const score = element('score')
 const help = element('help')
-const progress = element<HTMLProgressElement>('progress')
+const progress = element('progress', HTMLProgressElement)
 const finish = element('finish')
 const play = element('play')
 const result = element('result')
 const query = new URLSearchParams(location.search)
 const s = new Swim()
 const sound = new Sound()
-const mute = element<HTMLInputElement>('mute')
+const mute = element('mute', HTMLInputElement)
 const volume = element('volume')
 function audible() {
     volume.textContent = mute.checked ? 'Sound off' : 'Sound on'
@@ -54,7 +54,9 @@ function clearInput() {
     s.release()
 }
 function leaveStop() {
-    if (s.trip || s.attached) visit(s, null)
+    if (s.trip || s.attached) {
+        visit(s, null)
+    }
 }
 gentle.checked = matchMedia('(prefers-reduced-motion: reduce)').matches
 let title = true
@@ -139,7 +141,9 @@ function input() {
         s.guide = true
     })
     swim.addEventListener('pointermove', (e) => {
-        if (!swim.hasPointerCapture(e.pointerId)) return
+        if (!swim.hasPointerCapture(e.pointerId)) {
+            return
+        }
         const dx = e.clientX - padX
         const dy = e.clientY - padY
         s.guide = Math.hypot(dx, dy) < 12
@@ -204,7 +208,9 @@ function input() {
             if (k === ' ') {
                 submerge()
             }
-            if (['w', 'a', 's', 'd', 'f'].includes(k)) leaveStop()
+            if (['w', 'a', 's', 'd', 'f'].includes(k)) {
+                leaveStop()
+            }
             keys.add(k)
         } else {
             keys.delete(k)
@@ -249,16 +255,19 @@ function hud() {
     air.value = s.air
     dive.textContent = s.diving ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
     const angle = delta(s.angle - s.yaw)
-    course.hidden = !!s.attached || (s.done && !s.trip) || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
+    course.hidden =
+        Boolean(s.attached) || (s.done && !s.trip) || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
     course.style.left = angle < 0 ? '14px' : 'auto'
     course.style.right = angle < 0 ? 'auto' : '14px'
     course.style.rotate = angle < 0 ? '180deg' : '0deg'
 }
+let tick = () => s.tick()
 async function main() {
-    const gfx = await createGfx({ canvas, forceWebGL: query.has('gl') || typeof navigator.gpu === 'undefined' })
+    const gfx = await createGfx({ canvas, forceWebGL: query.has('gl') || !('gpu' in navigator) })
     void gfx.lost.then(() => {
         query.set('gl', '1')
-        return location.assign('?' + query.toString())
+        location.assign(`?${query.toString()}`)
+        return true
     })
     const view = new View(gfx)
     function resize() {
@@ -272,7 +281,7 @@ async function main() {
             hud()
         }
     }
-    let tick = () => s.tick()
+
     function animate(ms: number) {
         requestAnimationFrame(animate)
         if (document.hidden || menu.open || chart.open || s.clock.paused || s.finished) {
