@@ -4,7 +4,8 @@ import type { Attempt } from './attempts.ts'
 import { berth, underway, watch } from './attempts.ts'
 import { clamp, delta, ease, sand, tau, wave } from './bay.ts'
 import { carryAlong, glance } from './descent.ts'
-import { actions, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
+import { Grip } from './grip.ts'
+import { actions, strain, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
 const lap = [
@@ -21,6 +22,7 @@ const lap = [
 ]
 export class Swim {
     readonly clock = new FixedClock(1 / pace.hz)
+    readonly hand = new Grip()
     time = 0
     kiteX = -2
     kiteZ = -14
@@ -314,8 +316,10 @@ export class Swim {
         this.idle = effort > 0.05 ? 0 : this.idle + dt
         this.stroke += (dt * this.effort * tau) / pace.strokeS
         const force = tug ? clamp((this.range - 1.5) * 0.8) : 1
+        const weak = this.hand.hurt ? strain.weaker * clamp(-Math.sin(this.stroke * 0.5)) : 0
         const power =
-            (force * pace.speedMps * (1 + 0.44 * Math.cos(this.stroke))) / Math.max(1, Math.hypot(push, this.side))
+            ((1 - weak) * force * pace.speedMps * (1 + 0.44 * Math.cos(this.stroke))) /
+            Math.max(1, Math.hypot(push, this.side))
         const drag = dt / (effort > 0 ? 0.27 : pace.glideS)
         this.vx += ((Math.sin(this.yaw) * push + Math.cos(this.yaw) * this.side) * power - this.vx) * drag
         this.vz += ((-Math.cos(this.yaw) * push + Math.sin(this.yaw) * this.side) * power - this.vz) * drag
@@ -325,12 +329,10 @@ export class Swim {
         const exposure = (1 - this.still * 0.87) * (1 - 0.7 * ease(this.depth, 1.3, 5))
         const drift = t >= tide.measure ? Math.sin(((t - tide.measure) * tau) / course.foldS) : 0
         const guideHome = ease(t, tide.lip + course.sandS, tide.open)
-        this.x = clamp(
-            this.x + dt * (this.vx + back * 0.68 * exposure + drift * 1.4 - this.x * guideHome * 0.14),
-            -31,
-            31,
-        )
-        const vz = this.vz - (pull * 0.87 + current) * exposure - (this.z + this.offset + 13) * guideHome * 0.14
+        const flowX = back * 0.68 * exposure
+        const flowZ = -(pull * 0.87 + current) * exposure
+        this.x = clamp(this.x + dt * (this.vx + flowX + drift * 1.4 - this.x * guideHome * 0.14), -31, 31)
+        const vz = this.vz + flowZ - (this.z + this.offset + 13) * guideHome * 0.14
         this.z = clamp(this.z + dt * vz - (this.offset - previous), -41 - this.offset, 21 - this.offset)
         if (this.depth > 0.25) {
             this.gasp = Infinity
@@ -386,6 +388,7 @@ export class Swim {
         }
         underway(this)
         watch(this)
+        this.hand.update(this, flowX, flowZ)
         const draw = dt * ease(t, tide.measure + 6, tide.below) * (1.18 + 4 * ease(t, tide.below - 3, tide.below + 5))
         const gather = this.trip || (this.attached && t < tide.gather) ? 0 : draw
         if (t < finalRun.release) {
@@ -393,7 +396,7 @@ export class Swim {
         }
         this.x -= this.x * gather
         this.z += (-course.sweepM - 24 - this.z) * gather
-        if (!this.trip && !this.attached) {
+        if (!this.trip && !this.attached && !this.hand.straining) {
             collect(this)
         }
         if (

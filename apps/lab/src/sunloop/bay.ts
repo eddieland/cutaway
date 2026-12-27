@@ -10,6 +10,13 @@ export function delta(a: number) {
     return Math.atan2(Math.sin(a), Math.cos(a))
 }
 export function sand(x: number, z: number) {
+    if (x < -15 && Math.abs(z - 8) < 5) {
+        const weight = ease(-x, 15, 18) * (1 - ease(Math.abs(z - 8), 2, 5))
+        return sandShape(x, z) * (1 - weight) - 4.33 * weight
+    }
+    return sandShape(x, z)
+}
+function sandShape(x: number, z: number) {
     const edge = -z + Math.sin(x * 0.21) * 1.5
     return -Math.max(
         0.9,

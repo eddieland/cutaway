@@ -6,6 +6,7 @@ import type { View } from './view.ts'
 
 interface Choice {
     at: number
+    pull?: boolean
     visit?: Attempt | null
     keys?: Partial<Pick<Swim, 'yaw' | 'pitch' | 'forward' | 'side' | 'diving' | 'guide' | 'turn' | 'tilt'>>
 }
@@ -22,6 +23,9 @@ export function controls(view: View, swim: Swim, begin: () => void, draw: () => 
                     visit(swim, event.visit)
                 }
                 Object.assign(swim, event.keys)
+                if (event.pull) {
+                    swim.hand.take(swim)
+                }
                 event = script[++index]
             }
             swim.tick()

@@ -6,6 +6,8 @@ import { ease, wave } from './bay.ts'
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
+import { face } from './grip.ts'
+import { hatch } from './hatch.ts'
 import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
 import { actions, course, tide, reprieve, finalRun } from './pace.ts'
@@ -81,13 +83,14 @@ export class View {
     readonly scene = new Scene()
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly light = new Light()
+    readonly cove = hatch(this.scene, this.light.paint)
     readonly left = add(this.camera, 'port', arm(-1), this.light.paint)
     readonly right = add(this.camera, 'starboard', arm(1), this.light.paint)
     readonly lens = new Lens(this.light)
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
-    readonly fine = this.grid(120)
+    readonly fine = this.grid(114)
     readonly coarse = this.grid(68)
     readonly water = add(this.scene, 'water', this.fine, this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
@@ -145,17 +148,28 @@ export class View {
         this.camera.fov = Math.min(100, Math.max(65, 87 - 30 * (w / h - 0.7)))
         this.camera.updateProjectionMatrix()
     }
+    hitsWheel(x: number, y: number) {
+        const p = this.camera.position
+        const v = this.cove.ray.set(x, y, 0.5).unproject(this.camera).sub(p)
+        if (v.x >= 0) {
+            return false
+        }
+        const k = (face.x + face.hub - p.x) / v.x
+        return Math.hypot(p.y + v.y * k - face.y, p.z + v.z * k - face.z) < 0.97
+    }
     draw(s: Swim, title: boolean) {
         const t = s.time
         const clock = s.clock.timeS
         const cam = this.camera
         const amplitude = this.reduced ? 0 : 1
-        const bob = amplitude * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
+        this.cove.update(s)
+        const bob =
+            amplitude * (1 - s.hand.grip) * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
         cam.position.set(s.x, title ? 1.14 : s.y + bob, s.z)
         cam.rotation.set(
-            title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch,
+            title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch + amplitude * 0.046 * s.hand.recoil,
             -s.yaw,
-            amplitude * 0.019 * Math.cos(s.stroke) * s.effort,
+            amplitude * (0.033 * s.hand.recoil + 0.019 * Math.cos(s.stroke) * s.effort),
             'YXZ',
         )
         this.left.visible = !title && !s.aboard && !s.finished
@@ -308,6 +322,17 @@ export class View {
             pair.rotation.z = 0.12 * Math.sin(clock * 1.3 + i) - 0.6 * ease(peeling, 0, 3)
             pair.rotation.y = ease(peeling, 0, 5)
             pair.visible = peeling < 21
+        }
+        // At arm's length from the wheel, the sky and the distant buoys are behind the swimmer.
+        const bent = s.hand.straining || s.hand.facing(s)
+        this.kite.visible = !bent
+        this.reel.visible = !bent
+        this.line.visible = !bent
+        if (bent) {
+            this.ring.visible = false
+            this.loose.visible = false
+            this.school.visible = false
+            this.bracelet.visible = false
         }
         this.gfx.renderer.info.reset()
         this.gfx.renderer.render(this.scene, cam)

@@ -111,3 +111,16 @@ export const finalRun = {
     dimS: 11,
     depthM: 5.4,
 }
+
+// Elapsed swimmer seconds. The wheel never buys time on the tide.
+export const strain = {
+    haulS: 3.8,
+    catchS: 1.15,
+    latchS: 2.28,
+    slipS: 2.68,
+    tearOn: 4,
+    extraAir: 0.136,
+    weaker: 0.13,
+    driftS: 6.4,
+    fallS: 8,
+}

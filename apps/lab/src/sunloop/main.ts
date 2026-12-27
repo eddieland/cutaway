@@ -111,7 +111,7 @@ function openChart() {
     chart.showModal()
     audible()
 }
-function input() {
+function input(view: View) {
     explore.addEventListener('click', openChart)
     element('cancel').addEventListener('click', () => chart.close())
     chart.addEventListener('close', () => {
@@ -143,6 +143,9 @@ function input() {
     let padY = 0
     swim.addEventListener('pointerdown', (e) => {
         leaveStop()
+        if (s.hand.facing(s) && s.hand.take(s)) {
+            return
+        }
         s.glideUntil = s.clock.timeS + pace.assistS
         padX = e.clientX
         padY = e.clientY
@@ -214,6 +217,7 @@ function input() {
         s.yaw = s.angle
         s.pitch = Math.atan2(s.targetY - s.y, s.range)
     })
+    let travel = 0
     let id = -1
     let x = 0
     let y = 0
@@ -222,6 +226,7 @@ function input() {
             return
         }
         canvas.setPointerCapture(e.pointerId)
+        travel = 0
         id = e.pointerId
         x = e.clientX
         y = e.clientY
@@ -230,11 +235,22 @@ function input() {
         if (id !== e.pointerId) {
             return
         }
+        travel += Math.hypot(e.clientX - x, e.clientY - y)
         const sensitivity = touch ? 0.007 : 0.004
         s.looked = s.clock.timeS
         s.look((e.clientX - x) * sensitivity, (y - e.clientY) * sensitivity)
         x = e.clientX
         y = e.clientY
+    })
+    canvas.addEventListener('pointerup', (e) => {
+        if (
+            id === e.pointerId &&
+            travel < 13 &&
+            s.hand.close(s) &&
+            view.hitsWheel((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight)
+        ) {
+            s.hand.take(s)
+        }
     })
     canvas.addEventListener('lostpointercapture', () => {
         id = -1
@@ -249,6 +265,9 @@ function input() {
         }
         if (e.type === 'keydown') {
             if (e.repeat) {
+                return
+            }
+            if ((k === 'f' || k === 'e' || k === 'Enter') && s.hand.facing(s) && s.hand.take(s)) {
                 return
             }
             if (k === 'e' && s.time < actions.lastCall) {
@@ -301,10 +320,13 @@ function hud() {
     help.textContent = t < 9 ? directions : t < 17 ? 'Drag the water to look around' : ''
     const near = s.leg === 0 || (s.done && t - s.lastRing > 3) || s.leg > 14 ? nearby(s) : null
     task.textContent = feedback(s) || instruction(s)
+    const working = s.hand.straining || s.hand.facing(s)
+    task.hidden = working
+    help.hidden = working
     explore.hidden = t >= actions.lastCall
     use.hidden = explore.hidden || !(s.trip || s.attached || near)
     use.textContent = s.trip ? 'Stop' : s.attached ? 'Let go' : near ? stops[near] : ''
-    progress.hidden = s.progress === 0 || s.done || Boolean(s.trip || s.attached)
+    progress.hidden = working || s.progress === 0 || s.done || Boolean(s.trip || s.attached)
     progress.value = s.progress
     play.hidden = s.finished
     const folded = t > tide.gather + finalRun.letGoS
@@ -322,7 +344,11 @@ function hud() {
     dive.toggleAttribute('disabled', s.catching && !s.rising)
     const angle = delta(s.angle - s.yaw)
     arrow.hidden =
-        Boolean(s.attached) || (s.done && !s.trip) || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
+        working ||
+        Boolean(s.attached) ||
+        (s.done && !s.trip) ||
+        t >= tide.gather ||
+        Math.abs(angle) < (touch ? 0.36 : 0.76)
     arrow.style.left = angle < 0 ? '14px' : 'auto'
     arrow.style.right = angle < 0 ? 'auto' : '14px'
     arrow.style.rotate = angle < 0 ? '180deg' : '0deg'
@@ -378,7 +404,7 @@ async function main() {
             draw()
         }
     })
-    input()
+    input(view)
     if (query.has('lab')) {
         const { controls } = await import('./controls.ts')
         tick = controls(view, s, begin, draw, audible)

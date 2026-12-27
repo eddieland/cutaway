@@ -1,7 +1,7 @@
 import type { PerspectiveCamera, Mesh } from 'three'
 
 import { ease, tau } from './bay.ts'
-import { tide } from './pace.ts'
+import { tide, strain } from './pace.ts'
 import { cream, gold, Paint, red } from './paint.ts'
 import type { Swim } from './swim.ts'
 
@@ -59,23 +59,34 @@ export function arm(side: number) {
 export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number, motion: number) {
     const ext = Math.cos(s.stroke * 0.5) * side
     const recovery = Math.sin(s.stroke * 0.5) * side
-    const power = motion * s.effort
+    const weak = side > 0 && s.hand.hurt
+    const power = motion * s.effort * (weak ? 1 - strain.weaker : 1)
     const rest = Math.sin(s.breath + side) * 0.018
     const pulling = ease(s.time, tide.gather, tide.below)
     const drop = ease(s.time, tide.below + 2, tide.dark - 3)
     const height = Math.tan((cam.fov * Math.PI) / 360)
     const portrait = Math.min(1, cam.aspect)
-    const distance = 0.34 + 0.14 * power * ext + 0.08 * pulling
+    const distance = (weak ? 0.358 : 0.34) + 0.14 * power * ext + 0.08 * pulling
     const outside = 0.246 - (0.073 * power + 0.054 * pulling) * ext + 0.03 * recovery * power
     const sink = 0.33 + rest + power * recovery * 0.117 - 0.09 * pulling + drop
+    const grip = s.hand.grip
+    const shift = s.hand.tries > 1 ? 0.1 : -0.09
+    const angle = s.hand.angle + shift
+    const jerk = side > 0 ? s.hand.recoil : 0
+    const wobble = s.hand.straining ? motion * s.hand.tension * Math.cos(32 * s.hand.age) * 0.004 : 0
+    const normal = 1 - grip
     hand.position.set(
-        side * (outside * portrait + (s.holding && side < 0 ? 0.029 : 0.118) * (1 - portrait)),
-        (s.holding && side < 0 ? 0.106 - sink : -sink) * height,
-        -distance,
+        normal * side * (outside * portrait + (s.holding && side < 0 ? 0.029 : 0.118) * (1 - portrait)) +
+            side * grip * 0.259 * Math.cos(angle) -
+            jerk * 0.075,
+        normal * (s.holding && side < 0 ? 0.106 - sink : -sink) * height +
+            grip * (side * 0.27 * Math.sin(angle) - 0.085 + wobble) -
+            jerk * 0.085,
+        -distance * normal - grip * (0.592 + 0.026 * s.hand.tension) + jerk * 0.17,
     )
     hand.rotation.set(
-        -0.07 - 0.34 * recovery * power + 0.22 * pulling,
-        side * (0.19 + rest),
-        side * (-0.28 + power * 0.44 * ext),
+        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) + 0.61 * grip + 0.24 * jerk,
+        side * ((0.19 + rest) * normal - grip * 0.08) + 0.23 * jerk,
+        side * ((-0.28 + power * 0.44 * ext - (weak ? 0.36 : 0)) * normal - grip * 0.35) - jerk * 1.7,
     )
 }

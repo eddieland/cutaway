@@ -1,5 +1,5 @@
 import { ease, tau } from './bay.ts'
-import { actions, course, mix, tide } from './pace.ts'
+import { actions, course, mix, strain, tide } from './pace.ts'
 import type { Swim } from './swim.ts'
 
 // Continuous voices. Retriggering one means moving its envelope, never starting another copy.
@@ -66,6 +66,8 @@ export function voices(ctx: BaseAudioContext) {
     const answer = tone(ctx, out, 239)
     const gull = tone(ctx, air, 887)
     const string = wind(ctx, air, 1170, 33, -0.38, 883)
+    const latch = tone(ctx, out, 105)
+    const scrape = wind(ctx, out, 490, 1.4, 0.28, 518)
     const bubbles = tone(ctx, out, 472)
     return function listen(s: Swim, now: number) {
         const t = s.time
@@ -112,6 +114,14 @@ export function voices(ctx: BaseAudioContext) {
         const thread = ease(kite, 0, 2) * (1 - ease(kite, 9, 15))
         set(string.hz, 1190 + 75 * pull + 218 * thread, now)
         set(string.volume, thread * 0.15, now)
+        const hand = s.hand
+        const impact = bell(hand.age - strain.slipS, 0.11)
+        const clunk = hand.tries === 3 ? bell(hand.age - strain.latchS, 0.32) : 0
+        set(latch.volume, impact * 0.065 + clunk * 0.082, now, 0.017)
+        set(latch.hz, 122 - clunk * 61 + impact * 18, now)
+        const slip = bell(hand.cut, 0.094)
+        set(scrape.volume, 0.23 * hand.tension + 0.49 * slip + 0.3 * impact, now, 0.015)
+        set(scrape.hz, 320 + hand.tension * 122 + slip * 670, now)
         const bubble = (seconds * 2.74) % 1
         set(bubbles.volume, wet * 0.042 * bell(bubble, 0.135) * (s.effort + Math.max(0, inhale)), now)
         set(bubbles.hz, 320 + bubble * 440 + 93 * Math.cos(seconds * 6.4), now)
