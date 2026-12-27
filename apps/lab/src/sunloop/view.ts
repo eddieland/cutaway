@@ -2,7 +2,7 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 
 import type { Gfx } from '@cutaway/gfx'
 
-import { ease, wave } from './bay.ts'
+import { ease, wave, tau } from './bay.ts'
 import { buoy, coast, kelp, shelf } from './coast.ts'
 import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
@@ -75,14 +75,39 @@ function tow() {
 }
 function hoop() {
     const p = new Paint()
-    p.ring(gold, 1.18, 0.088)
+    // The vinyl skin swells ever so slightly between the welded sections.
+    for (let i = 0; i <= 208; i++) {
+        const u = (tau * i) / 208
+        const a = Math.cos(u)
+        const b = Math.sin(u)
+        const rib = (i + 13) % 26 === 0
+        for (let j = 0; j < 36; j++) {
+            const v = (tau * j) / 36
+            const size = rib ? 0.087 : 0.096
+            const r = 1.18 + size * Math.cos(v)
+            const edge = 0.5 + 0.5 * Math.sin(v)
+            const k = p.positions.length / 3
+            const m = k + (j === 35 ? -35 : 1)
+            const tone = j === 9 ? 0xffd670 : rib ? 0xe88412 : 0xffad0b
+            p.vertex(r * a, r * b, Math.sin(v) * size, tone, 0.978 + edge * 0.075)
+            if (i > 0) {
+                p.indices.push(k - 36, k, m, m, m - 36, k - 36)
+            }
+        }
+    }
     for (const s of [-1, 1]) {
-        p.ball(red, s * 1.18, 0, 0, 0.16, 0.31, 0.16)
-        p.drum(cream, s * 1.18, 0, 0, 0.165, 0.165, 0.12)
+        const x = 1.18 * s
+        p.drum(0xffeab7, x, 0, 0, 0.142, 0.142, 0.426)
+        for (const up of [-1, 1]) {
+            p.drum(0xb44b1b, x, up * 0.2, 0, 0.149, 0.15, 0.034)
+            p.drum(cream, x, up * 0.232, 0, 0.148, 0.148, 0.04)
+            p.drum(gold, x, up * 0.267, 0, 0.114, 0.114, 0.036)
+        }
+        p.drum(red, x, 0, 0, 0.145, 0.145, 0.226)
+        p.ball(gold, x, 0, 0.144, 0.035, 0.035, 0.008)
     }
     return p.geometry()
 }
-
 export class View {
     readonly scene = new Scene()
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
@@ -107,10 +132,10 @@ export class View {
     readonly pier = add(this.scene, 'pier', pier(), this.light.paint)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
-    readonly ring = add(this.scene, 'gold', hoop(), this.light.paint)
+    readonly ring = add(this.scene, 'gold', hoop(), this.light.vinyl)
     readonly bracelet = add(this.left, 'saved-ring', wristRing(), this.light.paint)
     readonly trailing = add(this.scene, 'tow', tow(), this.light.paint)
-    readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.paint)
+    readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.vinyl)
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
     readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(), this.light.paint))
     readonly animal = new Pleater(this.light)
@@ -120,7 +145,7 @@ export class View {
     readonly bubbles = add(this.scene, 'bubbles', snow(144), this.lens.trail)
     readonly spill = add(this.scene, 'spill', snow(1560), this.lens.sand)
     readonly cap = add(this.scene, 'swim-cap', cap(), this.light.paint)
-    readonly echo = add(this.scene, 'reply', hoop(), this.light.paint)
+    readonly echo = add(this.scene, 'reply', hoop(), this.light.vinyl)
     readonly cable = add(this.scene, 'line', rope(), this.light.paint)
     readonly handprint = impression()
     readonly prints = [
@@ -180,6 +205,8 @@ export class View {
     }
     resize(w: number, h: number, ratio: number) {
         this.light.optics.resize(this.low)
+        this.light.sunlight.resize(this.low)
+        this.light.focus.resize(this.low)
         this.gfx.resize(w, h, ratio)
         this.camera.aspect = w / h
         this.camera.fov = Math.min(100, Math.max(65, 87 - 30 * (w / h - 0.7)))
@@ -251,8 +278,8 @@ export class View {
         this.reel.position.set(s.kiteX, s.kiteY + s.swell * wave(s.kiteX, s.kiteZ, clock), s.kiteZ)
         const paid = ease(clock - s.began.kite, 0, reprieve.kite)
         this.kite.position.set(
-            s.kiteX + Math.sin(clock) * 1.4,
-            6 + paid * 5 + Math.cos(clock * 0.7),
+            s.kiteX + Math.sin(clock) * 1.4 + 6.64,
+            8.08 + paid * 5 + Math.cos(clock * 0.7),
             s.kiteZ + 4 + 8 * paid,
         )
         if (s.isLast('kite')) {
@@ -339,6 +366,8 @@ export class View {
         )
         this.cap.rotation.z = 0.21 * Math.cos(clock * 2.1) + 4 * lost
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)
+        this.light.loop.value.set(s.targetX, s.showRing && this.ring.rotation.x === 0 ? 1 : 0, s.targetZ)
+        this.light.course.value = s.angle
         this.ring.rotation.y = this.ring.rotation.x === 0 ? -s.angle : 0
         this.school.position.set(2 * Math.cos(t * 0.55), -1.28 + Math.sin(t) * 0.12, 4 * Math.sin(t * 0.54))
         this.school.rotation.y = t < tide.minnows ? t * 0.54 : Math.PI
@@ -380,16 +409,26 @@ export class View {
             mark.stain.visible = s.hand.prints.has(mark.name) && mark.parent.position.distanceTo(cam.position) < 9
         }
         this.gfx.renderer.info.reset()
-        if (this.light.below.value < 1) {
+        this.light.sunlight.on.value = 1 - ease(s.depth, 10, 16)
+        if (this.light.sunlight.on.value > 0) {
             this.light.bearing.value = s.yaw
+            const drops = this.drops.visible
+            const dust = this.dust.visible
             this.water.visible = false
             this.drops.visible = false
+            this.dust.visible = false
             this.camera.visible = false
-            this.light.optics.render(this.gfx.renderer, this.scene, cam.position, s.yaw, this.light.mapping)
+            this.sky.visible = false
+            this.light.focus.render(this.gfx.renderer, cam)
+            this.light.sunlight.render(this.gfx.renderer, this.scene, cam.position)
+            this.sky.visible = true
+            if (this.light.below.value < 1) {
+                this.light.optics.render(this.gfx.renderer, this.scene, cam.position, s.yaw, this.light.mapping)
+            }
             this.camera.visible = true
             this.water.visible = true
-            this.drops.visible =
-                !this.reduced && (this.lens.beads.value > 0 || Math.abs(cam.position.y - s.surface) < 0.25)
+            this.drops.visible = drops
+            this.dust.visible = dust
         }
         this.gfx.renderer.render(this.scene, cam)
     }

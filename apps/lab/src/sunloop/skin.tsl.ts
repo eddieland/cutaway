@@ -61,7 +61,7 @@ export function skin(light: Light, side: number) {
     const glitter = pow(rim, 5)
         .mul(smoothstep(0.22, 0.75, run.g))
         .mul(0.59)
-    const sheen = shade.add(vec3(1, 0.88, 0.66).mul(spec.add(glitter)))
+    const sheen = shade.mul(light.focus.sample().mul(0.24).add(0.966)).add(vec3(1, 0.88, 0.66).mul(spec.add(glitter)))
     const wet = smoothstep(-0.031, 0.065, p.y.negate()).max(light.below)
     const net = texture(light.map, p.xz.add(p.y.mul(-0.21)).mul(0.32).add(light.time.mul(0.056)))
     const fade = exp(vec3(-0.177, -0.051, -0.026).mul(p.y.negate().max(0).add(distance)))

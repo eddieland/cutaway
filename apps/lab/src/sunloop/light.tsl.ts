@@ -30,10 +30,12 @@ import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
 
 import { panorama, fabric } from './art.ts'
+import { Focus } from './caustic.tsl.ts'
 import { chop } from './chop.ts'
 import { Optics } from './optics.ts'
 import { hash } from './paint.ts'
 import { waves } from './spectrum.tsl.ts'
+import { Sunlight } from './sunlight.tsl.ts'
 
 // A periodic Voronoi ridge and a pair of ripple slopes. The pattern itself never loops in time.
 function ripples() {
@@ -118,6 +120,8 @@ export class Light {
     readonly iris = uniform(0)
     readonly below = uniform(0)
     readonly flow = uniform(0)
+    readonly loop = uniform(new Vector3())
+    readonly course = uniform(0)
     readonly boat = uniform(new Vector3())
     readonly hem = uniform(100)
     readonly shadow = uniform(100)
@@ -127,9 +131,12 @@ export class Light {
     readonly map = ripples()
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
     readonly sea = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
+    readonly sunlight = new Sunlight()
+    readonly focus = new Focus(this)
     readonly paint = this.land(false)
     readonly hands = this.land(false)
     readonly lift = uniform(0)
+    readonly vinyl = this.land(false, false, 'vinyl')
     readonly hull = this.land(false, false, 'wood')
     readonly linen = this.land(false, false, 'cloth')
     readonly grass = this.land(true)
@@ -229,7 +236,14 @@ export class Light {
         const wake = mix(clear, blue, fresnel)
         const trail = breaking.add(wide.x.mul(0.22)).add(cap.b.mul(0.24)).mul(this.swell)
         const cuts = smoothstep(0.662, 0.77, trail).mul(smoothstep(0.31, 0.66, cap.a))
-        const air = mix(wake, vec3(0.865, 1, 0.996), cuts).add(vec3(1, 0.67, 0.34).mul(glint))
+        const local = positionWorld.xz.sub(this.loop.xz)
+        const along = vec2(cos(this.course), sin(this.course)).mul(1.18)
+        const contour = length(local.sub(along)).min(length(local.add(along)))
+        const ringFoam = smoothstep(0.12, 0.31, contour).oneMinus().mul(this.loop.y)
+        const hull = length(positionWorld.xz.sub(this.boat.xz).mul(vec2(0.32, 1.01)))
+        const ruffle = smoothstep(0.92, 1.22, hull).oneMinus().add(ringFoam).mul(this.swell)
+        const bubbles = smoothstep(0.44, 0.74, fine.x.add(cap.b.mul(0.51))).mul(ruffle)
+        const air = mix(wake, vec3(0.865, 1, 0.996), cuts.add(bubbles).clamp()).add(vec3(1, 0.67, 0.34).mul(glint))
         // A wide-angle mask compresses Snell's cone when looking straight up. A small
         // slope changes the rim a great deal more than the center of the window.
         const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
@@ -250,11 +264,12 @@ export class Light {
         const light = smoothstep(this.width, this.width.add(3), positionWorld.z.sub(this.shadow).abs())
             .mul(0.54)
             .add(0.46)
-        const rgb = mix(air.mul(light), ceiling, this.below).mul(this.close.oneMinus())
+        const cast = this.sunlight.visibility().mul(0.37).add(0.63)
+        const rgb = mix(air.mul(light).mul(cast), ceiling, this.below).mul(this.close.oneMinus())
         this.sea.fragmentNode = vec4(rgb.mul(rgb), 1)
         this.sea.forceSinglePass = true
     }
-    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'paint' = 'paint') {
+    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'vinyl' | 'paint' = 'paint') {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
         const t = this.time
@@ -268,11 +283,32 @@ export class Light {
         }
         const at = positionGeometry
         const raw = attribute('pigment', 'vec3')
-        const light = dot(normalWorld, normalize(vec3(-0.65, 0.87, 0.45)))
-            .mul(0.19)
-            .add(0.93)
-            .clamp(0.66, 1.09)
-        let lit: Ray = raw.mul(vec3(light, light.mul(0.88).add(0.12), light.mul(0.7).add(0.3)))
+        const n = normalize(normalWorld)
+        const sunward = dot(n, normalize(vec3(-0.51, 0.81, -0.6)))
+        const direct = sunward.mul(0.82).add(0.18).clamp().mul(this.sunlight.visibility())
+        const ambient = mix(vec3(0.457, 0.454, 0.558), vec3(0.69, 0.786, 0.91), n.y.mul(0.5).add(0.5))
+        const surf = smoothstep(-0.12, 1.72, p.y)
+            .oneMinus()
+            .mul(smoothstep(-0.7, 0.12, p.y))
+        const moving = this.focus.sample()
+        const bounce = vec3(0.029, 0.194, 0.225).mul(surf).mul(moving.mul(1.21).add(0.46))
+        const light = ambient.add(direct.mul(vec3(0.82, 0.603, 0.37))).add(bounce)
+        const fresnel = pow(dot(n, ray).abs().oneMinus().clamp(), 3)
+        const gleam = pow(dot(normalize(sun.sub(ray)), n).abs(), 89)
+        const reflected = vec3(1, 0.85, 0.61).mul(gleam.mul(0.61).add(fresnel.mul(0.108)))
+        let lit: Ray = raw.mul(light).add(reflected)
+        if (surface === 'vinyl') {
+            const side = dot(n, normalize(vec3(-0.54, 0.88, 0.28)))
+                .mul(0.39)
+                .add(0.59)
+            const hot = pow(dot(n, normalize(vec3(-0.54, 0.87, 0.64))).abs(), 17)
+            const glint = pow(dot(n, normalize(sun.sub(ray))).abs(), 68)
+            lit = raw
+                .mul(vec3(1.16, 1.03, 0.82))
+                .mul(side.mul(0.61).add(0.66))
+                .add(vec3(1, 0.81, 0.51).mul(glint.add(hot.mul(0.44))))
+                .add(fresnel.mul(vec3(0.68, 0.46, 0.36)))
+        }
         if (surface === 'cloth') {
             const billow = sin(at.x.abs().mul(3.05).div(at.y.negate().mul(0.54).add(3.7))).abs()
             const breeze = sin(t.mul(2.3).add(at.x.mul(2.57))).add(sin(t.mul(6.8).add(at.y.mul(4.72))).mul(0.19))
@@ -309,7 +345,7 @@ export class Light {
         const sunlit = smoothstep(this.width, this.width.add(3), p.z.sub(this.shadow).add(p.y.mul(0.5)).abs())
             .mul(0.5)
             .add(0.5)
-        const air = mix(lit.mul(sunlit), vec3(0.88, 0.945, 0.89), smoothstep(17, 116, range).mul(0.84))
+        const air = mix(lit.mul(sunlit), vec3(0.683, 0.826, 0.936), smoothstep(20, 113, range).mul(0.866))
         const underwater = p.y.negate().max(0)
         const wet = smoothstep(-0.12, 0.21, p.y.negate()).max(this.below)
         const uv = p.xz.add(p.y.mul(vec2(-0.32, -0.55)))
@@ -321,7 +357,7 @@ export class Light {
                 .sub(t.mul(vec2(0.016, 0.022)))
                 .add(first.gb.mul(0.036)),
         )
-        const net = first.r.add(second.r).mul(0.34).add(first.a.mul(0.06))
+        const net = first.r.add(second.r).mul(0.29).add(first.a.mul(0.04)).add(moving.mul(0.57))
         const shade = smoothstep(
             0.12,
             0.52,
@@ -333,7 +369,7 @@ export class Light {
         const attenuation = exp(vec3(-0.157, -0.052, -0.021).mul(underwater.add(range.mul(0.32))))
         const keels = length(uv.sub(this.boat.xz).mul(vec2(0.31, 0.78)))
         const cast = shelf ? smoothstep(0.6, 1.27, keels).mul(0.4).add(0.6) : 1
-        const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49)).mul(cast)
+        const sand = lit.mul(attenuation).mul(net.add(0.817)).mul(shade.mul(0.51).add(0.49)).mul(cast)
         const bottom = smoothstep(0.7, 3, underwater).mul(this.hollow)
         const water = mix(waterColor(ray), sand, exp(range.mul(-0.073))).mul(bottom.mul(-0.91).add(1))
         const rgb = finish(

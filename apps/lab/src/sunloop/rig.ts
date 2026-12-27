@@ -37,6 +37,7 @@ export function hemp(p: Paint, x: number, y: number, z: number, X: number, Y: nu
         }
     }
 }
+const edge = (a: number) => 0.624 + Math.max(0, Math.abs(a - 0.5) - 0.24) ** 2 * (1.84 + a)
 export function boat() {
     const p = new Paint()
     gunwale(p)
@@ -61,7 +62,7 @@ export function boat() {
                 side *
                 1.044 *
                 (1 - 0.38 * Math.max(0, (0.24 - a) / 0.24) ** 2 - 0.988 * Math.max(0, (a - 0.7) / 0.3) ** 1.51)
-            const edge = (a: number) => 0.624 + Math.max(0, Math.abs(a - 0.5) - 0.24) ** 2 * (1.84 + a)
+
             const x = (t - 0.5) * 6.98
             const X = (u - 0.5) * 6.98
             p.rod(teak, x, edge(t), width(t), X, edge(u), width(u), 0.032)
