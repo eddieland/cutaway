@@ -1,7 +1,9 @@
+import { forTwo } from './holiday.ts'
 import { Paint, cream, ink, red, gold } from './paint.ts'
 
 export function posts() {
     const p = new Paint()
+    forTwo(p)
     // The first five planks lift away with the ladder.
     p.box(red, 0, 0.44, 6.95, 2.84, 0.25, 11.6)
     for (let i = 5; i < 38; i++) {

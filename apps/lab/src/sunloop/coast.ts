@@ -1,4 +1,5 @@
 import { sand } from './bay.ts'
+import { gunwale } from './holiday.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
 
 export function shelf() {
@@ -126,6 +127,7 @@ export function coast() {
 
 export function boat() {
     const p = new Paint()
+    gunwale(p)
     p.ball(red, 0, 0, 0, 3.5, 0.74, 1.15)
     p.ball(cream, 0, 0.43, 0, 3.5, 0.23, 1.15)
     p.box(ink, 0.65, 0.72, 0, 1.5, 0.42, 1.36)

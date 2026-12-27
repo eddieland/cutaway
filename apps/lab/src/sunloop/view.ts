@@ -87,7 +87,7 @@ export class View {
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
-    readonly fine = this.grid(126)
+    readonly fine = this.grid(120)
     readonly coarse = this.grid(68)
     readonly water = add(this.scene, 'water', this.fine, this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
