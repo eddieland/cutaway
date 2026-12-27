@@ -8,6 +8,7 @@ import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { face } from './grip.ts'
 import { hatch } from './hatch.ts'
+import { ridges, cape } from './hills.ts'
 import { impression } from './holiday.ts'
 import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
@@ -139,6 +140,7 @@ export class View {
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
     readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(), this.light.paint))
     readonly animal = new Pleater(this.light)
+    readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
     readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)
     readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
@@ -191,6 +193,7 @@ export class View {
         this.dust.renderOrder = 2
         this.drops.renderOrder = 3
         add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
+        add(this.scene, 'light-station', cape(), this.light.paint)
         add(this.scene, 'shore', coast(), this.light.paint)
     }
     grid(segments: number) {
@@ -209,7 +212,7 @@ export class View {
         this.light.focus.resize(this.low)
         this.gfx.resize(w, h, ratio)
         this.camera.aspect = w / h
-        this.camera.fov = Math.min(100, Math.max(65, 87 - 30 * (w / h - 0.7)))
+        this.camera.fov = Math.min(105, Math.max(65, 87 - 30 * (w / h - 0.7) + 10 * (1 - ease(w / h, 0.45, 0.72))))
         this.camera.updateProjectionMatrix()
     }
     hitsWheel(x: number, y: number) {
@@ -418,10 +421,12 @@ export class View {
             this.drops.visible = false
             this.dust.visible = false
             this.camera.visible = false
+            this.skyline.visible = false
             this.sky.visible = false
             this.light.focus.render(this.gfx.renderer, cam)
             this.light.sunlight.render(this.gfx.renderer, this.scene, cam.position)
             this.sky.visible = true
+            this.skyline.visible = true
             if (this.light.below.value < 1) {
                 this.light.optics.render(this.gfx.renderer, this.scene, cam.position, s.yaw, this.light.mapping)
             }

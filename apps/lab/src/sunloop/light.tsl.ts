@@ -345,7 +345,7 @@ export class Light {
         const sunlit = smoothstep(this.width, this.width.add(3), p.z.sub(this.shadow).add(p.y.mul(0.5)).abs())
             .mul(0.5)
             .add(0.5)
-        const air = mix(lit.mul(sunlit), vec3(0.683, 0.826, 0.936), smoothstep(20, 113, range).mul(0.866))
+        const air = mix(lit.mul(sunlit), vec3(0.656, 0.794, 0.897), smoothstep(22, 152, range).mul(0.892))
         const underwater = p.y.negate().max(0)
         const wet = smoothstep(-0.12, 0.21, p.y.negate()).max(this.below)
         const uv = p.xz.add(p.y.mul(vec2(-0.32, -0.55)))

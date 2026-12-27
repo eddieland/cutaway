@@ -1,4 +1,5 @@
 import { sand } from './bay.ts'
+import { pine as tree, crag } from './hills.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
 
 export function shelf() {
@@ -46,12 +47,6 @@ export function shelf() {
     }
     return p.geometry()
 }
-function tree(p: Paint, x: number, y: number, z: number, h: number) {
-    p.drum(0x704137, x, y + h * 0.19, z, h * 0.035, h * 0.07, h * 0.44)
-    p.rock(0x126656, x, y + h * 0.6, z, h * 0.25, h * 0.46, h * 0.26)
-    p.rock(0x499246, x - h * 0.12, y + h * 0.64, z + h * 0.1, h * 0.26, h * 0.27, h * 0.3)
-    p.rock(0x4a993f, x + h * 0.05, y + h * 0.76, z, h * 0.29, h * 0.3, h * 0.27)
-}
 function house(p: Paint, x: number, y: number, z: number, w: number, h: number) {
     p.box(hash(x) > 0.5 ? cream : 0xffcb83, x, y + h / 2, z, w, h, w * 0.8)
     p.box(hash(z) > 0.4 ? red : 0xc74129, x, y + h, z, w + 0.26, 0.34, w * 0.95)
@@ -62,27 +57,47 @@ function house(p: Paint, x: number, y: number, z: number, w: number, h: number) 
 }
 export function coast() {
     const p = new Paint()
-    for (let i = 0; i < 36; i++) {
-        const a = i * 0.62
-        const r = 125 + hash(i) * 42
-        if (Math.abs(Math.sin(a)) > 0.69 || Math.cos(a) < 0) {
-            p.rock(0x518fa1, r * Math.sin(a), -5, -r * Math.cos(a), 55, 14 + hash(a) * 28, 42)
-        }
-    }
     for (const side of [-1, 1]) {
         for (let i = 0; i < 25; i++) {
             const z = i * 3 - 41
             const x = side * (39 + Math.sin(i * 0.32) * 5 - 14 * Math.exp(-i * 0.24))
             const h = 2.7 + hash(i + side) * 3.5
-            p.rock(0xc88c65, x, -0.7, z, 7, h, 7)
-            p.rock(0xffd18a, x - side * 1.5, -0.2, z, 6, h * 0.56, 5.5)
-            p.rock(0x6dad46, x + side * 2, h * 0.42, z, 6, h * 0.54, 6)
-            p.rock(0x347d5d, x + side * 11, 0, z, 13, h * 1.9, 13)
-            tree(p, x, h * 0.62, z, 2 + hash(i * 0.1) * 5)
-            if (i > 2 && i % 2 === 0) {
-                house(p, x - side * 2, h * 0.74, z, 3 + hash(z) * 2, 2.8 + hash(x) * 2)
+            crag(p, x, -0.6, z, 7, h, 6.2, 0xd18d4a)
+            crag(p, x - side * 2.4, 0, z, 4.7, h * 0.42, 4.5, 0xffbe7c)
+            crag(p, x + side * 4.3, 0, z, 6.35, h * 1.05, 6, 0x89a32f)
+            crag(p, x + side * 16, 0, z, 12, 5.96 + hash(z) * 2.89, 11, 0x658c31)
+            for (let j = 0; j < 6; j++) {
+                const k = i + 7 * j + side * 1.67
+                tree(p, x + side * (hash(k) * 4), h * 0.62, z + hash(k * 6.45) * 3, 2.57 + hash(k + 1) * 4.3)
+                crag(
+                    p,
+                    x - side * (4 + 3 * hash(k)),
+                    0.04,
+                    z + 2 * hash(k + 8),
+                    1.6,
+                    0.33 + hash(k + 3),
+                    1.47,
+                    j % 2 === 0 ? 0xf2b375 : 0xce8351,
+                )
+                if (j < 5) {
+                    const r = 0.67 + hash(k + 0.6) * 0.92
+                    p.rock(0x457433, x - side * 4.48, h * 0.445, z + j * 0.55, r, r * 0.71, r)
+                    p.rock(
+                        j % 2 ? 0x81a537 : 0x9eaf38,
+                        x - side * 4.56,
+                        h * 0.54,
+                        z + j * 0.55,
+                        r * 0.81,
+                        r * 0.67,
+                        r * 0.85,
+                    )
+                }
             }
-            p.rock(0xb08163, x - side * 7, -0.45, z, 2, 1 + hash(i) * 2, 2)
+            if (i % 2 === 0) {
+                const base = h * 0.515
+                house(p, x - side * 2.37, base, z, 3.72, 3.63 + hash(z) * 1.78)
+                tree(p, x - side * 3.36, base, z + 2.11, 4.3 + hash(i + 3.7) * 4)
+            }
         }
     }
     for (let i = -8; i <= 8; i++) {
@@ -94,18 +109,6 @@ export function coast() {
         p.rod(ink, x, 0, 27, x, 2.5, 27, 0.06)
         p.drum(i % 2 === 0 ? red : gold, x, 2.4, 27, 0.16, 1.45, 0.58)
     }
-    // Beacon above the eastern rocks.
-    const x = 23
-    p.rock(0xffd999, x, 0, -39, 5, 4, 5)
-    for (let i = 0; i < 5; i++) {
-        p.drum(i % 2 === 0 ? cream : red, x, 3.4 + i * 1.45, -39, 1.58 - i * 0.12, 1.7 - i * 0.12, 1.47)
-        p.box(ink, x, 3.4 + i * 1.45, -37.36 - i * 0.12, 0.29, 0.57, 0.25)
-    }
-    p.drum(ink, x, 10, -39, 1.46, 1.46, 0.34)
-    p.drum(gold, x, 10.85, -39, 0.96, 0.96, 1.4)
-    p.drum(red, x, 12, -39, 0.06, 1.43, 1.2)
-    p.rod(ink, x, 11, -39, x, 13.2, -39, 0.055)
-    p.tri(red, x, 13.2, -39, x, 12.55, -39, x - 1.82, 12.8, -39)
     return p.geometry()
 }
 
