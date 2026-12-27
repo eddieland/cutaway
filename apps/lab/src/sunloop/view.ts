@@ -53,6 +53,20 @@ function rope() {
     p.rod(0x674436, 0, 0, 0, 0, -1, 0, 0.035)
     return p.geometry()
 }
+function wristRing() {
+    const p = new Paint()
+    p.ring(gold, 0.058, 0.008)
+    for (const sign of [-1, 1]) {
+        p.ball(red, sign * 0.058, 0, 0, 0.009, 0.014, 0.009)
+    }
+    return p.geometry()
+}
+function tow() {
+    const p = new Paint()
+    p.rod(cream, 2.9, 0.52, 0, 5.6, 0, 1, 0.035)
+    p.rod(red, 2.91, 0.52, 0, 5.6, 0, 0.93, 0.023)
+    return p.geometry()
+}
 function hoop() {
     const p = new Paint()
     p.ring(gold, 1.18, 0.088)
@@ -84,11 +98,14 @@ export class View {
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
     readonly ring = add(this.scene, 'gold', hoop(), this.light.paint)
+    readonly bracelet = add(this.left, 'saved-ring', wristRing(), this.light.paint)
+    readonly trailing = add(this.scene, 'tow', tow(), this.light.paint)
+    readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.paint)
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
     readonly gulls = add(this.scene, 'gulls', birds(), this.light.paint)
     readonly animal = new Pleater(this.light)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
-    readonly bubbles = add(this.scene, 'bubbles', particles(0xb5f9ff), this.light.paint)
+    readonly bubbles = add(this.scene, 'bubbles', snow(144), this.lens.trail)
     readonly spill = add(this.scene, 'spill', particles(0xffebc5), this.light.paint)
     readonly echo = add(this.scene, 'reply', hoop(), this.light.paint)
     readonly cable = add(this.scene, 'line', rope(), this.light.paint)
@@ -206,8 +223,19 @@ export class View {
         this.deep.position.set(0, -2, -course.sweepM - 24)
         this.animal.update(s)
         this.bubbles.visible = t >= tide.backwash && t < tide.lull
-        this.bubbles.position.set(s.x + (clock % 4) - 2, s.y - 3 + (clock % 3), s.z - 2)
-        this.bubbles.rotation.z = -0.55
+        this.bubbles.position.set(s.startX + Math.min(7, (t - tide.backwash) * 0.58), 0, s.startZ - 5)
+        this.bubbles.renderOrder = 2
+        this.bracelet.visible = s.holding && !s.trip && !s.attached
+        this.bracelet.position.z = -0.041
+        this.bracelet.rotation.y = Math.sin(clock * 3.5) * 0.09
+        this.trailing.visible = s.leg === 12
+        this.trailing.position.copy(this.ship.position)
+        this.loose.visible = s.leg === 13
+        this.loose.position.set(s.bellX - 3 - 2 * Math.sin(t), 0, s.bellZ - (((t - tide.undertow) * 1.45) % 17))
+        this.loose.rotation.set(1.2 + 0.3 * Math.cos(clock), 0.25, clock * 0.33)
+        if (s.leg === 12 && s.done && !s.trip && !s.attached) {
+            this.ring.visible = true
+        }
         this.spill.visible = t >= tide.lip && t < tide.open
         this.spill.position.set(s.x, -10 - (clock % 5), -26 - (clock % 3))
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)

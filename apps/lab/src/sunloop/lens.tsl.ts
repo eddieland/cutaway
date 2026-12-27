@@ -52,6 +52,7 @@ export class Lens {
     readonly beads = uniform(0)
     readonly crossing = uniform(0)
     readonly drift = uniform(0)
+    readonly trail = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly glass = new MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false })
     readonly dust = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     constructor(light: Light) {
@@ -79,6 +80,23 @@ export class Lens {
         this.dust.fragmentNode = vec4(grain.mul(grain), opacity.mul(light.below))
         this.dust.forceSinglePass = true
 
+        // A train of air beads rides a cross current. Each bead has a bright
+        // upper edge and grows as the pressure comes off it.
+        const rise = fract(p.y.add(light.time.mul(p.z.mul(0.11).add(0.13))))
+        const bead = corner.mul(rise.add(0.6)).mul(p.z.mul(0.057).add(0.016))
+        const center = vec3(
+            p.x.sub(0.5).mul(2.4).add(rise.sub(0.5).mul(4.7)),
+            rise.mul(5.8).sub(5.8),
+            p.z.mul(3.6).sub(1.8),
+        )
+        this.trail.positionNode = center.add(cameraWorldMatrix.mul(vec4(bead, 0, 0)).xyz)
+        const circle = length(corner)
+        const rim = smoothstep(0.57, 0.9, circle).mul(smoothstep(0.03, 0.27, corner.y).mul(0.47).add(0.37))
+        const spot = smoothstep(0.14, 0.29, length(corner.sub(vec2(0.32, 0.42)))).oneMinus()
+        const coat = smoothstep(0.88, 1, circle).oneMinus().mul(spot.add(rim).add(0.08).clamp())
+        this.trail.fragmentNode = vec4(vec3(0.68, 0.98, 1), coat.mul(smoothstep(0, 0.12, rise).toVarying()))
+        this.trail.forceSinglePass = true
+
         // The meniscus traverses the lens, leaving a few beads in the periphery.
         this.glass.vertexNode = vec4(p.xy, 0, 1)
         const uv = screenUV
@@ -96,7 +114,7 @@ export class Lens {
         const r = length(delta.mul(vec2(1.18, 1)))
         const mask = smoothstep(0.12, 0.22, r)
             .oneMinus()
-            .mul(smoothstep(0.45, 0.72, offset.g))
+            .mul(smoothstep(0.5, 0.77, offset.a))
             .mul(smoothstep(0.19, 0.55, length(coord)))
             .mul(this.beads)
         const pearl = smoothstep(0.036, 0.097, length(delta.add(vec2(0.04, 0.068)))).oneMinus()

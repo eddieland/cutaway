@@ -68,7 +68,11 @@ export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number,
     const distance = 0.34 + 0.14 * power * ext + 0.08 * pulling
     const outside = 0.246 - (0.073 * power + 0.054 * pulling) * ext + 0.03 * recovery * power
     const sink = 0.33 + rest + power * recovery * 0.117 - 0.09 * pulling + drop
-    hand.position.set(side * outside * portrait + 0.118 * (1 - portrait), -sink * height, -distance)
+    hand.position.set(
+        side * outside * portrait + 0.118 * (1 - portrait),
+        (s.holding && side < 0 ? 0.106 - sink : -sink) * height,
+        -distance,
+    )
     hand.rotation.set(
         -0.07 - 0.34 * recovery * power + 0.22 * pulling,
         side * (0.19 + rest),
