@@ -5,6 +5,7 @@ import type { Gfx } from '@cutaway/gfx'
 import { ease, wave, tau } from './bay.ts'
 import { buoy, coast, kelp, shelf } from './coast.ts'
 import { cap, lights } from './deep.ts'
+import { Film } from './film.tsl.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { face } from './grip.ts'
 import { hatch } from './hatch.ts'
@@ -112,6 +113,7 @@ function hoop() {
 export class View {
     readonly scene = new Scene()
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
+    readonly film = new Film()
     readonly light = new Light()
     readonly cove = hatch(this.scene, this.light.paint)
     readonly left = add(this.camera, 'port', arm, skin(this.light, -1))
@@ -211,6 +213,7 @@ export class View {
         this.light.sunlight.resize(this.low)
         this.light.focus.resize(this.low)
         this.gfx.resize(w, h, ratio)
+        this.film.resize(this.low ? 1 : this.gfx.canvas.width, this.low ? 1 : this.gfx.canvas.height)
         this.camera.aspect = w / h
         this.camera.fov = Math.min(105, Math.max(65, 87 - 30 * (w / h - 0.7) + 10 * (1 - ease(w / h, 0.45, 0.72))))
         this.camera.updateProjectionMatrix()
@@ -435,6 +438,10 @@ export class View {
             this.drops.visible = drops
             this.dust.visible = dust
         }
-        this.gfx.renderer.render(this.scene, cam)
+        if (this.low) {
+            this.gfx.renderer.render(this.scene, cam)
+        } else {
+            this.film.render(this.gfx.renderer, cam, this.scene)
+        }
     }
 }

@@ -90,7 +90,7 @@ function finish(rgb: Ray) {
 }
 function sky(dir: Ray) {
     const y = dir.y.max(0)
-    const u = atan(dir.x, dir.z.negate()).mul(0.27).add(0.39)
+    const u = atan(dir.x, dir.z.negate()).mul(0.352).add(0.41)
     const v = y.mul(0.95).add(0.019)
     const clouds = texture(panorama, vec2(u, v)).rgb
     const high = mix(clouds, vec3(0.093, 0.372, 0.779), smoothstep(0.73, 1, y))
@@ -197,8 +197,12 @@ export class Light {
         const grazing = pow(dot(ray, normal).abs().oneMinus().clamp(), 3)
         const spark = dot(reflected, sun)
         const hotSpot = pow(spark.max(0), 1280)
-        const glint = hotSpot.mul(3.2).add(pow(spark.max(0), 94).mul(0.24))
-        const sea = mix(vec3(0.011, 0.703, 0.661), vec3(0.007, 0.282, 0.449), smoothstep(0.3, 8, range))
+        const flake = pow(spark.max(0), 227).mul(smoothstep(0.46, 0.68, cap.g))
+        const glint = hotSpot
+            .mul(4.3)
+            .add(pow(spark.max(0), 76).mul(0.23))
+            .add(flake.mul(1.69))
+        const sea = mix(vec3(0.006, 0.619, 0.548), vec3(0.007, 0.282, 0.449), smoothstep(0.3, 8, range))
         const offshore = smoothstep(12, 42, positionWorld.z.negate())
         const crest = smoothstep(0.016, 0.217, positionWorld.y).mul(smoothstep(-0.16, 0.16, v.y))
         const body = mix(sea, vec3(0.012, 0.15, 0.31), offshore.mul(0.88))
@@ -230,7 +234,7 @@ export class Light {
             .oneMinus()
             .mul(smoothstep(7.4, 9.8, length(hit)).oneMinus())
         const distance = bed.a.mul(16).div(path.y.negate().max(0.21))
-        const absorption = exp(distance.mul(vec3(-0.163, -0.075, -0.068)))
+        const absorption = exp(distance.mul(vec3(-0.194, -0.084, -0.139)))
         const clear = mix(body, sqrt(bed.rgb), absorption.mul(trans))
         const fresnel = grazing.mul(0.86).add(0.042)
         const wake = mix(clear, blue, fresnel)
