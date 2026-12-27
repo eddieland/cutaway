@@ -28,8 +28,8 @@ function school() {
 }
 function birds() {
     const p = new Paint()
-    for (let i = 0; i < 6; i++) {
-        const x = i * 2.8 - 7
+    for (let i = 0; i < 2; i++) {
+        const x = i * 2.8 - 1.4
         const y = hash(i) * 2
         const z = hash(i + 5) * 5
         for (const s of [-1, 1]) {
@@ -104,7 +104,7 @@ export class View {
     readonly trailing = add(this.scene, 'tow', tow(), this.light.paint)
     readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.paint)
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
-    readonly gulls = add(this.scene, 'gulls', birds(), this.light.paint)
+    readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(), this.light.paint))
     readonly animal = new Pleater(this.light)
     readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)
     readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
@@ -174,7 +174,7 @@ export class View {
         this.drops.visible = !this.reduced && (this.lens.beads.value > 0 || Math.abs(cam.position.y - s.surface) < 0.25)
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
         this.light.lift.value = s.lift
-        this.light.hem.value = 11 - (t - tide.hem) * 1.32
+        this.light.hem.value = t < tide.back ? 11 - (t - tide.hem) * 1.32 : -22 + (t - tide.back) * 1.87
         const fit = 0.78 * Math.tan((cam.fov * Math.PI) / 360) * Math.min(cam.aspect, 1)
         this.light.windowRadius.value = 1.13 + (fit - 1.13) * ease(s.pitch, 0.52, 1.38)
         this.light.iris.value = s.isLast('float') ? ease(t, tide.gather, tide.dark) : 0
@@ -252,20 +252,30 @@ export class View {
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)
         this.ring.rotation.y = this.ring.rotation.x === 0 ? -s.angle : 0
         this.school.position.set(2 * Math.cos(t * 0.55), -1.28 + Math.sin(t) * 0.12, 4 * Math.sin(t * 0.54))
-        this.school.rotation.y = t < tide.minnows ? t * 0.54 : 0
+        this.school.rotation.y = t < tide.minnows ? t * 0.54 : Math.PI
         if (s.leg === 1) {
             this.school.position.copy(this.ring.position)
+            this.school.position.z += 0.77 * Math.sin(clock * 2.3)
         }
         this.school.visible = t < tide.offWatch || s.attached === 'pen'
         if (s.attached === 'pen') {
             this.school.position.set(s.penX + 4, -0.8 + Math.cos(clock) * 0.4, s.penZ)
         }
-        this.gulls.position.set(
-            4 * Math.sin(clock * 0.16) - Math.max(0, t - tide.offWatch) * 2,
-            5 + Math.cos(clock * 0.71),
-            -14,
-        )
-        this.gulls.visible = t < tide.offWatch + 24
+        for (let i = 0; i < this.gulls.length; i++) {
+            const pair = this.gulls[i]
+            if (!pair) {
+                continue
+            }
+            const peeling = Math.max(0, t - tide.offWatch - i * course.pairS)
+            pair.position.set(
+                i * 6 - 5 + 3 * Math.sin(clock * 0.17) - peeling * 3.8,
+                5 + Math.cos(clock * 0.71 + i) + peeling * 0.42,
+                -14 - i + peeling,
+            )
+            pair.rotation.z = 0.12 * Math.sin(clock * 1.3 + i) - 0.6 * ease(peeling, 0, 3)
+            pair.rotation.y = ease(peeling, 0, 5)
+            pair.visible = peeling < 21
+        }
         this.gfx.renderer.info.reset()
         this.gfx.renderer.render(this.scene, cam)
     }

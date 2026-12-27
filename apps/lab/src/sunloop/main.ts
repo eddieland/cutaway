@@ -306,7 +306,12 @@ async function main() {
     resize()
     low.addEventListener('change', resize)
     gentle.addEventListener('change', resize)
-    globalThis.addEventListener('resize', resize)
+    globalThis.addEventListener('resize', () => {
+        resize()
+        if (s.clock.paused || menu.open || chart.open || s.finished) {
+            draw()
+        }
+    })
     input()
     if (query.has('lab')) {
         const { controls } = await import('./controls.ts')
