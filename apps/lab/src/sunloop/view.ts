@@ -10,6 +10,7 @@ import { Light } from './light.tsl.ts'
 import { actions, course, tide, reprieve } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
+import { arm, reach } from './stroke.ts'
 import { ease, wave } from './swim.ts'
 import type { Swim } from './swim.ts'
 
@@ -66,6 +67,8 @@ export class View {
     readonly scene = new Scene()
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly light = new Light()
+    readonly left = add(this.camera, 'port', arm(-1), this.light.paint)
+    readonly right = add(this.camera, 'starboard', arm(1), this.light.paint)
     readonly lens = new Lens(this.light)
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
@@ -96,6 +99,7 @@ export class View {
         this.gfx = gfx
         this.scene.name = 'sunloop-pippin-bay'
         this.camera.name = 'sunloop-swimmer'
+        this.scene.add(this.camera)
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
         this.dust.renderOrder = 2
@@ -129,6 +133,10 @@ export class View {
         const bob = amplitude * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
         cam.position.set(s.x, title ? 1.14 : s.y + bob, s.z)
         cam.rotation.set(title ? 0.04 : s.pitch, -s.yaw, amplitude * 0.019 * Math.cos(s.stroke) * s.effort, 'YXZ')
+        this.left.visible = !title && !s.aboard && !s.finished
+        this.right.visible = this.left.visible
+        reach(this.left, cam, s, -1, amplitude)
+        reach(this.right, cam, s, 1, amplitude)
         this.sky.position.copy(cam.position)
         this.water.position.set(s.x, 0, s.z)
         this.light.time.value = clock
