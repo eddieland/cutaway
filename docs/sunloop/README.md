@@ -18,5 +18,8 @@ Original drawings made with code. All artwork in this field book is dedicated to
 
 ## Spoilers · After the swim
 
-[Plate 06 · Two towels, one oar](06-two-towels.svg) tells the story of the cove. [Swimmers’ notes](PLAYTEST.md) records
+[Plate 06 · Two towels, one oar](06-two-towels.svg) tells the story of the cove. [Swimmers’ notes](PLAYTEST.md) record
 what two fresh players saw.
+
+[Replay and measurements](REPLAY.md) covers the fixed clock, sound run and camera positions. See the
+[art notes](../../apps/lab/src/sunloop/art/README.md) for provenance and Blender instructions.

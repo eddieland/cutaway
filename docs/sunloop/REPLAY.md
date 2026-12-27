@@ -42,3 +42,46 @@ estimates the working set after visiting both surface and deep water. The two pa
 ridges and tissue include mip levels. The two shadow targets, the reflected and refracted views include depth. Full
 quality adds a four-sample half-float color target, depth, resolve and a small bloom target. This estimate excludes
 geometry, shaders, browser presentation, driver overhead and padding.
+
+## Clock and sound
+
+In a no-draw Chromium run, the real Web Audio graph ran to the last tick. We drove the swimmer from
+`AudioContext.currentTime`, held course, dived at submerged targets and let go to glide or float. The swimmer earned 33
+rings with no visits. The sound clock reached 402.03 seconds at tick 24,120. There were six intervals longer than six
+simulation ticks, the worst twelve ticks, with software rendering jobs on the same host. This checks scheduling against
+audio time. The headless audio clock itself ran slower than wall time under load.
+
+The first change came just after ring thirteen. The long shallow dive at 1:43 left little air for the anchor pull at
+2:00. Letting go at 3:08 and holding still at 3:25 gave the breathing room the next chase needed. The tow arrived at
+4:17. The last three deliveries followed close together before the sand ran out at 4:46. The slow part of that route is
+the swim back from 5:07 to 5:30. Keep that stretch long enough to notice how little ground the swimmer gains. The last
+84 seconds start at 5:18 on the tide, including the overlap with the return.
+
+A separate level check rendered the graph in six-second blocks at 24 kHz. The highest absolute left-channel sample was
+0.306. The last block had a peak of 0.005. Neither test tells us how a phone reproduces the 41 Hz note, or how the
+breath and movement feel together at speed. The players in [the cove test](PLAYTEST.md) played silently.
+
+## Eleven pairs
+
+Take a new swim for each pair. The opening uses `guide: true` from the start. Use the boat, pier or float visit at 30
+seconds for views on the deck, at the ladder or in the descent. All other views start still. To place the eye for a
+study after advancing the clock, use `Object.assign(lab.swim, { x, y, z, pitch, yaw })` immediately before drawing.
+Positive pitch looks up. At the wheel also set `diving: true`, call `lab.swim.hand.take(lab.swim)` and advance 136
+ticks.
+
+| View                  | Elapsed seconds |      x |     y |   z | Pitch |    Yaw |
+| --------------------- | --------------: | -----: | ----: | --: | ----: | -----: |
+| Opening               |            1.12 |        |       |     |       |        |
+| Beach                 |              18 |      5 |       |  20 |  0.07 |   −2.8 |
+| Ladder · pier         |              43 |        |       |     |       |        |
+| School                |              10 |      1 | −1.74 |   5 |     0 |  −0.25 |
+| Window                |              13 |      1 | −3.28 |   4 |  1.48 |      0 |
+| Deck · boat           |              40 |        |       |     |       |        |
+| Cove                  |              35 | −17.33 | −3.15 |   8 | −0.03 | −1.571 |
+| Wheel                 |  35 + 136 ticks | −17.33 | −3.15 |   8 | −0.03 | −1.571 |
+| First drop · boat     |             351 |        |       |     |       |        |
+| Under the mast · boat |             380 |        |       |     |       |        |
+| Last light · float    |             394 |        |       |     |       |        |
+
+Leave blank coordinates untouched. The poses at the beach and in the cove are camera studies, independent of the route.
+Dimensions are canvas pixels. No hardware frame times have been inferred from the headless renderer.

@@ -45,3 +45,26 @@ told that the prints were related.
 > I’d finally loosened it. Before that, dragging moved my view and I wondered if I was fighting the controls. After the
 > cut, I believed the hatch was deliberately stuck. I’m still curious if there’s a trick to opening it. I didn’t think
 > the game itself was broken.
+
+## Still review
+
+The first full pass on the opening is `d8b5e49`, 67 ticks into a guided swim. Two further reviewers received only the
+eleven pairs from `9af2e4b`, each in a different order, without the premise, labels, UI or sound. Both rated the opening
+highest. This table records the points they agreed on and the resulting changes.
+
+| View           | Both reviewers noticed                                 | Change                                                                     |
+| -------------- | ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Opening        | Foam around the wrist looked like netting              | Break the lip into moving patches of spray                                 |
+| Shore          | Repeated buildings and harsh highlights                | Add glazing, trim, dappled leaf sprays and softer sand                     |
+| Pier           | Faceted bends, clipped rails and stepped shadows       | Sweep each rail continuously, move the hands onto it and filter shadows    |
+| Level swim     | Weed planted on polygons and a thin strip of fish      | Scatter stones, vary the blades and bring the school closer                |
+| Looking up     | Flat triangular tails                                  | Grow each fork and fin around a curved central ray                         |
+| On deck        | Rough shadows and a brown lump                         | Tighten the near shadow map and put a canvas life ring on the seat         |
+| Cove           | Square backing, plain rocks and a line in the sand     | Fit a round casting into encrusted stone and mirror the grain at the joins |
+| Pull           | Hovering hands and sharp bright slivers                | Wrap the fingers around the wheel and give each groove an uneven shadow    |
+| First drop     | Tiny striped shape, long streaks and flat black center | Bring the hollow cap closer and soften the fall into darkness              |
+| Under the mast | Stretched, repeated ridges                             | Sample the skin across and down the face in separate projections           |
+| Last light     | Mechanical spiral and disappearing hands               | Vary how each fold closes and hold a little rim light on the hands         |
+
+The comments cover still images. They cannot tell us how the new grip, the moving light or the last slow turn feel in
+motion. The pen in the final opening and the masthead at the wide edge were each flagged once. Both were reframed.
