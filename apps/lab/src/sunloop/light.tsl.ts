@@ -394,11 +394,11 @@ export class Light {
             const seat = smoothstep(0.726, 0.832, distance).mul(smoothstep(0.83, 0.9, distance).oneMinus())
             const fillet = smoothstep(0.101, 0.213, distance)
             const cavities = seat.mul(-0.68).add(1).mul(fillet.mul(0.38).add(0.62))
-            const clean = smoothstep(0.62, 0.81, raw.g)
+            const clean = smoothstep(0.54, 0.77, raw.g)
             const wash = raw.mul(0.74).add(rust.mul(0.598))
-            const oxide = mix(wash.mul(cavities).mul(pits.mul(0.78).add(0.48)), raw.mul(1.22), clean)
+            const oxide = mix(wash.mul(cavities).mul(pits.mul(0.78).add(0.48)), raw.mul(0.991), clean)
             const streak = pow(dot(n, normalize(vec3(0.66, 0.54, -0.73))).abs(), 12)
-            const specular = streak.mul(clean.mul(0.7).add(0.27)).add(fresnel.mul(0.33))
+            const specular = streak.mul(clean.mul(0.32).add(0.227)).add(fresnel.mul(0.33))
             const patina = vec3(0.047, 0.182, 0.143).mul(smoothstep(0.45, 0.59, rust.g.sub(rust.r.mul(0.12))))
             lit = oxide
                 .mul(light.add(0.25))
@@ -409,14 +409,20 @@ export class Light {
             const atRest = attribute('shoal', 'vec3')
             const body = at.sub(atRest)
             const swing = t.mul(1.62).add(atRest.z.mul(0.38)).add(atRest.x.mul(0.43))
-            const face = sin(swing).mul(0.477)
+            const face = sin(swing)
+                .mul(0.61)
+                .add(sin(swing.add(atRest.y.mul(11))).mul(0.37))
+            const roll = cos(swing.mul(1.223).add(atRest.x)).mul(0.21)
             const wag = sin(swing.mul(6.45).sub(body.z.mul(14)))
                 .mul(smoothstep(0.029, 0.35, body.z))
                 .mul(0.092)
             const fins = body.x.add(wag)
             const rotated = vec3(
-                fins.mul(cos(face)).add(body.z.mul(sin(face))),
-                body.y.add(sin(swing).mul(0.071)),
+                fins
+                    .mul(cos(face))
+                    .add(body.z.mul(sin(face)))
+                    .add(roll.mul(body.y)),
+                body.y.add(sin(swing).mul(0.141)).sub(fins.mul(roll)).add(body.z.mul(roll)),
                 body.z.mul(cos(face)).sub(fins.mul(sin(face))),
             )
             m.positionNode = atRest.add(rotated)

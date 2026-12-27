@@ -288,18 +288,25 @@ export function kelp() {
         const x = hash(i) * 44 - 22
         const z = hash(i + 700) * 31 - 17
         const y = sand(x, z)
-        p.rock(0x475c49, x, y - 0.028, z, 0.51, 0.122, 0.43)
-        for (let j = -3; j <= 3; j++) {
+        const span = 0.39 + hash(i + 215) * 0.69
+        const count = 1 + Math.floor(hash(18 * i + 331) * 4)
+        for (let m = 0; m < 6; m++) {
+            const u = x + 0.45 * (hash(m + i * 23) - 0.5)
+            const v = z + 0.68 * (hash(m + i * 17) - 0.5)
+            const pebble = 0.018 + 0.074 * hash(31 * m + i)
+            p.rock(m % 2 ? 0x907850 : 0xc2a774, u, sand(u, v) + pebble * 0.31, v, pebble, 0.71 * pebble, 1.32 * pebble)
+        }
+        for (let j = -count; j <= count; j++) {
             const seed = i * 13 + j
-            const h = Math.min(-y - 0.54, 0.49 + hash(seed + 72) * 2.25)
+            const h = Math.min(-y - 0.54, 0.54 + hash(seed + 72) * 2.36 * span)
             const a = hash(seed) * 6.28
             const c = j === 0 ? 0x0cb797 : j % 2 ? 0x79c550 : 0x2c965e
             for (let k = 0; k <= 12; k++) {
                 const u = k / 12
                 const w = (0.03 + 0.06 * hash(seed + 14)) * (k === 12 ? 0.035 : 0.6 + 0.5 * Math.sin(u * 3.14))
-                const xx = x + j * 0.1 + 0.17 * Math.sin(a + u * 5.7) * u + j * 0.12 * u * u
-                const zz = z + Math.cos(a) * 0.41 * u
-                const yy = y - 0.22 + h * u
+                const xx = x + j * 0.061 + 0.23 * Math.sin(a + u * 5.7) * u + j * 0.123 * u * u + span * u * u * 0.39
+                const zz = z + Math.cos(a) * 0.64 * (0.13 + u)
+                const yy = y - 0.22 + h * u - 0.203 * Math.abs(j) * u ** 4 * span
                 const index = p.positions.length / 3
                 const twist = a + 1.7 * u + Math.sin(u * 12.75 + a) * 0.34
                 for (const side of [-1, 0, 1]) {

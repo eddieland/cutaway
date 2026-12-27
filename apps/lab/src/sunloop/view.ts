@@ -149,7 +149,7 @@ export class View {
     readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(i), this.light.paint))
     readonly animal = new Pleater(this.light)
     readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
-    readonly reef = add(this.scene, 'breakwater', cove(), this.light.paint)
+    readonly reef = add(this.scene, 'breakwater', cove(), this.light.coast)
     readonly dock = add(this.scene, 'posts', posts(), this.light.hull)
     readonly bank = coast()
     readonly backshore = [
@@ -431,7 +431,11 @@ export class View {
         this.light.loop.value.set(s.targetX, s.showRing && this.ring.rotation.x === 0 ? 1 : 0, s.targetZ)
         this.light.course.value = s.angle
         this.ring.rotation.y = this.ring.rotation.x === 0 ? -s.angle : 0
-        this.school.position.set(2 * Math.cos(t * 0.55), -1.28 + Math.sin(t) * 0.12, 4 * Math.sin(t * 0.54))
+        this.school.position.set(
+            2 * Math.cos(t * 0.55) - 1.48,
+            -1.61 + Math.sin(t) * 0.19,
+            1.11 + 2.4 * Math.sin(t * 0.54),
+        )
         this.school.rotation.y = t < tide.minnows ? t * 0.54 : Math.PI
         if (s.leg === 1) {
             this.school.position.copy(this.ring.position)

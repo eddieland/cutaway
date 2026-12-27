@@ -3,6 +3,33 @@ import { BufferAttribute } from 'three'
 import { tau } from './bay.ts'
 import { Paint, cream, hash, ink } from './paint.ts'
 
+// Lobes taper around a central ray. Each has a thin lens section, a
+// translucent edge and a dark root which turns with the tail.
+function lobe(p: Paint, color: number, kind: 'pectoral' | 'tail' | 'back', side: number) {
+    const tail = kind === 'tail'
+    const flank = kind === 'pectoral'
+    for (let i = 0; i <= 12; i++) {
+        const u = i / 12
+        const arch = Math.sin(Math.PI * u) ** 0.79
+        const x = flank ? side * (0.034 + u * 0.044 + 0.029 * arch) : Math.sin(u * 3.14) * side * 0.012
+        const y = flank ? 0.013 - 0.064 * u : side * (tail ? 0.103 * u ** 1.37 : 0.073 + 0.049 * arch - 0.047 * u)
+        const z = flank ? -0.081 + 0.143 * u : tail ? 0.219 + 0.129 * u : -0.107 + 0.255 * u
+        const width = (tail ? 0.031 : flank ? 0.019 : 0.029) * arch + (tail ? 0.014 : 0.01) * (1 - u) + 0.0014
+        for (let j = 0; j < 8; j++) {
+            const a = (j * tau) / 8
+            const edge = width * Math.sin(a)
+            const k = p.positions.length / 3
+            const n = j === 7 ? k - 7 : k + 1
+            const rib = (arch * 0.008 + 0.0017) * Math.cos(a)
+            const c = j === 2 ? (tail ? ink : cream) : color
+            p.vertex(x + rib, y + edge, z - (tail ? side * edge * 0.56 : 0), c, 0.68 + u * 0.51 + 0.12 * (i % 2))
+            if (i > 0) {
+                p.indices.push(k - 8, k, n, k - 8, n, n - 8)
+            }
+        }
+    }
+}
+
 function bream(p: Paint, gilt: boolean) {
     const fin = gilt ? 0xf48036 : 0x68bdce
     for (let j = 0; j <= 22; j++) {
@@ -40,12 +67,11 @@ function bream(p: Paint, gilt: boolean) {
         p.ball(cream, s * 0.036, 0.034, -0.143, 0.009, 0.021, 0.022)
         p.ball(ink, s * 0.042, 0.034, -0.146, 0.007, 0.016, 0.017)
         p.ball(cream, s * 0.049, 0.042, -0.151, 0.004)
-        p.tri(fin, 0, 0, 0.185, 0, s * 0.104, 0.356, 0, 0, 0.291)
-        p.tri(fin, s * 0.044, 0.017, -0.059, s * 0.097, -0.058, 0.026, s * 0.038, -0.039, 0.033)
+        lobe(p, fin, 'tail', s)
+        lobe(p, fin, 'pectoral', s)
+        lobe(p, fin, 'back', s)
         p.rod(ink, s * 0.039, 0.047, -0.111, s * 0.052, 0.003, -0.09, 0.003)
     }
-    p.tri(fin, 0, 0.09, -0.084, 0, 0.141, 0.034, 0, 0.041, 0.116)
-    p.tri(fin, 0, -0.065, 0.023, 0, -0.096, 0.154, 0, -0.021, 0.187)
 }
 
 export function school() {
@@ -55,11 +81,11 @@ export function school() {
         const u = hash(i) - 0.5
         const v = hash(i + 84) - 0.5
         const x = u * 5.1
-        const z = v * 3.86
-        const y = (hash(i + 124) - 0.5) * 1.36 - 0.22 * Math.cos(x * 1.63 + z)
+        const z = v * 4.55
+        const y = (hash(i + 124) - 0.61) * 1.61 - 0.22 * Math.cos(x * 1.63 + z)
         const start = p.positions.length
         bream(p, i % 7 === 0)
-        const size = 0.51 + 0.55 * hash(i * 99.82)
+        const size = 0.58 + 0.57 * hash(i * 99.82)
         for (let j = start; j < p.positions.length; j += 3) {
             centers.push(x, y, z)
             p.positions[j] = x + size * (p.positions[j] ?? 0)
