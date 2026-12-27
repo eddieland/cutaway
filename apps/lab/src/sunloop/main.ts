@@ -9,7 +9,7 @@ import { View } from './view.ts'
 
 import './style.css'
 
-function element<T extends HTMLElement = HTMLElement>(id: string) {
+function element<T extends HTMLElement = HTMLElement>(id: string): T {
     const el = document.querySelector<T>(`#${id}`)
     if (!el) {
         throw new Error(id)
@@ -47,12 +47,21 @@ function audible() {
     )
 }
 const touch = matchMedia('(pointer:coarse)').matches
-const directions = touch ? 'Drag to look · Hold Swim to follow' : 'WASD to swim · Drag to look · Space to dive'
+const directions = touch ? 'Hold Swim to follow · Slide it to steer' : 'WASD to swim · F to follow · Space to dive'
+const keys = new Set<string>()
+function clearInput() {
+    keys.clear()
+    s.release()
+}
+function leaveStop() {
+    if (s.trip || s.attached) visit(s, null)
+}
 gentle.checked = matchMedia('(prefers-reduced-motion: reduce)').matches
 let title = true
 let then = 0
 
 function begin() {
+    keys.clear()
     Object.assign(s, new Swim())
     finish.hidden = true
     title = false
@@ -61,42 +70,44 @@ function begin() {
     then = 0
 }
 function openMenu() {
-    s.release()
+    clearInput()
     element('story').hidden = !title
-    element('directions').textContent = `${directions}. Tap the arrow to face the next ring. Dive again to come up.`
+    element('directions').textContent =
+        `${directions}. Drag the water to look. Tap the arrow to face your goal. Dive again to come up.`
     element('resume').textContent = title ? 'Back' : 'Keep swimming'
     menu.showModal()
     audible()
 }
 function submerge() {
+    leaveStop()
     if (!s.catching) {
         s.diving = !s.diving
     }
 }
 function openChart() {
-    s.release()
+    clearInput()
     const places = element('places')
     places.replaceChildren()
     for (const [stop, label] of entries) {
         const button = document.createElement('button')
         const distance = Math.round(distanceTo(s, stop))
         button.textContent = distance > 0 ? `${label} · ${distance} m` : label
-        button.onclick = () => {
+        button.addEventListener('click', () => {
             visit(s, stop)
             chart.close()
-        }
+        })
         places.append(button)
     }
     chart.showModal()
     audible()
 }
 function input() {
-    explore.onclick = openChart
-    element('cancel').onclick = () => chart.close()
-    chart.onclose = () => {
+    explore.addEventListener('click', openChart)
+    element('cancel').addEventListener('click', () => chart.close())
+    chart.addEventListener('close', () => {
         then = 0
-    }
-    use.onclick = () => visit(s, s.trip || s.attached ? null : nearby(s))
+    })
+    use.addEventListener('click', () => visit(s, s.trip || s.attached ? null : nearby(s)))
     const launch = () => {
         begin()
         audible()
@@ -110,30 +121,45 @@ function input() {
     menu.addEventListener('close', audible)
     chart.addEventListener('close', audible)
     document.addEventListener('visibilitychange', audible)
-    element('again').onclick = launch
-    element('about').onclick = openMenu
-    element('pause').onclick = openMenu
-    element('resume').onclick = () => menu.close()
-    menu.onclose = () => {
+    element('again').addEventListener('click', launch)
+    element('about').addEventListener('click', openMenu)
+    element('pause').addEventListener('click', openMenu)
+    element('resume').addEventListener('click', () => menu.close())
+    menu.addEventListener('close', () => {
         then = 0
-    }
+    })
     const swim = element('swim')
-    swim.onpointerdown = (e) => {
+    let padX = 0
+    let padY = 0
+    swim.addEventListener('pointerdown', (e) => {
+        leaveStop()
+        padX = e.clientX
+        padY = e.clientY
         swim.setPointerCapture(e.pointerId)
         s.guide = true
-    }
-    swim.onlostpointercapture = () => {
+    })
+    swim.addEventListener('pointermove', (e) => {
+        if (!swim.hasPointerCapture(e.pointerId)) return
+        const dx = e.clientX - padX
+        const dy = e.clientY - padY
+        s.guide = Math.hypot(dx, dy) < 12
+        s.forward = s.guide ? 0 : dy > 30 ? -1 : 1
+        s.turn = s.guide ? 0 : Math.max(-1, Math.min(1, dx / 74))
+    })
+    swim.addEventListener('lostpointercapture', () => {
+        s.forward = 0
+        s.turn = 0
         s.guide = false
-    }
-    dive.onclick = submerge
-    course.onclick = () => {
+    })
+    dive.addEventListener('click', submerge)
+    course.addEventListener('click', () => {
         s.yaw = s.angle
         s.pitch = Math.atan2(s.targetY - s.y, s.range)
-    }
+    })
     let id = -1
     let x = 0
     let y = 0
-    canvas.onpointerdown = (e) => {
+    canvas.addEventListener('pointerdown', (e) => {
         if (title) {
             return
         }
@@ -141,8 +167,8 @@ function input() {
         id = e.pointerId
         x = e.clientX
         y = e.clientY
-    }
-    canvas.onpointermove = (e) => {
+    })
+    canvas.addEventListener('pointermove', (e) => {
         if (id !== e.pointerId) {
             return
         }
@@ -151,11 +177,10 @@ function input() {
         s.look((e.clientX - x) * sensitivity, (y - e.clientY) * sensitivity)
         x = e.clientX
         y = e.clientY
-    }
-    canvas.onlostpointercapture = () => {
+    })
+    canvas.addEventListener('lostpointercapture', () => {
         id = -1
-    }
-    const keys = new Set<string>()
+    })
     function key(e: KeyboardEvent) {
         if (title || menu.open || chart.open || s.finished) {
             return
@@ -179,6 +204,7 @@ function input() {
             if (k === ' ') {
                 submerge()
             }
+            if (['w', 'a', 's', 'd', 'f'].includes(k)) leaveStop()
             keys.add(k)
         } else {
             keys.delete(k)
@@ -204,7 +230,7 @@ function input() {
 function hud() {
     const t = s.time
     score.textContent = `${s.rings} ${s.rings === 1 ? 'ring' : 'rings'}`
-    help.textContent = t < 16 ? directions : ''
+    help.textContent = t < 9 ? directions : t < 17 ? 'Drag the water to look around' : ''
     const near = nearby(s)
     task.textContent = feedback(s) || instruction(s)
     explore.hidden = t >= actions.lastCall
@@ -223,16 +249,16 @@ function hud() {
     air.value = s.air
     dive.textContent = s.diving ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
     const angle = delta(s.angle - s.yaw)
-    course.hidden = s.done || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
+    course.hidden = !!s.attached || (s.done && !s.trip) || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
     course.style.left = angle < 0 ? '14px' : 'auto'
     course.style.right = angle < 0 ? 'auto' : '14px'
     course.style.rotate = angle < 0 ? '180deg' : '0deg'
 }
 async function main() {
-    const gfx = await createGfx({ canvas, forceWebGL: query.has('gl') || !navigator.gpu })
+    const gfx = await createGfx({ canvas, forceWebGL: query.has('gl') || typeof navigator.gpu === 'undefined' })
     void gfx.lost.then(() => {
         query.set('gl', '1')
-        location.search = query.toString()
+        return location.assign('?' + query.toString())
     })
     const view = new View(gfx)
     function resize() {
@@ -246,6 +272,7 @@ async function main() {
             hud()
         }
     }
+    let tick = () => s.tick()
     function animate(ms: number) {
         requestAnimationFrame(animate)
         if (document.hidden || menu.open || chart.open || s.clock.paused || s.finished) {
@@ -258,30 +285,32 @@ async function main() {
             if (title) {
                 s.clock.step()
             } else {
-                s.tick()
+                tick()
             }
         }
         draw()
         sound.update(s)
-        if (s.finished) {
+        if (s.time >= tide.end) {
             audible()
         }
     }
     resize()
-    low.onchange = resize
-    gentle.onchange = resize
+    low.addEventListener('change', resize)
+    gentle.addEventListener('change', resize)
     globalThis.addEventListener('resize', resize)
     input()
     if (query.has('lab')) {
         const { controls } = await import('./controls.ts')
-        controls(view, s, begin, draw)
+        tick = controls(view, s, begin, draw, audible)
     }
     draw()
     start.textContent = 'Go swimming  →'
     start.disabled = false
     requestAnimationFrame(animate)
 }
-void main().catch((error: unknown) => {
+try {
+    await main()
+} catch (error) {
     start.textContent = 'Please enable WebGL 2 or WebGPU'
     console.error(error)
-})
+}

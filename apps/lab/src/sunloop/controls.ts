@@ -1,7 +1,7 @@
 import type { Attempt } from './attempts.ts'
 import { visit } from './attempts.ts'
 import { pace } from './pace.ts'
-import { Swim } from './swim.ts'
+import type { Swim } from './swim.ts'
 import type { View } from './view.ts'
 
 interface Choice {
@@ -11,18 +11,18 @@ interface Choice {
 }
 
 // All times use elapsed seconds except start(), which takes minutes.
-export function controls(view: View, swim: Swim, begin: () => void, draw: () => void) {
+export function controls(view: View, swim: Swim, begin: () => void, draw: () => void, audible: () => void) {
     let script: Choice[] = []
     let index = 0
     function step(count = 1) {
         for (let i = 0; i < count; i++) {
-            const event = script[index]
-            if (event && event.at <= swim.clock.timeS) {
+            let event = script[index]
+            while (event && event.at <= swim.clock.timeS) {
                 if (event.visit !== undefined) {
                     visit(swim, event.visit)
                 }
                 Object.assign(swim, event.keys)
-                index++
+                event = script[++index]
             }
             swim.tick()
         }
@@ -32,11 +32,12 @@ export function controls(view: View, swim: Swim, begin: () => void, draw: () => 
     }
     function pause(on = true) {
         swim.clock.paused = on
+        audible()
     }
     function start(minutes = 0, choices: Choice[] = []) {
         begin()
         pause()
-        script = choices
+        script = choices.toSorted((a, b) => a.at - b.at)
         index = 0
         until(minutes * 60)
     }
@@ -48,4 +49,5 @@ export function controls(view: View, swim: Swim, begin: () => void, draw: () => 
     }
     Object.assign(globalThis, { sunloop: { swim, step, until, pause, start, frame } })
     pause()
+    return step
 }

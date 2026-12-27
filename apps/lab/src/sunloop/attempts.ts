@@ -81,7 +81,7 @@ function isStop(k: string): k is Attempt {
     return Object.hasOwn(stops, k)
 }
 export const entries = Object.keys(stops)
-    .filter(isStop)
+    .filter((k) => isStop(k))
     .map((k) => [k, stops[k]] as const)
 export function visit(s: Swim, stop: Attempt | null) {
     if (s.time >= actions.lastCall) {
