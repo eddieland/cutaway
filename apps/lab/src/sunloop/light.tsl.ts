@@ -1,4 +1,4 @@
-import { DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
+import { Vector3, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
 import {
     attribute,
     cameraPosition,
@@ -99,6 +99,7 @@ export class Light {
     readonly iris = uniform(0)
     readonly below = uniform(0)
     readonly flow = uniform(0)
+    readonly boat = uniform(new Vector3())
     readonly hem = uniform(100)
     readonly shadow = uniform(100)
     readonly width = uniform(6)
@@ -166,7 +167,19 @@ export class Light {
         const blue = mix(vec3(0.02, 0.55, 0.6), vec3(0.67, 0.96, 1), band)
         const reflection = mix(body, blue, grazing.mul(0.81).add(0.08))
         const cuts = smoothstep(0.13, 0.19, v.y).mul(smoothstep(0.58, 0.83, cap.x))
-        const air = mix(reflection, honey, glint.add(cuts).clamp())
+        // Intersect the reflected ray with a broadside through the mast. Broken
+        // triangles of sail color track the real waves without another scene pass.
+        const path = this.boat.z.sub(positionWorld.z).div(reflected.z.abs().max(0.11))
+        const hit = positionWorld.sub(this.boat).add(reflected.mul(path.abs()))
+        const across = hit.x.abs().add(hit.y.max(0).mul(0.51))
+        const reach = smoothstep(0.03, 0.27, reflected.y)
+            .mul(smoothstep(0.05, 0.86, reflected.z.negate()))
+            .mul(smoothstep(-0.6, 0.3, path).oneMinus())
+            .mul(smoothstep(3.24, 3.56, across).oneMinus())
+            .mul(smoothstep(-0.4, 0.1, hit.y))
+        const sail = mix(vec3(1, 0.39, 0.21), honey, smoothstep(0.3, 1, hit.y))
+        const wake = mix(reflection, sail, reach.mul(0.57))
+        const air = mix(wake, honey, glint.add(cuts).clamp())
         // A wide-angle mask compresses Snell's cone when looking straight up. A small
         // slope changes the rim a great deal more than the center of the window.
         const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
@@ -242,7 +255,9 @@ export class Light {
                 .abs(),
         )
         const attenuation = exp(vec3(-0.157, -0.052, -0.021).mul(underwater.add(range.mul(0.32))))
-        const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49))
+        const keels = length(uv.sub(this.boat.xz).mul(vec2(0.31, 0.78)))
+        const cast = shelf ? smoothstep(0.6, 1.27, keels).mul(0.4).add(0.6) : 1
+        const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49)).mul(cast)
         const bottom = smoothstep(0.7, 3, underwater).mul(this.hollow)
         const water = mix(waterColor(ray), sand, exp(range.mul(-0.073))).mul(bottom.mul(-0.91).add(1))
         m.fragmentNode = finish(

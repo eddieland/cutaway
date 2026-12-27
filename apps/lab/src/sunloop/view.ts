@@ -184,6 +184,7 @@ export class View {
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
         this.light.width.value = course.shadeWidthM / 2
         this.light.close.value = ease(t, tide.dark - finalRun.dimS, tide.dark)
+        this.light.boat.value.set(s.shipX, s.shipY, s.shipZ)
         this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
         const heel = s.choice === 'boat' ? ease(t, finalRun.release, tide.below) : 0
         this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
