@@ -2,7 +2,7 @@ import { FixedClock } from '@cutaway/core'
 
 import type { Attempt } from './attempts.ts'
 import { berth, underway } from './attempts.ts'
-import { course, pace, tide } from './pace.ts'
+import { actions, course, pace, reprieve, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
 export const tau = Math.PI * 2
@@ -158,6 +158,14 @@ export class Swim {
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
         this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
         this.bellY = -3.7 * ease(t, tide.vanishing, tide.vanishing + 6) * (1 - ease(t, tide.back - 4, tide.back))
+        const toll = this.clock.timeS - this.arrived
+        if (this.attached === 'bell') {
+            this.swell *= 1 - 0.79 * ease(toll, 0, actions.replyS) * (1 - ease(toll, reprieve.bell, reprieve.bell + 4))
+            this.bellY -= 3 * ease(toll, reprieve.bell, reprieve.bell + 6)
+        }
+        if (this.isLast('bell')) {
+            this.bellY -= 25 * ease(t, tide.gather - 7, tide.below + 3)
+        }
         this.bellZ = -2 - 8 * ease(t, tide.vanishing, tide.back) - this.offset - 6 * ease(t, tide.undertow, tide.lip)
     }
     constructor() {

@@ -6,7 +6,7 @@ import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { pleats, particles } from './deep.ts'
 import { posts, pier, pen } from './floats.ts'
 import { Light } from './light.tsl.ts'
-import { course, tide } from './pace.ts'
+import { actions, course, tide } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { ease, wave } from './swim.ts'
 import type { Swim } from './swim.ts'
@@ -77,6 +77,7 @@ export class View {
     readonly deep = add(this.scene, 'pleats', pleats(), this.light.paint)
     readonly bubbles = add(this.scene, 'bubbles', particles(0xb5f9ff), this.light.paint)
     readonly spill = add(this.scene, 'spill', particles(0xffebc5), this.light.paint)
+    readonly echo = add(this.scene, 'reply', hoop(), this.light.paint)
     readonly cable = add(this.scene, 'line', rope(), this.light.paint)
     readonly gfx: Gfx
     reduced = false
@@ -140,6 +141,17 @@ export class View {
         this.cable.position.copy(this.bell.position)
         this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)
         this.cable.rotation.z = -ease(t, tide.anchor, tide.anchor + 6) * 0.98
+        const toll = clock - s.arrived
+        this.echo.visible = s.attached === 'bell' && toll < actions.replyS + 1
+        const length = (1 - ease(toll, 1, actions.replyS)) * this.cable.scale.y
+        this.echo.position.set(
+            s.bellX + length * Math.sin(this.cable.rotation.z),
+            s.bellY - length * Math.cos(this.cable.rotation.z),
+            s.bellZ,
+        )
+        this.echo.scale.setScalar(0.14 + 1.5 * ease(toll, actions.replyS, actions.replyS + 1))
+        this.echo.rotation.x = Math.PI / 2
+        this.bell.rotation.z = s.attached === 'bell' ? Math.sin(toll * 7) * 0.23 * Math.exp(-toll * 0.2) : 0
         this.ring.visible = s.showRing
         this.ring.rotation.x = s.leg === 10 ? Math.PI / 2 : 0
         this.deep.visible = t >= tide.measure
