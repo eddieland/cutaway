@@ -32,3 +32,18 @@ export const pace = {
     idleS: 7,
     ringRadiusM: 1.65,
 }
+
+export const course = {
+    counterS: 3,
+    coastS: 2.2,
+    restS: 5,
+    lightS: 3.5,
+    chaseS: 2.4,
+    lullInS: 5,
+    lullOutS: 6,
+    shadeWidthM: 13,
+    shadowSpeed: 1.55,
+    sweepM: 110,
+    foldWidthM: 11,
+    foldS: 17,
+}

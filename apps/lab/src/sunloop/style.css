@@ -256,3 +256,43 @@ input {
         bottom: 90px;
     }
 }
+#pause i {
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    border-radius: 4px;
+    background: currentColor;
+    margin: 0 2px;
+}
+#course span {
+    display: block;
+    width: 13px;
+    height: 13px;
+    border: solid var(--ink);
+    border-width: 4px 4px 0 0;
+    transform: rotate(45deg);
+    margin-left: 14px;
+}
+#finish {
+    position: fixed;
+    inset: 0;
+    text-align: center;
+    background: var(--paper);
+    padding: 20vh 16px 0;
+}
+#finish h2 {
+    margin: 14px auto 24px;
+    font-size: clamp(36px, 7vw, 80px);
+}
+#finish p {
+    margin: 5vh 0;
+    font-weight: 700;
+}
+#progress {
+    position: absolute;
+    top: calc(var(--top) + 96px);
+    width: 120px;
+    left: calc(50% - 60px);
+    height: 8px;
+    accent-color: var(--sun);
+}

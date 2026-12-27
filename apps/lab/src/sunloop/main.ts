@@ -1,6 +1,7 @@
 import { createGfx } from '@cutaway/gfx'
 
 import { tide } from './pace.ts'
+import { instruction } from './relay.ts'
 import { Swim, delta } from './swim.ts'
 import { View } from './view.ts'
 
@@ -24,6 +25,10 @@ const dive = element('dive')
 const air = element<HTMLMeterElement>('air')
 const score = element('score')
 const help = element('help')
+const progress = element<HTMLProgressElement>('progress')
+const finish = element('finish')
+const play = element('play')
+const result = element('result')
 const query = new URLSearchParams(location.search)
 const s = new Swim()
 const touch = matchMedia('(pointer:coarse)').matches
@@ -34,6 +39,7 @@ let then = 0
 
 function begin() {
     Object.assign(s, new Swim())
+    finish.hidden = true
     title = false
     element('welcome').hidden = true
     element('play').hidden = false
@@ -53,6 +59,7 @@ function submerge() {
 }
 function input() {
     start.onclick = begin
+    element('again').onclick = begin
     element('about').onclick = openMenu
     element('pause').onclick = openMenu
     element('resume').onclick = () => menu.close()
@@ -142,22 +149,20 @@ function hud() {
     const t = s.time
     score.textContent = `${s.rings} ${s.rings === 1 ? 'ring' : 'rings'}`
     help.textContent = t < 16 ? directions : ''
-    if (t < tide.minnows) {
-        task.textContent = 'Swim through the gold rings'
-    } else if (t < tide.slack) {
-        task.textContent = 'Dive with the minnows'
-    } else if (t < tide.offWatch) {
-        task.textContent = 'Ride the current through the rings'
-    } else if (t < tide.hem) {
-        task.textContent = 'Follow the gulls to the sail'
-    } else {
-        task.textContent = 'Dive to the red buoy'
+    task.textContent = instruction(s)
+    progress.hidden = s.progress === 0 || s.done
+    progress.value = s.progress
+    play.hidden = t > tide.below
+    finish.hidden = !s.finished
+    if (s.finished) {
+        const sec = Math.floor(s.clock.timeS)
+        result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  Free swim`
     }
     air.hidden = s.air > 0.99
     air.value = s.air
     dive.textContent = s.diving ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
     const angle = delta(s.angle - s.yaw)
-    course.hidden = Math.abs(angle) < (touch ? 0.36 : 0.76)
+    course.hidden = s.done || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
     course.style.left = angle < 0 ? '14px' : 'auto'
     course.style.right = angle < 0 ? 'auto' : '14px'
     course.style.rotate = angle < 0 ? '180deg' : '0deg'
@@ -182,7 +187,7 @@ async function main() {
     }
     function animate(ms: number) {
         requestAnimationFrame(animate)
-        if (document.hidden || menu.open || s.clock.paused) {
+        if (document.hidden || menu.open || s.clock.paused || s.finished) {
             then = 0
             return
         }

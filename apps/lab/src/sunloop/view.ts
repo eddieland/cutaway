@@ -3,8 +3,9 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
+import { pleats, particles } from './deep.ts'
 import { Light } from './light.tsl.ts'
-import { tide } from './pace.ts'
+import { course, tide } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { ease, wave } from './swim.ts'
 import type { Swim } from './swim.ts'
@@ -33,6 +34,11 @@ function birds() {
     }
     return p.geometry()
 }
+function rope() {
+    const p = new Paint()
+    p.rod(0x674436, 0, 0, 0, 0, -1, 0, 0.035)
+    return p.geometry()
+}
 function hoop() {
     const p = new Paint()
     p.ring(gold, 1.18, 0.088)
@@ -54,6 +60,10 @@ export class View {
     readonly ring = add(this.scene, 'gold', hoop(), this.light.paint)
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
     readonly gulls = add(this.scene, 'gulls', birds(), this.light.paint)
+    readonly deep = add(this.scene, 'pleats', pleats(), this.light.paint)
+    readonly bubbles = add(this.scene, 'bubbles', particles(0xb5f9ff), this.light.paint)
+    readonly spill = add(this.scene, 'spill', particles(0xffebc5), this.light.paint)
+    readonly cable = add(this.scene, 'line', rope(), this.light.paint)
     readonly gfx: Gfx
     reduced = false
     low = false
@@ -98,13 +108,38 @@ export class View {
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
         this.light.hem.value = 23 - (t - tide.hem) * 2.4
         this.light.swell.value = s.swell
-        this.ship.position.set(-9, wave(-9, -6, clock), -6)
+        this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
+        this.light.width.value = course.shadeWidthM / 2
+        this.light.close.value = ease(t, tide.below + 5, tide.dark)
+        this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
         this.ship.rotation.set(0.03 * Math.sin(clock), -0.16, 0.04 * Math.cos(clock))
-        this.bell.position.set(5, wave(5, -2, clock), -2)
+        this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
+        this.cable.position.copy(this.bell.position)
+        this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)
+        this.cable.rotation.z = -ease(t, tide.anchor, tide.anchor + 6) * 0.98
+        this.ring.visible = s.showRing
+        this.ring.rotation.x = s.leg === 10 ? Math.PI / 2 : 0
+        this.deep.visible = t >= tide.measure
+        const pass = (t - tide.measure) / course.foldS
+        this.deep.position.set(
+            s.x + ((pass % 1) - 0.5) * course.foldWidthM,
+            -27 + 23 * ease(t, tide.measure, tide.gather) - 32 * s.sink ** 2,
+            s.z - 6,
+        )
+        this.deep.rotation.z = 0.12 * Math.sin(pass)
+        this.bubbles.visible = t >= tide.backwash && t < tide.lull
+        this.bubbles.position.set(s.x + (clock % 4) - 2, s.y - 3 + (clock % 3), s.z - 2)
+        this.bubbles.rotation.z = -0.55
+        this.spill.visible = t >= tide.lip && t < tide.open
+        this.spill.position.set(s.x, -10 - (clock % 5), -26 - (clock % 3))
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)
         this.ring.rotation.y = -s.angle
         this.school.position.set(2 * Math.cos(t * 0.55), -1.28 + Math.sin(t) * 0.12, 4 * Math.sin(t * 0.54))
-        this.school.rotation.y = t < tide.minnows ? t * 0.54 : Math.PI
+        this.school.rotation.y = t < tide.minnows ? t * 0.54 : 0
+        if (s.leg === 1) {
+            this.school.position.copy(this.ring.position)
+        }
+        this.school.visible = t < tide.offWatch
         this.gulls.position.set(
             4 * Math.sin(clock * 0.16) - Math.max(0, t - tide.offWatch) * 2,
             5 + Math.cos(clock * 0.71),

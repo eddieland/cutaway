@@ -54,15 +54,23 @@
             <div class="score">
                 <svg aria-hidden="true"><use href="#sun" /></svg><span id="score"></span>
             </div>
-            <button id="pause" aria-label="Pause">Ⅱ</button>
+            <button id="pause" aria-label="Pause"><i></i><i></i></button>
             <div id="task"></div>
-            <button id="course" aria-label="Face the gold ring">➤</button>
+            <progress id="progress" max="1"></progress>
+            <button id="course" aria-label="Face the gold ring"><span></span></button>
             <div id="actions">
                 <button id="swim">Swim</button>
                 <button id="dive">Dive</button>
             </div>
             <div id="help"></div>
             <meter id="air" aria-label="Air" value="1"></meter>
+        </div>
+        <div id="finish" hidden>
+            <svg class="sun" aria-hidden="true"><use href="#sun" /></svg>
+            <h2>Thanks for swimming!</h2>
+            <div class="club">Pippin Bay Swim Club</div>
+            <p id="result"></p>
+            <button class="primary" id="again">Swim again</button>
         </div>
         <dialog id="menu">
             <svg class="sun" aria-hidden="true"><use href="#sun" /></svg>

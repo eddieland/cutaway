@@ -98,6 +98,10 @@ export class Light {
     readonly below = uniform(0)
     readonly flow = uniform(0)
     readonly hem = uniform(100)
+    readonly shadow = uniform(100)
+    readonly width = uniform(6)
+    readonly shoal = uniform(0)
+    readonly close = uniform(0)
     readonly map = ripples()
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
     readonly sea = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
@@ -105,7 +109,8 @@ export class Light {
     readonly grass = this.land(true)
 
     constructor() {
-        this.sky.fragmentNode = finish(mix(sky(ray), waterColor(ray), this.below))
+        const skyMix = this.below.max(smoothstep(0, 0.02, ray.y.negate()))
+        this.sky.fragmentNode = finish(mix(sky(ray), waterColor(ray), skyMix).mul(this.close.oneMinus()))
         const p = positionGeometry
         const t = this.time
         const world = modelWorldMatrix.mul(vec4(p, 1))
@@ -134,7 +139,10 @@ export class Light {
         const silver = mix(waterColor(ray), vec3(0.56, 0.94, 0.9), clamp(v.y.mul(2).add(0.13)))
         const under = mix(silver, mix(honey, vec3(0.43, 0.925, 1), ray.y), window)
         const ceiling = mix(waterColor(ray), under, exp(depth.mul(-0.045)))
-        const rgb = mix(air, ceiling, this.below)
+        const light = smoothstep(this.width, this.width.add(3), positionWorld.z.sub(this.shadow).abs())
+            .mul(0.54)
+            .add(0.46)
+        const rgb = mix(air.mul(light), ceiling, this.below).mul(this.close.oneMinus())
         const opacity = clamp(
             grazing
                 .mul(0.7)
@@ -161,7 +169,10 @@ export class Light {
             .add(0.84)
             .clamp(0.66, 1.09)
         const lit = paint.mul(vec3(light, light.mul(0.88).add(0.12), light.mul(0.7).add(0.3)))
-        const air = mix(lit, vec3(0.88, 0.945, 0.89), smoothstep(16, 190, range).mul(0.85))
+        const sunlit = smoothstep(this.width, this.width.add(3), p.z.sub(this.shadow).add(p.y.mul(0.5)).abs())
+            .mul(0.5)
+            .add(0.5)
+        const air = mix(lit.mul(sunlit), vec3(0.88, 0.945, 0.89), smoothstep(16, 190, range).mul(0.85))
         const underwater = p.y.negate().max(0)
         const wet = smoothstep(-0.12, 0.21, underwater).max(this.below)
         const uv = p.xz.add(p.y.mul(vec2(-0.32, -0.55)))
@@ -185,7 +196,7 @@ export class Light {
         const attenuation = exp(vec3(-0.157, -0.052, -0.021).mul(underwater.add(range.mul(0.32))))
         const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49))
         const water = mix(waterColor(ray), sand, exp(range.mul(-0.073)))
-        m.fragmentNode = finish(mix(air, water, wet))
+        m.fragmentNode = finish(mix(air, water.mul(sunlit), wet).mul(this.close.oneMinus()))
         return m
     }
 }
