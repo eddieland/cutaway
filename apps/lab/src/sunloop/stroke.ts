@@ -45,7 +45,15 @@ export function nick() {
     return p.geometry()
 }
 
-export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number, motion: number, palm: Vector3) {
+export function reach(
+    hand: Mesh,
+    cam: PerspectiveCamera,
+    s: Swim,
+    side: number,
+    motion: number,
+    palm: Vector3,
+    ladder: number,
+) {
     const ext = Math.cos(s.stroke * 0.5) * side
     const recovery = Math.sin(s.stroke * 0.5) * side
     const weak = side > 0 && s.hand.hurt
@@ -65,21 +73,31 @@ export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number,
     const press = side > 0 && s.aboard && weak ? ease(age, 0.58, 1.35) * (1 - ease(age, strain.printS, 2.44)) : 0
     const jerk = side > 0 ? s.hand.recoil : 0
     const wobble = s.hand.straining ? motion * s.hand.tension * Math.cos(32 * s.hand.age) * 0.004 : 0
-    const normal = 1 - grip - press
+    const normal = 1 - grip - press - ladder
     hand.position.set(
         normal * side * (outside * portrait + (s.holding && side < 0 ? 0.029 : 0.118) * (1 - portrait)) +
-            side * grip * 0.27 * Math.cos(angle) -
+            ladder * (palm.x + side * 0.061) +
+            side * grip * 0.324 * Math.cos(angle) -
             jerk * 0.075 +
             press * (palm.x + 0.01),
         normal * (s.holding && side < 0 ? 0.106 - sink : -sink) * height +
-            grip * (side * 0.27 * Math.sin(angle) - 0.037 + wobble) -
+            ladder * (palm.y - 0.06) +
+            grip * (side * 0.27 * Math.sin(angle) - 0.069 + wobble) -
             jerk * 0.085 -
             press * (0.064 - palm.y),
-        -distance * normal - grip * (0.531 + 0.026 * s.hand.tension) + jerk * 0.17 - press * (-palm.z - 0.063),
+        ladder * (palm.z + 0.099) -
+            distance * normal -
+            grip * (0.561 + 0.038 * s.hand.tension) +
+            jerk * 0.17 -
+            press * (-palm.z - 0.063),
     )
     hand.rotation.set(
-        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) + 0.373 * grip + 0.24 * jerk + press * 1.25,
-        side * ((0.251 + rest) * normal - grip * 0.08) + 0.23 * jerk,
-        side * ((-0.28 + power * 0.44 * ext - (weak ? 0.36 : 0)) * normal - grip * 0.35) - jerk * 1.7,
+        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) +
+            0.57 * ladder +
+            0.45 * grip +
+            0.24 * jerk +
+            press * 1.25,
+        side * ((0.251 + rest) * normal + grip * 0.055) + 0.23 * jerk,
+        side * ((-0.28 + power * 0.44 * ext - (weak ? 0.36 : 0)) * normal - (grip + ladder) * 1.451) - jerk * 1.7,
     )
 }

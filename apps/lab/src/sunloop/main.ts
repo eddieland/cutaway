@@ -217,6 +217,7 @@ function input(view: View) {
         s.yaw = s.angle
         s.pitch = Math.atan2(s.targetY - s.y, s.range)
     })
+    let pulling = false
     let travel = 0
     let id = -1
     let x = 0
@@ -226,13 +227,18 @@ function input(view: View) {
             return
         }
         canvas.setPointerCapture(e.pointerId)
+        // A drag on the wheel belongs to the wheel. One contact gives one effort.
+        pulling =
+            s.hand.close(s) &&
+            view.hitsWheel((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight, 0.4) &&
+            (s.hand.straining || s.hand.take(s))
         travel = 0
         id = e.pointerId
         x = e.clientX
         y = e.clientY
     })
     canvas.addEventListener('pointermove', (e) => {
-        if (id !== e.pointerId) {
+        if (pulling || id !== e.pointerId) {
             return
         }
         travel += Math.hypot(e.clientX - x, e.clientY - y)
@@ -245,6 +251,7 @@ function input(view: View) {
     canvas.addEventListener('pointerup', (e) => {
         if (
             id === e.pointerId &&
+            !pulling &&
             travel < 13 &&
             s.hand.close(s) &&
             view.hitsWheel((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight)

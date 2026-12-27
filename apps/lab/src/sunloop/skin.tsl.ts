@@ -35,12 +35,15 @@ export function skin(light: Light, side: number) {
         .mul(light.brace)
         .mul(side > 0 ? 1 : 0)
     const palm = smoothstep(0.052, 0.103, g.x)
-    const bend = sin(kick).mul(free).mul(0.015).sub(light.squeeze.mul(0.068))
+    const bend = sin(kick).mul(free).mul(0.015).sub(light.squeeze.mul(0.081))
     const curl = smoothstep(0.124, 0.174, reach).mul(light.squeeze)
     m.positionNode = vec3(
-        g.x.add(cos(kick).mul(flex).mul(0.0035)).sub(palm.mul(light.squeeze).mul(0.016)),
+        g.x
+            .mul(flex.mul(free).mul(0.193).add(1))
+            .add(cos(kick).mul(flex).mul(0.0045))
+            .sub(palm.mul(light.squeeze).mul(0.016)),
         g.y.add(flex.mul(bend)),
-        g.z.add(curl.mul(0.036)),
+        g.z.add(curl.mul(0.048)).add(smoothstep(0.102, 0.51, g.z).mul(light.squeeze).mul(0.228)),
     ).add(vec3(-0.327, 0.601, 0.198).mul(elbow))
     const p = positionWorld
     const view = normalize(cameraPosition.sub(p))
@@ -58,7 +61,14 @@ export function skin(light: Light, side: number) {
     const key = vec3(0.67, 0.54, 0.38).mul(lightWrap)
     const bounce = mix(vec3(0.39, 0.64, 0.71), vec3(0.57, 0.55, 0.66), sky)
     const warm = pow(rim, 2.8).mul(vec3(0.32, 0.153, 0.054))
-    const shade = base.mul(key.add(bounce)).add(warm)
+    const crease = smoothstep(0.112, 0.132, reach)
+        .mul(smoothstep(0.135, 0.168, reach).oneMinus())
+        .mul(
+            sin(reach.mul(235).add(digit.mul(0.47)))
+                .mul(0.5)
+                .add(0.5),
+        )
+    const shade = base.mul(key.add(bounce)).add(warm).mul(crease.mul(-0.118).add(1))
     const half = normalize(view.add(sun))
     const pool = dot(half, n).max(0)
     const spec = pow(pool, 126).mul(0.76).add(pow(pool, 18).mul(0.21))
@@ -77,7 +87,12 @@ export function skin(light: Light, side: number) {
         .mul(net.r.mul(0.46).add(light.focus.sample().mul(light.sunlight.on).mul(0.75)).add(0.94))
         .add(vec3(0, 0.082, 0.119))
         .mul(deep)
-    const color = mix(sheen, below, wet).mul(light.close.oneMinus())
+    const contour = rim
+        .mul(rim)
+        .mul(smoothstep(15, 32, p.y.negate()))
+        .mul(vec3(0.08, 0.267, 0.319))
+    const dim = smoothstep(0.48, 1, light.close)
+    const color = mix(sheen, below.add(contour), wet).mul(dim.oneMinus())
     m.fragmentNode = vec4(color.mul(color), 1)
     return m
 }

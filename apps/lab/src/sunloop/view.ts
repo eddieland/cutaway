@@ -235,14 +235,14 @@ export class View {
         this.camera.fov = Math.min(105, Math.max(65, 87 - 30 * (w / h - 0.7) + 10 * (1 - ease(w / h, 0.45, 0.72))))
         this.camera.updateProjectionMatrix()
     }
-    hitsWheel(x: number, y: number) {
+    hitsWheel(x: number, y: number, radius = 0.97) {
         const p = this.camera.position
         const v = this.cove.ray.set(x, y, 0.5).unproject(this.camera).sub(p)
         if (v.x >= 0) {
             return false
         }
         const k = (face.x + face.hub - p.x) / v.x
-        return Math.hypot(p.y + v.y * k - face.y, p.z + v.z * k - face.z) < 0.97
+        return Math.hypot(p.y + v.y * k - face.y, p.z + v.z * k - face.z) < radius
     }
     draw(s: Swim, title: boolean) {
         const t = s.time
@@ -258,7 +258,7 @@ export class View {
         const rail = s.aboard
             ? (1 - s.boarding) * ease(clock - s.arrived, 0, 0.85) * (1 - ease(t, tide.gather, tide.below))
             : 0
-        cam.position.set(s.x, title ? 1.14 : s.y + bob + 0.436 * rung, s.z + 0.237 * rail)
+        cam.position.set(s.x, title ? 1.14 : s.y + bob + 0.436 * rung, s.z + 0.237 * rail - 0.124 * rung)
         cam.rotation.set(
             title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch + amplitude * 0.046 * s.hand.recoil,
             -s.yaw,
@@ -268,7 +268,8 @@ export class View {
         const climbing = s.aboard && s.hand.hurt && clock - s.arrived < strain.boardS
         this.left.visible = !title && (!s.aboard || climbing) && !s.finished
         this.tear.visible = s.hand.hurt
-        this.light.squeeze.value = s.hand.grip
+        const climbingPier = rung * ease(-Math.cos(s.yaw), 0.82, 0.98) * (1 - ease(Math.abs(s.pitch + 0.53), 0.1, 0.4))
+        this.light.squeeze.value = s.hand.grip + climbingPier
         const age = clock - s.arrived
         this.light.brace.value = climbing ? ease(age, 0.58, 1.35) * (1 - ease(age, strain.printS, 2.44)) : 0
         this.light.cycle.value = s.stroke
@@ -309,8 +310,14 @@ export class View {
             this.ship.localToWorld(this.palm.set(1.34, 0.505, 1.095))
             cam.worldToLocal(this.palm)
         }
-        reach(this.left, cam, s, -1, amplitude, this.palm)
-        reach(this.right, cam, s, 1, amplitude, this.palm)
+        if (climbingPier) {
+            cam.worldToLocal(this.palm.set(s.pierX + 0.39, s.pierY + 0.91, s.pierZ - 0.75))
+        }
+        reach(this.left, cam, s, -1, amplitude, this.palm, climbingPier)
+        if (climbingPier) {
+            cam.worldToLocal(this.palm.set(s.pierX - 0.39, s.pierY + 0.91, s.pierZ - 0.75))
+        }
+        reach(this.right, cam, s, 1, amplitude, this.palm, climbingPier)
         this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
         this.pen.position.set(s.penX, s.penY + s.swell * wave(s.penX, s.penZ, clock), s.penZ)
