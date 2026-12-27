@@ -5,6 +5,7 @@ import type { Gfx } from '@cutaway/gfx'
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { pleats, particles, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
+import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
 import { actions, course, tide, reprieve } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
@@ -64,6 +65,9 @@ export class View {
     readonly scene = new Scene()
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly light = new Light()
+    readonly lens = new Lens(this.light)
+    readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
+    readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
     readonly water = add(this.scene, 'water', this.grid(), this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
@@ -92,6 +96,8 @@ export class View {
         this.camera.name = 'sunloop-swimmer'
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
+        this.dust.renderOrder = 2
+        this.drops.renderOrder = 3
         add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
         add(this.scene, 'shore', coast(), this.light.paint)
         add(this.scene, 'sand', shelf(), this.light.paint)
@@ -125,6 +131,12 @@ export class View {
         this.water.position.set(s.x, 0, s.z)
         this.light.time.value = clock
         this.light.below.value = ease(s.surface - cam.position.y, -0.065, 0.065)
+        this.dust.visible = this.light.below.value > 0.01
+        this.dust.geometry.setDrawRange(0, this.low ? 3000 : 9600)
+        this.lens.drift.value = -clock * 0.087 - s.offset - 1.3 * Math.sin(t * 0.16)
+        this.lens.beads.value = clock >= s.gasp ? 1 - ease(clock - s.gasp, 0.4, 4.4) : 0
+        this.lens.crossing.value = ease(cam.position.y - s.surface, -0.25, 0.23)
+        this.drops.visible = !this.reduced && (this.lens.beads.value > 0 || Math.abs(cam.position.y - s.surface) < 0.25)
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
         this.light.hem.value = 23 - (t - tide.hem) * 2.4
         const fit = 0.78 * Math.tan((cam.fov * Math.PI) / 360) * Math.min(cam.aspect, 1)
