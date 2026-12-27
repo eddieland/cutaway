@@ -1,5 +1,6 @@
 import { Vector3, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
 import {
+    atan,
     attribute,
     cameraPosition,
     modelWorldMatrix,
@@ -26,7 +27,10 @@ import {
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
 
+import { panorama } from './art.ts'
+import { chop } from './chop.ts'
 import { hash } from './paint.ts'
+import { waves } from './spectrum.tsl.ts'
 
 // A periodic Voronoi ridge and a pair of ripple slopes. The pattern itself never loops in time.
 function ripples() {
@@ -71,7 +75,7 @@ function ripples() {
     return map
 }
 type Ray = Node<'vec3'>
-const sun = normalize(vec3(-0.207, 0.276, -1))
+const sun = normalize(vec3(-0.216, 0.265, -1))
 const honey = vec3(1, 0.97, 0.8)
 const ray = normalize(positionWorld.sub(cameraPosition))
 const range = length(positionWorld.sub(cameraPosition))
@@ -81,11 +85,17 @@ function finish(rgb: Ray) {
 }
 function sky(dir: Ray) {
     const y = dir.y.max(0)
-    const base = mix(vec3(1, 0.905, 0.695), vec3(0.368, 0.838, 0.922), smoothstep(0, 0.31, y))
-    const high = mix(base, vec3(0.045, 0.576, 0.874), smoothstep(0.24, 1, y))
-    const disc = dot(dir, sun)
-    const shine = pow(disc.max(0), 16)
-    return mix(high.add(shine.mul(vec3(0.32, 0.13, 0.03))), honey, smoothstep(0.9968, 0.9972, disc))
+    const u = atan(dir.x, dir.z.negate()).mul(0.27).add(0.39)
+    const v = y.mul(0.95).add(0.019)
+    const clouds = texture(panorama, vec2(u, v)).rgb
+    const high = mix(clouds, vec3(0.093, 0.372, 0.779), smoothstep(0.73, 1, y))
+    const disc = dot(dir, sun).max(0)
+    const base = mix(vec3(1, 0.869, 0.69), high, smoothstep(-0.1, 0.14, y))
+    const aureole = vec3(0.42, 0.175, 0.07)
+        .mul(pow(disc, 14))
+        .add(vec3(0.46, 0.35, 0.15).mul(pow(disc, 181)))
+    const envelope = pow(disc, 513).mul(vec3(0.28, 0.3, 0.17))
+    return mix(base.add(aureole).add(envelope), vec3(1.85, 1.67, 1.19), smoothstep(0.9982, 0.99845, disc))
 }
 function waterColor(dir: Ray) {
     const deep = exp(depth.mul(-0.073))
@@ -137,36 +147,47 @@ export class Light {
         const p = positionGeometry
         const t = this.time
         const world = modelWorldMatrix.mul(vec4(p, 1))
-        const a = world.x.mul(0.82).add(world.z.mul(1.15)).add(t.mul(1.84))
-        const b = world.x.mul(1.93).sub(world.z.mul(1.4)).add(t.mul(2.3))
-        const c = world.z.mul(3.3).add(world.x.mul(0.3)).sub(t.mul(2.6))
-        const height = sin(a).mul(0.072).add(sin(b).mul(0.039)).add(sin(c).mul(0.026))
-        this.sea.positionNode = vec3(p.x, height.mul(this.swell), p.z)
-        const slope = vec2(
-            cos(a).mul(-0.059).sub(cos(b).mul(0.075)).sub(cos(c).mul(0.008)),
-            cos(a).mul(-0.083).add(cos(b).mul(0.055)).sub(cos(c).mul(0.086)),
-        ).toVarying()
+        const wave = waves(world.xz, t)
+        const displace = wave.drift.mul(this.swell)
+        this.sea.positionNode = vec3(p.x.add(displace.x), wave.height.mul(this.swell), p.z.add(displace.y))
+        const slope = wave.slope.toVarying()
+        const breaking = wave.wake.toVarying()
         const uv = positionWorld.xz
-        const fine = texture(this.map, uv.mul(0.29).add(t.mul(vec2(0.047, -0.084)))).gb
-        const wide = texture(this.map, uv.mul(0.12).add(t.mul(vec2(-0.028, 0.024)))).gb
-        const cap = texture(this.map, uv.mul(vec2(0.74, 1.67)).add(t.mul(vec2(0.061, 0.13)))).gb
+        const field = chop()
+        const bend = texture(field, uv.mul(0.063).add(t.mul(vec2(-0.03, 0.024))))
+        const drift = uv.add(bend.rg.mul(0.17))
+        const wide = texture(field, drift.mul(0.157).add(t.mul(vec2(0.047, -0.084)))).rg
+        const fine = texture(
+            field,
+            vec2(drift.x.add(drift.y.mul(0.61)), drift.y.sub(drift.x.mul(0.46)))
+                .mul(vec2(0.438, 0.573))
+                .add(t.mul(vec2(-0.114, 0.065))),
+        ).rg
+        const cap = texture(field, drift.mul(vec2(1.73, 2.68)).add(fine.mul(0.23)).sub(t.mul(0.134)))
         const v = slope
-            .add(fine.sub(0.5).mul(0.15))
-            .add(wide.sub(0.5).mul(0.17))
-            .add(cap.sub(0.5).mul(0.105))
+            .mul(1.31)
+            .add(wide.sub(0.5).mul(0.34))
+            .add(fine.sub(0.5).mul(0.21))
+            .add(cap.rg.sub(0.5).mul(0.135))
+            .add(bend.rg.sub(0.5).mul(0.18))
             .mul(this.swell)
         const normal = normalize(vec3(v.x, 1, v.y))
         const reflected = reflect(ray, normal)
         const grazing = pow(dot(ray, normal).abs().oneMinus().clamp(), 3)
         const spark = dot(reflected, sun)
-        const glint = smoothstep(0.998, 0.9996, spark).add(pow(spark.max(0), 87).mul(0.24))
-        const sea = mix(vec3(0.015, 0.73, 0.67), vec3(0.012, 0.386, 0.529), smoothstep(1, 15, range))
-        const offshore = smoothstep(15, 42, positionWorld.z.negate())
-        const body = mix(sea, vec3(0.012, 0.216, 0.375), offshore.mul(0.9))
-        const band = smoothstep(-0.12, 0.33, reflected.y)
-        const blue = mix(vec3(0.02, 0.55, 0.6), vec3(0.67, 0.96, 1), band)
-        const reflection = mix(body, blue, grazing.mul(0.81).add(0.08))
-        const cuts = smoothstep(0.13, 0.19, v.y).mul(smoothstep(0.58, 0.83, cap.x))
+        const hotSpot = pow(spark.max(0), 1280)
+        const glint = hotSpot.mul(2.7).add(pow(spark.max(0), 94).mul(0.24))
+        const sea = mix(vec3(0.024, 0.79, 0.688), vec3(0.007, 0.282, 0.449), smoothstep(0.3, 8, range))
+        const offshore = smoothstep(12, 42, positionWorld.z.negate())
+        const crest = smoothstep(0.016, 0.217, positionWorld.y).mul(smoothstep(-0.16, 0.16, v.y))
+        const body = mix(sea, vec3(0.012, 0.15, 0.31), offshore.mul(0.88))
+            .mul(v.y.mul(0.86).add(0.87))
+            .add(vec3(0.069, 0.34, 0.246).mul(crest))
+        const blue = sky(reflected).mul(0.945)
+        const fresnel = grazing.mul(0.77).add(0.071)
+        const reflection = mix(body, blue, fresnel)
+        const trail = breaking.add(wide.x.mul(0.22)).add(cap.b.mul(0.26)).mul(this.swell)
+        const cuts = smoothstep(0.656, 0.78, trail)
         // Intersect the reflected ray with a broadside through the mast. Broken
         // triangles of sail color track the real waves without another scene pass.
         const path = this.boat.z.sub(positionWorld.z).div(reflected.z.abs().max(0.11))
@@ -179,7 +200,7 @@ export class Light {
             .mul(smoothstep(-0.4, 0.1, hit.y))
         const sail = mix(vec3(1, 0.39, 0.21), honey, smoothstep(0.3, 1, hit.y))
         const wake = mix(reflection, sail, reach.mul(0.57))
-        const air = mix(wake, honey, glint.add(cuts).clamp())
+        const air = mix(wake, vec3(0.84, 1, 0.96), cuts).add(vec3(1, 0.816, 0.51).mul(glint))
         // A wide-angle mask compresses Snell's cone when looking straight up. A small
         // slope changes the rim a great deal more than the center of the window.
         const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
@@ -203,11 +224,11 @@ export class Light {
         const rgb = mix(air.mul(light), ceiling, this.below).mul(this.close.oneMinus())
         const opacity = clamp(
             grazing
-                .mul(0.61)
-                .add(0.32)
+                .mul(0.95)
+                .add(0.39)
                 .add(glint)
                 .add(cuts)
-                .add(smoothstep(4, 20, range)),
+                .add(smoothstep(1.1, 7, range).mul(0.45)),
         )
         this.sea.fragmentNode = vec4(rgb.mul(rgb), mix(opacity, window.mul(-0.1).add(1), this.below))
         this.sea.forceSinglePass = true

@@ -1,3 +1,5 @@
+import { spectrum } from './spectrum.ts'
+
 export const tau = Math.PI * 2
 export function clamp(x: number, low = 0, high = 1) {
     return Math.max(low, Math.min(x, high))
@@ -29,9 +31,9 @@ function sandShape(x: number, z: number) {
     )
 }
 export function wave(x: number, z: number, t: number) {
-    return (
-        Math.sin(x * 0.82 + z * 1.15 + t * 1.84) * 0.072 +
-        Math.sin(x * 1.93 - z * 1.4 + t * 2.3) * 0.039 +
-        Math.sin(z * 3.3 + x * 0.3 - t * 2.6) * 0.026
-    )
+    let h = 0
+    for (const wavelet of spectrum) {
+        h += wavelet.energy * Math.sin(x * wavelet.x + z * wavelet.z + t * wavelet.omega + wavelet.phase)
+    }
+    return h
 }

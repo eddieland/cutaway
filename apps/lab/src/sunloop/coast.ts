@@ -95,21 +95,6 @@ export function coast() {
         p.rod(ink, x, 0, 27, x, 2.5, 27, 0.06)
         p.drum(i % 2 === 0 ? red : gold, x, 2.4, 27, 0.16, 1.45, 0.58)
     }
-    // Long banks of cream above the headlands.
-    for (let i = 0; i < 15; i++) {
-        const a = i * 2.4 + 0.45
-        const x = Math.sin(a) * 146
-        const z = Math.cos(a) * 146
-        if (z < -80 && Math.abs(x) < 66) {
-            continue
-        }
-        const y = 21 + 43 * hash(i)
-        p.ball(0xfff9db, x, y, z, 24, 1.1, 18)
-        for (let j = -2; j <= 2; j++) {
-            const r = 8 + hash(j + i) * 5
-            p.ball(0xfffeed, x + 7 * j, y + 0.8, z, r, (3 - Math.abs(j)) * r * 0.22, r)
-        }
-    }
     // Beacon above the eastern rocks.
     const x = 23
     p.rock(0xffd999, x, 0, -39, 5, 4, 5)
