@@ -17,24 +17,13 @@ import { actions, strain, course, tide, reprieve, finalRun } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
 import { boat, launch, sails } from './rig.ts'
+import { school } from './shoal.ts'
 import { skin } from './skin.tsl.ts'
 import { lace, droplets, sheet, spray } from './spray.tsl.ts'
 import { strand, washing } from './strand.ts'
 import { arm, nails, band, nick, reach } from './stroke.ts'
 import type { Swim } from './swim.ts'
 
-function school() {
-    const p = new Paint()
-    for (let i = 0; i < 45; i++) {
-        const x = hash(i) * 5 - 2.5
-        const z = hash(i + 84) * 4 - 2
-        const y = hash(i + 124) - 0.5
-        const c = i % 4 === 0 ? gold : 0x8ef7dd
-        p.rock(c, x, y, z, 0.08, 0.105, 0.26)
-        p.tri(c, x, y, z + 0.12, x, y + 0.12, z + 0.37, x, y - 0.12, z + 0.37)
-    }
-    return p.geometry()
-}
 function birds(group: number) {
     const p = new Paint()
     for (let i = 0; i < 2; i++) {
@@ -137,6 +126,7 @@ export class View {
     readonly tear = add(this.right, 'crease', nick(), this.light.hands)
     readonly lens = new Lens(this.light)
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
+    readonly beads = add(this.scene, 'beads', snow(104), this.lens.spray)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
     readonly fine = this.grid(272)
@@ -155,7 +145,7 @@ export class View {
     readonly bracelet = add(this.left, 'saved-ring', wristRing(), this.light.paint)
     readonly trailing = add(this.scene, 'tow', tow(), this.light.paint)
     readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.vinyl)
-    readonly school = add(this.scene, 'minnows', school(), this.light.paint)
+    readonly school = add(this.scene, 'minnows', school(), this.light.fish)
     readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(i), this.light.paint))
     readonly animal = new Pleater(this.light)
     readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
@@ -201,7 +191,7 @@ export class View {
             add(hand, `foam-${side}`, sleeves, sheet(this.light, side)).renderOrder = 3
             add(hand, `spray-${side}`, drops, spray(this.light, side)).renderOrder = 3
         }
-        this.drops.renderOrder = 4
+        this.beads.renderOrder = 4
         add(this.left, 'nails-left', nails, this.left.material).renderOrder = 2
         add(this.right, 'nails-right', nails, this.right.material).renderOrder = 2
         add(this.left, 'band', band(), this.light.hands).renderOrder = 2
@@ -282,6 +272,7 @@ export class View {
         this.lens.beads.value = clock >= s.gasp ? 1 - ease(clock - s.gasp, 0.4, 4.4) : 0
         this.lens.crossing.value = ease(cam.position.y - s.surface, -0.25, 0.23)
         this.drops.visible = !this.reduced && (this.lens.beads.value > 0 || Math.abs(cam.position.y - s.surface) < 0.25)
+        this.beads.visible = this.drops.visible && this.lens.beads.value > 0
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
         this.light.lift.value = s.lift
         this.light.hem.value = t < tide.back ? 11 - (t - tide.hem) * 1.32 : -22 + (t - tide.back) * 1.87
@@ -351,7 +342,7 @@ export class View {
         this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 && !s.pair ? 0.49 : s.leg === 10 ? 1.7 : 1)
         this.floor.visible = s.offset < 76
         this.grass.visible = s.offset < 48
-        this.grass.geometry.setDrawRange(0, this.low ? 7800 : Infinity)
+        this.grass.geometry.setDrawRange(0, this.low ? 59328 : Infinity)
         this.deep.visible = t >= tide.measure
         this.deep.position.set(0, -2, -course.sweepM - 24)
         this.animal.update(s)
@@ -439,6 +430,8 @@ export class View {
         if (this.light.sunlight.on.value > 0) {
             this.light.bearing.value = s.yaw
             const drops = this.drops.visible
+            const beads = this.beads.visible
+            this.beads.visible = false
             const dust = this.dust.visible
             this.water.visible = false
             this.drops.visible = false
@@ -450,11 +443,17 @@ export class View {
             this.light.sunlight.render(this.gfx.renderer, this.scene, cam.position)
             this.sky.visible = true
             this.skyline.visible = true
-            if (this.light.below.value < 1) {
-                this.light.optics.render(this.gfx.renderer, this.scene, cam.position, s.yaw, this.light.mapping)
-            }
+            this.light.optics.render(
+                this.gfx.renderer,
+                this.scene,
+                cam.position,
+                s.yaw,
+                this.light.mapping,
+                this.light.below.value < 1,
+            )
             this.camera.visible = true
             this.water.visible = true
+            this.beads.visible = beads
             this.drops.visible = drops
             this.dust.visible = dust
         }

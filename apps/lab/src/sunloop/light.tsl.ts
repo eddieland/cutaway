@@ -144,6 +144,7 @@ export class Light {
     readonly hands = this.land(false)
     readonly lift = uniform(0)
     readonly dune = this.land(false, false, 'dune')
+    readonly fish = this.land(false, false, 'scales')
     readonly vinyl = this.land(false, false, 'vinyl')
     readonly hull = this.land(false, false, 'wood')
     readonly linen = this.land(false, false, 'cloth')
@@ -161,7 +162,21 @@ export class Light {
         const lobe = dot(ray, normalize(vec3(-0.22, 1, -0.49)))
             .mul(0.5)
             .add(0.5)
-        const strength = a.mul(a).mul(0.22).add(b.mul(0.088)).mul(lobe).mul(this.below)
+        // Integrate light scattered towards the eye along the first metres of the ray.
+        const scatter = (metres: number) => {
+            const hit = ray.mul(metres)
+            const path = hit.xz.add(cameraPosition.y.add(hit.y).add(3).mul(0.34))
+            return texture(this.focus.tex.texture, path.div(18).add(0.5)).r.mul(
+                smoothstep(6, 9, length(path)).oneMinus(),
+            )
+        }
+        const glow = scatter(0.82)
+            .add(scatter(2.56))
+            .add(scatter(4.15))
+            .add(scatter(6.9))
+            .mul(0.114)
+            .mul(this.sunlight.on)
+        const strength = a.mul(a).mul(0.119).add(b.mul(0.052)).add(glow).mul(lobe).mul(this.below)
         return vec3(0.58, 0.98, 1)
             .mul(strength)
             .mul(exp(depth.mul(-0.1)))
@@ -271,14 +286,23 @@ export class Light {
         const r = length(glass)
         const window = smoothstep(0.965, 1.025, r).oneMinus()
         const rim = smoothstep(0.006, 0.045, r.sub(1.01).abs()).oneMinus()
-        const roll = texture(this.map, uv.mul(0.045).add(t.mul(0.011))).gb
-        const curl = texture(this.map, uv.mul(vec2(0.22, 0.38)).add(roll.mul(0.28)).sub(t.mul(0.023)))
-        const sheen = cap.x.mul(0.14).add(curl.g.mul(0.83)).add(v.y.mul(0.67)).add(roll.x.mul(0.53)).sub(0.47)
-        const mirror = mix(waterColor(ray).mul(0.7), vec3(0.41, 0.82, 0.84), smoothstep(0.06, 0.92, sheen))
-        const silver = mirror.add(rim.mul(0.39)).add(smoothstep(0.75, 0.93, sheen).mul(0.28))
+        // The underside returns the seabed at grazing angles. The same wave
+        // normals dilate a bright, circular view of the sky inside the cone.
+        const downward = normalize(vec3(reflected.x, reflected.y.min(-0.1), reflected.z))
+        const floorPath = origin.add(downward.xz.mul(3.2).div(downward.y.abs()))
+        const reflection = texture(atlas, floorPath.mul(0.05).add(0.5).clamp())
+        const near = smoothstep(4.9, 9.83, length(floorPath)).oneMinus().mul(this.sunlight.on)
+        const foam = wide.x.add(fine.y.mul(0.57)).mul(0.39).add(v.x.mul(0.81)).sub(v.y.mul(0.74))
+        const dark = waterColor(ray).mul(0.47)
+        const mirror = mix(dark, vec3(0.21, 0.747, 0.748), smoothstep(0.08, 0.71, foam))
+        const fromSand = mix(mirror, sqrt(reflection.rgb).mul(vec3(0.66, 0.86, 0.87)), near.mul(0.63))
+        const silver = fromSand.add(rim.mul(0.38)).add(smoothstep(0.58, 0.86, foam).mul(0.39))
         const hot = length(glass.add(vec2(0.21, 0.5)))
-        const skyLight = mix(vec3(0.4, 0.89, 1), honey, smoothstep(0.16, 1.15, r))
-        const disc = mix(skyLight, honey, smoothstep(0.09, 0.14, hot).oneMinus())
+        const looking = normalize(vec3(glass.x, r.oneMinus().max(0.01).mul(0.77), glass.y))
+        const skyLight = mix(sky(looking), vec3(0.59, 0.934, 1.11), 0.42)
+        const disc = mix(skyLight, honey, smoothstep(0.61, 1.05, r)).add(
+            smoothstep(0.046, 0.094, hot).oneMinus().mul(1.35),
+        )
         const under = mix(silver, disc.add(exp(hot.mul(-4)).mul(0.37)), window)
         const ceiling = mix(waterColor(ray), under, exp(depth.mul(-0.028))).add(this.shafts())
         const light = smoothstep(this.width, this.width.add(3), positionWorld.z.sub(this.shadow).abs())
@@ -289,7 +313,7 @@ export class Light {
         this.sea.fragmentNode = vec4(rgb.mul(rgb), 1)
         this.sea.forceSinglePass = true
     }
-    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'vinyl' | 'dune' | 'paint' = 'paint') {
+    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'vinyl' | 'scales' | 'dune' | 'paint' = 'paint') {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
         const t = this.time
@@ -297,7 +321,10 @@ export class Light {
             const g = positionGeometry
             const d = g.xz.add(vec2(5, 8))
             const arch = this.lift.mul(exp(dot(d, d).mul(-0.019)))
-            const bend = sin(t.mul(1.6).add(g.x)).mul(0.17).sub(this.flow)
+            const bend = sin(t.mul(1.39).add(g.x).add(g.y.mul(2.14)))
+                .mul(0.156)
+                .add(sin(g.z.mul(0.75).add(t.mul(0.84))).mul(0.13))
+                .sub(this.flow)
             const z = grass ? g.z.add(bend.mul(smoothstep(-5, -0.3, g.y))) : g.z
             m.positionNode = vec3(g.x, g.y.add(arch), z)
         }
@@ -317,6 +344,32 @@ export class Light {
         const gleam = pow(dot(normalize(sun.sub(ray)), n).abs(), 89)
         const reflected = vec3(1, 0.85, 0.61).mul(gleam.mul(0.61).add(fresnel.mul(0.108)))
         let lit: Ray = raw.mul(light).add(reflected)
+        if (surface === 'scales') {
+            const atRest = attribute('shoal', 'vec3')
+            const body = at.sub(atRest)
+            const swing = t.mul(1.62).add(atRest.z.mul(0.38)).add(atRest.x.mul(0.43))
+            const face = sin(swing).mul(0.477)
+            const wag = sin(swing.mul(6.45).sub(body.z.mul(14)))
+                .mul(smoothstep(0.029, 0.35, body.z))
+                .mul(0.092)
+            const fins = body.x.add(wag)
+            const rotated = vec3(
+                fins.mul(cos(face)).add(body.z.mul(sin(face))),
+                body.y.add(sin(swing).mul(0.071)),
+                body.z.mul(cos(face)).sub(fins.mul(sin(face))),
+            )
+            m.positionNode = atRest.add(rotated)
+            const angle = sin(swing.add(0.72)).mul(0.46)
+            const glitter = pow(dot(n, normalize(vec3(angle.add(0.93), 0.12, angle))).abs(), 12)
+            const glint = cos(body.y.mul(548).add(body.z.mul(351)))
+                .mul(0.11)
+                .add(0.92)
+            const flash = vec3(1.26, 1.36, 1.54)
+                .mul(glitter)
+                .mul(smoothstep(0.21, 0.64, raw.g))
+                .mul(glint)
+            lit = lit.mul(1.41).add(flash)
+        }
         if (surface === 'dune' || shelf) {
             const sandUV = at.xz.add(sin(at.zx.mul(3)).mul(0.024))
             const sandgrain = texture(fabric, fract(sandUV.mul(0.58)).mul(0.47).add(vec2(0.515, 0.516)))
@@ -379,7 +432,10 @@ export class Light {
         if (surface === 'wood') {
             const oak = texture(
                 fabric,
-                fract(vec2(at.x.mul(0.46), at.y.add(at.z.mul(0.43)).mul(2)))
+                fract(vec2(at.x.mul(0.233), at.y.add(at.z.mul(0.43))).add(0.25))
+                    .sub(0.5)
+                    .abs()
+                    .mul(2)
                     .mul(0.478)
                     .add(vec2(0.012, 0.51)),
             )

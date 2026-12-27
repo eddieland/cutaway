@@ -19,7 +19,14 @@ export class Optics {
         this.reflection.setSize(low ? 684 : 1440, low ? 380 : 800)
         this.bed.setSize(low ? 512 : 1280, low ? 512 : 1280)
     }
-    render(renderer: WebGPURenderer, scene: Scene, p: Vector3, yaw: number, mapping: { value: number }) {
+    render(
+        renderer: WebGPURenderer,
+        scene: Scene,
+        p: Vector3,
+        yaw: number,
+        mapping: { value: number },
+        mirror: boolean,
+    ) {
         this.overhead.position.set(p.x, 0.125, p.z)
         this.mirror.position.set(p.x, -Math.max(0.046, p.y), p.z)
         this.mirror.rotation.set(0, -yaw, 0, 'YXZ')
@@ -27,8 +34,10 @@ export class Optics {
         renderer.setRenderTarget(this.bed)
         renderer.render(scene, this.overhead)
         mapping.value = 0
-        renderer.setRenderTarget(this.reflection)
-        renderer.render(scene, this.mirror)
+        if (mirror) {
+            renderer.setRenderTarget(this.reflection)
+            renderer.render(scene, this.mirror)
+        }
         renderer.setRenderTarget(null)
     }
 }

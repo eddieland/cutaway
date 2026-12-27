@@ -138,10 +138,10 @@ function orangeTree(p: Paint, x: number, z: number, h: number) {
 export function promenade(p: Paint, x: number, i: number) {
     const z = 27.96 + 1.87 * Math.sin(x * 3.41)
     crag(p, x, 1, 52, 12, 4.7 + hash(x) * 4.89, 11, 0x528345)
-    if (i % 2 === 0) {
-        orangeTree(p, x + 1.97, 32, 3 + hash(x) * 4)
-    } else {
+    if (i % 3 === 1) {
         pine(p, x + 1.97, 1.39, 32, 3 + hash(x) * 5)
+    } else {
+        orangeTree(p, x + 1.97, 32, 3 + hash(x) * 4)
     }
     if (Math.abs(i) < 5) {
         vine(p, x - 1.69, 31.64)

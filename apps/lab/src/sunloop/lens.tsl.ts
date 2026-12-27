@@ -5,7 +5,7 @@ import {
     cameraWorldMatrix,
     clamp,
     exp,
-    float,
+    pow,
     fract,
     length,
     mix,
@@ -54,6 +54,12 @@ export class Lens {
     readonly drift = uniform(0)
     readonly sand = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly trail = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
+    readonly spray = new MeshBasicNodeMaterial({
+        side: DoubleSide,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+    })
     readonly glass = new MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false })
     readonly dust = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     constructor(light: Light) {
@@ -122,25 +128,37 @@ export class Lens {
         const rip = texture(light.map, coord.mul(0.65).add(light.time.mul(0.048)))
         const line = uv.y.add(rip.g.mul(0.12)).sub(this.crossing.mul(1.32).sub(0.12))
         const edge = smoothstep(0, 0.038, line.abs()).oneMinus()
-        const grid = coord
-            .mul(10)
-            .add(rip.gb.mul(0.13))
-            .add(vec2(0, this.beads.mul(1.7)))
-        const offset = texture(light.map, grid.floor().add(0.5).div(32), float(0))
-        const delta = fract(grid).sub(0.5).add(offset.gb.sub(0.5).mul(0.54))
-        const r = length(delta.mul(vec2(1.18, 1)))
-        const mask = smoothstep(0.12, 0.22, r)
-            .oneMinus()
-            .mul(smoothstep(0.5, 0.77, offset.a))
-            .mul(smoothstep(0.19, 0.55, length(coord)))
-            .mul(this.beads)
-        const pearl = smoothstep(0.036, 0.097, length(delta.add(vec2(0.04, 0.068)))).oneMinus()
-        const flash = edge
-            .add(pearl)
-            .add(smoothstep(0.09, 0.18, r).mul(0.52))
-            .clamp()
-        const film = mix(vec3(0.008, 0.19, 0.28), vec3(1, 1, 0.85), flash)
+        const film = mix(vec3(0.008, 0.19, 0.28), vec3(1, 1, 0.85), edge)
         const blur = smoothstep(0.01, 0.29, line.abs()).oneMinus().mul(0.27)
-        this.glass.fragmentNode = vec4(film, clamp(edge.mul(0.52).add(blur).add(mask.mul(0.8))))
+        this.glass.fragmentNode = vec4(film, clamp(edge.mul(0.52).add(blur)))
+        // Independent beads stick, run and stretch. Their different masses set
+        // the moment they break free of the film and the speed of the slide.
+        const mass = pow(p.z, 3.2)
+        const radius = mass.mul(0.021).add(0.0023)
+        const age = this.beads.oneMinus()
+        const slide = age.sub(p.z.oneMinus().mul(0.65)).max(0)
+        const drop = slide.mul(slide).mul(mass).mul(0.81)
+        const streamlet = vec2(
+            p.x.add(
+                sin(p.z.mul(96).add(slide.mul(23)))
+                    .mul(drop)
+                    .mul(0.039),
+            ),
+            p.y.sub(drop),
+        )
+        const ellipse = vec2(aspect.max(0.43).mul(1.11), mass.mul(-0.19).add(0.99).sub(drop.mul(0.26)))
+        const glisten = corner.mul(radius).div(ellipse)
+        this.spray.vertexNode = vec4(streamlet.add(glisten).mul(2).sub(1), 0, 1)
+        const curve = corner.x.add(sin(corner.y.mul(2.4).add(p.z.mul(17))).mul(0.092))
+        const rad = length(vec2(curve, corner.y))
+        const skin = smoothstep(0.78, 0.96, rad).oneMinus()
+        const pearl = smoothstep(0.076, 0.327, length(corner.sub(vec2(-0.31, 0.418)))).oneMinus()
+        const crescent = smoothstep(0.45, 0.77, rad).mul(smoothstep(-0.19, 0.69, corner.y.negate()))
+        const shine = pearl.add(crescent).clamp()
+        const shadow = smoothstep(0.31, 0.81, rad).mul(0.32)
+        const alpha = skin.mul(shadow.add(shine.mul(0.91)).add(0.096)).mul(this.beads)
+        const outer = smoothstep(0.17, 0.42, length(streamlet.sub(0.5))).toVarying()
+        this.spray.fragmentNode = vec4(mix(vec3(0.01, 0.123, 0.21), vec3(1.3, 1.23, 0.99), shine), alpha.mul(outer))
+        this.spray.forceSinglePass = true
     }
 }

@@ -3,6 +3,24 @@ import { pine as tree, crag } from './hills.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
 import { promenade } from './strand.ts'
 
+function scallop(p: Paint, x: number, y: number, z: number, r: number, a: number) {
+    for (let i = 0; i <= 24; i++) {
+        const u = i / 24
+        const angle = a + 2.43 * (u - 0.5)
+        const spread = r * (0.67 + Math.sin(Math.PI * u) * 0.38) * (i % 2 ? 1 : 0.94)
+        for (let j = 0; j <= 4; j++) {
+            const t = j / 4
+            const height = spread * Math.sin(t * 2.71) * 0.31 * Math.sin(Math.PI * u) + 0.023
+            const k = p.positions.length / 3
+            const c = j === 4 ? 0xffefe1 : i % 2 ? 0xff9769 : 0xd77249
+            p.vertex(x + spread * t * Math.sin(angle), y + height, z + spread * t * Math.cos(angle), c)
+            if (i * j > 0) {
+                p.indices.push(k - 6, k - 1, k, k - 6, k, k - 5)
+            }
+        }
+    }
+}
+
 export function shelf() {
     const p = new Paint()
     const width = 92
@@ -22,6 +40,9 @@ export function shelf() {
         const x = hash(i - 73) * 38 - 19
         const z = hash(i * 1.38) * 32 - 18
         const y = sand(x, z)
+        if (i % 4 !== 1) {
+            scallop(p, x + 0.27, sand(x + 0.27, z), z, 0.16 + 0.12 * hash(i), i * 1.76)
+        }
         const r = 0.07 + 0.34 * hash(233 + i)
         p.rock(0xb99562, x + 0.07, y + 0.013, z + 0.04, r * 1.19, 0.032, r)
         if (i % 3) {
@@ -169,24 +190,33 @@ export function kelp() {
         const x = hash(i) * 44 - 22
         const z = hash(i + 700) * 31 - 17
         const y = sand(x, z)
-        for (let j = -2; j <= 2; j++) {
+        p.rock(0x475c49, x, y - 0.028, z, 0.51, 0.122, 0.43)
+        for (let j = -3; j <= 3; j++) {
             const seed = i * 13 + j
             const h = Math.min(-y - 0.54, 0.49 + hash(seed + 72) * 2.25)
             const a = hash(seed) * 6.28
             const c = j === 0 ? 0x0cb797 : j % 2 ? 0x79c550 : 0x2c965e
-            for (let k = 0; k <= 5; k++) {
-                const u = k * 0.2
-                const w = (0.03 + 0.06 * hash(seed + 14)) * (k === 5 ? 0.035 : 0.6 + 0.5 * Math.sin(u * 3.14))
+            for (let k = 0; k <= 12; k++) {
+                const u = k / 12
+                const w = (0.03 + 0.06 * hash(seed + 14)) * (k === 12 ? 0.035 : 0.6 + 0.5 * Math.sin(u * 3.14))
                 const xx = x + j * 0.1 + 0.17 * Math.sin(a + u * 5.7) * u + j * 0.12 * u * u
                 const zz = z + Math.cos(a) * 0.41 * u
                 const yy = y - 0.22 + h * u
                 const index = p.positions.length / 3
-                const twist = a + 0.96 * u
-                for (const side of [-1, 1]) {
-                    p.vertex(xx + w * side * Math.sin(twist), yy, zz + w * side * Math.cos(twist), c, 0.62 + 0.44 * u)
+                const twist = a + 1.7 * u + Math.sin(u * 12.75 + a) * 0.34
+                for (const side of [-1, 0, 1]) {
+                    const ridge = side === 0 ? w * 0.39 : 0
+                    p.vertex(
+                        xx + w * side * Math.sin(twist) + ridge * Math.cos(twist),
+                        yy,
+                        zz + w * side * Math.cos(twist) - ridge * Math.sin(twist),
+                        c,
+                        (side === 0 ? 0.78 : 0.51) + 0.69 * u,
+                    )
                 }
                 if (k > 0) {
-                    p.indices.push(index - 2, index, index + 1, index - 2, index + 1, index - 1)
+                    const d = index
+                    p.indices.push(d - 3, d, d + 1, d - 3, d + 1, d - 2, d - 2, d + 1, d + 2, d - 2, d + 2, d - 1)
                 }
             }
         }
