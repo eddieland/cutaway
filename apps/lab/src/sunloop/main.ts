@@ -80,7 +80,7 @@ function openMenu() {
     clearInput()
     element('story').hidden = !title
     element('directions').textContent =
-        `${directions}. Drag the water to look. Tap the arrow to face your goal. Dive again to come up.`
+        `${directions}. Drag to look. Tap the arrow to turn. Hold Dive, then release to rise.`
     element('resume').textContent = title ? 'Back' : 'Keep swimming'
     menu.showModal()
     audible()
@@ -167,7 +167,49 @@ function input() {
         s.turn = 0
         s.guide = false
     })
-    dive.addEventListener('click', submerge)
+    let pressedAt = -1
+    let startX = 0
+    let startY = 0
+    let steering = false
+    function pressDive() {
+        pressedAt = s.clock.timeS
+        submerge()
+    }
+    function releaseDive() {
+        if (pressedAt >= 0 && s.diving && s.clock.timeS - pressedAt >= pace.holdS) {
+            s.kickUp()
+        }
+        pressedAt = -1
+        if (steering) {
+            s.forward = 0
+            s.turn = 0
+            steering = false
+        }
+    }
+    dive.addEventListener('pointerdown', (e) => {
+        dive.setPointerCapture(e.pointerId)
+        startX = e.clientX
+        startY = e.clientY
+        pressDive()
+    })
+    dive.addEventListener('pointermove', (e) => {
+        if (!dive.hasPointerCapture(e.pointerId)) {
+            return
+        }
+        const dx = e.clientX - startX
+        const dy = e.clientY - startY
+        steering ||= Math.hypot(dx, dy) > 15
+        if (steering) {
+            s.forward = dy > 34 ? -1 : 1
+            s.turn = Math.max(-1, Math.min(1, dx / 76))
+        }
+    })
+    dive.addEventListener('lostpointercapture', releaseDive)
+    dive.addEventListener('click', (e) => {
+        if (e.detail === 0) {
+            submerge()
+        }
+    })
     arrow.addEventListener('click', () => {
         s.yaw = s.angle
         s.pitch = Math.atan2(s.targetY - s.y, s.range)
@@ -218,13 +260,16 @@ function input() {
                 return
             }
             if (k === ' ') {
-                submerge()
+                pressDive()
             }
             if (['w', 'a', 's', 'd', 'f'].includes(k)) {
                 leaveStop()
             }
             keys.add(k)
         } else {
+            if (k === ' ') {
+                releaseDive()
+            }
             keys.delete(k)
         }
         s.forward = Number(keys.has('w')) - Number(keys.has('s'))
@@ -259,12 +304,11 @@ function hud() {
     explore.hidden = t >= actions.lastCall
     use.hidden = explore.hidden || !(s.trip || s.attached || near)
     use.textContent = s.trip ? 'Stop' : s.attached ? 'Let go' : near ? stops[near] : ''
-    dive.hidden = s.aboard && t < tide.gather
     progress.hidden = s.progress === 0 || s.done || Boolean(s.trip || s.attached)
     progress.value = s.progress
     play.hidden = s.finished
     const folded = t > tide.gather + finalRun.letGoS
-    dive.hidden ||= folded
+    dive.hidden = folded
     buttons.hidden = folded
     pause.hidden = folded
     finish.hidden = !s.finished

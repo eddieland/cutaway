@@ -27,6 +27,7 @@ export const pace = {
     speedMps: 2.35,
     diveMps: 1.55,
     lungsS: 28,
+    holdS: 0.38,
     kickS: 1.05,
     kickMps: 3.8,
     assistS: 0.45,

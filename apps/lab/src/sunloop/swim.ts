@@ -300,7 +300,15 @@ export class Swim {
         }
         const tug = this.leg === 5 && !this.trip && !this.done && this.range < 2.75
         const brake = this.leg >= 3 && this.leg < 15 ? clamp((this.range - 0.7) * 1.1) : 1
-        const push = this.attached ? 0 : this.riding ? (tug ? 1 : clamp(1.3 - Math.abs(aim)) * brake) : this.forward
+        const push = this.attached
+            ? 0
+            : this.riding
+              ? tug
+                  ? 1
+                  : clamp(1.3 - Math.abs(aim)) * brake
+              : this.following
+                ? 1
+                : this.forward
         const effort = Math.min(1, Math.hypot(push, this.side))
         this.effort += (effort - this.effort) * dt * 5
         this.idle = effort > 0.05 ? 0 : this.idle + dt
@@ -392,7 +400,7 @@ export class Swim {
             this.clock.timeS - this.looked > actions.graceS &&
             (!this.attached || t >= finalRun.release) &&
             !this.trip &&
-            (this.idle > pace.idleS || t >= tide.below) &&
+            (this.idle > pace.idleS || this.following || t >= tide.below) &&
             t >= finalRun.pull &&
             this.turn === 0 &&
             this.tilt === 0
