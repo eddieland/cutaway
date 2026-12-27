@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+        <meta name="robots" content="noindex,nofollow" />
+        <meta name="theme-color" content="#79dbeb" />
+        <link rel="icon" href="data:," />
+        <title>Sunloop · Pippin Bay Swim Club</title>
+    </head>
+    <body>
+        <canvas id="bay" aria-label="Swim in Pippin Bay"></canvas>
+        <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+            <defs>
+                <path id="ray" d="M47 14 50 2 53 14Z" fill="#fa562e" />
+                <g id="rays">
+                    <use href="#ray" />
+                    <use href="#ray" transform="rotate(22.5 50 50)" />
+                    <use href="#ray" transform="rotate(45 50 50)" />
+                    <use href="#ray" transform="rotate(67.5 50 50)" />
+                </g>
+                <symbol id="sun" viewBox="0 0 100 100">
+                    <use href="#rays" />
+                    <use href="#rays" transform="rotate(90 50 50)" />
+                    <use href="#rays" transform="rotate(180 50 50)" />
+                    <use href="#rays" transform="rotate(270 50 50)" />
+                    <circle cx="50" cy="50" r="32" fill="#ffbc24" />
+                    <g fill="#082e45">
+                        <ellipse cx="40" cy="44" rx="2.8" ry="5" />
+                        <ellipse cx="60" cy="44" rx="2.8" ry="5" />
+                    </g>
+                    <path
+                        d="M36 56Q50 75 64 56"
+                        stroke="#082e45"
+                        stroke-width="3.5"
+                        stroke-linecap="round"
+                        fill="none"
+                    />
+                </symbol>
+            </defs>
+        </svg>
+        <main id="welcome">
+            <div class="brand">
+                <svg class="sun" aria-hidden="true"><use href="#sun" /></svg>
+                <div class="club">Pippin Bay Swim Club</div>
+                <h1>Sunloop</h1>
+            </div>
+            <div class="start">
+                <button class="primary" id="start" disabled>Filling the bay…</button>
+                <button id="about">About</button>
+            </div>
+        </main>
+        <div id="play" hidden>
+            <div class="score">
+                <svg aria-hidden="true"><use href="#sun" /></svg><span id="score"></span>
+            </div>
+            <button id="pause" aria-label="Pause">Ⅱ</button>
+            <div id="task"></div>
+            <button id="course" aria-label="Face the gold ring">➤</button>
+            <div id="actions">
+                <button id="swim">Swim</button>
+                <button id="dive">Dive</button>
+            </div>
+            <div id="help"></div>
+            <meter id="air" aria-label="Air" value="1"></meter>
+        </div>
+        <dialog id="menu">
+            <svg class="sun" aria-hidden="true"><use href="#sun" /></svg>
+            <h2>Pippin Bay</h2>
+            <p id="story">A short swim about deep water and something in it.</p>
+            <p id="directions"></p>
+            <label>Gentle motion<input type="checkbox" id="gentle" /></label>
+            <label>Lower detail<input type="checkbox" id="low" /></label>
+            <button class="primary" id="resume">Back</button>
+        </dialog>
+        <script type="module" src="/src/sunloop/main.ts"></script>
+    </body>
+</html>

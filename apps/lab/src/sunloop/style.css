@@ -1,0 +1,258 @@
+:root {
+    --paper: #fff2cd;
+    --ink: #092e46;
+    --sun: #ffbf2c;
+    --top: max(18px, env(safe-area-inset-top));
+    --foot: max(20px, env(safe-area-inset-bottom));
+    font-family: 'Trebuchet MS', system-ui, sans-serif;
+    color: var(--ink);
+    background: #76daee;
+    user-select: none;
+    touch-action: none;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+canvas,
+main,
+#play {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+main,
+#play {
+    pointer-events: none;
+    text-align: center;
+}
+button,
+label {
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+button {
+    font:
+        800 16px/1 system-ui,
+        sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    border: 0;
+    min-height: 46px;
+    min-width: 46px;
+    padding: 0 19px;
+    border-radius: 100px;
+    box-shadow: 0 3px 0 #03283e52;
+}
+button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+button:hover {
+    filter: brightness(1.07);
+}
+.primary {
+    padding: 0 34px;
+    background: var(--sun);
+    font-size: 19px;
+    min-height: 58px;
+    box-shadow:
+        0 4px 0 #e16a21,
+        0 7px 14px #00294d36;
+}
+.brand {
+    position: absolute;
+    top: 9%;
+    width: 100%;
+}
+.sun {
+    width: clamp(62px, 11vh, 108px);
+    aspect-ratio: 1;
+    height: auto;
+}
+.club {
+    font-size: clamp(12px, 1.8vh, 18px);
+    text-transform: uppercase;
+    letter-spacing: 0.23em;
+    font-weight: 900;
+    margin: 5px 0;
+}
+h1,
+h2 {
+    font:
+        bold italic clamp(50px, min(21vw, 16vh), 180px)/1 Georgia,
+        'DejaVu Serif',
+        serif;
+    margin: 0;
+    padding-right: 0.05em;
+    letter-spacing: -0.073em;
+}
+h1 {
+    color: var(--paper);
+    -webkit-text-stroke: 0.065em var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 0.059em var(--ink);
+    transform: rotate(-4deg);
+}
+.start {
+    position: absolute;
+    bottom: calc(4vh + var(--foot));
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: 100%;
+}
+#about {
+    color: white;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: 0 1px 5px #003448;
+    font-size: 15px;
+}
+dialog {
+    border: 0;
+    border-radius: 28px;
+    background: var(--paper);
+    width: min(90vw, 372px);
+    color: var(--ink);
+    padding: 22px 28px;
+    text-align: center;
+    max-height: 94dvh;
+}
+dialog::backdrop {
+    background: #07253888;
+}
+h2 {
+    font-size: 39px;
+}
+p {
+    line-height: 1.45;
+    font-size: 15px;
+}
+label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 46px;
+    font-weight: 700;
+}
+input {
+    accent-color: #087e89;
+    width: 22px;
+    height: 22px;
+}
+#resume {
+    margin: 16px auto 6px;
+}
+#pause,
+.score {
+    position: absolute;
+    top: var(--top);
+    border-radius: 50px;
+    background: var(--paper);
+}
+#pause {
+    right: 16px;
+    padding: 0;
+}
+.score {
+    left: 16px;
+    display: flex;
+    align-items: center;
+    padding: 2px 16px 2px 3px;
+    font-weight: 900;
+    gap: 6px;
+}
+.score svg {
+    width: 42px;
+    height: 42px;
+}
+#task,
+#help {
+    position: absolute;
+    width: 100%;
+    padding: 0 10px;
+    color: white;
+    text-shadow:
+        0 2px 5px #00354e,
+        0 0 12px #00354e99;
+    font-weight: 800;
+    left: 0;
+}
+#task {
+    top: calc(var(--top) + 64px);
+    font-size: 17px;
+}
+#course {
+    position: absolute;
+    top: 47%;
+    background: var(--sun);
+    padding: 0;
+    font-size: 22px;
+}
+#actions {
+    position: absolute;
+    bottom: calc(var(--foot) + 34px);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    align-items: center;
+}
+#swim {
+    background: var(--sun);
+    min-height: 60px;
+    min-width: 114px;
+    font-size: 19px;
+}
+#help {
+    bottom: var(--foot);
+    font-size: 13px;
+}
+#air {
+    position: absolute;
+    left: 36%;
+    width: 28%;
+    bottom: calc(105px + var(--foot));
+}
+@media (max-height: 540px) {
+    .brand {
+        top: 3%;
+    }
+    .sun {
+        width: 42px;
+    }
+    .start {
+        bottom: 2%;
+        gap: 3px;
+    }
+    .club {
+        font-size: 10px;
+    }
+    #task {
+        top: 26px;
+        padding: 0 120px;
+        font-size: 14px;
+    }
+    #actions {
+        bottom: 28px;
+    }
+    #help {
+        bottom: 5px;
+    }
+    #air {
+        bottom: 90px;
+    }
+}
