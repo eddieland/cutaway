@@ -26,3 +26,23 @@ export function pier() {
     }
     return p.geometry()
 }
+
+export function pen() {
+    const p = new Paint()
+    for (const sign of [-1, 1]) {
+        const edge = sign * 2.25
+        p.box(red, 0, 0.13, edge, 5, 0.35, 0.5)
+        p.box(red, edge, 0.13, 0, 0.5, 0.35, 4)
+        for (let i = -4; i <= 4; i++) {
+            const x = i * 0.5
+            const c = i % 2 === 0 ? cream : gold
+            p.box(c, x, 0.34, edge, 0.49, 0.08, 0.49)
+            p.box(c, edge, 0.34, x, 0.49, 0.08, 0.49)
+            p.rod(cream, x, 0.02, edge, x, -3.8, edge, 0.029)
+            p.rod(cream, edge, 0.02, x, edge, -3.8, x, 0.029)
+        }
+        p.box(ink, 0, -3.8, edge, 4.6, 0.07, 0.07)
+        p.box(ink, edge, -3.8, 0, 0.07, 0.07, 4.6)
+    }
+    return p.geometry()
+}

@@ -100,7 +100,7 @@ export class Light {
     readonly hem = uniform(100)
     readonly shadow = uniform(100)
     readonly width = uniform(6)
-    readonly shoal = uniform(0)
+    readonly hollow = uniform(0)
     readonly close = uniform(0)
     readonly map = ripples()
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
@@ -195,7 +195,8 @@ export class Light {
         )
         const attenuation = exp(vec3(-0.157, -0.052, -0.021).mul(underwater.add(range.mul(0.32))))
         const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49))
-        const water = mix(waterColor(ray), sand, exp(range.mul(-0.073)))
+        const bottom = smoothstep(0.7, 3, underwater).mul(this.hollow)
+        const water = mix(waterColor(ray), sand, exp(range.mul(-0.073))).mul(bottom.mul(-0.91).add(1))
         m.fragmentNode = finish(mix(air, water.mul(sunlit), wet).mul(this.close.oneMinus()))
         return m
     }

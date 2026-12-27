@@ -3,13 +3,20 @@ import { target } from './relay.ts'
 import type { Swim } from './swim.ts'
 
 export type Attempt = keyof typeof reprieve
-export const stops: Partial<Record<Attempt, string>> = { boat: 'Catch a ride', pier: 'Hold the pier' }
-const badges: Partial<Record<Attempt, string>> = { boat: 'Day sailor', pier: 'Pier regular' }
+export const stops: Partial<Record<Attempt, string>> = {
+    boat: 'Catch a ride',
+    pier: 'Hold the pier',
+    pen: 'Slip into the pen',
+}
+const badges: Partial<Record<Attempt, string>> = { boat: 'Day sailor', pier: 'Pier regular', pen: 'Pool champion' }
 export function badge(s: Swim) {
     return badges[s.choice] ?? 'Free swim'
 }
 
 export function locate(s: Swim, stop: Attempt) {
+    if (stop === 'pen') {
+        target(s, s.penX, s.penY, s.penZ)
+    }
     if (stop === 'pier') {
         target(s, s.pierX, s.pierY, s.pierZ - 1.3)
     }
@@ -23,6 +30,9 @@ export function distanceTo(s: Swim, stop: Attempt) {
     }
     if (stop === 'pier') {
         return Math.hypot(s.x - s.pierX, s.z - s.pierZ + 1.3)
+    }
+    if (stop === 'pen') {
+        return Math.hypot(s.x - s.penX, s.z - s.penZ)
     }
     return 0
 }
@@ -84,6 +94,16 @@ export function underway(s: Swim) {
             s.y += (s.pierY + 0.58 - s.y) * strength
         }
     }
+    if (s.inPen) {
+        const hold = s.clock.stepS * Math.min(5, age * 1.6 + 0.6)
+        s.x += (s.penX - s.x) * hold
+        s.z += (s.penZ - s.z) * hold
+        if (age < reprieve.pen) {
+            s.air = Math.min(1, s.air + s.clock.stepS * 0.7)
+        } else if (s.time < tide.below) {
+            s.y += (s.penY - 1.18 - s.y) * hold
+        }
+    }
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
@@ -106,6 +126,9 @@ export function feedback(s: Swim) {
         return s.clock.timeS - s.began.pier < reprieve.pier
             ? 'Feet on the rung · Take a rest'
             : 'The posts are still on shore'
+    }
+    if (s.inPen) {
+        return s.clock.timeS - s.arrived < reprieve.pen ? 'Rest inside the float' : 'Look between your feet'
     }
     if (s.attached === 'boat' || (s.choice === 'boat' && s.time >= tide.measure)) {
         return s.clock.timeS - s.arrived > reprieve.boat ? 'Full sail · Watch the wake' : 'A fine view from the deck!'

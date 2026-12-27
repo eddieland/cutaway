@@ -4,7 +4,7 @@ import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { pleats, particles } from './deep.ts'
-import { posts, pier } from './floats.ts'
+import { posts, pier, pen } from './floats.ts'
 import { Light } from './light.tsl.ts'
 import { course, tide } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
@@ -67,6 +67,7 @@ export class View {
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
     readonly water = add(this.scene, 'water', this.grid(), this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
+    readonly pen = add(this.scene, 'swim-pen', pen(), this.light.paint)
     readonly pier = add(this.scene, 'pier', pier(), this.light.paint)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
@@ -121,6 +122,7 @@ export class View {
         this.light.below.value = ease(s.surface - cam.position.y, -0.065, 0.065)
         this.light.flow.value = ease(t, tide.slack, tide.slack + 6)
         this.light.hem.value = 23 - (t - tide.hem) * 2.4
+        this.light.hollow.value = s.inPen ? ease(clock - s.arrived, 11, 18) : 0
         this.light.swell.value = s.swell
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
         this.light.width.value = course.shadeWidthM / 2
@@ -130,6 +132,8 @@ export class View {
         this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
         this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
+        this.pen.position.set(s.penX, s.penY + s.swell * wave(s.penX, s.penZ, clock), s.penZ)
+        this.pen.rotation.y = 0.2 * Math.sin(clock * 0.21) + s.sink * 0.9
         this.pier.position.set(s.pierX, s.pierY, s.pierZ)
         this.pier.rotation.x = s.isLast('pier') ? -ease(t, tide.gather, tide.below) * 0.94 : 0
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
@@ -158,7 +162,10 @@ export class View {
         if (s.leg === 1) {
             this.school.position.copy(this.ring.position)
         }
-        this.school.visible = t < tide.offWatch
+        this.school.visible = t < tide.offWatch || s.attached === 'pen'
+        if (s.attached === 'pen') {
+            this.school.position.set(s.penX + 4, -0.8 + Math.cos(clock) * 0.4, s.penZ)
+        }
         this.gulls.position.set(
             4 * Math.sin(clock * 0.16) - Math.max(0, t - tide.offWatch) * 2,
             5 + Math.cos(clock * 0.71),
