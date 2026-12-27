@@ -38,9 +38,47 @@ export function hemp(p: Paint, x: number, y: number, z: number, X: number, Y: nu
     }
 }
 const edge = (a: number) => 0.624 + Math.max(0, Math.abs(a - 0.5) - 0.24) ** 2 * (1.84 + a)
+const line = (u: number) => 0.342 + 0.065 * Math.sin(2 * u - 0.61) ** 2
+function lifeBelt(p: Paint) {
+    // A faded canvas life ring on the stern seat. Four bindings hold
+    // the floating line just clear of the rolled edge.
+    for (let i = 0; i <= 128; i++) {
+        const a = (i * Math.PI) / 64 + 0.21
+        const collar = i % 32 < 5
+        const r = collar ? 0.089 : 0.082
+        for (let j = 0; j < 18; j++) {
+            const v = (j * Math.PI) / 9
+            const k = p.positions.length / 3
+            const m = j === 17 ? k - 17 : k + 1
+            const arc = 0.247 + r * Math.cos(v)
+            const c = collar ? cream : j === 0 ? 0xa93a18 : 0xf84213
+            p.vertex(
+                -1.771 + arc * Math.cos(a),
+                0.92 + r * Math.sin(v),
+                0.103 + arc * Math.sin(a),
+                c,
+                0.87 + 0.19 * Math.sin(v),
+            )
+            if (i > 0) {
+                p.indices.push(k - 18, m - 18, k, k, m - 18, m)
+            }
+        }
+        const b = a + Math.PI / 64
+        p.rod(
+            0xffcb81,
+            -1.771 + line(a) * Math.cos(a),
+            0.925,
+            0.103 + line(a) * Math.sin(a),
+            -1.771 + line(b) * Math.cos(b),
+            0.925,
+            0.103 + line(b) * Math.sin(b),
+            0.011,
+        )
+    }
+}
 function locker(p: Paint) {
     // Raised teak lip, caulked planks, two folded hinges and a line flaked
-    // onto the bench beside a canvas cushion.
+    // onto the bench beside a canvas life ring.
     for (const s of [-1, 1]) {
         p.rod(teak, 0.021, 0.98, s * 0.621, 1.534, 0.98, s * 0.621, 0.026)
         p.box(brass, 0.46, 0.938, s * 0.663, 0.19, 0.076, 0.021)
@@ -55,7 +93,7 @@ function locker(p: Paint) {
             p.drum(brass, x, 0.834, -0.399 + i * 0.1, 0.011, 0.012, 0.008)
         }
     }
-    p.ball(0xd36134, -1.752, 0.862, 0.16, 0.531, 0.111, 0.321)
+    lifeBelt(p)
     for (let i = 0; i < 8; i++) {
         const y = 0.64 + i * 0.015
         for (let j = 0; j < 36; j++) {

@@ -433,14 +433,17 @@ export class Light {
         }
         if (surface === 'dune' || shelf) {
             const sandUV = at.xz.add(sin(at.zx.mul(3)).mul(0.024))
-            const sandgrain = texture(fabric, fract(sandUV.mul(0.58)).mul(0.47).add(vec2(0.515, 0.516)))
+            const sandgrain = texture(
+                fabric,
+                fract(sandUV.mul(0.29).add(0.21)).sub(0.5).abs().mul(0.946).add(vec2(0.515, 0.516)),
+            )
             const corrugation = cos(
                 at.z
                     .mul(21)
                     .add(sin(at.x.mul(4)))
                     .add(sin(at.z.mul(2.7).add(at.x.mul(1.3)))),
             )
-            const ridges = corrugation.mul(0.088).add(0.904)
+            const ridges = corrugation.mul(0.066).add(shelf ? 0.921 : 0.806)
             const damp = smoothstep(0.14, 0.48, at.y.add(sin(at.x.mul(3).add(t.mul(1.36))).mul(0.064)))
             const washed = mix(vec3(0.63, 0.64, 0.79), vec3(0.99, 1.03, 1.09), damp)
             lit = lit
@@ -451,21 +454,24 @@ export class Light {
                 const waterline = sin(at.x.mul(1.34).add(t.mul(2.5)))
                     .mul(0.037)
                     .add(sin(t.mul(1.74)).mul(0.095))
-                const froth = smoothstep(0.04, 0.112, at.y.sub(waterline).sub(0.137).sub(sandgrain.r.mul(0.078)).abs())
-                lit = mix(lit, vec3(0.91, 1, 0.967), froth.oneMinus().mul(smoothstep(0.43, 0.87, sandgrain.g)))
+                const froth = smoothstep(0.017, 0.092, at.y.sub(waterline).sub(0.137).sub(sandgrain.r.mul(0.078)).abs())
+                lit = mix(lit, vec3(0.91, 1, 0.967), froth.oneMinus().mul(smoothstep(0.56, 0.88, sandgrain.g)))
             }
         }
         if (surface === 'vinyl') {
+            const vinyl = texture(this.map, at.xy.mul(1.58).add(at.z.mul(2.3)))
             const side = dot(n, normalize(vec3(-0.54, 0.88, 0.28)))
                 .mul(0.39)
                 .add(0.59)
             const hot = pow(dot(n, normalize(vec3(-0.54, 0.87, 0.64))).abs(), 17)
             const glint = pow(dot(n, normalize(sun.sub(ray))).abs(), 68)
             lit = raw
-                .mul(vec3(1.16, 1.03, 0.82))
-                .mul(side.mul(0.61).add(0.66))
+                .mul(vec3(1.096, 0.938, 0.86))
+                .mul(side.mul(0.73).add(0.56))
                 .add(vec3(1, 0.81, 0.51).mul(glint.add(hot.mul(0.44))))
-                .add(fresnel.mul(vec3(0.68, 0.46, 0.36)))
+                .add(fresnel.mul(vec3(0.59, 0.39, 0.22)))
+                .mul(vinyl.g.mul(0.11).add(0.941))
+                .add(vec3(0.03, 0.09, 0.111).mul(n.y.negate().max(0)).mul(moving.add(0.6)))
         }
         if (surface === 'cloth') {
             const billow = sin(at.x.abs().mul(3.05).div(at.y.negate().mul(0.54).add(3.7))).abs()

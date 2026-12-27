@@ -34,7 +34,7 @@ export function lace() {
             for (let j = 0; j <= 9; j++) {
                 const u = j / 9
                 const edge = 0.029 + 0.02 * along + Math.abs(z) * 0.046
-                const x = side * (edge + u * (0.04 + crest * 0.037))
+                const x = side * (edge + u * (0.031 + crest * 0.029 + 0.012 * Math.sin(i * 0.39 + side)))
                 const y = 0.004 + 0.011 * Math.sin(u * 6.28) + u * (hash(i + side) * 0.012 - 0.026) - z * z * 0.38
                 const k = p.positions.length / 3
                 p.vertex(x, y, z, 0)
@@ -67,14 +67,23 @@ export function sheet(light: Light, side: number) {
             .sub(vec2(0, light.time.mul(0.66)))
             .add(run.gb.mul(0.129)),
     )
-    const crest = smoothstep(0.19, 0.61, run.r.add(boil.r).add(run.a.mul(0.13)))
+    const fluff = texture(
+        light.map,
+        g.xz
+            .mul(37.2)
+            .add(boil.gb.mul(0.16))
+            .sub(vec2(0, light.time.mul(1.06))),
+    )
+    const fleck = fluff.g.mul(0.47).add(boil.b.mul(0.36)).add(run.a.mul(0.28))
+    const crest = smoothstep(0.36, 0.71, fleck.add(run.r.mul(0.22)))
     const rim = smoothstep(0.52, 0.96, run.g.add(boil.b.mul(0.32)))
     const blue = mix(vec3(0.009, 0.19, 0.24), vec3(0.19, 0.79, 0.78), run.b)
-    const color = mix(blue, vec3(0.87, 1, 0.99), crest.add(rim.mul(0.6)).clamp())
-    const edge = smoothstep(0.41, 1, uv.x)
+    const color = mix(blue, vec3(0.87, 1, 0.99), crest.add(rim.mul(0.32)).clamp())
+    const edge = smoothstep(0.18, 0.96, uv.x.add(run.b.mul(0.52)).sub(0.22))
         .oneMinus()
         .mul(sin(uv.y.mul(3.14)))
-    m.fragmentNode = vec4(color, edge.mul(kick).mul(0.67).mul(light.below.oneMinus()))
+    const opacity = smoothstep(0.27, 0.62, fleck).mul(0.73).add(0.09)
+    m.fragmentNode = vec4(color, edge.mul(kick).mul(opacity).mul(light.below.oneMinus()))
     return m
 }
 
@@ -115,6 +124,7 @@ export function spray(light: Light, side: number) {
     const glow = smoothstep(0.62, 0.92, dot(normalWorld, normalize(vec3(-0.42, 0.79, 0.34))))
     const lum = glow.add(fresnel)
     const rgb = mix(vec3(0.04, 0.38, 0.47), vec3(1.5, 1.39, 1.05), lum)
-    m.fragmentNode = vec4(rgb, lum.add(0.3).clamp().mul(light.close.oneMinus()))
+    const submerged = smoothstep(0, 9, positionWorld.y.negate())
+    m.fragmentNode = vec4(rgb, lum.add(0.3).clamp().mul(light.close.oneMinus()).mul(submerged.oneMinus()))
     return m
 }

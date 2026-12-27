@@ -28,14 +28,24 @@ class Cascade {
     sample() {
         const clip = this.transform.mul(vec4(positionWorld, 1))
         const q = clip.xy.mul(vec2(0.5, -0.5)).add(0.5)
-        const offset = vec2(0.001, 0.00032)
+        const offset = vec2(0.000896, 0.000247)
         const depth = level()
         const tap = (u: number, v: number) => {
-            const pixel = texture(this.target.texture, q.add(offset.mul(u)).add(vec2(-0.00032, 0.001).mul(v)))
+            const pixel = texture(this.target.texture, q.add(offset.mul(u)).add(vec2(-0.000247, 0.000896).mul(v)))
             const difference = pixel.r.add(pixel.g.div(255)).sub(depth)
             return smoothstep(0.000005 * this.extent, 0.000023 * this.extent, difference)
         }
-        const occluded = tap(0.32, 0.71).add(tap(-0.71, 0.32)).add(tap(-0.32, -0.71)).add(tap(0.71, -0.32)).mul(0.25)
+        const core = tap(0.32, 0.71).add(tap(-0.71, 0.32)).add(tap(-0.32, -0.71)).add(tap(0.71, -0.32))
+        const occluded =
+            this.extent > 20
+                ? core.mul(0.25)
+                : core
+                      .add(tap(0, 0).mul(2))
+                      .add(tap(1.31, 0.23))
+                      .add(tap(-1.31, -0.23))
+                      .add(tap(0.23, -1.31))
+                      .add(tap(-0.23, 1.31))
+                      .mul(0.1)
         const fade = smoothstep(0.77, 0.98, clip.x.abs().max(clip.y.abs()))
         return { occluded, fade }
     }
@@ -50,7 +60,7 @@ function level() {
         .clamp()
 }
 export class Sunlight {
-    readonly close = new Cascade('near', 10)
+    readonly close = new Cascade('near', 5.5)
     readonly far = new Cascade('far', 74)
     readonly caster = new MeshBasicNodeMaterial({ side: DoubleSide })
     readonly on = uniform(0)
@@ -69,7 +79,7 @@ export class Sunlight {
     }
     resize(low: boolean) {
         this.single.value = low ? 1 : 0
-        this.close.target.setSize(low ? 1 : 1536, low ? 1 : 1536)
+        this.close.target.setSize(low ? 1 : 2048, low ? 1 : 2048)
         this.far.target.setSize(low ? 512 : 1536, low ? 512 : 1536)
     }
     render(renderer: WebGPURenderer, scene: Scene, p: Vector3) {
