@@ -3673,13 +3673,13 @@ hardly any of the previews were opened. The label gives one when somebody is mea
 
 ## D94. Give Sunloop a separate rendering budget
 
-**Decision.** For the standalone Sunloop prototype Eddie prioritises the quality of the water, the hands and the
-few objects within reach. Its draw count, triangles, texture memory, passes and initial load may exceed the gallery
-budgets. Aim for smooth motion on a good computer and roughly 30 frames a second on a recent phone. Keep a simpler
-setting for slower hardware. The simulation still advances in fixed ticks, independently of the cost of drawing.
+**Decision.** For the standalone Sunloop prototype Eddie prioritises the quality of the water, the hands and the few
+objects within reach. Its draw count, triangles, texture memory, passes and initial load may exceed the gallery budgets.
+Aim for smooth motion on a good computer and roughly 30 frames a second on a recent phone. Keep a simpler setting for
+slower hardware. The simulation still advances in fixed ticks, independently of the cost of drawing.
 
-**Why.** One small bay occupies the entire swim. The player can approach a surface until it fills the frame.
-Compare the same moment on both screens after each change. Report the cost with those pictures and measure on real
-hardware before making performance claims. This exception applies only to Sunloop.
+**Why.** One small bay occupies the entire swim. The player can approach a surface until it fills the frame. Compare the
+same moment on both screens after each change. Report the cost with those pictures and measure on real hardware before
+making performance claims. This exception applies only to Sunloop.
 
 **Reopen when.** Device measurements show that swimming or looking around suffers, even on the simpler setting.

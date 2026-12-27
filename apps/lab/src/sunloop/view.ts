@@ -34,14 +34,27 @@ function school() {
     }
     return p.geometry()
 }
-function birds() {
+function birds(group: number) {
     const p = new Paint()
     for (let i = 0; i < 2; i++) {
         const x = i * 2.8 - 1.4
-        const y = hash(i) * 2
-        const z = hash(i + 5) * 5
+        const y = hash(i + 4 * group) * 1.45
+        const z = hash(i + group * 9 + 5) * 5
+        p.ball(cream, x, y, z, 0.096, 0.11, 0.32)
+        p.ball(cream, x, y + 0.07, z + 0.27, 0.081)
+        p.rod(gold, x, y + 0.05, z + 0.31, x, y + 0.055, z + 0.46, 0.023)
         for (const s of [-1, 1]) {
-            p.tri(ink, x, y, z, x + 0.32 * s, y + 0.22, z, x + 0.82 * s, y + 0.14, z)
+            const flap = 0.15 + 0.4 * Math.sin(23 * group + i * 8)
+            for (let j = 0; j <= 12; j++) {
+                const u = j / 12
+                const h = y + Math.sin(3.6 * u) * 0.143 + flap * u
+                const c = j > 9 ? ink : 0xcecfca
+                const k = p.positions.length / 3
+                const width = 0.16 * (1 - u * u)
+                p.vertex(x + s * 0.89 * u, h, z + width, c)
+                p.vertex(x + s * 0.89 * u, h - 0.083 * (1 - u), z - width, c)
+                if (j > 0) p.indices.push(k - 2, k - 1, k, k, k - 1, k + 1)
+            }
         }
     }
     return p.geometry()
@@ -128,7 +141,7 @@ export class View {
     readonly water = add(this.scene, 'water', this.fine, this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
     readonly pen = add(this.scene, 'swim-pen', pen(), this.light.paint)
-    readonly kite = add(this.scene, 'kite', kite(), this.light.paint)
+    readonly kite = add(this.scene, 'kite', kite(), this.light.linen)
     readonly reel = add(this.scene, 'reel', reel(), this.light.paint)
     readonly line = add(this.scene, 'silk', rope(), this.light.paint)
     readonly spots = add(this.scene, 'lanterns', lights(), this.light.paint)
@@ -140,7 +153,7 @@ export class View {
     readonly trailing = add(this.scene, 'tow', tow(), this.light.paint)
     readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.vinyl)
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
-    readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(), this.light.paint))
+    readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(i), this.light.paint))
     readonly animal = new Pleater(this.light)
     readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
     readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)

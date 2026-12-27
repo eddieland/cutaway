@@ -48,11 +48,48 @@ export function shelf() {
     return p.geometry()
 }
 function house(p: Paint, x: number, y: number, z: number, w: number, h: number) {
-    p.box(hash(x) > 0.5 ? cream : 0xffcb83, x, y + h / 2, z, w, h, w * 0.8)
-    p.box(hash(z) > 0.4 ? red : 0xc74129, x, y + h, z, w + 0.26, 0.34, w * 0.95)
-    p.box(cream, x + w * 0.29, y + h + 0.3, z, 0.45, 0.8, 0.46)
-    for (let i = -1; i <= 1; i += 2) {
-        p.box(0x13667a, x + (i * w) / 4, y + 0.66 * h, z + w * 0.41, 0.48, 0.84, 0.15)
+    const stucco = hash(x) < 0.45 ? cream : hash(z) > 0.41 ? 0xffcd80 : 0xff966d
+    const tile = hash(z) > 0.4 ? 0xdb562c : 0xc74129
+    const shutters = hash(x * 2) > 0.36 ? 0x10736c : 0x4589b5
+    const floor = y + h
+    p.box(stucco, x, y + h / 2, z, w, h, w * 0.8)
+    p.box(0xd99960, x, floor - 0.18, z, w + 0.09, 0.13, w * 0.8 + 0.12)
+    for (const sign of [-1, 1]) {
+        const eave = z + sign * w * 0.4
+        p.tri(stucco, x - w * 0.5, floor, eave, x + w * 0.5, floor, eave, x, floor + 0.88, eave)
+        const angle = -sign * Math.atan(1.76 / w)
+        p.box(tile, x + sign * w * 0.25, floor + 0.44, z, Math.hypot(w / 2, 0.88) + 0.42, 0.16, w * 0.8 + 0.42, angle)
+        for (let i = -7; i <= 7; i++) {
+            const a = z + (i * (w * 0.8 + 0.38)) / 14
+            p.rod(i % 3 === 0 ? 0xff9848 : 0xf47736, x, floor + 1, a, x + sign * (w / 2 + 0.2), floor + 0.04, a, 0.062)
+        }
+    }
+    p.rod(tile, x, floor + 1.06, z - w * 0.4 - 0.24, x, floor + 1.06, z + w * 0.4 + 0.24, 0.117)
+    p.box(cream, x + w * 0.29, floor + 0.74, z, 0.45, 1.36, 0.46)
+    p.box(tile, x + w * 0.29, floor + 1.41, z, 0.57, 0.15, 0.58)
+    for (const front of [-1, 0, 1]) {
+        if (x * front > 0 && z !== 35) continue
+        function trim(c: number, u: number, v: number, d: number, a: number, b: number, r: number) {
+            if (!front) p.box(c, x + u, v, z - w * 0.4 - d, a, b, r)
+            else p.box(c, x + front * (w * 0.5 + d), v, z + u, r, b, a)
+        }
+        trim(0xffe5bf, 0, y + 1, 0.024, 1.21, 2.23, 0.12)
+        trim(0x163649, 0, y + 1, 0.108, 0.97, 2.03, 0.068)
+        trim(shutters, 0, y + 0.93, 0.146, 0.85, 1.84, 0.038)
+        for (let v = floor - 0.99; v > y + 2.26; v -= 1.85) {
+            for (const u of [-0.85, 0.85]) {
+                trim(0x915544, u, v, 0.026, 0.91, 1.28, 0.064)
+                trim(0x13475b, u, v, 0.069, 0.78, 1.14, 0.042)
+                trim(cream, u, v, 0.092, 0.037, 1.14, 0.018)
+                trim(cream, u, v + 0.18, 0.093, 0.78, 0.046, 0.018)
+                trim(cream, u, v - 0.64, 0.094, 1, 0.109, 0.26)
+                for (const sign of [-1, 1]) {
+                    const at = u + sign * 0.595
+                    trim(shutters, at, v, 0.1, 0.336, 1.18, 0.11)
+                    for (const a of [-0.43, 0.43]) trim(0x164b56, at, v + a, 0.17, 0.307, 0.058, 0.034)
+                }
+            }
+        }
     }
 }
 export function coast() {

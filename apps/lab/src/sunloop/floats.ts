@@ -64,8 +64,28 @@ export function pen() {
 
 export function kite() {
     const p = new Paint()
-    p.tri(gold, -1, 0, 0, 0, 1, 0, 0, -1.5, 0.18)
-    p.tri(red, 1, 0, 0, 0, 1, 0, 0, -1.5, 0.18)
+    for (const side of [-1, 1]) {
+        for (const up of [-1, 1]) {
+            const length = up === 1 ? 1 : -1.5
+            for (let row = 0; row < 16; row++) {
+                const shade = up * side > 0 ? red : gold
+                const c = row === 15 || row === 11 || row === 10 ? cream : shade
+                for (let i = 0; i <= 12; i++) {
+                    const k = p.positions.length / 3
+                    for (const t of [row / 16, (row + 1) / 16]) {
+                        const x = ((side * i) / 12) * t
+                        const y = length * (1 - i / 12) * t
+                        const height = 0.18 * x * x - 0.12 * Math.min(0, y) - 0.14 * Math.sin((i / 12) * Math.PI) * t
+                        p.vertex(x, y, height, c, 0.89 + 0.11 * Math.sin((i / 12) * Math.PI))
+                    }
+                    if (i > 0) p.indices.push(k - 2, k - 1, k, k, k - 1, k + 1)
+                }
+            }
+        }
+        p.rod(0x7c3f25, 0, 0, 0, side, 0, 0.18, 0.013)
+    }
+    p.rod(0x7c3f25, 0, -1.5, 0.18, 0, 1, 0, 0.016)
+    p.ball(cream, 0, 0, 0.04, 0.081)
     for (let i = 0; i < 8; i++) {
         const x = Math.sin(i * 0.8) * 0.5
         const y = -1.5 - i * 0.35

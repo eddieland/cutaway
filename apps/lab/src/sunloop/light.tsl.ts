@@ -90,9 +90,20 @@ function finish(rgb: Ray) {
 }
 function sky(dir: Ray) {
     const y = dir.y.max(0)
-    const u = atan(dir.x, dir.z.negate()).mul(0.352).add(0.41)
+    const theta = atan(dir.x, dir.z.negate())
+    const u = theta
+        .mul(0.159154943)
+        .add(sin(theta).mul(0.143))
+        .add(sin(theta.mul(2)).mul(0.025))
+        .add(0.41)
+    const longitude = fract(u.add(0.09)).mul(0.905).sub(0.043)
     const v = y.mul(0.95).add(0.019)
-    const clouds = texture(panorama, vec2(u, v)).rgb
+    const fade = smoothstep(-0.043, 0.047, longitude)
+    const clouds = mix(
+        texture(panorama, vec2(longitude.add(0.905).min(0.955), v)).rgb,
+        texture(panorama, vec2(longitude, v)).rgb,
+        fade,
+    )
     const high = mix(clouds, vec3(0.093, 0.372, 0.779), smoothstep(0.73, 1, y))
     const disc = dot(dir, sun).max(0)
     const base = mix(vec3(1, 0.869, 0.69), high, smoothstep(-0.1, 0.14, y))
@@ -294,7 +305,7 @@ export class Light {
         const surf = smoothstep(-0.12, 1.72, p.y)
             .oneMinus()
             .mul(smoothstep(-0.7, 0.12, p.y))
-        const moving = this.focus.sample()
+        const moving = this.focus.sample().mul(this.sunlight.on)
         const bounce = vec3(0.029, 0.194, 0.225).mul(surf).mul(moving.mul(1.21).add(0.46))
         const light = ambient.add(direct.mul(vec3(0.82, 0.603, 0.37))).add(bounce)
         const fresnel = pow(dot(n, ray).abs().oneMinus().clamp(), 3)
