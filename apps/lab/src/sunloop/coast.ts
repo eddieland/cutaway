@@ -1,6 +1,7 @@
 import { sand } from './bay.ts'
 import { pine as tree, crag } from './hills.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
+import { promenade } from './strand.ts'
 
 export function shelf() {
     const p = new Paint()
@@ -68,10 +69,15 @@ function house(p: Paint, x: number, y: number, z: number, w: number, h: number) 
     p.box(cream, x + w * 0.29, floor + 0.74, z, 0.45, 1.36, 0.46)
     p.box(tile, x + w * 0.29, floor + 1.41, z, 0.57, 0.15, 0.58)
     for (const front of [-1, 0, 1]) {
-        if (x * front > 0 && z !== 35) continue
-        function trim(c: number, u: number, v: number, d: number, a: number, b: number, r: number) {
-            if (!front) p.box(c, x + u, v, z - w * 0.4 - d, a, b, r)
-            else p.box(c, x + front * (w * 0.5 + d), v, z + u, r, b, a)
+        if (x * front > 0 && z !== 35) {
+            continue
+        }
+        const trim = (c: number, u: number, v: number, d: number, a: number, b: number, r: number) => {
+            if (front === 0) {
+                p.box(c, x + u, v, z - w * 0.4 - d, a, b, r)
+            } else {
+                p.box(c, x + front * (w * 0.5 + d), v, z + u, r, b, a)
+            }
         }
         trim(0xffe5bf, 0, y + 1, 0.024, 1.21, 2.23, 0.12)
         trim(0x163649, 0, y + 1, 0.108, 0.97, 2.03, 0.068)
@@ -86,7 +92,8 @@ function house(p: Paint, x: number, y: number, z: number, w: number, h: number) 
                 for (const sign of [-1, 1]) {
                     const at = u + sign * 0.595
                     trim(shutters, at, v, 0.1, 0.336, 1.18, 0.11)
-                    for (const a of [-0.43, 0.43]) trim(0x164b56, at, v + a, 0.17, 0.307, 0.058, 0.034)
+                    trim(0x164b56, at, v - 0.43, 0.17, 0.307, 0.058, 0.034)
+                    trim(0x164b56, at, v + 0.43, 0.17, 0.307, 0.058, 0.034)
                 }
             }
         }
@@ -139,12 +146,8 @@ export function coast() {
     }
     for (let i = -8; i <= 8; i++) {
         const x = i * 4.8
-        p.rock(0xffdd94, x, -0.48, 32, 11, 2.7, 9)
-        p.rock(0x63aa54, x, 1, 49, 15, 7 + hash(x) * 12, 12)
-        house(p, x, 1, 35, 4.4, 3 + hash(x) * 5)
-        tree(p, x + 1, 1, 32, 2 + hash(x) * 4)
-        p.rod(ink, x, 0, 27, x, 2.5, 27, 0.06)
-        p.drum(i % 2 === 0 ? red : gold, x, 2.4, 27, 0.16, 1.45, 0.58)
+        promenade(p, x, i)
+        house(p, x, 1.73, 35, 4.4, 3.89 + hash(x) * 4)
     }
     return p.geometry()
 }

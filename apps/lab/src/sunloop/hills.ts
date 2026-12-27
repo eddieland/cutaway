@@ -43,33 +43,36 @@ export function pine(p: Paint, x: number, y: number, z: number, h: number) {
     }
 }
 
+function ridge(p: Paint, layer: number, side: number) {
+    const seed = side * 1.85 + layer * 2.49
+    for (let j = 0; j <= 21; j++) {
+        for (let i = 0; i <= 126; i++) {
+            const x = side * (6 + 4.96 * j + 0.64 * i + 1.52 * Math.sin(0.2 * i))
+            const z = -74 - layer * 23 + i * 1.1 - 2.33 * j + 4 * Math.sin(j * 0.3 + seed)
+            const profile =
+                0.46 + 0.31 * Math.sin(i * 0.16 + seed * 2) + 0.23 * Math.sin(i * 0.49 + seed * 3 + j * 0.32)
+            const h = 3.2 + layer * 5.9 + 7 * profile + 0.61 * Math.min(i, 13)
+            const bank = Math.sin(j * 0.149) ** 0.76
+            const y = -2 + h * bank + 1.64 * hash(i * 1.7 + seed + j)
+            const k = p.positions.length / 3
+            const c = layer === 2 ? 0x336595 : layer === 1 ? 0x2c746e : y > h * 0.77 ? 0x628e3c : 0x2c633f
+            p.vertex(x, y, z, c, 0.69 + hash(k) * 0.55)
+            if (i * j > 0) {
+                const a = k - 128
+                if (side === 1) {
+                    p.indices.push(a, k, k - 1, a, k - 127, k)
+                } else {
+                    p.indices.push(a, k - 1, k, a, k, k - 127)
+                }
+            }
+        }
+    }
+}
 export function ridges() {
     const p = new Paint()
     for (let layer = 0; layer < 3; layer++) {
         for (const side of [-1, 1]) {
-            const seed = side * 1.85 + layer * 2.49
-            for (let j = 0; j <= 21; j++) {
-                for (let i = 0; i <= 126; i++) {
-                    const x = side * (6 + 4.96 * j + 0.64 * i + 1.52 * Math.sin(0.2 * i))
-                    const z = -74 - layer * 23 + i * 1.1 - 2.33 * j + 4 * Math.sin(j * 0.3 + seed)
-                    const profile =
-                        0.46 + 0.31 * Math.sin(i * 0.16 + seed * 2) + 0.23 * Math.sin(i * 0.49 + seed * 3 + j * 0.32)
-                    const h = 3.2 + layer * 5.9 + 7 * profile + 0.61 * Math.min(i, 13)
-                    const bank = Math.sin(j * 0.149) ** 0.76
-                    const y = -2 + h * bank + 1.64 * hash(i * 1.7 + seed + j)
-                    const k = p.positions.length / 3
-                    const c = layer === 2 ? 0x336595 : layer === 1 ? 0x2c746e : y > h * 0.77 ? 0x628e3c : 0x2c633f
-                    p.vertex(x, y, z, c, 0.69 + hash(k) * 0.55)
-                    if (i * j > 0) {
-                        const a = k - 128
-                        if (side === 1) {
-                            p.indices.push(a, k, k - 1, a, k - 127, k)
-                        } else {
-                            p.indices.push(a, k - 1, k, a, k, k - 127)
-                        }
-                    }
-                }
-            }
+            ridge(p, layer, side)
         }
     }
     return p.geometry()

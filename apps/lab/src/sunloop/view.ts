@@ -19,6 +19,7 @@ import { Pleater } from './pleater.tsl.ts'
 import { boat, launch, sails } from './rig.ts'
 import { skin } from './skin.tsl.ts'
 import { lace, droplets, sheet, spray } from './spray.tsl.ts'
+import { strand, washing } from './strand.ts'
 import { arm, nails, band, nick, reach } from './stroke.ts'
 import type { Swim } from './swim.ts'
 
@@ -53,7 +54,9 @@ function birds(group: number) {
                 const width = 0.16 * (1 - u * u)
                 p.vertex(x + s * 0.89 * u, h, z + width, c)
                 p.vertex(x + s * 0.89 * u, h - 0.083 * (1 - u), z - width, c)
-                if (j > 0) p.indices.push(k - 2, k - 1, k, k, k - 1, k + 1)
+                if (j > 0) {
+                    p.indices.push(k - 2, k - 1, k, k, k - 1, k + 1)
+                }
             }
         }
     }
@@ -145,7 +148,7 @@ export class View {
     readonly reel = add(this.scene, 'reel', reel(), this.light.paint)
     readonly line = add(this.scene, 'silk', rope(), this.light.paint)
     readonly spots = add(this.scene, 'lanterns', lights(), this.light.paint)
-    readonly pier = add(this.scene, 'pier', pier(), this.light.paint)
+    readonly pier = add(this.scene, 'pier', pier(), this.light.hull)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
     readonly ring = add(this.scene, 'gold', hoop(), this.light.vinyl)
@@ -207,9 +210,11 @@ export class View {
         this.right.renderOrder = 2
         this.dust.renderOrder = 2
         this.drops.renderOrder = 3
-        add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
+        add(this.scene, 'posts', posts(), this.light.hull).position.set(-14, 0, 12)
         add(this.scene, 'light-station', cape(), this.light.paint)
         add(this.scene, 'shore', coast(), this.light.paint)
+        add(this.scene, 'tide-line', strand(), this.light.dune)
+        add(this.scene, 'line-drying', washing(), this.light.linen)
     }
     grid(segments: number) {
         const g = new PlaneGeometry(2, 2, segments, segments).rotateX(-Math.PI / 2)
@@ -248,7 +253,9 @@ export class View {
         this.cove.update(s)
         const bob =
             amplitude * (1 - s.hand.grip) * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
-        cam.position.set(s.x, title ? 1.14 : s.y + bob, s.z)
+        const rung =
+            s.attached === 'pier' ? ease(clock - s.arrived, 0.66, 2.3) * (1 - ease(t, tide.gather, tide.below)) : 0
+        cam.position.set(s.x, title ? 1.14 : s.y + bob + 0.436 * rung, s.z)
         cam.rotation.set(
             title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch + amplitude * 0.046 * s.hand.recoil,
             -s.yaw,

@@ -90,20 +90,16 @@ function finish(rgb: Ray) {
 }
 function sky(dir: Ray) {
     const y = dir.y.max(0)
-    const theta = atan(dir.x, dir.z.negate())
-    const u = theta
+    const theta = atan(dir.x, dir.z.negate().max(0.09))
+    const front = theta
         .mul(0.159154943)
         .add(sin(theta).mul(0.143))
         .add(sin(theta.mul(2)).mul(0.025))
         .add(0.41)
-    const longitude = fract(u.add(0.09)).mul(0.905).sub(0.043)
+    const inland = dir.x.mul(0.355).add(0.57)
+    const u = mix(front, inland, smoothstep(-0.28, 0.34, dir.z))
     const v = y.mul(0.95).add(0.019)
-    const fade = smoothstep(-0.043, 0.047, longitude)
-    const clouds = mix(
-        texture(panorama, vec2(longitude.add(0.905).min(0.955), v)).rgb,
-        texture(panorama, vec2(longitude, v)).rgb,
-        fade,
-    )
+    const clouds = texture(panorama, vec2(u, v)).rgb
     const high = mix(clouds, vec3(0.093, 0.372, 0.779), smoothstep(0.73, 1, y))
     const disc = dot(dir, sun).max(0)
     const base = mix(vec3(1, 0.869, 0.69), high, smoothstep(-0.1, 0.14, y))
@@ -147,6 +143,7 @@ export class Light {
     readonly paint = this.land(false)
     readonly hands = this.land(false)
     readonly lift = uniform(0)
+    readonly dune = this.land(false, false, 'dune')
     readonly vinyl = this.land(false, false, 'vinyl')
     readonly hull = this.land(false, false, 'wood')
     readonly linen = this.land(false, false, 'cloth')
@@ -258,7 +255,15 @@ export class Light {
         const hull = length(positionWorld.xz.sub(this.boat.xz).mul(vec2(0.32, 1.01)))
         const ruffle = smoothstep(0.92, 1.22, hull).oneMinus().add(ringFoam).mul(this.swell)
         const bubbles = smoothstep(0.44, 0.74, fine.x.add(cap.b.mul(0.51))).mul(ruffle)
-        const air = mix(wake, vec3(0.865, 1, 0.996), cuts.add(bubbles).clamp()).add(vec3(1, 0.67, 0.34).mul(glint))
+        const swash = positionWorld.z
+            .sub(22.61)
+            .sub(sin(uv.x.mul(0.77)).mul(0.44))
+            .sub(sin(uv.x.mul(1.852)).mul(0.23))
+        const lip = swash.sub(positionWorld.y.mul(2.42)).add(fine.y.mul(0.17))
+        const wash = smoothstep(-0.39, 0.9, lip).mul(smoothstep(0.27, 0.64, cap.a.add(fine.g.mul(0.26))))
+        const air = mix(wake, vec3(0.865, 1, 0.996), cuts.add(bubbles).add(wash).clamp()).add(
+            vec3(1, 0.67, 0.34).mul(glint),
+        )
         // A wide-angle mask compresses Snell's cone when looking straight up. A small
         // slope changes the rim a great deal more than the center of the window.
         const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
@@ -284,7 +289,7 @@ export class Light {
         this.sea.fragmentNode = vec4(rgb.mul(rgb), 1)
         this.sea.forceSinglePass = true
     }
-    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'vinyl' | 'paint' = 'paint') {
+    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'vinyl' | 'dune' | 'paint' = 'paint') {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
         const t = this.time
@@ -312,6 +317,30 @@ export class Light {
         const gleam = pow(dot(normalize(sun.sub(ray)), n).abs(), 89)
         const reflected = vec3(1, 0.85, 0.61).mul(gleam.mul(0.61).add(fresnel.mul(0.108)))
         let lit: Ray = raw.mul(light).add(reflected)
+        if (surface === 'dune' || shelf) {
+            const sandUV = at.xz.add(sin(at.zx.mul(3)).mul(0.024))
+            const sandgrain = texture(fabric, fract(sandUV.mul(0.58)).mul(0.47).add(vec2(0.515, 0.516)))
+            const corrugation = cos(
+                at.z
+                    .mul(21)
+                    .add(sin(at.x.mul(4)))
+                    .add(sin(at.z.mul(2.7).add(at.x.mul(1.3)))),
+            )
+            const ridges = corrugation.mul(0.088).add(0.904)
+            const damp = smoothstep(0.14, 0.48, at.y.add(sin(at.x.mul(3).add(t.mul(1.36))).mul(0.064)))
+            const washed = mix(vec3(0.63, 0.64, 0.79), vec3(0.99, 1.03, 1.09), damp)
+            lit = lit
+                .mul(sandgrain.g.mul(1.25).add(0.085))
+                .mul(ridges)
+                .mul(shelf ? vec3(1) : washed)
+            if (!shelf) {
+                const waterline = sin(at.x.mul(1.34).add(t.mul(2.5)))
+                    .mul(0.037)
+                    .add(sin(t.mul(1.74)).mul(0.095))
+                const froth = smoothstep(0.04, 0.112, at.y.sub(waterline).sub(0.137).sub(sandgrain.r.mul(0.078)).abs())
+                lit = mix(lit, vec3(0.91, 1, 0.967), froth.oneMinus().mul(smoothstep(0.43, 0.87, sandgrain.g)))
+            }
+        }
         if (surface === 'vinyl') {
             const side = dot(n, normalize(vec3(-0.54, 0.88, 0.28)))
                 .mul(0.39)

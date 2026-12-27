@@ -1,38 +1,117 @@
 import { cove } from './hatch.ts'
 import { forTwo } from './holiday.ts'
-import { Paint, cream, ink, red, gold } from './paint.ts'
+import { Paint, cream, ink, red, gold, hash } from './paint.ts'
+import { hemp } from './rig.ts'
 
+function decking(p: Paint, start: number, end: number) {
+    for (let i = start; i < end; i++) {
+        const z = i * 0.34 - 0.29
+        const x = (hash(i) - 0.5) * 0.031
+        const c = i % 3 === 0 ? 0xc28955 : i % 2 ? 0xd28a49 : 0xb97541
+        p.box(0x633a25, 0, 0.567, z, 2.78, 0.063, 0.343)
+        p.box(c, x, 0.612, z, 2.81, 0.108, 0.321)
+        for (const s of [-1, 1]) {
+            p.rod(0xf1b872, x - 1.401, 0.657, z + s * 0.155, x + 1.401, 0.657, z + s * 0.155, 0.009)
+            for (const sign of [-1, 1]) {
+                const u = 1.205 * sign
+                p.drum(0x5e402e, u, 0.667, z + s * 0.106, 0.021, 0.024, 0.006)
+                p.drum(0xac9c70, u, 0.669, z + s * 0.106, 0.014, 0.017, 0.005)
+            }
+        }
+    }
+}
+function piling(p: Paint, x: number, z: number) {
+    p.drum(0x714128, x, -2, z, 0.168, 0.192, 6.5)
+    p.drum(0x145260, x, 0.762, z, 0.171, 0.176, 0.96)
+    p.drum(0x483927, x, 0.103, z, 0.178, 0.184, 0.277)
+    p.drum(0x294738, x, -0.192, z, 0.186, 0.177, 0.38)
+    p.drum(cream, x, 1.229, z, 0.185, 0.185, 0.103)
+    p.drum(gold, x, 1.285, z, 0.163, 0.19, 0.064)
+    p.drum(0xbb7526, x, 1.318, z, 0.114, 0.115, 0.008)
+    for (let j = 0; j <= 102; j++) {
+        const a = j * 2.4 + x + z
+        const r = 0.012 + hash(a) * 0.036
+        const y = hash(j + x) * 0.56 - 0.36
+        p.rock(j % 3 ? 0x988768 : 0xf2d595, x + Math.sin(a) * 0.175, y, z + Math.cos(a) * 0.175, r, r * 1.1, r)
+    }
+    for (let j = 0; j < 144; j++) {
+        const a = j * 0.185
+        const u = (j + 1) * 0.185
+        const y = 0.842 + j * 0.00121
+        p.rod(
+            j % 3 ? 0xb08051 : 0xe4b878,
+            x + Math.cos(a) * 0.188,
+            y,
+            z + Math.sin(a) * 0.188,
+            x + Math.cos(u) * 0.188,
+            y + 0.00121,
+            z + Math.sin(u) * 0.188,
+            0.023,
+        )
+    }
+}
 export function posts() {
     const p = new Paint()
     forTwo(p)
     cove(p)
     // The first five planks lift away with the ladder.
-    p.box(red, 0, 0.44, 6.95, 2.84, 0.25, 11.6)
-    for (let i = 5; i < 38; i++) {
-        p.box(i % 2 === 0 ? 0xf8be7a : 0xf7cf87, 0, 0.61, i * 0.34 - 0.29, 2.81, 0.11, 0.326)
-    }
+    p.box(0xc34523, 0, 0.44, 6.95, 2.84, 0.25, 11.6)
+    decking(p, 5, 38)
     for (let i = 0; i <= 4; i++) {
-        for (const j of [-1, 1]) {
-            p.drum(ink, j * 1.56, -2, i * 3, 0.165, 0.195, 6.5)
-            p.drum(gold, j * 1.56, 1.25, i * 3, 0.19, 0.19, 0.12)
+        for (const s of [-1, 1]) {
+            const x = s * 1.56
+            piling(p, x, i * 3)
+            if (i > 0) {
+                hemp(p, x, 0.93, i * 3 - 3, x, 0.93, i * 3, 0.026, 0.24)
+            }
+            p.box(0x5e3c31, x * 0.76, 0.17, i * 3, 0.155, 0.27, 2.61)
         }
     }
     return p.geometry()
 }
 export function pier() {
     const p = new Paint()
-    p.box(red, 0, 0.44, 0.39, 2.84, 0.25, 1.7)
-    for (let i = 0; i < 5; i++) {
-        p.box(i % 2 === 0 ? 0xf8be7a : 0xf7cf87, 0, 0.61, i * 0.34 - 0.29, 2.81, 0.11, 0.326)
+    p.box(0xb4341f, 0, 0.44, 0.39, 2.84, 0.25, 1.7)
+    p.box(0x8c452f, 0, 0.319, 0.39, 2.85, 0.068, 1.709)
+    decking(p, 0, 5)
+    for (const sign of [-1, 1]) {
+        const x = sign * 0.39
+        p.rod(0xc6d1ce, x, -1.32, -0.75, x, 1, -0.75, 0.046)
+        p.rod(0xc6d1ce, x, 1, -0.16, x, 0.62, -0.16, 0.046)
+        for (let i = 0; i < 24; i++) {
+            const a = (i * Math.PI) / 24
+            const b = ((i + 1) * Math.PI) / 24
+            p.rod(
+                0xd8e6e9,
+                x,
+                1 + Math.sin(a) * 0.295,
+                -0.455 - 0.295 * Math.cos(a),
+                x,
+                1 + Math.sin(b) * 0.295,
+                -0.455 - 0.295 * Math.cos(b),
+                0.047,
+            )
+        }
+        p.drum(0x496472, x, 0.681, -0.16, 0.082, 0.097, 0.03)
+        p.drum(0x157989, x, 0.908, -0.75, 0.053, 0.053, 0.291)
+        for (const y of [0.416, 0.639, 0.74, 1.056]) {
+            p.drum(0x8d643e, x, y, -0.75, 0.057, 0.057, 0.027)
+        }
+        p.box(0x594530, x, 0.503, -0.584, 0.078, 0.136, 0.282)
     }
-    for (const j of [-1, 1]) {
-        p.rod(cream, j * 0.39, -1.32, -0.75, j * 0.39, 1.15, -0.75, 0.045)
-        p.rod(cream, j * 0.39, 1.15, -0.75, j * 0.39, 1.15, -0.16, 0.045)
-        p.rod(cream, j * 0.39, 1.15, -0.16, j * 0.39, 0.62, -0.16, 0.045)
-    }
-    p.box(cream, 0, 0.522, -0.75, 0.82, 0.232, 0.15)
-    for (let i = 0; i < 5; i++) {
-        p.box(cream, 0, -1.25 + i * 0.32, -0.75, 0.82, 0.085, 0.15)
+    for (let i = 0; i <= 5; i++) {
+        const y = i === 5 ? 0.522 : -1.25 + i * 0.32
+        const h = i === 5 ? 0.232 : 0.076
+        p.box(i === 5 ? 0xe9dec6 : 0xc2bdbc, 0, y, -0.75, 0.82, h, 0.15)
+        for (const s of [-1, 1]) {
+            const x = s * 0.323
+            p.rod(0x775542, x, y, -0.82, x, y, -0.831, 0.024)
+            p.rod(0xc2ba93, x, y, -0.831, x, y, -0.836, 0.017)
+            p.rod(0xfdf1d4, -0.414, y + s * (h / 2 - 0.006), -0.823, 0.414, y + s * (h / 2 - 0.006), -0.823, 0.008)
+        }
+        for (let j = -2; j <= 2; j++) {
+            p.rod(0x637478, -0.338, y + h / 2, -0.75 + j * 0.025, 0.338, y + h / 2, -0.75 + j * 0.025, 0.005)
+        }
     }
     return p.geometry()
 }
@@ -62,25 +141,30 @@ export function pen() {
     return p.geometry()
 }
 
+function panel(p: Paint, side: number, up: number) {
+    const length = up === 1 ? 1 : -1.5
+    for (let row = 0; row < 16; row++) {
+        const shade = up * side > 0 ? red : gold
+        const c = row === 15 || row === 11 || row === 10 ? cream : shade
+        for (let i = 0; i <= 12; i++) {
+            const k = p.positions.length / 3
+            for (const t of [row / 16, (row + 1) / 16]) {
+                const x = ((side * i) / 12) * t
+                const y = length * (1 - i / 12) * t
+                const height = 0.18 * x * x - 0.12 * Math.min(0, y) - 0.14 * Math.sin((i / 12) * Math.PI) * t
+                p.vertex(x, y, height, c, 0.89 + 0.11 * Math.sin((i / 12) * Math.PI))
+            }
+            if (i > 0) {
+                p.indices.push(k - 2, k - 1, k, k, k - 1, k + 1)
+            }
+        }
+    }
+}
 export function kite() {
     const p = new Paint()
     for (const side of [-1, 1]) {
         for (const up of [-1, 1]) {
-            const length = up === 1 ? 1 : -1.5
-            for (let row = 0; row < 16; row++) {
-                const shade = up * side > 0 ? red : gold
-                const c = row === 15 || row === 11 || row === 10 ? cream : shade
-                for (let i = 0; i <= 12; i++) {
-                    const k = p.positions.length / 3
-                    for (const t of [row / 16, (row + 1) / 16]) {
-                        const x = ((side * i) / 12) * t
-                        const y = length * (1 - i / 12) * t
-                        const height = 0.18 * x * x - 0.12 * Math.min(0, y) - 0.14 * Math.sin((i / 12) * Math.PI) * t
-                        p.vertex(x, y, height, c, 0.89 + 0.11 * Math.sin((i / 12) * Math.PI))
-                    }
-                    if (i > 0) p.indices.push(k - 2, k - 1, k, k, k - 1, k + 1)
-                }
-            }
+            panel(p, side, up)
         }
         p.rod(0x7c3f25, 0, 0, 0, side, 0, 0.18, 0.013)
     }
