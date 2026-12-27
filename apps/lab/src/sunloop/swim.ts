@@ -293,8 +293,12 @@ export class Swim {
         const down = this.diving && !this.catching
         const shelf = this.probing ? 9 : 18
         const arrest = this.guide && this.targetY < -1 && this.y < this.targetY + 0.08
+        const heave = ease(t, tide.measure, tide.measure + 7) * (1 - ease(t, tide.gather, tide.below))
+        const dip = heave * (3.6 + Math.sin(((t - tide.measure) * tau) / course.foldS) * 2.3)
         const taken =
-            42 * this.sink ** 2 + (this.isLast('dive') ? 9 * ease(t, tide.measure, tide.gather) * (1 - this.sink) : 0)
+            dip +
+            42 * this.sink ** 2 +
+            (this.isLast('dive') ? 9 * ease(t, tide.measure, tide.gather) * (1 - this.sink) : 0)
         const lift = clamp(
             (this.surface + (this.aboard && t < tide.gather ? 1.84 : 0.33) - this.y - taken) * 5,
             -3.5,
@@ -304,6 +308,9 @@ export class Swim {
             ((down && this.sink === 0 ? (arrest || this.depth > shelf ? 0 : -pace.diveMps) : lift) - this.vy) * dt * 5
         this.y = Math.max(sand(this.x, this.z) + 0.52, this.y + dt * this.vy)
         underway(this)
+        const draw = dt * ease(t, tide.measure + 6, tide.below) * 1.18
+        this.x -= this.x * draw
+        this.z += (-course.sweepM - 24 - this.z) * draw
         if (!this.trip && !this.attached) {
             collect(this)
         }
@@ -314,9 +321,9 @@ export class Swim {
             this.turn === 0 &&
             this.tilt === 0
         ) {
-            let tilt = -0.48 + 1.92 * ease(t, tide.gather, tide.below)
+            let tilt = -0.05 + 1.52 * ease(t, tide.gather, tide.below)
             if (this.isLast('float')) {
-                tilt = -0.44 + 1.98 * ease(t, tide.gather - 3, tide.below - 5)
+                tilt = -0.04 + 1.6 * ease(t, tide.gather - 3, tide.below - 5)
             }
             this.look(delta(this.angle - this.yaw) * dt * 0.35, (tilt - this.pitch) * dt * 0.4)
         }

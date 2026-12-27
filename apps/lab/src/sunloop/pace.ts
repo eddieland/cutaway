@@ -44,7 +44,7 @@ export const course = {
     shadeWidthM: 13,
     shadowSpeed: 1.55,
     sweepM: 110,
-    foldWidthM: 11,
+    radiusM: 180,
     foldS: 17,
 }
 

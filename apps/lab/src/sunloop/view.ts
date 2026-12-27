@@ -3,12 +3,13 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
-import { pleats, particles, lights } from './deep.ts'
+import { particles, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
 import { actions, course, tide, reprieve } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
+import { Pleater } from './pleater.tsl.ts'
 import { ease, wave } from './swim.ts'
 import type { Swim } from './swim.ts'
 
@@ -82,7 +83,8 @@ export class View {
     readonly ring = add(this.scene, 'gold', hoop(), this.light.paint)
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
     readonly gulls = add(this.scene, 'gulls', birds(), this.light.paint)
-    readonly deep = add(this.scene, 'pleats', pleats(), this.light.paint)
+    readonly animal = new Pleater(this.light)
+    readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
     readonly bubbles = add(this.scene, 'bubbles', particles(0xb5f9ff), this.light.paint)
     readonly spill = add(this.scene, 'spill', particles(0xffebc5), this.light.paint)
     readonly echo = add(this.scene, 'reply', hoop(), this.light.paint)
@@ -191,13 +193,8 @@ export class View {
         this.ring.visible = s.showRing
         this.ring.rotation.x = s.leg === 10 ? Math.PI / 2 : 0
         this.deep.visible = t >= tide.measure
-        const pass = (t - tide.measure) / course.foldS
-        this.deep.position.set(
-            s.x + ((pass % 1) - 0.5) * course.foldWidthM,
-            -27 + 23 * ease(t, tide.measure, tide.gather) - 32 * s.sink ** 2,
-            s.z - 6,
-        )
-        this.deep.rotation.z = 0.12 * Math.sin(pass)
+        this.deep.position.set(0, -2, -course.sweepM - 24)
+        this.animal.update(s)
         this.bubbles.visible = t >= tide.backwash && t < tide.lull
         this.bubbles.position.set(s.x + (clock % 4) - 2, s.y - 3 + (clock % 3), s.z - 2)
         this.bubbles.rotation.z = -0.55
