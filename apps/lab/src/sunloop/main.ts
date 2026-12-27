@@ -3,6 +3,7 @@ import { createGfx } from '@cutaway/gfx'
 import { badge, entries, feedback, visit, distanceTo, nearby, stops } from './attempts.ts'
 import { actions, tide } from './pace.ts'
 import { instruction } from './relay.ts'
+import { Sound } from './sound.ts'
 import { Swim, delta } from './swim.ts'
 import { View } from './view.ts'
 
@@ -35,6 +36,16 @@ const play = element('play')
 const result = element('result')
 const query = new URLSearchParams(location.search)
 const s = new Swim()
+const sound = new Sound()
+const mute = element<HTMLInputElement>('mute')
+const volume = element('volume')
+function audible() {
+    volume.textContent = mute.checked ? 'Sound off' : 'Sound on'
+    volume.setAttribute('aria-pressed', String(!mute.checked))
+    sound.enable(
+        !title && !menu.open && !chart.open && !s.clock.paused && !mute.checked && !document.hidden && !s.finished,
+    )
+}
 const touch = matchMedia('(pointer:coarse)').matches
 const directions = touch ? 'Drag to look · Hold Swim to follow' : 'WASD to swim · Drag to look · Space to dive'
 gentle.checked = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -55,6 +66,7 @@ function openMenu() {
     element('directions').textContent = `${directions}. Tap the arrow to face the next ring. Dive again to come up.`
     element('resume').textContent = title ? 'Back' : 'Keep swimming'
     menu.showModal()
+    audible()
 }
 function submerge() {
     if (!s.catching) {
@@ -76,6 +88,7 @@ function openChart() {
         places.append(button)
     }
     chart.showModal()
+    audible()
 }
 function input() {
     explore.onclick = openChart
@@ -84,8 +97,20 @@ function input() {
         then = 0
     }
     use.onclick = () => visit(s, s.trip || s.attached ? null : nearby(s))
-    start.onclick = begin
-    element('again').onclick = begin
+    const launch = () => {
+        begin()
+        audible()
+    }
+    start.addEventListener('click', launch)
+    volume.addEventListener('click', () => {
+        mute.checked = !mute.checked
+        audible()
+    })
+    mute.addEventListener('change', audible)
+    menu.addEventListener('close', audible)
+    chart.addEventListener('close', audible)
+    document.addEventListener('visibilitychange', audible)
+    element('again').onclick = launch
     element('about').onclick = openMenu
     element('pause').onclick = openMenu
     element('resume').onclick = () => menu.close()
@@ -237,6 +262,10 @@ async function main() {
             }
         }
         draw()
+        sound.update(s)
+        if (s.finished) {
+            audible()
+        }
     }
     resize()
     low.onchange = resize

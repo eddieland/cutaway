@@ -2,7 +2,7 @@ import { FixedClock } from '@cutaway/core'
 
 import type { Attempt } from './attempts.ts'
 import { berth, underway } from './attempts.ts'
-import { actions, course, pace, reprieve, tide } from './pace.ts'
+import { actions, course, mix, pace, reprieve, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
 export const tau = Math.PI * 2
@@ -103,6 +103,11 @@ export class Swim {
     vx = 0
     vz = 0
     vy = 0
+    breath = 0
+    beatAt = 0
+    bpm = mix.restBpm
+    gasp = -10
+    chime = -10
     stroke = 0
     effort = 0
     air = 1
@@ -159,7 +164,10 @@ export class Swim {
         this.shipZ = -6 - 8 * ease(t, tide.stern, tide.undertow) - this.offset
         const slide = ease(this.clock.timeS - this.arrived, 14, 23) * (this.choice === 'boat' ? 1 : 0)
         this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))
-        const raft = ease(this.clock.timeS - this.began.pier, 16, 28)
+        const raft = Math.max(
+            ease(t, tide.lip, tide.open),
+            ease(this.clock.timeS - this.began.pier, reprieve.pier, reprieve.pier + 12),
+        )
         this.pierX = -14 + 5 * raft
         this.pierZ = 12 - 11 * raft - this.offset - 19 * ease(t, tide.lip, tide.open)
         this.pierY = raft * 0.28 - (this.isLast('pier') ? ease(t, tide.gather, tide.below) * 18 : 0)
@@ -256,6 +264,24 @@ export class Swim {
         this.x = clamp(this.x + dt * (this.vx + back * 0.68 + drift * 1.4 - this.x * guideHome * 0.14), -31, 31)
         const vz = this.vz - pull * 0.87 - current - (this.z + this.offset + 13) * guideHome * 0.14
         this.z = clamp(this.z + dt * vz - (this.offset - previous), -41 - this.offset, 21 - this.offset)
+        if (this.depth > 0.25) {
+            this.gasp = Infinity
+        }
+        if (this.depth === 0 && this.gasp === Infinity) {
+            this.gasp = this.clock.timeS
+        }
+        this.breath += (dt * tau * (1 + 0.52 * this.effort)) / mix.inhaleS
+        const pulse =
+            this.attached === 'float'
+                ? mix.restBpm - 9
+                : Math.max(
+                      mix.restBpm + (mix.swimBpm - mix.restBpm) * this.effort,
+                      mix.deepBpm * ease(t, tide.measure, tide.below),
+                  )
+        this.bpm += (pulse - this.bpm) * dt * 0.6
+        if (this.clock.timeS - this.beatAt >= 60 / this.bpm) {
+            this.beatAt = this.clock.timeS
+        }
         this.air = clamp(this.air + dt * (this.depth > 0.05 ? -1 / pace.lungsS : 1 / pace.refillS))
         if (this.air <= 0.2) {
             this.diving = false

@@ -47,7 +47,9 @@
             </div>
             <div class="start">
                 <button class="primary" id="start" disabled>Filling the bay…</button>
-                <button id="about">About</button>
+                <div class="links">
+                    <button id="volume" aria-pressed="true">Sound on</button><button id="about">About</button>
+                </div>
             </div>
         </main>
         <div id="play" hidden>
@@ -85,6 +87,7 @@
             <h2>Pippin Bay</h2>
             <p id="story">A short swim about deep water and something in it.</p>
             <p id="directions"></p>
+            <label>Sound off<input type="checkbox" id="mute" /></label>
             <label>Gentle motion<input type="checkbox" id="gentle" /></label>
             <label>Lower detail<input type="checkbox" id="low" /></label>
             <button class="primary" id="resume">Back</button>

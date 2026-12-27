@@ -235,6 +235,7 @@ export function collect(s: Swim) {
     }
     if (ok && s.time - s.lastRing > 0.65) {
         s.rings++
+        s.chime = s.clock.timeS
         s.lastRing = s.time
         s.carry = false
         s.done = s.leg >= 3 && s.leg !== 13

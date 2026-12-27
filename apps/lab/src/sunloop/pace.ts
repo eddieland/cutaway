@@ -51,3 +51,18 @@ export const course = {
 // Each hold can postpone the tide once. Seven holds together buy 79 seconds.
 export const reprieve = { boat: 14, pier: 16, pen: 11, bell: 12, kite: 9, dive: 10, float: 7 }
 export const actions = { replyS: 4.6, reachM: 3.8, graceS: 3, breakS: 9, returnS: 5, lastCall: 352 }
+
+export const mix = {
+    master: 0.62,
+    sea: 0.33,
+    breeze: 0.11,
+    breath: 0.26,
+    heart: 0.145,
+    drone: 0.074,
+    gull: 0.034,
+    inhaleS: 4.9,
+    restBpm: 59,
+    swimBpm: 102,
+    deepBpm: 116,
+    lowHz: 41,
+}
