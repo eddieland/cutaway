@@ -67,6 +67,27 @@ export function posts() {
     }
     return p.geometry()
 }
+// Sweep a single polished rail from below the rungs to the bolted socket.
+// The radial color wash catches sand below and sky above the chrome.
+function handrail(p: Paint, x: number) {
+    for (let i = -1; i <= 49; i++) {
+        const a = (Math.min(48, Math.max(0, i)) * Math.PI) / 48
+        const y = i < 0 ? -1.32 : i === 49 ? 0.65 : 1
+        for (let j = 0; j < 32; j++) {
+            const phase = (Math.PI * j) / 16
+            const r = 0.295 + 0.046 * Math.sin(phase)
+            const up = Math.sin(a) * Math.sin(phase)
+            const c = up < -0.29 ? 0xb09877 : up < 0.04 ? 0x477a8a : 0xbfdde6
+            const glint = Math.cos(phase - 0.72) ** 26
+            const k = p.positions.length / 3
+            const n = j === 31 ? k - 31 : k + 1
+            p.vertex(x + Math.cos(phase) * 0.046, y + Math.sin(a) * r, -0.455 - Math.cos(a) * r, c, 0.92 + glint * 0.9)
+            if (i >= 0) {
+                p.indices.push(k - 32, k, n, k - 32, n, n - 32)
+            }
+        }
+    }
+}
 export function pier() {
     const p = new Paint()
     p.box(0xb4341f, 0, 0.44, 0.39, 2.84, 0.25, 1.7)
@@ -74,21 +95,13 @@ export function pier() {
     decking(p, 0, 5)
     for (const sign of [-1, 1]) {
         const x = sign * 0.39
-        p.rod(0xc6d1ce, x, -1.32, -0.75, x, 1, -0.75, 0.046)
-        p.rod(0xc6d1ce, x, 1, -0.16, x, 0.62, -0.16, 0.046)
-        for (let i = 0; i < 24; i++) {
-            const a = (i * Math.PI) / 24
-            const b = ((i + 1) * Math.PI) / 24
-            p.rod(
-                0xd8e6e9,
-                x,
-                1 + Math.sin(a) * 0.295,
-                -0.455 - 0.295 * Math.cos(a),
-                x,
-                1 + Math.sin(b) * 0.295,
-                -0.455 - 0.295 * Math.cos(b),
-                0.047,
-            )
+        handrail(p, x)
+        for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3
+            p.drum(0x84969e, x + 0.067 * Math.sin(a), 0.698, -0.16 + 0.067 * Math.cos(a), 0.008, 0.011, 0.011)
+        }
+        for (let i = 0; i < 23; i++) {
+            p.drum(i % 2 ? 0x0b6379 : 0x20838a, x, 0.772 + i * 0.012, -0.75, 0.054, 0.055, 0.007)
         }
         p.drum(0x496472, x, 0.681, -0.16, 0.082, 0.097, 0.03)
         p.drum(0x157989, x, 0.908, -0.75, 0.053, 0.053, 0.291)

@@ -93,7 +93,10 @@ export function boat() {
     p.tri(red, 0, 6.68, 0, -1.17, 6.39, 0.18, 0, 6.27, 0.06)
     for (const side of [-1, 1]) {
         const top = side > 0 ? 6.17 : 6.44
-        p.rod(teak, 0, top, 0, 3.46 * side, 0.764, 0, 0.014)
+        // The backstay clears even the fullest part of the billowing main.
+        const anchor = side < 0 ? 0.489 : 0
+        p.rod(teak, 0, top + 0.121, 0, 3.46 * side, 0.764, anchor, 0.014)
+        p.drum(brass, 3.46 * side, 0.802, anchor, 0.027, 0.041, 0.104)
         p.rod(teak, 0, 6.07, 0, -0.28, 0.625, side * 1.01, 0.011)
         p.rod(brass, 0, 4.88, 0, 0.08, 0.633, side * 1.03, 0.012)
         p.rod(cream, 0.09 * side, top - 0.1, 0, 0.09 * side, 1, 0.052, 0.01)
