@@ -3,12 +3,12 @@ import { ResolutionGovernor } from '../breaker/core/governor.ts'
 import { STEP_S } from '../breaker/core/rider.ts'
 import { Eye } from '../breaker/eye.ts'
 import { deck } from '../breaker/hud.ts'
-import { AMBER, SAVE, Ride, blocks, crack } from '../breaker/room.ts'
+import { paint, SAVE, Ride, blocks, strike } from '../breaker/room.ts'
 import { water } from '../breaker/three.ts'
 import { manual, ready } from '../probe.ts'
 
 const hud = deck()
-const sea = await water(hud.canvas, () => AMBER)
+const sea = await water(hud.canvas, paint)
 const governor = new ResolutionGovernor(Math.min(1.5, devicePixelRatio))
 function fit() {
     sea.resize(innerWidth, innerHeight, governor.ratio)
@@ -74,9 +74,9 @@ class Game {
         const hit = this.ride.step(this.steer)
         this.eye.move(this.ride)
         if (hit !== -1) {
-            this.ride.color = AMBER
+            this.ride.color = paint(hit)
             if (this.audio) {
-                crack(this.audio, 740, 'triangle')
+                strike(this.audio, hit)
             }
             if (this.ride.score > this.best) {
                 this.best = this.ride.score

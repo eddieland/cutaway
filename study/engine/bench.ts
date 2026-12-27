@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 
 import type { Browser, CDPSession, Page } from 'playwright'
 
-import { AMBER, SAVE, START, END } from './breaker/room.ts'
+import { AMBER, PULSE, SAVE, START, END } from './breaker/room.ts'
 import { browser, bundle, serve } from './bundle.ts'
 import { contrast } from './contrast.ts'
 
@@ -125,7 +125,7 @@ async function replay(page: Page, cdp: CDPSession, id: string) {
     const frames = await measure(page)
     const second = await advance(page, 6)
     assert.equal(second.score, 2)
-    assert.equal(second.color, AMBER)
+    assert.equal(second.color, PULSE)
     await picture(page, `${id}-burst`)
     await advance(page, 574)
     await page.mouse.up()
@@ -134,7 +134,7 @@ async function replay(page: Page, cdp: CDPSession, id: string) {
     assert.equal(end.score, 4)
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), SAVE), '4')
     const sounds = await page.evaluate(() => document.body.dataset['sounds'])
-    assert.equal(sounds, 'triangle triangle triangle triangle')
+    assert.equal(sounds, 'triangle sawtooth triangle sawtooth')
     return { approach, first, near, second, end, range, sounds, ...frames }
 }
 

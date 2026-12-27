@@ -4,6 +4,7 @@ import { createRider, dropIn } from './core/rider.ts'
 export const START = 930
 export const END = 1680
 export const AMBER = 0xff8827
+export const PULSE = 0xff207c
 export const SAVE = 'breaker-study/room-1'
 export const COLUMNS = 360
 export const SHARDS = 24
@@ -15,6 +16,18 @@ export const blocks = [
     { x: 1380, y: 18, z: 143 },
     { x: 1540, y: 37, z: 143 },
 ]
+
+export function paint(index: number) {
+    return index % 2 === 1 ? PULSE : AMBER
+}
+
+export function strike(ctx: AudioContext, index: number) {
+    if (paint(index) === PULSE) {
+        crack(ctx, 196, 'sawtooth')
+    } else {
+        crack(ctx, 740, 'triangle')
+    }
+}
 
 export class Ride {
     readonly rider = createRider()
@@ -49,7 +62,7 @@ export class Ride {
 }
 
 // Short sound effect. The caller owns gesture unlock, mute and failure handling.
-export function crack(ctx: AudioContext, hz: number, type: OscillatorType) {
+function crack(ctx: AudioContext, hz: number, type: OscillatorType) {
     const now = ctx.currentTime
     const voice = ctx.createOscillator()
     const volume = ctx.createGain()
@@ -74,6 +87,14 @@ export function burst(ride: Ride, i: number, position: Point) {
     const age = ride.rider.timeS - ride.flashS
     if (age >= 0.6) {
         return false
+    }
+    if (ride.color === PULSE) {
+        const angle = (i / SHARDS) * Math.PI * 2 + age * 3
+        const ring = 0.4 + 9 * age
+        position.x = ride.rider.x + 5
+        position.y = ride.rider.y + 1 + Math.sin(angle) * ring
+        position.z = ride.rider.z + Math.cos(angle) * ring
+        return true
     }
     const a = i * 2.4
     const radius = 0.22 + age * (5 + (i % 6))

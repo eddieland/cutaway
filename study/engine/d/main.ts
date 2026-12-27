@@ -3,7 +3,7 @@
 import { STEP_S } from '../breaker/core/rider.ts'
 import { Eye } from '../breaker/eye.ts'
 import { deck } from '../breaker/hud.ts'
-import { AMBER, SAVE, Ride, blocks, crack } from '../breaker/room.ts'
+import { paint, SAVE, Ride, blocks, strike } from '../breaker/room.ts'
 import { water } from '../breaker/three.ts'
 import { mount } from '../kit/loop.ts'
 import { record } from '../kit/score.ts'
@@ -22,7 +22,7 @@ interface System {
 }
 
 const ui = deck()
-const renderer = await water(ui.canvas, () => AMBER)
+const renderer = await water(ui.canvas, paint)
 const score = record(SAVE, blocks.length)
 const game = { world: new Ride(), audio: null as AudioContext | null }
 const frame: Frame = { dt: 0, paused: true, axis: 0 }
@@ -37,14 +37,14 @@ const camera: System = {
     },
 }
 const fx: System = {
-    onEvent() {
-        game.world.color = AMBER
+    onEvent(block) {
+        game.world.color = paint(block)
     },
 }
 const audio: System = {
-    onEvent() {
+    onEvent(block) {
         if (game.audio) {
-            crack(game.audio, 740, 'triangle')
+            strike(game.audio, block)
         }
     },
 }

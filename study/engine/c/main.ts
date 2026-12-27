@@ -4,12 +4,12 @@ import { ResolutionGovernor } from '../breaker/core/governor.ts'
 import { STEP_S } from '../breaker/core/rider.ts'
 import { Eye } from '../breaker/eye.ts'
 import { deck } from '../breaker/hud.ts'
-import { AMBER, SAVE, blocks, crack, Ride } from '../breaker/room.ts'
+import { paint, SAVE, blocks, strike, Ride } from '../breaker/room.ts'
 import { manual, ready } from '../probe.ts'
 import { water } from './water.ts'
 
 const hud = deck()
-const { engine, scene, draw } = water(hud.canvas, () => AMBER)
+const { engine, scene, draw } = water(hud.canvas, paint)
 const governor = new ResolutionGovernor(Math.min(1.5, devicePixelRatio))
 function fit() {
     engine.setSize(Math.round(innerWidth * governor.ratio), Math.round(innerHeight * governor.ratio))
@@ -106,9 +106,9 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('resize', fit)
 
 function score() {
-    ride.color = AMBER
+    ride.color = paint(ride.hit)
     if (audio) {
-        crack(audio, 740, 'triangle')
+        strike(audio, ride.hit)
     }
     if (ride.score <= best) {
         return

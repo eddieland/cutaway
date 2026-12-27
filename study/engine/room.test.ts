@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { END, Ride, burst } from './breaker/room.ts'
+import { END, Ride, burst, paint, AMBER, PULSE, SHARDS } from './breaker/room.ts'
 import { Quality } from './kit/quality.ts'
 import { record } from './kit/score.ts'
 
@@ -22,6 +22,20 @@ test('a full line, hits only once per plane and shards expire', () => {
     assert.deepEqual(hits, [442, 661, 912, 1159])
     assert.equal(ride.score, 4)
     assert.equal(burst(ride, 0, point), false)
+})
+
+test('pulse blocks draw a ring instead of a stream of fragments', () => {
+    const ride = new Ride()
+    ride.flashS = ride.rider.timeS
+    const point = { x: 0, y: 0, z: 0 }
+    assert.deepEqual([0, 1, 2, 3].map(paint), [AMBER, PULSE, AMBER, PULSE])
+    ride.color = paint(1)
+    for (let i = 0; i < SHARDS; i++) {
+        assert.ok(burst(ride, i, point))
+        assert.equal(point.x, ride.rider.x + 5)
+        const distance = Math.hypot(point.y - ride.rider.y - 1, point.z - ride.rider.z)
+        assert.ok(Math.abs(distance - 0.4) < 1e-10)
+    }
 })
 
 test('drifting misses all four and holding low wipes out', () => {

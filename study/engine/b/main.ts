@@ -1,14 +1,14 @@
 import { STEP_S } from '../breaker/core/rider.ts'
 import { Eye } from '../breaker/eye.ts'
 import { deck } from '../breaker/hud.ts'
-import { AMBER, SAVE, Ride, blocks, crack } from '../breaker/room.ts'
+import { paint, SAVE, Ride, blocks, strike } from '../breaker/room.ts'
 import { water } from '../breaker/three.ts'
 import { mount } from '../kit/loop.ts'
 import { record } from '../kit/score.ts'
 import { manual, ready } from '../probe.ts'
 
 const ui = deck()
-const sea = await water(ui.canvas, () => AMBER)
+const sea = await water(ui.canvas, paint)
 const score = record(SAVE, blocks.length)
 let ride = new Ride()
 let eye = new Eye()
@@ -27,9 +27,9 @@ const game = mount(
             const hit = ride.step(axis)
             eye.move(ride)
             if (hit !== -1) {
-                ride.color = AMBER
+                ride.color = paint(hit)
                 if (ctx) {
-                    crack(ctx, 740, 'triangle')
+                    strike(ctx, hit)
                 }
                 score.offer(ride.score)
             }
