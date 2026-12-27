@@ -1,7 +1,7 @@
 import { createGfx } from '@cutaway/gfx'
 
 import { badge, entries, feedback, visit, distanceTo, nearby, stops } from './attempts.ts'
-import { actions, tide } from './pace.ts'
+import { actions, tide, finalRun, pace } from './pace.ts'
 import { instruction } from './relay.ts'
 import { Sound } from './sound.ts'
 import { Swim, delta } from './swim.ts'
@@ -81,9 +81,12 @@ function openMenu() {
     audible()
 }
 function submerge() {
+    const rise = s.rising
     leaveStop()
-    if (!s.catching) {
-        s.diving = !s.diving
+    if (rise) {
+        s.kickUp()
+    } else if (!s.catching) {
+        s.diving = true
     }
 }
 function openChart() {
@@ -135,6 +138,7 @@ function input() {
     let padY = 0
     swim.addEventListener('pointerdown', (e) => {
         leaveStop()
+        s.glideUntil = s.clock.timeS + pace.assistS
         padX = e.clientX
         padY = e.clientY
         swim.setPointerCapture(e.pointerId)
@@ -147,6 +151,9 @@ function input() {
         const dx = e.clientX - padX
         const dy = e.clientY - padY
         s.guide = Math.hypot(dx, dy) < 12
+        if (!s.guide) {
+            s.glideUntil = -10
+        }
         s.forward = s.guide ? 0 : dy > 30 ? -1 : 1
         s.turn = s.guide ? 0 : Math.max(-1, Math.min(1, dx / 74))
     })
@@ -237,23 +244,24 @@ function hud() {
     const t = s.time
     score.textContent = `${s.rings} ${s.rings === 1 ? 'ring' : 'rings'}`
     help.textContent = t < 9 ? directions : t < 17 ? 'Drag the water to look around' : ''
-    const near = nearby(s)
+    const near = s.leg === 0 || (s.done && t - s.lastRing > 3) || s.leg > 14 ? nearby(s) : null
     task.textContent = feedback(s) || instruction(s)
     explore.hidden = t >= actions.lastCall
     use.hidden = explore.hidden || !(s.trip || s.attached || near)
     use.textContent = s.trip ? 'Stop' : s.attached ? 'Let go' : near ? stops[near] : ''
-    dive.hidden = s.aboard
-    progress.hidden = s.progress === 0 || s.done
+    dive.hidden = s.aboard && t < tide.gather
+    progress.hidden = s.progress === 0 || s.done || Boolean(s.trip || s.attached)
     progress.value = s.progress
-    play.hidden = t > tide.gather + 9
+    play.hidden = t > tide.gather + finalRun.letGoS
     finish.hidden = !s.finished
     if (s.finished) {
         const sec = Math.floor(s.clock.timeS)
         result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  ${badge(s)}`
     }
-    air.hidden = s.air > 0.99 || t > tide.gather
+    air.hidden = s.air > 0.99 || play.hidden
     air.value = s.air
-    dive.textContent = s.diving ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
+    dive.textContent = s.rising ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
+    dive.toggleAttribute('disabled', s.catching && !s.rising)
     const angle = delta(s.angle - s.yaw)
     course.hidden =
         Boolean(s.attached) || (s.done && !s.trip) || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)

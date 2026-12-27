@@ -224,9 +224,6 @@ input {
 }
 #air {
     position: absolute;
-    left: 36%;
-    width: 28%;
-    bottom: calc(98px + var(--foot));
 }
 @media (max-height: 540px) {
     .brand {
@@ -254,7 +251,6 @@ input {
         bottom: 5px;
     }
     #air {
-        bottom: 87px;
     }
 }
 #pause i {
@@ -333,5 +329,44 @@ input {
     }
     h1 {
         font-size: min(15vh, 17vw);
+    }
+}
+#progress,
+#air {
+    width: min(46vw, 218px);
+    height: 13px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 2px solid var(--paper);
+    border-radius: 18px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--ink);
+    box-shadow: 0 1px 6px #082e4599;
+}
+#progress::-webkit-progress-bar,
+#air::-webkit-meter-bar {
+    border: none;
+    height: 100%;
+    background: var(--ink);
+}
+#progress::-webkit-progress-value {
+    background: var(--sun);
+}
+#air {
+    top: calc(var(--top) + 118px);
+}
+#air::-webkit-meter-optimum-value {
+    background: #62e6eb;
+}
+#air::-moz-meter-bar {
+    background: #62e6eb;
+}
+@media (max-height: 540px) {
+    #air {
+        top: 72px;
+    }
+    #progress {
+        top: 52px;
     }
 }

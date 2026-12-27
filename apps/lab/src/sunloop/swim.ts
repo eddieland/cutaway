@@ -91,8 +91,20 @@ export class Swim {
     get aboard() {
         return this.attached === 'boat'
     }
+    get following() {
+        return this.guide || this.clock.timeS < this.glideUntil
+    }
+    get rising() {
+        return this.diving || this.depth > 0.1
+    }
+    kickUp() {
+        this.diving = false
+        if (this.clock.timeS - this.kick >= pace.kickS) {
+            this.kick = this.clock.timeS
+        }
+    }
     get riding() {
-        return this.trip !== null || (this.guide && !this.done && this.leg < 16)
+        return this.trip !== null || (this.following && !this.done && this.leg < 16)
     }
     x = 0
     z = 16
@@ -106,6 +118,8 @@ export class Swim {
     breath = 0
     beatAt = 0
     bpm = mix.restBpm
+    kick = -10
+    glideUntil = -10
     gasp = -10
     chime = -10
     stroke = 0
@@ -254,6 +268,7 @@ export class Swim {
         this.tilt = 0
         this.turn = 0
         this.guide = false
+        this.glideUntil = -10
     }
     goal() {
         const point = lap[this.rings % lap.length]
@@ -335,7 +350,7 @@ export class Swim {
         }
         const down = this.diving && !this.catching
         const shelf = this.probing ? 9 : 18
-        const arrest = this.guide && this.targetY < -1 && this.y < this.targetY + 0.08
+        const arrest = this.following && this.targetY < -1 && this.y < this.targetY + 0.08
         const pass = t - tide.measure
         const heave = ease(pass, 0, finalRun.diveInS) * (1 - ease(pass, finalRun.releaseS, finalRun.breatheS))
         const dip = heave * (3.6 + Math.sin(((t - tide.measure) * tau) / course.foldS) * 2.3)
@@ -348,8 +363,11 @@ export class Swim {
             -3.5,
             2.3,
         )
+        const kick = pace.kickMps * (1 - ease(this.clock.timeS - this.kick, 0, pace.kickS)) * ease(this.depth, 0, 1)
         this.vy +=
-            ((down && this.sink === 0 ? (arrest || this.depth > shelf ? 0 : -pace.diveMps) : lift) - this.vy) * dt * 5
+            ((down && this.sink === 0 ? (arrest || this.depth > shelf ? 0 : -pace.diveMps) : lift + kick) - this.vy) *
+            dt *
+            5
         this.y = Math.max(this.floor(this.x, this.z) + 0.52, this.y + dt * this.vy)
         if (this.done && this.leg === 12 && !this.trip && !this.attached) {
             this.x += (this.shipX + 5.6 - this.x) * dt * 2

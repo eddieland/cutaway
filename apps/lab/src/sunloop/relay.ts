@@ -13,7 +13,7 @@ export const legs = [
     'Carry the ring back to the buoy',
     'Drift up with the bubbles',
     'Float still inside the ring',
-    'Steer your ring into the sun',
+    'Stay inside the sunlit ring',
     'Catch the boat’s trailing rope',
     'Bring the loose rings home',
     'Dive past the edge of the sand',
@@ -35,7 +35,7 @@ const arrivals = [
     'Sunny side up!',
     'Hitch a tow!',
     '',
-    'A clear view!',
+    'Over the lip!',
     '',
     '',
 ]
@@ -54,7 +54,7 @@ const after = [
     'Look for the striped sail',
     'Ride the wake',
     '',
-    'Look back at the beach',
+    'Rise and look for the beach',
 ]
 const beats = Object.values(tide).slice(0, legs.length - 1)
 export function legAt(t: number) {
@@ -83,6 +83,9 @@ export function instruction(s: Swim) {
     if (s.leg === 2 && s.range < 3.1) {
         return 'Stop kicking · Glide!'
     }
+    if (s.leg === 6 && !s.carry && s.depth > 2.2) {
+        return 'Reach for the gold'
+    }
     if (s.leg === 6 && s.carry) {
         return 'Bring it up for air'
     }
@@ -90,19 +93,19 @@ export function instruction(s: Swim) {
         return 'Rise and let go of Swim'
     }
     if (s.leg === 11 && !s.inLight) {
-        return 'Swim out of the shade'
+        return 'Leave the shade · Follow the gold'
     }
     if (s.leg === 13 && s.carry) {
         return 'Take it to the red buoy'
     }
     if (s.leg === 5 && s.range < 4) {
-        return 'Keep kicking to pull it taut'
+        return 'Hold Swim to pull it taut'
     }
     if (s.leg === 9 && s.depth < 0.2 && s.progress === 0) {
         return 'Dip under the bubbles, then rise'
     }
     if (s.leg === 10 && s.range < 2.4) {
-        return 'Let go and float'
+        return 'Release Swim · Float still'
     }
     if (s.leg === 16 && s.time >= tide.gather) {
         return ''
