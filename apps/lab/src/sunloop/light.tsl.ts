@@ -145,6 +145,7 @@ export class Light {
     readonly paint = this.land(false)
     readonly hands = this.land(false)
     readonly lift = uniform(0)
+    readonly coast = this.land(false, false, 'shore')
     readonly dune = this.land(false, false, 'dune')
     readonly fish = this.land(false, false, 'scales')
     readonly patina = this.land(false, false, 'metal')
@@ -333,7 +334,7 @@ export class Light {
     land(
         grass: boolean,
         shelf = false,
-        surface: 'wood' | 'cloth' | 'vinyl' | 'metal' | 'scales' | 'dune' | 'paint' = 'paint',
+        surface: 'wood' | 'cloth' | 'vinyl' | 'metal' | 'scales' | 'dune' | 'shore' | 'paint' = 'paint',
     ) {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
@@ -365,6 +366,25 @@ export class Light {
         const gleam = pow(dot(normalize(sun.sub(ray)), n).abs(), 89)
         const reflected = vec3(1, 0.85, 0.61).mul(gleam.mul(0.61).add(fresnel.mul(0.108)))
         let lit: Ray = raw.mul(light).add(reflected)
+        if (surface === 'shore') {
+            const green = smoothstep(0.06, 0.23, raw.g.sub(raw.b.max(raw.r.mul(0.81))))
+            const gust = sin(at.x.add(at.z.mul(0.57)).add(t.mul(1.7)))
+            const flutter = sin(at.x.mul(3.77).add(at.y.mul(6.31)).sub(t.mul(3.87)))
+            const move = gust.mul(0.047).add(flutter.mul(0.012)).mul(green)
+            m.positionNode = at.add(vec3(move, move.mul(0.13), move.mul(0.45)))
+            const plane = vec2(at.x.add(at.z.mul(0.74)), at.y.sub(at.z.mul(0.22)))
+            const mottling = texture(fabric, fract(plane.mul(0.463)).mul(0.467).add(vec2(0.515, 0.516))).g
+            const grain = texture(this.map, plane.mul(0.13)).r
+            const broken = grain.mul(0.33).add(mottling.mul(0.91)).sub(0.756)
+            const fade = smoothstep(14, 46, range).oneMinus()
+            const damp = smoothstep(0.02, 0.42, p.y.add(broken.mul(0.41)))
+            const stain = mix(vec3(0.48, 0.59, 0.63), vec3(1), damp)
+            const edge = smoothstep(0.71, 0.94, grain).mul(green)
+            lit = lit
+                .mul(stain)
+                .mul(broken.mul(fade).add(0.957))
+                .add(edge.mul(vec3(0.14, 0.16, 0.038)))
+        }
         if (surface === 'metal') {
             const section = at.xy.add(at.z.mul(vec2(0.56, 0.21)))
             const tile = fract(section.mul(0.34).add(0.243)).sub(0.5).abs().mul(0.944).add(vec2(0.512, 0.014))

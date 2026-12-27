@@ -110,11 +110,39 @@ function vine(p: Paint, x: number, z: number) {
         }
     }
 }
+// Broad leaves grow in little sprays. The top of a crown catches yellow
+// sun and the low whorls reflect the cool side of the wall.
+function spray(p: Paint, x: number, y: number, z: number, r: number, sun: number) {
+    const seed = x + 5.1 * y
+    for (let i = 0; i < 18; i++) {
+        const a = seed + i * 2.4
+        const m = Math.sin(a)
+        const n = Math.cos(a)
+        const v = hash(seed - i) * 2 - 1
+        const width = Math.sqrt(1 - v * v)
+        const u = x + m * width * r * 0.76
+        const h = y + v * 1.15 * r
+        const w = z + n * width * r * 0.76
+        const l = 0.084 + r * (0.49 + hash(a) * 0.44)
+        const tilt = l * (0.74 * v - 0.086)
+        const k = p.positions.length / 3
+        const c = sun + v - 0.4 * n > 0.58 ? (i % 3 ? 0x8ab435 : 0xc0ca49) : i % 2 ? 0x23613d : 0x3b823c
+        const b = 0.96 + 0.19 * v
+        p.vertex(u, h, w, c, 0.61)
+        for (const s of [-1, 1]) {
+            const spread = s * 0.32
+            p.vertex(u + l * (0.39 * m + spread * n), h + tilt * 0.53, w + l * (0.39 * n - spread * m), c, b)
+        }
+        p.vertex(u + l * m, h + tilt, w + l * n, c, b + 0.17)
+        p.vertex(u + l * m * 0.54, h + tilt * 0.41 + 0.041, w + l * n * 0.54, c, b + 0.034)
+        p.indices.push(k, k + 1, k + 4, k + 1, k + 3, k + 4, k + 3, k + 2, k + 4, k + 2, k, k + 4)
+    }
+}
 function orangeTree(p: Paint, x: number, z: number, h: number) {
     const y = level(x, z)
     p.rod(0x643822, x, y - 0.41, z, x + 0.14, y + h * 0.75, z, 0.113)
     for (let j = 0; j < 6; j++) {
-        const a = j * 2.4
+        const a = j * 2.4 + x * 2.912
         const u = x + 0.86 * Math.cos(a)
         const v = z + 0.85 * Math.sin(a)
         const b = y + h * 0.74 + 0.81 * hash(x - j)
@@ -122,14 +150,17 @@ function orangeTree(p: Paint, x: number, z: number, h: number) {
         p.rock(0x115945, u, b, v, 0.84, 0.752, 0.86)
         for (let i = 0; i < 17; i++) {
             const d = a + i * 2.4
-            const r = 0.2 + 0.24 * hash(d)
+            const r = 0.22 + 0.193 * hash(d)
             const c = i % 2 ? 0x508c32 : 0xa0b42c
             const yy = b + hash(i + j * 5) * 1.44 - 0.47
             const dx = u + Math.cos(d) * 0.67
             const dz = v + Math.sin(d) * 0.67
-            p.rock(yy < b ? 0x256538 : c, dx, yy, dz, r, r * 1.3, r)
+            p.rock(yy < b ? 0x256538 : c, dx, yy, dz, r, r * 1.15, r)
+            if (Math.abs(x) < 27 && (dz < v || yy > b + 0.37)) {
+                spray(p, dx, yy, dz, r, yy - b)
+            }
             if (i % 3 === 0) {
-                p.rock(0xff8428, dx, yy - 0.093, dz - r, 0.115, 0.104, 0.104)
+                p.ball(0xff8428, dx, yy - 0.093, dz - r, 0.115, 0.104, 0.104)
             }
         }
     }
@@ -138,7 +169,7 @@ function orangeTree(p: Paint, x: number, z: number, h: number) {
 export function promenade(p: Paint, x: number, i: number) {
     const z = 27.96 + 1.87 * Math.sin(x * 3.41)
     crag(p, x, 1, 52, 12, 4.7 + hash(x) * 4.89, 11, 0x528345)
-    if (i % 3 === 1) {
+    if (Math.abs(i) % 4 === 2) {
         pine(p, x + 1.97, 1.39, 32, 3 + hash(x) * 5)
     } else {
         orangeTree(p, x + 1.97, 32, 3 + hash(x) * 4)

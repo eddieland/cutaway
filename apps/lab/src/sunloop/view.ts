@@ -154,7 +154,7 @@ export class View {
     readonly bank = coast()
     readonly backshore = [
         add(this.scene, 'light-station', cape(), this.light.paint),
-        add(this.scene, 'shore', this.bank.geometry, this.light.paint),
+        add(this.scene, 'shore', this.bank.geometry, this.light.coast),
         add(this.scene, 'tide-line', strand(), this.light.dune),
         add(this.scene, 'line-drying', washing(), this.light.linen),
     ]

@@ -123,11 +123,27 @@ function house(p: Bank, x: number, y: number, z: number, w: number, h: number) {
         trim(0xffe5bf, 0, y + 1, 0.024, 1.21, 2.23, 0.12)
         trim(0x163649, 0, y + 1, 0.108, 0.97, 2.03, 0.068)
         trim(shutters, 0, y + 0.93, 0.146, 0.85, 1.84, 0.038)
+        const step = p.indices.length
+        trim(0x785039, 0, y + 0.069, 0.19, 1.31, 0.174, 0.41)
+        trim(0xffefbc, 0, y + 0.164, 0.19, 1.33, 0.061, 0.42)
+        trim(0x18495b, 0, y + 1.48, 0.172, 0.58, 0.51, 0.023)
+        trim(cream, 0, y + 1.48, 0.195, 0.044, 0.51, 0.021)
+        trim(cream, 0, y + 1.48, 0.195, 0.58, 0.041, 0.021)
+        trim(0xe69926, -0.32, y + 0.91, 0.213, 0.077, 0.112, 0.076)
+        trim(0xa55931, 0, y + 2.19, 0.131, 1.43, 0.094, 0.25)
+        for (const side of [-1, 1]) {
+            trim(0x18495b, side * 0.159, y + 0.669, 0.169, 0.251, 0.623, 0.027)
+            trim(shutters, side * 0.159, y + 0.669, 0.182, 0.18, 0.58, 0.024)
+        }
+        p.defer(step)
         for (let v = floor - 0.99; v > y + 2.26; v -= 1.85) {
             for (const u of [-0.85, 0.85]) {
                 trim(0x915544, u, v, 0.026, 0.91, 1.28, 0.064)
-                trim(0x13475b, u, v, 0.069, 0.78, 1.14, 0.042)
+                trim(0x15425a, u, v, 0.069, 0.78, 1.14, 0.042)
                 const glazing = p.indices.length
+                const sky = hash(x + u * v) > 0.55 ? 0x408594 : 0x30637b
+                trim(sky, u, v + 0.36, 0.089, 0.74, 0.361, 0.009)
+                trim(0x934521, u, v + 0.649, 0.128, 1.01, 0.081, 0.247)
                 trim(cream, u, v, 0.092, 0.037, 1.14, 0.018)
                 trim(cream, u, v + 0.18, 0.093, 0.78, 0.046, 0.018)
                 p.defer(glazing)
