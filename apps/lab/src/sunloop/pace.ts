@@ -48,6 +48,8 @@ export const course = {
     lullOutS: 6,
     shadeWidthM: 13,
     shadowSpeed: 1.23,
+    sandS: 9,
+    crossingS: 12,
     sweepM: 110,
     radiusM: 180,
     foldS: 17,

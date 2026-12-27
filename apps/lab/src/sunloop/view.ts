@@ -3,7 +3,7 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
-import { particles, lights } from './deep.ts'
+import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
@@ -110,7 +110,8 @@ export class View {
     readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
     readonly bubbles = add(this.scene, 'bubbles', snow(144), this.lens.trail)
-    readonly spill = add(this.scene, 'spill', particles(0xffebc5), this.light.paint)
+    readonly spill = add(this.scene, 'spill', snow(1560), this.lens.sand)
+    readonly cap = add(this.scene, 'swim-cap', cap(), this.light.paint)
     readonly echo = add(this.scene, 'reply', hoop(), this.light.paint)
     readonly cable = add(this.scene, 'line', rope(), this.light.paint)
     readonly gfx: Gfx
@@ -248,7 +249,16 @@ export class View {
             this.ring.visible = true
         }
         this.spill.visible = t >= tide.lip && t < tide.open
-        this.spill.position.set(s.x, -10 - (clock % 5), -26 - (clock % 3))
+        this.spill.position.set(s.startX, -6.1, -19.5)
+        this.cap.visible = t >= tide.lip && t < tide.dark
+        const drift = ease(t, tide.lip, tide.open)
+        const lost = ease(t, tide.gather, tide.dark)
+        this.cap.position.set(
+            s.startX * (1 - drift) + 0.73 * Math.sin(clock * 0.63),
+            0.023 + s.swell * 0.048 * Math.cos(clock * 1.7) - lost * lost * 43,
+            -21 - s.offset + drift * 4 + lost * lost * 4 - 21 * lost,
+        )
+        this.cap.rotation.z = 0.21 * Math.cos(clock * 2.1) + 4 * lost
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)
         this.ring.rotation.y = this.ring.rotation.x === 0 ? -s.angle : 0
         this.school.position.set(2 * Math.cos(t * 0.55), -1.28 + Math.sin(t) * 0.12, 4 * Math.sin(t * 0.54))

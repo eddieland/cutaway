@@ -184,9 +184,12 @@ export class Swim {
             ease(t, tide.sounding, tide.sounding + course.heaveS) *
             (1 - ease(t, tide.vanishing, tide.back))
         this.shadeZ = this.shadeOrigin + 3 - (t - tide.shade) * course.shadowSpeed
-        this.offset = course.sweepM * ease(t, tide.lip, tide.open + 14)
+        this.offset = course.sweepM * ease(t, tide.lip + course.sandS, tide.open + course.crossingS)
         this.shipX = -7.4 - 7 * ease(t, tide.stern, tide.undertow) + 12 * ease(t, tide.lip, tide.open)
         this.shipZ = -6 - 8 * ease(t, tide.stern, tide.undertow) - this.offset
+        const out = ease(t, tide.lip, tide.open) * (1 - ease(t, tide.open + course.crossingS, tide.measure))
+        this.shipX -= out * 6
+        this.shipZ += out * 8
         const slide = ease(this.clock.timeS - this.began.boat, reprieve.boat, reprieve.boat + actions.breakS)
         this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))
         const raft = Math.max(
@@ -300,7 +303,7 @@ export class Swim {
         const back = ease(t, tide.backwash, tide.backwash + 3) * (1 - ease(t, tide.lull, tide.lull + 1))
         const current = 0.74 * ease(t, tide.undertow, tide.undertow + 6) + 1.84 * ease(t, tide.open - 4, tide.open + 6)
         const drift = t >= tide.measure ? Math.sin(((t - tide.measure) * tau) / course.foldS) : 0
-        const guideHome = ease(t, tide.lip, tide.open)
+        const guideHome = ease(t, tide.lip + course.sandS, tide.open)
         this.x = clamp(this.x + dt * (this.vx + back * 0.68 + drift * 1.4 - this.x * guideHome * 0.14), -31, 31)
         const vz = this.vz - pull * 0.87 - current - (this.z + this.offset + 13) * guideHome * 0.14
         this.z = clamp(this.z + dt * vz - (this.offset - previous), -41 - this.offset, 21 - this.offset)

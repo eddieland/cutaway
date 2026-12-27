@@ -52,6 +52,7 @@ export class Lens {
     readonly beads = uniform(0)
     readonly crossing = uniform(0)
     readonly drift = uniform(0)
+    readonly sand = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly trail = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly glass = new MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false })
     readonly dust = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
@@ -96,6 +97,20 @@ export class Lens {
         const coat = smoothstep(0.88, 1, circle).oneMinus().mul(spot.add(rim).add(0.08).clamp())
         this.trail.fragmentNode = vec4(vec3(0.68, 0.98, 1), coat.mul(smoothstep(0, 0.12, rise).toVarying()))
         this.trail.forceSinglePass = true
+
+        // The falling grains leave the shelf in thin, accelerating streams.
+        const fall = fract(p.y.add(light.time.mul(p.z.mul(0.065).add(0.094))))
+        const grit = cameraWorldMatrix.mul(vec4(corner.mul(p.z.mul(0.032).add(0.013)), 0, 0)).xyz
+        const stream = p.x
+            .sub(0.5)
+            .mul(17)
+            .add(sin(p.x.mul(37)).mul(0.52))
+        const ledge = vec3(stream, fall.mul(fall).mul(-17), p.z.mul(-2.9).sub(fall.mul(9)))
+        this.sand.positionNode = ledge.add(grit)
+        const depthFade = smoothstep(3, 22, positionWorld.y.negate()).oneMinus()
+        const warm = mix(vec3(0.09, 0.41, 0.56), vec3(0.92, 0.87, 0.58), depthFade)
+        this.sand.fragmentNode = vec4(warm.mul(warm), depthFade.mul(0.6))
+        this.sand.forceSinglePass = true
 
         // The meniscus traverses the lens, leaving a few beads in the periphery.
         this.glass.vertexNode = vec4(p.xy, 0, 1)

@@ -1,14 +1,9 @@
-import { Paint, hash } from './paint.ts'
+import { Paint, red, cream } from './paint.ts'
 
-export function particles(c: number) {
+export function cap() {
     const p = new Paint()
-    for (let i = 0; i < 470; i++) {
-        const x = hash(i + 852) * 16 - 8
-        const y = hash(i + 924) * 10 - 5
-        const z = hash(i * 1.7) * 16 - 8
-        const r = hash(i) * 0.027
-        p.tri(c, x - r, y - r, z, x, y + r, z, x + r, y - r, z + r)
-    }
+    p.ball(red, 0, 0, 0, 0.15, 0.12, 0.15)
+    p.drum(cream, 0, -0.02, 0, 0.157, 0.155, 0.025)
     return p.geometry()
 }
 
