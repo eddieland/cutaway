@@ -7,6 +7,7 @@ import {
     cos,
     dot,
     exp,
+    fract,
     length,
     mix,
     normalize,
@@ -28,7 +29,7 @@ import {
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
 
-import { panorama } from './art.ts'
+import { panorama, fabric } from './art.ts'
 import { chop } from './chop.ts'
 import { Optics } from './optics.ts'
 import { hash } from './paint.ts'
@@ -129,6 +130,8 @@ export class Light {
     readonly paint = this.land(false)
     readonly hands = this.land(false)
     readonly lift = uniform(0)
+    readonly hull = this.land(false, false, 'wood')
+    readonly linen = this.land(false, false, 'cloth')
     readonly grass = this.land(true)
     readonly sand = this.land(false, true)
 
@@ -251,7 +254,7 @@ export class Light {
         this.sea.fragmentNode = vec4(rgb.mul(rgb), 1)
         this.sea.forceSinglePass = true
     }
-    land(grass: boolean, shelf = false) {
+    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'paint' = 'paint') {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
         const t = this.time
@@ -263,12 +266,46 @@ export class Light {
             const z = grass ? g.z.add(bend.mul(smoothstep(-5, -0.3, g.y))) : g.z
             m.positionNode = vec3(g.x, g.y.add(arch), z)
         }
-        const paint = attribute('pigment', 'vec3')
+        const at = positionGeometry
+        const raw = attribute('pigment', 'vec3')
         const light = dot(normalWorld, normalize(vec3(-0.65, 0.87, 0.45)))
             .mul(0.19)
             .add(0.93)
             .clamp(0.66, 1.09)
-        const lit = paint.mul(vec3(light, light.mul(0.88).add(0.12), light.mul(0.7).add(0.3)))
+        let lit: Ray = raw.mul(vec3(light, light.mul(0.88).add(0.12), light.mul(0.7).add(0.3)))
+        if (surface === 'cloth') {
+            const billow = sin(at.x.abs().mul(3.05).div(at.y.negate().mul(0.54).add(3.7))).abs()
+            const breeze = sin(t.mul(2.3).add(at.x.mul(2.57))).add(sin(t.mul(6.8).add(at.y.mul(4.72))).mul(0.19))
+            m.positionNode = at.add(vec3(0, 0, billow.mul(breeze).mul(0.085)))
+            const yarn = texture(fabric, fract(at.xy.mul(1.06)).mul(0.48).add(0.01))
+            const band = smoothstep(0.41, 0.81, raw.b)
+            const stitch = smoothstep(
+                0.003,
+                0.035,
+                fract(at.y.sub(at.x.abs().mul(0.035)).mul(1.93))
+                    .sub(0.035)
+                    .abs(),
+            )
+            const glow = pow(dot(sun, ray).max(0), 12).mul(0.12)
+            const edge = dot(ray, normalWorld).abs()
+            const back = vec3(1, 0.91, 0.69).mul(band).mul(glow)
+            lit = raw
+                .mul(vec3(1, 0.906, 0.76))
+                .mul(edge.mul(0.31).add(0.87))
+                .mul(stitch.mul(0.19).add(0.81))
+                .mul(yarn.g.mul(0.43).add(0.64))
+                .add(back)
+        }
+        if (surface === 'wood') {
+            const oak = texture(
+                fabric,
+                fract(vec2(at.x.mul(0.46), at.y.add(at.z.mul(0.43)).mul(2)))
+                    .mul(0.478)
+                    .add(vec2(0.012, 0.51)),
+            )
+            const salt = smoothstep(0.67, 0.99, oak.r).mul(smoothstep(0.07, 0.5, at.y).oneMinus())
+            lit = mix(lit, vec3(0.913, 0.765, 0.509), salt.mul(0.41)).mul(oak.g.mul(0.68).add(0.63))
+        }
         const sunlit = smoothstep(this.width, this.width.add(3), p.z.sub(this.shadow).add(p.y.mul(0.5)).abs())
             .mul(0.5)
             .add(0.5)

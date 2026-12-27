@@ -1,5 +1,4 @@
 import { sand } from './bay.ts'
-import { gunwale } from './holiday.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
 
 export function shelf() {
@@ -110,27 +109,6 @@ export function coast() {
     return p.geometry()
 }
 
-export function boat() {
-    const p = new Paint()
-    gunwale(p)
-    p.ball(red, 0, 0, 0, 3.5, 0.74, 1.15)
-    p.ball(cream, 0, 0.43, 0, 3.5, 0.23, 1.15)
-    p.box(ink, 0.65, 0.72, 0, 1.5, 0.42, 1.36)
-    p.rod(ink, 0, 0, 0, 0, 6.7, 0, 0.054)
-    p.rod(ink, 0, 1, 0, -2.9, 1, 0, 0.042)
-    p.tri(red, 0, 6.7, 0, -1.3, 6.5, 0, 0, 6.24, 0)
-    p.tri(cream, 0.13, 6.01, 0, 0.13, 1, 0, 3, 1, 0)
-    for (let j = 0; j < 12; j++) {
-        const y = 1 + j * 0.44
-        const x = -0.1 - (12 - j) * 0.237
-        const c = j === 4 || j === 5 ? gold : cream
-        const bow = Math.sin(j * 0.262) * 0.29
-        const next = Math.sin((j + 1) * 0.262) * 0.29
-        p.tri(c, -0.1, y, 0, x, y, bow, x + 0.237, y + 0.44, next)
-        p.tri(c, -0.1, y, 0, x + 0.237, y + 0.44, next, -0.1, y + 0.44, 0)
-    }
-    return p.geometry()
-}
 export function buoy() {
     const p = new Paint()
     p.drum(gold, 0, 0.1, 0, 0.68, 0.72, 0.27)

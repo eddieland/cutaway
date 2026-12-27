@@ -10,3 +10,7 @@ These original assets are dedicated to the public domain under CC0 1.0. No third
 `blender -b -t 4 --python sculpt.py` in this directory to rebuild them. The script lofts the hand and each digit,
 remeshes the joined volumes, raises the tendons and bakes occlusion with short hemisphere rays. See `../model.ts` for
 the binary layout. The same left hand is mirrored and posed separately for the right stroke.
+
+`launch.bin` and `sails.bin` are original meshes from the same Blender installation. Run
+`blender -b -t 4 --python launch.py` beside `sculpt.py`. Each strake and each panel of cloth has thickness and a beveled
+edge. The rigging and deck fittings are built by `../rig.ts`. All are CC0 1.0.

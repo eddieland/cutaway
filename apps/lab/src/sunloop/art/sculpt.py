@@ -150,4 +150,5 @@ def hand():
     baked(join(nails),'nails',lambda p,n,a:(255,192,161),0.001,2)
 
 
-hand()
+if __name__ == "__main__":
+    hand()

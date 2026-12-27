@@ -3,7 +3,7 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 import type { Gfx } from '@cutaway/gfx'
 
 import { ease, wave } from './bay.ts'
-import { boat, buoy, coast, kelp, shelf } from './coast.ts'
+import { buoy, coast, kelp, shelf } from './coast.ts'
 import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { face } from './grip.ts'
@@ -14,6 +14,7 @@ import { Light } from './light.tsl.ts'
 import { actions, strain, course, tide, reprieve, finalRun } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
+import { boat, launch, sails } from './rig.ts'
 import { skin } from './skin.tsl.ts'
 import { lace, droplets, sheet, spray } from './spray.tsl.ts'
 import { arm, nails, band, nick, reach } from './stroke.ts'
@@ -143,6 +144,8 @@ export class View {
         this.scene.name = 'sunloop-pippin-bay'
         this.camera.name = 'sunloop-swimmer'
         this.scene.add(this.camera)
+        add(this.ship, 'hull', launch, this.light.hull)
+        add(this.ship, 'linen', sails, this.light.linen)
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
         this.right.scale.x = -1
