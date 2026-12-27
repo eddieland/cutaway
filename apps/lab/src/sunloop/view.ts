@@ -149,6 +149,14 @@ export class View {
     readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(i), this.light.paint))
     readonly animal = new Pleater(this.light)
     readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
+    readonly reef = add(this.scene, 'breakwater', cove(), this.light.paint)
+    readonly dock = add(this.scene, 'posts', posts(), this.light.hull)
+    readonly backshore = [
+        add(this.scene, 'light-station', cape(), this.light.paint),
+        add(this.scene, 'shore', coast(), this.light.paint),
+        add(this.scene, 'tide-line', strand(), this.light.dune),
+        add(this.scene, 'line-drying', washing(), this.light.linen),
+    ]
     readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)
     readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
@@ -202,12 +210,8 @@ export class View {
         this.right.renderOrder = 2
         this.dust.renderOrder = 2
         this.drops.renderOrder = 3
-        add(this.scene, 'breakwater', cove(), this.light.paint).position.set(-14, 0, 12)
-        add(this.scene, 'posts', posts(), this.light.hull).position.set(-14, 0, 12)
-        add(this.scene, 'light-station', cape(), this.light.paint)
-        add(this.scene, 'shore', coast(), this.light.paint)
-        add(this.scene, 'tide-line', strand(), this.light.dune)
-        add(this.scene, 'line-drying', washing(), this.light.linen)
+        this.reef.position.set(-14, 0, 12)
+        this.dock.position.set(-14, 0, 12)
     }
     grid(segments: number) {
         const g = new PlaneGeometry(2, 2, segments, segments).rotateX(-Math.PI / 2)
@@ -457,6 +461,16 @@ export class View {
         for (const mark of this.stains) {
             mark.stain.visible = s.hand.prints.has(mark.name) && mark.parent.position.distanceTo(cam.position) < 9
         }
+        // At sea these objects sit far beyond the band of visibility. Omit
+        // them from the shadow and reflection passes as well as the eye view.
+        const out = s.offset > 80 && this.light.below.value === 1
+        const distant = out || s.depth > 9
+        for (const item of this.backshore) {
+            item.visible = !distant
+        }
+        this.reef.visible = !distant
+        this.dock.visible = !distant
+        this.skyline.visible = !distant
         this.gfx.renderer.info.reset()
         this.light.sunlight.on.value = 1 - ease(s.depth, 10, 16)
         if (this.light.sunlight.on.value > 0) {
@@ -474,7 +488,7 @@ export class View {
             this.light.focus.render(this.gfx.renderer, cam)
             this.light.sunlight.render(this.gfx.renderer, this.scene, cam.position)
             this.sky.visible = true
-            this.skyline.visible = true
+            this.skyline.visible = !distant
             this.light.optics.render(
                 this.gfx.renderer,
                 this.scene,
