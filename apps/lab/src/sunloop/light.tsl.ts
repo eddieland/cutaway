@@ -120,6 +120,7 @@ export class Light {
     readonly bearing = uniform(0)
     readonly swimming = uniform(0)
     readonly cycle = uniform(0)
+    readonly brace = uniform(0)
     readonly squeeze = uniform(0)
     readonly time = uniform(0)
     readonly swell = uniform(1)
@@ -134,6 +135,7 @@ export class Light {
     readonly shadow = uniform(100)
     readonly width = uniform(6)
     readonly hollow = uniform(0)
+    readonly gulf = uniform(0)
     readonly close = uniform(0)
     readonly map = ripples()
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
@@ -187,7 +189,13 @@ export class Light {
         this.hands.forceSinglePass = true
         const skyMix = this.below.max(smoothstep(0, 0.02, ray.y.negate()))
         this.sky.fragmentNode = finish(
-            mix(sky(ray), waterColor(ray).add(this.shafts()), skyMix).mul(this.close.oneMinus()),
+            mix(
+                sky(ray),
+                waterColor(ray)
+                    .mul(smoothstep(0.17, 0.92, ray.y.negate()).mul(this.gulf).mul(-0.755).add(1))
+                    .add(this.shafts()),
+                skyMix,
+            ).mul(this.close.oneMinus()),
         )
         const p = positionGeometry
         const t = this.time

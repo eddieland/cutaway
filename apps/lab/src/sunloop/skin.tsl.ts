@@ -30,6 +30,10 @@ export function skin(light: Light, side: number) {
     const kick = light.cycle.mul(0.5).add(digit.mul(0.37)).mul(side)
     const free = light.squeeze.oneMinus()
     const flex = smoothstep(0.088, 0.19, reach)
+    // Flex the elbow toward the shoulder when the palm is flat on the rail.
+    const elbow = smoothstep(0.048, 0.562, g.z)
+        .mul(light.brace)
+        .mul(side > 0 ? 1 : 0)
     const palm = smoothstep(0.052, 0.103, g.x)
     const bend = sin(kick).mul(free).mul(0.015).sub(light.squeeze.mul(0.068))
     const curl = smoothstep(0.124, 0.174, reach).mul(light.squeeze)
@@ -37,7 +41,7 @@ export function skin(light: Light, side: number) {
         g.x.add(cos(kick).mul(flex).mul(0.0035)).sub(palm.mul(light.squeeze).mul(0.016)),
         g.y.add(flex.mul(bend)),
         g.z.add(curl.mul(0.036)),
-    )
+    ).add(vec3(-0.327, 0.601, 0.198).mul(elbow))
     const p = positionWorld
     const view = normalize(cameraPosition.sub(p))
     const distance = length(p.sub(cameraPosition))

@@ -4,7 +4,12 @@ import {
     cos,
     exp,
     float,
-    fract,
+    cross,
+    dFdx,
+    dFdy,
+    dot,
+    normalize,
+    texture,
     length,
     mix,
     positionWorld,
@@ -23,6 +28,7 @@ import { ease, tau } from './bay.ts'
 import type { Light } from './light.tsl.ts'
 import { course, finalRun, tide } from './pace.ts'
 import type { Swim } from './swim.ts'
+import { tissue } from './tissue.ts'
 
 // The iris is many times the size of the boat. Lift propagates down a fold before the next one
 // contracts. Beyond 40 m all detail has already dissolved, including the fringe under the sand.
@@ -31,14 +37,24 @@ export class Pleater {
     readonly throat = uniform(0)
     readonly shut = uniform(0)
     readonly phase = uniform(0)
-    readonly geometry = new PlaneGeometry(1, 1, 14 * 14, 42)
+    readonly geometry = new PlaneGeometry(1, 1, 14 * 48, 164)
     readonly material = new MeshBasicNodeMaterial({ side: DoubleSide })
     constructor(light: Light) {
-        const u = uv().x.mul(14)
+        const across = uv().x
+        const theta = across.mul(tau)
         const v = uv().y
-        const theta = u.mul(tau / 14)
+        const sheet = tissue()
+        const patch = vec2(across.mul(6), v.mul(2.95))
+        const hide = texture(sheet, patch)
+        const breath = sin(theta.mul(5).sub(this.phase.mul(tau)).add(v.mul(7)))
+        const u = across
+            .mul(14)
+            .add(sin(theta.mul(4)).mul(0.196))
+            .add(sin(theta.mul(7).add(v.mul(6))).mul(0.077))
+            .add(hide.r.mul(0.092))
+            .add(breath.mul(0.046))
         const fold = cos(u.mul(tau)).mul(-0.5).add(0.5)
-        const crest = pow(fold, 0.32)
+        const crest = pow(fold.max(0), 0.392)
         const active = this.phase
             .mul(tau)
             .sub(u.mul((tau * 2) / 14))
@@ -47,7 +63,11 @@ export class Pleater {
         const lip = smoothstep(0.45, 0.78, v)
         const beyond = smoothstep(0.78, 1, v)
         const curl = this.shut.mul(lip)
-        const inset = crest.mul(3.3).add(draw.mul(1.7)).mul(curl.mul(-0.94).add(1))
+        const strain = sin(theta.mul(5).add(v.mul(5.3)))
+            .mul(0.96)
+            .add(3.15)
+        const relief = hide.r.sub(0.5).mul(0.69).add(hide.b.mul(0.105)).add(breath.mul(0.34))
+        const inset = crest.mul(strain).add(draw.mul(1.71)).add(relief).mul(curl.mul(-0.96).add(1))
         const ripple = sin(theta.mul(3).add(this.phase)).mul(0.18).add(1)
         // In section the inner wall curls right back over the swimmer. Keep the void
         // below open. The last daylight is lost to occlusion by the near rim.
@@ -78,33 +98,37 @@ export class Pleater {
         const p = positionWorld
         const range = length(p.sub(cameraPosition))
         const depth = cameraPosition.y.negate().max(0)
-        const texture = sin(
-            u
-                .mul(191)
-                .add(sin(v.mul(35)))
-                .add(sin(u.mul(43)))
-                .add(v.mul(28)),
+        const layers = texture(sheet, vec2(across.mul(17), v.mul(5.34)).add(hide.r.mul(0.26)))
+        const face = normalize(cross(dFdx(p), dFdy(p)))
+        const look = normalize(cameraPosition.sub(p))
+        const back = dot(look, face).abs().clamp().oneMinus()
+        const up = dot(face, normalize(vec3(-0.31, 1, -0.15))).abs()
+        const motion = draw.mul(0.42).add(0.58)
+        const valley = smoothstep(0.055, 0.53, fold)
+        const flank = sin(u.mul(tau)).mul(0.33).add(0.77)
+        const sheen = pow(back, 2.51).mul(motion).mul(0.44)
+        const daylight = this.throat.oneMinus()
+        const source = smoothstep(-61, -23, p.y).mul(daylight.mul(0.57).add(0.81))
+        const gleam = up.mul(0.68).add(0.424).add(sheen)
+        const lobe = gleam.mul(source).mul(crest.mul(0.59).add(0.41))
+        const scales = hide.r.mul(0.61).add(layers.b.mul(0.26)).add(0.59)
+        const blue = vec3(0.066, 0.59, 0.614).mul(lobe.mul(flank).mul(scales))
+        const membrane = vec3(0.018, 0.094, 0.137).mul(valley).add(blue).mul(motion)
+        const thread = smoothstep(0.011, 0.102, fold).mul(smoothstep(0.11, 0.46, fold).oneMinus())
+        const beads = thread.mul(layers.a.mul(1.82).add(layers.g.mul(0.27))).mul(hide.r.add(0.25))
+        const glow = vec3(0.36, 1.18, 0.97)
+            .mul(beads.add(hide.g.mul(0.047)))
+            .mul(motion)
+        const nearDark = vec3(0.012, 0.061, 0.117).mul(exp(depth.mul(-0.048)))
+        const sea = nearDark.add(
+            vec3(0.004, 0.061, 0.087)
+                .mul(smoothstep(-57, -13, p.y))
+                .mul(daylight),
         )
-        const vein = smoothstep(0.07, 0.16, fold).mul(smoothstep(0.16, 0.26, fold).oneMinus())
-        const edge = smoothstep(0.001, 0.011, fract(u).sub(0.38).abs()).oneMinus()
-        const fleck = vec2(fract(u).sub(0.61).mul(6.8), fract(v.mul(35)).sub(0.5))
-        const pore = smoothstep(0.06, 0.19, length(fleck))
-            .oneMinus()
-            .mul(smoothstep(0.16, 0.46, v))
-        const base = mix(vec3(0.004, 0.028, 0.073), vec3(0.028, 0.214, 0.259), crest.mul(draw.mul(0.36).add(0.64)))
-        const side = sin(u.mul(tau)).mul(0.32).add(0.8)
-        const pattern = base.mul(side).mul(texture.mul(0.078).add(0.97))
-        const pin = vein
-            .mul(0.092)
-            .add(edge.mul(0.32))
-            .add(pore.mul(0.96))
-            .mul(smoothstep(0.21, 0.74, curl).oneMinus())
-        const glow = pin.mul(vec3(0.39, 1, 0.81)).mul(draw.mul(0.6).add(0.4))
-        const sea = vec3(0.018, 0.19, 0.34).mul(exp(depth.mul(-0.064)))
-        const visible = exp(range.mul(-0.045)).mul(smoothstep(30, 47, range).oneMinus())
-        const fade = smoothstep(0, 0.44, this.rise)
-        const rgb = mix(sea, pattern.add(glow), visible.mul(fade))
-            .add(light.shafts().mul(0.4))
+        const visible = exp(range.mul(-0.031)).mul(smoothstep(34, 58, range).oneMinus())
+        const fade = smoothstep(0, 0.153, this.rise)
+        const rgb = mix(sea, membrane.add(glow), visible.mul(fade))
+            .add(light.shafts().mul(0.31))
             .mul(light.close.oneMinus())
         this.material.fragmentNode = vec4(rgb.mul(rgb), 1)
     }

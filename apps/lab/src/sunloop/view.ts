@@ -262,6 +262,8 @@ export class View {
         this.left.visible = !title && (!s.aboard || climbing) && !s.finished
         this.tear.visible = s.hand.hurt
         this.light.squeeze.value = s.hand.grip
+        const age = clock - s.arrived
+        this.light.brace.value = climbing ? ease(age, 0.58, 1.35) * (1 - ease(age, strain.printS, 2.44)) : 0
         this.light.cycle.value = s.stroke
         this.light.swimming.value = s.effort * (1 - s.hand.grip) * (1 - ease(Math.abs(s.pitch), 0.32, 0.92))
         this.right.visible = this.left.visible
@@ -288,6 +290,8 @@ export class View {
         this.light.swell.value = s.swell
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
         this.light.width.value = course.shadeWidthM / 2
+        this.skyline.position.y = -48 * ease(s.offset, 15, 81)
+        this.light.gulf.value = ease(t, tide.open, tide.measure)
         this.light.close.value = ease(t, tide.dark - finalRun.dimS, tide.dark)
         this.light.boat.value.set(s.shipX, s.shipY, s.shipZ)
         this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
@@ -386,6 +390,8 @@ export class View {
         this.spill.visible = t >= tide.lip && t < tide.open
         this.spill.position.set(s.startX, -6.1, -19.5)
         this.cap.visible = t >= tide.lip && t < tide.dark
+        const plunge = ease(t, tide.measure, tide.measure + course.foldS)
+        const sample = ease(t, finalRun.pull, tide.measure + 2)
         const drift = ease(t, tide.lip, tide.open)
         const lost = ease(t, tide.gather, tide.dark)
         this.cap.position.set(
@@ -393,6 +399,15 @@ export class View {
             0.023 + s.swell * 0.048 * Math.cos(clock * 1.7) - lost * lost * 43,
             -21 - s.offset + drift * 4 + lost * lost * 4 - 21 * lost,
         )
+        // Let the cap turn and dive through the field of view before its
+        // colour is gone. The folds travel much farther in the same beat.
+        if (sample > 0) {
+            const sink = sample * (1 - ease(t, tide.measure + course.foldS, finalRun.release))
+            this.cap.position.x += (s.x - 2.81 + plunge * 6.21 - this.cap.position.x) * sink
+            this.cap.position.z += (s.z + 3.78 - 4.29 * plunge - this.cap.position.z) * sink
+            this.cap.position.y -= sink * (0.25 + 14.6 * Math.sqrt(plunge))
+        }
+        this.cap.rotation.x = plunge * 2.77
         this.cap.rotation.z = 0.21 * Math.cos(clock * 2.1) + 4 * lost
         this.ring.position.set(s.targetX, s.targetY + wave(s.targetX, s.targetZ, clock), s.targetZ)
         this.light.loop.value.set(s.targetX, s.showRing && this.ring.rotation.x === 0 ? 1 : 0, s.targetZ)
