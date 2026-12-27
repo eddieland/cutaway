@@ -15,6 +15,7 @@ import { actions, strain, course, tide, reprieve, finalRun } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
 import { skin } from './skin.tsl.ts'
+import { lace, droplets, sheet, spray } from './spray.tsl.ts'
 import { arm, nails, band, nick, reach } from './stroke.ts'
 import type { Swim } from './swim.ts'
 
@@ -145,6 +146,14 @@ export class View {
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
         this.right.scale.x = -1
+        const sleeves = lace()
+        const drops = droplets()
+        for (const side of [-1, 1]) {
+            const hand = side < 0 ? this.left : this.right
+            add(hand, `foam-${side}`, sleeves, sheet(this.light, side)).renderOrder = 3
+            add(hand, `spray-${side}`, drops, spray(this.light, side)).renderOrder = 3
+        }
+        this.drops.renderOrder = 4
         add(this.left, 'nails-left', nails, this.left.material).renderOrder = 2
         add(this.right, 'nails-right', nails, this.right.material).renderOrder = 2
         add(this.left, 'band', band(), this.light.hands).renderOrder = 2
@@ -202,6 +211,7 @@ export class View {
         this.tear.visible = s.hand.hurt
         this.light.squeeze.value = s.hand.grip
         this.light.cycle.value = s.stroke
+        this.light.swimming.value = s.effort * (1 - s.hand.grip) * (1 - ease(Math.abs(s.pitch), 0.32, 0.92))
         this.right.visible = this.left.visible
         reach(this.left, cam, s, -1, amplitude)
         reach(this.right, cam, s, 1, amplitude)
