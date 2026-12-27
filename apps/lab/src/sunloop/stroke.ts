@@ -1,8 +1,8 @@
 import type { PerspectiveCamera, Mesh } from 'three'
 
+import { ease, tau } from './bay.ts'
 import { tide } from './pace.ts'
 import { cream, gold, Paint, red } from './paint.ts'
-import { ease, tau } from './swim.ts'
 import type { Swim } from './swim.ts'
 
 // Sections from the elbow to the fingertips of a 1.75 m swimmer. The thumb

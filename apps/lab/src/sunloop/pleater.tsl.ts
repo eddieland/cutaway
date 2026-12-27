@@ -19,9 +19,9 @@ import {
 } from 'three/tsl'
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 
+import { ease, tau } from './bay.ts'
 import type { Light } from './light.tsl.ts'
 import { course, finalRun, tide } from './pace.ts'
-import { ease, tau } from './swim.ts'
 import type { Swim } from './swim.ts'
 
 // The iris is many times the size of the boat. Lift propagates down a fold before the next one

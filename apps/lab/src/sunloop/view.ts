@@ -2,16 +2,16 @@ import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 
 import type { Gfx } from '@cutaway/gfx'
 
+import { ease, wave } from './bay.ts'
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { cap, lights } from './deep.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { Lens, snow } from './lens.tsl.ts'
 import { Light } from './light.tsl.ts'
-import { actions, course, tide, reprieve } from './pace.ts'
+import { actions, course, tide, reprieve, finalRun } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
 import { Pleater } from './pleater.tsl.ts'
 import { arm, reach } from './stroke.ts'
-import { ease, wave } from './swim.ts'
 import type { Swim } from './swim.ts'
 
 function school() {
@@ -185,7 +185,7 @@ export class View {
         this.light.width.value = course.shadeWidthM / 2
         this.light.close.value = ease(t, tide.below + 5, tide.dark)
         this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
-        const heel = s.choice === 'boat' ? ease(t, tide.gather, tide.below) : 0
+        const heel = s.choice === 'boat' ? ease(t, finalRun.release, tide.below) : 0
         this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
         this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
@@ -199,7 +199,7 @@ export class View {
             s.kiteZ + 4 + 8 * paid,
         )
         if (s.isLast('kite')) {
-            const pull = ease(t, tide.gather - 5, tide.gather + 9)
+            const pull = ease(t, finalRun.release, finalRun.framing)
             this.kite.position.x += (s.x + 1.48 * Math.sin(t * 0.33) - this.kite.position.x) * pull
             this.kite.position.z += (s.z - 5.8 - this.kite.position.z) * pull
             this.kite.position.y += (s.y + 6.8 - 10 * s.sink - this.kite.position.y) * pull
@@ -215,7 +215,7 @@ export class View {
         this.spots.position.set(s.x - 10 + 10 * sweep, s.y - 3 + 4 * sweep, s.z + (clock % 1.08))
         this.spots.rotation.z = sweep * 0.48 + 1.9 * s.sink
         this.pier.position.set(s.pierX, s.pierY, s.pierZ)
-        const turn = s.isLast('pier') ? ease(t, tide.gather, tide.below) : 0
+        const turn = s.isLast('pier') ? ease(t, finalRun.release, tide.below) : 0
         this.pier.rotation.set(-turn * 0.49, turn * 1.76, -turn * 1.34)
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
         this.cable.position.copy(this.bell.position)

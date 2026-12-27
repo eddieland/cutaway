@@ -2,40 +2,11 @@ import { FixedClock } from '@cutaway/core'
 
 import type { Attempt } from './attempts.ts'
 import { berth, underway, watch } from './attempts.ts'
+import { clamp, delta, ease, sand, tau, wave } from './bay.ts'
 import { carryAlong, glance } from './descent.ts'
 import { actions, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
-export const tau = Math.PI * 2
-export function clamp(x: number, low = 0, high = 1) {
-    return Math.max(low, Math.min(x, high))
-}
-export function ease(time: number, start: number, end: number) {
-    const x = clamp((time - start) / (end - start))
-    return x * x * (3 - 2 * x)
-}
-export function delta(a: number) {
-    return Math.atan2(Math.sin(a), Math.cos(a))
-}
-export function sand(x: number, z: number) {
-    const edge = -z + Math.sin(x * 0.21) * 1.5
-    return -Math.max(
-        0.9,
-        4.6 -
-            z * 0.14 +
-            0.5 * Math.sin(z * 0.5 + x * 0.24) +
-            Math.sin(0.31 * x) * 0.48 +
-            38 * ease(edge, 19, 32) +
-            0.5 * Math.max(0, edge - 28),
-    )
-}
-export function wave(x: number, z: number, t: number) {
-    return (
-        Math.sin(x * 0.82 + z * 1.15 + t * 1.84) * 0.072 +
-        Math.sin(x * 1.93 - z * 1.4 + t * 2.3) * 0.039 +
-        Math.sin(z * 3.3 + x * 0.3 - t * 2.6) * 0.026
-    )
-}
 const lap = [
     [0, 10],
     [3.2, 5],
@@ -185,7 +156,7 @@ export class Swim {
         return this.time >= tide.end
     }
     get sink() {
-        return ease(this.time, tide.gather, tide.dark)
+        return ease(this.time, this.choice === 'float' ? tide.gather : finalRun.descent, tide.dark)
     }
     get showRing() {
         return (
@@ -386,7 +357,7 @@ export class Swim {
             finalRun.sinkM * this.sink ** 1.62 +
             (this.isLast('dive') ? finalRun.depthM * (heave + this.sink * (1 - this.sink)) : 0)
         const lift = clamp(
-            (this.surface + (this.aboard && t < tide.gather ? 1.84 : 0.33) - this.y - taken) * 5,
+            (this.surface + (this.aboard && t < finalRun.release ? 1.84 : 0.33) - this.y - taken) * 5,
             -3.5,
             2.3,
         )
@@ -404,6 +375,9 @@ export class Swim {
         watch(this)
         const draw = dt * ease(t, tide.measure + 6, tide.below) * (1.18 + 4 * ease(t, tide.below - 3, tide.below + 5))
         const gather = this.trip || (this.attached && t < tide.gather) ? 0 : draw
+        if (t < finalRun.release) {
+            this.finalYaw = this.yaw
+        }
         this.x -= this.x * gather
         this.z += (-course.sweepM - 24 - this.z) * gather
         if (!this.trip && !this.attached) {
@@ -411,7 +385,7 @@ export class Swim {
         }
         if (
             this.clock.timeS - this.looked > actions.graceS &&
-            (!this.attached || t >= tide.gather) &&
+            (!this.attached || t >= finalRun.release) &&
             !this.trip &&
             (this.idle > pace.idleS || t >= tide.below) &&
             t >= finalRun.pull &&

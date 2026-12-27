@@ -1,4 +1,4 @@
-import { actions, reprieve, tide } from './pace.ts'
+import { actions, reprieve, tide, finalRun } from './pace.ts'
 import { target } from './relay.ts'
 import type { Swim } from './swim.ts'
 
@@ -122,7 +122,7 @@ export function berth(s: Swim) {
             }
         }
     }
-    if (s.time >= tide.gather) {
+    if (s.time >= finalRun.release) {
         s.trip = null
     }
 }
@@ -164,7 +164,7 @@ export function underway(s: Swim) {
         }
         avoid(s, s.kiteX, s.kiteZ, 0.86, 0.86)
     }
-    if (s.time >= tide.gather) {
+    if (s.time >= finalRun.release) {
         s.attached = null
         return
     }
@@ -218,8 +218,8 @@ export function underway(s: Swim) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
         s.x += (s.shipX + 1.57 - s.x) * strength
         s.z += (s.shipZ + 0.86 - s.z) * strength
-        const height = s.time >= tide.gather ? s.shipY + 1.84 : s.shipY + 1.84 * Math.min(1, age)
-        if (s.aboard && s.time < tide.gather + 8) {
+        const height = s.time >= finalRun.release ? s.shipY + 1.84 : s.shipY + 1.84 * Math.min(1, age)
+        if (s.aboard && s.time < finalRun.release + 8) {
             s.y += (height - s.y) * strength * 2
         }
     }
@@ -228,7 +228,7 @@ export function feedback(s: Swim) {
     if (s.trip) {
         return stops[s.trip]
     }
-    if (s.time >= tide.gather) {
+    if (s.time >= finalRun.release) {
         return ''
     }
     if (s.attached === 'pier' || s.isLast('pier')) {
@@ -261,7 +261,13 @@ export function feedback(s: Swim) {
 // they chose. Looking around by hand always takes priority.
 export function watch(s: Swim) {
     const stop = s.attached
-    if (!stop || s.clock.timeS - s.looked < actions.graceS || s.turn !== 0 || s.tilt !== 0 || s.time >= tide.gather) {
+    if (
+        !stop ||
+        s.clock.timeS - s.looked < actions.graceS ||
+        s.turn !== 0 ||
+        s.tilt !== 0 ||
+        s.time >= finalRun.release
+    ) {
         return
     }
     const age = s.clock.timeS - s.arrived

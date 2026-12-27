@@ -92,13 +92,17 @@ export const mix = {
 // Seconds relative to the first measured fold and the final descent.
 export const finalRun = {
     pull: 318,
+    descent: 346,
+    release: 353,
+    framing: 361,
+    sailBelow: 379,
     diveInS: 6,
     releaseS: 21,
     breatheS: 26,
     sinkM: 42,
     closeInS: 18,
     closedS: 35,
-    focusS: 7,
+
     letGoS: 29,
     lookUpS: 12,
     blackoutS: 5,

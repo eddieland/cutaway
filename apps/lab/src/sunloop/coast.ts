@@ -1,5 +1,5 @@
+import { sand } from './bay.ts'
 import { Paint, cream, gold, red, ink, hash } from './paint.ts'
-import { sand } from './swim.ts'
 
 export function shelf() {
     const p = new Paint()

@@ -1,12 +1,12 @@
+import { delta, ease } from './bay.ts'
 import { finalRun, tide } from './pace.ts'
-import { delta, ease } from './swim.ts'
 import type { Swim } from './swim.ts'
 
 // By the end the loose objects share the swimmer's current. The smaller
 // ones are still close enough to recognize as they pass through the light.
 export function carryAlong(s: Swim) {
     const t = s.time
-    const a = ease(t, tide.gather - 2, tide.gather + finalRun.focusS)
+    const a = ease(t, finalRun.release, finalRun.framing)
     if (a === 0) {
         return
     }
@@ -18,10 +18,10 @@ export function carryAlong(s: Swim) {
     const pen = s.choice === 'pen'
     s.shipX += (x + (boat ? -1.9 + 5 * sink : 3.6) - s.shipX) * a
     s.shipZ += (z - (boat ? 7.6 : 8.8) - s.shipZ) * a
-    s.shipY += (-11 * sink - s.shipY) * a
+    s.shipY += (-11 * ease(t, finalRun.release, finalRun.sailBelow) - s.shipY) * a
     s.penX += (x + (pen ? 0 : 5.4) - s.penX) * a
     s.penZ += (z + (pen ? 0 : 1) - s.penZ) * a
-    s.penY += ((pen ? s.y + 1.48 - 1.9 * Math.sin(4.7 * sink) : -4 * sink) - s.penY) * a
+    s.penY += ((pen ? s.y + 0.49 - 0.93 * Math.sin(4.7 * sink) : -4 * sink) - s.penY) * a
     s.pierX += (x + (s.choice === 'pier' ? 0 : -6) - s.pierX) * a
     s.pierZ += (z - (s.choice === 'pier' ? 3.68 : 1) - s.pierZ) * a
     if (s.choice === 'pier') {
@@ -49,9 +49,9 @@ export function glance(s: Swim) {
     const under = ease(t, tide.gather, tide.below)
     let pitch = -0.11 - 1.21 * fold + 1.65 * under
     let yaw = Math.atan2(s.shipX - s.x, s.z - s.shipZ)
-    const drift = ease(t, tide.gather, tide.gather + finalRun.focusS)
+    const drift = ease(t, finalRun.release, finalRun.framing)
     const lookUp = ease(t, tide.gather + finalRun.lookUpS, tide.below + 2)
-    if (t >= tide.gather) {
+    if (t >= finalRun.release) {
         switch (s.choice) {
             case 'pen': {
                 pitch = -1.42 + 2.96 * ease(t, tide.gather + 4, tide.below + 6)
@@ -89,8 +89,6 @@ export function glance(s: Swim) {
         }
         pitch += (1.54 - pitch) * (s.choice === 'pen' ? ease(t, tide.below + 3, tide.below + 6) : lookUp)
         yaw = s.finalYaw + delta(yaw - s.finalYaw) * drift
-    } else {
-        s.finalYaw = yaw
     }
     const dt = s.clock.stepS
     s.look(delta(yaw - s.yaw) * dt * 0.49, (pitch - s.pitch) * dt * 0.48)

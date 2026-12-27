@@ -1,10 +1,11 @@
 import { createGfx } from '@cutaway/gfx'
 
 import { badge, entries, feedback, visit, distanceTo, nearby, stops } from './attempts.ts'
+import { delta } from './bay.ts'
 import { actions, course, tide, finalRun, pace } from './pace.ts'
 import { instruction } from './relay.ts'
 import { Sound } from './sound.ts'
-import { Swim, delta } from './swim.ts'
+import { Swim } from './swim.ts'
 import { View } from './view.ts'
 
 import './style.css'

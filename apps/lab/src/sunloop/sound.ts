@@ -1,5 +1,5 @@
+import { ease, tau } from './bay.ts'
 import { actions, course, mix, tide } from './pace.ts'
-import { ease, tau } from './swim.ts'
 import type { Swim } from './swim.ts'
 
 // Continuous voices. Retriggering one means moving its envelope, never starting another copy.
