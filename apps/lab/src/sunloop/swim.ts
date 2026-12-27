@@ -50,6 +50,21 @@ const lap = [
 export class Swim {
     readonly clock = new FixedClock(1 / pace.hz)
     time = 0
+    pierX = -14
+    pierZ = 12
+    pierY = 0
+    isLast(stop: Attempt) {
+        return this.time >= tide.measure && this.choice === stop && !this.trip
+    }
+    began: Record<Attempt, number> = {
+        boat: Infinity,
+        pier: Infinity,
+        pen: Infinity,
+        bell: Infinity,
+        kite: Infinity,
+        dive: Infinity,
+        float: Infinity,
+    }
     trip: Attempt | null = null
     attached: Attempt | null = null
     choice: Attempt = 'float'
@@ -59,7 +74,7 @@ export class Swim {
     wait = 0
     delayed = 0
     get aboard() {
-        return this.attached === 'boat' || (this.choice === 'boat' && this.time >= tide.measure)
+        return this.attached === 'boat'
     }
     get riding() {
         return this.trip !== null || this.guide
@@ -128,6 +143,10 @@ export class Swim {
         this.shipZ = -6 - 8 * ease(t, tide.stern, tide.undertow) - this.offset
         const slide = ease(this.clock.timeS - this.arrived, 14, 23) * (this.choice === 'boat' ? 1 : 0)
         this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))
+        const raft = ease(this.clock.timeS - this.began.pier, 16, 28)
+        this.pierX = -14 + 5 * raft
+        this.pierZ = 12 - 11 * raft - this.offset - 19 * ease(t, tide.lip, tide.open)
+        this.pierY = raft * 0.28 - (this.isLast('pier') ? ease(t, tide.gather, tide.below) * 18 : 0)
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
         this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
         this.bellY = -3.7 * ease(t, tide.vanishing, tide.vanishing + 6) * (1 - ease(t, tide.back - 4, tide.back))

@@ -4,6 +4,7 @@ import type { Gfx } from '@cutaway/gfx'
 
 import { boat, buoy, coast, kelp, shelf } from './coast.ts'
 import { pleats, particles } from './deep.ts'
+import { posts, pier } from './floats.ts'
 import { Light } from './light.tsl.ts'
 import { course, tide } from './pace.ts'
 import { add, cream, gold, hash, ink, Paint, red } from './paint.ts'
@@ -66,6 +67,7 @@ export class View {
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
     readonly water = add(this.scene, 'water', this.grid(), this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
+    readonly pier = add(this.scene, 'pier', pier(), this.light.paint)
     readonly ship = add(this.scene, 'day-boat', boat(), this.light.paint)
     readonly bell = add(this.scene, 'bell', buoy(), this.light.paint)
     readonly ring = add(this.scene, 'gold', hoop(), this.light.paint)
@@ -84,6 +86,7 @@ export class View {
         this.camera.name = 'sunloop-swimmer'
         this.sky.renderOrder = -10
         this.water.renderOrder = 1
+        add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
         add(this.scene, 'shore', coast(), this.light.paint)
         add(this.scene, 'sand', shelf(), this.light.paint)
         add(this.scene, 'grass', kelp(), this.light.grass)
@@ -127,6 +130,8 @@ export class View {
         this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
         this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
+        this.pier.position.set(s.pierX, s.pierY, s.pierZ)
+        this.pier.rotation.x = s.isLast('pier') ? -ease(t, tide.gather, tide.below) * 0.94 : 0
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
         this.cable.position.copy(this.bell.position)
         this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)
