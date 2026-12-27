@@ -151,9 +151,10 @@ export class View {
     readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
     readonly reef = add(this.scene, 'breakwater', cove(), this.light.paint)
     readonly dock = add(this.scene, 'posts', posts(), this.light.hull)
+    readonly bank = coast()
     readonly backshore = [
         add(this.scene, 'light-station', cape(), this.light.paint),
-        add(this.scene, 'shore', coast(), this.light.paint),
+        add(this.scene, 'shore', this.bank.geometry, this.light.paint),
         add(this.scene, 'tide-line', strand(), this.light.dune),
         add(this.scene, 'line-drying', washing(), this.light.linen),
     ]
@@ -224,6 +225,7 @@ export class View {
         return g
     }
     resize(w: number, h: number, ratio: number) {
+        this.bank.geometry.setDrawRange(0, this.low ? this.bank.simple : Infinity)
         this.light.optics.resize(this.low)
         this.light.sunlight.resize(this.low)
         this.light.focus.resize(this.low)
@@ -409,7 +411,7 @@ export class View {
             -21 - s.offset + drift * 4 + lost * lost * 4 - 21 * lost,
         )
         // Let the cap turn and dive through the field of view before its
-        // colour is gone. The folds travel much farther in the same beat.
+        // color is gone. The folds travel much farther in the same beat.
         if (sample > 0) {
             const sink = sample * (1 - ease(t, tide.measure + course.foldS, finalRun.release))
             this.cap.position.x += (s.x - 2.81 + plunge * 6.21 - this.cap.position.x) * sink
@@ -487,16 +489,35 @@ export class View {
             this.sky.visible = false
             this.light.focus.render(this.gfx.renderer, cam)
             this.light.sunlight.render(this.gfx.renderer, this.scene, cam.position)
+            // Most of the coast cannot intersect a 20 m square of water.
+            const isolated = Math.abs(s.x) < 13 && s.z > -18 && s.z < 10
+            if (isolated || s.offset > 78) {
+                for (const item of this.backshore) {
+                    item.visible = false
+                }
+                this.dock.visible = false
+                this.reef.visible = false
+            }
+            this.light.optics.refract(this.gfx.renderer, this.scene, cam.position, this.light.mapping)
             this.sky.visible = true
             this.skyline.visible = !distant
-            this.light.optics.render(
-                this.gfx.renderer,
-                this.scene,
-                cam.position,
-                s.yaw,
-                this.light.mapping,
-                this.light.below.value < 1,
-            )
+            for (const item of this.backshore) {
+                item.visible = !distant
+            }
+            this.dock.visible = !distant
+            this.reef.visible = !distant
+            if (this.light.below.value < 1) {
+                const bed = this.floor.visible
+                const plants = this.grass.visible
+                const fish = this.school.visible
+                this.floor.visible = false
+                this.grass.visible = false
+                this.school.visible = false
+                this.light.optics.reflect(this.gfx.renderer, this.scene, cam.position, s.yaw)
+                this.floor.visible = bed
+                this.grass.visible = plants
+                this.school.visible = fish
+            }
             this.camera.visible = true
             this.water.visible = true
             this.beads.visible = beads

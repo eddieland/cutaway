@@ -54,6 +54,7 @@ export class Sunlight {
     readonly far = new Cascade('far', 74)
     readonly caster = new MeshBasicNodeMaterial({ side: DoubleSide })
     readonly on = uniform(0)
+    readonly single = uniform(0)
     constructor() {
         const d = level().mul(255)
         this.caster.fragmentNode = vec4(floor(d).div(255), fract(d), 0, 1)
@@ -61,17 +62,23 @@ export class Sunlight {
     visibility() {
         const near = this.close.sample()
         const far = this.far.sample()
-        return mix(near.occluded, far.occluded, near.fade).mul(far.fade.oneMinus()).mul(this.on).oneMinus()
+        return mix(near.occluded, far.occluded, near.fade.max(this.single))
+            .mul(far.fade.oneMinus())
+            .mul(this.on)
+            .oneMinus()
     }
     resize(low: boolean) {
-        this.close.target.setSize(low ? 512 : 1536, low ? 512 : 1536)
+        this.single.value = low ? 1 : 0
+        this.close.target.setSize(low ? 1 : 1536, low ? 1 : 1536)
         this.far.target.setSize(low ? 512 : 1536, low ? 512 : 1536)
     }
     render(renderer: WebGPURenderer, scene: Scene, p: Vector3) {
         scene.overrideMaterial = this.caster
-        this.close.place(p)
-        renderer.setRenderTarget(this.close.target)
-        renderer.render(scene, this.close.camera)
+        if (!this.single.value) {
+            this.close.place(p)
+            renderer.setRenderTarget(this.close.target)
+            renderer.render(scene, this.close.camera)
+        }
         this.far.place(p)
         renderer.setRenderTarget(this.far.target)
         renderer.render(scene, this.far.camera)

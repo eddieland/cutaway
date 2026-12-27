@@ -6,7 +6,7 @@ import type { Camera, WebGPURenderer } from 'three/webgpu'
 import { add } from './paint.ts'
 
 // Retain the energy of the sun and spray until the last pass. Only excess
-// light diffuses to neighbouring pixels. The mask and all lettering stay crisp.
+// light diffuses to neighboring pixels. The mask and all lettering stay crisp.
 export class Film {
     readonly frame = new RenderTarget(1, 1, { type: HalfFloatType, samples: 4 })
     readonly bloom = new RenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false })

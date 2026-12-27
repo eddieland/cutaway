@@ -69,7 +69,25 @@ export function shelf() {
     }
     return p.geometry()
 }
-function house(p: Paint, x: number, y: number, z: number, w: number, h: number) {
+// Shells, roofs and the main trees lead the index buffer. The short
+// range for simple water omits only small fittings and extra foliage.
+class Bank extends Paint {
+    readonly detail: number[] = []
+    defer(start: number) {
+        for (let j = start; j < this.indices.length; j++) {
+            this.detail.push(this.indices[j] ?? 0)
+        }
+        this.indices.length = start
+    }
+    finish() {
+        const simple = this.indices.length
+        for (const k of this.detail) {
+            this.indices.push(k)
+        }
+        return { geometry: this.geometry(), simple }
+    }
+}
+function house(p: Bank, x: number, y: number, z: number, w: number, h: number) {
     const stucco = hash(x) < 0.45 ? cream : hash(z) > 0.41 ? 0xffcd80 : 0xff966d
     const tile = hash(z) > 0.4 ? 0xdb562c : 0xc74129
     const shutters = hash(x * 2) > 0.36 ? 0x10736c : 0x4589b5
@@ -81,10 +99,12 @@ function house(p: Paint, x: number, y: number, z: number, w: number, h: number) 
         p.tri(stucco, x - w * 0.5, floor, eave, x + w * 0.5, floor, eave, x, floor + 0.88, eave)
         const angle = -sign * Math.atan(1.76 / w)
         p.box(tile, x + sign * w * 0.25, floor + 0.44, z, Math.hypot(w / 2, 0.88) + 0.42, 0.16, w * 0.8 + 0.42, angle)
+        const tiles = p.indices.length
         for (let i = -7; i <= 7; i++) {
             const a = z + (i * (w * 0.8 + 0.38)) / 14
             p.rod(i % 3 === 0 ? 0xff9848 : 0xf47736, x, floor + 1, a, x + sign * (w / 2 + 0.2), floor + 0.04, a, 0.062)
         }
+        p.defer(tiles)
     }
     p.rod(tile, x, floor + 1.06, z - w * 0.4 - 0.24, x, floor + 1.06, z + w * 0.4 + 0.24, 0.117)
     p.box(cream, x + w * 0.29, floor + 0.74, z, 0.45, 1.36, 0.46)
@@ -107,21 +127,25 @@ function house(p: Paint, x: number, y: number, z: number, w: number, h: number) 
             for (const u of [-0.85, 0.85]) {
                 trim(0x915544, u, v, 0.026, 0.91, 1.28, 0.064)
                 trim(0x13475b, u, v, 0.069, 0.78, 1.14, 0.042)
+                const glazing = p.indices.length
                 trim(cream, u, v, 0.092, 0.037, 1.14, 0.018)
                 trim(cream, u, v + 0.18, 0.093, 0.78, 0.046, 0.018)
+                p.defer(glazing)
                 trim(cream, u, v - 0.64, 0.094, 1, 0.109, 0.26)
                 for (const sign of [-1, 1]) {
                     const at = u + sign * 0.595
                     trim(shutters, at, v, 0.1, 0.336, 1.18, 0.11)
+                    const hinges = p.indices.length
                     trim(0x164b56, at, v - 0.43, 0.17, 0.307, 0.058, 0.034)
                     trim(0x164b56, at, v + 0.43, 0.17, 0.307, 0.058, 0.034)
+                    p.defer(hinges)
                 }
             }
         }
     }
 }
 export function coast() {
-    const p = new Paint()
+    const p = new Bank()
     for (const side of [-1, 1]) {
         for (let i = 0; i < 25; i++) {
             const z = i * 3 - 41
@@ -132,6 +156,7 @@ export function coast() {
             crag(p, x + side * 4.3, 0, z, 6.35, h * 1.05, 6, 0x89a32f)
             crag(p, x + side * 16, 0, z, 12, 5.96 + hash(z) * 2.89, 11, 0x658c31)
             for (let j = 0; j < 6; j++) {
+                const grove = p.indices.length
                 const k = i + 7 * j + side * 1.67
                 tree(p, x + side * (hash(k) * 4), h * 0.62, z + hash(k * 6.45) * 3, 2.57 + hash(k + 1) * 4.3)
                 crag(
@@ -157,6 +182,9 @@ export function coast() {
                         r * 0.85,
                     )
                 }
+                if (j > 1) {
+                    p.defer(grove)
+                }
             }
             if (i % 2 === 0) {
                 const base = h * 0.515
@@ -170,7 +198,7 @@ export function coast() {
         promenade(p, x, i)
         house(p, x, 1.73, 35, 4.4, 3.89 + hash(x) * 4)
     }
-    return p.geometry()
+    return p.finish()
 }
 
 export function buoy() {

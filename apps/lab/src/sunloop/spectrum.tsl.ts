@@ -4,7 +4,7 @@ import type { Node } from 'three/webgpu'
 import { spectrum } from './spectrum.ts'
 
 // Analytic derivatives of the same waves carrying the camera. Compression peaks
-// just before spray, then the travelling crest leaves a short patch of white.
+// just before spray, then the traveling crest leaves a short patch of white.
 export function waves(at: Node<'vec2'>, time: Node<'float'>) {
     let height: Node<'float'> = float(0)
     let drift: Node<'vec2'> = vec2(0, 0)

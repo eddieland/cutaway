@@ -40,5 +40,5 @@ console.log(phone.drawCalls, phone.triangles, phone.frameCalls, phone.textureMiB
 `drawCalls` and `triangles` include the extra views and post processing. `frameCalls` counts renderer calls. Texture MiB
 estimates the working set after visiting both surface and deep water. The two paintings, capillary slopes, caustic
 ridges and tissue include mip levels. The two shadow targets, the reflected and refracted views include depth. Full
-quality adds a four-sample half-float colour target, depth, resolve and a small bloom target. This estimate excludes
+quality adds a four-sample half-float color target, depth, resolve and a small bloom target. This estimate excludes
 geometry, shaders, browser presentation, driver overhead and padding.

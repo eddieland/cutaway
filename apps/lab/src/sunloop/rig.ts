@@ -10,7 +10,7 @@ const teak = 0x80371c
 const wood = 0xc88549
 const brass = 0xc79251
 
-// Spun yarns laid round a sagging centreline.
+// Spun yarns laid round a sagging centerline.
 export function hemp(p: Paint, x: number, y: number, z: number, X: number, Y: number, Z: number, r: number, sag = 0) {
     const dx = X - x
     const dz = Z - z
