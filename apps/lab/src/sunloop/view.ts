@@ -87,7 +87,9 @@ export class View {
     readonly dust = add(this.scene, 'plankton', snow(1600), this.lens.dust)
     readonly drops = add(this.scene, 'lens', new PlaneGeometry(2, 2), this.lens.glass)
     readonly sky = add(this.scene, 'sky', new SphereGeometry(300, 40, 24), this.light.sky)
-    readonly water = add(this.scene, 'water', this.grid(), this.light.sea)
+    readonly fine = this.grid(126)
+    readonly coarse = this.grid(68)
+    readonly water = add(this.scene, 'water', this.fine, this.light.sea)
     readonly wake = add(this.scene, 'wake', wake(), this.light.paint)
     readonly pen = add(this.scene, 'swim-pen', pen(), this.light.paint)
     readonly kite = add(this.scene, 'kite', kite(), this.light.paint)
@@ -104,6 +106,8 @@ export class View {
     readonly school = add(this.scene, 'minnows', school(), this.light.paint)
     readonly gulls = add(this.scene, 'gulls', birds(), this.light.paint)
     readonly animal = new Pleater(this.light)
+    readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)
+    readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
     readonly bubbles = add(this.scene, 'bubbles', snow(144), this.lens.trail)
     readonly spill = add(this.scene, 'spill', particles(0xffebc5), this.light.paint)
@@ -123,11 +127,9 @@ export class View {
         this.drops.renderOrder = 3
         add(this.scene, 'posts', posts(), this.light.paint).position.set(-14, 0, 12)
         add(this.scene, 'shore', coast(), this.light.paint)
-        add(this.scene, 'sand', shelf(), this.light.sand)
-        add(this.scene, 'grass', kelp(), this.light.grass)
     }
-    grid() {
-        const g = new PlaneGeometry(2, 2, 136, 136).rotateX(-Math.PI / 2)
+    grid(segments: number) {
+        const g = new PlaneGeometry(2, 2, segments, segments).rotateX(-Math.PI / 2)
         const p = g.getAttribute('position')
         for (let i = 0; i < p.count; i++) {
             const x = p.getX(i)
@@ -149,12 +151,18 @@ export class View {
         const amplitude = this.reduced ? 0 : 1
         const bob = amplitude * (0.026 * Math.cos(2 * clock) + 0.047 * Math.sin(s.stroke * 2) * s.effort)
         cam.position.set(s.x, title ? 1.14 : s.y + bob, s.z)
-        cam.rotation.set(title ? 0.04 : s.pitch, -s.yaw, amplitude * 0.019 * Math.cos(s.stroke) * s.effort, 'YXZ')
+        cam.rotation.set(
+            title ? (cam.aspect > 1 ? 0.158 : 0.064) : s.pitch,
+            -s.yaw,
+            amplitude * 0.019 * Math.cos(s.stroke) * s.effort,
+            'YXZ',
+        )
         this.left.visible = !title && !s.aboard && !s.finished
         this.right.visible = this.left.visible
         reach(this.left, cam, s, -1, amplitude)
         reach(this.right, cam, s, 1, amplitude)
         this.sky.position.copy(cam.position)
+        this.water.geometry = this.low ? this.coarse : this.fine
         this.water.position.set(s.x, 0, s.z)
         this.light.time.value = clock
         this.light.below.value = ease(s.surface - cam.position.y, -0.065, 0.065)
@@ -219,6 +227,9 @@ export class View {
         this.ring.visible = s.showRing
         this.ring.rotation.x = s.leg === 10 || s.leg === 6 ? Math.PI / 2 : 0
         this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 ? 0.49 : s.leg === 10 ? 1.7 : 1)
+        this.floor.visible = s.offset < 76
+        this.grass.visible = s.offset < 48
+        this.grass.geometry.setDrawRange(0, this.low ? 7800 : Infinity)
         this.deep.visible = t >= tide.measure
         this.deep.position.set(0, -2, -course.sweepM - 24)
         this.animal.update(s)

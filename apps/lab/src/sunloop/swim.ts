@@ -132,7 +132,7 @@ export class Swim {
     startX = 0
     startZ = 0
     offset = 0
-    shipX = -9
+    shipX = -7.4
     shipY = 0
     shipZ = -6
     bellX = 5
@@ -185,7 +185,7 @@ export class Swim {
             (1 - ease(t, tide.vanishing, tide.back))
         this.shadeZ = this.shadeOrigin + 3 - (t - tide.shade) * course.shadowSpeed
         this.offset = course.sweepM * ease(t, tide.lip, tide.open + 14)
-        this.shipX = -9 - 7 * ease(t, tide.stern, tide.undertow) + 12 * ease(t, tide.lip, tide.open)
+        this.shipX = -7.4 - 7 * ease(t, tide.stern, tide.undertow) + 12 * ease(t, tide.lip, tide.open)
         this.shipZ = -6 - 8 * ease(t, tide.stern, tide.undertow) - this.offset
         const slide = ease(this.clock.timeS - this.began.boat, reprieve.boat, reprieve.boat + actions.breakS)
         this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))

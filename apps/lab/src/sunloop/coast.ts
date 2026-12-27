@@ -3,10 +3,10 @@ import { sand } from './swim.ts'
 
 export function shelf() {
     const p = new Paint()
-    const width = 130
+    const width = 92
     for (let j = 0; j <= 90; j++) {
         for (let i = 0; i <= width; i++) {
-            const x = i - 65
+            const x = i - 46
             const z = j - 57
             p.vertex(x, sand(x, z), z, 0xffe4a2, 0.98 + hash(i + j * 193) * 0.045)
             const k = j * (width + 1) + i
@@ -15,12 +15,42 @@ export function shelf() {
             }
         }
     }
+    // Tiny things stay sharp while the far bank dissolves.
+    for (let i = 0; i < 124; i++) {
+        const x = hash(i - 73) * 38 - 19
+        const z = hash(i * 1.38) * 32 - 18
+        const y = sand(x, z)
+        const r = 0.07 + 0.34 * hash(233 + i)
+        p.rock(0xb99562, x + 0.07, y + 0.013, z + 0.04, r * 1.19, 0.032, r)
+        if (i % 3) {
+            p.rock(i % 2 ? 0xcda16f : 0xf9d798, x, y + 0.02, z, r, r * 0.49, r * 0.84)
+        } else {
+            for (let j = 0; j < 5; j++) {
+                const a = j * 1.257
+                const u = Math.cos(a) * 0.21
+                const v = Math.sin(a) * 0.21
+                p.tri(
+                    red,
+                    x + v * 0.27,
+                    y + 0.036,
+                    z - u * 0.27,
+                    x - v * 0.27,
+                    y + 0.036,
+                    z + u * 0.27,
+                    x + u,
+                    y + 0.058,
+                    z + v,
+                )
+            }
+        }
+    }
     return p.geometry()
 }
 function tree(p: Paint, x: number, y: number, z: number, h: number) {
     p.drum(0x704137, x, y + h * 0.19, z, h * 0.035, h * 0.07, h * 0.44)
-    p.rock(0x126656, x, y + h * 0.6, z, h * 0.25, h * 0.67, h * 0.26)
-    p.rock(0x4a993f, x + h * 0.05, y + h * 0.76, z, h * 0.17, h * 0.49, h * 0.21)
+    p.rock(0x126656, x, y + h * 0.6, z, h * 0.25, h * 0.46, h * 0.26)
+    p.rock(0x499246, x - h * 0.12, y + h * 0.64, z + h * 0.1, h * 0.26, h * 0.27, h * 0.3)
+    p.rock(0x4a993f, x + h * 0.05, y + h * 0.76, z, h * 0.29, h * 0.3, h * 0.27)
 }
 function house(p: Paint, x: number, y: number, z: number, w: number, h: number) {
     p.box(hash(x) > 0.5 ? cream : 0xffcb83, x, y + h / 2, z, w, h, w * 0.8)
@@ -35,7 +65,7 @@ export function coast() {
     for (let i = 0; i < 36; i++) {
         const a = i * 0.62
         const r = 125 + hash(i) * 42
-        if (Math.abs(Math.sin(a)) > 0.39 || Math.cos(a) < 0) {
+        if (Math.abs(Math.sin(a)) > 0.69 || Math.cos(a) < 0) {
             p.rock(0x518fa1, r * Math.sin(a), -5, -r * Math.cos(a), 55, 14 + hash(a) * 28, 42)
         }
     }
@@ -50,7 +80,7 @@ export function coast() {
             p.rock(0x347d5d, x + side * 11, 0, z, 13, h * 1.9, 13)
             tree(p, x, h * 0.62, z, 2 + hash(i * 0.1) * 5)
             if (i > 2 && i % 2 === 0) {
-                house(p, x + side * 4, h * 0.7, z, 4, 3.3)
+                house(p, x - side * 2, h * 0.74, z, 3 + hash(z) * 2, 2.8 + hash(x) * 2)
             }
             p.rock(0xb08163, x - side * 7, -0.45, z, 2, 1 + hash(i) * 2, 2)
         }
@@ -63,6 +93,21 @@ export function coast() {
         tree(p, x + 1, 1, 32, 2 + hash(x) * 4)
         p.rod(ink, x, 0, 27, x, 2.5, 27, 0.06)
         p.drum(i % 2 === 0 ? red : gold, x, 2.4, 27, 0.16, 1.45, 0.58)
+    }
+    // Long banks of cream above the headlands.
+    for (let i = 0; i < 15; i++) {
+        const a = i * 2.4 + 0.45
+        const x = Math.sin(a) * 146
+        const z = Math.cos(a) * 146
+        if (z < -80 && Math.abs(x) < 66) {
+            continue
+        }
+        const y = 21 + 43 * hash(i)
+        p.ball(0xfff9db, x, y, z, 24, 1.1, 18)
+        for (let j = -2; j <= 2; j++) {
+            const r = 8 + hash(j + i) * 5
+            p.ball(0xfffeed, x + 7 * j, y + 0.8, z, r, (3 - Math.abs(j)) * r * 0.22, r)
+        }
     }
     // Beacon above the eastern rocks.
     const x = 23
@@ -112,13 +157,30 @@ export function buoy() {
 }
 export function kelp() {
     const p = new Paint()
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 134; i++) {
         const x = hash(i) * 44 - 22
-        const z = hash(i + 700) * 30 - 17
+        const z = hash(i + 700) * 31 - 17
         const y = sand(x, z)
-        const h = Math.min(-y - 0.5, 0.55 + hash(i + 91) * 2)
-        for (let j = -1; j <= 1; j++) {
-            p.tri(j === 0 ? 0x20975e : 0x53b841, x - 0.22, y - 0.5, z, x + 0.22, y - 0.5, z, x + j * 0.44, y + h, z)
+        for (let j = -2; j <= 2; j++) {
+            const seed = i * 13 + j
+            const h = Math.min(-y - 0.54, 0.49 + hash(seed + 72) * 2.25)
+            const a = hash(seed) * 6.28
+            const c = j === 0 ? 0x0cb797 : j % 2 ? 0x79c550 : 0x2c965e
+            for (let k = 0; k <= 5; k++) {
+                const u = k * 0.2
+                const w = (0.03 + 0.06 * hash(seed + 14)) * (k === 5 ? 0.035 : 0.6 + 0.5 * Math.sin(u * 3.14))
+                const xx = x + j * 0.1 + 0.17 * Math.sin(a + u * 5.7) * u + j * 0.12 * u * u
+                const zz = z + Math.cos(a) * 0.41 * u
+                const yy = y - 0.22 + h * u
+                const index = p.positions.length / 3
+                const twist = a + 0.96 * u
+                for (const side of [-1, 1]) {
+                    p.vertex(xx + w * side * Math.sin(twist), yy, zz + w * side * Math.cos(twist), c, 0.62 + 0.44 * u)
+                }
+                if (k > 0) {
+                    p.indices.push(index - 2, index, index + 1, index - 2, index + 1, index - 1)
+                }
+            }
         }
     }
     return p.geometry()

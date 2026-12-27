@@ -71,7 +71,7 @@ function ripples() {
     return map
 }
 type Ray = Node<'vec3'>
-const sun = normalize(vec3(-0.39, 0.36, -1))
+const sun = normalize(vec3(-0.207, 0.276, -1))
 const honey = vec3(1, 0.97, 0.8)
 const ray = normalize(positionWorld.sub(cameraPosition))
 const range = length(positionWorld.sub(cameraPosition))
@@ -213,16 +213,16 @@ export class Light {
         }
         const paint = attribute('pigment', 'vec3')
         const light = dot(normalWorld, normalize(vec3(-0.65, 0.87, 0.45)))
-            .mul(0.25)
-            .add(0.84)
+            .mul(0.19)
+            .add(0.93)
             .clamp(0.66, 1.09)
         const lit = paint.mul(vec3(light, light.mul(0.88).add(0.12), light.mul(0.7).add(0.3)))
         const sunlit = smoothstep(this.width, this.width.add(3), p.z.sub(this.shadow).add(p.y.mul(0.5)).abs())
             .mul(0.5)
             .add(0.5)
-        const air = mix(lit.mul(sunlit), vec3(0.88, 0.945, 0.89), smoothstep(16, 190, range).mul(0.85))
+        const air = mix(lit.mul(sunlit), vec3(0.88, 0.945, 0.89), smoothstep(17, 116, range).mul(0.84))
         const underwater = p.y.negate().max(0)
-        const wet = smoothstep(-0.12, 0.21, underwater).max(this.below)
+        const wet = smoothstep(-0.12, 0.21, p.y.negate()).max(this.below)
         const uv = p.xz.add(p.y.mul(vec2(-0.32, -0.55)))
         const first = texture(this.map, uv.mul(0.137).add(t.mul(vec2(0.024, 0.018))))
         const second = texture(

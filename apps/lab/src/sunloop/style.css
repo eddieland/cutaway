@@ -327,3 +327,11 @@ input {
     left: 50%;
     white-space: nowrap;
 }
+@media (min-aspect-ratio: 1/1) and (min-height: 541px) {
+    .brand {
+        top: 4%;
+    }
+    h1 {
+        font-size: min(15vh, 17vw);
+    }
+}
