@@ -84,7 +84,11 @@ export class Swim {
     attached: Attempt | null = null
     choice: Attempt = 'float'
     arrived = -100
-    failedAt = -100
+    leftBoat = -100
+    exitX = 0
+    exitZ = 0
+    rang = -100
+    still = 0
     visited = new Set<Attempt>()
     wait = 0
     delayed = 0
@@ -214,6 +218,7 @@ export class Swim {
         this.shipX -= out * 6
         this.shipZ += out * 8
         const slide = ease(this.clock.timeS - this.began.boat, reprieve.boat, reprieve.boat + actions.breakS)
+        this.shipZ += actions.beachM * ease(this.clock.timeS - this.began.boat, 0, reprieve.boat) * (1 - slide)
         this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))
         const raft = Math.max(
             ease(t, tide.lip, tide.open),
@@ -230,9 +235,14 @@ export class Swim {
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
         this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
         this.bellY = -3.7 * ease(t, tide.vanishing, tide.vanishing + 6) * (1 - ease(t, tide.back - 4, tide.back))
-        const toll = this.clock.timeS - this.arrived
+        const toll = this.clock.timeS - this.rang
+        this.still = ease(toll, 0, actions.replyS) * (1 - ease(toll, actions.stillS, actions.stillS + 3))
+        this.lineAngle *= 1 - 0.72 * this.still
+        this.swell *= 1 - 0.79 * this.still
+        if (this.inPen) {
+            this.swell *= 1 - 0.9 * ease(this.clock.timeS - this.arrived, 0, 2)
+        }
         if (this.attached === 'bell') {
-            this.swell *= 1 - 0.79 * ease(toll, 0, actions.replyS) * (1 - ease(toll, reprieve.bell, reprieve.bell + 4))
             this.bellY -= 3 * ease(toll, reprieve.bell, reprieve.bell + 6)
         }
         if (this.isLast('bell')) {
@@ -326,10 +336,15 @@ export class Swim {
         const pull = ease(t, tide.slack, tide.slack + 6) * (1 - ease(t, tide.offWatch, tide.offWatch + 5))
         const back = ease(t, tide.backwash, tide.backwash + 3) * (1 - ease(t, tide.lull, tide.lull + 1))
         const current = 0.74 * ease(t, tide.undertow, tide.undertow + 6) + 1.84 * ease(t, tide.open - 4, tide.open + 6)
+        const exposure = (1 - this.still * 0.87) * (1 - 0.7 * ease(this.depth, 1.3, 5))
         const drift = t >= tide.measure ? Math.sin(((t - tide.measure) * tau) / course.foldS) : 0
         const guideHome = ease(t, tide.lip + course.sandS, tide.open)
-        this.x = clamp(this.x + dt * (this.vx + back * 0.68 + drift * 1.4 - this.x * guideHome * 0.14), -31, 31)
-        const vz = this.vz - pull * 0.87 - current - (this.z + this.offset + 13) * guideHome * 0.14
+        this.x = clamp(
+            this.x + dt * (this.vx + back * 0.68 * exposure + drift * 1.4 - this.x * guideHome * 0.14),
+            -31,
+            31,
+        )
+        const vz = this.vz - (pull * 0.87 + current) * exposure - (this.z + this.offset + 13) * guideHome * 0.14
         this.z = clamp(this.z + dt * vz - (this.offset - previous), -41 - this.offset, 21 - this.offset)
         if (this.depth > 0.25) {
             this.gasp = Infinity

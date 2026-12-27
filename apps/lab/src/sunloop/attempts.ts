@@ -83,14 +83,22 @@ function isStop(k: string): k is Attempt {
 export const entries = Object.keys(stops)
     .filter((k) => isStop(k))
     .map((k) => [k, stops[k]] as const)
+function castOff(s: Swim) {
+    if (s.aboard) {
+        s.leftBoat = s.clock.timeS
+        s.exitX = s.shipX + 4.2 * Math.sin(s.yaw)
+        s.exitZ = s.shipZ - 2.4 * Math.cos(s.yaw)
+    }
+    s.attached = null
+}
 export function visit(s: Swim, stop: Attempt | null) {
     if (s.time >= actions.lastCall) {
         return
     }
-    s.attached = null
+    castOff(s)
     s.diving = false
     s.trip = stop
-    s.failedAt = -100
+    s.glideUntil = -10
 }
 export function berth(s: Swim) {
     const stop = s.trip
@@ -101,6 +109,9 @@ export function berth(s: Swim) {
             s.attached = stop
             if (stop === 'dive') {
                 s.diving = true
+            }
+            if (stop === 'bell') {
+                s.rang = s.clock.timeS
             }
             s.choice = stop
             s.arrived = s.clock.timeS
@@ -115,6 +126,19 @@ export function berth(s: Swim) {
         s.trip = null
     }
 }
+function avoid(s: Swim, x: number, z: number, width: number, length: number) {
+    const a = (s.x - x) / width
+    const b = (s.z - z) / length
+    const r = Math.hypot(a, b)
+    if (r >= 1) {
+        return
+    }
+    const cross = (a * (s.targetZ - z)) / length - (b * (s.targetX - x)) / width
+    const slide = s.riding && s.range > 1.64 ? (cross < 0 ? -1 : 1) * s.clock.stepS * 0.82 : 0
+    const angle = Math.atan2(b, a) + slide
+    s.x = x + Math.cos(angle) * width
+    s.z = z + Math.sin(angle) * length
+}
 export function underway(s: Swim) {
     const age = s.clock.timeS - s.arrived
     const stop = s.attached
@@ -122,8 +146,23 @@ export function underway(s: Swim) {
         if (stop === 'dive') {
             s.diving = false
         }
-        s.failedAt = s.clock.timeS
-        s.attached = null
+        castOff(s)
+    }
+    const exit = s.clock.timeS - s.leftBoat
+    if (exit < actions.exitS) {
+        const strength = s.clock.stepS * 6
+        s.x += (s.exitX - s.x) * strength
+        s.z += (s.exitZ - s.z) * strength
+        if (exit < actions.exitS * 0.54) {
+            s.y += (1.79 - s.y) * strength
+        }
+    }
+    if (s.time < tide.measure && !s.attached && exit > actions.exitS * 0.5 && s.depth < 0.74) {
+        avoid(s, s.shipX, s.shipZ, 3.74, 1.63)
+        if (s.bellY > -0.5) {
+            avoid(s, s.bellX, s.bellZ, 1.26, 1.26)
+        }
+        avoid(s, s.kiteX, s.kiteZ, 0.86, 0.86)
     }
     if (s.time >= tide.below) {
         return
@@ -133,7 +172,7 @@ export function underway(s: Swim) {
         s.x += (s.pierX - s.x) * strength
         s.z += (s.pierZ - 1.4 - s.z) * strength
         if (s.time < tide.below) {
-            s.y += (s.pierY + 0.58 - s.y) * strength
+            s.y += (s.pierY + 1.57 - s.y) * strength
         }
     }
     if (s.inPen) {
@@ -148,8 +187,8 @@ export function underway(s: Swim) {
     }
     if (s.attached === 'bell' || s.isLast('bell')) {
         const hold = s.clock.stepS * 2.8
-        s.x += (s.bellX - 0.65 - s.x) * hold
-        s.z += (s.bellZ + 1.78 - s.z) * hold
+        s.x += (s.bellX - 1.1 - s.x) * hold
+        s.z += (s.bellZ + 2.76 - s.z) * hold
         if (s.time < tide.below) {
             s.y += (s.bellY + 0.3 - s.y) * hold
         }
@@ -176,8 +215,8 @@ export function underway(s: Swim) {
     const last = s.isLast('boat')
     if (s.attached === 'boat' || last) {
         const strength = s.clock.stepS * (last && !s.attached ? 0.25 : 2.6)
-        s.x += (s.shipX + 1.92 - s.x) * strength
-        s.z += (s.shipZ + 0.45 - s.z) * strength
+        s.x += (s.shipX + 1.57 - s.x) * strength
+        s.z += (s.shipZ + 0.86 - s.z) * strength
         const height = s.time >= tide.gather ? s.shipY + 1.84 : s.shipY + 1.84 * Math.min(1, age)
         if (s.aboard && s.time < tide.gather + 8) {
             s.y += (height - s.y) * strength * 2
@@ -230,8 +269,8 @@ export function watch(s: Swim) {
     let tilt = -0.12
     switch (stop) {
         case 'boat': {
-            yaw = -1.94 + pull * 2.84
-            tilt = 0.19 - pull * 0.56
+            yaw = -1.32 - Math.min(1, age / 11) * 1.73 + pull * 1.6
+            tilt = -0.35 + Math.min(1, age / 10) * 0.34 - pull * 0.31
             break
         }
         case 'kite': {
@@ -241,7 +280,7 @@ export function watch(s: Swim) {
         }
         case 'pier': {
             yaw = Math.PI
-            tilt = -0.31 + pull * 0.28
+            tilt = -0.53 + pull * 0.48
             break
         }
         case 'pen': {

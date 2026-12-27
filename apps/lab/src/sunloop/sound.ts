@@ -65,6 +65,7 @@ export function voices(ctx: BaseAudioContext) {
     const clapper = tone(ctx, air, 668)
     const answer = tone(ctx, out, 239)
     const gull = tone(ctx, air, 887)
+    const string = wind(ctx, air, 1170, 33, -0.38, 883)
     const bubbles = tone(ctx, out, 472)
     return function listen(s: Swim, now: number) {
         const t = s.time
@@ -104,9 +105,13 @@ export function voices(ctx: BaseAudioContext) {
         set(gull.volume, mix.gull * call * sky, now)
         set(gull.hz, 620 + 511 * call + 40 * Math.sin(cry * 23), now)
         set(ring.volume, 0.065 * bell(seconds - s.chime, 0.23), now)
-        const toll = seconds - s.began.bell
+        const toll = seconds - s.rang
         set(clapper.volume, 0.13 * bell(toll, 1.14), now)
         set(answer.volume, 0.094 * bell(toll - actions.replyS, 1.68), now)
+        const kite = seconds - s.began.kite
+        const thread = ease(kite, 0, 2) * (1 - ease(kite, 9, 15))
+        set(string.hz, 1190 + 75 * pull + 218 * thread, now)
+        set(string.volume, thread * 0.15, now)
         const bubble = (seconds * 2.74) % 1
         set(bubbles.volume, wet * 0.042 * bell(bubble, 0.135) * (s.effort + Math.max(0, inhale)), now)
         set(bubbles.hz, 320 + bubble * 440 + 93 * Math.cos(seconds * 6.4), now)

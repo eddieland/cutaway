@@ -224,7 +224,10 @@ export class View {
         )
         this.echo.scale.setScalar(0.14 + 1.5 * ease(toll, actions.replyS, actions.replyS + 1))
         this.echo.rotation.x = Math.PI / 2
-        this.bell.rotation.z = s.attached === 'bell' ? Math.sin(toll * 7) * 0.23 * Math.exp(-toll * 0.2) : 0
+        this.bell.rotation.z =
+            s.attached === 'bell'
+                ? Math.sin(toll * 7) * 0.28 * (Math.exp(-toll) + 0.71 * Math.exp(-Math.abs(toll - actions.replyS)))
+                : 0
         this.ring.visible = s.showRing
         this.ring.rotation.x = s.leg === 10 || (s.leg === 6 && !s.pair) ? Math.PI / 2 : 0
         this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 && !s.pair ? 0.49 : s.leg === 10 ? 1.7 : 1)
@@ -234,8 +237,11 @@ export class View {
         this.deep.visible = t >= tide.measure
         this.deep.position.set(0, -2, -course.sweepM - 24)
         this.animal.update(s)
-        this.bubbles.visible = t >= tide.backwash && t < tide.lull
+        this.bubbles.visible = (t >= tide.backwash && t < tide.lull) || s.inPen
         this.bubbles.position.set(s.startX + Math.min(7, (t - tide.backwash) * 0.58), 0, s.startZ - 5)
+        if (s.inPen) {
+            this.bubbles.position.set(s.penX, s.penY - 0.25, s.penZ - 1.4)
+        }
         this.bubbles.renderOrder = 2
         this.bracelet.visible = s.holding && !s.trip && !s.attached
         this.bracelet.position.z = -0.041
