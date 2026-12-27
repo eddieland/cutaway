@@ -213,13 +213,13 @@ function hud() {
     dive.hidden = s.aboard
     progress.hidden = s.progress === 0 || s.done
     progress.value = s.progress
-    play.hidden = t > tide.below
+    play.hidden = t > tide.gather + 9
     finish.hidden = !s.finished
     if (s.finished) {
         const sec = Math.floor(s.clock.timeS)
         result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  ${badge(s)}`
     }
-    air.hidden = s.air > 0.99
+    air.hidden = s.air > 0.99 || t > tide.gather
     air.value = s.air
     dive.textContent = s.diving ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
     const angle = delta(s.angle - s.yaw)

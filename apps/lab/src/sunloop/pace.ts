@@ -66,3 +66,17 @@ export const mix = {
     deepBpm: 116,
     lowHz: 41,
 }
+
+// Seconds relative to the first measured fold and the final descent.
+export const finalRun = {
+    diveInS: 6,
+    releaseS: 21,
+    breatheS: 26,
+    sinkM: 42,
+    closeInS: 18,
+    closedS: 35,
+    focusS: 7,
+    blackoutS: 5,
+    capS: 4,
+    depthM: 5.4,
+}

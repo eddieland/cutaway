@@ -20,7 +20,7 @@ import {
 import { MeshBasicNodeMaterial } from 'three/webgpu'
 
 import type { Light } from './light.tsl.ts'
-import { course, tide } from './pace.ts'
+import { course, finalRun, tide } from './pace.ts'
 import { ease, tau } from './swim.ts'
 import type { Swim } from './swim.ts'
 
@@ -46,28 +46,33 @@ export class Pleater {
         const draw = sin(active).mul(0.5).add(0.5)
         const lip = smoothstep(0.45, 0.78, v)
         const beyond = smoothstep(0.78, 1, v)
-        const inset = crest.mul(3.2).add(draw.mul(1.5))
+        const curl = this.shut.mul(lip)
+        const inset = crest.mul(3.3).add(draw.mul(1.7)).mul(curl.mul(-0.94).add(1))
+        const ripple = sin(theta.mul(3).add(this.phase)).mul(0.18).add(1)
         // In section the inner wall curls right back over the swimmer. Keep the void
         // below open. The last daylight is lost to occlusion by the near rim.
-        const mouth = float(18).sub(this.throat.mul(8)).sub(lip.mul(this.shut).mul(10))
+        const mouth = float(18).sub(this.throat.mul(7)).sub(curl.mul(11.1))
         const r = mouth
             .sub(inset)
+            .mul(ripple)
             .add(beyond.mul(course.radiusM - 16))
-            .max(0.11)
+            .max(0.055)
         const turn = theta
-            .add(v.mul(0.34))
+            .add(v.mul(0.51))
+            .add(lip.mul(this.throat).mul(1.25))
             .add(draw.mul(0.074))
             .add(this.phase.mul(tau / 14))
-        const x = sin(turn).mul(r)
-        const z = cos(turn).mul(r)
+        const x = sin(turn).mul(r).add(curl.mul(1.9))
+        const z = cos(turn).mul(r).mul(curl.mul(-0.65).add(1))
         const y = v
             .mul(71)
             .sub(57)
             .sub(beyond.mul(29))
             .sub(this.rise.oneMinus().mul(21))
-            .add(crest.mul(2.5))
-            .add(draw.mul(1.9))
-            .sub(this.throat.mul(10))
+            .add(crest.mul(2.5).mul(curl.oneMinus()))
+            .add(draw.mul(1.9).mul(curl.oneMinus()))
+            .sub(this.throat.mul(9))
+            .sub(1.65)
         this.material.positionNode = vec3(x, y, z)
 
         const p = positionWorld
@@ -89,7 +94,11 @@ export class Pleater {
         const base = mix(vec3(0.004, 0.028, 0.073), vec3(0.028, 0.214, 0.259), crest.mul(draw.mul(0.36).add(0.64)))
         const side = sin(u.mul(tau)).mul(0.32).add(0.8)
         const pattern = base.mul(side).mul(texture.mul(0.078).add(0.97))
-        const pin = vein.mul(0.064).add(edge.mul(0.22)).add(pore.mul(0.96))
+        const pin = vein
+            .mul(0.092)
+            .add(edge.mul(0.32))
+            .add(pore.mul(0.96))
+            .mul(smoothstep(0.21, 0.74, curl).oneMinus())
         const glow = pin.mul(vec3(0.39, 1, 0.81)).mul(draw.mul(0.6).add(0.4))
         const sea = vec3(0.018, 0.19, 0.34).mul(exp(depth.mul(-0.064)))
         const visible = exp(range.mul(-0.045)).mul(smoothstep(30, 47, range).oneMinus())
@@ -103,6 +112,6 @@ export class Pleater {
         this.phase.value = (s.time - tide.measure) / course.foldS
         this.rise.value = ease(s.time, tide.measure, tide.gather + 4)
         this.throat.value = ease(s.time, tide.gather, tide.below + 6)
-        this.shut.value = ease(s.time, tide.below - 4, tide.dark - 2)
+        this.shut.value = ease(s.time, tide.gather + finalRun.closeInS, tide.gather + finalRun.closedS)
     }
 }

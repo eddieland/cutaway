@@ -30,10 +30,10 @@ export function locate(s: Swim, stop: Attempt) {
         target(s, s.x, 0, s.z)
     }
     if (stop === 'bell') {
-        target(s, s.bellX, 0, s.bellZ)
+        target(s, s.bellX, s.bellY, s.bellZ)
     }
     if (stop === 'kite') {
-        target(s, s.kiteX, 0, s.kiteZ)
+        target(s, s.kiteX, s.kiteY, s.kiteZ)
     }
     if (stop === 'dive') {
         target(s, 2, -1.8, -24 - s.offset)
@@ -124,6 +124,9 @@ export function underway(s: Swim) {
         }
         s.failedAt = s.clock.timeS
         s.attached = null
+    }
+    if (s.time >= tide.below) {
+        return
     }
     if (s.attached === 'pier' || s.isLast('pier')) {
         const strength = s.clock.stepS * (s.attached ? 4 : 0.67)
