@@ -1,4 +1,4 @@
-import { PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
+import { Vector3, PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
 
 import type { Gfx } from '@cutaway/gfx'
 
@@ -8,7 +8,7 @@ import { cap, lights } from './deep.ts'
 import { Film } from './film.tsl.ts'
 import { posts, pier, pen, kite, reel } from './floats.ts'
 import { face } from './grip.ts'
-import { hatch } from './hatch.ts'
+import { hatch, cove } from './hatch.ts'
 import { ridges, cape } from './hills.ts'
 import { impression } from './holiday.ts'
 import { Lens, snow } from './lens.tsl.ts'
@@ -120,7 +120,7 @@ export class View {
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly film = new Film()
     readonly light = new Light()
-    readonly cove = hatch(this.scene, this.light.paint)
+    readonly cove = hatch(this.scene, this.light.paint, this.light.patina)
     readonly left = add(this.camera, 'port', arm, skin(this.light, -1))
     readonly right = add(this.camera, 'starboard', arm, skin(this.light, 1))
     readonly tear = add(this.right, 'crease', nick(), this.light.hands)
@@ -157,6 +157,7 @@ export class View {
     readonly cap = add(this.scene, 'swim-cap', cap(), this.light.paint)
     readonly echo = add(this.scene, 'reply', hoop(), this.light.vinyl)
     readonly cable = add(this.scene, 'line', rope(), this.light.paint)
+    readonly palm = new Vector3()
     readonly handprint = impression()
     readonly prints = [
         ['boat', this.ship, 1.34, 0.505, 1.095, 0],
@@ -200,6 +201,7 @@ export class View {
         this.right.renderOrder = 2
         this.dust.renderOrder = 2
         this.drops.renderOrder = 3
+        add(this.scene, 'breakwater', cove(), this.light.paint).position.set(-14, 0, 12)
         add(this.scene, 'posts', posts(), this.light.hull).position.set(-14, 0, 12)
         add(this.scene, 'light-station', cape(), this.light.paint)
         add(this.scene, 'shore', coast(), this.light.paint)
@@ -263,8 +265,7 @@ export class View {
         this.light.cycle.value = s.stroke
         this.light.swimming.value = s.effort * (1 - s.hand.grip) * (1 - ease(Math.abs(s.pitch), 0.32, 0.92))
         this.right.visible = this.left.visible
-        reach(this.left, cam, s, -1, amplitude)
-        reach(this.right, cam, s, 1, amplitude)
+
         this.sky.position.copy(cam.position)
         this.water.geometry = this.low ? this.coarse : this.fine
         this.water.position.set(s.x, 0, s.z)
@@ -292,6 +293,13 @@ export class View {
         this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
         const heel = s.choice === 'boat' ? ease(t, finalRun.release, tide.below) : 0
         this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
+        if (climbing) {
+            // Follow the rail itself in the swell, including the heel of the hull.
+            this.ship.localToWorld(this.palm.set(1.34, 0.505, 1.095))
+            cam.worldToLocal(this.palm)
+        }
+        reach(this.left, cam, s, -1, amplitude, this.palm)
+        reach(this.right, cam, s, 1, amplitude, this.palm)
         this.wake.visible = (t >= tide.stern && t < tide.undertow) || s.aboard
         this.wake.position.set(s.shipX + (clock % 1), s.shipY + 0.052, s.shipZ)
         this.pen.position.set(s.penX, s.penY + s.swell * wave(s.penX, s.penZ, clock), s.penZ)

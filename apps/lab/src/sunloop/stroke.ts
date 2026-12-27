@@ -1,4 +1,4 @@
-import type { PerspectiveCamera, Mesh } from 'three'
+import type { PerspectiveCamera, Mesh, Vector3 } from 'three'
 
 import { ease, tau } from './bay.ts'
 import { model } from './model.ts'
@@ -45,7 +45,7 @@ export function nick() {
     return p.geometry()
 }
 
-export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number, motion: number) {
+export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number, motion: number, palm: Vector3) {
     const ext = Math.cos(s.stroke * 0.5) * side
     const recovery = Math.sin(s.stroke * 0.5) * side
     const weak = side > 0 && s.hand.hurt
@@ -68,17 +68,17 @@ export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number,
     const normal = 1 - grip - press
     hand.position.set(
         normal * side * (outside * portrait + (s.holding && side < 0 ? 0.029 : 0.118) * (1 - portrait)) +
-            side * grip * 0.259 * Math.cos(angle) -
+            side * grip * 0.27 * Math.cos(angle) -
             jerk * 0.075 +
-            press * 0.201,
+            press * (palm.x + 0.01),
         normal * (s.holding && side < 0 ? 0.106 - sink : -sink) * height +
-            grip * (side * 0.27 * Math.sin(angle) - 0.085 + wobble) -
+            grip * (side * 0.27 * Math.sin(angle) - 0.037 + wobble) -
             jerk * 0.085 -
-            press * 0.058,
-        -distance * normal - grip * (0.592 + 0.026 * s.hand.tension) + jerk * 0.17 - press * 0.575,
+            press * (0.064 - palm.y),
+        -distance * normal - grip * (0.531 + 0.026 * s.hand.tension) + jerk * 0.17 - press * (-palm.z - 0.063),
     )
     hand.rotation.set(
-        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) + 0.61 * grip + 0.24 * jerk + press * 0.88,
+        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) + 0.373 * grip + 0.24 * jerk + press * 1.25,
         side * ((0.251 + rest) * normal - grip * 0.08) + 0.23 * jerk,
         side * ((-0.28 + power * 0.44 * ext - (weak ? 0.36 : 0)) * normal - grip * 0.35) - jerk * 1.7,
     )

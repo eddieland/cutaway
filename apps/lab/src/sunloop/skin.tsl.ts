@@ -31,12 +31,12 @@ export function skin(light: Light, side: number) {
     const free = light.squeeze.oneMinus()
     const flex = smoothstep(0.088, 0.19, reach)
     const palm = smoothstep(0.052, 0.103, g.x)
-    const bend = sin(kick).mul(free).mul(0.015).sub(light.squeeze.mul(0.056))
+    const bend = sin(kick).mul(free).mul(0.015).sub(light.squeeze.mul(0.068))
     const curl = smoothstep(0.124, 0.174, reach).mul(light.squeeze)
     m.positionNode = vec3(
         g.x.add(cos(kick).mul(flex).mul(0.0035)).sub(palm.mul(light.squeeze).mul(0.016)),
         g.y.add(flex.mul(bend)),
-        g.z.add(curl.mul(0.045)),
+        g.z.add(curl.mul(0.036)),
     )
     const p = positionWorld
     const view = normalize(cameraPosition.sub(p))

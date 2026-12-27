@@ -1,4 +1,3 @@
-import { cove } from './hatch.ts'
 import { forTwo } from './holiday.ts'
 import { Paint, cream, ink, red, gold, hash } from './paint.ts'
 import { hemp } from './rig.ts'
@@ -53,7 +52,6 @@ function piling(p: Paint, x: number, z: number) {
 export function posts() {
     const p = new Paint()
     forTwo(p)
-    cove(p)
     // The first five planks lift away with the ladder.
     p.box(0xc34523, 0, 0.44, 6.95, 2.84, 0.25, 11.6)
     decking(p, 5, 38)

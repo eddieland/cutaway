@@ -15,3 +15,8 @@ A field book for a summer afternoon. The pages below give away the swim, right d
 ![Six things to leave on shore](05-restraint.png)
 
 Original drawings made with code. All artwork in this field book is dedicated to the public domain under CC0 1.0.
+
+## Spoilers · After the swim
+
+[Plate 06 · Two towels, one oar](06-two-towels.svg) tells the story of the cove. [Swimmers’ notes](PLAYTEST.md) records
+what two fresh players saw.

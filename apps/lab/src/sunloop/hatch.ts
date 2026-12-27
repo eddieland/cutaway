@@ -3,6 +3,7 @@ import type { Material, Scene } from 'three'
 
 import { ease, tau } from './bay.ts'
 import { face } from './grip.ts'
+import { crag } from './hills.ts'
 import { blade, marine } from './holiday.ts'
 import { strain, tide } from './pace.ts'
 import { add, cream, hash, Paint } from './paint.ts'
@@ -15,7 +16,8 @@ const iron = 0x34514f
 const steel = 0xcde2cd
 
 // Local +Z faces the pier. Leave the far end of the frayed painter loose.
-export function cove(p: Paint) {
+export function cove() {
+    const p = new Paint()
     p.rod(cream, -1.56, -0.4, 0, -2.03, -1.8, -0.68, 0.022)
     p.rod(cream, -2.03, -1.8, -0.68, -3.51, -2.95, -2.15, 0.022)
     for (let i = 0; i < 4; i++) {
@@ -35,8 +37,18 @@ export function cove(p: Paint) {
             )
         }
     }
-    p.rock(0x91785e, -6.94, -1.97, -4, 1.48, 0.46, 2.74)
+    crag(p, -6.94, -1.87, -4, 1.46, 0.49, 2.74, 0x91785e)
+    for (let i = 0; i < 48; i++) {
+        const r = 0.132 + 0.224 * hash(i + 77)
+        const angle = i * 2.4
+        const edge = 1.36 + hash(i + 14) * 0.44
+        const z = -4 + Math.cos(angle) * edge
+        const y = -3.08 + Math.sin(angle) * edge
+        const x = -6.051 + hash(i + 0.52) * 0.31
+        crag(p, x, y, z, 0.41, r, r * 1.36, i % 2 ? 0x83815d : 0x61744b)
+    }
     p.rock(0x456456, -6.98, -3.6, -4, 0.79, 1.9, 2.65)
+    return p.geometry()
 }
 function disc(p: Paint, c: number, r: number, z: number, thickness: number) {
     p.shape(new CylinderGeometry(r, r, thickness, 40).rotateX(Math.PI / 2), c, 0, 0, z - thickness / 2)
@@ -46,17 +58,79 @@ function scuff(p: Paint, x: number, y: number, z: number, len: number, a: number
     const dy = Math.sin(a)
     p.tri(c, x - dy * w, y + dx * w, z, x + dy * w, y - dx * w, z, x + dx * len, y + dy * len, z)
 }
+function casting(p: Paint) {
+    for (const [r, z, thickness, c] of [
+        [1.022, -0.072, 0.019, bronze],
+        [0.888, -0.053, 0.011, iron],
+        [0.818, -0.002, 0.014, bronze],
+        [0.749, 0.002, 0.006, oxide],
+        [0.141, 0.021, 0.015, bronze],
+    ] as const) {
+        p.shape(new TorusGeometry(r, thickness, 12, 104), c, 0, 0, z)
+    }
+    disc(p, oxide, 0.146, 0.021, 0.09)
+    disc(p, pitch, 0.111, 0.036, 0.05)
+    disc(p, bronze, 0.095, 0.049, 0.08)
+    for (let i = 0; i < 6; i++) {
+        const a = (tau * i) / 6
+        const x = Math.cos(a)
+        const y = Math.sin(a)
+        p.rod(iron, x * 0.115, y * 0.115, 0.018, x * 0.115, y * 0.115, 0.031, 0.016)
+        p.rod(oxide, x * 0.138, y * 0.138, 0, x * 0.302, y * 0.302, 0, 0.021)
+    }
+    for (let i = 0; i < 300; i++) {
+        const a = i * 2.4 + 0.67 * Math.sin(i * 1.683)
+        const r = 0.892 + hash(i * 0.57) * 0.24
+        const x = r * Math.cos(a)
+        const y = r * Math.sin(a)
+        if (Math.sin(a * 6) < 0.09 || (y < -1.01 && x < 0.15)) {
+            continue
+        }
+        const z = r > 1.028 ? -0.139 : -0.066
+        const w = 0.009 + hash(i + 2.74) ** 2 * 0.027
+        p.rock(i % 2 ? 0x6a875e : 0x2f5b48, x, y, z, w * 2, w * 1.83, w * 0.73)
+        if (i % 3) {
+            p.rod(i % 2 ? 0xd5c6a1 : 0xa98e62, x, y, z, x, y, z + w * 1.21, w)
+            p.rod(0x443523, x, y, z + w, x, y, z + w * 1.27, w * 0.58)
+        }
+    }
+    for (let i = 0; i < 12; i++) {
+        const a = 0.33 + i * 2.4
+        const x = Math.cos(a)
+        const y = Math.sin(a)
+        const r = 0.69 + hash(i + 7.59) * 0.058
+        scuff(p, x * r, y * r, 0.0021, 0.05 + hash(i) * 0.206, -1.56 + hash(i + 7) * 0.23, oxide, 0.014)
+    }
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+            const x = -0.965 + i * 0.095
+            p.rod(bronze, x, side * 0.32, 0.047, x, side * 0.32, 0.073, 0.023)
+        }
+        for (let i = -2; i <= 2; i++) {
+            const y = side * 0.32 + i * 0.045
+            p.rod(i % 2 ? iron : oxide, -0.88, y - 0.014, 0.049, -0.88, y + 0.014, 0.049, 0.06)
+        }
+    }
+    // This face is visible only as the entire casting turns over.
+    for (let i = -2; i <= 2; i++) {
+        p.box(iron, i * 0.405, 0, -0.524, 0.102, 2.31, 0.078)
+        p.box(iron, 0, i * 0.406, -0.503, 2.23, 0.078, 0.066)
+    }
+}
 function plate() {
     const p = new Paint()
     p.box(iron, 0, 0, -0.32, 2.27, 2.36, 0.36)
     disc(p, oxide, 1.02, -0.07, 0.15)
     disc(p, pitch, 0.876, -0.06, 0.034)
     disc(p, iron, 0.832, 0, 0.098)
+    casting(p)
     for (let i = 0; i < 18; i++) {
         const a = (i * tau) / 18
         const x = Math.cos(a) * 0.946
         const y = Math.sin(a) * 0.946
-        p.rock(i % 3 ? bronze : iron, x, y, -0.052, 0.046, 0.046, 0.044)
+        p.rod(iron, x, y, -0.077, x, y, -0.056, 0.061)
+        p.rod(i % 3 ? bronze : iron, x, y, -0.063, x, y, -0.022, 0.043)
+        p.rod(oxide, x, y, -0.022, x, y, -0.017, 0.021)
         scuff(p, x, y, -0.068, 0.13 * hash(i + 8), -1.59, pitch, 0.023)
     }
     // Heavy hinges, curved hard stops and an interruption in the buffed track.
@@ -124,7 +198,7 @@ function plate() {
 }
 function wheel() {
     const p = new Paint()
-    p.shape(new TorusGeometry(0.27, 0.028, 7, 40), bronze, 0, 0, 0)
+    p.shape(new TorusGeometry(0.27, 0.028, 22, 144), bronze, 0, 0, 0)
     for (let i = 0; i < 5; i++) {
         const a = 1.57 + (i * tau) / 5
         p.rod(oxide, 0, 0, 0, Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0, 0.018)
@@ -144,7 +218,31 @@ function wheel() {
             )
         }
     }
-    p.rock(bronze, 0, 0, 0, 0.067, 0.067, 0.04)
+    disc(p, oxide, 0.076, 0.029, 0.068)
+    disc(p, bronze, 0.067, 0.038, 0.043)
+    disc(p, iron, 0.052, 0.045, 0.019)
+    p.rod(bronze, 0, 0, 0.04, 0, 0, 0.069, 0.035)
+    p.rod(pitch, 0, 0, 0.067, 0, 0, 0.071, 0.016)
+    for (let i = 0; i < 8; i++) {
+        const a = (tau * i) / 8
+        p.ball(steel, Math.cos(a) * 0.061, Math.sin(a) * 0.061, 0.039, 0.006)
+    }
+    for (const sign of [-1, 1]) {
+        for (const end of [-1, 1]) {
+            const a = sign * 0.54
+            const b = sign * 0.59
+            p.rod(
+                oxide,
+                end * 0.27 * Math.cos(a),
+                0.27 * Math.sin(a),
+                0,
+                end * 0.27 * Math.cos(b),
+                0.27 * Math.sin(b),
+                0,
+                0.035,
+            )
+        }
+    }
     p.box(cream, 0, 0.278, 0.016, 0.029, 0.046, 0.037)
     return p.geometry()
 }
@@ -156,11 +254,11 @@ function scratch() {
 }
 function grit() {
     const p = new Paint()
-    for (let i = 0; i < 54; i++) {
+    for (let i = 0; i < 82; i++) {
         const x = (hash(i) - 0.5) * 0.73
         const y = 0.35 * hash(i + 19)
         const r = 0.006 + hash(i - 1) * 0.01
-        p.tri(i % 3 ? bronze : cream, x, y, 0, x + r, y + r, 0.017, x - r, y + r * 1.2, -0.005)
+        p.rock(i % 3 ? bronze : cream, x, y, 0, r * 0.69, r * 0.62, r * 0.536)
     }
     return p.geometry()
 }
@@ -170,8 +268,8 @@ function air() {
         const x = Math.cos(i * 2.4) * 0.04
         const y = -0.056 * i
         const r = i === 0 ? 0.032 : 0.014
-        p.rock(0x67c3bb, x, y, 0, r, r * 0.87, r)
-        p.rock(cream, x - r * 0.41, y + r * 0.39, r * 0.69, r * 0.32, r * 0.3, r * 0.28)
+        p.ball(0x67c3bb, x, y, 0, r, r * 0.87, r)
+        p.ball(cream, x - r * 0.41, y + r * 0.39, r * 0.69, r * 0.32, r * 0.3, r * 0.28)
     }
     return p.geometry()
 }
@@ -191,9 +289,9 @@ function strand() {
     return p.geometry()
 }
 
-export function hatch(scene: Scene, material: Material) {
-    const slab = add(scene, 'ballast', plate(), material)
-    const rim = add(slab, 'handwheel', wheel(), material)
+export function hatch(scene: Scene, material: Material, patina: Material) {
+    const slab = add(scene, 'ballast', plate(), patina)
+    const rim = add(slab, 'handwheel', wheel(), patina)
     rim.position.z = face.hub
     const nick = add(slab, 'fresh-cut', scratch(), material)
     const sand = add(slab, 'rust', grit(), material)
@@ -206,8 +304,12 @@ export function hatch(scene: Scene, material: Material) {
             const hand = s.hand
             const drop = ease(s.time, tide.lip, tide.lip + strain.fallS)
             slab.visible = drop < 1 && s.depth > 0.32 && Math.hypot(s.x - face.x, s.z - face.z) < 6.6
-            slab.position.set(face.x + drop * 1.64, face.y - 3.8 * drop ** 2, face.z - 0.34 * drop)
-            slab.rotation.set(0, Math.PI / 2 + 3.06 * ease(drop, 0, 0.68), drop * 0.75)
+            slab.position.set(
+                face.x + Math.sin(drop * Math.PI) * 0.59,
+                face.y - 4.88 * drop ** 3.39,
+                face.z - 2.64 * drop,
+            )
+            slab.rotation.set(0, Math.PI / 2 + 3.06 * ease(drop, 0, 0.437), drop * 0.57)
             rim.rotation.z = hand.angle
             nick.visible = hand.scar
             const age = hand.age - strain.catchS

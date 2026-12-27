@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
+    <title>Sunloop · Two towels, one oar · Spoiler</title>
+    <desc>Things left behind on the pier, beside the gunwale and under the bay. Two equal handprints.</desc>
+    <style>
+        text { font: 31px "DejaVu Sans",sans-serif; fill:#092e43 }
+        .mark { font-weight:bold; font-size:24px; letter-spacing:4px }
+        .sea { fill:#05839a }
+        .coral { fill:#f45129 }
+        .head { font: bold 46px "DejaVu Serif",serif }
+        .title { font: bold 90px "DejaVu Serif",serif }
+        .light { fill:#ffefc9 }
+        .aqua { fill:#7ed9cf }
+    </style>
+    <defs>
+        <path id="rays" d="M0 -40 L-5 -57 L5 -57 Z M0 40 L-5 57 L5 57 Z" fill="#f45526"/>
+        <g id="sun">
+            <use href="#rays"/><use href="#rays" transform="rotate(30)"/>
+            <use href="#rays" transform="rotate(60)"/><use href="#rays" transform="rotate(90)"/>
+            <use href="#rays" transform="rotate(120)"/><use href="#rays" transform="rotate(150)"/>
+            <circle r="37" fill="#ffbe22"/>
+            <path d="M-11 -11 V-4 M11 -11 V-4 M-15 7 Q0 28 15 7" fill="none" stroke="#092e43"
+                stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g id="towel">
+            <rect x="-74" y="-147" width="148" height="294" rx="3"/>
+            <path d="M-74 -121 H74 M-74 -99 H74 M-74 99 H74 M-74 121 H74" stroke="#fff2d0" stroke-width="10"/>
+            <path d="M-74 -145 H74 M-74 145 H74" stroke="#fff2d0" stroke-width="22" stroke-dasharray="6 7"/>
+        </g>
+        <g id="sandal">
+            <rect x="-15" y="-36" width="30" height="72" rx="15" fill="#ffefc9"/>
+            <path d="M-14 3 L0 -17 L14 3" stroke-width="7" fill="none"/>
+        </g>
+        <g id="print">
+            <path d="M-120 66 L-18 18 Q-47 -32 0 -35 Q47 -45 37 7 Q16 49 -120 66Z" fill-opacity=".61"/>
+            <path d="M-36 -3 Q-53 -11 -74 -45 Q-65 -54 -50 -38 L-28 -30 Q-6 -41 36 -35 L31 3
+                Q2 39 -36 7 L-86 26Z"/>
+            <path d="M-25 -40 L-33 -83 M-6 -44 L-10 -95 M11 -42 L12 -87 M30 -39 L37 -71"
+                stroke="currentColor" stroke-width="13" stroke-linecap="round"/>
+        </g>
+        <g id="wheel" fill="none">
+            <circle r="81" stroke="#d8a05d" stroke-width="17"/>
+            <path d="M0 0 V-82 M0 0 L78 -25 M0 0 L48 66 M0 0 L-48 66 M0 0 L-78 -25"
+                stroke="#bd7c4d" stroke-width="11"/>
+            <circle r="18" fill="#e1ac64"/>
+            <path d="M-74 -34 Q-89 0 -74 34 M74 -34 Q89 0 74 34" stroke="#bdf6e2" stroke-width="18"/>
+            <path d="M0 -89 V-74" stroke="#fff0cf" stroke-width="10"/>
+        </g>
+    </defs>
+    <rect width="2400" height="1600" fill="#fff1cc"/>
+    <path d="M90 184 H2310 M90 1481 H2310" stroke="#092e43" stroke-width="4"/>
+    <use href="#sun" x="138" y="106"/>
+    <text class="mark sea" x="222" y="99">SUNLOOP / PIPPIN BAY</text>
+    <text class="mark" x="222" y="136">SWIM CLUB FIELD BOOK</text>
+    <text class="mark coral" x="2310" y="111" text-anchor="end">PLATE 06 / SPOILER</text>
+    <text class="title" x="90" y="309">Two towels, one oar</text>
+    <g transform="translate(92 379)">
+        <rect width="697" height="458" fill="#e3a562"/>
+        <path d="M0 57 H697 M0 115 H697 M0 173 H697 M0 231 H697 M0 289 H697 M0 347 H697 M0 405 H697"
+            stroke="#b96c3e" fill="none" stroke-width="5"/>
+        <path d="M27 29 V445 M670 29 V445" stroke="#92502b" stroke-width="9" stroke-dasharray="1 57"
+            stroke-linecap="round"/>
+        <use href="#towel" fill="#ffb71b" transform="translate(188 184) rotate(-3)"/>
+        <use href="#towel" fill="#2988aa" transform="translate(464 197) rotate(13)"/>
+        <use href="#sandal" stroke="#f59717" x="174" y="395"/>
+        <use href="#sandal" stroke="#f59717" x="224" y="395"/>
+        <use href="#sandal" stroke="#187797" transform="translate(383 402) rotate(51)"/>
+        <use href="#sandal" stroke="#187797" transform="translate(599 340) rotate(-63)"/>
+        <text y="530" class="head">The pier</text>
+        <text y="594">Two towels. A pair of sandals lined</text>
+        <text y="638">up neatly. Another kicked apart.</text>
+        <text y="693" class="sea">Who left first?</text>
+    </g>
+    <g transform="translate(851 379)">
+        <rect width="697" height="458" fill="#78d4d1"/>
+        <path fill="#0d778a" d="M0 366H697V458H0Z"/>
+        <path d="M0 150 H697 V362 L670 388 H0Z" fill="#ee5631"/>
+        <path d="M0 132 H697 V312 H0Z" fill="#fff0cb"/>
+        <path d="M0 128 H697" stroke="#834527" stroke-width="18"/>
+        <path d="M0 113 L357 98 L697 118 M347 94 L389 58 M379 99 L324 53" stroke="#bc7e46" stroke-width="15"/>
+        <path d="M339 104 l10 -19 l4 31 l12 -37 l6 36 l12 -26" stroke="#ffdd91" stroke-width="12" fill="none"/>
+        <g transform="translate(148 68) rotate(-6)">
+            <rect width="470" height="14" rx="7" fill="#a16336"/>
+            <rect width="126" height="55" y="-19" rx="8" fill="#db9551"/>
+            <path d="M28 -19 V36 M60 -19 V36" stroke="#fff3cf" stroke-width="15"/>
+            <path d="M60 -19 V36" stroke="#2782a9" stroke-width="8"/>
+        </g>
+        <use href="#print" x="428" y="251" color="#94613f" fill="#94613f"/>
+        <path d="M0 351 H697 M28 413 h152 m66 20 h126 m138 -19 h140" stroke="#fff0c9" stroke-width="8"/>
+        <text y="530" class="head">The boat</text>
+        <text y="594">One oar, two rowlocks. Somebody</text>
+        <text y="638">tied the cut ends together again.</text>
+        <text y="693" class="sea">Who wanted to stay?</text>
+    </g>
+    <g transform="translate(1610 379)">
+        <rect width="698" height="458" fill="#105563"/>
+        <circle cx="353" cy="205" r="185" fill="#092e43" stroke="#a37150" stroke-width="24"/>
+        <circle cx="353" cy="205" r="184" fill="none" stroke="#093944" stroke-dasharray="2 66"
+            stroke-width="13" stroke-linecap="round"/>
+        <circle cx="353" cy="205" r="156" fill="#216071" stroke="#6aa398" stroke-width="6"/>
+        <use href="#wheel" x="353" y="201"/>
+        <g fill="none" stroke="#aecfc6" stroke-width="5">
+            <path d="M290 300 l-3 26 m16 -26 l-3 26 m16 -26 l-3 26 m16 -26 l-3 26 m-45 -20 l56 14
+                M347 300 l-3 26 m16 -26 l-3 26 m16 -26 l-3 26 m16 -26 l-3 26 m-45 -20 l56 14
+                M404 300 l-3 26 m16 -26 l-3 26 m16 -26 l-2 12"/>
+            <path d="M248 164 l-5 64 m-9 -5 l17 45 m-15 -68 l19 38 M448 148 l22 49 m-11 -18 l-6 51"/>
+        </g>
+        <path d="M507 289 L535 356 L610 423" fill="none" stroke="#a87748" stroke-width="15"/>
+        <path d="M0 420 Q160 391 327 412 T698 401 V458 H0Z" fill="#619b92"/>
+        <g transform="translate(70 407) rotate(-11)">
+            <path d="M0 -21 H132 V-9 H250 L265 -14 L251 -2 L279 0 L252 4 L260 12 L132 9 V23 H0Z" fill="#c7945b"/>
+            <path d="M28 -21 V23 M60 -21 V23" stroke="#ffefce" stroke-width="15"/>
+            <path d="M60 -21 V23" stroke="#2782a9" stroke-width="8"/>
+        </g>
+        <text y="530" class="head">The cove</text>
+        <text y="594">The other blade. A bent bar. The</text>
+        <text y="638">wheel shifts under your hands.</text>
+        <text y="693" class="sea">Watch where the notch comes to rest.</text>
+    </g>
+    <rect x="92" y="1154" width="2216" height="259" fill="#092e43"/>
+    <g transform="translate(135 1192)">
+        <use href="#wheel" transform="translate(97 89) rotate(-13) scale(.86)"/>
+        <path d="M204 93 L282 93 L260 73 M282 93 L260 113" stroke="#80ded1" stroke-width="7" fill="none"/>
+        <use href="#wheel" transform="translate(388 89) scale(.86)"/>
+        <text x="548" y="54" class="head light">One more scratch</text>
+        <text x="548" y="115" class="light">Grit, air, a clunk. The wheel springs back. A hand slips.</text>
+        <text x="548" y="164" class="aqua">Reach for the rail again. Look at the two prints.</text>
+        <rect x="1570" y="2" width="554" height="178" fill="#fff0cc"/>
+        <use href="#print" x="1757" y="109" color="#94613f" fill="#94613f"/>
+        <use href="#print" x="1971" y="109" color="#ad4730" fill="#ad4730"/>
+    </g>
+    <text x="91" y="1540">The whole plate turns as it falls. There is solid metal on the other side.</text>
+    <path d="M2135 1520 q15 16 30 0 t30 0 t30 0 t30 0 t30 0 t25 0" fill="none" stroke="#158596" stroke-width="6"/>
+</svg>

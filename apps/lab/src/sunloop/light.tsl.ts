@@ -145,6 +145,7 @@ export class Light {
     readonly lift = uniform(0)
     readonly dune = this.land(false, false, 'dune')
     readonly fish = this.land(false, false, 'scales')
+    readonly patina = this.land(false, false, 'metal')
     readonly vinyl = this.land(false, false, 'vinyl')
     readonly hull = this.land(false, false, 'wood')
     readonly linen = this.land(false, false, 'cloth')
@@ -313,7 +314,11 @@ export class Light {
         this.sea.fragmentNode = vec4(rgb.mul(rgb), 1)
         this.sea.forceSinglePass = true
     }
-    land(grass: boolean, shelf = false, surface: 'wood' | 'cloth' | 'vinyl' | 'scales' | 'dune' | 'paint' = 'paint') {
+    land(
+        grass: boolean,
+        shelf = false,
+        surface: 'wood' | 'cloth' | 'vinyl' | 'metal' | 'scales' | 'dune' | 'paint' = 'paint',
+    ) {
         const m = new MeshBasicNodeMaterial({ side: DoubleSide })
         const p = positionWorld
         const t = this.time
@@ -344,6 +349,26 @@ export class Light {
         const gleam = pow(dot(normalize(sun.sub(ray)), n).abs(), 89)
         const reflected = vec3(1, 0.85, 0.61).mul(gleam.mul(0.61).add(fresnel.mul(0.108)))
         let lit: Ray = raw.mul(light).add(reflected)
+        if (surface === 'metal') {
+            const section = at.xy.add(at.z.mul(vec2(0.56, 0.21)))
+            const tile = fract(section.mul(0.34).add(0.243)).sub(0.5).abs().mul(0.944).add(vec2(0.512, 0.014))
+            const rust = texture(fabric, tile).rgb
+            const pits = texture(this.map, section.mul(1.062)).g
+            const distance = length(at.xy)
+            const seat = smoothstep(0.726, 0.832, distance).mul(smoothstep(0.83, 0.9, distance).oneMinus())
+            const fillet = smoothstep(0.101, 0.213, distance)
+            const cavities = seat.mul(-0.68).add(1).mul(fillet.mul(0.38).add(0.62))
+            const clean = smoothstep(0.62, 0.81, raw.g)
+            const wash = raw.mul(0.74).add(rust.mul(0.598))
+            const oxide = mix(wash.mul(cavities).mul(pits.mul(0.78).add(0.48)), raw.mul(1.22), clean)
+            const streak = pow(dot(n, normalize(vec3(0.66, 0.54, -0.73))).abs(), 12)
+            const specular = streak.mul(clean.mul(0.7).add(0.27)).add(fresnel.mul(0.33))
+            const patina = vec3(0.047, 0.182, 0.143).mul(smoothstep(0.45, 0.59, rust.g.sub(rust.r.mul(0.12))))
+            lit = oxide
+                .mul(light.add(0.25))
+                .add(patina)
+                .add(specular.mul(vec3(1.25, 1.19, 0.96)))
+        }
         if (surface === 'scales') {
             const atRest = attribute('shoal', 'vec3')
             const body = at.sub(atRest)
