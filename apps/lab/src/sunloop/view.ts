@@ -183,7 +183,7 @@ export class View {
         this.light.swell.value = s.swell
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
         this.light.width.value = course.shadeWidthM / 2
-        this.light.close.value = ease(t, tide.below + 5, tide.dark)
+        this.light.close.value = ease(t, tide.dark - finalRun.dimS, tide.dark)
         this.ship.position.set(s.shipX, s.shipY + s.swell * wave(s.shipX, s.shipZ, clock), s.shipZ)
         const heel = s.choice === 'boat' ? ease(t, finalRun.release, tide.below) : 0
         this.ship.rotation.set(0.03 * Math.sin(clock) + heel * 1.3, -0.16, 0.04 * Math.cos(clock) - heel * 0.82)
@@ -216,7 +216,7 @@ export class View {
         this.spots.rotation.z = sweep * 0.48 + 1.9 * s.sink
         this.pier.position.set(s.pierX, s.pierY, s.pierZ)
         const turn = s.isLast('pier') ? ease(t, finalRun.release, tide.below) : 0
-        this.pier.rotation.set(-turn * 0.49, turn * 1.76, -turn * 1.34)
+        this.pier.rotation.set(-turn * 0.42, turn * 0.61, -turn * 1.29)
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
         this.cable.position.copy(this.bell.position)
         this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)

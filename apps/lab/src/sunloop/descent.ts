@@ -17,7 +17,7 @@ export function carryAlong(s: Swim) {
     const boat = s.choice === 'boat'
     const pen = s.choice === 'pen'
     s.shipX += (x + (boat ? -1.9 + 5 * sink : 3.6) - s.shipX) * a
-    s.shipZ += (z - (boat ? 7.6 : 8.8) - s.shipZ) * a
+    s.shipZ += (z - (boat ? 9.45 : 8.8) - s.shipZ) * a
     s.shipY += (-11 * ease(t, finalRun.release, finalRun.sailBelow) - s.shipY) * a
     s.penX += (x + (pen ? 0 : 5.4) - s.penX) * a
     s.penZ += (z + (pen ? 0 : 1) - s.penZ) * a
@@ -49,7 +49,7 @@ export function glance(s: Swim) {
     const under = ease(t, tide.gather, tide.below)
     let pitch = -0.11 - 1.21 * fold + 1.65 * under
     let yaw = Math.atan2(s.shipX - s.x, s.z - s.shipZ)
-    const drift = ease(t, finalRun.release, finalRun.framing)
+    const drift = ease(t, finalRun.release, finalRun.framing - 3)
     const lookUp = ease(t, tide.gather + finalRun.lookUpS, tide.below + 2)
     if (t >= finalRun.release) {
         switch (s.choice) {
@@ -88,8 +88,10 @@ export function glance(s: Swim) {
             }
         }
         pitch += (1.54 - pitch) * (s.choice === 'pen' ? ease(t, tide.below + 3, tide.below + 6) : lookUp)
-        yaw = s.finalYaw + delta(yaw - s.finalYaw) * drift
+        if (drift < 1) {
+            yaw = s.finalYaw + delta(yaw - s.finalYaw) * drift
+        }
     }
     const dt = s.clock.stepS
-    s.look(delta(yaw - s.yaw) * dt * 0.49, (pitch - s.pitch) * dt * 0.48)
+    s.look(delta(yaw - s.yaw) * dt * (t < finalRun.release ? 0.49 : 0.9), (pitch - s.pitch) * dt * 0.48)
 }

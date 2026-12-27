@@ -272,7 +272,7 @@ function hud() {
         const sec = Math.floor(s.clock.timeS)
         result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  ${badge(s)}`
     }
-    air.hidden = s.air > 0.99 || folded || play.hidden
+    air.hidden = s.air > 0.99 || t >= tide.below || folded || play.hidden
     air.value = s.air
     dive.textContent = s.rising ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
     dive.toggleAttribute('disabled', s.catching && !s.rising)

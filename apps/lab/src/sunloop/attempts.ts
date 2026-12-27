@@ -183,7 +183,7 @@ export function underway(s: Swim) {
         if (age < reprieve.pen) {
             s.air = Math.min(1, s.air + s.clock.stepS * 0.7)
         } else if (s.time < tide.below) {
-            s.y += (s.penY - 1.18 - s.y) * hold
+            s.y += (s.penY - 1.18 + 2 * s.respite - s.y) * hold
         }
     }
     if (s.attached === 'bell' || s.isLast('bell')) {
@@ -191,7 +191,7 @@ export function underway(s: Swim) {
         s.x += (s.bellX - 1.1 - s.x) * hold
         s.z += (s.bellZ + 2.76 - s.z) * hold
         if (s.time < tide.below) {
-            s.y += (s.bellY + 0.3 - s.y) * hold
+            s.y += (s.bellY * (1 - s.respite) + 0.49 - s.y) * hold
         }
     }
     if (s.flying) {

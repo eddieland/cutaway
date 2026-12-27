@@ -155,6 +155,10 @@ export class Swim {
     get finished() {
         return this.time >= tide.end
     }
+    get respite() {
+        const t = this.time
+        return ease(t, finalRun.descent, finalRun.reachAir) * (1 - ease(t, finalRun.lastBreath, finalRun.framing))
+    }
     get sink() {
         return ease(this.time, this.choice === 'float' ? tide.gather : finalRun.descent, tide.dark)
     }
@@ -357,7 +361,8 @@ export class Swim {
             finalRun.sinkM * this.sink ** 1.62 +
             (this.isLast('dive') ? finalRun.depthM * (heave + this.sink * (1 - this.sink)) : 0)
         const lift = clamp(
-            (this.surface + (this.aboard && t < finalRun.release ? 1.84 : 0.33) - this.y - taken) * 5,
+            (this.surface + (this.aboard && t < finalRun.release ? 1.84 : 0.33) - this.y - taken * (1 - this.respite)) *
+                5,
             -3.5,
             2.3,
         )

@@ -2,6 +2,11 @@ import { Paint, cream, ink, red, gold } from './paint.ts'
 
 export function posts() {
     const p = new Paint()
+    // The first five planks lift away with the ladder.
+    p.box(red, 0, 0.44, 6.95, 2.84, 0.25, 11.6)
+    for (let i = 5; i < 38; i++) {
+        p.box(i % 2 === 0 ? 0xf8be7a : 0xf7cf87, 0, 0.61, i * 0.34 - 0.29, 2.81, 0.11, 0.326)
+    }
     for (let i = 0; i <= 4; i++) {
         for (const j of [-1, 1]) {
             p.drum(ink, j * 1.56, -2, i * 3, 0.165, 0.195, 6.5)
@@ -12,8 +17,8 @@ export function posts() {
 }
 export function pier() {
     const p = new Paint()
-    p.box(red, 0, 0.44, 6, 2.84, 0.25, 13)
-    for (let i = 0; i < 38; i++) {
+    p.box(red, 0, 0.44, 0.39, 2.84, 0.25, 1.7)
+    for (let i = 0; i < 5; i++) {
         p.box(i % 2 === 0 ? 0xf8be7a : 0xf7cf87, 0, 0.61, i * 0.34 - 0.29, 2.81, 0.11, 0.326)
     }
     for (const j of [-1, 1]) {
@@ -29,6 +34,11 @@ export function pier() {
 
 export function pen() {
     const p = new Paint()
+    p.box(0x00c0d6, -1.22, 0.41, 2.25, 0.78, 0.05, 0.67)
+    p.box(0x00c0d6, -1.22, 0.09, 2.55, 0.78, 0.67, 0.045)
+    for (let j = 0; j < 3; j++) {
+        p.box(cream, -1.22, 0.06 - j * 0.09, 2.58, 0.77, 0.04, 0.021)
+    }
     for (const sign of [-1, 1]) {
         const edge = sign * 2.25
         p.box(red, 0, 0.13, edge, 5, 0.35, 0.5)
