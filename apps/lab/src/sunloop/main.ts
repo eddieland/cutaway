@@ -24,7 +24,7 @@ const use = element('use')
 const menu = element('menu', HTMLDialogElement)
 const gentle = element('gentle', HTMLInputElement)
 const low = element('low', HTMLInputElement)
-const course = element('course')
+const arrow = element('course')
 const task = element('task')
 const dive = element('dive')
 const air = element('air', HTMLMeterElement)
@@ -35,6 +35,8 @@ const help = element('help')
 const progress = element('progress', HTMLProgressElement)
 const finish = element('finish')
 const play = element('play')
+const buttons = element('actions')
+const pause = element('pause')
 const result = element('result')
 const query = new URLSearchParams(location.search)
 const s = new Swim()
@@ -165,7 +167,7 @@ function input() {
         s.guide = false
     })
     dive.addEventListener('click', submerge)
-    course.addEventListener('click', () => {
+    arrow.addEventListener('click', () => {
         s.yaw = s.angle
         s.pitch = Math.atan2(s.targetY - s.y, s.range)
     })
@@ -259,22 +261,26 @@ function hud() {
     dive.hidden = s.aboard && t < tide.gather
     progress.hidden = s.progress === 0 || s.done || Boolean(s.trip || s.attached)
     progress.value = s.progress
-    play.hidden = t > tide.gather + finalRun.letGoS
+    play.hidden = s.finished
+    const folded = t > tide.gather + finalRun.letGoS
+    dive.hidden ||= folded
+    buttons.hidden = folded
+    pause.hidden = folded
     finish.hidden = !s.finished
     if (s.finished) {
         const sec = Math.floor(s.clock.timeS)
         result.textContent = `${s.rings} gold rings  ·  ${Math.floor(sec / 60)}m ${sec % 60}s  ·  ${badge(s)}`
     }
-    air.hidden = s.air > 0.99 || play.hidden
+    air.hidden = s.air > 0.99 || folded || play.hidden
     air.value = s.air
     dive.textContent = s.rising ? 'Rise' : s.catching ? 'Breathe' : 'Dive'
     dive.toggleAttribute('disabled', s.catching && !s.rising)
     const angle = delta(s.angle - s.yaw)
-    course.hidden =
+    arrow.hidden =
         Boolean(s.attached) || (s.done && !s.trip) || t >= tide.gather || Math.abs(angle) < (touch ? 0.36 : 0.76)
-    course.style.left = angle < 0 ? '14px' : 'auto'
-    course.style.right = angle < 0 ? 'auto' : '14px'
-    course.style.rotate = angle < 0 ? '180deg' : '0deg'
+    arrow.style.left = angle < 0 ? '14px' : 'auto'
+    arrow.style.right = angle < 0 ? 'auto' : '14px'
+    arrow.style.rotate = angle < 0 ? '180deg' : '0deg'
 }
 let tick = () => s.tick()
 async function main() {

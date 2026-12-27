@@ -198,6 +198,12 @@ export class View {
             6 + paid * 5 + Math.cos(clock * 0.7),
             s.kiteZ + 4 + 8 * paid,
         )
+        if (s.isLast('kite')) {
+            const pull = ease(t, tide.gather - 5, tide.gather + 9)
+            this.kite.position.x += (s.x + 1.48 * Math.sin(t * 0.33) - this.kite.position.x) * pull
+            this.kite.position.z += (s.z - 5.8 - this.kite.position.z) * pull
+            this.kite.position.y += (s.y + 6.8 - 10 * s.sink - this.kite.position.y) * pull
+        }
         this.kite.rotation.z = Math.sin(clock * 0.63) * 0.33
         this.line.position.copy(this.kite.position)
         const lengthM = this.line.position.distanceTo(this.reel.position)
@@ -209,7 +215,8 @@ export class View {
         this.spots.position.set(s.x - 10 + 10 * sweep, s.y - 3 + 4 * sweep, s.z + (clock % 1.08))
         this.spots.rotation.z = sweep * 0.48 + 1.9 * s.sink
         this.pier.position.set(s.pierX, s.pierY, s.pierZ)
-        this.pier.rotation.x = s.isLast('pier') ? -ease(t, tide.gather, tide.below) * 0.94 : 0
+        const turn = s.isLast('pier') ? ease(t, tide.gather, tide.below) : 0
+        this.pier.rotation.set(-turn * 0.49, turn * 1.76, -turn * 1.34)
         this.bell.position.set(s.bellX, s.bellY + s.swell * wave(s.bellX, s.bellZ, clock), s.bellZ)
         this.cable.position.copy(this.bell.position)
         this.cable.scale.y = 6 + 5 * ease(t, tide.anchor, tide.anchor + 7)
@@ -224,10 +231,11 @@ export class View {
         )
         this.echo.scale.setScalar(0.14 + 1.5 * ease(toll, actions.replyS, actions.replyS + 1))
         this.echo.rotation.x = Math.PI / 2
-        this.bell.rotation.z =
-            s.attached === 'bell'
-                ? Math.sin(toll * 7) * 0.28 * (Math.exp(-toll) + 0.71 * Math.exp(-Math.abs(toll - actions.replyS)))
-                : 0
+        this.bell.rotation.z = s.isLast('bell')
+            ? -s.sink * 0.73
+            : s.attached === 'bell'
+              ? Math.sin(toll * 7) * 0.28 * (Math.exp(-toll) + 0.71 * Math.exp(-Math.abs(toll - actions.replyS)))
+              : 0
         this.ring.visible = s.showRing
         this.ring.rotation.x = s.leg === 10 || (s.leg === 6 && !s.pair) ? Math.PI / 2 : 0
         this.ring.scale.setScalar(s.leg >= 5 && s.leg <= 7 && !s.pair ? 0.49 : s.leg === 10 ? 1.7 : 1)

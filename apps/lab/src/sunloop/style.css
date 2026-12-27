@@ -410,3 +410,6 @@ input {
         top: 96px;
     }
 }
+#actions[hidden] {
+    display: none;
+}

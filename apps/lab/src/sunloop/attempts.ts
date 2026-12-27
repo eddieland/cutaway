@@ -164,7 +164,8 @@ export function underway(s: Swim) {
         }
         avoid(s, s.kiteX, s.kiteZ, 0.86, 0.86)
     }
-    if (s.time >= tide.below) {
+    if (s.time >= tide.gather) {
+        s.attached = null
         return
     }
     if (s.attached === 'pier' || s.isLast('pier')) {

@@ -73,7 +73,7 @@ export class Pleater {
             .add(draw.mul(1.9).mul(curl.oneMinus()))
             .sub(this.throat.mul(9))
             .sub(1.65)
-        this.material.positionNode = vec3(x, y, z)
+        this.material.positionNode = vec3(x, y.min(1.4), z)
 
         const p = positionWorld
         const range = length(p.sub(cameraPosition))

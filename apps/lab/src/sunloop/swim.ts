@@ -1,7 +1,8 @@
 import { FixedClock } from '@cutaway/core'
 
 import type { Attempt } from './attempts.ts'
-import { berth, locate, underway, watch } from './attempts.ts'
+import { berth, underway, watch } from './attempts.ts'
+import { carryAlong, glance } from './descent.ts'
 import { actions, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
 import { relay, collect } from './relay.ts'
 
@@ -114,6 +115,7 @@ export class Swim {
     z = 16
     y = 0.34
     yaw = 0
+    finalYaw = 0
     pitch = -0.09
     looked = -10
     vx = 0
@@ -310,6 +312,7 @@ export class Swim {
         const t = this.time
         const previous = this.offset
         this.sea()
+        carryAlong(this)
         this.goal()
         berth(this)
         this.look(this.turn * dt * 1.95, this.tilt * dt * 1.25)
@@ -411,26 +414,11 @@ export class Swim {
             (!this.attached || t >= tide.gather) &&
             !this.trip &&
             (this.idle > pace.idleS || t >= tide.below) &&
-            t >= tide.measure &&
+            t >= finalRun.pull &&
             this.turn === 0 &&
             this.tilt === 0
         ) {
-            let tilt = -0.11 + 1.63 * ease(t, tide.gather + finalRun.focusS, tide.below + 3)
-            let yaw = this.angle
-            if (t >= tide.gather && this.choice !== 'float' && this.choice !== 'dive') {
-                const before = this.angle
-                locate(this, this.choice)
-                yaw = before + delta(this.angle - before) * ease(t, tide.gather, tide.gather + finalRun.focusS)
-                const angle = Math.atan2(this.targetY - this.y, Math.max(1.8, this.range))
-                tilt +=
-                    (angle - tilt) *
-                    ease(t, tide.gather, tide.gather + 5) *
-                    (1 - ease(t, tide.below - 3, tide.below + 2))
-            }
-            if (this.isLast('float')) {
-                tilt = -0.04 + 1.6 * ease(t, tide.gather - 3, tide.below - 5)
-            }
-            this.look(delta(yaw - this.yaw) * dt * 0.5, (tilt - this.pitch) * dt * 0.4)
+            glance(this)
         }
     }
 }

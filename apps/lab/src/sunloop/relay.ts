@@ -116,7 +116,7 @@ export function instruction(s: Swim) {
     if (s.leg === 10 && s.range < 2.4) {
         return 'Release Swim · Float still'
     }
-    if (s.leg === 16 && s.time >= tide.gather) {
+    if (s.leg === 16 && s.time >= tide.measure + 4) {
         return ''
     }
     return legs[s.leg] ?? ''
