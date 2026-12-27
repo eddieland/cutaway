@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "habits": [
+    {
+      "id": "digging",
+      "name": "Digging",
+      "leaning": { "bold": 0, "warm": 0, "lively": 1, "stubborn": 1 },
+      "during": { "train": 20, "rest": 20, "play": 20, "compete": 5 },
+      "effects": [
+        { "kind": "coins", "amount": 2 },
+        { "kind": "training", "stat": "grit", "amount": 300 },
+        { "kind": "ring", "stat": "guard", "amount": 150 },
+        { "kind": "fatigue_cost", "amount": 350 }
+      ]
+    },
+    {
+      "id": "napping",
+      "name": "Napping",
+      "leaning": { "bold": 0, "warm": 1, "lively": -1, "stubborn": 0 },
+      "during": { "train": 10, "rest": 40, "play": 10, "compete": 5 },
+      "effects": [
+        { "kind": "rest", "amount": 400 },
+        { "kind": "fatigue_cost", "amount": -250 },
+        { "kind": "training", "stat": "pace", "amount": -250 },
+        { "kind": "training", "stat": "wit", "amount": -200 }
+      ]
+    },
+    {
+      "id": "showing-off",
+      "name": "Showing Off",
+      "leaning": { "bold": 1, "warm": 1, "lively": 0, "stubborn": 0 },
+      "during": { "train": 15, "rest": 5, "play": 20, "compete": 40 },
+      "effects": [
+        { "kind": "ring", "stat": "might", "amount": 120 },
+        { "kind": "ring", "stat": "wit", "amount": 100 },
+        { "kind": "training", "stat": "grit", "amount": -250 },
+        { "kind": "training", "stat": "guard", "amount": -300 }
+      ]
+    },
+    {
+      "id": "roughhousing",
+      "name": "Roughhousing",
+      "leaning": { "bold": 1, "warm": 0, "lively": 1, "stubborn": 0 },
+      "during": { "train": 35, "rest": 5, "play": 25, "compete": 15 },
+      "effects": [
+        { "kind": "training", "stat": "might", "amount": 300 },
+        { "kind": "ring", "stat": "guard", "amount": -250 },
+        { "kind": "stress_cost", "amount": 250 }
+      ]
+    },
+    {
+      "id": "gorging",
+      "name": "Gorging",
+      "leaning": { "bold": 0, "warm": 0, "lively": -1, "stubborn": 1 },
+      "during": { "train": 15, "rest": 25, "play": 15, "compete": 10 },
+      "effects": [
+        { "kind": "ring", "stat": "grit", "amount": 350 },
+        { "kind": "training", "stat": "guard", "amount": 300 },
+        { "kind": "ring", "stat": "pace", "amount": -120 },
+        { "kind": "appetite", "amount": 250 }
+      ]
+    },
+    {
+      "id": "wandering",
+      "name": "Wandering",
+      "leaning": { "bold": 1, "warm": -1, "lively": 0, "stubborn": 0 },
+      "during": { "train": 15, "rest": 20, "play": 30, "compete": 10 },
+      "effects": [
+        { "kind": "training", "stat": "pace", "amount": 300 },
+        { "kind": "coins", "amount": -2 },
+        { "kind": "training", "stat": "guard", "amount": -250 }
+      ]
+    },
+    {
+      "id": "clinging",
+      "name": "Clinging",
+      "leaning": { "bold": -1, "warm": 1, "lively": 0, "stubborn": 0 },
+      "during": { "train": 20, "rest": 20, "play": 20, "compete": 20 },
+      "effects": [
+        { "kind": "stress_cost", "amount": -400 },
+        { "kind": "training", "stat": "poise", "amount": 300 },
+        { "kind": "training", "stat": "guard", "amount": 150 },
+        { "kind": "ring", "stat": "might", "amount": -100 }
+      ]
+    },
+    {
+      "id": "watching",
+      "name": "Watching",
+      "leaning": { "bold": -1, "warm": 0, "lively": -1, "stubborn": 0 },
+      "during": { "train": 20, "rest": 15, "play": 10, "compete": 30 },
+      "effects": [
+        { "kind": "training", "stat": "wit", "amount": 350 },
+        { "kind": "ring", "stat": "wit", "amount": 350 },
+        { "kind": "ring", "stat": "poise", "amount": 200 },
+        { "kind": "training", "stat": "might", "amount": -250 }
+      ]
+    }
+  ]
+}

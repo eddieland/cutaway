@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // 120 columns and the indent come from .editorconfig too: keep the two in step.
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  // Imports sorted by path in groups, a blank line between: node's builtins, packages, this repo's aliases, then
+  // relative paths.
+  "sortImports": {
+    "internalPattern": ["@sim/", "@content/", "@portal/", "@policies/", "@harness/", "@stage/"],
+    "groups": ["builtin", "external", ["internal", "subpath"], ["parent", "sibling", "index"], "style", "unknown"]
+  },
+  // Files a tool writes keep the layout that tool gives them: a formatter that moved one would make its golden or its
+  // snapshot differ from a fresh run. Markdown is left alone because an accepted ADR is never edited. The shrine hash
+  // is frozen, so no tool edits its file (AGENTS.md).
+  "ignorePatterns": [
+    "src/sim/hash.ts",
+    "snapshots/**",
+    "test/fixtures/**",
+    "src/portal/scenes.json",
+    "openspec/**",
+    ".claude/**",
+    "pnpm-lock.yaml",
+    "**/*.md"
+  ]
+}

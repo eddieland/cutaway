@@ -1,0 +1,472 @@
+{
+  "name": "Etta",
+  "looks": {
+    "plan": "folk",
+    "coat": "slick",
+    "pattern": "plain",
+    "ears": "none",
+    "horns": "none",
+    "tail": "none",
+    "back": "none",
+    "mouth": "lips",
+    "seed": 5101,
+    "palette": {
+      "id": "etta",
+      "base": "#7d4c36",
+      "belly": "#8a5a40",
+      "mark": "#33211d",
+      "accent": "#e0a23a",
+      "eye": "#6e5a2c"
+    },
+    "shape": {
+      "round": 0.6,
+      "size": 1.06,
+      "bulk": 0.66,
+      "length": 0.5,
+      "neck": 0.35,
+      "legs": 0.55,
+      "head": 0.45,
+      "snout": 0.4,
+      "belly": 0.42
+    },
+    "eyes": {
+      "count": 2,
+      "size": 0.35,
+      "spacing": 0.6,
+      "pupil": "round",
+      "lid": 0
+    },
+    "temperament": {
+      "bold": 0.45,
+      "warm": 0.1,
+      "busy": 0.1,
+      "stubborn": 0.4
+    },
+    "dress": {
+      "hairColor": "#3a2622",
+      "grey": "#b9aea3",
+      "hatColor": "#6f6257",
+      "scarf": "#c23f2c",
+      "shirt": "#eedfbd",
+      "over": "#6d4a35",
+      "legs": "#33426b",
+      "boots": "#3f2a20",
+      "trim": "#e2a93f",
+      "rolled": 0.3
+    },
+    "voice": {
+      "pitchHz": 196,
+      "rasp": 0.42,
+      "wobble": 0.08,
+      "bright": 0.46,
+      "clip": 0.42,
+      "motif": [0, 5, 3, 0]
+    },
+    "gait": {
+      "bounce": 0.35,
+      "sway": 0.5,
+      "stomp": 0.5,
+      "tempo": 0.95
+    }
+  },
+  "faces": {
+    "plain": {
+      "lidUpper": [0, 0],
+      "lidLower": [0, 0],
+      "smile": [0.15, 0.15],
+      "browRaise": [0, 0],
+      "browAngle": [0, 0]
+    },
+    "smile": {
+      "lidUpper": [0, 0],
+      "lidLower": [0.2, 0.2],
+      "smile": [0.7, 0.55],
+      "browRaise": [0.3, 0.3],
+      "browAngle": [0, 0]
+    },
+    "laugh": {
+      "lidUpper": [0, 0],
+      "lidLower": [1, 1],
+      "smile": [1, 1],
+      "browRaise": [0.5, 0.5],
+      "browAngle": [0, 0]
+    },
+    "doubt": {
+      "lidUpper": [0, 0.45],
+      "lidLower": [0, 0.1],
+      "smile": [0.5, -0.2],
+      "browRaise": [0.9, -0.4],
+      "browAngle": [0, 0.1]
+    },
+    "soft": {
+      "lidUpper": [0.15, 0.15],
+      "lidLower": [0.15, 0.15],
+      "smile": [0.3, 0.3],
+      "browRaise": [0.25, 0.25],
+      "browAngle": [-0.5, -0.5]
+    },
+    "worry": {
+      "lidUpper": [0.05, 0.05],
+      "lidLower": [0, 0],
+      "smile": [-0.4, -0.4],
+      "browRaise": [0.8, 0.8],
+      "browAngle": [-1, -1]
+    }
+  },
+  "gate": [
+    {
+      "face": "smile",
+      "act": "wave",
+      "says": "You found the gate, so the hard part is done. I'm Etta. I run this place."
+    },
+    {
+      "face": "plain",
+      "act": "point",
+      "says": "You say a word to the jar, and somebody answers. You get about six years together."
+    }
+  ],
+  "met": {
+    "face": "doubt",
+    "act": "hips",
+    "says": "We haven't met. I'm Etta. I was mending the far fence while you did my job."
+  },
+  "back": [
+    {
+      "face": "smile",
+      "act": "wave",
+      "says": "There you are. NAME has been watching the gate, and says it has not."
+    },
+    {
+      "face": "plain",
+      "act": "nod",
+      "says": "Morning. NAME is up, and the fence is up. That is most of a ranch."
+    },
+    {
+      "face": "doubt",
+      "act": "hips",
+      "says": "You're back. NAME slept in my hat, and I have decided not to mind."
+    }
+  ],
+  "day": {
+    "hand": {
+      "face": "smile",
+      "act": "talk",
+      "says": "Go on, stroke it. Slowly. It likes to decide for itself who its friends are."
+    },
+    "handed": {
+      "fond": "NAME puts its whole head in your hand, and forgets to take it back.",
+      "shy": "NAME looks at the hand, and at you. Then it comes closer.",
+      "firm": "NAME allows it. It would like you to know that this was its own idea.",
+      "wriggly": "NAME wriggles so much that you stroke nearly all of it.",
+      "plain": "NAME shuts its eyes. That seems to be settled, then."
+    },
+    "outing": {
+      "face": "plain",
+      "act": "point",
+      "says": "Nobody works on a first day. Take it somewhere, and see what it makes of us."
+    },
+    "supper": {
+      "face": "smile",
+      "act": "talk",
+      "says": "Now supper. It has a favorite, and the only way to find out is to cook."
+    },
+    "page": {
+      "face": "soft",
+      "act": "write",
+      "says": "I wrote today down. Go when you like. Nothing happens here without you."
+    },
+    "wrote": {
+      "came": "Somebody said “WORD” to the jar, and NAME came out.",
+      "played": "The first thing you did together was THING.",
+      "worked": "It went to work on its first day: THING.",
+      "rested": "It spent its first day lying down.",
+      "praised": "You said that was good.",
+      "scolded": "You said no. It is thinking about that.",
+      "loves": "It had FOOD for supper, and danced. One question less. It has others.",
+      "hates": "It had FOOD for supper, one crumb at a time. Never that again.",
+      "ate": "It had FOOD for supper. That is not the favorite yet, so we keep looking.",
+      "hungry": "There was no supper. It has mentioned this."
+    },
+    "habits": {
+      "digging": "Then there was a hole.",
+      "napping": "Then it fell asleep in the middle of everything.",
+      "showing-off": "Then it struck a pose, and held it until somebody looked.",
+      "roughhousing": "Then it fought the woodpile. The woodpile lost.",
+      "gorging": "Then it ate something that nobody had given it.",
+      "wandering": "Then it went to see what is behind the hill, and came back.",
+      "clinging": "Then it stood on your foot, and stayed there.",
+      "watching": "Then it sat still and watched all of us."
+    }
+  },
+  "lessons": {
+    "work": {
+      "title": "Work",
+      "face": "plain",
+      "act": "point",
+      "says": "Try some Work. It gets stronger, and you both find out what it is good at."
+    },
+    "drills": {
+      "title": "Which work",
+      "face": "plain",
+      "act": "talk",
+      "says": "The small words say what gets stronger. Pick whichever looks like fun."
+    },
+    "supper": {
+      "title": "Supper",
+      "face": "smile",
+      "act": "talk",
+      "bars": ["fullness"],
+      "says": "One supper a month. The small words say what each one does, besides the taste."
+    },
+    "moment": {
+      "title": "What it does by itself",
+      "face": "doubt",
+      "act": "shrug",
+      "says": "Nobody asked it to do that. Praise it for more of it, or scold it for less."
+    },
+    "meet": {
+      "title": "Meets",
+      "face": "smile",
+      "act": "point",
+      "says": "A meet today: a ring, a crowd, and somebody to wrestle. Winning raises its rank."
+    },
+    "ring": {
+      "title": "Who is waiting",
+      "face": "plain",
+      "act": "talk",
+      "says": "They are waiting for you. Read how they like to fight, because it helps later."
+    },
+    "calls": {
+      "title": "Calls",
+      "face": "smile",
+      "act": "nod",
+      "says": "See how the other one stands, then shout one word. NAME may even listen."
+    },
+    "listen": {
+      "title": "Whether it listens",
+      "face": "doubt",
+      "act": "shrug",
+      "bars": ["bond"],
+      "says": "It listens more when it likes you more. Praise and good days fill the Bond bar."
+    },
+    "low": {
+      "title": "Low spirits",
+      "face": "soft",
+      "act": "talk",
+      "bars": ["spirits"],
+      "says": "It is bored of all this. Rest won't help with that, but Play will."
+    },
+    "hungry": {
+      "title": "What fills it",
+      "face": "plain",
+      "act": "nod",
+      "bars": ["fullness"],
+      "says": "Every month empties it by more than a small supper. Look at what each one fills."
+    },
+    "danger": {
+      "title": "Red bars",
+      "face": "worry",
+      "act": "talk",
+      "bars": ["fatigue", "stress"],
+      "says": "A red bar is its body asking for Rest. If nobody answers, it loses months of its life."
+    },
+    "tired": {
+      "title": "Rest",
+      "face": "plain",
+      "act": "nod",
+      "bars": ["fatigue", "stress"],
+      "says": "Tired is legs, Strain is nerves. Work fills both, and a month of Rest mends both."
+    },
+    "play": {
+      "title": "Time together",
+      "face": "smile",
+      "act": "shrug",
+      "bars": ["spirits"],
+      "says": "No work, only company. Its spirits go up, and it gets to know you."
+    },
+    "life": {
+      "title": "The row of ticks",
+      "face": "soft",
+      "act": "point",
+      "says": "The ticks up top are its life, one for each month. Spend them on purpose."
+    },
+    "effort": {
+      "title": "How hard",
+      "face": "doubt",
+      "act": "talk",
+      "says": "Easy, Steady, Hard: how much you ask of it. Hard gives more, and tires it far more."
+    },
+    "coins": {
+      "title": "Coins",
+      "face": "plain",
+      "act": "shrug",
+      "says": "Bigger meets want coins at the gate. You earn them at the smaller ones."
+    },
+    "old": {
+      "title": "Getting old",
+      "face": "soft",
+      "act": "nod",
+      "says": "It is getting on, like me. No fuss, only don't save the good days for later."
+    },
+    "last": {
+      "title": "The last months",
+      "face": "soft",
+      "act": "talk",
+      "says": "Not long now, and nothing to fix. Make it the supper it likes, and stay a while."
+    },
+    "legacy": {
+      "title": "What it leaves",
+      "face": "soft",
+      "act": "talk",
+      "says": "What it learned need not go with it. It can leave a child, or stay and teach."
+    }
+  },
+  "remarks": {
+    "jar": {
+      "face": "laugh",
+      "act": "shrug",
+      "says": "Any word you like. I said “bucket” once, and Bucket was a very good one."
+    },
+    "book": {
+      "face": "smile",
+      "act": "write",
+      "says": "I write down what I tell you. The book is up there. I called it Book."
+    },
+    "won": {
+      "face": "laugh",
+      "act": "hips",
+      "says": "You won! I shouted so much that they moved me to the back."
+    },
+    "lost": {
+      "face": "doubt",
+      "act": "shrug",
+      "says": "I lost my first nine. The right word helps, but it takes strong legs too."
+    },
+    "cost": {
+      "face": "worry",
+      "act": "nod",
+      "says": "It was WHY, and it paid for that. I should have said sooner."
+    },
+    "loves": {
+      "face": "laugh",
+      "act": "write",
+      "says": "FOOD, then. I'll write that down. That is the kind of thing the book is for."
+    },
+    "next": {
+      "face": "smile",
+      "act": "nod",
+      "says": "So this is NAME. OTHER would have had opinions about that."
+    },
+    "treat": {
+      "face": "smile",
+      "act": "nod",
+      "says": "A treat fills nothing and teaches nothing. That is the point of it."
+    }
+  },
+  "goodbye": {
+    "sit": {
+      "face": "soft",
+      "act": "nod",
+      "says": "Come and sit. There is nothing to do now, and it doesn't mind us talking."
+    },
+    "memories": {
+      "won": {
+        "face": "smile",
+        "act": "nod",
+        "says": "I keep thinking of MEET. It looked for you before it looked at the ribbon."
+      },
+      "loves": {
+        "face": "smile",
+        "act": "nod",
+        "says": "I'll miss how it ran for FOOD. You could hear it from the far fence."
+      },
+      "habit": {
+        "face": "smile",
+        "act": "nod",
+        "says": "It was known HABIT. I would not have changed that, and nor would you."
+      },
+      "plain": {
+        "face": "smile",
+        "act": "nod",
+        "says": "It never did anything the way I would have. I liked that about it."
+      }
+    },
+    "word": {
+      "face": "soft",
+      "act": "write",
+      "says": "I never find a name for the good ones. You did. “WORD” goes in the book."
+    },
+    "jar": {
+      "face": "plain",
+      "act": "nod",
+      "says": "The jar can wait. When you have another word, it will hear you."
+    },
+    "title": {
+      "face": "doubt",
+      "act": "write",
+      "says": "The book is too full to be called Book. You are better at names than I am."
+    }
+  },
+  "chat": [
+    {
+      "face": "plain",
+      "act": "nod",
+      "says": "The rancher before me never wrote a thing down. That is why there is a Book."
+    },
+    {
+      "face": "smile",
+      "act": "nod",
+      "says": "I had a mule once, called Mule. The dogs were Dog, and Other Dog."
+    },
+    {
+      "face": "doubt",
+      "act": "hips",
+      "says": "NAME looked at my hat all morning. I have moved the hat."
+    },
+    {
+      "face": "smile",
+      "act": "write",
+      "says": "I wrote a page about you two. It's short, and mostly about supper."
+    },
+    {
+      "face": "plain",
+      "act": "nod",
+      "says": "Twenty years I drove stone over the pass. No stone was ever pleased to see me."
+    },
+    {
+      "face": "doubt",
+      "act": "hips",
+      "says": "Somebody ate the good soap. I am not asking who, NAME."
+    },
+    {
+      "face": "smile",
+      "act": "nod",
+      "says": "NAME knows the sound of your step now. It does not get up for mine."
+    },
+    {
+      "face": "laugh",
+      "act": "nod",
+      "says": "I tried to name the duck. It's Duck."
+    },
+    {
+      "face": "plain",
+      "act": "hips",
+      "says": "The fence is straight today. Come and look before it changes its mind."
+    },
+    {
+      "face": "soft",
+      "act": "nod",
+      "says": "People ask me which one was the best. I say the one who is here."
+    },
+    {
+      "face": "doubt",
+      "act": "nod",
+      "says": "My knee says rain. My knee is wrong about most things."
+    },
+    {
+      "face": "smile",
+      "act": "wave",
+      "says": "I brought a load of posts here once. They needed somebody to put them in."
+    }
+  ]
+}

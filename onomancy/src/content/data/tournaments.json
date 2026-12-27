@@ -1,0 +1,335 @@
+{
+  "version": 4,
+  "tournaments": [
+    {
+      "id": "crown-meet",
+      "name": "Crown Meet",
+      "rank": "A",
+      "monthOfYear": 0,
+      "entryFee": 200,
+      "prize": 800,
+      "opponents": [
+        {
+          "id": "stormharrow",
+          "name": "Stormharrow",
+          "stats": { "might": 71, "guard": 66, "pace": 104, "wit": 70, "grit": 66, "poise": 56 },
+          "techniques": ["plain-blow", "snapjaw"],
+          "stance": "feint"
+        },
+        {
+          "id": "obsidian-marshal",
+          "name": "Obsidian Marshal",
+          "stats": { "might": 74, "guard": 112, "pace": 50, "wit": 63, "grit": 93, "poise": 43 },
+          "techniques": ["plain-blow", "stone-wall"],
+          "stance": "ward"
+        },
+        {
+          "id": "silt-oracle",
+          "name": "Silt Oracle",
+          "stats": { "might": 61, "guard": 63, "pace": 68, "wit": 112, "grit": 64, "poise": 66 },
+          "techniques": ["plain-blow", "mire-step"],
+          "stance": "feint"
+        }
+      ]
+    },
+    {
+      "id": "paddock-trials",
+      "name": "Paddock Trials",
+      "rank": "E",
+      "monthOfYear": 1,
+      "entryFee": 0,
+      "prize": 40,
+      "opponents": [
+        {
+          "id": "bramble-cur",
+          "name": "Bramble Cur",
+          "stats": { "might": 16, "guard": 15, "pace": 16, "wit": 15, "grit": 16, "poise": 12 },
+          "techniques": ["plain-blow"],
+          "stance": "strike"
+        },
+        {
+          "id": "sty-bullock",
+          "name": "Sty Bullock",
+          "stats": { "might": 14, "guard": 29, "pace": 10, "wit": 11, "grit": 18, "poise": 8 },
+          "techniques": ["plain-blow", "set-guard"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "coppice-circuit",
+      "name": "Coppice Circuit",
+      "rank": "D",
+      "monthOfYear": 2,
+      "entryFee": 20,
+      "prize": 100,
+      "opponents": [
+        {
+          "id": "reed-harrier",
+          "name": "Reed Harrier",
+          "stats": { "might": 20, "guard": 18, "pace": 36, "wit": 23, "grit": 25, "poise": 23 },
+          "techniques": ["plain-blow", "flicker"],
+          "stance": "feint"
+        },
+        {
+          "id": "clayback-drone",
+          "name": "Clayback Drone",
+          "stats": { "might": 25, "guard": 38, "pace": 15, "wit": 19, "grit": 33, "poise": 14 },
+          "techniques": ["plain-blow", "set-guard"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "kilnyard-open",
+      "name": "Kilnyard Open",
+      "rank": "C",
+      "monthOfYear": 3,
+      "entryFee": 50,
+      "prize": 200,
+      "opponents": [
+        {
+          "id": "gorse-runner",
+          "name": "Gorse Runner",
+          "stats": { "might": 39, "guard": 35, "pace": 68, "wit": 45, "grit": 46, "poise": 44 },
+          "techniques": ["plain-blow", "flicker"],
+          "stance": "feint"
+        },
+        {
+          "id": "anvil-kite",
+          "name": "Anvil Kite",
+          "stats": { "might": 35, "guard": 33, "pace": 44, "wit": 74, "grit": 44, "poise": 48 },
+          "techniques": ["plain-blow", "mire-step"],
+          "stance": "feint"
+        },
+        {
+          "id": "slagfoot",
+          "name": "Slagfoot",
+          "stats": { "might": 51, "guard": 75, "pace": 29, "wit": 35, "grit": 62, "poise": 25 },
+          "techniques": ["plain-blow", "stone-wall"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "greyfell-invitational",
+      "name": "Greyfell Invitational",
+      "rank": "B",
+      "monthOfYear": 4,
+      "entryFee": 100,
+      "prize": 400,
+      "opponents": [
+        {
+          "id": "nettle-lancer",
+          "name": "Nettle Lancer",
+          "stats": { "might": 87, "guard": 54, "pace": 59, "wit": 56, "grit": 64, "poise": 44 },
+          "techniques": ["plain-blow", "ram"],
+          "stance": "strike"
+        },
+        {
+          "id": "vellum-adept",
+          "name": "Vellum Adept",
+          "stats": { "might": 50, "guard": 51, "pace": 58, "wit": 98, "grit": 54, "poise": 55 },
+          "techniques": ["plain-blow", "mire-step"],
+          "stance": "feint"
+        },
+        {
+          "id": "cairn-warden",
+          "name": "Cairn Warden",
+          "stats": { "might": 59, "guard": 100, "pace": 38, "wit": 50, "grit": 81, "poise": 36 },
+          "techniques": ["plain-blow", "stone-wall"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "hedgerow-trials",
+      "name": "Hedgerow Trials",
+      "rank": "E",
+      "monthOfYear": 5,
+      "entryFee": 0,
+      "prize": 40,
+      "opponents": [
+        {
+          "id": "bramble-cur",
+          "name": "Bramble Cur",
+          "stats": { "might": 16, "guard": 15, "pace": 16, "wit": 15, "grit": 16, "poise": 12 },
+          "techniques": ["plain-blow"],
+          "stance": "strike"
+        },
+        {
+          "id": "sty-bullock",
+          "name": "Sty Bullock",
+          "stats": { "might": 14, "guard": 29, "pace": 10, "wit": 11, "grit": 18, "poise": 8 },
+          "techniques": ["plain-blow", "set-guard"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "fenmarket-circuit",
+      "name": "Fenmarket Circuit",
+      "rank": "D",
+      "monthOfYear": 6,
+      "entryFee": 20,
+      "prize": 100,
+      "opponents": [
+        {
+          "id": "reed-harrier",
+          "name": "Reed Harrier",
+          "stats": { "might": 20, "guard": 18, "pace": 36, "wit": 23, "grit": 25, "poise": 23 },
+          "techniques": ["plain-blow", "flicker"],
+          "stance": "feint"
+        },
+        {
+          "id": "clayback-drone",
+          "name": "Clayback Drone",
+          "stats": { "might": 25, "guard": 38, "pace": 15, "wit": 19, "grit": 33, "poise": 14 },
+          "techniques": ["plain-blow", "set-guard"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "saltgate-open",
+      "name": "Saltgate Open",
+      "rank": "C",
+      "monthOfYear": 7,
+      "entryFee": 50,
+      "prize": 200,
+      "opponents": [
+        {
+          "id": "gorse-runner",
+          "name": "Gorse Runner",
+          "stats": { "might": 39, "guard": 35, "pace": 68, "wit": 45, "grit": 46, "poise": 44 },
+          "techniques": ["plain-blow", "flicker"],
+          "stance": "feint"
+        },
+        {
+          "id": "anvil-kite",
+          "name": "Anvil Kite",
+          "stats": { "might": 35, "guard": 33, "pace": 44, "wit": 74, "grit": 44, "poise": 48 },
+          "techniques": ["plain-blow", "mire-step"],
+          "stance": "feint"
+        },
+        {
+          "id": "slagfoot",
+          "name": "Slagfoot",
+          "stats": { "might": 51, "guard": 75, "pace": 29, "wit": 35, "grit": 62, "poise": 25 },
+          "techniques": ["plain-blow", "stone-wall"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "ambervale-invitational",
+      "name": "Ambervale Invitational",
+      "rank": "B",
+      "monthOfYear": 8,
+      "entryFee": 100,
+      "prize": 400,
+      "opponents": [
+        {
+          "id": "nettle-lancer",
+          "name": "Nettle Lancer",
+          "stats": { "might": 87, "guard": 54, "pace": 59, "wit": 56, "grit": 64, "poise": 44 },
+          "techniques": ["plain-blow", "ram"],
+          "stance": "strike"
+        },
+        {
+          "id": "vellum-adept",
+          "name": "Vellum Adept",
+          "stats": { "might": 50, "guard": 51, "pace": 58, "wit": 98, "grit": 54, "poise": 55 },
+          "techniques": ["plain-blow", "mire-step"],
+          "stance": "feint"
+        },
+        {
+          "id": "cairn-warden",
+          "name": "Cairn Warden",
+          "stats": { "might": 59, "guard": 100, "pace": 38, "wit": 50, "grit": 81, "poise": 36 },
+          "techniques": ["plain-blow", "stone-wall"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "millpond-trials",
+      "name": "Millpond Trials",
+      "rank": "E",
+      "monthOfYear": 9,
+      "entryFee": 0,
+      "prize": 40,
+      "opponents": [
+        {
+          "id": "bramble-cur",
+          "name": "Bramble Cur",
+          "stats": { "might": 16, "guard": 15, "pace": 16, "wit": 15, "grit": 16, "poise": 12 },
+          "techniques": ["plain-blow"],
+          "stance": "strike"
+        },
+        {
+          "id": "sty-bullock",
+          "name": "Sty Bullock",
+          "stats": { "might": 14, "guard": 29, "pace": 10, "wit": 11, "grit": 18, "poise": 8 },
+          "techniques": ["plain-blow", "set-guard"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "drovers-circuit",
+      "name": "Drovers Circuit",
+      "rank": "D",
+      "monthOfYear": 10,
+      "entryFee": 20,
+      "prize": 100,
+      "opponents": [
+        {
+          "id": "reed-harrier",
+          "name": "Reed Harrier",
+          "stats": { "might": 20, "guard": 18, "pace": 36, "wit": 23, "grit": 25, "poise": 23 },
+          "techniques": ["plain-blow", "flicker"],
+          "stance": "feint"
+        },
+        {
+          "id": "clayback-drone",
+          "name": "Clayback Drone",
+          "stats": { "might": 25, "guard": 38, "pace": 15, "wit": 19, "grit": 33, "poise": 14 },
+          "techniques": ["plain-blow", "set-guard"],
+          "stance": "ward"
+        }
+      ]
+    },
+    {
+      "id": "thornwick-open",
+      "name": "Thornwick Open",
+      "rank": "C",
+      "monthOfYear": 11,
+      "entryFee": 50,
+      "prize": 200,
+      "opponents": [
+        {
+          "id": "gorse-runner",
+          "name": "Gorse Runner",
+          "stats": { "might": 39, "guard": 35, "pace": 68, "wit": 45, "grit": 46, "poise": 44 },
+          "techniques": ["plain-blow", "flicker"],
+          "stance": "feint"
+        },
+        {
+          "id": "anvil-kite",
+          "name": "Anvil Kite",
+          "stats": { "might": 35, "guard": 33, "pace": 44, "wit": 74, "grit": 44, "poise": 48 },
+          "techniques": ["plain-blow", "mire-step"],
+          "stance": "feint"
+        },
+        {
+          "id": "slagfoot",
+          "name": "Slagfoot",
+          "stats": { "might": 51, "guard": 75, "pace": 29, "wit": 35, "grit": 62, "poise": 25 },
+          "techniques": ["plain-blow", "stone-wall"],
+          "stance": "ward"
+        }
+      ]
+    }
+  ]
+}

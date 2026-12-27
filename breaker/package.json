@@ -1,0 +1,37 @@
+{
+  "name": "breaker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A browser game: ride the face of a wave taller than a church and stay ahead of the break.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "types": "tsc -p tsconfig.json",
+    "lint": "oxfmt --check && oxlint --type-aware --deny-warnings",
+    "fmt": "oxfmt",
+    "test": "node --test --test-reporter=spec \"{src,tools}/**/*.test.ts\"",
+    "check": "npm run types && npm run lint && npm test",
+    "verify": "npm run check && npm run build",
+    "ride": "node tools/ride.ts",
+    "along": "node tools/along.ts",
+    "bot": "node tools/bot.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "playwright": "1.63.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

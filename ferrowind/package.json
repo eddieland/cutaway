@@ -1,0 +1,32 @@
+{
+  "name": "ferrowind",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "FERROWIND: a single-player movement FPS prototype with a headless deterministic simulation and bots.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-reporter=dot \"{src,tools}/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "node tools/build.ts",
+    "dev": "node tools/build.ts --serve",
+    "check": "npm run typecheck && npm test",
+    "verify": "npm run check && npm run build",
+    "capture": "node tools/capture.ts",
+    "metrics": "node tools/metrics.ts",
+    "latency": "node tools/latency.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "esbuild": "0.25.12",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,193 @@
+.cloth {
+    --fill: #1c304b;
+    --dark: #0e1b2b;
+    --ink: #fff9e5;
+    --gold: #ffce73;
+    --dim: #bddaea;
+    --edge: 12px;
+    --seam: #a99b78;
+    --loom:
+        repeating-linear-gradient(115deg, #ffffff05 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(25deg, #080b1226 0 1px, transparent 1px 4px);
+    --braid:
+        linear-gradient(45deg, transparent 38%, #fbcc75 39% 50%, transparent 51%) 0 0/16px 16px,
+        linear-gradient(-45deg, transparent 38%, #faad61 39% 50%, transparent 51%) 0 0/16px 16px, #922e28;
+}
+.cloth .plate {
+    background: var(--loom), linear-gradient(120deg, #293e5d, #1b2b4a 57%, #17273d);
+    border: 2px solid #3a5575;
+    outline: 1px dashed var(--seam);
+    outline-offset: -7px;
+    box-shadow:
+        inset 0 -5px 8px #0a142ccc,
+        0 5px 0 #0b111f,
+        0 13px 36px #0b101893;
+}
+.cloth .gate {
+    background: #8e302c;
+    color: #ffdf96;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+    height: auto;
+    width: 84px;
+    padding: 15px 6px 21px;
+    filter: none;
+}
+.cloth .load {
+    border: 0;
+    border-radius: 0;
+    padding: 36px;
+    gap: 23px;
+}
+.cloth .load:before,
+.cloth .slip:before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 2px;
+    height: 14px;
+    background: var(--braid);
+    box-shadow:
+        0 2px #d49253,
+        0 4px #14243e;
+}
+.cloth .slip {
+    padding-top: 34px;
+}
+.cloth .slip:before {
+    left: 10px;
+    right: 10px;
+}
+.cloth .cell:not(.empty) {
+    background: var(--loom), linear-gradient(#0d172b 3%, #15253e 74%, #283f59 75%, #273855);
+    border-color: #4a6182;
+    border-block-color: #10203a #5b7492;
+    box-shadow:
+        inset 0 4px 7px #070f2391,
+        0 2px 1px #080d1e96;
+}
+.cloth .cell:before {
+    content: '';
+    position: absolute;
+    inset: auto 5px 12% 5px;
+    border-bottom: 1px dashed #bbac8480;
+}
+.cloth .empty:before {
+    display: none;
+}
+.cloth .cell[aria-pressed='true'] {
+    background: #833934;
+    outline: 2px solid var(--gold);
+}
+.cloth .cell svg {
+    filter: drop-shadow(1px 4px 1px #05061094);
+}
+.cloth .accent,
+.cloth .actions .bell {
+    outline: 1px dashed #763319;
+    outline-offset: -5px;
+    background: var(--loom), #ffd684;
+}
+.cloth .key:not(.bell) {
+    border: 1px solid #68829f;
+    box-shadow: 0 3px 0 #080e20;
+    background: var(--loom), #324c68;
+}
+.cloth .deck {
+    width: min(740px, 97vw);
+    padding: 18px 22px 22px;
+}
+.cloth .deck:after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 50px);
+    top: -10px;
+    height: 15px;
+    width: 100px;
+    background: var(--braid);
+}
+.cloth nav {
+    padding: 14px !important;
+}
+.cloth .place {
+    padding: 15px 24px;
+}
+.cloth .place:after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    bottom: -20px;
+    width: 20px;
+    height: 26px;
+    background: var(--braid);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+@media (min-width: 761px) {
+    .cloth.pack {
+        grid-template-columns: var(--side) minmax(0, 1fr);
+    }
+    .cloth.pack iframe {
+        grid-column: 2;
+    }
+    .cloth.pack .place {
+        left: calc(var(--side) + 24px);
+    }
+    .cloth .slip {
+        left: 42px;
+        bottom: 42px;
+        translate: none;
+    }
+    .cloth .slip header {
+        padding-bottom: 16px;
+        border-bottom: 1px dashed var(--seam);
+    }
+    .cloth nav {
+        bottom: 28px;
+    }
+}
+@media (max-width: 760px) {
+    .cloth .load {
+        padding: 27px 18px 19px;
+        gap: 10px;
+    }
+    .cloth .cells {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+    .cloth .cell {
+        aspect-ratio: 1.23;
+    }
+    .cloth .cell svg {
+        height: 86%;
+    }
+    .cloth .gate {
+        width: 61px;
+        padding: 11px 5px 15px;
+    }
+    .cloth .deck {
+        padding: 13px 12px 14px;
+    }
+    .cloth .place {
+        padding: 11px 15px;
+    }
+    .cloth .offer {
+        padding-bottom: 4px;
+    }
+}
+.cloth .actions .bell {
+    outline-offset: -3px;
+}
+.cloth .actions .key b {
+    color: inherit;
+}
+@media (max-width: 760px) {
+    .cloth .actions .key {
+        padding-bottom: 8px;
+    }
+    .cloth .scores {
+        padding-inline: 16px;
+    }
+    .cloth .slip {
+        gap: 11px;
+    }
+}

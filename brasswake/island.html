@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="darkreader-lock" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#152840" />
+        <meta name="robots" content="noindex" />
+        <title>Brasswake · The first island</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/src/island/island.css" />
+    </head>
+    <body class="roll">
+        <div id="vitals" class="weave" aria-label="Fighters"></div>
+        <div id="coast">
+            <canvas id="sea" aria-label="Tap the ground to walk. Drag to look around."></canvas>
+            <canvas id="ink"></canvas>
+            <header>
+                <h1 id="title" class="weave">
+                    <span>Courier<small>Mail for Bellwick</small></span>
+                </h1>
+                <div class="keys"><button id="sound" aria-label="Mute sound"></button></div>
+            </header>
+            <div id="markers"></div>
+            <div id="say" class="bw-toast" role="status"></div>
+        </div>
+        <main>
+            <section class="weave binding" hidden></section>
+            <nav aria-label="Island">
+                <button id="map"><span>Map</span></button>
+                <button id="kit"></button>
+                <button id="bag"><span></span></button>
+            </nav>
+        </main>
+        <script type="module" src="/src/island/page.ts"></script>
+    </body>
+</html>

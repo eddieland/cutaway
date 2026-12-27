@@ -1,0 +1,41 @@
+{
+  "name": "airstrafe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A browser surfing game in the tradition of the Counter-Strike surf maps.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-reporter=spec \"{src,tools}/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test",
+    "measure": "node tools/measure.ts",
+    "listen": "node tools/listen.ts",
+    "shots": "node tools/shots.ts",
+    "phone": "node tools/phone.ts",
+    "pause": "node tools/pause.ts",
+    "home": "node tools/home.ts",
+    "finish": "node tools/finish.ts",
+    "ladder": "node tools/ladder.ts",
+    "alien": "node tools/alien.ts",
+    "film": "node tools/film.ts",
+    "falls": "node tools/falls.ts",
+    "teach": "node tools/teach.ts",
+    "frames": "node tools/frames.ts",
+    "verify": "npm run check && npm run build"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "playwright": "1.63.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

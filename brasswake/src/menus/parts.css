@@ -1,0 +1,276 @@
+@import url('./type.css');
+
+/* Opaque ground even when the sun or a fire passes behind a name. */
+:is(.bw-panel, .bw-dialog, .bw-button, .bw-head, .bw-tip, .bw-toast, .bw-tray, .bw-score) {
+    box-sizing: border-box;
+    color: #fff7df;
+    background: #15292e;
+    font:
+        normal max(20px, var(--bw-size, 1.25rem))/1.25 'Bellwick Book',
+        sans-serif;
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 760px), (pointer: coarse) {
+    :is(.bw-panel, .bw-dialog, .bw-button, .bw-head, .bw-tip, .bw-toast, .bw-tray, .bw-score) {
+        font-size: max(23px, var(--bw-size, 1.4375rem));
+    }
+}
+.bw-large {
+    --bw-size: 1.75rem;
+}
+.bw-panel,
+.bw-dialog,
+.bw-tray,
+.bw-score {
+    min-width: 0;
+    padding: 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+.bw-title {
+    color: #ffe2a4;
+    font:
+        normal 1.4em/1.15 'Bellwick Cut',
+        serif;
+    margin: 0 0 0.4em;
+}
+.bw-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.bw-button {
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0.34em 0.52em;
+    border: 1px solid #92b7b9;
+    border-radius: 6px;
+    background: #26434a;
+    box-shadow: 0 2px #0e181c;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: translate 140ms ease-out;
+}
+.bw-button > svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+.bw-button:hover {
+    background: #34585d;
+}
+.bw-button:is([aria-pressed='true'], [aria-selected='true'], .bw-primary) {
+    background: #ffda88;
+    color: #14252b;
+    border-color: #ffefa9;
+}
+.bw-button:active:enabled {
+    translate: 0 2px;
+    box-shadow: none;
+}
+.bw-button:disabled {
+    background: #183038;
+    border-color: #668585;
+    color: #b7cccd;
+    cursor: default;
+}
+.bw-button:focus-visible,
+.bw-tabs [role='tabpanel']:focus-visible {
+    outline: 3px solid #fcffea;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px #07181e;
+    z-index: 1;
+    position: relative;
+}
+.bw-slot {
+    position: relative;
+    padding: 3px;
+    min-height: 60px;
+    width: 100%;
+    min-width: 56px;
+    background: #102126;
+    border-color: #6e9195;
+}
+.bw-slot > svg {
+    width: min(100%, 64px);
+    height: auto;
+}
+.bw-number {
+    display: inline-block;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.bw-slot .bw-number {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    background: #0e2128;
+    color: #fff7df;
+    padding-inline: 4px;
+    border-radius: 4px;
+}
+.bw-bar {
+    display: block;
+    width: 100%;
+    height: 0.52em;
+    appearance: none;
+    background: #081418;
+    border: none;
+}
+.bw-bar::-webkit-meter-bar {
+    background: #081418;
+    border: 0;
+    border-radius: 0;
+    height: 100%;
+}
+.bw-bar::-webkit-meter-optimum-value {
+    background: #83e0bd;
+}
+.bw-bar::-moz-meter-bar {
+    background: #83e0bd;
+}
+.bw-head,
+.bw-tip,
+.bw-toast:not(:empty) {
+    padding: 0.3em 0.55em;
+    border-radius: 5px;
+    border: 1px solid #81a1a6;
+}
+.bw-head {
+    position: absolute;
+    left: var(--bw-x);
+    top: var(--bw-y);
+    translate: clamp(calc(-1 * var(--bw-x)), -50%, calc(100cqw - var(--bw-x) - 100%))
+        clamp(calc(-1 * var(--bw-y)), -100%, calc(100cqh - var(--bw-y) - 100%));
+    pointer-events: none;
+    width: max-content;
+    max-width: 100%;
+    text-align: center;
+}
+.bw-tip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: max-content;
+    max-width: min(22em, 100vw - 16px);
+    pointer-events: none;
+}
+.bw-toast:empty {
+    height: 0;
+}
+.bw-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bw-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid #48686d;
+}
+.bw-tabs .bw-row {
+    margin-bottom: 14px;
+}
+.bw-dialog {
+    width: min(21em, 100% - 24px);
+    max-height: 80dvh;
+    inset: auto 0 max(18px, env(safe-area-inset-bottom));
+    margin: auto;
+    border: 2px solid #e6c37f;
+}
+.bw-dialog > .bw-button {
+    width: 100%;
+    margin-top: 8px;
+}
+.bw-dialog::backdrop {
+    background: #09121577;
+}
+/* Give the canvas its own measured rectangle. A tray can scroll, never paint over the stage. */
+.bw-view {
+    height: 100dvh;
+    display: grid;
+    grid-template: 'score panel' auto 'stage panel' minmax(0, 1fr) 'tray panel' auto / minmax(0, 1fr) auto;
+}
+.bw-stage {
+    grid-area: stage;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow: clip;
+    container-type: size;
+}
+.bw-view > .bw-panel {
+    grid-area: panel;
+    width: min(42vw, 32rem);
+}
+.bw-view > .bw-score {
+    grid-area: score;
+    max-height: 24dvh;
+    padding-top: max(10px, env(safe-area-inset-top));
+}
+.bw-view > .bw-tray {
+    grid-area: tray;
+    max-height: 38dvh;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+@media (max-width: 760px) and (orientation: portrait) {
+    .bw-view {
+        grid-template: 'score' auto 'stage' minmax(0, 1fr) 'panel' auto 'tray' auto / 100%;
+    }
+    .bw-view > .bw-panel {
+        width: 100%;
+        max-height: 51dvh;
+    }
+    .bw-view:has(> .bw-panel:not([hidden])) > .bw-tray {
+        max-height: 18dvh;
+    }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .bw-view:has(> .bw-score:not([hidden])) {
+        grid-template: 'stage score' auto 'stage tray' minmax(0, 1fr) / minmax(0, 1fr) 48%;
+    }
+    .bw-view > .bw-score,
+    .bw-view > .bw-tray {
+        max-height: 48dvh;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .bw-panel,
+    .bw-dialog[open],
+    .bw-toast:not(:empty) {
+        animation: bw-settle 180ms cubic-bezier(0.16, 0.66, 0.27, 1);
+    }
+    @keyframes bw-settle {
+        from {
+            transform: translateY(10px);
+        }
+        75% {
+            transform: translateY(-1px);
+        }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bw-button {
+        transition: none;
+    }
+    .bw-button:active:enabled {
+        translate: none;
+    }
+}
+
+.bw-button[hidden],
+.bw-view > [hidden],
+.bw-tabs > [hidden] {
+    display: none;
+}

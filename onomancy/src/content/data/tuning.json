@@ -1,0 +1,92 @@
+{
+  "version": 6,
+  "scale": 1000,
+  "stats": { "cap": 999 },
+  "calendar": { "monthsPerYear": 12 },
+  "money": { "initial": 100, "boundPerMonth": 800 },
+  "battle": {
+    "hp": { "base": 40, "perGrit": 1000 },
+    "damage": { "mightWeight": 1000, "guardWeight": 600, "min": 1 },
+    "hit": { "base": 750, "perPointLead": 5, "min": 200, "max": 950 },
+    "tempo": { "threshold": 100 },
+    "maxActions": 60,
+    "fatiguePenalty": { "threshold": 60, "multiplier": 700 },
+    "cost": { "fatigue": 6, "stress": 4 }
+  },
+  "corner": {
+    "edge": 500,
+    "ownStanceWeight": 2,
+    "heed": {
+      "base": 450,
+      "perBond": 5,
+      "perTemper": { "bold": 0, "warm": 1, "lively": -1, "stubborn": -2 },
+      "min": 200,
+      "max": 950
+    }
+  },
+  "intensity": {
+    "light": { "gain": 600, "fatigue": 500, "stress": 500, "spirits": 1 },
+    "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000, "spirits": 4 },
+    "hard": { "gain": 1500, "fatigue": 1800, "stress": 1600, "spirits": 10 }
+  },
+  "training": { "jitter": 200 },
+  "fatigue": {
+    "cap": 100,
+    "restRecovery": 45,
+    "passiveRecovery": 2,
+    "trainingPenaltyThreshold": 60,
+    "trainingPenaltyMultiplier": 700
+  },
+  "stress": { "cap": 100, "restRecovery": 28, "passiveRecovery": 2 },
+  "fullness": { "cap": 100, "initial": 60, "decayPerMonth": 30 },
+  "weight": { "cap": 999, "burnPerMonth": 2 },
+  "aging": { "naturalDecayPerMonth": 1 },
+  "mistreatment": {
+    "fatigue": { "threshold": 70, "decay": 1 },
+    "stress": { "threshold": 60, "decay": 1 },
+    "fullness": { "threshold": 30, "decay": 1 }
+  },
+  "coach": { "slots": 2, "perPoint": 12000, "perStatCap": 950, "totalCap": 950 },
+  "shrine": {
+    "base": { "spread": 6 },
+    "affinity": { "spread": 200 },
+    "lifespan": { "spread": 9 },
+    "temper": { "spread": 100 }
+  },
+  "spirits": {
+    "cap": 100,
+    "neutral": 50,
+    "restingBase": 50,
+    "restingPerTemper": { "bold": 0, "warm": 100, "lively": 150, "stubborn": -50 },
+    "driftPerMonth": 6,
+    "trainingPerPoint": 8,
+    "lovedMeal": 6,
+    "hatedMeal": 10
+  },
+  "bond": {
+    "cap": 100,
+    "initial": 20,
+    "growthPerMonth": 1,
+    "overwork": 4,
+    "lovedMeal": 1,
+    "hatedMeal": 3
+  },
+  "habits": {
+    "cap": 100,
+    "innate": { "threshold": 50, "perPoint": 800 },
+    "moment": { "chance": 667, "chancePerLively": 1, "perLeaning": 150, "perStrength": 900 }
+  },
+  "answers": {
+    "stubbornness": 3,
+    "praise": { "habit": 32, "spirits": 6, "bond": 2 },
+    "scold": {
+      "habit": 24,
+      "spirits": 5,
+      "bond": 6,
+      "bondPerTemper": { "bold": -40, "warm": 0, "lively": 0, "stubborn": -30 }
+    },
+    "silence": { "habit": 2 },
+    "indulgence": { "cap": 100, "perPraise": 35, "fadePerMonth": 12 }
+  },
+  "combine": { "inheritance": 680, "habits": { "count": 2, "inheritance": 500 } }
+}

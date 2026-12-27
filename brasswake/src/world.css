@@ -1,0 +1,368 @@
+* {
+    box-sizing: border-box;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+body {
+    margin: 0;
+    background: #161310;
+    color: #ffdb84;
+    overflow: hidden;
+}
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+#ink {
+    pointer-events: none;
+}
+body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#land {
+    cursor: crosshair;
+}
+.roll #town header {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 9px;
+    align-items: center;
+    padding: 10px 14px;
+    pointer-events: none;
+}
+#town header div {
+    font:
+        normal 1.22em 'Bellwick Cut',
+        serif;
+}
+#town header small {
+    color: var(--muted);
+}
+#town header svg {
+    width: 36px;
+    grid-row: 1/3;
+}
+#town nav,
+#town .bw-panel,
+#town .bw-toast,
+#intro,
+#skip {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+}
+#town nav {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    width: min(640px, 98vw);
+}
+#town nav button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 2px;
+}
+#town .bw-panel {
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    padding: 15px;
+    width: min(450px, 96vw);
+    max-height: calc(100dvh - 240px);
+    scrollbar-gutter: auto;
+    touch-action: pan-y;
+}
+#town .bw-panel h2 {
+    margin: 0 48px 13px 0;
+}
+#town .exit {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    font-size: 1.3em;
+}
+#town .bw-row button {
+    flex: auto;
+}
+#town .bw-toast {
+    width: max-content;
+    max-width: 93%;
+    bottom: 116px;
+    text-align: center;
+}
+#town:has(.bw-panel:not([hidden])) .bw-toast {
+    bottom: auto;
+    top: 106px;
+}
+#town .bw-toast:empty {
+    display: none;
+}
+#town .bw-panel:has(#atlas) > .bw-button:not(.exit) {
+    margin: 0 auto 8px;
+}
+#atlas {
+    display: block;
+    position: relative;
+    aspect-ratio: 1;
+    width: min(265px, 100%, 31dvh);
+    margin: 0 auto 12px;
+    padding: 0;
+}
+#atlas canvas {
+    border-radius: 8px;
+}
+#atlas span {
+    position: absolute;
+    translate: -50% -50%;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border: 3px solid #24314e;
+    border-radius: 50%;
+    pointer-events: none;
+}
+#population {
+    accent-color: #ffd283;
+    width: 100%;
+    height: 44px;
+    margin: 3px auto;
+    touch-action: none;
+}
+#town .bw-panel:has(input) > div:first-of-type {
+    white-space: pre-line;
+}
+#intro {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    top: 9%;
+    bottom: auto;
+    padding: 13px 22px;
+    font:
+        normal clamp(36px, 6vw, 82px) 'Bellwick Cut',
+        serif;
+    color: var(--thread);
+    pointer-events: none;
+}
+#skip {
+    padding: 8px 20px;
+}
+@media (min-width: 1000px) {
+    #town .bw-panel {
+        left: 22px;
+        translate: none;
+        bottom: 28px;
+        max-height: calc(100dvh - 160px);
+    }
+    #town:has(.bw-panel:not([hidden])) nav {
+        left: auto;
+        right: 22px;
+        translate: none;
+        width: min(47vw, 620px);
+    }
+    #town:has(.bw-panel:not([hidden])) .bw-toast {
+        right: 20px;
+        left: auto;
+        translate: none;
+        max-width: 44%;
+        top: auto;
+        bottom: 128px;
+    }
+}
+@media (max-width: 600px) {
+    #atlas {
+        width: min(225px, 100%, 27dvh);
+    }
+    #town .road-stops {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        margin-bottom: 6px;
+    }
+    #town .road-stops button {
+        font-size: 0.84em;
+        padding-inline: 4px;
+    }
+    #town nav {
+        padding: 7px;
+        gap: 4px;
+    }
+    #town nav button {
+        min-width: 0;
+        overflow-wrap: normal;
+        line-height: 1.05;
+        font-size: var(--size);
+    }
+    .bw-large #town nav {
+        flex-wrap: wrap;
+    }
+    .bw-large #town nav button {
+        font-size: var(--size);
+        min-width: 27%;
+        flex-direction: row;
+    }
+    .bw-large #town nav button svg {
+        display: none;
+    }
+    .bw-large #town .bw-panel {
+        bottom: 145px;
+        max-height: calc(100dvh - 285px);
+    }
+}
+@media (max-height: 540px) {
+    #town .bw-panel {
+        max-height: calc(100dvh - 135px);
+    }
+}
+
+#satchel .bw-slot canvas {
+    position: static;
+    width: 30px;
+    height: 30px;
+}
+
+#north-gate {
+    position: absolute;
+    translate: -50% -100%;
+    background: var(--deep);
+    border: 1px solid var(--thread);
+    color: var(--thread);
+    font-size: 18px;
+    white-space: nowrap;
+}
+#north-gate::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    border: 7px solid transparent;
+    border-top-color: var(--thread);
+}
+#north-gate svg {
+    width: 22px;
+}
+#town .bw-panel > p {
+    color: var(--thread);
+    text-align: center;
+    margin: 8px auto;
+}
+#town .bw-panel > p + .bw-row {
+    margin-bottom: 12px;
+}
+
+#west {
+    position: absolute;
+    bottom: calc(111px + env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50%;
+    width: min(520px, 96vw);
+    text-align: center;
+    padding: 11px 14px 14px;
+    pointer-events: auto;
+}
+#west.compact {
+    width: max-content;
+    max-width: 96vw;
+    padding: 6px 7px 9px;
+}
+#west.fighting {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+}
+#west strong {
+    color: var(--thread);
+    font: normal 1.1em 'Bellwick Cut', serif;
+}
+#west p:not(:empty) { margin: 4px auto; }
+#west div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+}
+#west:has(strong:not(:empty)) div { margin-top: 7px; }
+#west button { flex: auto; }
+#west p { max-width: 92vw; }
+#west progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    accent-color: var(--thread);
+}
+body:has(#west:not([hidden])) #town .bw-toast {
+    top: 112px;
+    bottom: auto;
+}
+@media (pointer: fine) {
+    #west button::before {
+        content: attr(data-key);
+        font-size: 0.78em;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        padding: 0 4px;
+        opacity: 0.8;
+    }
+}
+@media (max-width: 600px) {
+    #west { bottom: calc(var(--west-dock, 98px) + env(safe-area-inset-bottom)); font-size: 20px; padding: 9px 10px 12px; }
+    .bw-large #west { --west-dock: 124px; }
+    #west button { padding: 5px 7px; min-height: 46px; }
+    #west button svg { width: 23px; }
+}
+@media (max-height: 630px) {
+    #west { bottom: 6px; max-height: 53vh; overflow: auto; }
+    body:has(#west:not([hidden])) #town nav { left: auto; right: 5px; top: 90px; bottom: auto; translate: none; flex-direction: column; width: 84px; }
+}
+
+#west.storing {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+#west.speaking {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+#west.speaking header {
+    position: relative;
+    width: 100%;
+    background: var(--indigo);
+    border-radius: 13px;
+    padding: 8px 13px 10px;
+    text-align: left;
+    box-shadow: 0 3px #0c182b;
+}
+#west.speaking header p { margin: 2px 0 0; }
+#west.speaking header::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 26%;
+    width: 22px;
+    height: 15px;
+    background: var(--indigo);
+    clip-path: polygon(0 0, 100% 100%, 26% 100%);
+}
+#west.speaking div { margin-top: 12px; }
+@media (min-width: 1080px) and (min-height: 650px) {
+    #west.speaking { width: min(760px, 80vw); }
+    #west.speaking header {
+        position: fixed;
+        width: min(300px, 23vw);
+        right: calc(50% + 32vh);
+        bottom: 33vh;
+    }
+    #west.speaking header::before {
+        inset: auto -18px 12px auto;
+        rotate: 180deg;
+    }
+}
+@media (max-width: 600px) {
+    #west.speaking { font-size: 19px; }
+    #west.speaking button { padding: 4px 6px; gap: 4px; }
+    #west.speaking div { gap: 5px; }
+}

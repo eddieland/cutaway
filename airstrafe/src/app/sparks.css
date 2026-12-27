@@ -1,0 +1,87 @@
+/* Beside the clock, where the eye does not have to go: the sound and the light say it first. */
+.sparks {
+    top: 26px;
+    left: calc(50% + 96px);
+    font-size: 22px;
+    font-weight: 700;
+    color: color-mix(in srgb, #fff6e0 calc(var(--heat, 0) * 100%), var(--warm));
+    white-space: nowrap;
+    transform-origin: left center;
+}
+
+#hud[data-sparks='dare'] .sparks {
+    color: #ff8fa8;
+}
+
+.sparks::after {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.75;
+    content: attr(data-note);
+}
+
+.sparks.hit {
+    animation: spark-hit 160ms ease-out;
+}
+
+@keyframes spark-hit {
+    from {
+        transform: scale(1.28);
+    }
+}
+
+.spark-flash {
+    inset: 0;
+    background: radial-gradient(ellipse 75% 60% at 50% 100%, rgb(255 190 110 / 30%), transparent 70%);
+    opacity: 0;
+}
+
+.spark-flash[data-kind='dare'] {
+    background: radial-gradient(ellipse 95% 80% at 50% 100%, rgb(255 90 130 / 42%), transparent 72%);
+}
+
+/* The light goes out for a moment, from the edges in. */
+.spark-flash[data-kind='broke'] {
+    background: radial-gradient(ellipse 85% 85% at 50% 45%, transparent 45%, rgb(52 8 10 / 72%));
+}
+
+.sparks.broke {
+    color: #ff7a52;
+}
+
+html:not([data-hand='keys']) .sparks {
+    top: calc(max(8px, env(safe-area-inset-top)) + 7px);
+    left: calc(50% + 70px);
+    font-size: 19px;
+    line-height: 1.1;
+}
+
+/* Held upright there is no room between the clock and the button: under the clock, on one line. */
+@media (orientation: portrait) {
+    html:not([data-hand='keys']) .sparks {
+        top: calc(max(8px, env(safe-area-inset-top)) + 47px);
+        left: 50%;
+        transform-origin: center;
+        translate: -50%;
+    }
+
+    html:not([data-hand='keys']) .sparks::after {
+        display: inline;
+        margin-left: 6px;
+    }
+
+    html:not([data-hand='keys']) .sparks[data-note='']::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sparks.hit {
+        animation: none;
+    }
+
+    .spark-flash {
+        display: none;
+    }
+}

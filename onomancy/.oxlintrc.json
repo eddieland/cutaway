@@ -1,0 +1,308 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "vitest"],
+  // Strict and consistent: every rule in these categories is an error, and a rule from style or restriction is
+  // listed by name below. Those two categories are not on whole, since their rules contradict each other
+  // (import/no-named-export against import/prefer-default-export) and the code (unicorn/no-null, eslint/no-ternary).
+  // A rule turned off says why.
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error"
+  },
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": ["dist/**", "coverage/**", "snapshots/**", "openspec/**"],
+  "rules": {
+    "eslint/eqeqeq": "error",
+    "import/no-default-export": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": false }],
+    "typescript/consistent-type-exports": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/prefer-optional-chain": "error",
+    // Pedantic rules that count size rather than shape: a long function or a module with many imports is not a
+    // defect by itself.
+    "eslint/max-lines": "off",
+    "eslint/max-lines-per-function": "off",
+    "import/max-dependencies": "off",
+    "eslint/max-classes-per-file": "off",
+    // unicorn/no-negated-condition is the same rule.
+    "eslint/no-negated-condition": "off",
+    // An explicit `undefined` argument stays: it fills a parameter that is required so no caller forgets it.
+    "unicorn/no-useless-undefined": ["error", { "checkArguments": false }],
+    // It would make Number.parseFloat('16px'), a computed style's 16, into Number('16px'), NaN.
+    "unicorn/prefer-number-coercion": "off",
+    // Readonly parameter types, which every callback and options object would need.
+    "typescript/prefer-readonly-parameter-types": "off",
+    // `onClick: () => setOpen(false)` returns a void call, and says nothing confusing.
+    "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
+    // A nullable string or boolean tested for truth reads as "present and not empty" or "true", and `length || 1`
+    // is the math's guard against dividing by zero. An object, `any`, or a mixed union must be tested explicitly.
+    "typescript/strict-boolean-expressions": [
+      "error",
+      { "allowNullableString": true, "allowNullableBoolean": true, "allowNumber": true }
+    ],
+    // `||` on strings means "the first that is not empty", which `??` is not.
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "string": true } }],
+    // TypeScript's noImplicitReturns checks this, and knows an exhaustive switch.
+    "typescript/consistent-return": "off",
+    // A test narrows what noUncheckedIndexedAccess leaves possibly undefined (`if (first === undefined) throw ...`),
+    // and a property test skips the draws its claim is not about. Neither is a branch in what the test checks.
+    "vitest/no-conditional-in-test": "off",
+    "vitest/no-conditional-expect": "off",
+    // A helper named for what it expects is an assertion.
+    "vitest/expect-expect": ["error", { "assertFunctionNames": ["expect", "expect*"] }],
+    // A record built from STAT_IDS is complete by construction, and a test names the shape of JSON it just wrote.
+    // TypeScript still refuses an assertion between unrelated types.
+    "typescript/no-unsafe-type-assertion": "off",
+    // The shrine hashes code points, and spreading a string is what iterates them.
+    "typescript/no-misused-spread": ["error", { "allow": ["string"] }],
+    // Style rules, one by one: one way to write each thing.
+    "eslint/arrow-body-style": "error",
+    "eslint/curly": "error",
+    "eslint/default-case-last": "error",
+    "eslint/default-param-last": "error",
+    "eslint/guard-for-in": "error",
+    "eslint/logical-assignment-operators": "error",
+    "eslint/no-implicit-coercion": "error",
+    "eslint/no-lone-blocks": "error",
+    "eslint/no-return-assign": "error",
+    "eslint/no-template-curly-in-string": "error",
+    "eslint/no-useless-computed-key": "error",
+    "eslint/object-shorthand": "error",
+    "eslint/operator-assignment": "error",
+    "eslint/prefer-const": "error",
+    "eslint/prefer-exponentiation-operator": "error",
+    "eslint/prefer-object-has-own": "error",
+    "eslint/prefer-object-spread": "error",
+    "eslint/prefer-template": "error",
+    "eslint/yoda": "error",
+    "import/consistent-type-specifier-style": "error",
+    "import/first": "error",
+    "import/newline-after-import": "error",
+    "import/no-duplicates": "error",
+    "import/no-mutable-exports": "error",
+    "typescript/adjacent-overload-signatures": "error",
+    "typescript/array-type": "error",
+    "typescript/consistent-generic-constructors": "error",
+    "typescript/consistent-indexed-object-style": "error",
+    "typescript/consistent-type-assertions": "error",
+    "typescript/consistent-type-definitions": "error",
+    "typescript/method-signature-style": "error",
+    "typescript/no-empty-interface": "error",
+    "typescript/no-inferrable-types": "error",
+    "typescript/prefer-for-of": "error",
+    "typescript/prefer-find": "error",
+    "typescript/prefer-function-type": "error",
+    "typescript/prefer-string-starts-ends-with": "error",
+    "unicorn/catch-error-name": "error",
+    "unicorn/consistent-existence-index-check": "error",
+    "unicorn/error-message": "error",
+    "unicorn/filename-case": "error",
+    "unicorn/no-useless-collection-argument": "error",
+    "unicorn/no-zero-fractions": "error",
+    "unicorn/prefer-array-index-of": "error",
+    "unicorn/prefer-dom-node-text-content": "error",
+    "unicorn/prefer-global-this": "error",
+    "unicorn/prefer-includes": "error",
+    "unicorn/prefer-keyboard-event-key": "error",
+    "unicorn/prefer-modern-dom-apis": "error",
+    "unicorn/prefer-negative-index": "error",
+    "unicorn/prefer-object-from-entries": "error",
+    "unicorn/prefer-optional-catch-binding": "error",
+    "unicorn/prefer-spread": "error",
+    "unicorn/prefer-string-trim-start-end": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/require-array-join-separator": "error",
+    "unicorn/switch-case-braces": "error",
+    "unicorn/text-encoding-identifier-case": "error",
+    "unicorn/throw-new-error": "error",
+    // The suite enforces the invariants in AGENTS.md. A focused or disabled test shrinks it while every other gate
+    // still passes.
+    "vitest/no-focused-tests": "error",
+    "vitest/no-disabled-tests": "error",
+    "vitest/consistent-vitest-vi": "error",
+    "vitest/no-alias-methods": "error",
+    "vitest/no-duplicate-hooks": "error",
+    "vitest/no-identical-title": "error",
+    "vitest/no-test-prefixes": "error",
+    "vitest/prefer-hooks-in-order": "error",
+    "vitest/prefer-hooks-on-top": "error",
+    "vitest/prefer-import-in-mock": "error",
+    "vitest/prefer-to-be": "error",
+    "vitest/prefer-to-contain": "error",
+    "vitest/prefer-to-have-length": "error",
+    // Restriction rules, one by one.
+    "eslint/no-alert": "error",
+    "eslint/no-console": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/no-sequences": "error",
+    "eslint/no-var": "error",
+    "import/no-commonjs": "error",
+    "promise/catch-or-return": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-non-null-asserted-nullish-coalescing": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "unicorn/no-length-as-slice-end": "error",
+    "unicorn/prefer-modern-math-apis": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    // From the nursery, whose rules may still change: a value assigned and never read before the next assignment.
+    "eslint/no-useless-assignment": "error",
+    "import/no-cycle": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
+  },
+  "overrides": [
+    {
+      // src/sim: pure, deterministic, zero I/O. These rules are the mechanical half of the invariants in AGENTS.md, and
+      // dependency-cruiser covers imports. Each entry is a source of non-determinism or platform dependence that would
+      // break replay (ADR 0001). Add to this list; do not remove from it.
+      "files": ["src/sim/**"],
+      "rules": {
+        // The trigonometric and exponential functions are not bit-identical across engines.
+        "eslint/no-restricted-properties": [
+          "error",
+          { "object": "Math", "property": "random", "message": "Use the seeded RNG from @sim/rng." },
+          { "object": "Math", "property": "pow", "message": "Use integer or fixed-point math in the sim (ADR 0001)." },
+          { "object": "Math", "property": "exp", "message": "Use integer or fixed-point math in the sim (ADR 0001)." },
+          { "object": "Math", "property": "log", "message": "Use integer or fixed-point math in the sim (ADR 0001)." },
+          { "object": "Math", "property": "sin", "message": "Use integer or fixed-point math in the sim (ADR 0001)." },
+          { "object": "Math", "property": "cos", "message": "Use integer or fixed-point math in the sim (ADR 0001)." },
+          { "object": "Math", "property": "tan", "message": "Use integer or fixed-point math in the sim (ADR 0001)." },
+          { "object": "Math", "property": "atan2", "message": "Use integer or fixed-point math in the sim (ADR 0001)." }
+        ],
+        "eslint/no-restricted-globals": [
+          "error",
+          {
+            "checkGlobalObject": true,
+            "globals": [
+              { "name": "Date", "message": "Wall-clock time is forbidden in the sim. Time is an input." },
+              { "name": "performance", "message": "Wall-clock time is forbidden in the sim." },
+              { "name": "crypto", "message": "Use the seeded RNG from @sim/rng." },
+              { "name": "setTimeout", "message": "The sim is synchronous and tick-based." },
+              { "name": "setInterval", "message": "The sim is synchronous and tick-based." },
+              { "name": "queueMicrotask", "message": "The sim is synchronous and tick-based." },
+              { "name": "fetch", "message": "No I/O in the sim." },
+              { "name": "process", "message": "No I/O or environment access in the sim." },
+              { "name": "console", "message": "No I/O in the sim. Return data; let the caller print it." }
+            ]
+          }
+        ],
+        "oxc/no-async-await": "error",
+        // "A numeric literal in src/sim is a bug." Every balance constant belongs in src/content/data/tuning.json
+        // (ADR 0003).
+        "eslint/no-magic-numbers": [
+          "error",
+          {
+            "ignore": [-1, 0, 1, 2],
+            "ignoreArrayIndexes": true,
+            "ignoreEnums": true,
+            "ignoreNumericLiteralTypes": true,
+            "ignoreReadonlyClassProperties": true,
+            "ignoreTypeIndexes": true,
+            "enforceConst": true,
+            "detectObjects": false
+          }
+        ]
+      }
+    },
+    {
+      // The one exception to the numeric-literal rule. The mixing constants in the frozen shrine hash are the
+      // algorithm and not balance (ADR 0010). The file is frozen, so the two style rules it predates are off as well.
+      // Every other src/sim rule still applies to it.
+      "files": ["src/sim/hash.ts"],
+      "rules": {
+        "eslint/curly": "off",
+        "unicorn/prefer-math-trunc": "off",
+        "eslint/no-magic-numbers": "off"
+      }
+    },
+    {
+      // src/portal: as pure as the sim, since the same code runs under the browser, the play mode, and the tests
+      // (ADR 0014). Not the numeric-literal rule: a renderer that pads a column to a width has a number in it, and
+      // that number is not balance.
+      "files": ["src/portal/**"],
+      "rules": {
+        "eslint/no-restricted-properties": [
+          "error",
+          { "object": "Math", "property": "random", "message": "The portal draws nothing; the sim owns the RNG." }
+        ],
+        "eslint/no-restricted-globals": [
+          "error",
+          {
+            "checkGlobalObject": true,
+            "globals": [
+              { "name": "Date", "message": "No wall clock in the portal. Time is an input." },
+              { "name": "performance", "message": "No wall clock in the portal." },
+              { "name": "crypto", "message": "The portal draws nothing." },
+              { "name": "setTimeout", "message": "The portal is synchronous; the renderer paces (ADR 0011)." },
+              { "name": "setInterval", "message": "The portal is synchronous; the renderer paces (ADR 0011)." },
+              { "name": "queueMicrotask", "message": "The portal is synchronous." },
+              { "name": "fetch", "message": "No I/O in the portal." },
+              { "name": "process", "message": "No I/O or environment access in the portal." },
+              { "name": "console", "message": "No I/O in the portal. Return a string; let the client print it." }
+            ]
+          }
+        ],
+        "oxc/no-async-await": "error"
+      }
+    },
+    {
+      "files": ["src/stage/**", "src/ranch/**"],
+      "env": {
+        "browser": true
+      }
+    },
+    {
+      // Everything outside the sim and the portal runs on Node, and reports on the console.
+      "files": ["src/cli/**", "src/harness/**", "tools/**", "test/**"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      // A test that copies a value through JSON checks that the value survives JSON, which structuredClone does not.
+      "files": ["test/**"],
+      "rules": {
+        "unicorn/prefer-structured-clone": "off",
+        // A fixture varied by a spread is built once and is never on a hot path.
+        "oxc/no-map-spread": "off"
+      }
+    },
+    {
+      // dependency-cruiser reads its configuration from CommonJS.
+      "files": ["*.cjs"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "import/no-commonjs": "off"
+      }
+    },
+    {
+      // Vite and Vitest read a config file's default export.
+      "files": ["*.config.ts"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    }
+  ]
+}

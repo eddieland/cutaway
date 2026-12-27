@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="darkreader-lock" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex" />
+        <title>Brasswake · Figure study</title>
+        <link rel="icon" href="data:," />
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                color: #faf0ce;
+                background: #15262c;
+                font:
+                    16px system-ui,
+                    sans-serif;
+            }
+            main {
+                display: grid;
+                grid-template-columns: 1fr 21rem;
+                min-height: 100dvh;
+            }
+            section {
+                position: relative;
+                min-height: 32rem;
+                overflow: hidden;
+                background: #34464d;
+            }
+            canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                cursor: grab;
+                touch-action: none;
+            }
+            canvas:active {
+                cursor: grabbing;
+            }
+            header {
+                position: absolute;
+                top: 0;
+                left: 0;
+                padding: 1.6rem 2rem;
+                pointer-events: none;
+                text-shadow: 0 2px 4px #172126;
+            }
+            small {
+                color: #ffe09a;
+                font-weight: 700;
+                letter-spacing: 0.21em;
+                font-size: 0.74rem;
+            }
+            h1 {
+                margin: 0.3rem 0;
+                font:
+                    2.3rem Georgia,
+                    serif;
+            }
+            aside {
+                padding: 2rem 1.65rem;
+                align-self: center;
+            }
+            h2 {
+                font:
+                    1.7rem Georgia,
+                    serif;
+                margin: 0 0 1.1rem;
+                padding-bottom: 0.75rem;
+                border-bottom: 1px solid #746447;
+            }
+            label {
+                display: grid;
+                gap: 0.25rem;
+                color: #c8cebd;
+                font-size: 0.81rem;
+            }
+            form {
+                display: grid;
+                gap: 0.78rem;
+            }
+            select,
+            button {
+                color: #fff0c8;
+                border: 1px solid #5d6f6e;
+                background: #203940;
+                min-height: 44px;
+                border-radius: 0.3rem;
+                padding: 0.45rem 0.65rem;
+                font-size: 1rem;
+                cursor: pointer;
+                min-width: 0;
+            }
+            button:hover,
+            select:hover {
+                border-color: #f6ce78;
+            }
+            button[aria-pressed='true'] {
+                color: #1e3034;
+                background: #f5c66b;
+            }
+            input {
+                accent-color: #efb854;
+                margin: 0;
+                width: 100%;
+                cursor: pointer;
+            }
+            nav {
+                position: absolute;
+                bottom: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                gap: 0.4rem;
+                padding: 0.28rem;
+                background: #12232bea;
+                border-radius: 0.5rem;
+                white-space: nowrap;
+            }
+            nav button {
+                min-width: 44px;
+            }
+            output {
+                display: block;
+                color: #f1cd81;
+                font: 0.85rem monospace;
+                margin: 1.25rem 0 0;
+                line-height: 1.7;
+            }
+            @media (max-width: 740px) {
+                main {
+                    display: block;
+                }
+                section {
+                    min-height: 0;
+                    height: 54dvh;
+                }
+                header {
+                    padding: 0.8rem 1rem;
+                }
+                h1 {
+                    font-size: 1.45rem;
+                }
+                aside {
+                    padding: 0.9rem 1rem;
+                }
+                h2 {
+                    display: none;
+                }
+                form {
+                    grid-template-columns: 1fr 1fr;
+                    gap: 0.6rem 0.8rem;
+                }
+                nav {
+                    bottom: 0.55rem;
+                }
+                output {
+                    margin-top: 0.6rem;
+                }
+            }
+            @media (max-height: 540px) and (orientation: landscape) {
+                main {
+                    display: grid;
+                    grid-template-columns: 1fr 20rem;
+                }
+                section {
+                    height: 100dvh;
+                    min-height: 0;
+                    position: sticky;
+                    top: 0;
+                }
+                form {
+                    grid-template-columns: 1fr 1fr;
+                }
+                aside {
+                    padding: 0.8rem;
+                }
+                h2 {
+                    display: none;
+                }
+                header {
+                    padding: 0.6rem;
+                }
+                h1 {
+                    font-size: 1.3rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <section>
+                <canvas aria-label="Drag to turn the figure"></canvas>
+                <header>
+                    <small>BRASSWAKE</small>
+                    <h1>Figure study</h1>
+                </header>
+                <nav aria-label="Turn and animate">
+                    <button id="left" aria-label="Turn left 45 degrees">↶</button>
+                    <button id="spin" aria-pressed="false">Rotate</button>
+                    <button id="play" aria-pressed="false">Animate</button>
+                    <button id="right" aria-label="Turn right 45 degrees">↷</button>
+                </nav>
+            </section>
+            <aside>
+                <h2>Fitting room</h2>
+                <form>
+                    <label>Person<select id="person"></select></label>
+                    <label>Body<select id="body"></select></label>
+                    <label>Clothes<select id="clothes"></select></label>
+                    <label>Pose<select id="pose"></select></label>
+                    <label>Mood<select id="mood"></select></label>
+                    <label>Hands<select id="hands"></select></label>
+                    <label>Light<select id="light"></select></label>
+                    <label>Detail<select id="detail"></select></label>
+                    <label>Distance<input id="distance" type="range" min="0" max="100" value="34" /></label>
+                    <label>Tick<input id="tick" type="range" min="0" max="100" value="46" /></label>
+                </form>
+                <output></output>
+            </aside>
+        </main>
+        <script type="module" src="/src/figures.ts"></script>
+    </body>
+</html>

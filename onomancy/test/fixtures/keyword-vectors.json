@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "canonVersion": 1,
+  "vectors": [
+    {
+      "note": "the reference keyword is already canonical",
+      "raw": "reference",
+      "canonical": "reference"
+    },
+    {
+      "note": "whitespace at the edges is not a creature",
+      "raw": " Fable ",
+      "canonical": "Fable"
+    },
+    {
+      "note": "a tab and a newline are whitespace too",
+      "raw": "\tFable\n",
+      "canonical": "Fable"
+    },
+    {
+      "note": "decomposed: letters plus combining marks",
+      "raw": "ga\u0308nseblu\u0308mchen",
+      "canonical": "g\u00e4nsebl\u00fcmchen"
+    },
+    {
+      "note": "precomposed: the same keyword, fewer code points",
+      "raw": "g\u00e4nsebl\u00fcmchen",
+      "canonical": "g\u00e4nsebl\u00fcmchen"
+    },
+    {
+      "note": "case is preserved: this is not the one below",
+      "raw": "Fable",
+      "canonical": "Fable"
+    },
+    {
+      "note": "case is preserved: this is not the one above",
+      "raw": "fable",
+      "canonical": "fable"
+    },
+    {
+      "note": "interior whitespace is not collapsed",
+      "raw": "  two  spaces  ",
+      "canonical": "two  spaces"
+    },
+    {
+      "note": "the empty keyword survives",
+      "raw": "",
+      "canonical": ""
+    },
+    {
+      "note": "whitespace only becomes the empty keyword",
+      "raw": "   ",
+      "canonical": ""
+    },
+    {
+      "note": "an astral code point is one keyword, untouched",
+      "raw": " \ud83c\udf00 ",
+      "canonical": "\ud83c\udf00"
+    },
+    {
+      "note": "a decomposed Hangul syllable composes",
+      "raw": "\u1100\u1161",
+      "canonical": "\uac00"
+    }
+  ]
+}

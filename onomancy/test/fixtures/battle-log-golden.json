@@ -1,0 +1,91 @@
+{
+  "tuningVersion": 6,
+  "seed": 16,
+  "challenger": {
+    "name": "tired rammer",
+    "stats": {
+      "might": 72,
+      "guard": 90,
+      "pace": 90,
+      "wit": 40,
+      "grit": 140,
+      "poise": 40
+    },
+    "fatigue": 60,
+    "techniques": [
+      "plain-blow",
+      "ram"
+    ],
+    "stance": "strike"
+  },
+  "opponent": {
+    "name": "patient wall",
+    "stats": {
+      "might": 30,
+      "guard": 50,
+      "pace": 30,
+      "wit": 40,
+      "grit": 60,
+      "poise": 40
+    },
+    "fatigue": 0,
+    "techniques": [
+      "plain-blow",
+      "stone-wall"
+    ],
+    "stance": "ward"
+  }
+,
+  "log": {
+    "version": 1,
+    "winner": "self",
+    "events": [
+      {"beat":"fatigue","side":"self","magnitude":300},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"evaded","magnitude":0},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"clean","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"staggered","magnitude":230},
+      {"beat":"wind_up","side":"opponent","technique":"stone-wall"},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"blocked","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"held","magnitude":100},
+      {"beat":"reaction","side":"opponent","outcome":"countered","magnitude":28},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"evaded","magnitude":0},
+      {"beat":"wind_up","side":"opponent","technique":"stone-wall"},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"evaded","magnitude":0},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"blocked","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"held","magnitude":100},
+      {"beat":"reaction","side":"opponent","outcome":"countered","magnitude":28},
+      {"beat":"wind_up","side":"opponent","technique":"stone-wall"},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"blocked","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"held","magnitude":100},
+      {"beat":"reaction","side":"opponent","outcome":"countered","magnitude":28},
+      {"beat":"wind_up","side":"opponent","technique":"stone-wall"},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"blocked","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"held","magnitude":100},
+      {"beat":"reaction","side":"opponent","outcome":"countered","magnitude":28},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"clean","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"staggered","magnitude":230},
+      {"beat":"wind_up","side":"opponent","technique":"stone-wall"},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"evaded","magnitude":0},
+      {"beat":"wind_up","side":"opponent","technique":"plain-blow"},
+      {"beat":"impact","side":"opponent","technique":"plain-blow","outcome":"glancing","magnitude":7},
+      {"beat":"reaction","side":"self","outcome":"staggered","magnitude":7},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"blocked","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"held","magnitude":100},
+      {"beat":"reaction","side":"opponent","outcome":"countered","magnitude":28},
+      {"beat":"wind_up","side":"self","technique":"ram"},
+      {"beat":"impact","side":"self","technique":"ram","outcome":"clean","magnitude":230},
+      {"beat":"reaction","side":"opponent","outcome":"staggered","magnitude":230}
+    ]
+  }
+}

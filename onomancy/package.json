@@ -1,0 +1,61 @@
+{
+  "name": "onomancy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An incremental creature-raising sim with a deterministic headless core and a Monte Carlo balance harness.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.stage.json --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs",
+    "boundaries:graph": "depcruise src --config .dependency-cruiser.cjs --output-type dot",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "fmt": "oxlint -c .oxlintrc.unused-imports.json --fix --quiet && oxfmt",
+    "fmt:check": "oxfmt --check",
+    "sim": "tsx src/cli/index.ts",
+    "harness": "tsx src/harness/index.ts",
+    "play:ranch": "tsx tools/play-ranch.ts",
+    "build:ranch": "vite build -c vite.ranch.config.ts",
+    "shot": "tsx tools/shot.ts",
+    "herd": "tsx tools/herd.ts",
+    "changelog": "tsx tools/changelog-record.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm fmt:check && pnpm specs && pnpm changelog check && pnpm build",
+    "specs": "openspec validate --all --no-interactive"
+  },
+  "dependencies": {
+    "pure-rand": "^8.4.2",
+    "three": "0.187.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^1.12.0",
+    "@types/node": "^22.20.1",
+    "@types/three": "0.187.0",
+    "@vitest/coverage-v8": "5.0.0",
+    "dependency-cruiser": "^18.2.0",
+    "fast-check": "^4.9.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "tsx": "^4.23.13",
+    "typescript": "~6.0.3",
+    "vite": "^8.2.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

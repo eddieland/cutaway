@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "breeds": [
+    {
+      "id": "loam-strider",
+      "name": "Loam Strider",
+      "baseStats": { "might": 28, "guard": 28, "pace": 28, "wit": 28, "grit": 28, "poise": 28 },
+      "affinity": { "might": 1000, "guard": 1000, "pace": 1000, "wit": 1000, "grit": 1000, "poise": 1000 },
+      "lifespanMonths": 72,
+      "baseWeight": 42
+    },
+    {
+      "id": "cinderstrut",
+      "name": "Cinderstrut",
+      "baseStats": { "might": 36, "guard": 22, "pace": 24, "wit": 16, "grit": 30, "poise": 14 },
+      "affinity": { "might": 1400, "guard": 950, "pace": 1100, "wit": 700, "grit": 1200, "poise": 600 },
+      "lifespanMonths": 60,
+      "baseWeight": 55
+    },
+    {
+      "id": "mirefox",
+      "name": "Mirefox",
+      "baseStats": { "might": 13, "guard": 17, "pace": 30, "wit": 33, "grit": 16, "poise": 27 },
+      "affinity": { "might": 700, "guard": 800, "pace": 1200, "wit": 1400, "grit": 730, "poise": 1050 },
+      "lifespanMonths": 84,
+      "baseWeight": 30
+    },
+    {
+      "id": "rollick",
+      "name": "Rollick",
+      "baseStats": { "might": 30, "guard": 20, "pace": 38, "wit": 12, "grit": 36, "poise": 14 },
+      "affinity": { "might": 1250, "guard": 850, "pace": 1400, "wit": 600, "grit": 1450, "poise": 650 },
+      "lifespanMonths": 64,
+      "baseWeight": 36
+    },
+    {
+      "id": "longsock",
+      "name": "Longsock",
+      "baseStats": { "might": 19, "guard": 30, "pace": 18, "wit": 30, "grit": 28, "poise": 34 },
+      "affinity": { "might": 800, "guard": 1250, "pace": 800, "wit": 1200, "grit": 1100, "poise": 1250 },
+      "lifespanMonths": 88,
+      "baseWeight": 24
+    },
+    {
+      "id": "flummoth",
+      "name": "Flummoth",
+      "baseStats": { "might": 17, "guard": 18, "pace": 40, "wit": 26, "grit": 24, "poise": 25 },
+      "affinity": { "might": 800, "guard": 800, "pace": 1700, "wit": 1050, "grit": 950, "poise": 850 },
+      "lifespanMonths": 66,
+      "baseWeight": 9
+    },
+    {
+      "id": "thatchback",
+      "name": "Thatchback",
+      "baseStats": { "might": 19, "guard": 36, "pace": 14, "wit": 20, "grit": 27, "poise": 24 },
+      "affinity": { "might": 760, "guard": 1450, "pace": 650, "wit": 880, "grit": 1050, "poise": 980 },
+      "lifespanMonths": 96,
+      "baseWeight": 48
+    },
+    {
+      "id": "mulchkin",
+      "name": "Mulchkin",
+      "baseStats": { "might": 23, "guard": 28, "pace": 16, "wit": 20, "grit": 38, "poise": 24 },
+      "affinity": { "might": 950, "guard": 1150, "pace": 700, "wit": 800, "grit": 1550, "poise": 850 },
+      "lifespanMonths": 78,
+      "baseWeight": 19
+    },
+    {
+      "id": "bedlurk",
+      "name": "Bedlurk",
+      "baseStats": { "might": 39, "guard": 28, "pace": 17, "wit": 16, "grit": 22, "poise": 28 },
+      "affinity": { "might": 1600, "guard": 1050, "pace": 700, "wit": 700, "grit": 900, "poise": 1100 },
+      "lifespanMonths": 70,
+      "baseWeight": 88
+    },
+    {
+      "id": "stiltskein",
+      "name": "Stiltskein",
+      "baseStats": { "might": 22, "guard": 26, "pace": 34, "wit": 32, "grit": 18, "poise": 22 },
+      "affinity": { "might": 950, "guard": 1100, "pace": 1300, "wit": 1250, "grit": 800, "poise": 1000 },
+      "lifespanMonths": 70,
+      "baseWeight": 15
+    },
+    {
+      "id": "trivet",
+      "name": "Trivet",
+      "baseStats": { "might": 30, "guard": 34, "pace": 19, "wit": 17, "grit": 32, "poise": 20 },
+      "affinity": { "might": 1250, "guard": 1150, "pace": 700, "wit": 800, "grit": 1250, "poise": 750 },
+      "lifespanMonths": 82,
+      "baseWeight": 41
+    },
+    {
+      "id": "hushbell",
+      "name": "Hushbell",
+      "baseStats": { "might": 10, "guard": 26, "pace": 24, "wit": 28, "grit": 16, "poise": 30 },
+      "affinity": { "might": 500, "guard": 1000, "pace": 900, "wit": 1100, "grit": 720, "poise": 1020 },
+      "lifespanMonths": 104,
+      "baseWeight": 12
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  // Stage target: the generic creatures, place, and sound, and the ranch client that shows them.
+  // `noUncheckedIndexedAccess` is off here and nowhere else. Geometry code reads typed arrays by computed index on
+  // almost every line, and a check on each read would hide the arithmetic.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src/stage", "src/ranch", "test/stage-*.test.ts", "tools/herd.ts"]
+}

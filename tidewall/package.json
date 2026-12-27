@@ -1,0 +1,29 @@
+{
+  "name": "tidewall",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A first-person WebGPU tech demo in three.js: a flooded concrete cistern under a sea wall, at night, in a typhoon.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "node tools/build-single.mjs",
+    "preview": "vite preview",
+    "capture": "node tools/capture.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "phone": "node tools/phone.mjs",
+    "check:audio": "node src/audio/check.mjs",
+    "check:changelog": "node --test tools/changelog-test.mjs",
+    "verify": "npm run build && npm run check:audio && npm run check:changelog"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "vite": "8.4.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

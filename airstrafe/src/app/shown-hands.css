@@ -1,0 +1,212 @@
+/* Somebody else's hands (shown-hands.ts). Pictures: nothing here takes a press. The padding only measures the notch. */
+#shown-hands {
+    position: fixed;
+    inset: 0;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    pointer-events: none;
+    --strength: 0.5;
+}
+
+#shown-hands .touch-button {
+    border-width: 1.5px;
+    background: rgb(6 16 26 / 38%);
+}
+
+#shown-hands .touch-button.by-game {
+    border-style: dashed;
+}
+
+#shown-hands .touch-button.tapped:not(.on) {
+    opacity: 0;
+}
+
+#shown-hands .touch-button.on {
+    border-color: var(--warm);
+    background: rgb(255 176 102 / 88%);
+    color: #1a0f06;
+    opacity: 1;
+}
+
+#shown-hands em {
+    position: absolute;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: rgb(6 16 26 / 55%);
+    font-size: 12px;
+    font-style: normal;
+    line-height: 18px;
+}
+
+/* A fingertip on the glass, and how far it has slid since it came down. For a mouse, the mouse. */
+.shown-thumb,
+.shown-trail {
+    position: absolute;
+    left: var(--thumb, 74%);
+    bottom: calc(var(--floor) + var(--thumb-up, 8px));
+}
+
+.shown-thumb {
+    width: 52px;
+    height: 52px;
+    margin-left: -26px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: rgb(246 234 217 / 38%);
+    box-shadow: 0 0 0 7px rgb(246 234 217 / 12%);
+}
+
+.shown-thumb.lifted {
+    background: none;
+    box-shadow: none;
+    opacity: 0.35;
+}
+
+.shown-trail {
+    width: 62px;
+    height: 6px;
+    margin-bottom: 23px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgb(246 234 217 / 10%), rgb(246 234 217 / 60%));
+    transform-origin: left;
+}
+
+#shown-hands[data-of='keys'] .shown-thumb {
+    width: 40px;
+    margin-left: -20px;
+    border-radius: 20px;
+    background: linear-gradient(var(--ink), var(--ink)) 50% 8px / 2px 11px no-repeat rgb(6 16 26 / 60%);
+    box-shadow: none;
+}
+
+.shown-caps {
+    position: absolute;
+    right: calc(50% + 90px);
+    bottom: calc(var(--floor) + 18px);
+    display: flex;
+    gap: 6px;
+}
+
+.shown-caps b {
+    min-width: 34px;
+    padding: 5px 10px;
+    border: 1px solid rgb(246 234 217 / 45%);
+    border-radius: 7px;
+    background: rgb(6 16 26 / 50%);
+    font-weight: 600;
+    text-align: center;
+}
+
+.shown-caps b.on {
+    border-color: var(--warm);
+    background: var(--warm);
+    color: #1a0f06;
+}
+
+.shown-stick {
+    position: absolute;
+    left: 26%;
+    bottom: calc(var(--floor) + 8px);
+    width: 64px;
+    height: 64px;
+    margin-left: -32px;
+    border: 1.5px solid rgb(246 234 217 / 60%);
+    border-radius: 50%;
+    background: rgb(6 16 26 / 45%);
+}
+
+.shown-stick + .shown-stick {
+    left: 74%;
+}
+
+.shown-stick i {
+    position: absolute;
+    inset: 13px;
+    border-radius: 50%;
+    background: rgb(246 234 217 / 70%);
+}
+
+.shown-stick i.on {
+    background: var(--warm);
+}
+
+/* Each trigger above the stick of the same hand. The middle, where the way goes, stays free. */
+#shown-hands[data-of='gamepad'] .shown-caps {
+    position: static;
+    font-size: 12px;
+}
+
+#shown-hands[data-of='gamepad'] .shown-caps b {
+    position: absolute;
+    bottom: calc(var(--floor) + 80px);
+    left: 26%;
+    white-space: nowrap;
+    translate: -50%;
+}
+
+#shown-hands[data-of='gamepad'] .shown-caps b + b {
+    left: 74%;
+}
+
+/* On a wide screen the hands stay near the middle: one look takes in both, and the ramp. */
+@media (width > 1000px) {
+    .shown-thumb,
+    .shown-trail,
+    .shown-stick + .shown-stick {
+        left: calc(50% + 190px);
+    }
+
+    .shown-stick,
+    #shown-hands[data-of='gamepad'] .shown-caps b {
+        left: calc(50% - 190px);
+    }
+
+    #shown-hands[data-of='gamepad'] .shown-caps b + b {
+        left: calc(50% + 190px);
+    }
+
+    /* A tablet is a phone for the thumbs: they stay where the buttons are. */
+    #shown-hands:is([data-of='touch'], [data-of='thumb']) :is(.shown-thumb, .shown-trail) {
+        left: var(--thumb, 74%);
+    }
+}
+
+/* A phone's screen with keys: no room beside the mouse for the caps in the middle. They start at the edge. */
+@media (width < 640px) {
+    #shown-hands[data-of='keys'] .shown-caps {
+        right: auto;
+        /* Above the speed. */
+        bottom: calc(var(--floor) + 30px);
+        left: var(--edge-left);
+        gap: 4px;
+    }
+
+    #shown-hands[data-of='keys'] .shown-caps b {
+        min-width: 30px;
+        padding-inline: 8px;
+    }
+}
+
+@media (height < 300px) {
+    /* The note has this room, and the sides stay dashed. */
+    #shown-hands em {
+        display: none;
+    }
+
+    /* Beside its stick, away from the middle: above it is the note. */
+    #shown-hands[data-of='gamepad'] .shown-caps b {
+        bottom: calc(var(--floor) + 26px);
+        translate: calc(-100% - 40px);
+    }
+
+    #shown-hands[data-of='gamepad'] .shown-caps b + b {
+        translate: 40px;
+    }
+
+    #shown-hands[data-of='keys'] .shown-caps {
+        bottom: calc(var(--floor) + 4px);
+    }
+
+    #shown-hands[data-of='keys'] .shown-caps b {
+        padding-block: 2px;
+    }
+}

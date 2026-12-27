@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // 120 columns and the indent come from .editorconfig too: keep the two in step.
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "proseWrap": "always",
+  // Imports sorted by path in groups, a blank line between: node's builtins, packages, relative paths, stylesheets.
+  "sortImports": {
+    "groups": ["builtin", "external", ["parent", "sibling", "index"], "style", "unknown"]
+  },
+  "ignorePatterns": ["package-lock.json"]
+}

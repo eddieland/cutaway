@@ -1,0 +1,751 @@
+/* The first screen (home.ts), the corners it shares with the pause screen, and the sheets (sheet.ts). */
+:root {
+    --line: rgb(246 234 217 / 24%);
+    /* Behind the corners, where the sun can be. */
+    --shade-top: linear-gradient(rgb(6 16 26 / 74%), rgb(6 16 26 / 62%) 60px, transparent 130px);
+    --edge-top: max(12px, env(safe-area-inset-top));
+    --edge-right: max(16px, env(safe-area-inset-right));
+    --edge-bottom: max(16px, env(safe-area-inset-bottom));
+    --edge-left: max(16px, env(safe-area-inset-left));
+}
+
+/* Between two places, the light goes out for a moment. */
+#veil {
+    position: fixed;
+    inset: 0;
+    background: #06101c;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+}
+
+#veil.dark {
+    opacity: 1;
+}
+
+#home button,
+#corners button,
+.sheet button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#home :focus-visible,
+#corners :focus-visible,
+.sheet :focus-visible,
+html[data-hand='gamepad'] :is(#home, #corners, .sheet, #pause) :focus {
+    outline: 3px solid var(--cold);
+    outline-offset: 2px;
+}
+
+.icon {
+    display: grid;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    place-items: center;
+}
+
+.icon svg,
+.line svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.icon:hover {
+    color: var(--warm);
+}
+
+#corners {
+    position: fixed;
+    top: var(--edge-top);
+    right: calc(var(--edge-right) - 6px);
+    left: calc(var(--edge-left) - 6px);
+    display: flex;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 5px rgb(0 0 0 / 55%));
+}
+
+#corners > * {
+    pointer-events: auto;
+}
+
+.settings-door {
+    margin-left: auto;
+}
+
+.wordmark {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    width: fit-content;
+    margin: auto;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 48px;
+}
+
+/* Dark where the words are and clear where the ramp is. The sky at the horizon is as bright as the words. */
+#home {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(var(--edge-top) + clamp(50px, 9vh, 92px)) var(--edge-right) calc(var(--edge-bottom) + 8px)
+        var(--edge-left);
+    background: linear-gradient(
+        rgb(6 16 26 / 66%),
+        rgb(6 16 26 / 54%) 27%,
+        transparent 48%,
+        transparent 58%,
+        rgb(6 16 26 / 62%) 82%,
+        rgb(6 16 26 / 82%)
+    );
+    text-shadow: 0 1px 10px rgb(6 16 26 / 55%);
+    touch-action: none;
+}
+
+.place {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.place h1 {
+    margin: 0;
+    font-size: clamp(40px, 12.4vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+}
+
+.place p {
+    margin: 8px 0 0;
+    font-size: 17px;
+}
+
+.place-words.arrives {
+    animation: arrive 320ms ease-out;
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        transform: translateX(var(--from, 0));
+    }
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.marks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    /* Room for seven dots, so that the arrows stay where they are when a place is added. */
+    width: 120px;
+    font-variant-numeric: tabular-nums;
+}
+
+.marks i {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgb(246 234 217 / 50%);
+    transition: width 200ms ease;
+}
+
+.marks i.here {
+    width: 24px;
+    background: var(--ink);
+}
+
+.start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+#home .line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: inherit;
+}
+
+.line span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.line svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+/* To somebody new. It goes away once they have watched or played. */
+#home .line.offer {
+    text-decoration: underline;
+    text-decoration-color: rgb(246 234 217 / 45%);
+    text-underline-offset: 5px;
+}
+
+.offer svg {
+    display: none;
+}
+
+.both {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+}
+
+#home .watch-door {
+    display: grid;
+    flex: none;
+    gap: 1px;
+    width: 88px;
+    margin-top: 6px;
+    border: 1px solid rgb(246 234 217 / 45%);
+    border-radius: 22px;
+    background: rgb(6 16 26 / 62%);
+    font-size: 16px;
+    font-weight: 600;
+    place-content: center;
+    place-items: center;
+}
+
+#home .watch-door:hover {
+    border-color: var(--warm);
+}
+
+.watch-door svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+#home .line:hover {
+    color: var(--warm);
+}
+
+#home .play,
+.sheet .play {
+    width: 100%;
+    max-width: 420px;
+    min-height: 76px;
+    margin-top: 6px;
+    border-radius: 22px;
+    background: var(--warm);
+    color: #1a0f06;
+    font-size: 27px;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+#home .play:hover,
+.sheet .play:hover {
+    background: #ffc083;
+}
+
+#home .play.waits {
+    font-size: 20px;
+    opacity: 0.8;
+}
+
+/* A phone on its side: the place under one hand and Play under the other. */
+@media (orientation: landscape) and (height < 480px) {
+    #home {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 24px;
+        padding-top: var(--edge-top);
+        background: var(--shade-top), linear-gradient(transparent 24%, rgb(6 16 26 / 58%) 56%, rgb(6 16 26 / 84%) 88%);
+    }
+
+    .place {
+        align-items: flex-start;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .place h1 {
+        font-size: 42px;
+    }
+
+    .pager {
+        margin: 2px 0 0 -11px;
+    }
+
+    .start {
+        flex: none;
+        width: min(320px, 44%);
+    }
+}
+
+/* A desktop or a tablet. */
+@media (width >= 640px) and (height >= 480px) {
+    #home {
+        justify-content: flex-end;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 0 6vw 8vh;
+        background: var(--shade-top), linear-gradient(75deg, rgb(6 16 26 / 86%), rgb(6 16 26 / 56%) 40%, transparent 66%);
+    }
+
+    #corners {
+        right: 20px;
+        left: 20px;
+    }
+
+    .place {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .place h1 {
+        font-size: clamp(56px, 7vw, 92px);
+    }
+
+    .place p {
+        font-size: 20px;
+    }
+
+    .pager {
+        margin: 8px 0 0 -11px;
+    }
+
+    .start {
+        align-items: flex-start;
+        width: 380px;
+    }
+
+    #home .line {
+        padding-left: 0;
+    }
+
+    .wordmark {
+        left: 58px;
+        margin-left: 0;
+    }
+}
+
+/* While a button setting moves, the buttons are what there is to see. */
+.peek #home,
+.peek #pause {
+    visibility: hidden;
+}
+
+/* Of the sheet only what is being moved stays: the buttons it changes are behind it. */
+.peek #corners,
+.peek .sheet :is(header, footer),
+.peek .sheet section > :not(.moving, .pair),
+.peek .sheet section:has(> .moving) > .pair {
+    opacity: 0;
+}
+
+.peek .sheet-frame {
+    background: none;
+}
+
+.peek .sheet .moving {
+    border-radius: 14px;
+    background: rgb(9 19 30 / 80%);
+    box-shadow: 0 0 0 10px rgb(9 19 30 / 80%);
+}
+
+.sheet {
+    width: 100%;
+    max-width: none;
+    height: fit-content;
+    max-height: none;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+}
+
+.sheet[open] {
+    animation: rise 200ms ease-out;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(32px);
+    }
+}
+
+.sheet::backdrop {
+    background: rgb(6 16 26 / 45%);
+}
+
+.peek .sheet::backdrop {
+    background: none;
+}
+
+.sheet-frame {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--edge-top) - 40px);
+    border-radius: 22px 22px 0 0;
+    background: rgb(9 19 30);
+}
+
+.sheet header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px calc(var(--edge-right) - 6px) 4px calc(var(--edge-left) + 4px);
+}
+
+.sheet h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.sheet h3 {
+    margin: 22px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0.75;
+}
+
+.board h3 span {
+    margin-left: 8px;
+    font-weight: 400;
+}
+
+.sheet h4 {
+    margin: 18px 0 8px;
+    font-size: 15px;
+}
+
+.sheet-body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 calc(var(--edge-right) + 4px) calc(var(--edge-bottom) + 8px) calc(var(--edge-left) + 4px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+.sheet-body > section:first-child > h3 {
+    margin-top: 6px;
+}
+
+.sheet footer {
+    display: flex;
+    justify-content: center;
+    padding: 4px var(--edge-right) calc(var(--edge-bottom) + 8px) var(--edge-left);
+    border-top: 1px solid var(--line);
+}
+
+.sheet footer:empty {
+    display: none;
+}
+
+.sheet .option {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    text-align: left;
+}
+
+.option strong,
+.option span {
+    display: block;
+}
+
+.option strong {
+    font-size: 17px;
+}
+
+.option span {
+    margin-top: 2px;
+    font-size: 14px;
+    opacity: 0.82;
+}
+
+.sheet .option:hover {
+    border-color: rgb(255 176 102 / 60%);
+}
+
+.sheet .option[aria-pressed='true'] {
+    border-color: var(--warm);
+    background: rgb(255 176 102 / 15%);
+}
+
+.options {
+    display: grid;
+    gap: 10px;
+}
+
+.options.pair {
+    grid-template-columns: 1fr 1fr;
+}
+
+/* The modes go sideways, so that one more never pushes the rivals down. */
+.modes {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    margin: 4px calc(-4px - var(--edge-right)) 0 calc(-4px - var(--edge-left));
+    padding: 4px calc(var(--edge-right) + 4px) 4px calc(var(--edge-left) + 4px);
+    overflow: auto hidden;
+    scrollbar-width: none;
+}
+
+.modes[hidden] {
+    display: none;
+}
+
+.modes .option {
+    /* A narrow phone still shows that there is more to the side. */
+    flex: 0 0 clamp(120px, 37vw, 142px);
+}
+
+.board ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.board li {
+    border-top: 1px solid rgb(246 234 217 / 14%);
+}
+
+.rival {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 62px;
+    padding: 6px 0;
+}
+
+.rival > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.rival strong,
+.rival span {
+    display: flex;
+    align-items: center;
+    gap: 0 10px;
+}
+
+.rival strong {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* Whose ghost Play brings now. */
+.rival em.yours {
+    color: var(--warm);
+}
+
+.rival span {
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.rival em {
+    color: var(--cold);
+    font-size: 13px;
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.rival svg {
+    flex: 0 1 48px;
+    min-width: 0;
+    height: 16px;
+    fill: none;
+    stroke: var(--cold);
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.sheet :is(.watch, .race) {
+    flex: none;
+    min-width: 68px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.sheet :is(.watch, .race):hover {
+    border-color: var(--warm);
+}
+
+.sheet :is(.watch, .race):disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+/* Through the door that says Watch, the fastest run is the one press to make. */
+.plays[data-door='watch'] li:first-child .watch {
+    border-color: var(--warm);
+    background: var(--warm);
+    color: #1a0f06;
+    font-weight: 600;
+}
+
+.help,
+.lights-best {
+    margin: 12px 0;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.help.tuned {
+    color: var(--warm);
+    opacity: 1;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-top: 10px;
+}
+
+.slider output {
+    grid-row: 1;
+    grid-column: 2;
+    font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    accent-color: var(--warm);
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+}
+
+.toggle input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--warm);
+}
+
+.sheet summary {
+    margin-top: 14px;
+    padding: 12px 0;
+    cursor: pointer;
+}
+
+/* With room beside the scene, a sheet comes from the side and leaves the place in sight. */
+@media (orientation: landscape) {
+    /* It points to where the sheet comes from. */
+    .line svg {
+        rotate: 90deg;
+    }
+
+    .sheet {
+        width: min(460px, 62vw);
+        height: 100%;
+        margin: 0 0 0 auto;
+    }
+
+    .sheet[open] {
+        animation-name: come;
+    }
+
+    .sheet::backdrop {
+        background: rgb(6 16 26 / 25%);
+    }
+
+    .sheet-frame {
+        height: 100%;
+        max-height: none;
+        border-radius: 22px 0 0 22px;
+    }
+
+    .sheet header {
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-left: 20px;
+    }
+
+    .sheet-body {
+        padding-left: 20px;
+    }
+
+    .modes {
+        margin-left: -20px;
+        padding-left: 20px;
+    }
+
+    .sheet footer {
+        padding-left: 16px;
+    }
+}
+
+@media (orientation: landscape) and (height < 480px) {
+    .sheet .play {
+        min-height: 56px;
+    }
+
+    .sheet h3 {
+        margin-top: 14px;
+    }
+}
+
+@keyframes come {
+    from {
+        opacity: 0;
+        transform: translateX(32px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet[open],
+    .place-words.arrives {
+        animation: none;
+    }
+}

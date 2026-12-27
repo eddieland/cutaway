@@ -1,0 +1,52 @@
+#road .well-gauge {
+    position: absolute;
+    translate: -50% -50%;
+    width: min(272px, 92vw);
+    height: 94px;
+    padding: 6px 9px;
+    font: bold 15px/1.28 Arial, sans-serif;
+    color: #fff2cd;
+    border: 4px outset #eab459;
+    border-radius: 5px;
+    background: linear-gradient(115deg, #1b4448, #102b32 42%);
+    box-shadow: 0 0 0 2px #412519, inset 0 0 0 2px #071920, 0 5px #462c20;
+}
+#road .well-gauge:not([hidden]) {
+    display: flex;
+    align-items: center;
+}
+#road .well-gauge > div:first-child {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: center;
+    border-right: 1px solid #cc9956;
+    padding-right: 7px;
+}
+#road .well-gauge svg {
+    fill: #fff0b1;
+    text-shadow: none;
+    width: 100%;
+    height: 62px;
+    min-height: 0;
+}
+#road .well-gauge > div:last-child {
+    flex: 1;
+    padding-left: 6px;
+}
+#road .well-gauge strong {
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: #ffd177;
+}
+#road .well-gauge b {
+    display: block;
+    font: bold 21px/1.32 'Bellwick Book', serif;
+}
+#road:has(.well-gauge:not([hidden])) .road-miss {
+    left: 0;
+    top: calc(100% + 10px);
+}

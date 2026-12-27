@@ -1,0 +1,106 @@
+/* The message of the day (notice.ts): an icon in the corner, and a server's plain square board. */
+.notice-door {
+    position: relative;
+}
+
+.notice-door i {
+    position: absolute;
+    top: 7px;
+    right: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--warm);
+}
+
+.notice {
+    width: 100%;
+    max-width: 600px;
+    max-height: none;
+    margin: auto;
+    padding: 20px;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: var(--ink);
+}
+
+.notice::backdrop {
+    background: rgb(6 16 28 / 55%);
+}
+
+.notice-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-height: min(84dvh, 560px);
+    padding: 18px 20px 20px;
+    border: 1px solid var(--warm);
+    background: rgb(6 16 26);
+}
+
+.notice h2 {
+    margin: 0;
+    color: var(--warm);
+    font-size: 18px;
+}
+
+.notice-body {
+    align-self: stretch;
+    flex: 1;
+    min-height: 90px;
+    padding: 12px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(255 176 102 / 45%);
+    background: rgb(0 0 0 / 35%);
+    font: 14px/1.55 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+}
+
+.notice p,
+.notice h3,
+.notice ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notice h3 {
+    margin-top: 16px;
+    color: var(--cold);
+    font-size: inherit;
+}
+
+.notice li {
+    margin-top: 8px;
+    padding-left: 18px;
+    text-indent: -18px;
+}
+
+.notice li::before {
+    content: '- ';
+}
+
+.notice b {
+    color: var(--warm);
+}
+
+.notice button {
+    min-width: 110px;
+    padding: 10px 16px;
+    border: 1px solid var(--warm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.notice button:hover {
+    background: rgb(255 176 102 / 16%);
+}
+
+.notice :focus-visible {
+    outline: 2px solid var(--cold);
+    outline-offset: 2px;
+}

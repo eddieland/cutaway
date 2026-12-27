@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "drills": [
+    {
+      "id": "stone-haul",
+      "name": "Stone Haul",
+      "gains": { "might": 8, "guard": 2, "pace": 0, "wit": 0, "grit": 4, "poise": 0 },
+      "fatigue": 25,
+      "stress": 15
+    },
+    {
+      "id": "ridge-circuit",
+      "name": "Ridge Circuit",
+      "gains": { "might": 2, "guard": 0, "pace": 6, "wit": 0, "grit": 4, "poise": 2 },
+      "fatigue": 24,
+      "stress": 12
+    },
+    {
+      "id": "set-forms",
+      "name": "Set Forms",
+      "gains": { "might": 2, "guard": 8, "pace": 0, "wit": 0, "grit": 0, "poise": 4 },
+      "fatigue": 22,
+      "stress": 14
+    },
+    {
+      "id": "puzzle-box",
+      "name": "Puzzle Box",
+      "gains": { "might": 2, "guard": 0, "pace": 0, "wit": 6, "grit": 2, "poise": 4 },
+      "fatigue": 18,
+      "stress": 18
+    }
+  ]
+}

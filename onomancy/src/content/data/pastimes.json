@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "pastimes": [
+    {
+      "id": "hedge-walk",
+      "name": "A Walk Past the Hedge",
+      "opensAt": 0,
+      "fatigue": -14,
+      "stress": -24,
+      "spirits": 16,
+      "bond": 3,
+      "weight": -1
+    },
+    {
+      "id": "pond-swim",
+      "name": "A Swim in the Pond",
+      "opensAt": 0,
+      "fatigue": -22,
+      "stress": -30,
+      "spirits": 10,
+      "bond": 2,
+      "weight": -2
+    },
+    {
+      "id": "long-brushing",
+      "name": "A Long Brushing",
+      "opensAt": 0,
+      "fatigue": -34,
+      "stress": -18,
+      "spirits": 6,
+      "bond": 6,
+      "weight": 0
+    },
+    {
+      "id": "ball-game",
+      "name": "A Game with a Ball",
+      "opensAt": 1,
+      "fatigue": 6,
+      "stress": -28,
+      "spirits": 26,
+      "bond": 4,
+      "weight": -2,
+      "gain": { "stat": "pace", "amount": 2 }
+    },
+    {
+      "id": "open-sky-night",
+      "name": "A Night Under the Stars",
+      "opensAt": 2,
+      "fatigue": -28,
+      "stress": -36,
+      "spirits": 14,
+      "bond": 4,
+      "weight": 0,
+      "gain": { "stat": "wit", "amount": 2 }
+    },
+    {
+      "id": "market-day",
+      "name": "A Day at the Market",
+      "opensAt": 3,
+      "fatigue": 0,
+      "stress": -12,
+      "spirits": 30,
+      "bond": 3,
+      "weight": 3,
+      "gain": { "stat": "poise", "amount": 3 }
+    }
+  ]
+}

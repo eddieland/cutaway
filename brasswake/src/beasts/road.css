@@ -1,0 +1,411 @@
+#road {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #ffedca;
+    font:
+        normal 19px "Bellwick Book",
+        serif;
+    text-shadow: 1px 2px #120c0a;
+    text-align: center;
+}
+#road section[hidden],
+#road nav[hidden],
+#road button[hidden],
+#road i[hidden] {
+    display: none;
+}
+#road section {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(416px, 96%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 9px;
+    background: var(--indigo);
+    border-radius: 12px;
+    border: 2px solid var(--deep);
+    box-shadow:
+        inset 0 0 0 1px #c19a58,
+        inset 0 0 0 4px #273e5d,
+        0 3px 0 #100906b0;
+}
+#road header,
+#road footer,
+#road nav,
+#road aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+#road h2,
+#road p {
+    margin: 0;
+}
+#road p {
+    line-height: 1.5;
+}
+#road h2 {
+    font-size: 22px;
+    color: #ffda7b;
+}
+#road small {
+    font:
+        bold 12px Arial,
+        sans-serif;
+    color: #ffda88;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+#road button {
+    font:
+        normal 17px "Bellwick Book",
+        serif;
+    cursor: pointer;
+    pointer-events: auto;
+    border: 2px solid #170f0b;
+    background: linear-gradient(#395578, #263851);
+    color: #ffedca;
+    text-shadow: inherit;
+    box-shadow:
+        inset 0 0 0 1px #748aa5,
+        inset 0 3px #8196aa99;
+    min-height: 44px;
+    padding: 3px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+#road button:disabled {
+    filter: saturate(0.3);
+    color: #ae9c89;
+    cursor: default;
+}
+#road svg {
+    width: 24px;
+    height: 24px;
+}
+#road button[aria-pressed='true'],
+#road .offer button:hover:enabled {
+    background: #81401f;
+    box-shadow: inset 0 0 0 2px #ffcd6b;
+}
+#road .cycle:first-child {
+    flex: 1.16;
+}
+#road .cycle::after {
+    content: '↻';
+    color: var(--thread);
+    font: 14px sans-serif;
+}
+#road .challenge {
+    background: linear-gradient(#ba4826, #74241c);
+    flex: 1.33;
+    font-size: 17px;
+}
+#road .offer {
+    /* A press beside a button stays on the panel. */
+    pointer-events: auto;
+    padding: 11px 14px;
+}
+#road .offer .road-tip:not([hidden]) {
+    display: block;
+    text-transform: none;
+    letter-spacing: normal;
+}
+#road .offer p {
+    font-size: 17px;
+    font-weight: 400;
+    font-style: italic;
+    margin: 2px 0 5px;
+}
+#road aside {
+    margin: 4px 0 7px;
+    font-size: 14px;
+    color: #f4cc85;
+}
+#road aside span {
+    color: #ded1bd;
+}
+#road .scores {
+    top: max(9px, env(safe-area-inset-top));
+    bottom: auto;
+    display: flex;
+    gap: 8px;
+}
+#road .scores div {
+    flex: 1;
+}
+#road .leave-fight {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 3px 8px;
+    font-size: 14px;
+}
+#road .scores b {
+    color: #fff1cf;
+    font-size: 15px;
+}
+#road .scores i {
+    display: block;
+    background: #1c110e;
+    border: 1px solid #96734a;
+    margin-top: 3px;
+}
+#road .scores em {
+    display: block;
+    height: 7px;
+    background: linear-gradient(#7ccb9b, #317653);
+    transform-origin: left;
+}
+#road .scores .health:nth-child(2) em {
+    background: linear-gradient(#ff9666, #ab3823);
+}
+#road .orders {
+    width: min(530px, 97%);
+    padding: 8px;
+}
+#road nav {
+    margin-top: 4px;
+    gap: 2px;
+}
+#road nav button {
+    position: relative;
+    touch-action: manipulation;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 2px 0;
+    font-size: 16px;
+}
+#road nav button[data-queued='true'] {
+    background: #1b694d;
+    box-shadow: inset 0 0 0 2px #a9ffe2;
+}
+#road nav button b {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    color: #fff5af;
+}
+#road .clock {
+    height: 3px;
+    margin: 5px 0;
+    background: #170f0b;
+}
+#road .clock i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #ffca54;
+    transform-origin: left;
+}
+#road .warning {
+    color: #ffda79;
+    font-size: 18px;
+}
+#road .again {
+    margin: 6px auto 0;
+    padding: 8px 20px;
+}
+@media (max-width: 500px) {
+    #road h2 {
+        font-size: 19px;
+    }
+    #road small {
+        font-size: 10px;
+    }
+    #road aside,
+    #road nav button {
+        font-size: 14px;
+    }
+    #road .cycle {
+        font-size: 15px;
+        gap: 2px;
+    }
+    #road .scores b {
+        font-size: 13px;
+    }
+    #road .orders {
+        font-size: 16px;
+    }
+    #road .warning {
+        font-size: 16px;
+    }
+}
+@media (max-width: 360px) {
+    #road button {
+        font-size: 12px;
+    }
+    #road aside {
+        font-size: 12px;
+    }
+    #road .offer {
+        padding: 9px;
+    }
+    #road nav button {
+        font-size: 10px;
+    }
+    #road svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+@media (max-height: 500px) and (min-width: 580px) {
+    #road .offer {
+        left: auto;
+        right: 7px;
+        transform: none;
+        width: 286px;
+        font-size: 13px;
+    }
+    #road .offer h2 {
+        font-size: 17px;
+    }
+    #road .offer small,
+    #road aside {
+        font-size: 11px;
+    }
+    #road .offer button {
+        font-size: 12px;
+    }
+    #road .offer svg {
+        width: 18px;
+        height: 18px;
+    }
+    #road .scores {
+        top: 5px;
+        left: 6px;
+        width: 215px;
+        transform: none;
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+    #road .orders {
+        bottom: 5px;
+        width: 96%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+    #road .orders div:first-child {
+        flex: 1;
+        font-size: 12px;
+    }
+    #road nav {
+        flex: 2;
+        margin: 0;
+    }
+    #road nav button {
+        font-size: 11px;
+    }
+    #road .warning {
+        font-size: 15px;
+    }
+}
+#road .dismiss {
+    min-height: 32px;
+    flex: 0 0 32px;
+    font-size: 20px;
+    line-height: 1;
+}
+#road header small {
+    margin-left: auto;
+    margin-right: 6px;
+}
+#road .orders small:not([hidden]) {
+    display: block;
+    text-transform: none;
+    margin-top: 6px;
+}
+#road aside canvas {
+    position: static;
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+}
+#road aside b {
+    margin-right: auto;
+}
+
+#road .travel {
+    margin-top: 5px;
+}
+#road .onward {
+    flex: 1.65;
+    color: var(--thread);
+}
+/* Keep replay away from the spot where a last order may still be landing. */
+#road .again {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 107%;
+    white-space: nowrap;
+}
+#road .range {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(100% + 5px);
+    padding: 4px 14px;
+    background: var(--deep);
+    color: #ffda88;
+    border: 1px solid #a88855;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-size: 17px;
+}
+#road .range[hidden] {
+    display: none;
+}
+@media (max-width: 500px) {
+    #road .range {
+        padding-block: 2px;
+        font-size: 14px;
+    }
+}
+@media (min-width: 1024px) {
+    #road .range {
+        left: calc(100% + 9px);
+        bottom: 0;
+        transform: none;
+    }
+}
+#road footer[hidden],
+#road aside[hidden] {
+    display: none;
+}
+#road .east-choice:not([hidden]) {
+    margin-top: 5px;
+}
+#road .east-choice button {
+    color: var(--thread);
+}
+#road .road-miss:not(:empty) {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 55px);
+    padding: 4px 10px;
+    background: var(--deep);
+    border-radius: 5px;
+    font-size: 16px;
+}
+#road nav button:hover:enabled {
+    border-color: #ffe7ac;
+}
+#road .range.east {
+    left: 50%;
+    bottom: calc(100% + 5px);
+    transform: translateX(-50%);
+}
+#road nav button[data-queued='true']::after {
+    content: '✓';
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    font: bold 13px Arial, sans-serif;
+}

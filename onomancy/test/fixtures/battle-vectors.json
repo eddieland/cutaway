@@ -1,0 +1,1405 @@
+{
+  "tuningVersion": 4,
+  "vectors": [
+    {
+      "challenger": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 11
+    },
+    {
+      "challenger": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 6
+    },
+    {
+      "challenger": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 24
+    },
+    {
+      "challenger": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 15
+    },
+    {
+      "challenger": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 6
+    },
+    {
+      "challenger": {
+        "name": "bruiser",
+        "stats": {
+          "might": 80,
+          "guard": 20,
+          "pace": 35,
+          "wit": 30,
+          "grit": 45,
+          "poise": 20
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 8
+    },
+    {
+      "challenger": {
+        "name": "bruiser",
+        "stats": {
+          "might": 80,
+          "guard": 20,
+          "pace": 35,
+          "wit": 30,
+          "grit": 45,
+          "poise": 20
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 4
+    },
+    {
+      "challenger": {
+        "name": "bruiser",
+        "stats": {
+          "might": 80,
+          "guard": 20,
+          "pace": 35,
+          "wit": 30,
+          "grit": 45,
+          "poise": 20
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 9
+    },
+    {
+      "challenger": {
+        "name": "bruiser",
+        "stats": {
+          "might": 80,
+          "guard": 20,
+          "pace": 35,
+          "wit": 30,
+          "grit": 45,
+          "poise": 20
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 11
+    },
+    {
+      "challenger": {
+        "name": "bruiser",
+        "stats": {
+          "might": 80,
+          "guard": 20,
+          "pace": 35,
+          "wit": 30,
+          "grit": 45,
+          "poise": 20
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 7
+    },
+    {
+      "challenger": {
+        "name": "bruiser",
+        "stats": {
+          "might": 80,
+          "guard": 20,
+          "pace": 35,
+          "wit": 30,
+          "grit": 45,
+          "poise": 20
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 4
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 55
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 15
+    },
+    {
+      "challenger": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 8
+    },
+    {
+      "challenger": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 55
+    },
+    {
+      "challenger": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 20
+    },
+    {
+      "challenger": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 9
+    },
+    {
+      "challenger": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 6
+    },
+    {
+      "challenger": {
+        "name": "sage",
+        "stats": {
+          "might": 30,
+          "guard": 30,
+          "pace": 35,
+          "wit": 90,
+          "grit": 30,
+          "poise": 45
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 9
+    },
+    {
+      "challenger": {
+        "name": "sage",
+        "stats": {
+          "might": 30,
+          "guard": 30,
+          "pace": 35,
+          "wit": 90,
+          "grit": 30,
+          "poise": 45
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 4
+    },
+    {
+      "challenger": {
+        "name": "sage",
+        "stats": {
+          "might": 30,
+          "guard": 30,
+          "pace": 35,
+          "wit": 90,
+          "grit": 30,
+          "poise": 45
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 49
+    },
+    {
+      "challenger": {
+        "name": "sage",
+        "stats": {
+          "might": 30,
+          "guard": 30,
+          "pace": 35,
+          "wit": 90,
+          "grit": 30,
+          "poise": 45
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 13
+    },
+    {
+      "challenger": {
+        "name": "sage",
+        "stats": {
+          "might": 30,
+          "guard": 30,
+          "pace": 35,
+          "wit": 90,
+          "grit": 30,
+          "poise": 45
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 15
+    },
+    {
+      "challenger": {
+        "name": "sage",
+        "stats": {
+          "might": 30,
+          "guard": 30,
+          "pace": 35,
+          "wit": 90,
+          "grit": 30,
+          "poise": 45
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 4
+    },
+    {
+      "challenger": {
+        "name": "tank",
+        "stats": {
+          "might": 30,
+          "guard": 45,
+          "pace": 25,
+          "wit": 25,
+          "grit": 95,
+          "poise": 35
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 22
+    },
+    {
+      "challenger": {
+        "name": "tank",
+        "stats": {
+          "might": 30,
+          "guard": 45,
+          "pace": 25,
+          "wit": 25,
+          "grit": 95,
+          "poise": 35
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 8
+    },
+    {
+      "challenger": {
+        "name": "tank",
+        "stats": {
+          "might": 30,
+          "guard": 45,
+          "pace": 25,
+          "wit": 25,
+          "grit": 95,
+          "poise": 35
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "challenger",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "tank",
+        "stats": {
+          "might": 30,
+          "guard": 45,
+          "pace": 25,
+          "wit": 25,
+          "grit": 95,
+          "poise": 35
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 38
+    },
+    {
+      "challenger": {
+        "name": "tank",
+        "stats": {
+          "might": 30,
+          "guard": 45,
+          "pace": 25,
+          "wit": 25,
+          "grit": 95,
+          "poise": 35
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 29
+    },
+    {
+      "challenger": {
+        "name": "tank",
+        "stats": {
+          "might": 30,
+          "guard": 45,
+          "pace": 25,
+          "wit": 25,
+          "grit": 95,
+          "poise": 35
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 9
+    },
+    {
+      "challenger": {
+        "name": "dancer",
+        "stats": {
+          "might": 30,
+          "guard": 35,
+          "pace": 45,
+          "wit": 30,
+          "grit": 30,
+          "poise": 90
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 21
+    },
+    {
+      "challenger": {
+        "name": "dancer",
+        "stats": {
+          "might": 30,
+          "guard": 35,
+          "pace": 45,
+          "wit": 30,
+          "grit": 30,
+          "poise": 90
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 8
+    },
+    {
+      "challenger": {
+        "name": "dancer",
+        "stats": {
+          "might": 30,
+          "guard": 35,
+          "pace": 45,
+          "wit": 30,
+          "grit": 30,
+          "poise": 90
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "dancer",
+        "stats": {
+          "might": 30,
+          "guard": 35,
+          "pace": 45,
+          "wit": 30,
+          "grit": 30,
+          "poise": 90
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 25
+    },
+    {
+      "challenger": {
+        "name": "dancer",
+        "stats": {
+          "might": 30,
+          "guard": 35,
+          "pace": 45,
+          "wit": 30,
+          "grit": 30,
+          "poise": 90
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 16
+    },
+    {
+      "challenger": {
+        "name": "dancer",
+        "stats": {
+          "might": 30,
+          "guard": 35,
+          "pace": 45,
+          "wit": 30,
+          "grit": 30,
+          "poise": 90
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 9
+    },
+    {
+      "challenger": {
+        "name": "frail",
+        "stats": {
+          "might": 15,
+          "guard": 10,
+          "pace": 18,
+          "wit": 12,
+          "grit": 8,
+          "poise": 10
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 2
+    },
+    {
+      "challenger": {
+        "name": "frail",
+        "stats": {
+          "might": 15,
+          "guard": 10,
+          "pace": 18,
+          "wit": 12,
+          "grit": 8,
+          "poise": 10
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "even",
+        "stats": {
+          "might": 40,
+          "guard": 40,
+          "pace": 40,
+          "wit": 40,
+          "grit": 40,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 2
+    },
+    {
+      "challenger": {
+        "name": "frail",
+        "stats": {
+          "might": 15,
+          "guard": 10,
+          "pace": 18,
+          "wit": 12,
+          "grit": 8,
+          "poise": 10
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 7
+    },
+    {
+      "challenger": {
+        "name": "frail",
+        "stats": {
+          "might": 15,
+          "guard": 10,
+          "pace": 18,
+          "wit": 12,
+          "grit": 8,
+          "poise": 10
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 6
+    },
+    {
+      "challenger": {
+        "name": "frail",
+        "stats": {
+          "might": 15,
+          "guard": 10,
+          "pace": 18,
+          "wit": 12,
+          "grit": 8,
+          "poise": 10
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 1,
+      "winner": "opponent",
+      "draws": 2
+    },
+    {
+      "challenger": {
+        "name": "frail",
+        "stats": {
+          "might": 15,
+          "guard": 10,
+          "pace": 18,
+          "wit": 12,
+          "grit": 8,
+          "poise": 10
+        },
+        "fatigue": 70
+      },
+      "opponent": {
+        "name": "sprinter",
+        "stats": {
+          "might": 35,
+          "guard": 25,
+          "pace": 90,
+          "wit": 35,
+          "grit": 30,
+          "poise": 40
+        }
+      },
+      "seed": 7,
+      "winner": "opponent",
+      "draws": 2
+    },
+    {
+      "challenger": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "wall",
+        "stats": {
+          "might": 25,
+          "guard": 90,
+          "pace": 20,
+          "wit": 25,
+          "grit": 60,
+          "poise": 30
+        }
+      },
+      "seed": 3,
+      "winner": "challenger",
+      "draws": 60
+    },
+    {
+      "challenger": {
+        "name": "statue",
+        "stats": {
+          "might": 10,
+          "guard": 10,
+          "pace": 0,
+          "wit": 10,
+          "grit": 10,
+          "poise": 10
+        },
+        "fatigue": 0
+      },
+      "opponent": {
+        "name": "statue",
+        "stats": {
+          "might": 10,
+          "guard": 10,
+          "pace": 0,
+          "wit": 10,
+          "grit": 10,
+          "poise": 10
+        }
+      },
+      "seed": 3,
+      "winner": "opponent",
+      "draws": 0
+    }
+  ]
+}

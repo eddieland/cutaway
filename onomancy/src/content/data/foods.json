@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "foods": [
+    { "id": "field-mash", "name": "Field Mash", "fullness": 40, "weight": 2, "stress": 0 },
+    { "id": "river-catch", "name": "River Catch", "fullness": 30, "weight": 1, "stress": -4 },
+    { "id": "honeycake", "name": "Honeycake", "fullness": 25, "weight": 5, "stress": -10 }
+  ]
+}

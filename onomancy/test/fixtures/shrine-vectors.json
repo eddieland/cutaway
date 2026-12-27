@@ -1,0 +1,449 @@
+{
+  "shrineVersion": 1,
+  "entries": [
+    {
+      "keyword": "",
+      "digest": {
+        "hi": 3770482475,
+        "lo": 920564995
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "",
+        "breed": "flummoth",
+        "base": {
+          "might": 23,
+          "guard": 12,
+          "pace": 43,
+          "wit": 20,
+          "grit": 24,
+          "poise": 19
+        },
+        "affinity": {
+          "might": 627,
+          "guard": 854,
+          "pace": 1890,
+          "wit": 1129,
+          "grit": 812,
+          "poise": 726
+        },
+        "lifespanMonths": 74,
+        "temper": {
+          "bold": 7,
+          "warm": 91,
+          "lively": -55,
+          "stubborn": 91
+        },
+        "loves": "field-mash",
+        "hates": "river-catch"
+      }
+    },
+    {
+      "keyword": "a",
+      "digest": {
+        "hi": 3873127206,
+        "lo": 3713212349
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "a",
+        "breed": "hushbell",
+        "base": {
+          "might": 9,
+          "guard": 25,
+          "pace": 27,
+          "wit": 30,
+          "grit": 13,
+          "poise": 35
+        },
+        "affinity": {
+          "might": 641,
+          "guard": 1152,
+          "pace": 1062,
+          "wit": 995,
+          "grit": 741,
+          "poise": 1178
+        },
+        "lifespanMonths": 101,
+        "temper": {
+          "bold": 0,
+          "warm": 80,
+          "lively": -98,
+          "stubborn": 98
+        },
+        "loves": "river-catch",
+        "hates": "honeycake"
+      }
+    },
+    {
+      "keyword": "reference",
+      "digest": {
+        "hi": 3664152912,
+        "lo": 3707528466
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "reference",
+        "breed": "mirefox",
+        "base": {
+          "might": 7,
+          "guard": 20,
+          "pace": 34,
+          "wit": 38,
+          "grit": 20,
+          "poise": 22
+        },
+        "affinity": {
+          "might": 828,
+          "guard": 609,
+          "pace": 1256,
+          "wit": 1424,
+          "grit": 711,
+          "poise": 1199
+        },
+        "lifespanMonths": 76,
+        "temper": {
+          "bold": 23,
+          "warm": 25,
+          "lively": -61,
+          "stubborn": -68
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
+      }
+    },
+    {
+      "keyword": "morning tide",
+      "digest": {
+        "hi": 3904631206,
+        "lo": 642391611
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "morning tide",
+        "breed": "mirefox",
+        "base": {
+          "might": 15,
+          "guard": 19,
+          "pace": 24,
+          "wit": 35,
+          "grit": 11,
+          "poise": 25
+        },
+        "affinity": {
+          "might": 785,
+          "guard": 801,
+          "pace": 1036,
+          "wit": 1529,
+          "grit": 608,
+          "poise": 1103
+        },
+        "lifespanMonths": 83,
+        "temper": {
+          "bold": 18,
+          "warm": -18,
+          "lively": -3,
+          "stubborn": -72
+        },
+        "loves": "field-mash",
+        "hates": "river-catch"
+      }
+    },
+    {
+      "keyword": "fable",
+      "digest": {
+        "hi": 3234484660,
+        "lo": 2149539775
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "fable",
+        "breed": "flummoth",
+        "base": {
+          "might": 19,
+          "guard": 13,
+          "pace": 44,
+          "wit": 29,
+          "grit": 20,
+          "poise": 31
+        },
+        "affinity": {
+          "might": 975,
+          "guard": 733,
+          "pace": 1879,
+          "wit": 934,
+          "grit": 1111,
+          "poise": 879
+        },
+        "lifespanMonths": 61,
+        "temper": {
+          "bold": 57,
+          "warm": -6,
+          "lively": -66,
+          "stubborn": -31
+        },
+        "loves": "honeycake",
+        "hates": "field-mash"
+      }
+    },
+    {
+      "keyword": "Fable",
+      "digest": {
+        "hi": 202273339,
+        "lo": 3341253691
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "Fable",
+        "breed": "stiltskein",
+        "base": {
+          "might": 23,
+          "guard": 25,
+          "pace": 35,
+          "wit": 37,
+          "grit": 13,
+          "poise": 27
+        },
+        "affinity": {
+          "might": 1127,
+          "guard": 1254,
+          "pace": 1428,
+          "wit": 1376,
+          "grit": 864,
+          "poise": 899
+        },
+        "lifespanMonths": 79,
+        "temper": {
+          "bold": 15,
+          "warm": 22,
+          "lively": -56,
+          "stubborn": -66
+        },
+        "loves": "field-mash",
+        "hates": "honeycake"
+      }
+    },
+    {
+      "keyword": "fable ",
+      "digest": {
+        "hi": 414002094,
+        "lo": 3065478925
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "fable ",
+        "breed": "hushbell",
+        "base": {
+          "might": 16,
+          "guard": 32,
+          "pace": 20,
+          "wit": 26,
+          "grit": 19,
+          "poise": 31
+        },
+        "affinity": {
+          "might": 469,
+          "guard": 861,
+          "pace": 884,
+          "wit": 1281,
+          "grit": 918,
+          "poise": 973
+        },
+        "lifespanMonths": 102,
+        "temper": {
+          "bold": 77,
+          "warm": -7,
+          "lively": 7,
+          "stubborn": -74
+        },
+        "loves": "honeycake",
+        "hates": "field-mash"
+      }
+    },
+    {
+      "keyword": "ember",
+      "digest": {
+        "hi": 2537325355,
+        "lo": 586531756
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "ember",
+        "breed": "cinderstrut",
+        "base": {
+          "might": 42,
+          "guard": 22,
+          "pace": 22,
+          "wit": 22,
+          "grit": 32,
+          "poise": 14
+        },
+        "affinity": {
+          "might": 1557,
+          "guard": 793,
+          "pace": 960,
+          "wit": 664,
+          "grit": 1205,
+          "poise": 520
+        },
+        "lifespanMonths": 63,
+        "temper": {
+          "bold": -1,
+          "warm": -62,
+          "lively": -29,
+          "stubborn": 58
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
+      }
+    },
+    {
+      "keyword": "ash-lantern",
+      "digest": {
+        "hi": 3404312159,
+        "lo": 1165215407
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "ash-lantern",
+        "breed": "thatchback",
+        "base": {
+          "might": 15,
+          "guard": 34,
+          "pace": 20,
+          "wit": 21,
+          "grit": 30,
+          "poise": 21
+        },
+        "affinity": {
+          "might": 845,
+          "guard": 1611,
+          "pace": 736,
+          "wit": 1014,
+          "grit": 949,
+          "poise": 817
+        },
+        "lifespanMonths": 96,
+        "temper": {
+          "bold": -100,
+          "warm": 87,
+          "lively": 79,
+          "stubborn": 89
+        },
+        "loves": "honeycake",
+        "hates": "river-catch"
+      }
+    },
+    {
+      "keyword": "gänseblümchen",
+      "digest": {
+        "hi": 2276654652,
+        "lo": 1484394911
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "gänseblümchen",
+        "breed": "trivet",
+        "base": {
+          "might": 31,
+          "guard": 29,
+          "pace": 20,
+          "wit": 14,
+          "grit": 31,
+          "poise": 17
+        },
+        "affinity": {
+          "might": 1197,
+          "guard": 1071,
+          "pace": 697,
+          "wit": 981,
+          "grit": 1115,
+          "poise": 790
+        },
+        "lifespanMonths": 90,
+        "temper": {
+          "bold": 2,
+          "warm": -45,
+          "lively": -10,
+          "stubborn": -78
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
+      }
+    },
+    {
+      "keyword": "sun🌀rise",
+      "digest": {
+        "hi": 3951963362,
+        "lo": 542125409
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "sun🌀rise",
+        "breed": "mulchkin",
+        "base": {
+          "might": 18,
+          "guard": 22,
+          "pace": 17,
+          "wit": 18,
+          "grit": 40,
+          "poise": 24
+        },
+        "affinity": {
+          "might": 923,
+          "guard": 1137,
+          "pace": 819,
+          "wit": 653,
+          "grit": 1688,
+          "poise": 802
+        },
+        "lifespanMonths": 71,
+        "temper": {
+          "bold": 62,
+          "warm": -10,
+          "lively": 30,
+          "stubborn": 41
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
+      }
+    },
+    {
+      "keyword": "the quick brown fox jumps over the lazy dog",
+      "digest": {
+        "hi": 3918562088,
+        "lo": 3634234845
+      },
+      "origin": {
+        "version": 1,
+        "keyword": "the quick brown fox jumps over the lazy dog",
+        "breed": "trivet",
+        "base": {
+          "might": 34,
+          "guard": 28,
+          "pace": 17,
+          "wit": 11,
+          "grit": 38,
+          "poise": 23
+        },
+        "affinity": {
+          "might": 1388,
+          "guard": 1290,
+          "pace": 860,
+          "wit": 641,
+          "grit": 1075,
+          "poise": 780
+        },
+        "lifespanMonths": 91,
+        "temper": {
+          "bold": 42,
+          "warm": -22,
+          "lively": -89,
+          "stubborn": 52
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
+      }
+    }
+  ]
+}

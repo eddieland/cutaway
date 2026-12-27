@@ -1,0 +1,88 @@
+/* What the kit lays over its canvas: the caption in the ad voice, speed lines, the flash, the dark
+   at the edges. Sizes follow the stage, not the window. */
+
+.kit { position: absolute; inset: 0; overflow: hidden; background: #6fc4ff; touch-action: none; user-select: none; }
+.kit canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.kit-over { position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.kit-over > div { position: absolute; inset: 0; }
+.kit-vignette { background: radial-gradient(ellipse 85% 70% at 50% 48%, #0000 62%, #3a0a7a99 118%); opacity: 0.4; }
+.kit-lines {
+  opacity: 0;
+  background: repeating-conic-gradient(from 3deg at 50% 47%, #fff0 0 5deg, #ffffffd0 6deg 7deg, #fff0 8deg 13deg, #ffffffb0 13.6deg 14.2deg, #fff0 15deg 19deg);
+  mask: radial-gradient(ellipse 62% 46% at 50% 47%, #0000 72%, #000 125%);
+}
+.kit-flash { background: #fff; opacity: 0; }
+.kit-over > .kit-caption {
+  inset: 5cqh 0 auto;
+  padding: 0 3cqw;
+  text-align: center;
+  text-transform: uppercase;
+  font: 400 min(13cqw, 9cqh) / 0.98 'Lilita One', system-ui, sans-serif;
+  color: #fff;
+  -webkit-text-stroke: 2.9cqw #1b1038;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1.3cqw 0 #1b1038);
+  transform: rotate(var(--tilt, -3deg));
+}
+.kit-caption:empty { display: none; }
+.kit-caption.long { font-size: min(10.4cqw, 7cqh); }
+.kit-caption b { font-weight: 400; color: #ffe23d; display: inline-block; }
+.kit-caption b.good { color: #6dff7a; }
+.kit-caption b.bad { color: #ff5f7f; }
+.kit-caption.pop { animation: kit-pop 0.38s cubic-bezier(0.2, 1.9, 0.4, 1); }
+@keyframes kit-bubble { from { scale: 0.2; } }
+.kit-bubble.pop { animation: kit-bubble 0.3s cubic-bezier(0.2, 1.7, 0.4, 1); }
+@keyframes kit-pop { from { transform: rotate(calc(var(--tilt, -3deg) * -3)) scale(0.2); } }
+/* Milo, muttering: small, white and lower case, where the ad is huge and shouts. */
+.kit-over > .kit-bubble {
+  inset: 0 auto auto 0;
+  width: max-content;
+  max-width: 82cqw;
+  text-wrap: balance;
+  padding: 1.7cqw 3.6cqw 2.2cqw;
+  font: 400 5.3cqw / 1.05 'Lilita One', system-ui, sans-serif;
+  text-align: center;
+  color: #1b1038;
+  background: #fff;
+  border: 0.9cqw solid #1b1038;
+  border-radius: 5cqw;
+}
+.kit-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tail, 50%) - 2cqw);
+  bottom: -2.5cqw;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  background: #fff;
+  border: solid #1b1038;
+  border-width: 0 0.9cqw 0.9cqw 0;
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+/* The badge of an ad, and a cross that has never closed anything. */
+.kit-over > .kit-badge {
+  inset: 1.6cqh 3cqw auto;
+  display: flex;
+  justify-content: space-between;
+  font: 400 4cqw / 1 'Lilita One', system-ui, sans-serif;
+  color: #1b1038;
+}
+.kit-badge i { font-style: normal; padding: 0.9cqw 2.2cqw 1.1cqw; background: #ffd23f; border: 0.6cqw solid #1b1038; border-radius: 1.6cqw; }
+.kit-badge i + i { color: #fff; background: #1b103899; border-color: #0000; border-radius: 9cqw; }
+.kit-over > .kit-hint {
+  inset: auto 0 2.4cqh;
+  text-align: center;
+  font: 400 5.4cqw / 1 'Lilita One', system-ui, sans-serif;
+  color: #fff;
+  -webkit-text-stroke: 1.4cqw #1b1038;
+  paint-order: stroke fill;
+  animation: kit-hint 1s ease-in-out infinite alternate;
+}
+.kit-bubble:empty, .kit-badge:empty, .kit-hint:empty { display: none; }
+@keyframes kit-hint { to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .kit-over > .kit-hint { animation: none; }
+  .kit-caption.pop, .kit-bubble.pop { animation: none; }
+  .kit-lines { display: none; }
+}

@@ -1,0 +1,73 @@
+/* What changed, on the launcher (updates.ts): an ad's end card, in the launcher's own outline. */
+
+.updates {
+  width: 100%;
+  max-width: 30rem;
+  max-height: none;
+  margin: auto;
+  padding: 20px;
+  overflow: visible;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.updates::backdrop { background: rgb(10 7 23 / 0.8); }
+.updates-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: min(84dvh, 640px);
+  padding: 0 18px 20px;
+  background: linear-gradient(#5b3df0, #3a22b8);
+  border: 4px solid var(--outline);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #0a0717, 0 20px 50px rgb(0 0 0 / 0.5);
+}
+/* The caption breaks out of the top of the card, as they do. */
+.updates-card .caption {
+  margin: -16px -8px 14px;
+  font-weight: 400;
+  font-size: clamp(32px, 10vw, 44px);
+  text-align: center;
+  color: var(--yellow);
+  transform: rotate(-3deg);
+}
+/* A phone on its side: one line of caption leaves room for the list. */
+@media (max-height: 420px) { .updates-card .caption { font-size: 26px; margin-bottom: 8px; } }
+.updates-list {
+  align-self: stretch;
+  flex: 1;
+  min-height: 96px;
+  margin-bottom: 18px;
+  padding: 2px 14px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--outline);
+  background: #fff;
+  border: 3px solid var(--outline);
+  border-radius: 16px;
+  font-size: 16px;
+}
+.updates-list h3 {
+  display: table;
+  margin: 14px 0 2px;
+  padding: 1px 10px 2px;
+  font: 400 15px var(--display);
+  background: var(--yellow);
+  border: 2px solid var(--outline);
+  border-radius: 999px;
+}
+.updates-list ul { list-style: none; margin: 0; padding: 0; }
+.updates-list li { padding: 7px 0; border-bottom: 2px dotted rgb(27 21 48 / 0.25); }
+.updates-list li:last-child { border-bottom: 0; }
+.updates-new {
+  display: inline-block;
+  padding: 0 7px 1px;
+  font: 400 13px var(--display);
+  text-transform: uppercase;
+  color: #fff;
+  background: #d4213a;
+  border-radius: 6px;
+  transform: rotate(-3deg);
+}
+.updates-list [data-again] { color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }

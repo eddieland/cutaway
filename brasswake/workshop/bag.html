@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="darkreader-lock" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#152840" />
+        <meta name="robots" content="noindex" />
+        <title>Brasswake · The west road</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/src/bag/bag.css" />
+    </head>
+    <body class="roll">
+        <main>
+            <canvas aria-label="The west road from Bellwick"></canvas>
+            <header>
+                <h1 class="weave"></h1>
+                <div class="keys"><button id="reset" aria-label="Start over"></button></div>
+            </header>
+            <div id="goals" class="weave"></div>
+        </main>
+        <aside class="weave binding">
+            <div id="pockets">
+                <section id="source">
+                    <h2><span id="title"></span><small id="tip"></small></h2>
+                    <div id="shelf" class="grid"></div>
+                </section>
+                <section>
+                    <h2>Satchel <span id="bread"></span><small id="free"></small></h2>
+                    <div class="grid" id="bag"></div>
+                </section>
+            </div>
+            <section id="gear"></section>
+            <footer>
+                <p aria-live="polite"></p>
+                <div id="actions"></div>
+            </footer>
+        </aside>
+
+        <script type="module" src="/src/bag/page.ts"></script>
+    </body>
+</html>
