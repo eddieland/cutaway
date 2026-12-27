@@ -88,13 +88,14 @@ function sky(dir: Ray) {
     return mix(high.add(shine.mul(vec3(0.32, 0.13, 0.03))), honey, smoothstep(0.9968, 0.9972, disc))
 }
 function waterColor(dir: Ray) {
-    const deep = exp(depth.mul(-0.087))
+    const deep = exp(depth.mul(-0.073))
     const top = smoothstep(-0.6, 1, dir.y)
-    return mix(vec3(0.012, 0.038, 0.088), mix(vec3(0.012, 0.31, 0.49), vec3(0.13, 0.81, 0.83), top), deep)
+    return mix(vec3(0.012, 0.038, 0.088), mix(vec3(0.024, 0.215, 0.382), vec3(0.1, 0.734, 0.794), top), deep)
 }
 export class Light {
     readonly time = uniform(0)
     readonly swell = uniform(1)
+    readonly windowRadius = uniform(0.56)
     readonly iris = uniform(0)
     readonly below = uniform(0)
     readonly flow = uniform(0)
@@ -109,9 +110,27 @@ export class Light {
     readonly paint = this.land(false)
     readonly grass = this.land(true)
 
+    // Project the viewing ray onto the plane normal to the incoming sunlight. All the
+    // shafts converge at the refracted sun, with parallax from the moving wave field.
+    shafts() {
+        const d = ray.xz.add(ray.y.mul(vec2(0.22, 0.49)))
+        const fan = d.div(length(d).add(0.11))
+        const q = fan.mul(vec2(1.9, 0.39)).add(cameraPosition.xz.mul(0.027))
+        const a = texture(this.map, q.add(this.time.mul(vec2(0.009, -0.028)))).g
+        const b = texture(this.map, q.mul(2.1).sub(this.time.mul(vec2(0.018, 0.014)))).r
+        const lobe = dot(ray, normalize(vec3(-0.22, 1, -0.49)))
+            .mul(0.5)
+            .add(0.5)
+        const strength = a.mul(a).mul(0.22).add(b.mul(0.088)).mul(lobe).mul(this.below)
+        return vec3(0.58, 0.98, 1)
+            .mul(strength)
+            .mul(exp(depth.mul(-0.1)))
+    }
     constructor() {
         const skyMix = this.below.max(smoothstep(0, 0.02, ray.y.negate()))
-        this.sky.fragmentNode = finish(mix(sky(ray), waterColor(ray), skyMix).mul(this.close.oneMinus()))
+        this.sky.fragmentNode = finish(
+            mix(sky(ray), waterColor(ray).add(this.shafts()), skyMix).mul(this.close.oneMinus()),
+        )
         const p = positionGeometry
         const t = this.time
         const world = modelWorldMatrix.mul(vec4(p, 1))
@@ -127,33 +146,53 @@ export class Light {
         const uv = positionWorld.xz
         const fine = texture(this.map, uv.mul(0.29).add(t.mul(vec2(0.047, -0.084)))).gb
         const wide = texture(this.map, uv.mul(0.12).add(t.mul(vec2(-0.028, 0.024)))).gb
-        const v = slope.add(fine.sub(0.5).mul(0.16)).add(wide.sub(0.5).mul(0.17)).mul(this.swell)
+        const cap = texture(this.map, uv.mul(vec2(0.74, 1.67)).add(t.mul(vec2(0.061, 0.13)))).gb
+        const v = slope
+            .add(fine.sub(0.5).mul(0.15))
+            .add(wide.sub(0.5).mul(0.17))
+            .add(cap.sub(0.5).mul(0.105))
+            .mul(this.swell)
         const normal = normalize(vec3(v.x, 1, v.y))
         const reflected = reflect(ray, normal)
         const grazing = pow(dot(ray, normal).abs().oneMinus().clamp(), 3)
-        const glint = smoothstep(0.994, 0.999, dot(reflected, sun))
-        const body = mix(vec3(0.035, 0.72, 0.69), vec3(0.013, 0.428, 0.588), smoothstep(1, 17, range))
-        const reflection = mix(body, sky(reflected), grazing.mul(0.71).add(0.05))
-        const cuts = smoothstep(0.14, 0.22, v.y).mul(smoothstep(0.36, 0.8, fine.x))
+        const spark = dot(reflected, sun)
+        const glint = smoothstep(0.998, 0.9996, spark).add(pow(spark.max(0), 87).mul(0.24))
+        const sea = mix(vec3(0.015, 0.73, 0.67), vec3(0.012, 0.386, 0.529), smoothstep(1, 15, range))
+        const offshore = smoothstep(15, 42, positionWorld.z.negate())
+        const body = mix(sea, vec3(0.012, 0.216, 0.375), offshore.mul(0.9))
+        const band = smoothstep(-0.12, 0.33, reflected.y)
+        const blue = mix(vec3(0.02, 0.55, 0.6), vec3(0.67, 0.96, 1), band)
+        const reflection = mix(body, blue, grazing.mul(0.81).add(0.08))
+        const cuts = smoothstep(0.13, 0.19, v.y).mul(smoothstep(0.58, 0.83, cap.x))
         const air = mix(reflection, honey, glint.add(cuts).clamp())
-        const rim = this.iris.mul(0.36)
-        const window = smoothstep(rim.add(0.627), rim.add(0.68), dot(ray, normal))
-        const silver = mix(waterColor(ray), vec3(0.56, 0.94, 0.9), clamp(v.y.mul(2).add(0.13)))
-        const under = mix(silver, mix(honey, vec3(0.43, 0.925, 1), ray.y), window)
-        const ceiling = mix(waterColor(ray), under, exp(depth.mul(-0.045)))
+        // A wide-angle mask compresses Snell's cone when looking straight up. A small
+        // slope changes the rim a great deal more than the center of the window.
+        const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
+        const glass = ray.xz.div(ray.y.max(0.04)).div(radius).add(v.mul(0.46))
+        const r = length(glass)
+        const window = smoothstep(0.965, 1.025, r).oneMinus()
+        const rim = smoothstep(0.006, 0.045, r.sub(1.01).abs()).oneMinus()
+        const sheen = cap.x.mul(0.18).add(v.y.mul(2.7)).add(wide.x.mul(0.16))
+        const mirror = mix(waterColor(ray).mul(0.7), vec3(0.48, 0.92, 0.92), smoothstep(-0.08, 0.97, sheen))
+        const silver = mirror.add(rim.mul(0.39)).add(smoothstep(0.81, 1.09, sheen).mul(0.28))
+        const hot = length(glass.add(vec2(0.21, 0.5)))
+        const skyLight = mix(vec3(0.4, 0.89, 1), honey, smoothstep(0.16, 1.15, r))
+        const disc = mix(skyLight, honey, smoothstep(0.09, 0.14, hot).oneMinus())
+        const under = mix(silver, disc.add(exp(hot.mul(-4)).mul(0.37)), window)
+        const ceiling = mix(waterColor(ray), under, exp(depth.mul(-0.028))).add(this.shafts())
         const light = smoothstep(this.width, this.width.add(3), positionWorld.z.sub(this.shadow).abs())
             .mul(0.54)
             .add(0.46)
         const rgb = mix(air.mul(light), ceiling, this.below).mul(this.close.oneMinus())
         const opacity = clamp(
             grazing
-                .mul(0.7)
+                .mul(0.61)
                 .add(0.32)
                 .add(glint)
                 .add(cuts)
                 .add(smoothstep(4, 20, range)),
         )
-        this.sea.fragmentNode = vec4(rgb.mul(rgb), mix(opacity, window.mul(-0.18).add(1), this.below))
+        this.sea.fragmentNode = vec4(rgb.mul(rgb), mix(opacity, window.mul(-0.1).add(1), this.below))
         this.sea.forceSinglePass = true
     }
     land(grass: boolean) {
@@ -199,7 +238,11 @@ export class Light {
         const sand = lit.mul(attenuation).mul(net.add(0.86)).mul(shade.mul(0.51).add(0.49))
         const bottom = smoothstep(0.7, 3, underwater).mul(this.hollow)
         const water = mix(waterColor(ray), sand, exp(range.mul(-0.073))).mul(bottom.mul(-0.91).add(1))
-        m.fragmentNode = finish(mix(air, water.mul(sunlit), wet).mul(this.close.oneMinus()))
+        m.fragmentNode = finish(
+            mix(air, water.mul(sunlit).add(this.shafts().mul(smoothstep(0, 11, range))), wet).mul(
+                this.close.oneMinus(),
+            ),
+        )
         return m
     }
 }
