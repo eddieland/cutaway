@@ -80,20 +80,24 @@ export function reach(hand: Mesh, cam: PerspectiveCamera, s: Swim, side: number,
     const grip = s.hand.grip
     const shift = s.hand.tries > 1 ? 0.1 : -0.09
     const angle = s.hand.angle + shift
+    const age = s.clock.timeS - s.arrived
+    const press = side > 0 && s.aboard && weak ? ease(age, 0.58, 1.35) * (1 - ease(age, strain.printS, 2.44)) : 0
     const jerk = side > 0 ? s.hand.recoil : 0
     const wobble = s.hand.straining ? motion * s.hand.tension * Math.cos(32 * s.hand.age) * 0.004 : 0
-    const normal = 1 - grip
+    const normal = 1 - grip - press
     hand.position.set(
         normal * side * (outside * portrait + (s.holding && side < 0 ? 0.029 : 0.118) * (1 - portrait)) +
             side * grip * 0.259 * Math.cos(angle) -
-            jerk * 0.075,
+            jerk * 0.075 +
+            press * 0.201,
         normal * (s.holding && side < 0 ? 0.106 - sink : -sink) * height +
             grip * (side * 0.27 * Math.sin(angle) - 0.085 + wobble) -
-            jerk * 0.085,
-        -distance * normal - grip * (0.592 + 0.026 * s.hand.tension) + jerk * 0.17,
+            jerk * 0.085 -
+            press * 0.058,
+        -distance * normal - grip * (0.592 + 0.026 * s.hand.tension) + jerk * 0.17 - press * 0.575,
     )
     hand.rotation.set(
-        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) + 0.61 * grip + 0.24 * jerk,
+        normal * (-0.07 - 0.34 * recovery * power + 0.22 * pulling) + 0.61 * grip + 0.24 * jerk + press * 0.88,
         side * ((0.19 + rest) * normal - grip * 0.08) + 0.23 * jerk,
         side * ((-0.28 + power * 0.44 * ext - (weak ? 0.36 : 0)) * normal - grip * 0.35) - jerk * 1.7,
     )

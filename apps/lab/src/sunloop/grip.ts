@@ -64,6 +64,9 @@ export class Grip {
     }
     update(s: Swim, flowX: number, flowZ: number) {
         const dt = s.clock.stepS
+        if (this.hurt && s.attached === 'boat' && s.clock.timeS - s.arrived >= strain.printS) {
+            this.prints.add('boat')
+        }
         this.cut += dt
         if (this.cut < strain.driftS && this.hurt) {
             this.across += dt * flowX
