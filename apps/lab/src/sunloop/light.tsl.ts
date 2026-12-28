@@ -199,8 +199,12 @@ export class Light {
         const t = this.time
         const world = modelWorldMatrix.mul(vec4(p, 1))
         const wave = waves(world.xz, t)
-        const displace = wave.drift.mul(this.swell)
-        this.sea.positionNode = vec3(p.x.add(displace.x), wave.height.mul(this.swell), p.z.add(displace.y))
+        // At a grazing angle the projected mesh can no longer resolve a crest.
+        // Ease its relief into a continuous sheet before it folds across the eye.
+        const shoreward = length(world.xz.sub(cameraPosition.xz))
+        const relief = this.swell.mul(smoothstep(6, 24, shoreward).mul(this.below).oneMinus())
+        const displace = wave.drift.mul(relief)
+        this.sea.positionNode = vec3(p.x.add(displace.x), wave.height.mul(relief), p.z.add(displace.y))
         const slope = wave.slope.toVarying()
         const breaking = wave.wake.toVarying()
         const uv = positionWorld.xz
@@ -215,13 +219,18 @@ export class Light {
                 .add(t.mul(vec2(-0.114, 0.065))),
         ).rg
         const cap = texture(field, drift.mul(vec2(1.73, 2.68)).add(fine.mul(0.23)).sub(t.mul(0.134)))
-        const v = slope
+        const detail = slope
             .mul(1.31)
             .add(wide.sub(0.5).mul(0.34))
             .add(fine.sub(0.5).mul(0.21))
             .add(cap.rg.sub(0.5).mul(0.135))
             .add(bend.rg.sub(0.5).mul(0.18))
             .mul(this.swell)
+        // Sample the long spectrum in world space out past the fine mesh.
+        // Interpolating vertex slopes at this scale prints the grid on the sky.
+        const broad = waves(uv, t, 6).slope.mul(1.21).add(bend.rg.sub(0.5).mul(0.34)).mul(this.swell)
+        const spread = smoothstep(3, 12, length(uv.sub(cameraPosition.xz))).mul(this.below)
+        const v = mix(detail, broad, spread)
         const normal = normalize(vec3(v.x, 1, v.y))
         const reflected = reflect(ray, normal)
         const grazing = pow(dot(ray, normal).abs().oneMinus().clamp(), 3)
@@ -299,7 +308,8 @@ export class Light {
         const floorPath = origin.add(downward.xz.mul(3.2).div(downward.y.abs()))
         const reflection = texture(atlas, floorPath.mul(0.05).add(0.5).clamp())
         const near = smoothstep(4.9, 9.83, length(floorPath)).oneMinus().mul(this.sunlight.on)
-        const foam = wide.x.add(fine.y.mul(0.57)).mul(0.39).add(v.x.mul(0.81)).sub(v.y.mul(0.74))
+        const shimmer = mix(wide.x.add(fine.y.mul(0.57)).mul(0.39), bend.b.mul(0.24).add(0.18), spread)
+        const foam = shimmer.add(v.x.mul(0.81)).sub(v.y.mul(0.74))
         const dark = waterColor(ray).mul(0.47)
         const falloff = exp(depth.mul(-0.066))
         const feather = sin(uv.x.mul(0.18).add(uv.y.mul(0.067)).add(t.mul(0.164)))
@@ -314,7 +324,11 @@ export class Light {
             smoothstep(0.046, 0.094, hot).oneMinus().mul(1.35),
         )
         const under = mix(silver, disc.add(exp(hot.mul(-4)).mul(0.37)), window)
-        const distanceFog = exp(depth.mul(-0.042))
+        // Extinguish a reflected ray by its path through water, including
+        // the nearly horizontal return. Overhead light still travels directly.
+        const pathLength = range.sub(depth).max(0)
+        const extinction = exp(pathLength.sub(3).max(0).mul(-0.104)).mul(smoothstep(18, 43, pathLength).oneMinus())
+        const distanceFog = exp(depth.mul(-0.042)).mul(extinction)
         const lastLight = window.add(rim.mul(0.58)).mul(exp(depth.mul(-0.022)))
         const gleamBelow = exp(hot.mul(-1.176)).mul(distanceFog).mul(0.59)
         const ceiling = mix(waterColor(ray), under, distanceFog.max(lastLight))
