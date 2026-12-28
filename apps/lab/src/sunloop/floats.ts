@@ -2,13 +2,16 @@ import { forTwo } from './holiday.ts'
 import { Paint, cream, ink, red, gold, hash } from './paint.ts'
 import { hemp } from './rig.ts'
 
-function decking(p: Paint, start: number, end: number) {
+function decking(p: Paint, start: number, end: number, simple = false) {
     for (let i = start; i < end; i++) {
         const z = i * 0.34 - 0.29
         const x = (hash(i) - 0.5) * 0.031
         const c = i % 3 === 0 ? 0xc28955 : i % 2 ? 0xd28a49 : 0xb97541
         p.box(0x633a25, 0, 0.567, z, 2.78, 0.063, 0.343)
         p.box(c, x, 0.612, z, 2.81, 0.108, 0.321)
+        if (simple) {
+            continue
+        }
         for (const s of [-1, 1]) {
             p.rod(0xf1b872, x - 1.401, 0.657, z + s * 0.155, x + 1.401, 0.657, z + s * 0.155, 0.009)
             for (const sign of [-1, 1]) {
@@ -19,7 +22,7 @@ function decking(p: Paint, start: number, end: number) {
         }
     }
 }
-function piling(p: Paint, x: number, z: number) {
+function piling(p: Paint, x: number, z: number, simple: boolean) {
     p.drum(0x714128, x, -2, z, 0.168, 0.192, 6.5)
     p.drum(0x145260, x, 0.762, z, 0.171, 0.176, 0.96)
     p.drum(0x483927, x, 0.103, z, 0.178, 0.184, 0.277)
@@ -27,11 +30,15 @@ function piling(p: Paint, x: number, z: number) {
     p.drum(cream, x, 1.229, z, 0.185, 0.185, 0.103)
     p.drum(gold, x, 1.285, z, 0.163, 0.19, 0.064)
     p.drum(0xbb7526, x, 1.318, z, 0.114, 0.115, 0.008)
-    for (let j = 0; j <= 102; j++) {
+    for (let j = 0; j <= 102; j += simple ? 7 : 1) {
         const a = j * 2.4 + x + z
         const r = 0.012 + hash(a) * 0.036
         const y = hash(j + x) * 0.56 - 0.36
         p.rock(j % 3 ? 0x988768 : 0xf2d595, x + Math.sin(a) * 0.175, y, z + Math.cos(a) * 0.175, r, r * 1.1, r)
+    }
+    if (simple) {
+        p.drum(0xd7ad70, x, 0.93, z, 0.204, 0.204, 0.165)
+        return
     }
     for (let j = 0; j < 144; j++) {
         const a = j * 0.185
@@ -49,18 +56,18 @@ function piling(p: Paint, x: number, z: number) {
         )
     }
 }
-export function posts() {
+export function posts(simple: boolean) {
     const p = new Paint()
     forTwo(p)
     // The first five planks lift away with the ladder.
     p.box(0xc34523, 0, 0.44, 6.95, 2.84, 0.25, 11.6)
-    decking(p, 5, 38)
+    decking(p, 5, 38, simple)
     for (let i = 0; i <= 4; i++) {
         for (const s of [-1, 1]) {
             const x = s * 1.56
-            piling(p, x, i * 3)
+            piling(p, x, i * 3, simple)
             if (i > 0) {
-                hemp(p, x, 0.93, i * 3 - 3, x, 0.93, i * 3, 0.026, 0.24)
+                hemp(p, x, 0.93, i * 3 - 3, x, 0.93, i * 3, 0.026, 0.24, simple ? 4 : 64)
             }
             p.box(0x5e3c31, x * 0.76, 0.17, i * 3, 0.155, 0.27, 2.61)
         }

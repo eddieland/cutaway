@@ -18,10 +18,12 @@ function level(x: number, z: number) {
     )
 }
 
-export function strand() {
+export function strand(simple: boolean) {
+    const step = simple ? 2 : 1
+    const width = 352 / step + 1
     const p = new Paint()
-    for (let j = 0; j <= 84; j++) {
-        for (let i = 0; i <= 352; i++) {
+    for (let j = 0; j <= 84; j += step) {
+        for (let i = 0; i <= 352; i += step) {
             const x = (i - 176) * 0.21
             const z = 20.4 + j * 0.17
             const y = level(x, z)
@@ -29,11 +31,11 @@ export function strand() {
             const dune = 0.042 * Math.sin(x * 8.1 + 0.38 * Math.sin(z * 3.2) + z * 2.4)
             p.vertex(x, y + dune, z, 0xf3bc72, 0.86 + 0.09 * hash(k) + 0.051 * Math.sin(x * 1.69 + z))
             if (i * j > 0) {
-                p.indices.push(k - 354, k - 1, k, k, k - 353, k - 354)
+                p.indices.push(k - width - 1, k - 1, k, k, k - width, k - width - 1)
             }
         }
     }
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 700; i += simple ? 5 : 1) {
         const x = hash(i) * 45 - 22
         const z = 23.68 + hash(i + 934) * 4 + Math.sin(x * 1.53) * 0.26
         const y = level(x, z) + 0.023

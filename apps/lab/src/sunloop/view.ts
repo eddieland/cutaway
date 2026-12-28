@@ -1,4 +1,5 @@
 import { Vector3, PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry } from 'three'
+import type { BufferGeometry } from 'three'
 
 import type { Gfx } from '@cutaway/gfx'
 
@@ -115,6 +116,13 @@ function hoop() {
     }
     return p.geometry()
 }
+// Build the lighter meshes on first use. Switching quality keeps every bream,
+// beach chair and mooring in place and needs no changes to the swim.
+function levels(build: (simple: boolean) => BufferGeometry) {
+    const full = build(false)
+    let coarse: BufferGeometry | undefined
+    return (simple: boolean) => (simple ? (coarse ??= build(true)) : full)
+}
 export class View {
     readonly scene = new Scene()
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
@@ -145,21 +153,26 @@ export class View {
     readonly bracelet = add(this.left, 'saved-ring', wristRing(), this.light.paint)
     readonly trailing = add(this.scene, 'tow', tow(), this.light.paint)
     readonly loose = add(this.scene, 'loose', this.ring.geometry, this.light.vinyl)
-    readonly school = add(this.scene, 'minnows', school(), this.light.fish)
+    readonly bream = levels(school)
+    readonly pilings = levels(posts)
+    readonly sandbar = levels(strand)
+    readonly beach = add(this.scene, 'tide-line', this.sandbar(false), this.light.dune)
+    readonly school = add(this.scene, 'minnows', this.bream(false), this.light.fish)
     readonly gulls = [0, 1, 2].map((i) => add(this.scene, `gulls-${i}`, birds(i), this.light.paint))
     readonly animal = new Pleater(this.light)
     readonly skyline = add(this.scene, 'headlands', ridges(), this.light.paint)
     readonly reef = add(this.scene, 'breakwater', cove(), this.light.coast)
-    readonly dock = add(this.scene, 'posts', posts(), this.light.hull)
+    readonly dock = add(this.scene, 'posts', this.pilings(false), this.light.hull)
     readonly bank = coast()
     readonly backshore = [
         add(this.scene, 'light-station', cape(), this.light.paint),
         add(this.scene, 'shore', this.bank.geometry, this.light.coast),
-        add(this.scene, 'tide-line', strand(), this.light.dune),
+        this.beach,
         add(this.scene, 'line-drying', washing(), this.light.linen),
     ]
     readonly floor = add(this.scene, 'sand', shelf(), this.light.sand)
     readonly grass = add(this.scene, 'grass', kelp(), this.light.grass)
+    readonly folds = new PlaneGeometry(1, 1, 14 * 24, 82)
     readonly deep = add(this.scene, 'pleats', this.animal.geometry, this.animal.material)
     readonly sinking = add(this.scene, 'escaped-air', snow(128), this.lens.trail)
     readonly bubbles = add(this.scene, 'bubbles', snow(144), this.lens.trail)
@@ -225,6 +238,10 @@ export class View {
         return g
     }
     resize(w: number, h: number, ratio: number) {
+        this.deep.geometry = this.low ? this.folds : this.animal.geometry
+        this.dock.geometry = this.pilings(this.low)
+        this.beach.geometry = this.sandbar(this.low)
+        this.school.geometry = this.bream(this.low)
         this.bank.geometry.setDrawRange(0, this.low ? this.bank.simple : Infinity)
         this.light.optics.resize(this.low)
         this.light.sunlight.resize(this.low)

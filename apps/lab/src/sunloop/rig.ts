@@ -11,11 +11,22 @@ const wood = 0xc88549
 const brass = 0xc79251
 
 // Spun yarns laid round a sagging centerline.
-export function hemp(p: Paint, x: number, y: number, z: number, X: number, Y: number, Z: number, r: number, sag = 0) {
+export function hemp(
+    p: Paint,
+    x: number,
+    y: number,
+    z: number,
+    X: number,
+    Y: number,
+    Z: number,
+    r: number,
+    sag: number,
+    maxTurns = 64,
+) {
     const dx = X - x
     const dz = Z - z
     const length = Math.hypot(dx, dz) || 1
-    const turns = Math.min(64, Math.floor(length / r / 3))
+    const turns = Math.min(maxTurns, Math.floor(length / r / 3))
     for (let i = 0; i <= turns * 4; i++) {
         const u = i / (turns * 4)
         for (let j = 0; j < 10; j++) {
