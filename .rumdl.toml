@@ -5,3 +5,7 @@ exclude = ["dist", "node_modules"]
 [MD013]
 tables = false
 code-blocks = false
+
+# GitHub's collapsed spoiler section.
+[MD033]
+allowed-elements = ["details", "summary"]
