@@ -85,3 +85,81 @@ ticks.
 
 Leave blank coordinates untouched. The poses at the beach and in the cove are camera studies, independent of the route.
 Dimensions are canvas pixels. No hardware frame times have been inferred from the headless renderer.
+
+### Measurements after the still review
+
+These are complete frames from Chromium software rendering. The opening, beach through wheel and Lower detail use
+WebGPU. The three stages of the descent, the five additional routes and the injured swimmer use WebGL 2. Both backends
+drew the descent. The table uses the WebGL 2 shots that include the final blend into the dark.
+
+Counts cover every view rendered for a frame. Both sizes gave the same counts wherever we drew a pair. The last columns
+estimate texture storage for a 390 × 844 or 1440 × 900 canvas. A dash means that size was not sampled.
+
+| View                      | Draws | Triangles | Renderer calls | Phone MiB | Desktop MiB |
+| ------------------------- | ----: | --------: | -------------: | --------: | ----------: |
+| Opening                   |   130 | 5,504,096 |              9 |     113.7 |       169.3 |
+| Beach                     |   130 | 5,504,096 |              9 |     113.7 |       169.3 |
+| Ladder                    |   125 | 5,424,476 |              9 |     113.7 |       169.3 |
+| School                    |   103 | 4,057,080 |              8 |     113.7 |       169.3 |
+| Window                    |   103 | 4,057,080 |              8 |     113.7 |       169.3 |
+| Deck                      |   115 | 4,530,903 |              9 |     113.7 |       169.3 |
+| Cove                      |    97 | 4,173,243 |              8 |     113.7 |       169.3 |
+| Wheel                     |   101 | 4,179,803 |              8 |     113.7 |       169.3 |
+| First drop                |    64 | 1,997,099 |              8 |     113.7 |       169.3 |
+| Under the mast            |    70 | 1,998,635 |              8 |     113.7 |       169.3 |
+| Last light                |    27 |   766,281 |              4 |     113.7 |       169.3 |
+| Bell · 373 s              |    70 | 1,998,635 |              8 |     113.7 |           — |
+| Pier · 385 s              |    70 | 1,998,635 |              8 |     113.7 |           — |
+| Pen · 379 s               |    76 | 2,000,363 |              8 |     113.7 |           — |
+| Dive · 373 s              |    74 | 2,007,275 |              8 |     113.7 |           — |
+| Kite · 377 s              |    70 | 1,998,635 |              8 |     113.7 |       169.3 |
+| Fourth pull · 62.27 s     |   114 | 4,183,948 |              8 |     113.7 |       169.3 |
+| Alongside · 74.97 s       |   125 | 4,790,838 |              9 |     113.7 |           — |
+| Two prints · 76.37 s      |   130 | 4,796,043 |              9 |     113.7 |       169.3 |
+| Lower detail · opening    |   105 | 2,568,737 |              6 |      24.9 |        24.9 |
+| Lower detail · school     |    78 | 1,728,313 |              5 |      24.9 |           — |
+| Lower detail · last light |    25 |   477,709 |              2 |      24.9 |           — |
+| Lower detail · ladder     |   101 | 2,505,041 |              6 |      24.9 |           — |
+| Lower detail · beach      |   105 | 2,568,737 |              6 |      24.9 |           — |
+
+The figures count submitted triangles. For example, a boat seen in a shadow, a reflection and the main image contributes
+its geometry three times. On the opening stroke the full view draws 5,504,096. Lower detail drew 3,525,433 in `e6bbaab`.
+In `5b66c7c` it draws 2,568,737 with the same camera, a further 27% reduction. The school still has 54 fish. Lower
+detail simplifies the fins, pier hardware, ropes, sand and deep folds. We checked the full-detail position, pigment,
+normal and index buffers of the school, posts and beach against the previous versions. They are byte-identical. After
+switching from Lower detail to full, the opening PNGs at both sizes also matched the earlier full-quality captures byte
+for byte.
+
+For the single-route pictures visit the named stop at 30 s and draw at the indicated time. For the last three story
+pictures use the same swim from the following steps. This starts in the cove and uses the air checks, two dives, four
+efforts and the real boarding delay. It never sets the state of the hand or the prints.
+
+```js
+const lab = window.sunloop
+lab.start(0.6)
+const s = lab.swim
+Object.assign(s, { x: -16.3, z: 9.2, yaw: -1.25, pitch: -0.21, diving: true })
+lab.step(108)
+s.hand.take(s)
+lab.step(240)
+s.hand.take(s)
+lab.step(240)
+s.kickUp()
+lab.step(420)
+s.diving = true
+lab.step(144)
+s.hand.take(s)
+lab.step(240)
+s.hand.take(s)
+lab.step(184)
+const slip = lab.frame(390, 844)
+lab.step(56)
+s.kickUp()
+lab.step(240)
+s.trip = 'boat'
+for (let i = 0; i < 1800 && !s.aboard; i++) lab.step()
+lab.step(75)
+const hold = lab.frame(390, 844)
+lab.step(84)
+const marks = lab.frame(390, 844)
+```
