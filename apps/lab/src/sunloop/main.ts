@@ -383,7 +383,9 @@ async function main() {
 
     function animate(ms: number) {
         requestAnimationFrame(animate)
-        if (document.hidden || menu.open || chart.open || s.clock.paused || s.finished) {
+        // A still postcard for people who prefer reduced motion. The first stroke
+        // always starts from the same tide, however long the title was open.
+        if (document.hidden || menu.open || chart.open || s.clock.paused || s.finished || (title && view.reduced)) {
             then = 0
             return
         }
@@ -402,15 +404,16 @@ async function main() {
             audible()
         }
     }
-    resize()
-    low.addEventListener('change', resize)
-    gentle.addEventListener('change', resize)
-    globalThis.addEventListener('resize', () => {
+    function refresh() {
         resize()
-        if (s.clock.paused || menu.open || chart.open || s.finished) {
+        if (title || s.clock.paused || menu.open || chart.open || s.finished) {
             draw()
         }
-    })
+    }
+    resize()
+    low.addEventListener('change', refresh)
+    gentle.addEventListener('change', refresh)
+    globalThis.addEventListener('resize', refresh)
     input(view)
     if (query.has('lab')) {
         const { controls } = await import('./controls.ts')
