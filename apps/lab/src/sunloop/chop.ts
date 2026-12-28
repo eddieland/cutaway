@@ -3,6 +3,32 @@ import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } f
 import { clamp, tau } from './bay.ts'
 import { hash } from './paint.ts'
 
+// A sparse layer of air cells in the spare channel. Each has a meniscus,
+// a translucent centre and a small catchlight. Wrap the whole footprint so
+// that filtering across an edge also works on the smaller mip levels.
+function airCells(data: Uint8Array, size: number) {
+    for (let i = 0; i < 3150; i++) {
+        const cx = hash(4 * i) * size
+        const cy = hash(4 * i + 1) * size
+        const radius = 0.86 + 4.6 * hash(4 * i + 2) ** 4
+        const opacity = 0.52 + 0.48 * hash(4 * i + 3)
+        const d = radius + 0.6
+        for (let y = Math.ceil(cy - d); y <= cy + d; y++) {
+            for (let x = Math.ceil(cx - d); x <= cx + d; x++) {
+                const u = (x - cx) / radius
+                const v = (y - cy) / radius
+                const r = Math.hypot(u, v)
+                const rim = clamp(1 - Math.abs(r - 0.79) * 3)
+                const shine = clamp(1 - Math.hypot(u + 0.33, v + 0.48) * 2.3)
+                const veil = 0.17 + 0.51 / radius + 0.47 * rim + 0.72 * shine
+                const a = clamp(veil * opacity) * clamp(0.5 + (1 - r) * radius)
+                const k = 4 * (((y + size) % size) * size + ((x + size) % size)) + 3
+                data[k] = Math.max(data[k] ?? 0, Math.round(255 * a))
+            }
+        }
+    }
+}
+
 // Unitless spectrum of capillary waves, evaluated once on the CPU. Different
 // rotations and speeds break up the phase between the larger swells.
 export function chop() {
@@ -25,7 +51,8 @@ export function chop() {
             values[i0 + 2] = (values[i0 + 2] ?? 0) + amp * (sine[(u + 64) & 255] ?? 0)
         }
     }
-    const data = Uint8Array.from(values, (v, i) => Math.round(255 * (i % 4 === 3 ? hash(i) : clamp(0.5 + v * 0.65))))
+    const data = Uint8Array.from(values, (v, i) => (i % 4 === 3 ? 0 : Math.round(255 * clamp(0.5 + v * 0.65))))
+    airCells(data, n)
     const map = new DataTexture(data, n, n)
     map.name = 'sunloop-capillary'
     map.wrapS = RepeatWrapping

@@ -217,12 +217,12 @@ export class Light {
             vec2(drift.x.add(drift.y.mul(0.61)), drift.y.sub(drift.x.mul(0.46)))
                 .mul(vec2(0.438, 0.573))
                 .add(t.mul(vec2(-0.114, 0.065))),
-        ).rg
-        const cap = texture(field, drift.mul(vec2(1.73, 2.68)).add(fine.mul(0.23)).sub(t.mul(0.134)))
+        )
+        const cap = texture(field, drift.mul(vec2(1.73, 2.68)).add(fine.rg.mul(0.23)).sub(t.mul(0.134)))
         const detail = slope
             .mul(1.31)
             .add(wide.sub(0.5).mul(0.34))
-            .add(fine.sub(0.5).mul(0.21))
+            .add(fine.rg.sub(0.5).mul(0.21))
             .add(cap.rg.sub(0.5).mul(0.135))
             .add(bend.rg.sub(0.5).mul(0.18))
             .mul(this.swell)
@@ -277,24 +277,33 @@ export class Light {
         const clear = mix(body, sqrt(bed.rgb), absorption.mul(trans))
         const fresnel = grazing.mul(0.86).add(0.042)
         const wake = mix(clear, blue, fresnel)
-        const trail = breaking.add(wide.x.mul(0.22)).add(cap.b.mul(0.24)).mul(this.swell)
-        const cuts = smoothstep(0.662, 0.77, trail).mul(smoothstep(0.31, 0.66, cap.a))
+        // Compression entrains air. Vary the coverage over the crest, but
+        // advect the bubbles with the water itself, not the capillary normal.
+        const patch = wide.x.mul(0.17).add(fine.y.mul(0.13)).add(bend.b.mul(0.084))
+        const trail = breaking.add(patch).mul(this.swell)
+        const cuts = smoothstep(0.48, 0.99, trail)
+        const sheet = uv.sub(displace.toVarying()).add(t.mul(vec2(0.081, 0.032)))
+        const film = sheet.add(bend.rg.mul(0.018))
+        const pearls = texture(field, film.mul(3.86)).a
+        const spindrift = vec2(sheet.x.sub(sheet.y.mul(0.63)), sheet.y.add(sheet.x.mul(0.63)))
+        const spray = texture(field, spindrift.mul(6.61).add(t.mul(vec2(0.126, -0.09)))).a
+        const tear = smoothstep(0.21, 0.84, fine.b.mul(0.59).add(cap.b.mul(0.41)))
+        const cells = pearls.mul(1.25).add(spray.mul(1.02)).add(0.08).mul(tear.mul(0.81).add(0.47))
         const local = positionWorld.xz.sub(this.loop.xz)
         const along = vec2(cos(this.course), sin(this.course)).mul(1.18)
         const contour = length(local.sub(along)).min(length(local.add(along)))
         const ringFoam = smoothstep(0.12, 0.31, contour).oneMinus().mul(this.loop.y)
         const hull = length(positionWorld.xz.sub(this.boat.xz).mul(vec2(0.32, 1.01)))
         const ruffle = smoothstep(0.92, 1.22, hull).oneMinus().add(ringFoam).mul(this.swell)
-        const bubbles = smoothstep(0.44, 0.74, fine.x.add(cap.b.mul(0.51))).mul(ruffle)
+        const bubbles = smoothstep(0.41, 0.92, fine.x.add(wide.y.mul(0.47))).mul(ruffle)
         const swash = positionWorld.z
             .sub(22.61)
             .sub(sin(uv.x.mul(0.77)).mul(0.44))
             .sub(sin(uv.x.mul(1.852)).mul(0.23))
         const lip = swash.sub(positionWorld.y.mul(2.42)).add(fine.y.mul(0.17))
-        const wash = smoothstep(-0.39, 0.9, lip).mul(smoothstep(0.27, 0.64, cap.a.add(fine.g.mul(0.26))))
-        const air = mix(wake, vec3(0.865, 1, 0.996), cuts.add(bubbles).add(wash).clamp()).add(
-            vec3(1, 0.67, 0.34).mul(glint),
-        )
+        const wash = smoothstep(-0.39, 0.9, lip).mul(tear.add(0.3))
+        const froth = cuts.add(bubbles).add(wash).clamp().mul(cells).clamp()
+        const air = mix(wake, vec3(0.865, 1, 0.996), froth).add(vec3(1, 0.67, 0.34).mul(glint))
         // A wide-angle mask compresses Snell's cone when looking straight up. A small
         // slope changes the rim a great deal more than the center of the window.
         const radius = this.windowRadius.mul(this.iris.mul(-0.94).add(1)).max(0.021)
