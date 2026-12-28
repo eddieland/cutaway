@@ -1,0 +1,34 @@
+{
+  "name": "sunloop",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings && rumdl check .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "fmt": "oxfmt",
+    "verify": "npm run typecheck && oxfmt --check && npm run lint && npm test",
+    "capture": "npm run build && node tools/capture.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "playwright": "1.63.0",
+    "rumdl": "0.4.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  },
+  "engines": {
+    "node": "26.x"
+  }
+}

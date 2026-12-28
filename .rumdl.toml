@@ -1,0 +1,7 @@
+[global]
+line-length = 120
+exclude = ["dist", "node_modules"]
+
+[MD013]
+tables = false
+code-blocks = false

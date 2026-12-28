@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "proseWrap": "always",
+  "sortImports": {
+    "groups": ["builtin", "external", ["parent", "sibling", "index"], "style", "unknown"]
+  },
+  "ignorePatterns": ["package-lock.json", "dist/**", "captures/**"]
+}
