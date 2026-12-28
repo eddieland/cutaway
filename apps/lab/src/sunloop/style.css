@@ -414,3 +414,25 @@ input {
 #actions[hidden] {
     display: none;
 }
+
+@media (min-width: 860px) and (min-height: 541px) {
+    #sounding,
+    #help,
+    #task {
+        font-size: clamp(18px, 1.31vw, 22px);
+        font-weight: 850;
+        line-height: 1.25;
+        paint-order: stroke fill;
+        -webkit-text-stroke: 3px #052d43cc;
+        text-shadow:
+            0 2px 3px #03283e,
+            0 1px 10px #03283ed9;
+    }
+    #sounding {
+        top: calc(var(--top) + 10px);
+        font-variant-numeric: tabular-nums;
+    }
+    #task {
+        font-size: clamp(20px, 1.55vw, 24px);
+    }
+}
