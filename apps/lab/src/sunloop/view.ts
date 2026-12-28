@@ -341,7 +341,8 @@ export class View {
         )
         if (s.isLast('kite')) {
             const pull = ease(t, finalRun.release, finalRun.framing)
-            this.kite.position.x += (s.x + 1.48 * Math.sin(t * 0.33) - this.kite.position.x) * pull
+            // The reel falls to port. Keep the paper and its tail clear of the sail behind them.
+            this.kite.position.x += (s.x - 1.08 + 0.68 * Math.sin(t * 0.33) - this.kite.position.x) * pull
             this.kite.position.z += (s.z - 5.8 - this.kite.position.z) * pull
             this.kite.position.y += (s.y + 6.8 - 10 * s.sink - this.kite.position.y) * pull
         }
