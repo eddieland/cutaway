@@ -2,7 +2,7 @@ import { FixedClock } from '@cutaway/core'
 
 import type { Attempt } from './attempts.ts'
 import { berth, underway, watch } from './attempts.ts'
-import { clamp, delta, ease, sand, tau, wave } from './bay.ts'
+import { bar, clamp, delta, ease, sand, tau, wave } from './bay.ts'
 import { carryAlong, glance } from './descent.ts'
 import { Grip } from './grip.ts'
 import { actions, strain, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
@@ -214,7 +214,11 @@ export class Swim {
         this.penZ = 5 - this.offset - 24 * ease(t, tide.lip, tide.open)
         this.penY = this.isLast('pen') ? -6 * ease(t, tide.gather, tide.below) : 0
         const drag = ease(this.clock.timeS - this.began.kite, reprieve.kite, reprieve.kite + actions.breakS)
-        this.kiteZ = -14 + 3 * ease(this.clock.timeS - this.began.kite, 0, reprieve.kite) - 11 * drag - this.offset
+        this.kiteZ =
+            -14 +
+            3 * ease(this.clock.timeS - this.began.kite, 0, reprieve.kite) -
+            (5 + 6 * ease(t, tide.lip, tide.open)) * drag -
+            this.offset
         this.kiteY = this.isLast('kite') ? -23 * ease(t, tide.gather, tide.below + 2) : 0
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
         this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
@@ -279,6 +283,45 @@ export class Swim {
         this.targetZ = point?.[1] ?? 10
         this.targetY = 0
         relay(this)
+        if (this.time < tide.lip) {
+            this.targetZ = Math.max(this.targetZ, bar(this.targetX) + 2.2)
+        }
+    }
+    // A standing swell opposes each outward kick more strongly over the bar.
+    // The cross-set and the gaze start turning well before it can stop a stroke.
+    private returning = false
+    private flood() {
+        const dt = this.clock.stepS
+        const edge = bar(this.x)
+        const outside = edge - this.z
+        if (this.time >= tide.lip || this.attached || this.hand.straining) {
+            this.returning = false
+            return
+        }
+        const set = ease(outside, -7, 0)
+        const bank = Math.sign(this.x) * ease(Math.abs(this.x), 19, 24)
+        const beach = ease(this.z, 16, 21)
+        const steering =
+            !this.riding && !this.turn && this.forward > 0 && this.clock.timeS - this.looked > actions.graceS
+        this.returning = steering && (this.returning || Math.max(set, Math.abs(bank), beach) > 0.34)
+        if (!set && !bank && !beach && !this.returning) {
+            return
+        }
+        const crest = 0.27 * Math.cos(this.clock.timeS * 2.51 + this.x * 0.21)
+        const home = this.showRing ? this.targetX : 0
+        const side = clamp((home - this.x) * 0.18, -1, 1)
+        this.z += dt * set * (Math.max(0, -this.vz) * 0.79 + 1.21 + crest + 2.5 * Math.max(0, outside))
+        this.x += dt * set * side * 0.93
+        this.x -= dt * bank * 3.36
+        this.z -= dt * beach * 3.1
+        if (this.returning) {
+            const azimuth = this.showRing ? this.angle : Math.atan2(-this.x, this.z)
+            const turn = delta(azimuth - this.yaw)
+            this.look(dt * clamp(2 * turn, -0.91, 0.91), 0)
+            if (Math.abs(turn) < 0.04 || this.range < 2) {
+                this.returning = false
+            }
+        }
     }
     tick() {
         if (this.finished) {
@@ -395,6 +438,7 @@ export class Swim {
             this.z += (this.shipZ + 1 - this.z) * dt * 2
         }
         underway(this)
+        this.flood()
         watch(this)
         this.hand.update(this, flowX, flowZ)
         const draw = dt * ease(t, tide.measure + 6, tide.below) * (1.18 + 4 * ease(t, tide.below - 3, tide.below + 5))

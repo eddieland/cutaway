@@ -216,3 +216,30 @@ test('an unmarked swimmer leaves no prints. Only the next grips take the stain',
     until(a, 501)
     assert.equal(a.clock.timeS, 481)
 })
+
+test('straight ahead turns back through the course before the shelf ends', () => {
+    const s = new Swim()
+    s.forward = 1
+    let deepest = 0
+    let outside = 0
+    until(s, 20)
+    assert.ok(s.z > -10 && Math.cos(s.yaw) < 0)
+    until(s, 44)
+    assert.ok(s.rings >= 3)
+    for (const action of ['straight', 'guide', 'dive', 'kite']) {
+        const a = new Swim()
+        a.forward = Number(action === 'straight')
+        a.guide = action === 'guide'
+        if (action === 'dive' || action === 'kite') {
+            visit(a, action)
+        }
+        while (a.time < tide.lip) {
+            a.tick()
+            deepest = Math.max(deepest, a.sounding)
+            outside = Math.min(outside, a.z)
+        }
+        assert.ok(deepest <= 10 && outside > -21, action)
+        until(a, 324 + a.delayed / pace.hz)
+        assert.ok(a.z < -80 && a.sounding > 60, action)
+    }
+})

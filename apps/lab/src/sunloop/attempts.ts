@@ -1,3 +1,4 @@
+import { bar, ease } from './bay.ts'
 import { actions, strain, reprieve, tide, finalRun } from './pace.ts'
 import { target } from './relay.ts'
 import type { Swim } from './swim.ts'
@@ -25,6 +26,12 @@ export function badge(s: Swim) {
     return badges[s.choice]
 }
 
+// The early dive follows the inner shelf. Only the retreating sand
+// opens the run out to the deep water where the lights follow.
+function diveZ(s: Swim) {
+    const shelf = bar(2) + 1
+    return shelf - (24 + shelf) * ease(s.time, tide.lip, tide.open) - s.offset
+}
 export function locate(s: Swim, stop: Attempt) {
     if (stop === 'float') {
         target(s, s.x, 0, s.z)
@@ -36,7 +43,7 @@ export function locate(s: Swim, stop: Attempt) {
         target(s, s.kiteX, s.kiteY, s.kiteZ)
     }
     if (stop === 'dive') {
-        target(s, 2, -1.8, -24 - s.offset)
+        target(s, 2, -1.8, diveZ(s))
     }
     if (stop === 'pen') {
         target(s, s.penX, s.penY, s.penZ)
@@ -65,7 +72,7 @@ export function distanceTo(s: Swim, stop: Attempt) {
         return Math.hypot(s.x - s.kiteX, s.z - s.kiteZ)
     }
     if (stop === 'dive') {
-        return Math.hypot(s.x - 2, s.z + 24 + s.offset)
+        return Math.hypot(s.x - 2, s.z - diveZ(s))
     }
     return 0
 }
@@ -209,8 +216,8 @@ export function underway(s: Swim) {
         }
     }
     if (s.probing) {
-        s.z += (-26 - s.offset - s.z) * s.clock.stepS * 0.57
-        if (age > reprieve.dive && s.time < tide.measure) {
+        s.z += (diveZ(s) - 2 - s.z) * s.clock.stepS * 0.57
+        if (age > reprieve.dive && s.time >= tide.lip && s.time < tide.measure) {
             s.z -= s.clock.stepS * 1.73
         }
     }

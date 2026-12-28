@@ -11,6 +11,10 @@ export function ease(time: number, start: number, end: number) {
 export function delta(a: number) {
     return Math.atan2(Math.sin(a), Math.cos(a))
 }
+// The last line of shallow sand bends in front of the headlands.
+export function bar(x: number) {
+    return -17.6 + Math.sin(x * 0.21) * 1.5
+}
 export function sand(x: number, z: number) {
     if (x < -15 && Math.abs(z - 8) < 5) {
         const weight = ease(-x, 15, 18) * (1 - ease(Math.abs(z - 8), 2, 5))
