@@ -3,11 +3,14 @@ import {
     atan,
     attribute,
     cameraPosition,
+    Fn,
+    Discard,
     modelWorldMatrix,
     cos,
     dot,
     exp,
     fract,
+    float,
     length,
     mix,
     normalize,
@@ -117,6 +120,8 @@ function waterColor(dir: Ray) {
 export class Light {
     readonly optics = new Optics()
     readonly mapping = uniform(0)
+    readonly mirroring = uniform(0)
+    readonly sounding = uniform(4)
     readonly bearing = uniform(0)
     readonly swimming = uniform(0)
     readonly cycle = uniform(0)
@@ -249,32 +254,47 @@ export class Light {
             .add(vec3(0.069, 0.34, 0.246).mul(crest))
         const forward = vec2(sin(this.bearing), cos(this.bearing).negate())
         const right = vec2(forward.y.negate(), forward.x)
-        const aimed = positionWorld
-            .sub(cameraPosition)
-            .mul(vec3(1, 0, 1))
-            .add(reflected.mul(11))
+        // Project from the virtual eye. The depth in a planar reflection
+        // tells us how far the disturbed ray travels *after* meeting the wave.
+        // Near the hull that can be a few centimetres.
+        const origin = uv.sub(cameraPosition.xz)
+        const height = positionWorld.y.add(cameraPosition.y.max(0.046))
+        const base = vec3(origin.x, height, origin.y)
+        const ahead = dot(origin, forward)
+        const across = dot(origin, right).div(1.8)
+        const projection = vec2(across, height.negate()).div(ahead.max(0.001))
+        const mirrorMap = this.optics.reflection.texture
+        const reach = texture(mirrorMap, projection.mul(0.5).add(0.5).clamp()).level(float(2)).a.mul(24)
+        const travel = reach.sub(length(base)).clamp(0, 16)
+        const aimed = base.add(reflected.mul(travel))
         const onMirror = vec2(dot(aimed.xz, right).div(1.8), aimed.y.negate()).div(dot(aimed.xz, forward).max(0.001))
-        const image = texture(this.optics.reflection.texture, onMirror.mul(0.5).add(0.5).clamp())
+        const image = texture(mirrorMap, onMirror.mul(0.5).add(0.5).clamp()).bias(float(0.63))
         const edge = smoothstep(0.76, 0.99, onMirror.x.abs().max(onMirror.y.abs()))
-        const lowAngle = smoothstep(-0.01, 0.08, reflected.y)
+        const lowAngle = smoothstep(-0.04, 0.084, aimed.y.div(length(aimed).max(0.01)))
         const blue = mix(sky(reflected), sqrt(image.rgb), edge.oneMinus().mul(lowAngle)).mul(vec3(1, 0.966, 0.931))
 
-        // Refract into salt water, then use the first depth estimate to correct
-        // parallax. Alpha in this view is metres beneath still water, in sixteenths.
+        // Solve the sand separately from the first metre of the ray. Never
+        // project a silhouette's filtered depth back across metres of sand.
+        // Filter paint and coverage together, in linear light.
         const path = refract(ray, normal, 0.751)
         const dir = path.xz.div(path.y.negate().max(0.28))
-        const origin = uv.sub(cameraPosition.xz)
         const atlas = this.optics.bed.texture
-        const step = origin.add(dir.mul(2.8))
-        const bottom = texture(atlas, step.mul(0.05).add(0.5).clamp())
-        const hit = origin.add(dir.mul(bottom.a.mul(16).add(positionWorld.y)))
-        const bed = texture(atlas, hit.mul(0.05).add(0.5).clamp())
-        const trans = smoothstep(0.45, 4.3, range)
-            .oneMinus()
-            .mul(smoothstep(7.4, 9.8, length(hit)).oneMinus())
-        const distance = bed.a.mul(16).div(path.y.negate().max(0.21))
-        const absorption = exp(distance.mul(vec3(-0.194, -0.084, -0.139)))
-        const clear = mix(body, sqrt(bed.rgb), absorption.mul(trans))
+        const sample = (metres: Node<'float'> | number) => {
+            const hit = origin.add(dir.mul(positionWorld.y.add(metres)))
+            return texture(atlas, hit.mul(0.05).add(0.5).clamp())
+        }
+        const guess = sample(this.sounding)
+        const metres = guess.a.mul(16).clamp(this.sounding.sub(1.4).max(0.78), this.sounding.add(1.4))
+        const bottom = sample(metres)
+        const agreement = smoothstep(0.84, 2.41, metres.sub(bottom.a.mul(16)).abs()).oneMinus()
+        const trans = smoothstep(0.45, 4.3, range).oneMinus()
+        const attenuation = vec3(-0.194, -0.084, -0.139).div(path.y.negate().max(0.21))
+        const sand = mix(body, sqrt(bottom.rgb), exp(attenuation.mul(metres)).mul(agreement))
+        const waterline = origin.add(dir.mul(positionWorld.y.add(0.058).clamp(-0.09, 0.22)))
+        const hullMap = texture(this.optics.contact.texture, waterline.div(12).add(0.5).clamp()).bias(float(1.1))
+        const paint = sqrt(hullMap.rgb.div(hullMap.a.max(0.03))).mul(vec3(0.63, 0.88, 0.94))
+        const through = mix(sand, paint, hullMap.a.mul(0.83))
+        const clear = mix(body, through, trans)
         const fresnel = grazing.mul(0.86).add(0.042)
         const wake = mix(clear, blue, fresnel)
         // Compression entrains air. Vary the coverage over the crest, but
@@ -572,7 +592,11 @@ export class Light {
                 this.close.oneMinus(),
             ),
         )
-        m.fragmentNode = vec4(rgb.rgb, mix(1, p.y.negate().div(16).clamp(), this.mapping))
+        const altitude = mix(1, p.y.negate().div(16).clamp(), this.mapping)
+        m.fragmentNode = Fn(() => {
+            Discard(this.mirroring.greaterThan(0.5).and(p.y.lessThan(0)))
+            return vec4(rgb.rgb, mix(altitude, range.div(24).clamp(), this.mirroring))
+        })()
         return m
     }
 }

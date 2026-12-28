@@ -17,7 +17,8 @@ function textureMiB(view: View) {
     const generated = 2 * 256 ** 2 + 512 ** 2
     const maps = (paintings + generated) * 4 * mipmaps
     const shadows = (pixels(sunlight.close.target) + pixels(sunlight.far.target)) * 8
-    const reflections = pixels(optics.reflection) * (4 * mipmaps + 4) + pixels(optics.bed) * 8
+    const reflections =
+        (pixels(optics.reflection) + pixels(optics.contact)) * (4 * mipmaps + 4) + pixels(optics.bed) * 8
     const hdr = view.low ? 0 : pixels(film.frame) * (8 + 4) * (4 + 1) + pixels(film.bloom) * 8
     return Math.round(((maps + shadows + reflections + pixels(focus.tex) * 4 + hdr) * 10) / 2 ** 20) / 10
 }

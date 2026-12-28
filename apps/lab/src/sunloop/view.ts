@@ -226,6 +226,14 @@ export class View {
         this.drops.renderOrder = 3
         this.reef.position.set(-14, 0, 12)
         this.dock.position.set(-14, 0, 12)
+        // Split only the overhead view. Each mesh still goes into one atlas.
+        this.scene.traverse((node) => node.layers.enable(1))
+        for (const hull of [this.ship, this.bell, this.pier, this.pen, this.reel, this.dock]) {
+            hull.traverse((node) => {
+                node.layers.disable(1)
+                node.layers.enable(2)
+            })
+        }
     }
     grid(segments: number) {
         const g = new PlaneGeometry(2, 2, segments, segments).rotateX(-Math.PI / 2)
@@ -322,6 +330,7 @@ export class View {
         this.light.iris.value = s.isLast('float') ? ease(t, tide.gather, tide.dark) : 0
         this.light.hollow.value = s.inPen ? ease(clock - s.arrived, 11, 18) : 0
         this.light.swell.value = s.swell
+        this.light.sounding.value = Math.min(9, -s.floor(s.x, s.z))
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
         this.light.width.value = course.shadeWidthM / 2
         // The painted distance stays beyond the headlands, even in the outflow.
@@ -554,7 +563,9 @@ export class View {
                 this.floor.visible = false
                 this.grass.visible = false
                 this.school.visible = false
+                this.light.mirroring.value = 1
                 this.light.optics.reflect(this.gfx.renderer, this.scene, cam.position, s.yaw)
+                this.light.mirroring.value = 0
                 this.floor.visible = bed
                 this.grass.visible = plants
                 this.school.visible = fish
