@@ -1,7 +1,7 @@
-import { CylinderGeometry, TorusGeometry, Vector3 } from 'three'
+import { PlaneGeometry, CylinderGeometry, TorusGeometry, Vector3 } from 'three'
 import type { Material, Scene } from 'three'
 
-import { ease, tau } from './bay.ts'
+import { ease, tau, wave } from './bay.ts'
 import { face } from './grip.ts'
 import { crag } from './hills.ts'
 import { blade, marine } from './holiday.ts'
@@ -15,14 +15,46 @@ const bronze = 0xb08046
 const iron = 0x34514f
 const steel = 0xbac8b2
 
-// Local +Z faces the pier. Leave the far end of the frayed painter loose.
+// The frayed painter bows up just beyond the ninth hoop. A short length
+// of polished swage is exposed between two turns of dark whipping. The
+// loose end still trails off into the notch, level with the wheel.
+function painter() {
+    const p = new Paint()
+    const collar = new CylinderGeometry(0.062, 0.062, 0.184, 24).rotateZ(Math.PI / 2)
+    p.shape(collar, 0xc0cdd3, 0, 0, 0)
+    for (let i = 0; i < p.positions.length; i += 3) {
+        const y = p.positions[i + 1] ?? 0
+        const z = p.positions[i + 2] ?? 0
+        const sun = 1 + 3.6 * Math.exp(-((y - 0.019) ** 2 + (z + 0.057) ** 2) * 2480)
+        for (let k = i; k < i + 3; k++) {
+            p.pigment[k] = (p.pigment[k] ?? 0) * sun
+        }
+    }
+    for (const end of [-1, 1]) {
+        for (let k = 0; k < 4; k++) {
+            const x = end * (0.088 + k * 0.018)
+            p.rod(k === 0 ? steel : pitch, x, 0, 0, x + end * 0.019, 0, 0, 0.061 - k * 0.004)
+        }
+    }
+    const line = (a: Vector3, b: Vector3, c: Vector3) => {
+        let last = a
+        for (let j = 1; j <= 32; j++) {
+            const x = j / 32
+            const next = a.clone().lerp(b, x).lerp(b.clone().lerp(c, x), x)
+            p.rod(j % 6 === 4 ? marine : cream, last.x, last.y, last.z, next.x, next.y, next.z, 0.032)
+            last = next
+        }
+    }
+    line(new Vector3(0.14, 0, 0), new Vector3(0.67, -0.04, 0.44), new Vector3(-0.79, -0.4, 2.36))
+    line(new Vector3(-0.14, 0, 0), new Vector3(-1.57, -0.38, -0.92), new Vector3(-3.18, -2.95, -0.53))
+    for (let i = 0; i < 5; i++) {
+        p.rod(i === 1 ? marine : cream, -3.18, -2.95, -0.53, -3.66, -3.09 + i * 0.049, -0.59 - i * 0.045, 0.011)
+    }
+    return p.geometry().translate(0, 3, 0)
+}
+
 export function cove() {
     const p = new Paint()
-    p.rod(cream, -1.56, -0.4, 0, -2.03, -1.8, -0.68, 0.022)
-    p.rod(cream, -2.03, -1.8, -0.68, -3.51, -2.95, -2.15, 0.022)
-    for (let i = 0; i < 4; i++) {
-        p.rod(i === 1 ? marine : cream, -3.51, -2.95, -2.15, -3.87, -3.04 + i * 0.037, -2.28 - i * 0.058, 0.009)
-    }
     for (const sign of [-1, 1]) {
         for (let j = 0; j < 5; j++) {
             const i = j + 9 * sign
@@ -321,7 +353,13 @@ function strand() {
     return p.geometry()
 }
 
-export function hatch(scene: Scene, material: Material, patina: Material) {
+export function hatch(scene: Scene, material: Material, patina: Material, glimmer: Material) {
+    const line = add(scene, 'painter', painter(), material)
+    line.position.set(-14.77, -3, 9.64)
+    const flare = add(line, 'reflection', new PlaneGeometry(0.82, 0.49), glimmer)
+    flare.position.set(0, 3.046, -0.063)
+    flare.rotation.y = 2.78
+    flare.renderOrder = 4
     const slab = add(scene, 'ballast', plate(), patina)
     const rim = add(slab, 'handwheel', wheel(), patina)
     rim.position.z = face.hub
@@ -332,10 +370,20 @@ export function hatch(scene: Scene, material: Material, patina: Material) {
     const ray = new Vector3()
     return {
         ray,
+        line,
+        flare,
         update(s: Swim) {
             const hand = s.hand
             const drop = ease(s.time, tide.lip, tide.lip + strain.fallS)
-            slab.visible = drop < 1 && s.depth > 0.32 && Math.hypot(s.x - face.x, s.z - face.z) < 6.6
+            const distance = Math.hypot(s.x - face.x, s.z - face.z)
+            line.visible = drop < 1 && distance < 20
+            flare.visible = s.depth < 0.1 && distance < 13 && drop === 0
+            if (line.visible) {
+                const bob = wave(line.position.x, line.position.z, s.clock.timeS) * s.swell
+                line.scale.y = 1 + (bob + 0.017) / 3
+                line.position.y = -3 - 5 * drop
+            }
+            slab.visible = drop < 1 && s.depth > 0.18 && distance < 9.25
             slab.position.set(
                 face.x + Math.sin(drop * Math.PI) * 0.59,
                 face.y - 4.88 * drop ** 3.39,

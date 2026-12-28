@@ -1,4 +1,12 @@
-import { Vector3, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
+import {
+    AdditiveBlending,
+    Vector3,
+    DataTexture,
+    DoubleSide,
+    LinearFilter,
+    LinearMipmapLinearFilter,
+    RepeatWrapping,
+} from 'three'
 import {
     atan,
     attribute,
@@ -144,6 +152,7 @@ export class Light {
     readonly close = uniform(0)
     readonly map = ripples()
     readonly sky = new MeshBasicNodeMaterial({ side: DoubleSide, depthWrite: false })
+    readonly glimmer = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending })
     readonly sea = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false })
     readonly sunlight = new Sunlight()
     readonly focus = new Focus(this)
@@ -202,6 +211,16 @@ export class Light {
         this.sky.fragmentNode = finish(mix(sky(ray), this.background(), skyMix).mul(this.close.oneMinus()))
         const p = positionGeometry
         const t = this.time
+        // A narrow return off the crimp in the painter. It is brightest
+        // along the incoming leg and falls away as the metal rolls past.
+        const axis = p.x.add(p.y.mul(0.18))
+        const hotLine = p.y.sub(axis.mul(0.126)).abs()
+        const streak = exp(hotLine.mul(-122).sub(axis.abs().mul(8)))
+        const glow = exp(length(p.xy).mul(-17))
+        const lobe = dot(ray, normalize(vec3(-0.382, -0.068, 1))).clamp()
+        const angle = smoothstep(0.934, 0.996, lobe).mul(smoothstep(1.7, 3.4, range))
+        const flash = sin(t.mul(5.1)).mul(0.35).add(0.65).mul(angle).mul(this.below.oneMinus())
+        this.glimmer.fragmentNode = vec4(vec3(0.82, 1, 1.12).mul(streak.mul(4.9).add(glow.mul(1.92))), flash)
         const world = modelWorldMatrix.mul(vec4(p, 1))
         const wave = waves(world.xz, t)
         // At a grazing angle the projected mesh can no longer resolve a crest.

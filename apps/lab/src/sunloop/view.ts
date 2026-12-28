@@ -128,7 +128,7 @@ export class View {
     readonly camera = new PerspectiveCamera(66, 1, 0.024, 410)
     readonly film = new Film()
     readonly light = new Light()
-    readonly cove = hatch(this.scene, this.light.paint, this.light.patina)
+    readonly cove = hatch(this.scene, this.light.paint, this.light.patina, this.light.glimmer)
     readonly left = add(this.camera, 'port', arm, skin(this.light, -1))
     readonly right = add(this.camera, 'starboard', arm, skin(this.light, 1))
     readonly tear = add(this.right, 'crease', nick(), this.light.hands)
@@ -228,12 +228,14 @@ export class View {
         this.dock.position.set(-14, 0, 12)
         // Split only the overhead view. Each mesh still goes into one atlas.
         this.scene.traverse((node) => node.layers.enable(1))
-        for (const hull of [this.ship, this.bell, this.pier, this.pen, this.reel, this.dock]) {
+        for (const hull of [this.ship, this.bell, this.pier, this.pen, this.reel, this.dock, this.cove.line]) {
             hull.traverse((node) => {
                 node.layers.disable(1)
                 node.layers.enable(2)
             })
         }
+        this.cove.flare.layers.set(3)
+        this.camera.layers.enable(3)
     }
     grid(segments: number) {
         const g = new PlaneGeometry(2, 2, segments, segments).rotateX(-Math.PI / 2)
