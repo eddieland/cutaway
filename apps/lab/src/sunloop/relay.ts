@@ -212,7 +212,7 @@ export function relay(s: Swim) {
             if (s.carry) {
                 target(s, s.bellX, 0, s.bellZ)
             } else {
-                target(s, s.bellX + 3.2 * Math.sin(t * 0.4), -0.32, s.bellZ - 4 - (t - s.launched) * 0.88)
+                target(s, s.bellX + 3.9 + 1.8 * Math.sin(t * 0.4), -0.32, s.bellZ - 4 - (t - s.launched) * 0.88)
             }
             break
         }

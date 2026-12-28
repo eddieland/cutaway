@@ -139,19 +139,6 @@ export function berth(s: Swim) {
         s.trip = null
     }
 }
-function avoid(s: Swim, x: number, z: number, width: number, length: number) {
-    const a = (s.x - x) / width
-    const b = (s.z - z) / length
-    const r = Math.hypot(a, b)
-    if (r >= 1) {
-        return
-    }
-    const cross = (a * (s.targetZ - z)) / length - (b * (s.targetX - x)) / width
-    const slide = s.riding && s.range > 1.64 ? (cross < 0 ? -1 : 1) * s.clock.stepS * 0.82 : 0
-    const angle = Math.atan2(b, a) + slide
-    s.x = x + Math.cos(angle) * width
-    s.z = z + Math.sin(angle) * length
-}
 export function underway(s: Swim) {
     const age = s.clock.timeS - s.arrived
     const stop = s.attached
@@ -169,13 +156,6 @@ export function underway(s: Swim) {
         if (exit < actions.exitS * 0.54) {
             s.y += (1.79 - s.y) * strength
         }
-    }
-    if (s.time < tide.measure && !s.attached && exit > actions.exitS * 0.5 && s.depth < 0.74) {
-        avoid(s, s.shipX, s.shipZ, 3.74, 1.63)
-        if (s.bellY > -0.5) {
-            avoid(s, s.bellX, s.bellZ, 1.26, 1.26)
-        }
-        avoid(s, s.kiteX, s.kiteZ, 0.86, 0.86)
     }
     if (s.time >= finalRun.release) {
         s.attached = null

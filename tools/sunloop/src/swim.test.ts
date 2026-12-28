@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { badge, entries, visit } from '../../../apps/lab/src/sunloop/attempts.ts'
+import { wave } from '../../../apps/lab/src/sunloop/bay.ts'
 import { course, pace, reprieve, tide } from '../../../apps/lab/src/sunloop/pace.ts'
 import { legAt } from '../../../apps/lab/src/sunloop/relay.ts'
 import { Swim } from '../../../apps/lab/src/sunloop/swim.ts'
@@ -241,5 +242,39 @@ test('straight ahead turns back through the course before the shelf ends', () =>
         assert.ok(deepest <= 10 && outside > -21, action)
         until(a, 324 + a.delayed / pace.hz)
         assert.ok(a.z < -80 && a.sounding > 60, action)
+    }
+})
+
+test('the guide and the ebb keep the eye outside the shore, piles, steps, bell and hull', () => {
+    for (const guide of [true, false]) {
+        const s = new Swim()
+        s.guide = guide
+        let index = 0
+        while (s.time < tide.gather) {
+            if (!guide && s.clock.tick % (7 * pace.hz) === 0) {
+                visit(s, entries[index % entries.length]?.[0] ?? null)
+                index++
+            }
+            s.tick()
+            assert.ok(s.z < -28 || Math.abs(s.x) <= 24)
+            assert.ok(s.z < 11.86 || Math.abs(s.x + 14) > 1.86)
+            assert.ok(s.z > -32 || s.z < -48 || s.x < 12.6)
+            assert.ok(s.y >= s.floor(s.x, s.z) + 0.51)
+            if (s.y >= s.pierY - 0.1 && Math.abs(s.x - s.pierX) < 1.43) {
+                assert.ok(s.z - s.pierZ < -0.57 || s.z - s.pierZ > 1.31)
+            }
+            const bell = s.y - s.bellY - s.swell * wave(s.bellX, s.bellZ, s.clock.timeS)
+            if (bell > -0.49 && bell < 1.15) {
+                assert.ok(Math.hypot(s.x - s.bellX, s.z - s.bellZ) >= 0.85)
+            }
+            const hull = s.y - s.shipY - s.swell * wave(s.shipX, s.shipZ, s.clock.timeS)
+            if (hull > -0.82 && hull < 1.02) {
+                const dx = s.x - s.shipX
+                const dz = s.z - s.shipZ
+                const u = dx * Math.cos(-0.16) - dz * Math.sin(-0.16)
+                const v = dx * Math.sin(-0.16) + dz * Math.cos(-0.16)
+                assert.ok(Math.abs(u) >= 3.52 || Math.abs(v) >= 1.15)
+            }
+        }
     }
 })

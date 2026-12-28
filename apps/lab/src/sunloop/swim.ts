@@ -3,6 +3,7 @@ import { FixedClock } from '@cutaway/core'
 import type { Attempt } from './attempts.ts'
 import { berth, underway, watch } from './attempts.ts'
 import { bar, clamp, delta, ease, sand, tau, wave } from './bay.ts'
+import { clearWater } from './clearance.ts'
 import { carryAlong, glance } from './descent.ts'
 import { Grip } from './grip.ts'
 import { actions, strain, course, finalRun, mix, pace, reprieve, tide } from './pace.ts'
@@ -204,6 +205,9 @@ export class Swim {
         const slide = ease(this.clock.timeS - this.began.boat, reprieve.boat, reprieve.boat + actions.breakS)
         this.shipZ += actions.beachM * ease(this.clock.timeS - this.began.boat, 0, reprieve.boat) * (1 - slide)
         this.shipX -= slide * 6 * (1 - ease(t, tide.measure, tide.gather))
+        // Follow the clear side of the western cape. The bell takes a
+        // different stream from the steps, which come off their piles last.
+        this.shipX = Math.max(this.shipX, -23 + 12 * ease(-this.shipZ, 16, 32))
         const raft = Math.max(
             ease(t, tide.lip, tide.open),
             ease(this.clock.timeS - this.began.pier, reprieve.pier, reprieve.pier + 12),
@@ -221,7 +225,7 @@ export class Swim {
             this.offset
         this.kiteY = this.isLast('kite') ? -23 * ease(t, tide.gather, tide.below + 2) : 0
         this.shipY = -11 * ease(t, tide.gather + 3, tide.below + 6)
-        this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back)
+        this.bellX = 5 - 13 * ease(t, tide.vanishing, tide.back) + 4 * ease(t, tide.lip, tide.open)
         this.bellY = -3.7 * ease(t, tide.vanishing, tide.vanishing + 6) * (1 - ease(t, tide.back - 4, tide.back))
         const toll = this.clock.timeS - this.rang
         this.still = ease(toll, 0, actions.replyS) * (1 - ease(toll, actions.stillS, actions.stillS + 3))
@@ -350,15 +354,7 @@ export class Swim {
         }
         const tug = this.leg === 5 && !this.trip && !this.done && this.range < 2.75
         const brake = this.leg >= 3 && this.leg < 15 ? clamp((this.range - 0.7) * 1.1) : 1
-        const push = this.attached
-            ? 0
-            : this.riding
-              ? tug
-                  ? 1
-                  : clamp(1.3 - Math.abs(aim)) * brake
-              : this.following
-                ? 1
-                : this.forward
+        const push = this.attached ? 0 : this.riding ? (tug ? 1 : clamp(1.3 - Math.abs(aim)) * brake) : this.forward
         const effort = Math.min(1, Math.hypot(push, this.side))
         this.effort += (effort - this.effort) * dt * 5
         this.idle = effort > 0.05 ? 0 : this.idle + dt
@@ -448,6 +444,7 @@ export class Swim {
         }
         this.x -= this.x * gather
         this.z += (-course.sweepM - 24 - this.z) * gather
+        clearWater(this)
         if (!this.trip && !this.attached && !this.hand.straining) {
             collect(this)
         }

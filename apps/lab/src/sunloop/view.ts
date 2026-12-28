@@ -324,6 +324,8 @@ export class View {
         this.light.swell.value = s.swell
         this.light.shadow.value = t < tide.shade ? 100 : s.shadeZ
         this.light.width.value = course.shadeWidthM / 2
+        // The painted distance stays beyond the headlands, even in the outflow.
+        this.skyline.position.z = -s.offset
         this.skyline.position.y = -48 * ease(s.offset, 15, 81)
         this.light.gulf.value = ease(t, tide.open, tide.measure)
         this.light.close.value = ease(t, tide.dark - finalRun.dimS, tide.dark)
