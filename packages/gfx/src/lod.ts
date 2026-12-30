@@ -33,11 +33,11 @@ export interface KitLods {
 export async function loadKitLods(baseUrl: string, kit: ArtKit, signal: AbortSignal): Promise<KitLods> {
     const manifest = kit.lods
     if (manifest === null) {
-        throw new Error('The kit has no LOD chains. Run `npm run bake`.')
+        throw new Error('The kit has no LOD chains. Run `pnpm bake`.')
     }
     const response = await fetch(`${baseUrl}${manifest.file}`, { signal })
     if (!response.ok) {
-        throw new Error('LOD chains not found. Run `npm run bake`.')
+        throw new Error('LOD chains not found. Run `pnpm bake`.')
     }
     const bin = await response.arrayBuffer()
     const table = parseMeshTable(bin)

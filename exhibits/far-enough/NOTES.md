@@ -95,7 +95,7 @@ did catch, twice, was real: see "What the comparison found" below.
 
 ### The chains
 
-From `npm run bake`. Each cell is triangles, error in the model's own units, and kilobytes. Level 0 is the model in
+From `pnpm bake`. Each cell is triangles, error in the model's own units, and kilobytes. Level 0 is the model in
 `kit.bin`; the rest are in `kit-lods.bin` (597 kB for all 63).
 
 | Model         | Level 0              | Level 1            | Level 2            | Level 3            | Level 4          | Level 5          | Level 6          |

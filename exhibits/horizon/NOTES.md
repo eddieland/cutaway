@@ -78,7 +78,7 @@ nearest the camera and the rest of the disk is bare: "missing from view" reads 1
 kilometer. The observer's rows draw every tile twice, once for each view, which is why their draw calls are over the
 budget of 150.
 
-The tree itself, from `npm run bake`:
+The tree itself, from `pnpm bake`:
 
 | Level | Tile  | Tiles | Kind   | Target error | Triangles a tile | On the wire | Decoded  |
 | ----- | ----- | ----- | ------ | ------------ | ---------------- | ----------- | -------- |

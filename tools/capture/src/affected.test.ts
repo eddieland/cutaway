@@ -88,7 +88,7 @@ test('documents, lint settings and the other tools select nothing', () => {
     const quiet = ['docs/ROADMAP.md', 'AGENTS.md', '.oxlintrc.json', 'tools/capture/src/clips.ts', 'vercel.json']
     assert.equal(select(...quiet, 'apps/lab/public/thumbs/flow.jpg', 'apps/lab/package.json'), '')
     // Compared entry by entry by the caller.
-    assert.equal(select('tools/capture/src/shots.ts', 'packages/kit/src/catalog.ts', 'package-lock.json'), '')
+    assert.equal(select('tools/capture/src/shots.ts', 'packages/kit/src/catalog.ts', 'pnpm-lock.yaml'), '')
 })
 
 test("the app's files beside its boot select the gallery and no exhibit", () => {
@@ -120,12 +120,8 @@ test('changedKeys names the keys whose entries were edited, added or removed', (
 
 /** A lockfile with three at a version and a workspace for each exhibit. */
 function lock(three: string, workspaces: readonly string[]): string {
-    const packages: Record<string, object> = { 'node_modules/three': { version: three } }
-    for (const id of workspaces) {
-        packages[`exhibits/${id}`] = { name: `@cutaway/exhibit-${id}`, dependencies: { three } }
-        packages[`node_modules/@cutaway/exhibit-${id}`] = { resolved: `exhibits/${id}`, link: true }
-    }
-    return JSON.stringify({ packages })
+    const importers = workspaces.map((id) => `  exhibits/${id}:\n    dependencies:\n      three: ${three}\n`)
+    return `lockfileVersion: '9.0'\n\nimporters:\n\n${importers.join('\n')}\npackages:\n\n  three@${three}:\n`
 }
 
 test('thirdPartyChanged ignores a new workspace and notices a new version', () => {

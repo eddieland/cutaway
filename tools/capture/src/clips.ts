@@ -4,9 +4,9 @@
  * however slowly the software renderer draws it. An exhibit that opens a wing of the gallery is filmed a second time,
  * larger and less compressed, for the larger box it plays in there (D75).
  *
- *   npm run clips               every exhibit, into apps/lab/public/clips/, and the wings' films into clips/wing/
- *   npm run clips -- --only frustum  only exhibits whose id contains "frustum"
- *   npm run clips -- --wings    only the wings' films
+ *   pnpm clips               every exhibit, into apps/lab/public/clips/, and the wings' films into clips/wing/
+ *   pnpm clips --only frustum  only exhibits whose id contains "frustum"
+ *   pnpm clips --wings    only the wings' films
  *
  * The page draws a frame and holds it (`globalThis.cutawayClip`); the harness screenshots the canvas with its
  * overlays (the Lens's ring) and asks for the next. A second page encodes the frames to H.264 with the browser's own

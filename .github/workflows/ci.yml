@@ -19,14 +19,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Installs the pnpm that package.json's packageManager names.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
+          cache: pnpm
       # The lint runs editorconfig-checker, actionlint and zizmor through uvx (docs/TOOLING.md).
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: npm ci
-      - run: npm run verify
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
 
   # The capture tests, in three steps (D86, D87): plan how many slices the work is worth, run the slices side by
   # side, and merge them into one answer. A pull request captures only the exhibits its changes can reach, and a
@@ -49,11 +51,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      # Installs the pnpm that package.json's packageManager names.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - id: plan
         run: |
           count="$(node tools/capture/src/capture.ts --since "$SINCE" --plan "$MAX_SLICES")"
@@ -79,14 +83,16 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      # Installs the pnpm that package.json's packageManager names.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       # Playwright writes the browser's stderr to DEBUG_FILE; a failed check prints its last lines.
-      - run: npm run capture -- --since "$SINCE" --shard "$SHARD"
+      - run: pnpm capture --since "$SINCE" --shard "$SHARD"
         env:
           DEBUG: pw:browser
           DEBUG_FILE: ${{ runner.temp }}/browser.log

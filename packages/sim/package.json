@@ -8,6 +8,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@cutaway/core": "*"
+    "@cutaway/core": "workspace:*"
   }
 }

@@ -63,8 +63,8 @@ about 2015 and 2026. It is set out after Track R, and gets a row in the table wh
 **Goal.** A public URL showing a lit, spinning low-poly mesh at 60 fps on the reference phone, with every quality gate
 in place.
 
-- [x] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `npm run fmt` once, commit
-      with the lockfile.
+- [x] Create the repository and add the files from [TOOLING.md](./TOOLING.md). Install, run `pnpm fmt` once, commit with
+      the lockfile.
 - [x] Create `core`, `gfx`, `shell`, `kit`, `apps/lab` and `exhibits/hello-xray`, each with the minimum that compiles.
 - [x] Renderer bootstrap in `gfx`: init, capability tier, resize, pixel-ratio cap, pause when the tab is hidden.
 - [x] CI workflow green on pull requests. _Both jobs passed on pull request 2. Every action is pinned to a commit SHA
@@ -106,7 +106,7 @@ in place.
       second phone is coming (D68), so nothing is left to wait for: whether the budgets stay as written, with E2.6 over
       its script line, is the human's call._
 
-**Done when.** The URL runs at 60 fps on the phone, `npm run verify` is green locally and in CI, and the two spikes are
+**Done when.** The URL runs at 60 fps on the phone, `pnpm verify` is green locally and in CI, and the two spikes are
 written up.
 
 ---
@@ -243,8 +243,8 @@ budget, and E3.4 can make a hitch appear and disappear on demand. **Share point 
       2026-12-17:** both **pass** again, with the same numbers.
 - [x] **Capture `full` exhibits headless.** _Added at the start of the phase: `?offscreen=1` draws on WebGPU into a
       target that is never presented, and a capture's held frame is read back and painted into a 2D canvas (D52). Every
-      shot up to E6.3 passes that way on the software adapter with the WebGL 2 counters. `npm run pass-check` measures
-      the `full` exhibits the same way._
+      shot up to E6.3 passes that way on the software adapter with the WebGL 2 counters. `pnpm pass-check` measures the
+      `full` exhibits the same way._
 - [x] **E4.1 Swarm.** The gentle introduction to compute: buffers, dispatch, reading a result back into a draw. _Built;
       the device pass and the human's Prediction and Explanation are open. Half a million particles by default, a
       million on the slider; the script path's picture matches the GPU's to 44 pixels in the capture._
@@ -504,8 +504,8 @@ stands, so they are two more for Phase 9 to rework if it is accepted: see "What 
       blend and not with the test. _`sh.ts`, `probe-grid.ts`, `box-tracer.ts`, `probe-gather.ts`, `probe-file.ts` (D69,
       D70)._
 - [x] **The bake, on the CPU in Node.** The art kit's palette as albedo; three probe spacings; bake time, probe count
-      and file size printed by `npm run bake`. _0.35 s, 0.76 s and 1.44 s for 504, 1,080 and 2,392 probes; 87, 187 and
-      413 kB (D70)._
+      and file size printed by `pnpm bake`. _0.35 s, 0.76 s and 1.44 s for 504, 1,080 and 2,392 probes; 87, 187 and 413
+      kB (D70)._
 - [x] **A lit path beside the stage's `lit()`.** The grid as two textures and the per-pixel blend, in `gfx`
       (`probe-field.ts`, `probe-light.tsl.ts`). three's `LightProbeGrid` addon was read and not used (rule 4).
 - [x] **E5.4 Bounce:** all five beats, both failure modes with their switches, probe spacing as Play. _Built on the
@@ -727,8 +727,8 @@ say what a capture costs and nothing about a phone.
 
 **The agent's half of the spikes, 2026-12-04.** The track was still proposed then; this is the checking its spikes asked
 for, committed this time. The walk is `core/ray-walk.ts` (script, with every sum rounded to 32 bits in the shader's
-order) and `gfx/ray-walk.tsl.ts` (the fragment stage), tested in `core` against asking every box. `npm run pass-check`
-runs all of it; the numbers below are from the agent's cloud machine, four cores and software renderers, and say nothing
+order) and `gfx/ray-walk.tsl.ts` (the fragment stage), tested in `core` against asking every box. `pnpm pass-check` runs
+all of it; the numbers below are from the agent's cloud machine, four cores and software renderers, and say nothing
 about a phone.
 
 | Asked, of 57,600 pixels into a town of 4,097 boxes | WebGL 2                    | WebGPU, off screen                | Phone, WebGPU             | Phone, WebGL 2     |
@@ -791,7 +791,7 @@ similar paths; a bounce's rays scatter, and no probe has timed those.
       after the soak 4.8 ms, 207,082 (wall 7.0, first draw 32 ms).
 - [x] **Spike SR3, what a capture costs.** The software renderer walked between 3 and 5 million rays a second in the
       check. A shot of 64 samples at 960 by 540, four rays a sample, is about 130 million rays: half a minute. Choose
-      the shots' trace size and sample counts so that `npm run capture` and the clips (D60) stay quick. A shot's sample
+      the shots' trace size and sample counts so that `pnpm capture` and the clips (D60) stay quick. A shot's sample
       count goes in its URL, as every control does. _Answered, 2026-12-04 (D78). On this machine the committed walk does
       1.3 to 2 million rays a second into E2.2's town, less than the first check's smaller towns gave. A capture shot of
       a path traced exhibit traces 240 by 135, a quarter of the canvas each way, at `spp=8`: about a million rays, under

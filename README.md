@@ -134,29 +134,29 @@ On 2026-12-17 it read the same with `CriOS/159.0.8154.57`.
 ## Getting started
 
 ```sh
-npm install
+pnpm install
 git config core.hooksPath .githooks
-npm run dev        # bake the kit and the world, then the dev server on the local network
-npm run check      # format check, lint + type check, unit tests
-npm run verify     # check + production build
-npm run capture    # screenshots and counter checks in headless Chromium
+pnpm dev           # bake the kit and the world, then the dev server on the local network
+pnpm check         # format check, lint + type check, unit tests
+pnpm verify        # check + production build
+pnpm capture       # screenshots and counter checks in headless Chromium
 ```
 
-`npm run capture` needs a Chromium for Playwright: `npx playwright install chromium`.
+`pnpm capture` needs a Chromium for Playwright: `pnpm exec playwright install chromium`.
 
 Needs Node 22.18 or newer; Node 26 LTS is the target. To open the dev server on a phone you need an HTTPS tunnel,
 because WebGPU only exists on secure origins. See "The phone loop" in the tooling doc.
 
 ## Documents
 
-| File                                           | What it answers                                              |
-| ---------------------------------------------- | ------------------------------------------------------------ |
-| [docs/ROADMAP.md](./docs/ROADMAP.md)           | What gets built, in what order, and how each phase ends      |
-| [docs/EXHIBITS.md](./docs/EXHIBITS.md)         | The catalog of demos and what makes one good                 |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Workspace layout, packages, the frame, the exhibit contract  |
-| [docs/TOOLING.md](./docs/TOOLING.md)           | npm, TypeScript, oxlint, Vite, tests, CI, testing on a phone |
-| [docs/DECISIONS.md](./docs/DECISIONS.md)       | Why each choice was made and when to reopen it               |
-| [AGENTS.md](./AGENTS.md)                       | Rules for coding agents                                      |
+| File                                           | What it answers                                               |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| [docs/ROADMAP.md](./docs/ROADMAP.md)           | What gets built, in what order, and how each phase ends       |
+| [docs/EXHIBITS.md](./docs/EXHIBITS.md)         | The catalog of demos and what makes one good                  |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Workspace layout, packages, the frame, the exhibit contract   |
+| [docs/TOOLING.md](./docs/TOOLING.md)           | pnpm, TypeScript, oxlint, Vite, tests, CI, testing on a phone |
+| [docs/DECISIONS.md](./docs/DECISIONS.md)       | Why each choice was made and when to reopen it                |
+| [AGENTS.md](./AGENTS.md)                       | Rules for coding agents                                       |
 
 ## License
 

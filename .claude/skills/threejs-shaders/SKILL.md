@@ -186,7 +186,7 @@ export async function dumpShader(
 ```
 
 Debug visually by writing the value under test to `colorNode`: `vec4(normalVarying.mul(0.5).add(0.5), 1)`. That is also
-how a Lens diagnostic branch starts. A shader that fails to compile shows up as a console error, which `npm run capture`
+how a Lens diagnostic branch starts. A shader that fails to compile shows up as a console error, which `pnpm capture`
 turns into a failure.
 
 ## Common mistakes

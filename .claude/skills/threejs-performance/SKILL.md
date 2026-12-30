@@ -32,7 +32,7 @@ examples online show.
 
 In this repo `renderer.info.autoReset` is false and kit calls `renderer.info.reset()` once per frame, because a frame is
 several `render()` calls (main view, observer, inset). The HUD counters `drawCalls` and `triangles` are these fields,
-and `npm run capture` prints and range-checks them per shot. Do not reset the counters yourself.
+and `pnpm capture` prints and range-checks them per shot. Do not reset the counters yourself.
 
 Time CPU work with the frame-budget meter from `@cutaway/core` and show it on the HUD strip. GPU time comes from
 `gfx.gpuMs` where timestamp queries exist.

@@ -34,7 +34,7 @@ export interface ExhibitShot {
 
 /**
  * A short film of the exhibit for its gallery card: the hook, then the reveal. Recorded by the capture harness
- * (`npm run capture -- --clips`) at a fixed step of 1/24 s, in hero mode (no chrome, plays itself), so the same
+ * (`pnpm capture --clips`) at a fixed step of 1/24 s, in hero mode (no chrome, plays itself), so the same
  * seed gives the same film.
  */
 export interface ExhibitClip {

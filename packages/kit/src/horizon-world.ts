@@ -158,7 +158,7 @@ export async function buildHorizonWorld(ctx: ExhibitContext, options: HorizonWor
     ])
     const manifest: unknown = manifestResponse.ok ? await manifestResponse.json() : null
     if (!isHlodManifest(manifest) || !lodsResponse.ok) {
-        throw new Error('Tile tree missing. Run `npm run bake`.')
+        throw new Error('Tile tree missing. Run `pnpm bake`.')
     }
     const lods = await lodsResponse.arrayBuffer()
     const tree = treeOf(manifest)

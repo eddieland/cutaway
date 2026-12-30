@@ -3668,3 +3668,18 @@ Supersedes the previews in D11. The rest of D11 stands.
 hardly any of the previews were opened. The label gives one when somebody is meant to look, a minute later.
 
 **Reopen when.** Most pull requests ask for a preview anyway.
+
+---
+
+## D94. pnpm in place of npm
+
+Supersedes npm in D2. Workspaces with plain scripts and no task runner stand.
+
+**Decision.** pnpm installs the packages and runs the scripts. `packageManager` pins its version and hash. Sibling
+packages are `workspace:*`. The settings of `.npmrc` moved to `pnpm-workspace.yaml`.
+
+**Why.** Eddie wants pnpm in all his JavaScript and TypeScript projects. It also closes the gap that D2 left open: a
+package can import only what it declares. The move found one import that was not declared, `@cutaway/core` in
+`tools/capture`. The installed versions and the built files did not change.
+
+**Reopen when.** Vercel or the CI action stops supporting the pinned version.

@@ -35,7 +35,7 @@ const ROOTS = ['apps/lab/src/main.ts', 'tools/bake/src/bake.ts', 'tools/capture/
  */
 export const SHOTS_FILE = 'tools/capture/src/shots.ts'
 export const CATALOG_FILE = 'packages/kit/src/catalog.ts'
-export const LOCK_FILE = 'package-lock.json'
+export const LOCK_FILE = 'pnpm-lock.yaml'
 const COMPARED = new Set([SHOTS_FILE, CATALOG_FILE, LOCK_FILE])
 
 /**
@@ -280,21 +280,14 @@ export function changedKeys<T>(before: readonly T[], after: readonly T[], keyOf:
     return [...new Set([...old.keys(), ...now.keys()])].filter((key) => old.get(key) !== now.get(key))
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null
-}
-
-/** The installed third-party packages of a lockfile, as one comparable string. Workspace entries are left out. */
+/**
+ * The installed third-party packages of a pnpm lockfile, as text: its last sections, `packages` and `snapshots`. The
+ * workspace's own packages are listed before them, under `importers`, and only there. A lockfile without the sections
+ * counts as empty.
+ */
 function thirdParty(lockText: string): string {
-    const lock: unknown = JSON.parse(lockText)
-    const packages = isRecord(lock) && isRecord(lock['packages']) ? lock['packages'] : {}
-    const kept: string[] = []
-    for (const [path, entry] of Object.entries(packages)) {
-        if (path.includes('node_modules/') && !(isRecord(entry) && entry['link'] === true)) {
-            kept.push(`${path} ${JSON.stringify(entry)}`)
-        }
-    }
-    return kept.toSorted().join('\n')
+    const start = lockText.indexOf('\npackages:\n')
+    return start === -1 ? '' : lockText.slice(start)
 }
 
 /**

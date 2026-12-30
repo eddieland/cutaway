@@ -11,6 +11,6 @@
     "./style.css": "./src/style.css"
   },
   "dependencies": {
-    "@cutaway/core": "*"
+    "@cutaway/core": "workspace:*"
   }
 }

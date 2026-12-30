@@ -67,9 +67,9 @@ None.
 - **Where the sizes come from.** Layout, models and palette are the real files' sizes, read at mount: `world.json`, four
   chunk recipes and a 24-byte box per model; `kit.bin`; `kit.png` (the bake now writes both kit sizes into `kit.json`).
   They are sizes on disk, not as a host might compress them. The two code sizes are gzip sizes measured from
-  `npm run build` on 2026-11-30 and typed in as constants: `index.html`, the stylesheet, `main` and the shared script
-  with three in it, 246 kB together; and the decode worker, 2.2 kB. A page cannot weigh its own script, and the dev
-  server's hundreds of modules would not be the answer anyway.
+  `pnpm build` on 2026-11-30 and typed in as constants: `index.html`, the stylesheet, `main` and the shared script with
+  three in it, 246 kB together; and the decode worker, 2.2 kB. A page cannot weigh its own script, and the dev server's
+  hundreds of modules would not be the answer anyway.
 - **What is simulated and what is real.** The town is real: four chunks of E3.3's world, fetched and decoded at mount,
   once as boxes and once as models with occlusion baked in the decode worker. The arrival is a replay: no file is
   fetched during it. The layout file's box table does not exist on the site; `world.json` would have to carry it.

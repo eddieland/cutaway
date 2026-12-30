@@ -20,8 +20,8 @@ node src/roads.ts champion 1                        # E8.3 untouched: exam roads
 node src/roads.ts fresh 1                           # the same on 60 roads that E8.3 was not tuned on
 ```
 
-`npm test` reads the fixtures and needs no Python. Write them again when the network, its order of weights or the update
-changes.
+`pnpm test` reads the fixtures and needs no Python. Write them again when the network, its order of weights or the
+update changes.
 
 | File         | What it is                                                                  |
 | ------------ | --------------------------------------------------------------------------- |
