@@ -30,32 +30,32 @@ written down 2026-12-24.) What comes next, and why in that order, is in `docs/RO
 Needs Node 22.18 or newer, and `uv` for part of the lint.
 
 ```sh
-npm ci                                              # install
-npm run check                                       # format check, lint + type check, unit tests. Run it often
-npm run verify                                      # check + production build: the gate, and what CI runs
-npm run fmt                                         # remove unused imports, then format in place
-npm run lint:fix                                    # apply safe lint fixes; read the diff
+pnpm install                                        # install
+pnpm check                                          # format check, lint + type check, unit tests. Run it often
+pnpm verify                                         # check + production build: the gate, and what CI runs
+pnpm fmt                                            # remove unused imports, then format in place
+pnpm lint:fix                                       # apply safe lint fixes; read the diff
 node --test packages/core/src/frustum.test.ts       # one test file
-npx oxlint --type-aware --type-check -f agent       # terse diagnostics
-npm run dev                                         # bake the art kit, then the dev server
-npm run capture -- --only frustum                   # screenshots and checks of the exhibits whose id has "frustum"
-npm run capture -- --since origin/main              # of those your changes can reach, as CI does; bare: all of them
-npm run pass-check                                  # the device pass (/?pass) headless; run it after touching
+pnpm exec oxlint --type-aware --type-check -f agent  # terse diagnostics
+pnpm dev                                            # bake the art kit, then the dev server
+pnpm capture --only frustum                         # screenshots and checks of the exhibits whose id has "frustum"
+pnpm capture --since origin/main                    # of those your changes can reach, as CI does; bare: all of them
+pnpm pass-check                                     # the device pass (/?pass) headless; run it after touching
                                                     # kit's mount or the pass
 ```
 
-You cannot see the canvas. `npm run capture` is your eyes: it draws each shot in headless Chromium (get it with
-`npx playwright install chromium`) and fails on a blank canvas, a console warning or error, or a counter out of range.
-Run it after any change to a scene or to `gfx`, then open the PNGs in `.lab/captures/` with the Read tool and look at
-them. It draws in software, and on WebGL 2 except for the `full` exhibits, so it proves what is drawn there: not the
-WebGPU a phone uses, and never how fast.
+You cannot see the canvas. `pnpm capture` is your eyes: it draws each shot in headless Chromium (get it with
+`pnpm exec playwright install chromium`) and fails on a blank canvas, a console warning or error, or a counter out of
+range. Run it after any change to a scene or to `gfx`, then open the PNGs in `.lab/captures/` with the Read tool and
+look at them. It draws in software, and on WebGL 2 except for the `full` exhibits, so it proves what is drawn there: not
+the WebGPU a phone uses, and never how fast.
 
 ## How to work
 
 - Work on a branch and open a pull request; never push to `main`. One concern per pull request, kept small.
 - Pull requests are squash-merged, so the title becomes the commit on `main`: write one a person can read.
-- Before you open one, run `npm run verify`. Say in it what changed, how you checked it, what you could not check, and
-  what still needs a phone.
+- Before you open one, run `pnpm verify`. Say in it what changed, how you checked it, what you could not check, and what
+  still needs a phone.
 - Open it as a draft. A fresh reviewer (an agent that did not write it) reads the diff, and its findings are settled,
   before it merges. Leave merging to Eddie unless he says otherwise.
 - Record in the repository what a future session needs (a decision, a trap, a measurement): nothing else is kept.
@@ -104,7 +104,7 @@ WebGPU a phone uses, and never how fast.
 
 - `.editorconfig` is the source of truth for whitespace. `.oxfmtrc.json` repeats the 120; keep the two in step.
   Introduce no other target.
-- `npm run fmt` writes the rest. Do not arrange any of it by hand, and do not argue with it. It does not break a long
+- `pnpm fmt` writes the rest. Do not arrange any of it by hand, and do not argue with it. It does not break a long
   string: split one that would pass 120, which the lint refuses. A Markdown table's row, a code block's line and a URL
   may be longer.
 - A convention a tool can check or apply becomes a rule in `.oxlintrc.json` or `.oxfmtrc.json`, not a point for review.
@@ -137,7 +137,7 @@ The lint and `tsconfig.json` hold most of them. By hand:
 
 ## Definition of done
 
-- `npm run verify` passes, and `npm run capture -- --since origin/main` where a scene or `gfx` changed.
+- `pnpm verify` passes, and `pnpm capture --since origin/main` where a scene or `gfx` changed.
 - New logic in headless packages has tests.
 - The exhibit checklist in `docs/EXHIBITS.md` is satisfied as far as you can check it; the rest is listed for the human.
 - Docs are current: tick the roadmap item, add a decision if you chose between real alternatives, record device quirks

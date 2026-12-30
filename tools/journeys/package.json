@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@cutaway/exhibit-infinite": "*",
-    "@cutaway/stream": "*"
+    "@cutaway/exhibit-infinite": "workspace:*",
+    "@cutaway/stream": "workspace:*"
   }
 }

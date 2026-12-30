@@ -1,6 +1,6 @@
 /**
  * Spike S3 in headless Chromium: serves the lab, opens /spike-s3.html and prints what the
- * worker measured. `node tools/spike-s3/src/browser.ts` (after `npm run bake`).
+ * worker measured. `node tools/spike-s3/src/browser.ts` (after `pnpm bake`).
  */
 import { fileURLToPath } from 'node:url'
 

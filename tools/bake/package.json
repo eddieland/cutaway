@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@cutaway/core": "*",
+    "@cutaway/core": "workspace:*",
     "three": "0.187.0"
   }
 }

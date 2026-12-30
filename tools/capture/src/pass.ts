@@ -2,8 +2,8 @@
  * The device pass, checked headless. A phone is the only thing that can give its numbers meaning; this proves
  * the page runs from the tap to the summary, and runs the GPU probes on whatever adapter the machine has.
  *
- *   npm run pass-check               both runs below
- *   npm run pass-check -- --only frustum  the second run on fewer exhibits
+ *   pnpm pass-check               both runs below
+ *   pnpm pass-check --only frustum  the second run on fewer exhibits
  *
  * 1. `?pass=probes` on the WebGPU backend. Headless Chromium has a software WebGPU adapter that works until
  *    a canvas presents (D13), and the probes never present, so both spikes' logic runs here.

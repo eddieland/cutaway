@@ -35,7 +35,7 @@ exhibits/short-name/
 Wiring outside the folder, all of it required:
 
 1. `apps/lab/src/registry.ts`: one lazy import line.
-2. `apps/lab/package.json`: the exhibit as a dependency (`"*"`), then `npm install` to link the workspace.
+2. `apps/lab/package.json`: the exhibit as a dependency (`"workspace:*"`), then `pnpm install` to link the workspace.
 3. `packages/kit/src/catalog.ts`: the entry already exists for every exhibit in EXHIBITS.md; a test keeps the two in
    step. Use `catalogEntry("short-name")`. The id is the short name alone. The number (`E2.2`) is the section's, then
    the exhibit's place in it; a new exhibit goes at the end of its section in both files and takes the next number
@@ -178,10 +178,10 @@ shots: {
 Run these and read the output; do not report from memory.
 
 ```sh
-npm run check                     # format, lint + types, unit tests
-npm run verify                    # check + production build
-npm run capture -- --only short-name   # this exhibit: desktop and phone screenshots, counters, leak check
-npm run capture -- --since origin/main   # every exhibit your changes can reach, before the PR
+pnpm check                        # format, lint + types, unit tests
+pnpm verify                       # check + production build
+pnpm capture --only short-name    # this exhibit: desktop and phone screenshots, counters, leak check
+pnpm capture --since origin/main   # every exhibit your changes can reach, before the PR
 ```
 
 Then:

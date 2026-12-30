@@ -8,11 +8,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@cutaway/core": "*",
-    "@cutaway/gfx": "*",
-    "@cutaway/kit": "*",
-    "@cutaway/sim": "*",
-    "@cutaway/stream": "*",
+    "@cutaway/core": "workspace:*",
+    "@cutaway/gfx": "workspace:*",
+    "@cutaway/kit": "workspace:*",
+    "@cutaway/sim": "workspace:*",
+    "@cutaway/stream": "workspace:*",
     "three": "0.187.0"
   }
 }

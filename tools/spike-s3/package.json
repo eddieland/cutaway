@@ -7,8 +7,8 @@
     ".": "./src/formats.ts"
   },
   "dependencies": {
-    "@cutaway/core": "*",
-    "@cutaway/stream": "*",
+    "@cutaway/core": "workspace:*",
+    "@cutaway/stream": "workspace:*",
     "three": "0.187.0"
   }
 }

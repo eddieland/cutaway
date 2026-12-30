@@ -76,7 +76,7 @@ export async function createWorldStream(ctx: ExhibitContext, options: WorldStrea
     const response = await fetch(`${ctx.assetsUrl}world.json`, { signal: ctx.signal })
     const manifest: unknown = response.ok ? await response.json() : null
     if (!isWorldManifest(manifest)) {
-        throw new Error('World manifest missing. Run `npm run bake`.')
+        throw new Error('World manifest missing. Run `pnpm bake`.')
     }
     const catalog = createWorldCatalog(manifest)
     const policy = { ...defaultPolicy(), chunkSizeM: manifest.chunkSizeM }

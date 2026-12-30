@@ -3,10 +3,10 @@
  * every large preview crops least) and the icon iOS puts on a home screen (`apple-touch-icon.png`, 180 square,
  * because iOS takes no SVG). Both go to apps/lab/public/ and are committed, like the thumbnails.
  *
- *   npm run og
+ *   pnpm og
  *
  * The card is E2.2's gallery thumbnail under the gallery's own pitch, so refresh that thumbnail first if the scene
- * has changed (`npm run capture -- --thumbs`). The fonts are whatever the machine has; look at the result.
+ * has changed (`pnpm capture --thumbs`). The fonts are whatever the machine has; look at the result.
  */
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'

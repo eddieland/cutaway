@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@cutaway/core": "*",
-    "@cutaway/exhibit-do-as-i-do": "*",
-    "@cutaway/exhibit-oval-champion": "*",
-    "@cutaway/exhibit-survival-of-the-furthest": "*",
-    "@cutaway/sim": "*"
+    "@cutaway/core": "workspace:*",
+    "@cutaway/exhibit-do-as-i-do": "workspace:*",
+    "@cutaway/exhibit-oval-champion": "workspace:*",
+    "@cutaway/exhibit-survival-of-the-furthest": "workspace:*",
+    "@cutaway/sim": "workspace:*"
   }
 }

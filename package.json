@@ -1,33 +1,27 @@
 {
   "name": "cutaway",
   "private": true,
-  "workspaces": [
-    "packages/*",
-    "exhibits/*",
-    "apps/*",
-    "tools/*"
-  ],
   "type": "module",
   "scripts": {
     "bake": "node tools/bake/src/bake.ts",
-    "dev": "npm run bake && npm run dev -w @cutaway/lab",
-    "build": "npm run bake && npm run build -w @cutaway/lab",
-    "preview": "npm run preview -w @cutaway/lab",
+    "dev": "pnpm bake && pnpm --filter @cutaway/lab dev",
+    "build": "pnpm bake && pnpm --filter @cutaway/lab build",
+    "preview": "pnpm --filter @cutaway/lab preview",
     "fmt": "oxlint -c .oxlintrc.unused-imports.json --fix --quiet && oxfmt",
     "fmt:check": "oxfmt --check",
-    "lint": "npm run -s lint:ts && npm run -s lint:repo",
+    "lint": "pnpm -s lint:ts && pnpm -s lint:repo",
     "lint:ts": "oxlint --type-aware --type-check --deny-warnings",
-    "lint:repo": "rumdl check . && npm run -s lint:ec && npm run -s lint:actions && npm run -s lint:zizmor",
+    "lint:repo": "rumdl check . && pnpm -s lint:ec && pnpm -s lint:actions && pnpm -s lint:zizmor",
     "lint:ec": "uvx --from editorconfig-checker==3.11.1 ec",
     "lint:actions": "uvx --from actionlint-py==1.7.12.25 actionlint",
     "lint:zizmor": "uvx zizmor==1.33.1 --offline --quiet .",
     "lint:fix": "oxlint --type-aware --fix",
     "test": "node --test --test-reporter=dot \"{packages,exhibits,tools}/*/src/**/*.test.ts\"",
-    "check": "npm run fmt:check && npm run lint && npm test",
-    "verify": "npm run check && npm run build",
-    "capture": "npm run bake && node tools/capture/src/capture.ts",
-    "pass-check": "npm run bake && node tools/capture/src/pass.ts",
-    "clips": "npm run bake && node tools/capture/src/clips.ts",
+    "check": "pnpm fmt:check && pnpm lint && pnpm test",
+    "verify": "pnpm check && pnpm build",
+    "capture": "pnpm bake && node tools/capture/src/capture.ts",
+    "pass-check": "pnpm bake && node tools/capture/src/pass.ts",
+    "clips": "pnpm bake && node tools/capture/src/clips.ts",
     "og": "node tools/capture/src/og.ts"
   },
   "devDependencies": {
@@ -43,5 +37,6 @@
   },
   "engines": {
     "node": ">=22.18"
-  }
+  },
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }

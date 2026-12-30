@@ -8,9 +8,9 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@cutaway/core": "*",
-    "@cutaway/gfx": "*",
-    "@cutaway/kit": "*",
+    "@cutaway/core": "workspace:*",
+    "@cutaway/gfx": "workspace:*",
+    "@cutaway/kit": "workspace:*",
     "three": "0.187.0"
   }
 }

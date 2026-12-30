@@ -87,7 +87,7 @@ the grouping, the hierarchy and the rule are ours.
 ## Targets
 
 What the exhibit prints: its HUD counters, the GPU's own counts read back, in headless Chromium on WebGPU with a
-software adapter, which proves what is counted and drawn, never how fast. `npm run capture` prints the 960 by 540 column
+software adapter, which proves what is counted and drawn, never how fast. `pnpm capture` prints the 960 by 540 column
 and the hook at 390 by 844; the rest is the same page in each state at 390 by 844 and at 440 by 766, the reference
 phone's canvas. The camera is still, at the hill and the default yaw, with 1 px allowed unless a row says otherwise. In
 every state "GPU and CPU disagree by" read 0 and nothing swapped, and no edge is open but in the row that counts them.

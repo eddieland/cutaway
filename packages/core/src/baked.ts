@@ -169,7 +169,7 @@ export function writeMeshTable(models: readonly MeshSource[]): Uint8Array<ArrayB
 export function parseMeshTable(buffer: ArrayBuffer): MeshTable {
     const view = new DataView(buffer)
     if (buffer.byteLength < MESH_HEADER_BYTES || view.getUint32(0, true) !== MESH_MAGIC) {
-        throw new Error('Not a mesh table. Run `npm run bake`.')
+        throw new Error('Not a mesh table. Run `pnpm bake`.')
     }
     const modelCount = view.getUint32(4, true)
     const vertexTotal = view.getUint32(8, true)

@@ -1,4 +1,4 @@
-/** Spike S3 on this machine: `node tools/spike-s3/src/node.ts` (after `npm run bake`). */
+/** Spike S3 on this machine: `node tools/spike-s3/src/node.ts` (after `pnpm bake`). */
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'

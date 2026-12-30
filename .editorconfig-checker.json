@@ -1,4 +1,4 @@
 {
-  "Exclude": ["^assets/", "^apps/lab/public/", "package-lock\\.json$", "\\.md$"],
+  "Exclude": ["^assets/", "^apps/lab/public/", "pnpm-lock\\.yaml$", "^package\\.json$", "\\.md$"],
   "Disable": { "IndentSize": true }
 }

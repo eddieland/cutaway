@@ -12,7 +12,7 @@ import { DOCK, LoadingDock } from './xray.ts'
 
 /**
  * What this site sends before its first frame, gzipped as a host serves it: the HTML, the
- * stylesheet, the app's script and three. Measured from `npm run build` on 2026-11-30; see
+ * stylesheet, the app's script and three. Measured from `pnpm build` on 2026-11-30; see
  * the exhibit's NOTES.md. It is a constant because a page cannot weigh its own script.
  */
 const PAGE_BYTES = 246_000

@@ -8,10 +8,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@cutaway/core": "*",
-    "@cutaway/gfx": "*",
-    "@cutaway/shell": "*",
-    "@cutaway/stream": "*",
+    "@cutaway/core": "workspace:*",
+    "@cutaway/gfx": "workspace:*",
+    "@cutaway/shell": "workspace:*",
+    "@cutaway/stream": "workspace:*",
     "three": "0.187.0"
   }
 }

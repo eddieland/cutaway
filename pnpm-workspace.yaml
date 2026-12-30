@@ -1,0 +1,16 @@
+# pnpm settings live here: pnpm reads only registries and sign-ins from .npmrc.
+
+packages:
+  - packages/*
+  - exhibits/*
+  - apps/*
+  - tools/*
+
+# No dependency here has an install script. pnpm fails the install when one arrives, until allowBuilds names it.
+
+# Refuse a version published less than three days ago (in minutes).
+minimumReleaseAge: 4320
+# pnpm add writes exact versions.
+savePrefix: ''
+# Refuse a Node that `engines` does not name.
+engineStrict: true

@@ -55,7 +55,7 @@ async function mount(ctx: ExhibitContext): Promise<ExhibitInstance> {
     const response = await fetch(`${ctx.assetsUrl}textures.json`, { signal: ctx.signal })
     const manifest: unknown = response.ok ? await response.json() : null
     if (!isTextureManifest(manifest)) {
-        throw new Error('Texture manifest missing. Run `npm run bake`.')
+        throw new Error('Texture manifest missing. Run `pnpm bake`.')
     }
     const files = manifest.textures.map((texture) => texture.file)
     const count = files.length

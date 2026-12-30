@@ -72,7 +72,7 @@ export async function buildFirstFrameScene(ctx: ExhibitContext): Promise<FirstFr
     const manifestText = response.ok ? await response.text() : ''
     const manifest: unknown = manifestText === '' ? null : JSON.parse(manifestText)
     if (!isWorldManifest(manifest)) {
-        throw new Error('World manifest missing. Run `npm run bake`.')
+        throw new Error('World manifest missing. Run `pnpm bake`.')
     }
     const catalog = createWorldCatalog(manifest)
     const sizeM = manifest.chunkSizeM

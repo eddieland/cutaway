@@ -2,16 +2,16 @@
  * Capture harness. Starts the dev server, opens each shot in headless Chromium, saves a
  * screenshot and the HUD counters, and checks the counters against tools/capture/src/shots.ts.
  *
- *   npm run capture               all shots, into .lab/captures/
- *   npm run capture -- --only frustum  only exhibits whose id contains "frustum"
- *   npm run capture -- --only gallery  only the gallery search check
- *   npm run capture -- --since origin/main  only exhibits the changes since that ref can reach
- *   npm run capture -- --shard 2/4  the second of four slices of the work, for jobs side by side
- *   npm run capture -- --plan 16  print how many slices the work is worth, at most 16, and stop
- *   npm run capture -- --list     print the exhibits that would run, and stop
- *   npm run capture -- --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
- *   npm run capture -- --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
- *   npm run capture -- --offscreen  every shot on WebGPU, rendered off screen and read back
+ *   pnpm capture               all shots, into .lab/captures/
+ *   pnpm capture --only frustum  only exhibits whose id contains "frustum"
+ *   pnpm capture --only gallery  only the gallery search check
+ *   pnpm capture --since origin/main  only exhibits the changes since that ref can reach
+ *   pnpm capture --shard 2/4  the second of four slices of the work, for jobs side by side
+ *   pnpm capture --plan 16  print how many slices the work is worth, at most 16, and stop
+ *   pnpm capture --list     print the exhibits that would run, and stop
+ *   pnpm capture --thumbs   also refresh the gallery thumbnails in apps/lab/public/thumbs/
+ *   pnpm capture --webgpu   use the WebGPU backend instead of WebGL 2 (needs a real GPU)
+ *   pnpm capture --offscreen  every shot on WebGPU, rendered off screen and read back
  *
  * Every shot runs at a desktop viewport. The first shot of each exhibit runs again at a
  * phone viewport, because a portrait layout breaks in ways a landscape one does not. A shot
